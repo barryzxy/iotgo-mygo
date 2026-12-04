@@ -2,13 +2,29 @@ package brand
 
 import "testing"
 
-// Get returns nil for a provider with no bundled logo.
+// Get is nil for a provider with no bundled logo.
 func TestGetMissing(t *testing.T) {
-	if Get("openai") != nil {
-		t.Error("Get found a logo in an empty set")
+	if Get("nope") != nil {
+		t.Error("Get found a logo for an unknown id")
 	}
-	if Has("openai") {
-		t.Error("Has true for an empty set")
+	if Has("nope") {
+		t.Error("Has true for an unknown id")
+	}
+}
+
+// Every bundled logo must parse in id order.
+func TestEveryLogoParses(t *testing.T) {
+	for _, id := range Names() {
+		if Get(id) == nil {
+			t.Errorf("Get nil for bundled id %q", id)
+		}
+	}
+}
+
+// Lookup is case-insensitive for bundled ids.
+func TestLookupCaseFold(t *testing.T) {
+	if !Has("OpenAI") || Get("OpenAI") == nil {
+		t.Error("lookup failed for mixed-case openai")
 	}
 }
 

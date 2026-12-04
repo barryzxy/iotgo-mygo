@@ -5,13 +5,29 @@ import (
 	"unicode"
 )
 
-// Get returns nil for a country with no bundled flag.
+// Get is nil for a country with no bundled flag.
 func TestGetMissing(t *testing.T) {
-	if Get("CN") != nil {
-		t.Error("Get found a flag in an empty set")
+	if Get("ZZ") != nil {
+		t.Error("Get found a flag for an unknown code")
 	}
-	if Has("CN") {
-		t.Error("Has true for an empty set")
+	if Has("ZZ") {
+		t.Error("Has true for an unknown code")
+	}
+}
+
+// Every bundled flag must parse in code order.
+func TestEveryFlagParses(t *testing.T) {
+	for _, code := range Names() {
+		if Get(code) == nil {
+			t.Errorf("Get nil for bundled code %q", code)
+		}
+	}
+}
+
+// Uppercase ISO codes resolve to lowercase files.
+func TestGetIsCaseFold(t *testing.T) {
+	if !Has("CN") || Get("CN") == nil {
+		t.Error("uppercase CN did not resolve")
 	}
 }
 

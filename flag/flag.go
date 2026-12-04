@@ -46,12 +46,12 @@ var (
 	names = list()
 )
 
-// list returns the embedded svg base names, sorted.
+// list returns the embedded svg codes, lowercased and sorted.
 func list() []string {
 	var out []string
 	fs.WalkDir(files, "svg", func(p string, d fs.DirEntry, err error) error {
 		if err == nil && !d.IsDir() && strings.HasSuffix(p, ".svg") {
-			out = append(out, strings.TrimSuffix(path.Base(p), ".svg"))
+			out = append(out, strings.ToLower(strings.TrimSuffix(path.Base(p), ".svg")))
 		}
 		return err
 	})
@@ -66,26 +66,27 @@ func Names() []string {
 
 // Has reports whether a flag is bundled for code.
 func Has(code string) bool {
-	_, ok := slices.BinarySearch(names, code)
+	_, ok := slices.BinarySearch(names, strings.ToLower(code))
 	return ok
 }
 
 // Get parses the flag for code, or nil when absent.
 func Get(code string) *ui.SVG {
-	if !Has(code) {
+	key := strings.ToLower(code)
+	if !Has(key) {
 		return nil
 	}
 	mu.Lock()
 	defer mu.Unlock()
-	if s, ok := cache[code]; ok {
+	if s, ok := cache[key]; ok {
 		return s
 	}
-	data, err := files.ReadFile("svg/" + code + ".svg")
+	data, err := files.ReadFile("svg/" + key + ".svg")
 	if err != nil {
 		panic(err)
 	}
 	s := ui.MustParseSVG(data)
-	cache[code] = s
+	cache[key] = s
 	return s
 }
 
