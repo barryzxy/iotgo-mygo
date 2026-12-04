@@ -84,6 +84,10 @@ type MetricTokens struct {
 	TextBase float32
 	// Radius 是圆角基准；<=0 时跟随 c.Theme().Radius。
 	Radius float32
+	// Density 是控件纵向密度档：只缩放高度与间距，不动字号。
+	Density Density
+	// SpacingBase 是密度换算所用的间距参考（DIP），<=0 时按 MyGo 默认的 4。
+	SpacingBase float32
 
 	// 控件高度。
 	HeightButtonSM, HeightButtonMD, HeightButtonLG    float32
@@ -223,6 +227,8 @@ func Default() Language {
 		},
 		Metrics: MetricTokens{
 			TextBase:       14,
+			SpacingBase:    4,
+			Density:        DensityDefault,
 			HeightButtonSM: 28, HeightButtonMD: 32, HeightButtonLG: 36,
 			HeightInput: 32, HeightTextarea: 64, HeightRow: 36, HeightKbd: 20,
 			HeightChipSM: 20, HeightChipMD: 24, HeightChipLG: 28,

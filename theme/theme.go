@@ -69,6 +69,16 @@ func For(c *ui.Context, o Options) *ui.Theme {
 		t.ScrollbarStyle.Hover = t.Scrollbar.Mix(t.Text, .25)
 		t.ScrollbarStyle.Active = t.Scrollbar.Mix(t.Text, .4)
 	}
+	// 密度只在被启用时改写 Spacing，且从绝对参考重算（不读回 t.Spacing），
+	// 所以宿主每帧 Apply 也不会累加。字号保持系统值，仅作为缩放因子参与。
+	if d := Metrics().Density; d != DensityDefault {
+		base := cmp.Or(Metrics().SpacingBase, float32(4))
+		ts := float32(1)
+		if tb := Metrics().TextBase; tb > 0 && t.FontSize > 0 {
+			ts = t.FontSize / tb
+		}
+		t.Spacing = base * ts * d.Factor()
+	}
 	return &t
 }
 

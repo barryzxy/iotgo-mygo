@@ -26,6 +26,10 @@ func TextScale(c *ui.Context) float32 {
 // 用它换算文字行高、图标边长与控件高度，而不是写死像素。
 func Scale(c *ui.Context, dip float32) float32 { return dip * TextScale(c) }
 
+// metricScale 换算控件度量：字号缩放再乘密度倍数，
+// 让高度随密度收放，而 Scale 只管字号（供行高、线宽用）。
+func metricScale(c *ui.Context) float32 { return TextScale(c) * densityFactor() }
+
 // SansFont 返回正文字体栈；未配置时留空，让 MyGo 用系统的 UI 字体。
 func SansFont() string { return Typography().Sans }
 
@@ -102,7 +106,7 @@ func Height(c *ui.Context, shape Shape, size Size) float32 {
 	if dip <= 0 {
 		dip = 32
 	}
-	return Scale(c, dip)
+	return dip * metricScale(c)
 }
 
 // pickSize 按档取值：XS 与 SM 同高（没有更矮的一档），SizeDefault 走中间档。
@@ -132,7 +136,7 @@ func Icon(c *ui.Context, size Size) float32 {
 	if dip <= 0 {
 		dip = 16
 	}
-	return Scale(c, dip)
+	return dip * metricScale(c)
 }
 
 // Edge 返回一条分隔线的宽度：浅色下 1 DIP，随字号略微增长。
