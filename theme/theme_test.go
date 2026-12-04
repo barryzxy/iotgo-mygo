@@ -31,19 +31,22 @@ func TestWithAccentIsolationAndContrast(t *testing.T) {
 	}
 }
 
-// 强调文字对比度不足时，语义层的状态前景必须能读（Success/Warning/Danger）。
+// 软底状态色必须在明暗两种主题下都读得懂（Success/Warning/Danger/Info）。
+// 软底是半透明的，要合成到页底后再量对比度。
 func TestPaletteStatusReadable(t *testing.T) {
-	var col Colors
-	tt := ui.NewTesterWith(func(c *ui.Context) {
-		col = Palette(c)
-		ui.Box(c)
-	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
-	tt.Frame()
-	for _, s := range []Status{StatusSuccess, StatusWarning, StatusDanger, StatusInfo} {
-		bg, fg := col.StatusColors(s)
-		l1, l2 := relativeLuminance(bg), relativeLuminance(fg)
-		if contrast := (max(l1, l2) + .05) / (min(l1, l2) + .05); contrast < 4.5 {
-			t.Fatalf("状态 %d 前景对比不足：%g", s, contrast)
+	for _, dark := range []bool{false, true} {
+		var col Colors
+		tt := ui.NewTesterWith(func(c *ui.Context) {
+			col = Palette(c)
+			ui.Box(c)
+		}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
+		tt.SetDark(dark)
+		tt.Frame()
+		for _, s := range []Status{StatusNeutral, StatusSuccess, StatusWarning, StatusDanger, StatusInfo} {
+			bg, fg := col.StatusColors(s)
+			if c := contrast(fg, bg.Over(col.Background)); c < 4.5 {
+				t.Fatalf("dark=%v 状态 %d 前景对比不足：%g", dark, s, c)
+			}
 		}
 	}
 }

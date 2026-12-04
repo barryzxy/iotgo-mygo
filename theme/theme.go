@@ -1,42 +1,64 @@
-// Package theme 提供本库的语义 token 层：把颜色、间距、圆角、字阶和状态色
-// 收敛成一组有名字的取值，组件只读这些 token，不散写硬编码色值。
+// Package theme 提供本库的 token 层：颜色按窗口从 c.Theme() 派生，
+// 度量、字阶、动效、效果与投影作为一套「设计语言」在启动时发布一次。
+// 组件只读这些 token，不散写硬编码的色值、毫秒数与像素。
 //
 // 主题仍由宿主（窗口根视图 / shell）每帧安装，视图内部不调用 SetTheme：
 //
 //	mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
-//		c.SetTheme(theme.For(c, theme.Options{Accent: &accent}))
+//		theme.Apply(c, theme.Options{Accent: &accent})
 //		// ... 绘制
 //	})})
 //
-// 明暗、系统字号与高对比度继续由 MyGo 管理：For 从 c.Theme() 派生，
-// 不持有全局主题状态，也不覆盖用户偏好。
+// 明暗、系统字号、系统强调色与高对比度继续由 MyGo 管理：For 从 c.Theme()
+// 派生，那份主题已经跟随 c.Preferences()。设计语言（theme.Use）是进程级的：
+// 它不含颜色，只定节奏，因此不需要每个窗口一份。
 package theme
 
 import (
+	"cmp"
 	"math"
 
 	"github.com/egoist/mygo/ui"
 )
 
-// Options 只控制通用外观；Accent 为 nil 时保留基色主题的强调色。
-// 自定义强调色必须不透明，以便准确选择可读的前景色。
-// ThinScrollbars 缩细视觉滑块，但保留宽命中区域。
+// Options 控制这一帧装出去的主题。零字段继承 c.Theme() 与发布中的设计语言，
+// 因此常见的「只改强调色」不必管字号、圆角与滚动条。
+// 自定义强调色应当不透明；A 为 0 时保留基色主题的强调色（与系统没给强调色
+// 时的处理一致）。
 type Options struct {
-	Accent         *ui.Color
+	// Accent 覆盖主色，同时重算 AccentHover/Pressed、Selection、Focus 与前景。
+	Accent *ui.Color
+	// FontSize 与 Radius 是绝对 DIP：设了就固定，不再随系统文字缩放变化。
+	// 想跟随系统就留 0（默认）。
+	FontSize float32
+	Radius   float32
+	// Font 是字体栈，逗号分隔；MyGo 认识 system-ui、monospace 这类通用名。
+	// 留 0 用设计语言里的 Sans（再空则用系统 UI 字体）。
+	Font string
+	// ThinScrollbars 缩细视觉滑块，但保留宽命中区域。
 	ThinScrollbars bool
 }
 
-// For 返回本帧独立主题，交给宿主的安装点（根视图 SetTheme 或 shell 回调）。
+// For 返回本帧独立主题，交给宿主的安装点（根视图 SetTheme 或 shell 钩子）。
 // 从 c.Theme() 派生，因此跟随系统明暗、字号与高对比度；不缓存 Context，
-// 不修改全局主题。
+// 也不写回全局主题。
 func For(c *ui.Context, o Options) *ui.Theme {
 	base := c.Theme()
 	if base == nil {
 		base = ui.LightTheme()
 	}
 	t := *base
-	if o.Accent != nil {
+	if o.Accent != nil && o.Accent.A != 0 {
 		t = *WithAccent(&t, *o.Accent)
+	}
+	if font := cmp.Or(o.Font, SansFont()); font != "" {
+		t.Font = font
+	}
+	if o.FontSize > 0 {
+		t.FontSize = o.FontSize
+	}
+	if radius := cmp.Or(o.Radius, Metrics().Radius); radius > 0 {
+		t.Radius = radius
 	}
 	if o.ThinScrollbars {
 		t.ScrollbarWidth = 2
@@ -50,8 +72,15 @@ func For(c *ui.Context, o Options) *ui.Theme {
 	return &t
 }
 
-// Apply 就地把 For 的结果安装到 Context，供没有 shell 钩子的原生宿主使用。
-func Apply(c *ui.Context, o Options) { c.SetTheme(For(c, o)) }
+// Apply 就地把 For 的结果装到 Context 上。装同一份主题是空操作，
+// 所以视图根可以每帧调用它而不额外分配主题、也不重设根样式。
+func Apply(c *ui.Context, o Options) {
+	want := For(c, o)
+	if got := c.Theme(); got != nil && *got == *want {
+		return
+	}
+	c.SetTheme(want)
+}
 
 // Base 返回一套干净的基色主题，供无 Context 的场景（测试、离屏绘制）取用；
 // 直接复用 MyGo 原生的明暗主题。
@@ -63,15 +92,20 @@ func Base(dark bool) *ui.Theme {
 }
 
 // WithAccent 返回副本，避免一个窗口的强调色污染另一个窗口。
-// 选择黑白中对比度较高的文字颜色，浅色主题上的亮强调色也保持可读。
+// 强调色被设为不透明；AccentHover、AccentPressed、Selection、Focus 是它在
+// 当前明暗下的层次，AccentText 取黑白中对比更高的一边，保证亮强调色上的
+// 文字仍然可读（线性化 sRGB，WCAG 4.5）。
 func WithAccent(base *ui.Theme, accent ui.Color) *ui.Theme {
 	if base == nil {
 		panic("theme.WithAccent: base must not be nil")
 	}
-	if accent.A != 255 {
-		panic("theme.WithAccent: accent must not be transparent")
+	if accent.A == 0 {
+		// 与系统「没有强调色」等价：交回副本，什么都不改。
+		t := *base
+		return &t
 	}
 	t := *base
+	accent.A = 255
 	white, black := ui.RGB(255, 255, 255), ui.RGB(0, 0, 0)
 	t.Accent = accent
 	if t.Dark {
@@ -87,146 +121,68 @@ func WithAccent(base *ui.Theme, accent ui.Color) *ui.Theme {
 	}
 	t.AccentText = contrastFg(accent)
 	if base.Focus.A == 255 {
+		// 用户要高对比焦点环：换强调色不能把它变回半透明。
 		t.Focus.A = 255
 	}
 	return &t
 }
 
-// Colors 是从当前主题派生的一组语义色，字段命名对齐常见设计系统（shadcn/coss），
-// 组件用它替代散落的 t.Text / t.Surface 取色，保证「同一含义同一变量」。
-// 它每次从 c.Theme() 现算，不缓存，因此明暗与用户强调色变化即时生效。
-type Colors struct {
-	Background ui.Color
-	Foreground ui.Color
-
-	Card           ui.Color
-	CardForeground ui.Color
-	Popover        ui.Color
-	PopoverFg      ui.Color
-
-	Muted           ui.Color
-	MutedForeground ui.Color
-	Border          ui.Color
-	Input           ui.Color
-
-	Primary     ui.Color
-	PrimaryFg   ui.Color
-	Secondary   ui.Color
-	SecondaryFg ui.Color
-	Accent      ui.Color
-	AccentFg    ui.Color
-
-	Success   ui.Color
-	SuccessFg ui.Color
-	Warning   ui.Color
-	WarningFg ui.Color
-	Danger    ui.Color
-	DangerFg  ui.Color
-
-	Ring ui.Color
+// Space 返回按主题间距单位缩放后的间距（units 为倍数）。密度用
+// ui.Theme.Spacing 调，原生控件与本库一起跟随。
+func Space(c *ui.Context, units float32) float32 {
+	if t := c.Theme(); t != nil {
+		return t.Space(units)
+	}
+	return units * 4
 }
 
-// Palette 从 c.Theme() 派生语义色。基色能直接映射的就映射，缺的（Muted、
-// Secondary、Input）用现有色相混合出来，避免引入与主题脱节的固定值。
-func Palette(c *ui.Context) Colors {
-	t := c.Theme()
-	if t == nil {
-		t = ui.LightTheme()
-	}
-	fgOnSurface := contrastFg(t.Surface)
-	return Colors{
-		Background: t.Background,
-		Foreground: t.Text,
-
-		Card:           t.Surface,
-		CardForeground: t.Text,
-		Popover:        t.Surface,
-		PopoverFg:      t.Text,
-
-		Muted:           t.Background.Mix(t.Text, .06),
-		MutedForeground: t.TextMuted,
-		Border:          t.Border,
-		Input:           t.Border,
-
-		Primary:     t.Accent,
-		PrimaryFg:   t.AccentText,
-		Secondary:   t.SurfaceHover,
-		SecondaryFg: fgOnSurface,
-		Accent:      t.Accent,
-		AccentFg:    t.AccentText,
-
-		Success:   t.Success,
-		SuccessFg: contrastFg(t.Success),
-		Warning:   t.Warning,
-		WarningFg: contrastFg(t.Warning),
-		Danger:    t.Danger,
-		DangerFg:  contrastFg(t.Danger),
-
-		Ring: t.Focus,
-	}
-}
-
-// Status 是带语义的状态档位，供 Badge、Alert、Statistic 等统一取色，
-// 不靠调用方各自猜颜色。
-type Status uint8
-
-const (
-	StatusNeutral Status = iota
-	StatusInfo
-	StatusSuccess
-	StatusWarning
-	StatusDanger
-)
-
-// StatusColors 返回某状态对应的（背景, 前景）组合；中性走 Muted。
-func (col Colors) StatusColors(s Status) (bg, fg ui.Color) {
-	switch s {
-	case StatusSuccess:
-		return col.Success, col.SuccessFg
-	case StatusWarning:
-		return col.Warning, col.WarningFg
-	case StatusDanger:
-		return col.Danger, col.DangerFg
-	case StatusInfo:
-		return col.Accent, col.AccentFg
-	default:
-		return col.Muted, col.MutedForeground
-	}
-}
-
-// Space 返回按主题基准缩放后的间距（units 为倍数），随系统字号变化。
-func Space(c *ui.Context, units float32) float32 { return c.Theme().Space(units) }
-
-// RadiusKind 是常用圆角档位，映射到主题 Radius 的倍数，避免各组件各写像素。
+// RadiusKind 是常用圆角档位，避免各组件各写像素。
 type RadiusKind uint8
 
 const (
-	RadiusSm RadiusKind = iota
+	RadiusXs RadiusKind = iota
+	RadiusSm
 	RadiusMd
 	RadiusLg
+	RadiusXl
 	RadiusFull
 )
 
-// Radius 返回某档圆角的像素值。Full 用一个足够大的值配合裁剪得到胶囊/圆形。
+// Radius 返回某档圆角的像素值：以主题（或设计语言）的基准为中心，
+// 相邻档位差 2/4 DIP。基准变大时小圆角不会跟着变大，
+// 因此密集面板仍然保持紧凑。
 func Radius(c *ui.Context, kind RadiusKind) float32 {
-	r := c.Theme().Radius
+	r := Metrics().Radius
 	if r <= 0 {
-		r = 6
+		if t := c.Theme(); t != nil && t.Radius > 0 {
+			r = t.Radius
+		} else {
+			r = 6
+		}
 	}
 	switch kind {
+	case RadiusXs:
+		return max(0, r-4)
 	case RadiusSm:
-		return r * .66
+		return max(0, r-2)
 	case RadiusMd:
 		return r
 	case RadiusLg:
-		return r * 1.66
+		return r + 4
+	case RadiusXl:
+		return r + 8
 	default:
-		return 1e4
+		return hugeRadius
 	}
 }
 
 // FontSize 按 em 倍数返回字号（配合 ui.Element.FontSize），随主题字号缩放。
-func FontSize(c *ui.Context, rem float32) float32 { return c.Theme().Rem(rem) }
+func FontSize(c *ui.Context, rem float32) float32 {
+	if t := c.Theme(); t != nil {
+		return t.Rem(rem)
+	}
+	return rem * 14
+}
 
 // seriesPalette 是图表/色板用的分类色：一组明暗下都可分辨的色相，索引循环取用。
 // 这是刻意固定的类别调色板（非主题派生），与 d3 category 同理。

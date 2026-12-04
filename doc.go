@@ -9,7 +9,8 @@
 //
 // # 包边界
 //
-// theme    语义 token 层：从 c.Theme() 派生颜色/间距/圆角/字阶/状态/分类色。
+// theme    token 层：颜色每帧从 c.Theme() 派生，度量、字阶、动效、效果与投影
+// 作为「设计语言」在启动时用 Use 发布一次，组件只读不写。
 // icons/lucide  内置 Lucide 图标，每个返回 *ui.SVG，同名的解析一次并缓存。
 // components    基础组件（含浮层、拖拽面板），读 theme token 与 lucide 图标。
 // date          日历与日期/时间族，含状态机与键盘导航。
