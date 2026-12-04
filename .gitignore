@@ -1,0 +1,26 @@
+# 编译产物
+*.exe
+*.dll
+*.so
+*.dylib
+iotgo-mygo
+gallery
+
+# 测试产物
+*.test
+*.out
+coverage.html
+
+# 编辑器
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 系统
+Thumbs.db
+.DS_Store
+
+# MyGo 调试帧输出
+MM_FRAMES/
+frames-check/
