@@ -13,6 +13,74 @@ func tabs(component, label string, names []string, active *int) {
 	}
 }
 
+// TabPlacement is which edge a bar runs along.
+type TabPlacement uint8
+
+const (
+	// TabPlacementAuto keeps each bar's own edge.
+	TabPlacementAuto TabPlacement = iota
+	TabPlacementTop
+	TabPlacementBottom
+	TabPlacementLeft
+	TabPlacementRight
+)
+
+// TabJustify spreads tabs across the bar's main axis.
+type TabJustify uint8
+
+const (
+	// TabJustifyAuto keeps each bar's own spread.
+	TabJustifyAuto TabJustify = iota
+	TabJustifyStart
+	TabJustifyCenter
+	TabJustifyEnd
+	TabJustifyBetween
+	TabJustifyFill
+)
+
+// barAxis maps a placement onto the engine axis.
+func barAxis(p TabPlacement, fallback tabAxis) tabAxis {
+	switch p {
+	case TabPlacementTop:
+		return axisTop
+	case TabPlacementBottom:
+		return axisBottom
+	case TabPlacementLeft:
+		return axisLeft
+	case TabPlacementRight:
+		return axisRight
+	default:
+		return fallback
+	}
+}
+
+// barJustify maps a justify onto the engine value.
+func barJustify(j TabJustify, fallback tabJust) tabJust {
+	switch j {
+	case TabJustifyStart:
+		return justifyStart
+	case TabJustifyCenter:
+		return justifyCenter
+	case TabJustifyEnd:
+		return justifyEnd
+	case TabJustifyBetween:
+		return justifyBetween
+	case TabJustifyFill:
+		return justifyFill
+	default:
+		return fallback
+	}
+}
+
+// tabItems maps plain names onto engine items.
+func tabItems(names []string) []tabItem {
+	items := make([]tabItem, len(names))
+	for i, name := range names {
+		items[i] = tabItem{Label: name}
+	}
+	return items
+}
+
 // underlined styles one tab; extra, if set, follows the name.
 func underlined(c *ui.Context, tab ui.Element, name string, on bool, id uint64, extra func()) ui.Element {
 	t := c.Theme()

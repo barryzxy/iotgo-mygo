@@ -6,33 +6,36 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+// PillTabsOptions tune PillTabs.
+type PillTabsOptions struct {
+	Placement TabPlacement
+	Justify   TabJustify
+	NoSlide   bool
+	Prefix    func(c *ui.Context)
+	Suffix    func(c *ui.Context)
+	Leading   func(c *ui.Context, i int, size float32)
+	Trailing  func(c *ui.Context, i int, size float32)
+}
+
 // PillTabs are tabs whose pill slides to the chosen one.
-func PillTabs(c *ui.Context, label string, names []string, active *int) ui.Element {
+func PillTabs(c *ui.Context, label string, names []string, active *int, o PillTabsOptions) ui.Element {
 	tabs("PillTabs", label, names, active)
-	t := c.Theme()
-	shown := *active
-	parts := ui.TabsBase(c, active, len(names))
-	root := parts.List.Label(label).AlignSelf(ui.Start).Gap(t.Space(0.5)).Padding(t.Space(0.5)).Radius(999).Background(t.Surface)
-	id := root.ID()
-	root.Children(func() {
-		for i, name := range names {
-			c.Key(i)
-			tab := parts.Tab(i).Radius(999)
-			fg := t.TextMuted
-			if i == shown || tab.Hovered() {
-				fg = t.Text
-			}
-			tab.TextColor(tab.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
-				stack(c, i == shown, func() ui.Element {
-					return ui.Box(c).Radius(999).Background(t.Background).Shadow(0, 1, 2, 0, kit.Shade(0.12)).Transition(glide(id))
-				}, func() ui.Element {
-					return ui.Box(c).Padding(t.Space(1.5), t.Space(4)).Children(func() { ui.Text(c, name).SingleLine() })
-				})
-			})
-		}
+	res := drawTabs(c, active, tabItems(names), tabsConfig{
+		look:     lookSegment,
+		axis:     barAxis(o.Placement, axisTop),
+		just:     barJustify(o.Justify, justifyStart),
+		flow:     flowNone,
+		noSlide:  o.NoSlide,
+		prefix:   o.Prefix,
+		suffix:   o.Suffix,
+		leading:  o.Leading,
+		trailing: o.Trailing,
 	})
-	if kit.Changed(root, sound.Select) {
+	res.list.Label(label)
+	if res.changed {
+		res.root.SetChanged()
+		sound.Play(sound.Select)
 		kit.Log("PillTabs", "picked", "index", *active)
 	}
-	return root
+	return res.root
 }

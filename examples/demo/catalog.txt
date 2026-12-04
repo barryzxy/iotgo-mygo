@@ -1230,7 +1230,7 @@ C	navigation	AnchorNav	label string; sections []string; section func(i int)	Anch
 C	navigation	AppSwitcher	label string; apps []NavItem; picked *int; open *bool	AppSwitcher opens a grid of apps from an icon button.	string
 C	navigation	BackLink	label string	BackLink is an arrow and label; hover nudges it.	string
 C	navigation	BottomTabs	label string; list []NavItem; active *int	BottomTabs are mobile tabs; the active icon bounces.	string
-C	navigation	ClosableTabs	label string; names *[]string; active *int; o ClosableTabsOptions	ClosableTabs are tabs that close and add.	string
+C	navigation	ClosableTabs	label string; names *[]string; active *int; o ClosableTabsOptions	ClosableTabs are card tabs that close and add.	string
 C	navigation	CollapsibleNav	label string; list []NavItem; active *int; open *bool; o CollapsibleNavOptions	CollapsibleNav folds a side nav to icons.	string
 C	navigation	Commander	label string; commands []string; chosen *int; o CommanderOptions	Commander is a searchable command list; the highlight slides.	string
 C	navigation	Crumbs	label string; path []string; chosen *int; o CrumbsOptions	Crumbs is a path; its middle folds away.	string
@@ -1255,7 +1255,7 @@ C	navigation	PageIndicator	label string; page *int; n int; o PageIndicatorOption
 C	navigation	Pager	label string; page *int; pages int; o PagerOptions	Pager steps pages around "Page x of y".	string
 C	navigation	PagerDots	label string; page *int; n int; o PagerDotsOptions	PagerDots are dots for pages; the active one widens.	string
 C	navigation	Pagination	label string; page *int; pages int; o PaginationOptions	Pagination lists pages with gaps; the current pops.	string
-C	navigation	PillTabs	label string; names []string; active *int	PillTabs are tabs whose pill slides to the chosen one.	string
+C	navigation	PillTabs	label string; names []string; active *int; o PillTabsOptions	PillTabs are tabs whose pill slides to the chosen one.	string
 C	navigation	QuickLinks	label string; links []NavItem; picked *int	QuickLinks is a grid of lifting icon tiles.	string
 C	navigation	RecentNav	label string; r *ui.Router; open *bool; o RecentNavOptions	RecentNav is back, forward and a menu of recent pages.	string
 C	navigation	RelatedNav	title string; links []string; picked *int	RelatedNav is a titled list of links after content.	string
@@ -1273,8 +1273,8 @@ C	navigation	TOC	label string; headings []string; section func(i int); o TOCOpti
 C	navigation	TabBarBadges	label string; names []string; counts []int; active *int	TabBarBadges are tabs with count badges whose digits roll.	string
 C	navigation	ToTop	label string; st *ui.ScrollState; o ToTopOptions	ToTop appears past a scroll and scrolls st back up.	string
 C	navigation	TopBar	title string; o TopBarOptions; actions func()	TopBar is a title between back and actions; titles cross-fade.	string
-C	navigation	UnderlineTabs	label string; names []string; active *int	UnderlineTabs are tabs whose underline slides to the chosen one.	string
-C	navigation	VerticalTabs	label string; names []string; active *int	VerticalTabs are tabs in a column; the indicator slides.	string
+C	navigation	UnderlineTabs	label string; names []string; active *int; o UnderlineTabsOptions	UnderlineTabs are tabs whose underline slides to the chosen one.	string
+C	navigation	VerticalTabs	label string; names []string; active *int; o VerticalTabsOptions	VerticalTabs are tabs in a column; the indicator slides.	string
 C	navigation	ViewSwitch	label string; view *int; o ViewSwitchOptions	ViewSwitch picks a list, grid or board view by icon.	string
 C	navigation	WizardNav	label string; step *int; n int; o WizardNavOptions	WizardNav is back, step dots and next or finish.	string
 C	navigation	WorkspaceSwitcher	label string; spaces []string; picked *int; open *bool	WorkspaceSwitcher picks a workspace from a list with avatars.	string
@@ -1799,6 +1799,17 @@ K	motion	Bottom	Side
 K	motion	End			
 K	motion	Start			
 K	motion	Top			
+K	navigation	TabJustifyAuto	TabJustify	TabJustifyAuto keeps each bar's own spread.	
+K	navigation	TabJustifyBetween			
+K	navigation	TabJustifyCenter			
+K	navigation	TabJustifyEnd			
+K	navigation	TabJustifyFill			
+K	navigation	TabJustifyStart			
+K	navigation	TabPlacementAuto	TabPlacement	TabPlacementAuto keeps each bar's own edge.	
+K	navigation	TabPlacementBottom			
+K	navigation	TabPlacementLeft			
+K	navigation	TabPlacementRight			
+K	navigation	TabPlacementTop			
 K	project	Doing			
 K	project	Done			
 K	project	High			
@@ -3194,13 +3205,18 @@ T	navigation	PageIndicatorOptions	Back, Forth string (Back and Forth name the ar
 T	navigation	PagerDotsOptions	Page string (Page names a dot; %d is its number.)		
 T	navigation	PagerOptions	Prev, Next, Format string (Prev, Next name arrows; Format writes the page.)		
 T	navigation	PaginationOptions	Prev, Next, Page string (Prev, Next name arrows; Page names a page.)		
+T	navigation	PillTabsOptions	Placement TabPlacement; Justify TabJustify; NoSlide bool; Prefix func(c *ui.Context); Suffix func(c *ui.Context); Leading func(c *ui.Context, i int, size float32); Trailing func(c *ui.Context, i int, size float32)		
 T	navigation	RecentNavOptions	Back, Forward, Recent string		
 T	navigation	ScrollTabsOptions	Back, Forth string (Back and Forth name the arrow buttons.)		
 T	navigation	SortMenuOptions	Ascending, Descending string		
 T	navigation	Step	Title, Detail string		
 T	navigation	TOCOptions	Title string (Title heads the list of headings.)		
+T	navigation	TabJustify	uint8		
+T	navigation	TabPlacement	uint8		
 T	navigation	ToTopOptions	After float32 (After is how far down the button appears.)		
 T	navigation	TopBarOptions	Back string (Back names the back button.)		
+T	navigation	UnderlineTabsOptions	Placement TabPlacement; Justify TabJustify; NoSlide bool; Prefix func(c *ui.Context); Suffix func(c *ui.Context); Leading func(c *ui.Context, i int, size float32); Trailing func(c *ui.Context, i int, size float32)		
+T	navigation	VerticalTabsOptions	Placement TabPlacement; Justify TabJustify; NoSlide bool; Prefix func(c *ui.Context); Suffix func(c *ui.Context); Leading func(c *ui.Context, i int, size float32); Trailing func(c *ui.Context, i int, size float32)		
 T	navigation	ViewSwitchOptions	List, Grid, Board string		
 T	navigation	WizardNavOptions	Back, Next, Finish string		
 T	navigation	ZoomControlOptions	Min, Max, Step, FitTo float64; Out, In, Fit string		

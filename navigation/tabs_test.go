@@ -12,9 +12,13 @@ import (
 func TestTabsSlide(t *testing.T) {
 	names := []string{"One", "Two", "Three"}
 	for name, build := range map[string]func(*ui.Context, *int) ui.Element{
-		"UnderlineTabs": func(c *ui.Context, a *int) ui.Element { return UnderlineTabs(c, "Tabs", names, a) },
-		"PillTabs":      func(c *ui.Context, a *int) ui.Element { return PillTabs(c, "Tabs", names, a) },
-		"VerticalTabs":  func(c *ui.Context, a *int) ui.Element { return VerticalTabs(c, "Tabs", names, a) },
+		"UnderlineTabs": func(c *ui.Context, a *int) ui.Element {
+			return UnderlineTabs(c, "Tabs", names, a, UnderlineTabsOptions{})
+		},
+		"PillTabs": func(c *ui.Context, a *int) ui.Element { return PillTabs(c, "Tabs", names, a, PillTabsOptions{}) },
+		"VerticalTabs": func(c *ui.Context, a *int) ui.Element {
+			return VerticalTabs(c, "Tabs", names, a, VerticalTabsOptions{})
+		},
 	} {
 		active := 0
 		tt := ui.NewTester(func(c *ui.Context) { build(c, &active) }, 500, 300)
