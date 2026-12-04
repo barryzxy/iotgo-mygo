@@ -56,12 +56,22 @@ type App struct {
 	broken map[string]string // 自动造参失败的组件与原因
 	halted bool              // 本轮已有一个组件把绘制栈炸了，后面的卡片下一帧再试
 
+	// iconed / texts / attempts 是造参的自学机制：图标名之类的参数从名字推不出来，
+	// 就等组件 panic 把填错的文本喊出来，记住是哪一位，下一帧换个造法。
+	iconed   map[string]map[string]bool     // 组件 -> 要填图标名的参数路径
+	texts    map[string]map[string][]string // 组件 -> 造出的文本 -> 填过的路径
+	attempts map[string]int                 // 同一件学几次就罢手，别反复重画
+
 	pkgs  []string // 出现过的包名，按字母序
 	items []comp   // 能自动渲染的组件
 }
 
 func newApp() *App {
-	a := &App{accent: -1, holds: map[string]any{}, broken: map[string]string{}, volume: sound.Volume(), cues: sound.Enabled()}
+	a := &App{
+		accent: -1, holds: map[string]any{}, broken: map[string]string{},
+		iconed: map[string]map[string]bool{}, texts: map[string]map[string][]string{},
+		attempts: map[string]int{}, volume: sound.Volume(), cues: sound.Enabled(),
+	}
 	seen := map[string]bool{}
 	for _, w := range comps {
 		if !seen[w.pkg] {
@@ -117,7 +127,7 @@ func callable(w comp) bool {
 	}
 	s := &seeder{app: &App{holds: map[string]any{}}}
 	for i := 1; i < t.NumIn(); i++ {
-		if !s.ok(t.In(i), 0) {
+		if !s.ok(t.In(i), s.argAt(i)) {
 			return false
 		}
 	}

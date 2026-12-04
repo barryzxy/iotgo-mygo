@@ -15,7 +15,7 @@ import (
 
 const root = "../.."
 
-var skipDirs = map[string]bool{".git": true, "node_modules": true, "dist": true, "icon/svg": true}
+var skipDirs = map[string]bool{".git": true, "node_modules": true, "dist": true, "icon/svg": true, "tmp": true}
 
 // exempt 是行数规则白名单：许可证文件装的是法律全文，六百多行是正常形态（本仓
 // 当前没带 LICENSE，但补回来时不该被这条规则拦住）；icons_gen.go 由脚本
