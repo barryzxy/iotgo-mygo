@@ -4,7 +4,7 @@
 *.so
 *.dylib
 iotgo-mygo
-gallery
+/gallery
 
 # 测试产物
 *.test
