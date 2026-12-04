@@ -1,0 +1,322 @@
+# navigation
+
+> 由 `go run ./tools/demogen -api docs/api` 生成，请勿手改。
+
+## 组件
+
+### `AccordionNav(c *ui.Context, label string; gs []LinkGroup; picked *[2]int; opened *int)`
+
+AccordionNav opens one group of links at once.
+
+### `AccountNav(c *ui.Context, name string; image *ui.Bitmap; items []string; picked *int; open *bool)`
+
+AccountNav is an avatar opening an account menu.
+
+### `AnchorNav(c *ui.Context, label string; sections []string; section func(i int))`
+
+AnchorNav is section links that scroll to their sections below.
+
+### `AppSwitcher(c *ui.Context, label string; apps []NavItem; picked *int; open *bool)`
+
+AppSwitcher opens a grid of apps from an icon button.
+
+### `BackLink(c *ui.Context, label string)`
+
+BackLink is an arrow and label; hover nudges it.
+
+### `BottomTabs(c *ui.Context, label string; list []NavItem; active *int)`
+
+BottomTabs are mobile tabs; the active icon bounces.
+
+### `ClosableTabs(c *ui.Context, label string; names *[]string; active *int; o ClosableTabsOptions)`
+
+ClosableTabs are card tabs that close and add.
+
+### `CollapsibleNav(c *ui.Context, label string; list []NavItem; active *int; open *bool; o CollapsibleNavOptions)`
+
+CollapsibleNav folds a side nav to icons.
+
+### `Commander(c *ui.Context, label string; commands []string; chosen *int; o CommanderOptions)`
+
+Commander is a searchable command list; the highlight slides.
+
+### `Crumbs(c *ui.Context, label string; path []string; chosen *int; o CrumbsOptions)`
+
+Crumbs is a path; its middle folds away.
+
+### `DockBar(c *ui.Context, label string; apps []NavItem; opened *int)`
+
+DockBar is a bottom dock whose icons magnify by pointer.
+
+### `Drilldown(c *ui.Context, label string; list []Node; chosen *string; trail *[]string; o DrilldownOptions)`
+
+Drilldown slides into submenus; a back row leads out.
+
+### `FileNav(c *ui.Context, label string; list []Node; chosen *string; open map[string]bool)`
+
+FileNav is a folder tree with icons by file kind.
+
+### `FilterBar(c *ui.Context, label string; options []string; selected *[]string; o FilterBarOptions)`
+
+FilterBar is filter chips with a clear-all.
+
+### `FloatingNav(c *ui.Context, label string; links []string; active *int; st *ui.ScrollState; o FloatingNavOptions)`
+
+FloatingNav is a pill nav sliding down past After.
+
+### `FooterNav(c *ui.Context, label string; gs []LinkGroup; picked *[2]int)`
+
+FooterNav is columns of links under titles.
+
+### `IconToolbar(c *ui.Context, label string; groups [][]NavItem; used *[2]int)`
+
+IconToolbar is groups of icon buttons with tooltips.
+
+### `InfiniteList(c *ui.Context, label string; count int; loading bool; item func(i int); more func(); o InfiniteListOptions)`
+
+InfiniteList asks for more near its end.
+
+### `KeyHints(c *ui.Context, label string; hints []KeyHint)`
+
+KeyHints is a footer of shortcut hints.
+
+### `LanguageMenu(c *ui.Context, label string; langs []string; chosen *int; open *bool)`
+
+LanguageMenu lists languages with a check on the chosen one.
+
+### `LoadMore(c *ui.Context, label string; shown *int; total int; item func(i int); o LoadMoreOptions)`
+
+LoadMore shows items and a button for more.
+
+### `MegaMenu(c *ui.Context, label string; gs []LinkGroup; picked *[2]int; open *bool)`
+
+MegaMenu opens a wide panel of grouped links.
+
+### `MenuStrip(c *ui.Context, label string; menus []LinkGroup; picked *[2]int; opened *int)`
+
+MenuStrip is a bar of titles opening links.
+
+### `NavDropdown(c *ui.Context, label string; links []string; picked *int; open *bool)`
+
+NavDropdown is a link that opens a panel of sublinks.
+
+### `NavRail(c *ui.Context, label string; list []NavItem; active *int)`
+
+NavRail is a narrow rail: icons with labels under them.
+
+### `NavTree(c *ui.Context, label string; list []Node; chosen *string; open map[string]bool)`
+
+NavTree is nested links that expand; open holds folder paths.
+
+### `Navbar(c *ui.Context, brand string; links []string; active *int; actions func())`
+
+Navbar is a brand, links and actions; the underline slides.
+
+### `PageIndicator(c *ui.Context, label string; page *int; n int; o PageIndicatorOptions)`
+
+PageIndicator shows "3 / 10" between arrows; digits roll.
+
+### `Pager(c *ui.Context, label string; page *int; pages int; o PagerOptions)`
+
+Pager steps pages around "Page x of y".
+
+### `PagerDots(c *ui.Context, label string; page *int; n int; o PagerDotsOptions)`
+
+PagerDots are dots for pages; the active one widens.
+
+### `Pagination(c *ui.Context, label string; page *int; pages int; o PaginationOptions)`
+
+Pagination lists pages with gaps; the current pops.
+
+### `PillTabs(c *ui.Context, label string; names []string; active *int; o PillTabsOptions)`
+
+PillTabs are tabs whose pill slides to the chosen one.
+
+### `QuickLinks(c *ui.Context, label string; links []NavItem; picked *int)`
+
+QuickLinks is a grid of lifting icon tiles.
+
+### `RecentNav(c *ui.Context, label string; r *ui.Router; open *bool; o RecentNavOptions)`
+
+RecentNav is back, forward and a menu of recent pages.
+
+### `RelatedNav(c *ui.Context, title string; links []string; picked *int)`
+
+RelatedNav is a titled list of links after content.
+
+### `RouterTabs(c *ui.Context, label string; r *ui.Router; pages []Page; page func(rt *ui.Route))`
+
+RouterTabs are tabs over r's pages, which slide.
+
+### `ScrollTabs(c *ui.Context, label string; names []string; active *int; o ScrollTabsOptions)`
+
+ScrollTabs are overflowing tabs with arrow buttons.
+
+### `SectionSwitch(c *ui.Context, label string; names []string; active *int; section func(i int))`
+
+SectionSwitch is segments over sections; the section slides.
+
+### `SegmentNav(c *ui.Context, label string; r *ui.Router; pages []Page)`
+
+SegmentNav is a segmented header pushing r's pages.
+
+### `SideNav(c *ui.Context, label string; list []NavItem; active *int)`
+
+SideNav is a column of destinations; the highlight slides.
+
+### `Sitemap(c *ui.Context, label string; list []Node; picked *string)`
+
+Sitemap is a nested page list fading in.
+
+### `SkipLink(c *ui.Context, label string; target *ui.Handle)`
+
+SkipLink opens while focused and moves focus to target.
+
+### `SortMenu(c *ui.Context, label string; keys []string; key *int; desc *bool; open *bool; o SortMenuOptions)`
+
+SortMenu picks a sort key and direction; the arrow turns.
+
+### `StepperNav(c *ui.Context, label string; steps []Step; current *int)`
+
+StepperNav is vertical steps with descriptions; lines fill.
+
+### `Steps(c *ui.Context, label string; steps []string; current *int)`
+
+Steps are numbered steps joined by filling lines.
+
+### `TOC(c *ui.Context, label string; headings []string; section func(i int); o TOCOptions)`
+
+TOC lists headings beside their sections; the marker follows scrolling.
+
+### `TabBarBadges(c *ui.Context, label string; names []string; counts []int; active *int)`
+
+TabBarBadges are tabs with count badges whose digits roll.
+
+### `ToTop(c *ui.Context, label string; st *ui.ScrollState; o ToTopOptions)`
+
+ToTop appears past a scroll and scrolls st back up.
+
+### `TopBar(c *ui.Context, title string; o TopBarOptions; actions func())`
+
+TopBar is a title between back and actions; titles cross-fade.
+
+### `UnderlineTabs(c *ui.Context, label string; names []string; active *int; o UnderlineTabsOptions)`
+
+UnderlineTabs are tabs whose underline slides to the chosen one.
+
+### `VerticalTabs(c *ui.Context, label string; names []string; active *int; o VerticalTabsOptions)`
+
+VerticalTabs are tabs in a column; the indicator slides.
+
+### `ViewSwitch(c *ui.Context, label string; view *int; o ViewSwitchOptions)`
+
+ViewSwitch picks a list, grid or board view by icon.
+
+### `WizardNav(c *ui.Context, label string; step *int; n int; o WizardNavOptions)`
+
+WizardNav is back, step dots and next or finish.
+
+### `WorkspaceSwitcher(c *ui.Context, label string; spaces []string; picked *int; open *bool)`
+
+WorkspaceSwitcher picks a workspace from a list with avatars.
+
+### `ZoomControl(c *ui.Context, label string; zoom *float64; o ZoomControlOptions)`
+
+ZoomControl is minus, a rolling percent, plus and fit.
+
+## 类型
+
+### `type ClosableTabsOptions { Add, Close, Untitled string (Add names the add button; Close and Untitled format names.) }`
+
+### `type CollapsibleNavOptions { Collapse, Expand string (Collapse and Expand name the toggle button.) }`
+
+### `type CommanderOptions { Empty string (Empty shows when no command matches.) }`
+
+### `type CrumbsOptions { Max int (Max shows at most this many crumbs; 4 when zero.); More string (More names the menu holding the hidden crumbs.) }`
+
+### `type DrilldownOptions { Back string (Back names the row leading up.) }`
+
+### `type FilterBarOptions { Clear string (Clear names the clear-all button.) }`
+
+### `type FloatingNavOptions { After float32 (After is how far down the pill appears.) }`
+
+### `type InfiniteListOptions { Loading string (Loading names the spinner row.) }`
+
+### `type KeyHint { Keys []string; Label string }`
+
+### `type LinkGroup { Title string; Links []string }`
+
+### `type LoadMoreOptions { Step int (Step is shown per click; 10 when zero.); More string (More is the button's copy.) }`
+
+### `type NavItem { Label, Icon string }`
+
+### `type Node { Label string; Children []Node }`
+
+### `type Page { Name, Path string }`
+
+### `type PageIndicatorOptions { Back, Forth string (Back and Forth name the arrows.) }`
+
+### `type PagerDotsOptions { Page string (Page names a dot; %d is its number.) }`
+
+### `type PagerOptions { Prev, Next, Format string (Prev, Next name arrows; Format writes the page.) }`
+
+### `type PaginationOptions { Prev, Next, Page string (Prev, Next name arrows; Page names a page.) }`
+
+### `type PillTabsOptions { Placement TabPlacement; Justify TabJustify; NoSlide bool; Prefix func(c *ui.Context); Suffix func(c *ui.Context); Leading func(c *ui.Context, i int, size float32); Trailing func(c *ui.Context, i int, size float32) }`
+
+### `type RecentNavOptions { Back, Forward, Recent string }`
+
+### `type ScrollTabsOptions { Back, Forth string (Back and Forth name the arrow buttons.) }`
+
+### `type SortMenuOptions { Ascending, Descending string }`
+
+### `type Step { Title, Detail string }`
+
+### `type TOCOptions { Title string (Title heads the list of headings.) }`
+
+### `type TabJustify { uint8 }`
+
+### `type TabPlacement { uint8 }`
+
+### `type ToTopOptions { After float32 (After is how far down the button appears.) }`
+
+### `type TopBarOptions { Back string (Back names the back button.) }`
+
+### `type UnderlineTabsOptions { Placement TabPlacement; Justify TabJustify; NoSlide bool; Prefix func(c *ui.Context); Suffix func(c *ui.Context); Leading func(c *ui.Context, i int, size float32); Trailing func(c *ui.Context, i int, size float32) }`
+
+### `type VerticalTabsOptions { Placement TabPlacement; Justify TabJustify; NoSlide bool; Prefix func(c *ui.Context); Suffix func(c *ui.Context); Leading func(c *ui.Context, i int, size float32); Trailing func(c *ui.Context, i int, size float32) }`
+
+### `type ViewSwitchOptions { List, Grid, Board string }`
+
+### `type WizardNavOptions { Back, Next, Finish string }`
+
+### `type ZoomControlOptions { Min, Max, Step, FitTo float64; Out, In, Fit string }`
+
+## 常量
+
+### `TabJustifyAuto TabJustify`
+
+TabJustifyAuto keeps each bar's own spread.
+
+### `TabJustifyBetween `
+
+### `TabJustifyCenter `
+
+### `TabJustifyEnd `
+
+### `TabJustifyFill `
+
+### `TabJustifyStart `
+
+### `TabPlacementAuto TabPlacement`
+
+TabPlacementAuto keeps each bar's own edge.
+
+### `TabPlacementBottom `
+
+### `TabPlacementLeft `
+
+### `TabPlacementRight `
+
+### `TabPlacementTop `
+

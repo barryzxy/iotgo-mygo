@@ -22,11 +22,11 @@ var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 
 // 约束，仍然要满足分层要求。
 var ours = map[string]bool{".": true, "theme": true, "icons": true, "icons/lucide": true,
 	"internal": true, "internal/archtest": true, "components": true, "examples": true,
-	"examples/demo": true, "tools/demogen": true, "packager": true}
+	"examples/demo": true, "tools/demogen": true, "tools/genshots": true, "packager": true}
 
 func init() {
 	for p, t := range map[string]int{".": 0, "theme": 0, "icons": 0, "icons/lucide": 0, "components": 2,
-		"examples": 6, "examples/demo": 6, "tools": 6, "tools/demogen": 6} {
+		"examples": 6, "examples/demo": 6, "tools": 6, "tools/demogen": 6, "tools/genshots": 6} {
 		tiers[p] = t
 	}
 	for t, pkgs := range map[int]string{

@@ -4,6 +4,8 @@
 //	go run ./tools/demogen -catalog examples/demo/catalog.txt
 //	# 注册表（可反射调用的组件表，供「示例」页自动渲染）
 //	go run ./tools/demogen -registry examples/demo/registry_gen.go
+//	# 对外 API 文档（每包一个 markdown，供 docs/api 站点）
+//	go run ./tools/demogen -api docs/api
 //
 // 为什么要生成而不是手写：库里有一千五百多个导出组件，手写示例卡片既写不完也
 // 维护不住。demo 于是分成两层——注册表让任意组件都能被自动调用渲染，目录文件让
@@ -53,8 +55,8 @@ func main() {
 	catalog := flag.String("catalog", "", "写出目录文件（制表符分隔）")
 	registry := flag.String("registry", "", "写出组件注册表 Go 文件")
 	flag.Parse()
-	if *catalog == "" && *registry == "" {
-		log.Fatal("demogen: 需要 -catalog 或 -registry")
+	if *catalog == "" && *registry == "" && *apiDir == "" {
+		log.Fatal("demogen: 需要 -catalog、-registry 或 -api")
 	}
 	syms := collect()
 	if *catalog != "" {
@@ -62,6 +64,9 @@ func main() {
 	}
 	if *registry != "" {
 		writeRegistry(*registry, syms)
+	}
+	if *apiDir != "" {
+		writeAPI(*apiDir, syms)
 	}
 }
 

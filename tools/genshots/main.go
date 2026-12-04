@@ -1,0 +1,117 @@
+// Command genshots 是文档截图流水线：把代表性组件离屏渲染成 PNG，供
+// docs/api 各页与 README 引用。
+//
+//	go run ./tools/genshots -out docs/shots
+//
+// 为什么用手写展示闭包而不是像 demo 那样反射全库：demo 要在交互里靠造参与
+// 报错回-learning 逐件试渲染，产物是给「人」翻的活页面；文档截图要的是一组
+// 稳定、可复现、每帧一致的样张，明确画出哪几个件即可，多而糊不如少而清。
+//
+// 渲染走 ui.Tester 的离屏软渲染（NewTester→Frame→Image），不占真实窗口，
+// CI 无显示也能出图，每个件各出一张浅色与深色，顺带证明主题轴生效。
+package main
+
+import (
+	"flag"
+	"fmt"
+	"image"
+	"image/png"
+	"log"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/barryzxy/iotgo-mygo/display"
+	"github.com/barryzxy/iotgo-mygo/layout"
+	"github.com/barryzxy/iotgo-mygo/navigation"
+	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/barryzxy/iotgo-mygo/typography"
+	"github.com/egoist/mygo/ui"
+)
+
+// shot 是一张样张：文件名与把组件画进当前父节点的闭包。
+type shot struct {
+	name string
+	draw func(c *ui.Context)
+}
+
+// shots 列出进文档的代表件。闭包只调本仓已验证存在的构造（与 demo 同源），
+// 不脑补参数；需要状态绑定的（Pager）用一个捕获的局部变量喂进去。
+func shots() []shot {
+	return []shot{
+		{"badge", func(c *ui.Context) {
+			display.Badge(c, "运行", display.BadgeOptions{Variant: display.BadgeSuccess})
+			display.Badge(c, "暂停", display.BadgeOptions{Variant: display.BadgeWarning})
+			display.Badge(c, "故障", display.BadgeOptions{Variant: display.BadgeDanger})
+		}},
+		{"tag", func(c *ui.Context) {
+			display.Tag(c, "modbus", display.TagOptions{})
+			display.Tag(c, "mqtt", display.TagOptions{})
+		}},
+		{"heading", func(c *ui.Context) {
+			typography.Title(c, "设备总览")
+			typography.Caption(c, "Caption 说明这一行的用途").TextColor(c.Theme().TextMuted)
+		}},
+		{"pageheader", func(c *ui.Context) {
+			layout.PageHeader(c, "组件示例", layout.PageHeaderOptions{Subtitle: "一行标题加副标题"})
+		}},
+		{"pager", func(c *ui.Context) {
+			page := 2
+			navigation.Pager(c, "分页", &page, 8, navigation.PagerOptions{})
+		}},
+	}
+}
+
+// frame 给一张样张套上主题与容器：先 Base 定明暗，再 Apply 派生 token，
+// 与 demo 的安装点同一套调用，保证样张和活页面一致。
+func frame(dark bool, s shot) func(c *ui.Context) {
+	return func(c *ui.Context) {
+		c.SetTheme(theme.Base(dark))
+		theme.Apply(c, theme.Options{})
+		t := c.Theme()
+		ui.Column(c).Gap(t.Space(3)).Padding(t.Space(4)).Background(t.Background).
+			Children(func() { s.draw(c) })
+	}
+}
+
+// render 离屏取最终画面：先跑一帧把入场动画登记上，再推进一秒把
+// kit.Arrive 一类 200ms 的淡入跑完，否则 Badge/Tag 停在透明起点、拍出来是空白。
+func render(view func(c *ui.Context), w, h int) image.Image {
+	tt := ui.NewTester(view, w, h)
+	tt.Frame()
+	tt.Advance(1500 * time.Millisecond)
+	tt.Frame()
+	return tt.Image()
+}
+
+func main() {
+	out := flag.String("out", "docs/shots", "PNG 输出目录")
+	flag.Parse()
+	if err := os.MkdirAll(*out, 0o755); err != nil {
+		log.Fatal(err)
+	}
+	n := 0
+	for _, s := range shots() {
+		for _, dark := range []bool{false, true} {
+			name := s.name
+			if dark {
+				name += "-dark"
+			}
+			if err := save(filepath.Join(*out, name+".png"), render(frame(dark, s), 480, 180)); err != nil {
+				log.Fatalf("genshots: %s: %v", name, err)
+			}
+			n++
+		}
+	}
+	fmt.Printf("shots: %d png -> %s\n", n, *out)
+}
+
+// save 把画面编成 PNG 落盘，先建父目录。
+func save(path string, img image.Image) error {
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	return png.Encode(f, img)
+}

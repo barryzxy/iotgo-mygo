@@ -1,0 +1,68 @@
+# components
+
+> 由 `go run ./tools/demogen -api docs/api` 生成，请勿手改。
+
+## 组件
+
+### `Hotkey(c *ui.Context, keys string; p HotkeyOptions)`
+
+Hotkey 将以 "+" 连接的快捷键字符串（如 "mod+shift+k"）渲染成键帽行。
+
+### `HotkeyInput(c *ui.Context, value *string; p HotkeyInputOptions)`
+
+HotkeyInput 录制键盘快捷键并写入 *value，格式与 Hotkey 一致（如 "mod+shift+k"）。
+
+### `QRCode(c *ui.Context, text string; p QRCodeOptions)`
+
+QRCode 把 text 渲染为二维码位图。text 为空时绘制占位框。
+
+## 函数
+
+### `FormatHotkey(mods ui.Modifiers; key ui.Key; platform HotkeyPlatform) string, bool`
+
+FormatHotkey 把按下时的 (ui.Modifiers, ui.Key) 格式化为 Hotkey 接受的标准字符串（如 "mod+shift+k"）。
+
+### `HotkeyBinding(keys string; platform HotkeyPlatform) ui.Modifiers, ui.Key, bool`
+
+HotkeyBinding 把 "mod+shift+k" 解析为 (ui.Modifiers, ui.Key, bool)。
+
+## 类型
+
+### `type HotkeyInputOptions { Words *HotkeyInputWords (Words 注入界面文案；nil 时使用内置英文 fallback。); Placeholder string (Placeholder 是没有快捷键时的占位文字；Words 非 nil 时由 Words.Placeholder 覆盖。); ResetValue string (ResetValue 是"恢复默认"目标值；空字符串隐藏恢复按钮。); AllowClear bool (AllowClear 在值非空时显示清空按钮。); Conflicts []string (Conflicts 是已占用的快捷键列表，录制时命中这些值触发 OnConflict 而不写入 value。); OnConflict func(keys string) (OnConflict 在快捷键冲突时调用，传入被拒绝的键串。); Platform HotkeyPlatform (Platform 控制键名风格和 mod 映射。); Disabled bool (Disabled 禁用录制，不允许改变 value。) }`
+
+### `type HotkeyInputWords { Placeholder string (Placeholder 是没有快捷键时显示的文字（如"按下按键录制快捷键"）。); Reset string (Reset 是恢复默认按钮的无障碍名称（如"恢复默认"）。); Clear string (Clear 是清空按钮的无障碍名称（如"清空快捷键"）。); ConflictTip string (ConflictTip 是快捷键冲突时的提示文字（如"与其他快捷键冲突"）。); InvalidTip string (InvalidTip 是无效输入时的提示文字（如"需要修饰键与普通键组合"）。) }`
+
+### `type HotkeyOptions { Variant HotkeyVariant (Variant 选择键帽样式。); Compact bool (Compact 将所有按键合并进一个键帽。); Platform HotkeyPlatform (Platform 决定键名风格；HotkeyAuto 读取当前 OS。) }`
+
+### `type HotkeyPlatform { int }`
+
+### `type HotkeyVariant { int }`
+
+### `type QRCodeOptions { Size float32 (Size 是渲染边长（DIP）；0 使用默认 200。); Level string (Level 是纠错等级；留空默认 "M"。可选 "L" "M" "Q" "H"。); Margin int (Margin 是四周留白模块数（放大比例内的白边）；0 使用默认 2。); Dark, Light ui.Color (Dark/Light 是前景/背景色；零值时分别回退到黑/白。); Alt string (Alt 是无障碍名；空时使用 "QR code"。) }`
+
+## 常量
+
+### `HotkeyApple `
+
+HotkeyApple 强制 Apple 风格（⌘ ⌥ ⇧ ⌃）。
+
+### `HotkeyAuto HotkeyPlatform`
+
+HotkeyAuto 按运行设备自动判断（Apple 平台用 ⌘ 等符号）。
+
+### `HotkeyBorderless `
+
+HotkeyBorderless 以纯文字展示，无边框无背景。
+
+### `HotkeyFilled HotkeyVariant`
+
+HotkeyFilled 用半透明背景填充键帽。
+
+### `HotkeyOther `
+
+HotkeyOther 强制非 Apple 风格（Ctrl Alt Shift）。
+
+### `HotkeyOutlined `
+
+HotkeyOutlined 绘制键帽边框。
+
