@@ -18,8 +18,10 @@ const root = "../.."
 var skipDirs = map[string]bool{".git": true, "node_modules": true, "dist": true, "icon/svg": true}
 
 // exempt 是行数规则白名单：AGPL 许可全文六百多行是法律文本，icons_gen.go 由脚本
-// 从 Lucide SVG 表生成，展开后必然超长（生成的锁文件同理）。
-var exempt = map[string]bool{"go.sum": true, "package-lock.json": true, "LICENSE": true, "icons_gen.go": true}
+// 从 Lucide SVG 表生成，展开后必然超长（生成的锁文件同理）；demo 的两份数据同样是
+// 生成物——一个符号一行，四十四包的导出件摊开就是几千行。
+var exempt = map[string]bool{"go.sum": true, "package-lock.json": true, "LICENSE": true, "icons_gen.go": true,
+	"registry_gen.go": true, "catalog.txt": true}
 
 // walk 遍历本仓源文件；以 . 或 _ 开头的目录整棵跳过（.tmp 下的第三方参考副本不受本仓规则评判）。
 func walk(t *testing.T, visit func(rel string, src []byte)) {

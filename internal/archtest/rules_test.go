@@ -17,14 +17,16 @@ var tiers = map[string]int{"sound": 0, "icon": 0, "kit": 1, "gallery": 6, "cmd/g
 
 // ours 是本仓自研、不是从 CrychicUI 搬来的目录：theme 是它没有的强调色引擎，
 // icons/lucide 是内置图标数据，components 只收留上游没有对应物的二维码与快捷键
-// 件，examples 是 demo 宿主，internal/archtest 是校验器自身。这些目录沿用本仓的
-// 注释与文件组织习惯，不受它的注释与签名规则约束，仍然要满足分层要求。
+// 件，examples 是 demo 宿主，tools/demogen 是给它生成数据的工具，internal/archtest
+// 是校验器自身。这些目录沿用本仓的注释与文件组织习惯，不受它的注释与签名规则
+// 约束，仍然要满足分层要求。
 var ours = map[string]bool{".": true, "theme": true, "icons": true, "icons/lucide": true,
-	"internal": true, "internal/archtest": true, "components": true, "examples": true}
+	"internal": true, "internal/archtest": true, "components": true, "examples": true,
+	"examples/demo": true, "tools/demogen": true}
 
 func init() {
 	for p, t := range map[string]int{".": 0, "theme": 0, "icons": 0, "icons/lucide": 0, "components": 2,
-		"examples": 6, "examples/demo": 6} {
+		"examples": 6, "examples/demo": 6, "tools": 6, "tools/demogen": 6} {
 		tiers[p] = t
 	}
 	for t, pkgs := range map[int]string{
