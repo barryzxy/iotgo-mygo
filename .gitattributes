@@ -1,0 +1,24 @@
+# 统一换行：仓库内一律 LF，避免 core.autocrlf=true 把源码与 embed 资源
+# 在工作区转成 CRLF。icon/svg 下 2159 个文件由 //go:embed 直接进二进制，
+# 字节内容不该随检出平台变化。
+* text=auto eol=lf
+
+# 真正的二进制类型不做任何转换。
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+*.zip binary
+*.xdb binary
+*.exe binary
+*.db binary
+
+# 差分与合并友好。
+*.go diff=go
+*.md text
+*.json text
+*.svg text
