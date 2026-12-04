@@ -60,7 +60,7 @@ func SelectMenu(c *ui.Context, label string, options []string, chosen *int, open
 					root.SetChanged()
 					sound.Play(sound.Select)
 					kit.Log("SelectMenu", "chose", "index", i)
-				}, o.Empty)
+				}, o.Empty, nil)
 		}).Dismissed() {
 			root.SetChanged()
 		}

@@ -1,6 +1,7 @@
 package overlay
 
 import (
+	"github.com/barryzxy/iotgo-mygo/fuzzy"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
@@ -22,6 +23,8 @@ func CommandPalette(c *ui.Context, label string, commands []MenuItem, chosen *in
 	t := c.Theme()
 	root := ui.Box(c)
 	query := searchText(root, *open)
+	// recency lifts recently chosen commands up the list.
+	recency := ui.Local(root, "recency", func() *fuzzy.Recency { return fuzzy.NewRecency() })
 	if c.Shortcut(ui.Cmd, ui.KeyK) && !*open {
 		*open = true
 		root.SetChanged()
@@ -31,10 +34,11 @@ func CommandPalette(c *ui.Context, label string, commands []MenuItem, chosen *in
 		results(c, root, field, *query, len(commands), func(i int) string { return commands[i].Label },
 			func(int) string { return "" }, nil, func(i int) {
 				*chosen, *open = i, false
+				(*recency).Touch(commands[i].Label)
 				root.SetChanged()
 				sound.Play(sound.Select)
 				kit.Log("CommandPalette", "chose", "index", i)
-			}, o.Empty)
+			}, o.Empty, func(i int) float64 { return (*recency).Bonus(commands[i].Label) })
 	}).Dismissed() {
 		root.SetChanged()
 	}

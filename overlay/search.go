@@ -3,6 +3,7 @@ package overlay
 import (
 	"strings"
 
+	"github.com/barryzxy/iotgo-mygo/fuzzy"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/ui"
@@ -33,7 +34,7 @@ func suggest(c *ui.Context, root, field ui.Element, label, query string, n int, 
 			Width(t.Space(64)).Padding(t.Space(1)).Radius(t.Radius).Background(t.Background).Border(1, t.Border).
 			Shadow(0, 8, 24, 0, kit.Shade(0.16)).Role(ui.RoleList).Label(label)
 		kit.Arrive(panel, ui.Pose{Y: -t.Space(1), Fade: 1}, 0).Children(func() {
-			results(c, root, field, query, n, name, func(int) string { return "" }, glyph, choose, empty)
+			results(c, root, field, query, n, name, func(int) string { return "" }, glyph, choose, empty, nil)
 		})
 		if panel.PressedOutside() || field.Shortcut(0, ui.KeyEscape) {
 			*open = false
@@ -43,7 +44,7 @@ func suggest(c *ui.Context, root, field ui.Element, label, query string, n int, 
 }
 
 // results filters n labels by query; keys move the highlight.
-func results(c *ui.Context, root, field ui.Element, query string, n int, label, group, glyph func(i int) string, choose func(i int), empty string) {
+func results(c *ui.Context, root, field ui.Element, query string, n int, label, group, glyph func(i int) string, choose func(i int), empty string, bonus func(i int) float64) {
 	t := c.Theme()
 	hi := ui.Local(root, "hi", func() int { return 0 })
 	pointed := ui.Local(root, "pointed", func() int { return -1 })
@@ -52,12 +53,18 @@ func results(c *ui.Context, root, field ui.Element, query string, n int, label, 
 	if reveal {
 		*hi, *seen = 0, query
 	}
-	q := strings.ToLower(strings.TrimSpace(query))
-	var matches []int
+	items := make([]fuzzy.Item, n)
 	for i := range n {
-		if strings.Contains(strings.ToLower(label(i)), q) {
-			matches = append(matches, i)
+		b := 0.0
+		if bonus != nil {
+			b = bonus(i)
 		}
+		items[i] = fuzzy.Item{Text: label(i), Group: group(i), Bonus: b}
+	}
+	hits := fuzzy.Search(items, strings.TrimSpace(query))
+	matches := make([]int, len(hits))
+	for k, h := range hits {
+		matches[k] = h.Index
 	}
 	*hi = max(0, min(*hi, len(matches)-1))
 	switch {

@@ -46,7 +46,7 @@ func SpotlightSearch(c *ui.Context, label string, groups []ResultGroup, chosen *
 				root.SetChanged()
 				sound.Play(sound.Select)
 				kit.Log("SpotlightSearch", "chose", "group", flat[i][0], "index", flat[i][1])
-			}, o.Empty)
+			}, o.Empty, nil)
 	}).Dismissed() {
 		root.SetChanged()
 	}
