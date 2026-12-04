@@ -164,13 +164,19 @@ func firstParam(fn *ast.FuncDecl) string {
 }
 
 // paramsOf 渲染参数表（名字 + 类型）与结果类型，供注册表与目录共用。
+//
+// 一个参数一行，不把同类型的相邻参数合成「label, iconName string」：demo 的反射
+// 造参按参数下标取提示词，合成写法会让下标与名字错位，图标名被当成标题用。
 func paramsOf(fn *ast.FuncDecl) (ps []string, ret string) {
 	for _, p := range dropContext(fn.Type.Params.List) {
-		names := make([]string, len(p.Names))
-		for i, n := range p.Names {
-			names[i] = n.Name
+		if len(p.Names) == 0 {
+			// 无名字参数（少见）也要占一行，否则后面的下标全偏。
+			ps = append(ps, "arg "+typeString(p.Type))
+			continue
 		}
-		ps = append(ps, strings.Join(names, ", ")+" "+typeString(p.Type))
+		for _, n := range p.Names {
+			ps = append(ps, n.Name+" "+typeString(p.Type))
+		}
 	}
 	if rs := fn.Type.Results; rs != nil {
 		var out []string
