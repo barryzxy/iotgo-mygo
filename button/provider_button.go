@@ -1,6 +1,7 @@
 package button
 
 import (
+	"github.com/barryzxy/iotgo-mygo/brand"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
@@ -17,11 +18,20 @@ func ProviderButton(c *ui.Context, label, iconName string) ui.Element {
 		bg = t.SurfaceHover
 	}
 	root.Background(root.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
-		ui.Icon(c, icon.Must(iconName)).Size(16, 16)
+		providerGlyph(c, iconName)
 		ui.Text(c, label).SingleLine()
 	})
 	if root.Clicked() {
 		sound.Play(sound.Tap)
 	}
 	return root
+}
+
+// providerGlyph draws a brand logo, else a Lucide icon.
+func providerGlyph(c *ui.Context, name string) {
+	if svg := brand.Get(name); svg != nil {
+		ui.Icon(c, svg).Size(16, 16)
+		return
+	}
+	ui.Icon(c, icon.Must(name)).Size(16, 16)
 }

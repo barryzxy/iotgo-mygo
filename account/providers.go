@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/barryzxy/iotgo-mygo/brand"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
@@ -51,9 +52,7 @@ func providerButton(c *ui.Context, provider, format string, on bool) ui.Element 
 	b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
 	return b.Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-			letter := strings.ToUpper(string([]rune(provider)[:1]))
-			ui.Box(c).Size(t.Space(6), t.Space(6)).Shrink(0).Center().Radius(999).Background(ink.Alpha(0.14)).TextColor(ink).
-				Children(func() { ui.Text(c, letter).FontSize(t.Rem(0.75)).Bold().Shrink(0) })
+			providerTile(c, provider, ink)
 			ui.Text(c, fmt.Sprintf(format, provider)).FontSize(t.Rem(0.85)).Bold().Grow(1).MinWidth(0).SingleLine()
 			if on {
 				c.Key("check")
@@ -61,4 +60,17 @@ func providerButton(c *ui.Context, provider, format string, on bool) ui.Element 
 			}
 		})
 	})
+}
+
+// providerTile shows a brand logo, else a letter tile.
+func providerTile(c *ui.Context, provider string, ink ui.Color) {
+	t := c.Theme()
+	if svg := brand.Get(provider); svg != nil {
+		ui.Box(c).Size(t.Space(6), t.Space(6)).Shrink(0).Center().Radius(999).
+			Children(func() { ui.Icon(c, svg).Size(16, 16) })
+		return
+	}
+	letter := strings.ToUpper(string([]rune(provider)[:1]))
+	ui.Box(c).Size(t.Space(6), t.Space(6)).Shrink(0).Center().Radius(999).Background(ink.Alpha(0.14)).TextColor(ink).
+		Children(func() { ui.Text(c, letter).FontSize(t.Rem(0.75)).Bold().Shrink(0) })
 }

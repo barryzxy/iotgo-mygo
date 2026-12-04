@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/barryzxy/iotgo-mygo/flag"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
@@ -51,7 +52,7 @@ func RegionSelect(c *ui.Context, countries []Country, country, region *string, o
 			trigger.Background(trigger.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, max(unit(trigger.Hovered()), unit(*open))), ui.Snappy))
 			trigger.Children(func() {
 				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-					glyph(c, "globe", 16).TextColor(t.Accent)
+					regionFlag(c, *country, t)
 					ui.Text(c, *country).FontSize(t.Rem(0.86)).Bold().Grow(1).MinWidth(0).SingleLine().ContentTransition(ui.ContentTransition{})
 					glyph(c, "chevron-down", 14).TextColor(t.TextMuted).Rotate(trigger.AnimateTo("turn", 180*unit(*open), ui.Snappy))
 				})
@@ -117,4 +118,15 @@ func RegionSelect(c *ui.Context, countries []Country, country, region *string, o
 			}
 		})
 	})
+}
+
+// regionFlag draws a country flag, else the globe glyph.
+func regionFlag(c *ui.Context, name string, t *ui.Theme) {
+	if code, ok := flag.CodeByName(name); ok {
+		if svg := flag.Get(code); svg != nil {
+			ui.Icon(c, svg).Size(16, 16)
+			return
+		}
+	}
+	glyph(c, "globe", 16).TextColor(t.Accent)
 }

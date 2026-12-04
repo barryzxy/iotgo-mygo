@@ -13,7 +13,7 @@ import (
 
 const module = "github.com/barryzxy/iotgo-mygo"
 
-var tiers = map[string]int{"sound": 0, "icon": 0, "kit": 1, "series": 1, "ansi": 1, "flow": 1, "gallery": 6, "cmd/gallery": 7}
+var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 1, "series": 1, "ansi": 1, "flow": 1, "gallery": 6, "cmd/gallery": 7}
 
 // ours 是本仓自研、不是从 CrychicUI 搬来的目录：theme 是它没有的强调色引擎，
 // icons/lucide 是内置图标数据，components 只收留上游没有对应物的二维码与快捷键

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/brand"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -12,7 +13,7 @@ import (
 
 // Model is one choice of a ModelPicker.
 type Model struct {
-	Name, Description, Speed, Cost string
+	Name, Description, Speed, Cost, Provider string
 }
 
 // ModelPicker lists models with speed and cost tags.
@@ -46,7 +47,7 @@ func ModelPicker(c *ui.Context, label string, models []Model, selected *int) ui.
 				if on {
 					ink = t.Accent
 				}
-				tile(c, "sparkles", ink, t.Space(8))
+				modelTile(c, m.Provider, ink, t.Space(8))
 				ui.Column(c).Grow(1).Gap(t.Space(0.5)).Children(func() {
 					ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
 						ui.Text(c, m.Name).Bold().SingleLine()
@@ -72,4 +73,16 @@ func ModelPicker(c *ui.Context, label string, models []Model, selected *int) ui.
 			}
 		}
 	})
+}
+
+// modelTile shows a brand logo, else a sparkles glyph.
+func modelTile(c *ui.Context, provider string, ink ui.Color, side float32) {
+	svg := brand.Get(provider)
+	if svg == nil {
+		tile(c, "sparkles", ink, side)
+		return
+	}
+	t := c.Theme()
+	ui.Box(c).Size(side, side).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).
+		Children(func() { ui.Icon(c, svg).Size(16, 16) })
 }
