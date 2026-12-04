@@ -13,7 +13,7 @@ import (
 
 const module = "github.com/barryzxy/iotgo-mygo"
 
-var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 1, "series": 1, "ansi": 1, "flow": 1, "tonal": 1, "fuzzy": 1, "formula": 1, "mdstream": 1, "tileproj": 1, "gallery": 6, "cmd/gallery": 7}
+var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 1, "series": 1, "ansi": 1, "flow": 1, "tonal": 1, "fuzzy": 1, "formula": 1, "mdstream": 1, "tileproj": 1, "packager": 1, "gallery": 6, "cmd/gallery": 7}
 
 // ours 是本仓自研、不是从 CrychicUI 搬来的目录：theme 是它没有的强调色引擎，
 // icons/lucide 是内置图标数据，components 只收留上游没有对应物的二维码与快捷键
@@ -22,7 +22,7 @@ var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 
 // 约束，仍然要满足分层要求。
 var ours = map[string]bool{".": true, "theme": true, "icons": true, "icons/lucide": true,
 	"internal": true, "internal/archtest": true, "components": true, "examples": true,
-	"examples/demo": true, "tools/demogen": true}
+	"examples/demo": true, "tools/demogen": true, "packager": true}
 
 func init() {
 	for p, t := range map[string]int{".": 0, "theme": 0, "icons": 0, "icons/lucide": 0, "components": 2,
