@@ -31,6 +31,42 @@ func TestWithAccentIsolationAndContrast(t *testing.T) {
 	}
 }
 
+// 强调文字对比度不足时，语义层的状态前景必须能读（Success/Warning/Danger）。
+func TestPaletteStatusReadable(t *testing.T) {
+	var col Colors
+	tt := ui.NewTesterWith(func(c *ui.Context) {
+		col = Palette(c)
+		ui.Box(c)
+	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
+	tt.Frame()
+	for _, s := range []Status{StatusSuccess, StatusWarning, StatusDanger, StatusInfo} {
+		bg, fg := col.StatusColors(s)
+		l1, l2 := relativeLuminance(bg), relativeLuminance(fg)
+		if contrast := (max(l1, l2) + .05) / (min(l1, l2) + .05); contrast < 4.5 {
+			t.Fatalf("状态 %d 前景对比不足：%g", s, contrast)
+		}
+	}
+}
+
+// 分类色必须按索引循环取用，负索引不得越界 panic。
+func TestSeriesColorWraps(t *testing.T) {
+	var first, atLen, last, neg ui.Color
+	tt := ui.NewTesterWith(func(c *ui.Context) {
+		first = SeriesColor(c, 0)
+		atLen = SeriesColor(c, len(seriesPalette))
+		last = SeriesColor(c, len(seriesPalette)-1)
+		neg = SeriesColor(c, -1)
+		ui.Box(c)
+	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
+	tt.Frame()
+	if first != atLen {
+		t.Fatal("索引到末尾未回绕到首色")
+	}
+	if neg != last {
+		t.Fatal("负索引未回绕到末色")
+	}
+}
+
 // shell 主题钩子必须跟随系统明暗和字号，启用强调色不能覆盖高对比度偏好。
 func TestForFollowsPreferences(t *testing.T) {
 	accent := ui.RGB(22, 119, 255)
