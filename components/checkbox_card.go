@@ -71,7 +71,7 @@ func CheckboxCard(c *ui.Context, p CheckboxCardProps) ui.Element {
 					TextColor(pal.MutedForeground).Grow(1).MinWidth(0)
 			}
 		})
-		drawIndicator(c, pal, checked, p.Radio)
+		drawIndicator(c, pal, theme.Space(c, 5), checked, p.Radio, false)
 	})
 
 	if card.Clicked() && !p.Disabled {
@@ -83,23 +83,25 @@ func CheckboxCard(c *ui.Context, p CheckboxCardProps) ui.Element {
 	return card
 }
 
-// drawIndicator 画右上角选中指示器：单选为圆点，多选为方框对勾；
-// 未选中时只画描边空框，保证选中态不单独依赖颜色。
-func drawIndicator(c *ui.Context, pal theme.Colors, checked, radio bool) {
-	box := ui.Box(c).Shrink(0).Size(theme.Space(c, 5), theme.Space(c, 5)).
+// drawIndicator 画选中指示器：单选为圆点，多选为方框对勾；
+// 未选中时只画描边空框，保证选中态不单独依赖颜色。side 是已经算好的
+// 边长（卡片用 theme.Space，表单里的 Checkbox/Radio 用 theme.Icon），
+// 内部尺寸按比例算，不各写一套像素。
+func drawIndicator(c *ui.Context, pal theme.Colors, side float32, checked, radio, hover bool) {
+	b := ui.Box(c).Shrink(0).Size(side, side).
 		Justify(ui.Center).AlignItems(ui.Center).
-		Radius(theme.Radius(c, radioKind(radio))).Border(1.5, indColor(pal, checked)).
+		Radius(theme.Radius(c, radioKind(radio))).Border(theme.Scale(c, 1.5), indColor(pal, checked, hover)).
 		Label(indicatorLabel(radio, checked))
-	box.Children(func() {
+	b.Children(func() {
 		switch {
 		case checked && radio:
-			ui.Box(c).Size(theme.Space(c, 2.5), theme.Space(c, 2.5)).
+			ui.Box(c).Size(side/2, side/2).
 				Radius(theme.Radius(c, theme.RadiusFull)).Background(pal.Accent)
 		case checked:
 			ui.Box(c).Absolute().Left(0).Top(0).Right(0).Bottom(0).
 				Radius(theme.Radius(c, theme.RadiusSm)).Background(pal.Accent)
-			ui.Icon(c, lucide.Check()).Size(theme.Space(c, 3.5), theme.Space(c, 3.5)).
-				TextColor(pal.AccentFg)
+			glyph := side * .7
+			ui.Icon(c, lucide.Check()).Size(glyph, glyph).TextColor(pal.AccentFg)
 		}
 	})
 }
@@ -112,12 +114,15 @@ func radioKind(radio bool) theme.RadiusKind {
 	return theme.RadiusSm
 }
 
-// indColor 返回指示器边框色：选中用强调色，未选中用输入边框色。
-func indColor(pal theme.Colors, checked bool) ui.Color {
-	if checked {
+// indColor 返回指示器边框色：选中用强调色，未选中用输入边框色，
+// 悬停时提前用强调色描边，让「这里可以点」不只靠底色表达。
+func indColor(pal theme.Colors, checked, hover bool) ui.Color {
+	switch {
+	case checked, hover:
 		return pal.Accent
+	default:
+		return pal.Input
 	}
-	return pal.Input
 }
 
 // indicatorLabel 给指示器一个读屏可念的状态名，避免只靠视觉传达。
