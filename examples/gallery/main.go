@@ -1,5 +1,5 @@
 // gallery 是最小原生宿主：go run ./examples/gallery。
-// 它只用原生 MyGo 窗口与 theme/tabsx/icons/components/date/chart，
+// 它只用原生 MyGo 窗口与 theme/navigation/icons/components/date/chart，
 // 不访问设备、网络、账户或数据库。用于逐族演示设计系统的组件契约。
 package main
 
@@ -16,16 +16,16 @@ import (
 	"github.com/barryzxy/iotgo-mygo/components"
 	"github.com/barryzxy/iotgo-mygo/date"
 	"github.com/barryzxy/iotgo-mygo/icons/lucide"
-	"github.com/barryzxy/iotgo-mygo/tabsx"
+	"github.com/barryzxy/iotgo-mygo/navigation"
 	"github.com/barryzxy/iotgo-mygo/theme"
 )
 
-// model 只保存模型与跨帧状态，不持有 Context、Element 或 tabsx.Result。
+// model 只保存模型与跨帧状态，不持有 Context、Element 或 navigation.Result。
 type model struct {
 	selected int
-	items    []tabsx.Item
+	items    []navigation.Item
 	sequence int
-	kind     tabsx.Type
+	kind     navigation.Type
 	color    string
 	accent   ui.Color
 	dark     bool
@@ -57,8 +57,8 @@ type model struct {
 func newModel() *model {
 	zone := time.Now()
 	return &model{
-		items:       []tabsx.Item{{Label: "概览", NoClose: true}, {Label: "主题", NoClose: true}, {Label: "可关闭页签"}},
-		kind:        tabsx.Card,
+		items:       []navigation.Item{{Label: "概览", NoClose: true}, {Label: "主题", NoClose: true}, {Label: "可关闭页签"}},
+		kind:        navigation.Card,
 		color:       "蓝色",
 		accent:      ui.RGB(22, 119, 255),
 		comboValues: []string{"cpu"},
@@ -105,7 +105,7 @@ func (m *model) view(c *ui.Context) {
 			ui.Text(c, "IoTGo 原生组件库").Bold().FontSize(t.Rem(1.5))
 		})
 		ui.Row(c.Key("toolbar")).Gap(t.Space(2)).AlignItems(ui.Center).Shrink(0).Children(func() {
-			for i, kind := range []tabsx.Type{tabsx.Line, tabsx.Bar, tabsx.Card, tabsx.Segment, tabsx.Highlight} {
+			for i, kind := range []navigation.Type{navigation.Line, navigation.Bar, navigation.Card, navigation.Segment, navigation.Highlight} {
 				name := []string{"Line", "Bar", "Card", "Segment", "Highlight"}[i]
 				if ui.Button(c, name).Clicked() {
 					m.kind = kind
@@ -115,9 +115,9 @@ func (m *model) view(c *ui.Context) {
 				m.dark = !m.dark
 			}
 		})
-		r := tabsx.Tabs(c.Key("pages"), &m.selected, m.items, tabsx.Options{
+		r := navigation.Tabs(c.Key("pages"), &m.selected, m.items, navigation.Options{
 			Type: m.kind, Closable: true, Addable: true, KeepScrollbars: true,
-			Words:  tabsx.Words{Close: "关闭页签", Add: "新增页签", More: "更多页签"},
+			Words:  navigation.Words{Close: "关闭页签", Add: "新增页签", More: "更多页签"},
 			Layout: func(e ui.Element) { e.FillWidth() },
 		})
 		if r.Closed >= 0 {
@@ -129,7 +129,7 @@ func (m *model) view(c *ui.Context) {
 		}
 		if r.Added {
 			m.sequence++
-			m.items = append(m.items, tabsx.Item{Label: fmt.Sprintf("新页签 %d", m.sequence)})
+			m.items = append(m.items, navigation.Item{Label: fmt.Sprintf("新页签 %d", m.sequence)})
 			m.selected = len(m.items) - 1
 		}
 		// 可滚动的组件秀场。

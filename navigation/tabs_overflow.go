@@ -1,4 +1,4 @@
-package tabsx
+package navigation
 
 import (
 	"math"

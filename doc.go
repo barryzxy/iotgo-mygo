@@ -15,7 +15,7 @@
 // components    基础组件（含浮层、拖拽面板），读 theme token 与 lucide 图标。
 // date          日历与日期/时间族，含状态机与键盘导航。
 // chart         图表族，建在原生 ui/chart 上。
-// tabsx         纯 MyGo 页签，只依赖 MyGo。
+// navigation    导航族：页签栏（原 tabsx）、分页、可拖拽侧边导航。
 // 不包含协议、账户、数据库、全局语言状态或应用生命周期管理。
 //
 // # 本地接入
@@ -25,7 +25,7 @@
 //	require github.com/barryzxy/iotgo-mygo v0.0.0
 //	replace github.com/barryzxy/iotgo-mygo => ../iotgo-mygo
 //
-// 按 iotgo-mygo 下的 theme、icons/lucide、components、date、chart、tabsx 导入所需包。
+// 按 iotgo-mygo 下的 theme、icons/lucide、components、date、chart、navigation 导入所需包。
 // examples/gallery 是可编译运行的原生窗口示例：go run ./examples/gallery。
 //
 // # 生命周期与本地化

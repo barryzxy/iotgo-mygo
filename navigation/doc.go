@@ -1,16 +1,18 @@
-// Package tabsx 提供只依赖 MyGo 的原生页签栏；内容面板由宿主按 selected 绘制。
+// Package navigation 放导航族组件：页签栏、分页、可拖拽侧边导航，
+// 后续还会收进面包屑、步骤条与折叠导航。它们只负责「切到哪」，
+// 内容面板由宿主按选中值自行构建。
 //
-// # 使用
+// # 页签的用法
 //
 // selected 保存在应用模型中，调用前用 c.Key 指定组件身份。返回的 Root/List
 // 是当前构建轮的元素，不能保存到模型。新增和关闭只上报，处理时机在 Tabs 返回之后：
 //
-//	result := tabsx.Tabs(c.Key("pages"), &app.selected, app.items, tabsx.Options{
-//		Type: tabsx.Highlight,
+//	result := navigation.Tabs(c.Key("pages"), &app.selected, app.items, navigation.Options{
+//		Type:     navigation.Highlight,
 //		Closable: true,
-//		Addable: true,
-//		Words: tabsx.Words{Close: "关闭页签", Add: "新增页签", More: "更多页签"},
-//		Layout: func(root ui.Element) { root.Grow(1).MinWidth(0) },
+//		Addable:  true,
+//		Words:    navigation.Words{Close: "关闭页签", Add: "新增页签", More: "更多页签"},
+//		Layout:   func(root ui.Element) { root.Grow(1).MinWidth(0) },
 //	})
 //	if result.Closed >= 0 { /* 先确认，再删除模型中的对应项 */ }
 //	if result.Added { /* 打开新增表单 */ }
@@ -21,7 +23,7 @@
 // 点击、方向键和更多菜单的切换，不拦截程序主动修改 selected 或删除后的归一化。
 // 回调必须是同步判定；异步保存/确认由宿主返回 false 后自行处理。
 //
-// # Flex 与插槽
+// # 页签的 Flex 与插槽
 //
 // 默认内容宽度，Overflow: Scroll；Justify: Fill 等分剩余空间。
 // TabLayout 在预设之后调用，可用 Grow/Shrink/Basis/MinWidth/MaxWidth 等覆写
@@ -50,31 +52,31 @@
 //
 // # 原生外观与依赖
 //
-// 对应 Naive UI 的 line/bar/card/segment 外观，另有轻底色 Highlight。
+// 页签对应 Naive UI 的 line/bar/card/segment 外观，另有轻底色 Highlight。
 // 不提供 DOM、CSS、面板挂载策略、面板切换动画、悬停触发、拖拽排序。
 // 能力对照（描述能力，不承诺与 Naive UI 像素或 API 一致）：
 //
-//	Naive UI                   tabsx
+//	Naive UI                   navigation
 //	line/bar/card/segment      Line/Bar/Card/Segment，另有 Highlight
-//	placement                 Top/Bottom/Left/Right
+//	placement                  Top/Bottom/Left/Right
 //	closable/addable           Closable/Addable，事件由 Result 返回
-//	before-leave              BeforeLeave 同步判定
-//	justify-content/flex      Justify、Layout、TabLayout
-//	prefix/suffix             Prefix/Suffix 栏级插槽
-//	溢出与换行                Scroll/Wrap/None，Scroll 附更多菜单
-//	面板及 display-directive  由宿主按 selected 构建，不托管面板
+//	before-leave               BeforeLeave 同步判定
+//	justify-content/flex       Justify、Layout、TabLayout
+//	prefix/suffix              Prefix/Suffix 栏级插槽
+//	溢出与换行                 Scroll/Wrap/None，Scroll 附更多菜单
+//	面板及 display-directive   由宿主按 selected 构建，不托管面板
 //
 // 三档 Size 按主题间距缩放，颜色读取 c.Theme()，组件不安装主题。
 // 默认操作符号原生绘制；Item.Icon 接受 *ui.SVG，调用方可使用 Lucide 或任意 SVG。
-// 本包及测试不依赖 Onevra。Draw 回调只捕获几何和颜色，避免弹窗离场重放旧句柄。
+// Draw 回调只捕获几何和颜色，避免弹窗离场重放旧句柄。
 //
-// # 共享与验证
+// # 来源与验证
 //
-// 本包来自 tmai-iotgo-modbus/internal/tabsx，保留原项目 AGPL-3.0 许可证。
-// 现在通过独立模块 iotgo-mygo/tabsx 复用，不依赖应用内部包或跨分支校验文件。
-// 译文经 Words 注入。go test ./tabsx -count=5 验证输入、布局与生命周期；MM_FRAMES 设置输出
-// 目录后，TestFrames 生成外观检查图，不对装饰像素做脆弱断言。
+// 页签族封装抽自 tmai-iotgo-modbus/internal/tabsx，保留原项目 AGPL-3.0 许可证。
+// 译文经 Words 注入，本包不建立全局语言状态。go test ./navigation -count=5 验证
+// 输入、布局与生命周期；设置 MM_FRAMES 后 TestFrames 生成外观检查图，
+// 不对装饰像素做脆弱断言。
 // MyGo v0.11.1 的 vet 对任何结构体中的 Element 字段都会报警，尚不能区分
 // Result 这种本轮返回对象与持久模型。Root/List 按上述契约使用，不为规避诊断改用
 // 类型别名或间接字段；应用状态中仍禁止保存 Result。
-package tabsx
+package navigation

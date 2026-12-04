@@ -1,4 +1,4 @@
-package tabsx
+package navigation
 
 import (
 	"cmp"
@@ -124,7 +124,7 @@ type state struct {
 // 调用前使用 c.Key；零项时 selected 为 -1，重新添加后自动归一到有效范围。
 func Tabs(c *ui.Context, selected *int, items []Item, o Options) Result {
 	if selected == nil {
-		panic("tabsx: selected must not be nil")
+		panic("navigation: selected must not be nil")
 	}
 	o.Words.Close = cmp.Or(o.Words.Close, "Close tab")
 	o.Words.Add = cmp.Or(o.Words.Add, "Add tab")
@@ -139,7 +139,7 @@ func Tabs(c *ui.Context, selected *int, items []Item, o Options) Result {
 	if o.Layout != nil {
 		o.Layout(root)
 	}
-	s := ui.Local(root, "tabsx-state", func() state {
+	s := ui.Local(root, "navigation-tabs", func() state {
 		return state{lastSelected: -1, lastCount: -1}
 	})
 	s.shadow = before
