@@ -99,12 +99,12 @@ type Options struct {
 	Words                                   Words
 }
 
-// Result 的元素只能在当前构建轮使用；增删事件在返回后处理，避免修改正在遍历的切片。
+// Result 只在当前构建轮消费，不得保存到应用模型。
+// 增删事件在返回后处理，避免修改正在遍历的切片。
 type Result struct {
-	Root, List ui.Element
-	Changed    bool
-	Closed     int // -1 表示没有关闭请求。
-	Added      bool
+	Changed bool
+	Closed  int // -1 表示没有关闭请求。
+	Added   bool
 }
 
 // state 只保存跨帧数据与句柄，绝不保存 ui.Element 或组件 Parts。
@@ -143,15 +143,15 @@ func Tabs(c *ui.Context, selected *int, items []Item, o Options) Result {
 		return state{lastSelected: -1, lastCount: -1}
 	})
 	s.shadow = before
-	result := Result{Root: root, Closed: -1}
-	var view ui.Element
+	result := Result{Closed: -1}
+	var view, list ui.Element
 	tabs := make([]ui.Element, len(items))
 	root.Children(func() {
 		buildSlot(c, "prefix", o.Prefix)
 		view = viewport(c, s, o)
 		view.Children(func() {
 			parts := ui.TabsBase(c.Key("list"), &s.shadow, len(items))
-			result.List = parts.List
+			list = parts.List
 			configureList(c, parts.List, view.LayoutBounds(), o)
 			parts.List.Children(func() {
 				for i, item := range items {
@@ -225,9 +225,9 @@ func Tabs(c *ui.Context, selected *int, items []Item, o Options) Result {
 		}
 	}
 	if *selected >= 0 {
-		paintIndicator(c, result.List, tabs[*selected], o)
+		paintIndicator(c, list, tabs[*selected], o)
 	}
-	updateViewport(c, s, view, result.List, tabs, *selected, o)
+	updateViewport(c, s, view, list, tabs, *selected, o)
 	return result
 }
 
