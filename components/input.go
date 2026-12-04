@@ -75,12 +75,19 @@ type fieldState struct {
 	Focused, Hovered bool
 }
 
-// fieldProps 是两个输入件共用的一份外壳参数。
+// fieldProps 是外壳参数，输入类与滑杆类控件共用一份「标签 + 控件 + 说明」的
+// 排布。区别只在 Bare：文本框要自己那层卡片，滑块、评分、步进器的控件本身就是
+// 外观，再套一层框就成了「一个框里画着一条轨道」。多出来的 AfterLabel 是给
+// 「标签在左、当前值在右」那一行用的（见 slider.go 的读数）。
 type fieldProps struct {
 	Label, Help, Error string
 	Required           bool
 	Width              float32
 	Disabled           bool
+	// Bare 不画输入框的底色、圆角与四态边框，只保留标签、说明与错误三段。
+	Bare bool
+	// AfterLabel 画在标签同一行的右端；标签为空时它自己占那一行。
+	AfterLabel func()
 }
 
 // Input 绘制一个带外壳的单行输入框，内容绑定 *value。
@@ -192,35 +199,50 @@ func fieldShell(c *ui.Context, p fieldProps, build func(row ui.Element, st *fiel
 		col.Grow(1).MinWidth(0)
 	}
 	col.Children(func() {
-		if p.Label != "" {
-			head := p.Label
-			if p.Required {
-				// 必填不只靠星号：星号只在有标签时出现，读屏念的是标签本身，
-				// 因此标签里带上「(必填)」比只画红星更不容易丢信息。
-				head += " *"
-			}
-			ui.Text(c, head).FontSize(theme.FontSize(c, .9)).FontWeight(500).
-				TextColor(pal.Foreground).Grow(1).MinWidth(0)
+		if p.Label != "" || p.AfterLabel != nil {
+			// 标签行：左边是字段名（必填记号写在名字里，读屏念到的也是名字），
+			// 右边留给可选的当前值。没有 AfterLabel 时与原来只有标签的排布一致。
+			ui.Row(c).Shrink(0).AlignItems(ui.Center).Gap(theme.Space(c, 1.5)).Children(func() {
+				if p.Label != "" {
+					head := p.Label
+					if p.Required {
+						// 必填不只靠星号：星号只在有标签时出现，读屏念的是标签本身，
+						// 因此标签里带上「(必填)」比只画红星更不容易丢信息。
+						head += " *"
+					}
+					ui.Text(c, head).FontSize(theme.FontSize(c, .9)).FontWeight(500).
+						TextColor(pal.Foreground).Grow(1).MinWidth(0)
+				} else {
+					ui.Spacer(c).Grow(1)
+				}
+				if p.AfterLabel != nil {
+					p.AfterLabel()
+				}
+			})
 		}
-		row := ui.Row(c).AlignItems(ui.Center).Gap(theme.Space(c, 1.5)).
-			Radius(theme.Radius(c, theme.RadiusMd)).Background(pal.Card)
-		if p.Disabled {
-			row.Background(pal.Muted).Opacity(.7)
+		row := ui.Row(c).AlignItems(ui.Center).Gap(theme.Space(c, 1.5))
+		if !p.Bare {
+			row.Radius(theme.Radius(c, theme.RadiusMd)).Background(pal.Card)
+			if p.Disabled {
+				row.Background(pal.Muted).Opacity(.7)
+			}
 		}
 		st := &fieldState{}
 		row.Children(func() { build(row, st) })
-		// 边框四态，优先级从高到低：错误 > 焦点 > 悬停 > 静止。
-		want := pal.Border
-		switch {
-		case p.Error != "":
-			want = pal.Danger
-		case st.Focused:
-			want = pal.Ring
-		case st.Hovered && !p.Disabled:
-			want = pal.BorderStrong
+		if !p.Bare {
+			// 边框四态，优先级从高到低：错误 > 焦点 > 悬停 > 静止。
+			want := pal.Border
+			switch {
+			case p.Error != "":
+				want = pal.Danger
+			case st.Focused:
+				want = pal.Ring
+			case st.Hovered && !p.Disabled:
+				want = pal.BorderStrong
+			}
+			border := row.AnimateColor("border", want, theme.Fade(theme.MotionState))
+			row.Border(theme.Edge(c), border)
 		}
-		border := row.AnimateColor("border", want, theme.Fade(theme.MotionState))
-		row.Border(theme.Edge(c), border)
 		switch {
 		case p.Error != "":
 			drawFieldHelp(c, pal, p.Error, true)
