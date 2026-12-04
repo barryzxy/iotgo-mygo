@@ -44,8 +44,8 @@ const (
 	HotkeyOther
 )
 
-// HotkeyProps 配置 Hotkey 的外观。零值使用 HotkeyFilled + HotkeyAuto。
-type HotkeyProps struct {
+// HotkeyOptions 配置 Hotkey 的外观。零值使用 HotkeyFilled + HotkeyAuto。
+type HotkeyOptions struct {
 	// Variant 选择键帽样式。
 	Variant HotkeyVariant
 	// Compact 将所有按键合并进一个键帽。
@@ -64,7 +64,7 @@ var isApple = sync.OnceValue(func() bool {
 // 键帽只使用文字和 Unicode 符号，不依赖图标库。
 //
 // 返回的 ui.Row 元素只在当前构建轮有效。
-func Hotkey(c *ui.Context, keys string, p HotkeyProps) ui.Element {
+func Hotkey(c *ui.Context, keys string, p HotkeyOptions) ui.Element {
 	apple := p.Platform == HotkeyApple || p.Platform == HotkeyAuto && isApple()
 	parts := splitKeys(keys)
 	joined := p.Compact || p.Variant == HotkeyBorderless

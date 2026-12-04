@@ -23,8 +23,8 @@ type HotkeyInputWords struct {
 	InvalidTip string
 }
 
-// HotkeyInputProps 配置 HotkeyInput 的行为，零值使用合理默认。
-type HotkeyInputProps struct {
+// HotkeyInputOptions 配置 HotkeyInput 的行为，零值使用合理默认。
+type HotkeyInputOptions struct {
 	// Words 注入界面文案；nil 时使用内置英文 fallback。
 	Words *HotkeyInputWords
 	// Placeholder 是没有快捷键时的占位文字；Words 非 nil 时由 Words.Placeholder 覆盖。
@@ -70,7 +70,7 @@ var hotkeyFallbackWords = HotkeyInputWords{
 //
 // 返回的是可聚焦的 control（ui.ButtonBase），宿主可继续链式配置。
 // 调用前使用 c.Key("hotkey-input") 给予稳定身份。
-func HotkeyInput(c *ui.Context, value *string, p HotkeyInputProps) ui.Element {
+func HotkeyInput(c *ui.Context, value *string, p HotkeyInputOptions) ui.Element {
 	if value == nil {
 		panic("components.HotkeyInput: value must not be nil")
 	}
@@ -151,7 +151,7 @@ func HotkeyInput(c *ui.Context, value *string, p HotkeyInputProps) ui.Element {
 					ui.Text(c, w.Placeholder).TextColor(t.TextMuted).SingleLine()
 					return
 				}
-				Hotkey(c, *value, HotkeyProps{Platform: p.Platform})
+				Hotkey(c, *value, HotkeyOptions{Platform: p.Platform})
 			})
 			// 非聚焦且有值且未禁用时，在右侧显示操作按钮。
 			if focused || *value == "" || p.Disabled {

@@ -8,8 +8,8 @@ import (
 	"rsc.io/qr"
 )
 
-// QRProps 配置二维码。
-type QRProps struct {
+// QRCodeOptions 配置二维码。
+type QRCodeOptions struct {
 	// Size 是渲染边长（DIP）；0 使用默认 200。
 	Size float32
 	// Level 是纠错等级；留空默认 "M"。可选 "L" "M" "Q" "H"。
@@ -31,7 +31,7 @@ type qrCache struct {
 // QRCode 把 text 渲染为二维码位图。text 为空时绘制占位框。
 //
 // 位图按文本缓存在 ui.Local 中，仅当文本变化时重新编码。调用前应 c.Key 给予稳定身份。
-func QRCode(c *ui.Context, text string, p QRProps) ui.Element {
+func QRCode(c *ui.Context, text string, p QRCodeOptions) ui.Element {
 	t := c.Theme()
 	size := orDefault(p.Size, 200)
 	alt := orDefaultStr(p.Alt, "QR code")
@@ -61,7 +61,7 @@ func QRCode(c *ui.Context, text string, p QRProps) ui.Element {
 }
 
 // renderQR 编码并放大成带留白的位图；编码失败或等级非法返回 nil。
-func renderQR(text string, p QRProps, dark, light ui.Color) *ui.Bitmap {
+func renderQR(text string, p QRCodeOptions, dark, light ui.Color) *ui.Bitmap {
 	level := qr.M
 	switch p.Level {
 	case "L":

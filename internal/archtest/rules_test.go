@@ -16,20 +16,19 @@ const module = "github.com/barryzxy/iotgo-mygo"
 var tiers = map[string]int{"sound": 0, "icon": 0, "kit": 1, "gallery": 6, "cmd/gallery": 7}
 
 // ours 是本仓自研、不是从 CrychicUI 搬来的目录：theme 是它没有的强调色引擎，
-// icons/lucide 是内置图标数据，internal/archtest 是校验器自身，其余四个是等
-// gallery 改接到新包之后就删除的旧组件层。这些目录不受它的注释与签名规则约束，
+// icons/lucide 是内置图标数据，components 只收留上游没有对应物的二维码与快捷键
+// 件，internal/archtest 是校验器自身，chart / navigation 是等换成搬入的同名包就
+// 删掉的旧层。这些目录沿用本仓的注释与文件组织习惯，不受它的注释与签名规则约束，
 // 仍然要满足分层要求（故照样给了 tier）。
 var ours = map[string]bool{".": true, "theme": true, "icons": true, "icons/lucide": true,
-	"internal": true, "internal/archtest": true, "components": true, "date": true,
-	"chart": true, "navigation": true, "examples": true, "examples/gallery": true}
+	"internal": true, "internal/archtest": true, "components": true, "chart": true, "navigation": true}
 
-// legacy 是上面那几个“等 gallery 改接到搬入的同名包就整个删掉”的旧目录：拆它们
-// 的长文件是白费功夫，所以行数规则也放过；长期保留的 theme、icons 不在其列。
-var legacy = map[string]bool{"components": true, "date": true, "chart": true, "navigation": true}
+// legacy 是那几个等搬入的同名包替换掉就整个删除的旧目录：拆它们的长文件是白费
+// 功夫，所以行数规则也一并放过；长期保留的 theme、icons、components 不在其列。
+var legacy = map[string]bool{"chart": true, "navigation": true}
 
 func init() {
-	for p, t := range map[string]int{".": 0, "theme": 0, "icons": 0, "icons/lucide": 0,
-		"components": 2, "date": 4, "examples": 6, "examples/gallery": 6} {
+	for p, t := range map[string]int{".": 0, "theme": 0, "icons": 0, "icons/lucide": 0, "components": 2} {
 		tiers[p] = t
 	}
 	for t, pkgs := range map[int]string{
