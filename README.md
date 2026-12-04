@@ -1,12 +1,14 @@
 # iotgo-mygo
 
-为 IoTGo 系列桌面应用提供自研的完整 MyGo UI 设计系统库。全部能力一律用原生
-`github.com/egoist/mygo` 自研：不封装、不依赖、不转引任何第三方 UI 库。
+为 IoTGo 系列桌面应用提供完整的 MyGo UI 设计系统库。全部组件建在原生
+`github.com/egoist/mygo/ui` 之上，随库内置 42 个组件包与本库自研的 token 层，
+宿主按需导入，不需要额外的运行时框架。
 
 ## 环境要求
 
 - Go 1.27.3 及以上
-- 生产运行时仅需 `github.com/egoist/mygo` 与 `rsc.io/qr`（见 `go.mod`）
+- 编译期依赖只有 `github.com/egoist/mygo`，另有两处按包隔离的例外（见下表与
+  `go.mod`）：`components/qrcode` 用 `rsc.io/qr`，`diagram` 用 `pele-go`
 
 ## 本地接入
 
@@ -17,49 +19,73 @@ require github.com/barryzxy/iotgo-mygo v0.0.0
 replace github.com/barryzxy/iotgo-mygo => ../iotgo-mygo
 ```
 
-导入所需的包：
+导入所需的包，主题由宿主根视图每帧安装：
 
 ```go
 import (
     "github.com/barryzxy/iotgo-mygo/theme"
-    "github.com/barryzxy/iotgo-mygo/icons/lucide"
-    "github.com/barryzxy/iotgo-mygo/components"
-    "github.com/barryzxy/iotgo-mygo/date"
+    "github.com/barryzxy/iotgo-mygo/layout"
+    "github.com/barryzxy/iotgo-mygo/button"
+    "github.com/barryzxy/iotgo-mygo/input"
     "github.com/barryzxy/iotgo-mygo/chart"
+    "github.com/barryzxy/iotgo-mygo/icons/lucide"
 )
+
+mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
+    theme.Apply(c, theme.Options{Accent: &accent})
+    // ... 绘制
+})})
 ```
 
 ## 包概览
 
+完整的逐包清单交给示例浏览器（见下），这里只列骨架层与几个约定入口。
+
 | 包 | 说明 | 依赖 |
 | --- | --- | --- |
-| [theme](theme/) | 语义 token 层：颜色/间距/字阶/圆角/状态色/分类色，桥接原生 `c.Theme()` | MyGo |
-| [icons/lucide](icons/lucide/) | 内置 Lucide 图标：`func Xxx() *ui.SVG`，由本库解析 SVG path 数据 | MyGo |
-| [components](components/) | 基础组件：表单/浮层/拖拽面板/输入件（ComboBox/Statistic/Kbd/…） | MyGo + theme + icons |
-| [date](date/) | 日历与日期/时间族：Calendar/Range/DateField/TimeField/DatePicker/RangePicker | MyGo + theme + icons |
-| [chart](chart/) | 图表族 v1：直角系/极角系/工具，建在原生 `ui/chart` 上 | MyGo + theme |
-| [tabsx](tabsx/) | 页签、关闭/新增请求、滚动及键盘导航 | MyGo |
+| [theme](theme/) | 本库自研 token 层：`Apply`/`Base` 安装主题，`Palette`/`Style`/`Metrics`/`SeriesColor` 只读 | MyGo |
+| [icons/lucide](icons/lucide/) | 本库自研图标函数表：`func Xxx() *ui.SVG`，解析一次并缓存 | MyGo |
+| [icon](icon/) | 按 kebab 名取内嵌 SVG（`Must`/`Filled`/`Names`），供按钮、标签、导航使用 | MyGo |
+| [layout](layout/) | 骨架与容器：`AppFrame`/`Bar`/`ScrollArea`/`PageHeader`/`Card`/`Section`/`Tiles`/`AutoGrid` | MyGo + theme |
+| [typography](typography/) | 文字族：`Display`/`Heading`/`Title`/`Subtitle`/`Caption` 及正文、代码、引用 | MyGo + theme |
+| [kit](kit/) | 跨包共用小件：`Muted`/`IndexFold`/`Marked`/`Log` 等 | MyGo + theme |
+| button / input / choice / form / overlay / feedback / display / data / chart | 通用控件与展示族：按钮、字段、分段与开关、表单装配、浮层、反馈、徽标统计、表格列表、图表 | MyGo + theme |
+| [components](components/) | 本库独有件：`qrcode`、`hotkey`、`hotkey_input` | MyGo（qrcode 另用 rsc.io/qr） |
+| [diagram](diagram/) | Mermaid 图 | MyGo + pele-go |
+| 其余 28 个领域包 | account agent chat code color content dashboard datetime desktop devtools files finance fx game geo health home learn mail marketing media motion navigation project schedule shop social sound | MyGo + theme |
 
 ## 运行示例
 
 ```sh
-go run ./examples/gallery
+go run ./examples/demo
 ```
 
-示例逐族演示主题切换、图标、新基础件、表单、日期族与图表族，不访问网络、设备或数据库。
+示例浏览器共三页：
+
+- **示例**：用反射把注册表里的 1571 个导出件当场渲染成活控件（1474 条可自动
+  构造参数），分页浏览，单个组件 panic 只坏一张卡片；
+- **目录**：全量导出符号检索，按包与种类（组件/函数/类型/常量）过滤；
+- **主题**：明暗、强调色、字号、圆角、细滚动条与音效的实时调节与预览。
+
+两份数据由 `go run ./tools/demogen` 生成（`examples/demo/catalog.txt` 与
+`registry_gen.go`），改了组件签名就重新生成。示例不访问网络、设备或数据库。
 
 ## 生命周期约定
 
-- `ui.Element` 和 `tabsx.Result` 只在当前构建轮有效，**不可**保存到应用模型。
+- `ui.Element` 只在当前构建轮有效，**不可**保存到应用模型。
 - 跨帧状态存入业务字段、`ui.Handle` 或 `ui.Local`。
 - 有状态控件（选择器、分段、输入框等）之前先调用 `c.Key(key)`。
+- 主题由宿主根视图（或 shell）每帧安装；视图内部与组件都不调用 `SetTheme`。
 
 ## 文案与国际化
 
 库不调用任何 `T()` / `Tf()` 函数；宿主在调用时将字符串翻译完毕后传入。
-日期族的月份/星期名走 `date.Locale`（内置中英文），避免引入业务翻译。
-`IconButton` 等可交互控件必须携带非空 label，否则触发 panic。
+日期族的月份/星期名走 MyGo 自带的 `github.com/egoist/mygo/i18n`（CLDR），
+语言从 `c.Locale()` 读，库内不建立全局翻译器。
+可交互控件必须携带非空 label，否则触发 panic。
 
-## 许可证
+## 第三方素材
 
-AGPL-3.0，见 [LICENSE](LICENSE)。第三方素材与归因见 [NOTICE.md](NOTICE.md)。
+组件包源码按 CrychicUI（MIT）内置，图标有两份 Lucide 副本（`icons/lucide`
+1.70.0 自研函数表、`icon/svg` 1.58.0 原始 SVG）。归因与许可文本见
+[NOTICE.md](NOTICE.md)。

@@ -4,7 +4,9 @@
 *.so
 *.dylib
 iotgo-mygo
-/gallery
+
+# 临时产物（提交说明草稿、冒烟 exe）
+tmp/
 
 # 测试产物
 *.test

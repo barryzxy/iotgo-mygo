@@ -17,7 +17,8 @@ const root = "../.."
 
 var skipDirs = map[string]bool{".git": true, "node_modules": true, "dist": true, "icon/svg": true}
 
-// exempt 是行数规则白名单：AGPL 许可全文六百多行是法律文本，icons_gen.go 由脚本
+// exempt 是行数规则白名单：许可证文件装的是法律全文，六百多行是正常形态（本仓
+// 当前没带 LICENSE，但补回来时不该被这条规则拦住）；icons_gen.go 由脚本
 // 从 Lucide SVG 表生成，展开后必然超长（生成的锁文件同理）；demo 的两份数据同样是
 // 生成物——一个符号一行，四十四包的导出件摊开就是几千行。
 var exempt = map[string]bool{"go.sum": true, "package-lock.json": true, "LICENSE": true, "icons_gen.go": true,
