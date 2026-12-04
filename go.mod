@@ -5,6 +5,7 @@ go 1.27.3
 tool github.com/egoist/mygo/cmd/mygo
 
 require (
+	github.com/Broderick-Westrope/pele-go v0.2.0
 	github.com/egoist/mygo v0.11.1
 	rsc.io/qr v0.2.0
 )
