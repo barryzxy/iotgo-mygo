@@ -34,6 +34,23 @@ func toneColor(t *ui.Theme, tone Tone) ui.Color {
 	}
 }
 
+// toneWord 是色调念给人听的那两个字，与 toneColor 成对：凡只靠 Tone 表达状态、
+// 又没带说明文字的地方拿它兜底，免得出现「只有一块颜色，读屏什么也没念」。
+func toneWord(tone Tone) string {
+	switch tone {
+	case ToneSuccess:
+		return "Success"
+	case ToneWarning:
+		return "Warning"
+	case ToneDanger:
+		return "Danger"
+	case ToneInfo:
+		return "Info"
+	default:
+		return ""
+	}
+}
+
 // TagProps 配置 Tag 外观。
 type TagProps struct {
 	Tone     Tone
