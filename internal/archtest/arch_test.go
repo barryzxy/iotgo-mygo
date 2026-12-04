@@ -53,7 +53,7 @@ func walk(t *testing.T, visit func(rel string, src []byte)) {
 
 func TestFileLength(t *testing.T) {
 	walk(t, func(rel string, src []byte) {
-		if exempt[filepath.Base(rel)] || legacy[filepath.Dir(rel)] || !utf8.Valid(src) || bytes.IndexByte(src, 0) >= 0 {
+		if exempt[filepath.Base(rel)] || !utf8.Valid(src) || bytes.IndexByte(src, 0) >= 0 {
 			return
 		}
 		n := bytes.Count(src, []byte("\n"))
@@ -81,7 +81,7 @@ func TestGoRules(t *testing.T) {
 		dir := filepath.ToSlash(filepath.Dir(rel))
 		var bad []string
 		// 注释风格与「一文件一组件」签名是 CrychicUI 自己的房内规矩，只约束搬来的
-		// 包；本仓自研的 theme、icons 与待替换的旧组件层见 archtest.ours。
+		// 包；本仓自研的 theme、icons、components 与 examples 见 archtest.ours。
 		if !ours[dir] {
 			bad = append(bad, checkComments(fset, f)...)
 		}
