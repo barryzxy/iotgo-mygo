@@ -98,16 +98,17 @@ func TestScrollTabs(t *testing.T) {
 		t.Errorf("pick: active %d, changed %d", active, changed)
 	}
 	settles(t, tt, "picked")
-	first := find(t, tt, "Tab 1").X
+	// Watch Tab 1 width; the viewport clips a scrolled-out tab.
+	first := find(t, tt, "Tab 1").W
 	before := baseline()
 	click(t, tt, "Scroll forward")
 	settles(t, tt, "scrolling")
-	if find(t, tt, "Tab 1").X >= first {
+	if find(t, tt, "Tab 1").W >= first {
 		t.Error("the tabs did not scroll")
 	}
 	click(t, tt, "Scroll back")
 	settles(t, tt, "scrolling back")
-	if find(t, tt, "Tab 1").X != first {
+	if find(t, tt, "Tab 1").W != first {
 		t.Error("the tabs did not scroll back")
 	}
 	if arrows != 2 {
