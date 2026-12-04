@@ -3,7 +3,7 @@
 *.dll
 *.so
 *.dylib
-iotgo-mygo
+/iotgo-mygo
 
 # 临时产物（提交说明草稿、冒烟 exe）
 tmp/
