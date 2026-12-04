@@ -1,0 +1,13 @@
+{
+  // Cloudflare Workers 静态资源模式：把 web/ 里的 index.html、wasm_exec.js、
+  // main.wasm 原样托管，run_worker_first 关掉了——没有后端逻辑，纯前端 wasm。
+  // 部署前先 npm run build 生成 main.wasm；node_modules/e2e 由 .assetsignore 排除。
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/schema.json",
+  "name": "iotgo-mygo-gallery",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "not_found_binding": "single-page-application"
+  }
+}

@@ -28,14 +28,16 @@ func main() {
 		return
 	}
 	mygo.App.WhenReady(func() {
-		mygo.NewWindow(mygo.WindowOptions{
+		o := mygo.WindowOptions{
 			Title:     "iotgo-mygo 组件示例",
 			Width:     1320,
 			Height:    860,
 			MinWidth:  880,
 			MinHeight: 560,
 			Content:   ui.View(app.view),
-		})
+		}
+		adapt(&o)
+		mygo.NewWindow(o)
 	})
 	if err := mygo.App.Run(); err != nil {
 		log.Fatal(err)

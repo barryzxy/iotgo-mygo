@@ -1,0 +1,8 @@
+node_modules
+e2e
+playwright.config.ts
+build.mjs
+serve.mjs
+wrangler.jsonc
+package.json
+.gitignore

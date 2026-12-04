@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>iotgo-mygo 组件示例</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #1e1e1e;
+        overflow: hidden;
+      }
+      /* MyGo 的 Web 后端会把画布挂到 id 为 mygo 的容器里。 */
+      #mygo {
+        width: 100%;
+        height: 100%;
+      }
+      #mygo > canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        outline: none;
+        user-select: none;
+      }
+      #boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: #bbb;
+        font: 14px/1.6 system-ui, sans-serif;
+      }
+      #boot.error {
+        color: #e5534b;
+        white-space: pre-wrap;
+        padding: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="mygo"></div>
+    <div id="boot">正在加载组件示例…</div>
+    <script src="wasm_exec.js"></script>
+    <script>
+      const boot = document.getElementById("boot");
+      if (typeof Go === "undefined") {
+        boot.className = "error";
+        boot.textContent = "缺少 wasm_exec.js：先运行 node web/build.mjs。";
+        throw new Error("Go wasm bridge not loaded");
+      }
+      const go = new Go();
+      // 允许用 ?args=-stats 之类把 wasm argv 传进去，方便脚本化冒烟测试。
+      const extra = new URLSearchParams(location.search).get("args");
+      if (extra) go.argv = go.argv.concat(extra.split(" "));
+      WebAssembly.instantiateStreaming(fetch("main.wasm"), go.importObject)
+        .then((result) => {
+          boot.remove();
+          go.run(result.instance);
+        })
+        .catch((err) => {
+          boot.className = "error";
+          boot.textContent = "加载 main.wasm 失败：" + err + "\n（需以 application/wasm 提供，本地用 node web/serve.mjs）";
+        });
+    </script>
+  </body>
+</html>

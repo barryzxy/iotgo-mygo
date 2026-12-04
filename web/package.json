@@ -1,0 +1,16 @@
+{
+  "name": "iotgo-mygo-web",
+  "private": true,
+  "type": "module",
+  "description": "Web 版组件示例：把 examples/demo 编成 wasm 并本地预览、部署。",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node serve.mjs",
+    "test:e2e": "playwright test",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "wrangler": "^3.91.0"
+  }
+}

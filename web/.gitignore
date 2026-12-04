@@ -1,0 +1,7 @@
+# 构建产物：main.wasm 由 build.mjs 现编，体积大，不入库。
+main.wasm
+wasm_exec.js
+# JS 依赖与浏览器测试产物。
+node_modules/
+test-results/
+playwright-report/
