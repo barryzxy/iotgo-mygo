@@ -6,6 +6,20 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+// Text changes on the frame, with no transition.
+func TestPlainText(t *testing.T) {
+	text := "first"
+	tt := ui.NewTester(func(c *ui.Context) { Text(c, text) }, 300, 200)
+	if !tt.HasText("first") {
+		t.Fatalf("texts %q", tt.Texts())
+	}
+	text = "second"
+	tt.Frame()
+	if !tt.HasText("second") || tt.HasText("first") {
+		t.Errorf("texts %q", tt.Texts())
+	}
+}
+
 func TestTextTransitions(t *testing.T) {
 	cases := []struct {
 		name  string
