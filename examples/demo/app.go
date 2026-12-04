@@ -23,9 +23,6 @@ type comp struct {
 	fn     any
 }
 
-// pageSize 是一页几张卡片。再多一屏放不下，反射造参也白干。
-const pageSize = 12
-
 // keepNotes 是状态栏留几条组件事件。kit.Log 每点一下都写，再多就没人看。
 const keepNotes = 4
 
@@ -35,7 +32,6 @@ type App struct {
 	nav   int    // 侧栏下标，0 是「全部」
 	tab   int    // 0 示例、1 目录、2 主题
 	query string // 搜索词，指针绑给 input.SearchInput
-	page  int    // 1 起，navigation.Pager 的页码从 1 数
 
 	notes  []string // kit.Log 捕获到的组件事件
 	mirror bool     // 事件同时写终端
@@ -159,7 +155,7 @@ func (a *App) body(c *ui.Context) {
 	})
 }
 
-// filtered 是当前页要渲染的组件：先按侧栏选中的包，再按搜索词，最后分页。
+// filtered 是当前要渲染的组件：先按侧栏选中的包，再按搜索词，全部单页铺开。
 func (a *App) filtered() []comp {
 	pkg := ""
 	if a.nav > 0 && a.nav <= len(a.pkgs) {
@@ -177,14 +173,4 @@ func (a *App) filtered() []comp {
 		out = append(out, w)
 	}
 	return out
-}
-
-// bounds 把页码夹进 [1, pages]：navigation.Pager 对越界页码是 panic 而非裁剪。
-func (a *App) bounds(n int) (page, pages, from, to int) {
-	pages = max(1, (n+pageSize-1)/pageSize)
-	a.page = min(max(a.page, 1), pages)
-	page = a.page
-	from = (page - 1) * pageSize
-	to = min(from+pageSize, n)
-	return
 }

@@ -21,11 +21,11 @@ func TestGapReport(t *testing.T) {
 	a := newApp()
 	tt := ui.NewTester(a.view, 1400, 900)
 	tt.Frame()
-	// 逐页走完，让每一张卡片都真的进过一次 stage：broken 是渲染时才登记的。
-	// 每页跑几帧是因为造参会自学：一张卡片可能先报错、下一帧才用学来的参数重画。
-	pages := (len(a.items) + pageSize - 1) / pageSize
-	for page := 1; page <= pages; page++ {
-		a.page = page
+	// 逐包走完，让每一张卡片都真的进过一次 stage：broken 是渲染时才登记的。
+	// 每包跑几帧是因为造参会自学：一张卡片可能先报错、下一帧才用学来的参数重画。
+	// 示例页已不翻页，按包切换只是为了把筛选收窄，逐张都过一遍。
+	for nav := 1; nav <= len(a.pkgs); nav++ {
+		a.nav = nav
 		a.tab = 0
 		for settle := 0; settle < 6; settle++ {
 			tt.Frame()

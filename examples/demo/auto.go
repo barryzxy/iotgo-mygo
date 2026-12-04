@@ -8,27 +8,25 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/layout"
-	"github.com/barryzxy/iotgo-mygo/navigation"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/barryzxy/iotgo-mygo/typography"
 	"github.com/egoist/mygo/ui"
 )
 
-// demoPage 是示例页：一屏十二张活卡片，底部翻页。
+// demoPage 是示例页：把当前筛选出的导出件全放进一个滚动区，不翻页。
 func (a *App) demoPage(c *ui.Context) {
 	list := a.filtered()
-	page, pages, from, to := a.bounds(len(list))
 	ui.Column(c).Grow(1).MinHeight(0).Children(func() {
 		layout.PageHeader(c, "组件示例", layout.PageHeaderOptions{
-			Subtitle: fmt.Sprintf("%d 个可自动渲染的导出件 · 第 %d/%d 页 · 造不出参数的只在目录页",
-				len(a.items), page, pages),
+			Subtitle: fmt.Sprintf("%d 个可自动渲染的导出件 · 单页滚动查看 · 造不出参数的只在目录页",
+				len(a.items)),
 			Actions: func() {
 				display.Badge(c, a.pkgLabel(), display.BadgeOptions{})
 			},
 		}).Shrink(0)
-		items := make([]func(), 0, to-from)
-		for i, w := range list[from:to] {
-			w, n := w, from+i
+		items := make([]func(), 0, len(list))
+		for i, w := range list {
+			w, n := w, i
 			items = append(items, func() { a.card(c, w, n) })
 		}
 		layout.ScrollArea(c, func() {
@@ -38,12 +36,6 @@ func (a *App) demoPage(c *ui.Context) {
 			}
 			layout.AutoGrid(c, 360, items)
 		}).Grow(1).MinHeight(0)
-		if pages > 1 {
-			ui.Row(c).FillWidth().Shrink(0).Justify(ui.Center).Children(func() {
-				c.Key("demo/pager")
-				navigation.Pager(c, "示例分页", &a.page, pages, navigation.PagerOptions{})
-			})
-		}
 	})
 }
 

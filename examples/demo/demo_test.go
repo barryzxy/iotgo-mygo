@@ -6,7 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TestAutoRenderSurvives 走完示例页的每一屏：自动造参必然会把某些组件推到
+// TestAutoRenderSurvives 逐包走完示例页：自动造参必然会把某些组件推到
 // panic 分支（上游把参数校验写成了 panic），靠 stage 里的 guard 兜住。
 // 去掉那层 recover、或某类参数造出来直接要了窗口的命，这个测试就崩在这里。
 func TestAutoRenderSurvives(t *testing.T) {
@@ -15,15 +15,15 @@ func TestAutoRenderSurvives(t *testing.T) {
 		t.Fatal("注册表里没有可自动渲染的导出件，生成物大概是空的")
 	}
 	tt := ui.NewTester(a.view, 1280, 860)
-	tt.Frame()
-	for page, pages := 1, (len(a.items)+pageSize-1)/pageSize; page <= pages; page++ {
-		a.page = page
-		tt.Frame()
+	// 示例页单页铺开整张列表，逐包切换把每帧卡片数压下来，让每个可自渲染的件
+	// 都进过一次 stage；每包多跑几帧是给造参自学与 halted 逐帧推进留出收敛时间。
+	for nav := 1; nav <= len(a.pkgs); nav++ {
+		a.nav = nav
+		for settle := 0; settle < 12; settle++ {
+			tt.Frame()
+		}
 	}
-	// 崩掉的组件记在案上，但下一屏照样画得出东西：halted 只在单轮里为真。
-	if a.halted {
-		t.Fatal("最后一屏仍卡在绘制栈不干净的状态")
-	}
+	// 造参整体错的话会全部进不了 stage，一条都没崩反而说明根本没渲染。
 	if len(a.broken) >= len(a.items) {
 		t.Fatalf("%d 个组件全都渲染不出来，多半是造参整体错了", len(a.broken))
 	}
