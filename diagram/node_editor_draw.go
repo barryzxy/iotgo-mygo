@@ -1,0 +1,146 @@
+package diagram
+
+import (
+	fl "github.com/barryzxy/iotgo-mygo/flow"
+	"github.com/egoist/mygo/ui"
+)
+
+// view projects world space onto a drawing rect.
+type view struct {
+	cam  fl.Camera
+	r    ui.Rect
+	t    ui.Theme
+	kind fl.EdgeKind
+}
+
+// screen maps a world point to drawing coordinates.
+func (v view) screen(p fl.Pt) (float32, float32) {
+	s := v.cam.ToScreen(p)
+	return float32(float64(v.r.X) + s.X), float32(float64(v.r.Y) + s.Y)
+}
+
+// size scales a world length to drawing units.
+func (v view) size(x float64) float32 { return float32(x * v.cam.Zoom) }
+
+// paint draws edges, then nodes, then the minimap overlay.
+func paint(p *ui.Painter, v view, g *FlowGraph, st *editState) {
+	for _, e := range g.Edges {
+		a, b := g.nodeIndex(e.From), g.nodeIndex(e.To)
+		if a < 0 || b < 0 {
+			continue
+		}
+		ink := v.t.Border
+		if st.sel == e.From || st.sel == e.To {
+			ink = v.t.Accent
+		}
+		v.edge(p, g, a, b, ink, 1.5)
+	}
+	if st.link >= 0 {
+		v.temp(p, g, st)
+	}
+	for _, n := range g.Nodes {
+		v.node(p, n, n.ID == st.sel)
+	}
+	v.minimap(p, g, st)
+}
+
+// edge strokes the routed polyline between two nodes.
+func (v view) edge(p *ui.Painter, g *FlowGraph, a, b int, ink ui.Color, w float32) {
+	pts := v.path(g.portOut(a), g.portIn(b))
+	p.StrokePolyline(pts, w, ink)
+}
+
+// temp draws the link from port to pointer.
+func (v view) temp(p *ui.Painter, g *FlowGraph, st *editState) {
+	pts := v.path(g.portOut(st.link), st.last)
+	p.StrokePolyline(pts, 1.5, v.t.Accent)
+}
+
+// path routes a world polyline into drawing coordinates.
+func (v view) path(from, to fl.Pt) [][2]float32 {
+	poly := fl.Route(v.kind, from, to, edEdgeStep)
+	pts := make([][2]float32, len(poly))
+	for i, q := range poly {
+		pts[i][0], pts[i][1] = v.screen(q)
+	}
+	return pts
+}
+
+// node draws one box, its label, and its ports.
+func (v view) node(p *ui.Painter, n FlowNode, sel bool) {
+	if n.W == 0 {
+		n.W = edNodeW
+	}
+	if n.H == 0 {
+		n.H = edNodeH
+	}
+	x, y := v.screen(fl.Pt{X: n.X, Y: n.Y})
+	box := ui.Rect{X: x, Y: y, W: v.size(n.W), H: v.size(n.H)}
+	fill, text := v.t.Surface, v.t.Text
+	if sel {
+		fill, text = v.t.Accent, v.t.AccentText
+	}
+	p.Fill(box, fill, v.t.Radius)
+	p.Stroke(box, v.t.Border, v.t.Radius, 1.5)
+	if fs := v.size(13); fs >= 6 {
+		label := n.Label
+		if label == "" {
+			label = n.ID
+		}
+		p.Text(x+v.size(8), y+box.H/2+fs/2, label, fs, text)
+	}
+	if n.In {
+		v.port(p, fl.Pt{X: n.X, Y: n.Y + n.H/2}, v.t.TextMuted)
+	}
+	if n.Out {
+		v.port(p, fl.Pt{X: n.X + n.W, Y: n.Y + n.H/2}, v.t.Accent)
+	}
+}
+
+// port draws a small connection dot at a world point.
+func (v view) port(p *ui.Painter, w fl.Pt, ink ui.Color) {
+	x, y := v.screen(w)
+	r := v.size(edPortR)
+	p.Fill(ui.Rect{X: x - r, Y: y - r, W: 2 * r, H: 2 * r}, ink, r)
+}
+
+// minimap draws a corner overview and the viewport box.
+func (v view) minimap(p *ui.Painter, g *FlowGraph, st *editState) {
+	if len(g.Nodes) == 0 {
+		return
+	}
+	lo, hi := bbox(g)
+	mx, my := v.r.X+v.r.W-edMapW-8, v.r.Y+8
+	p.Fill(ui.Rect{X: mx, Y: my, W: edMapW, H: edMapH}, v.t.Background, v.t.Radius)
+	p.Stroke(ui.Rect{X: mx, Y: my, W: edMapW, H: edMapH}, v.t.Border, v.t.Radius, 1)
+	s := scale(lo, hi)
+	for _, n := range g.Nodes {
+		px := mx + 4 + float32((n.X-lo.X)*s)
+		py := my + 4 + float32((n.Y-lo.Y)*s)
+		p.Fill(ui.Rect{X: px, Y: py, W: float32(n.W * s), H: float32(n.H * s)}, v.t.Border, 2)
+	}
+	a := st.cam.ToWorld(fl.Pt{})
+	b := st.cam.ToWorld(fl.Pt{X: float64(v.r.W), Y: float64(v.r.H)})
+	vx := mx + 4 + float32((a.X-lo.X)*s)
+	vy := my + 4 + float32((a.Y-lo.Y)*s)
+	p.Stroke(ui.Rect{X: vx, Y: vy, W: float32((b.X - a.X) * s), H: float32((b.Y - a.Y) * s)}, v.t.Accent, 2, 1)
+}
+
+// bbox returns the world bounds around every node box.
+func bbox(g *FlowGraph) (lo, hi fl.Pt) {
+	lo = fl.Pt{X: g.Nodes[0].X, Y: g.Nodes[0].Y}
+	hi = fl.Pt{X: g.Nodes[0].X + g.Nodes[0].W, Y: g.Nodes[0].Y + g.Nodes[0].H}
+	for _, n := range g.Nodes {
+		lo.X = min(lo.X, n.X)
+		lo.Y = min(lo.Y, n.Y)
+		hi.X = max(hi.X, n.X+n.W)
+		hi.Y = max(hi.Y, n.Y+n.H)
+	}
+	return lo, hi
+}
+
+// scale fits the graph bounds into the minimap.
+func scale(lo, hi fl.Pt) float64 {
+	ex, ey := max(hi.X-lo.X, 1), max(hi.Y-lo.Y, 1)
+	return min(float64(edMapW-8)/ex, float64(edMapH-8)/ey)
+}
