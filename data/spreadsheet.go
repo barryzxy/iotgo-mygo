@@ -96,7 +96,7 @@ func Spreadsheet(c *ui.Context, label string, cells [][]string, at *[2]int) ui.E
 							}
 							return
 						}
-						ui.Text(c, row[col]).SingleLine()
+						ui.Text(c, displayText(cells, r, col)).SingleLine()
 					})
 					if box.Clicked() {
 						sheet.Focus(c)
