@@ -2,11 +2,13 @@ package components
 
 // progress.go 是「还要多久」这一类反馈：进度条、转圈、盖在区域上的加载态。
 //
-// 进度条与转圈都直接用 MyGo 原生的（ui.Progress / ui.Spinner），不在这里重画：
-// 前者已经按 c.Theme() 画填充与轨道、给读屏 progress 角色和 0~1 的取值，负数
-// 还是自己会走的扫光（Element.Draw 是「在背景之后、子元素之前再画一层」，
-// 接上去只会和原生那条带子重叠）；后者一圈的时长由引擎掌握，theme 的
-// SpinnerPeriod 只在需要自绘的场合用得上。
+// 进度条与转圈都直接用 MyGo 原生的（ui.Progress / ui.Spinner），不在这里重画。
+// 前者已经按 c.Theme() 画好填充与轨道、给读屏 progress 角色和 0~1 的取值，负数
+// 还是自己会走的扫光：Element.Draw 换掉的正是原生画那条带子的函数（不是往上面
+// 再叠一层），所以自绘确实能让扫过一遍的时长听 theme 的 SpinnerPeriod /
+// SweepPeriod；但原生的填充色走的是「窗口失焦时强调色变灰」那条内部规则，外壳
+// 读不回来，自己画会把这点弄丢——于是那两个 token 只留给真正无原生可依的场合
+// （骨架屏借了 SweepBand 当带宽，见 skeleton.go）。
 //
 // 外壳补的是本库才有的那几件事：按 Tone 换填充色、把 Label 与百分比排成一行、
 // 以及区域加载时按住那一下闪动（theme.Effects().LoadingDelay）并把这块区域

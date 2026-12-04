@@ -60,7 +60,9 @@ func Skeleton(c *ui.Context, p SkeletonProps) ui.Element {
 	el = el.Shrink(0).Clip()
 	if center, ok := skeletonSweep(c); ok {
 		// 扫光用渐变而不是叠一层元素：叠一层要为它单独裁剪、单独要帧，
-		// 而这里要的只是「底上有一条亮一点的地方」。
+		// 而这里要的只是「底上有一条亮一点的地方」。带宽复用 SweepBand：
+		// 不确定进度的扫光与骨架屏的微光是同一种「一条带子扫过去」，
+		// 不需要两个各说一遍宽度的 token（周期则分开，两者节奏本就不同）。
 		el.LinearGradient(ui.LinearGradient{
 			Angle: 90,
 			Stops: shimmerStops(base, peak, center, fx.SweepBand/2),
