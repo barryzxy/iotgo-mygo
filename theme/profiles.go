@@ -11,6 +11,7 @@ type Profile struct {
 	Accent         ui.Color
 	Radius         float32
 	FontSize       float32
+	Sans           string
 	ThinScrollbars bool
 	Density        Density
 	Material       Material
@@ -45,15 +46,19 @@ func (p Profile) Options() Options {
 		Accent:         &accent,
 		Radius:         p.Radius,
 		FontSize:       p.FontSize,
+		Font:           p.Sans,
 		ThinScrollbars: p.ThinScrollbars,
 	}
 }
 
-// Tune 把该档的密度与材质装进 base 语言副本并返回，调用方再 Use 发布。
+// Tune 把该档的密度、材质与字体栈装进 base 语言副本并返回，调用方再 Use 发布。
 // 不改 base，也不产生副作用，因此可在选档预览里反复调用。
 func (p Profile) Tune(base Language) Language {
 	out := base.clone()
 	out.Metrics.Density = p.Density
 	out.Effects.Material = p.Material
+	if p.Sans != "" {
+		out.Typography.Sans = p.Sans
+	}
 	return out
 }
