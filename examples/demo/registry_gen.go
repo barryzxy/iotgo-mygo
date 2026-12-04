@@ -1089,6 +1089,8 @@ var comps = []comp{
 	{"layout", "Responsive", "minWidth float32; items []func()", "Responsive rows items at minWidth or wider, else stacks them.", layout.Responsive},
 	{"layout", "Reveal", "content func()", "Reveal rises and fades content in once it shows.", layout.Reveal},
 	{"layout", "ScrollArea", "content func()", "ScrollArea scrolls content; edge shadows fade with the offset.", layout.ScrollArea},
+	{"layout", "ScrollEdge", "o ScrollEdgeOptions", "ScrollEdge draws a bar's edge effect alone, for custom controls.", layout.ScrollEdge},
+	{"layout", "ScrollEdgeBar", "o ScrollEdgeBarOptions; content func()", "ScrollEdgeBar floats a bar of controls over scrolling content's edge.", layout.ScrollEdgeBar},
 	{"layout", "Scroller", "content func()", "Scroller scrolls sideways; arrows move it a page.", layout.Scroller},
 	{"layout", "Section", "title string; content func()", "Section is a muted heading, growing divider and body.", layout.Section},
 	{"layout", "Sheet", "content func()", "Sheet is a centered paper page; it rises in.", layout.Sheet},

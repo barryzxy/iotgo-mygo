@@ -1020,6 +1020,8 @@ C	layout	Ratio	weights []float32; items []func()	Ratio splits a row's width by w
 C	layout	Responsive	minWidth float32; items []func()	Responsive rows items at minWidth or wider, else stacks them.	float32
 C	layout	Reveal	content func()	Reveal rises and fades content in once it shows.	func()
 C	layout	ScrollArea	content func()	ScrollArea scrolls content; edge shadows fade with the offset.	func()
+C	layout	ScrollEdge	o ScrollEdgeOptions	ScrollEdge draws a bar's edge effect alone, for custom controls.	ScrollEdgeOptions
+C	layout	ScrollEdgeBar	o ScrollEdgeBarOptions; content func()	ScrollEdgeBar floats a bar of controls over scrolling content's edge.	ScrollEdgeBarOptions
 C	layout	Scroller	content func()	Scroller scrolls sideways; arrows move it a page.	func()
 C	layout	Section	title string; content func()	Section is a muted heading, growing divider and body.	string
 C	layout	Sheet	content func()	Sheet is a centered paper page; it rises in.	func()
@@ -1774,6 +1776,10 @@ K	layout	DockBottom
 K	layout	DockLeft	DockSide		
 K	layout	DockRight			
 K	layout	DockTop			
+K	layout	ScrollEdgeBlur		ScrollEdgeBlur blurs content, more nearer the edge.	
+K	layout	ScrollEdgeGlass	ScrollEdgeStyle	ScrollEdgeGlass caps the bar in one glass capsule.	
+K	layout	ScrollEdgeHard		ScrollEdgeHard frosts content evenly under the bar.	
+K	layout	ScrollEdgeSoft		ScrollEdgeSoft fades content into the background, no blur.	
 K	learn	SaidFalse			
 K	learn	SaidTrue			
 K	learn	Unsaid	Said		
@@ -2962,6 +2968,9 @@ T	layout	DockSide	int
 T	layout	HolyGrailSlots	Header, Nav, Main, Aside, Footer func()		
 T	layout	PageHeaderOptions	Subtitle string (Subtitle shows under the title when set.); Actions func() (Actions fill the header's end when set.)		
 T	layout	RailItem	Icon, Label string		
+T	layout	ScrollEdgeBarOptions	Style ScrollEdgeStyle; Bottom bool (Bottom docks the bar at the bottom edge.); Height float32 (Height is the bar's height in DIPs; zero is 52.); Inset float32 (Inset is the bar's edge and side gap in DIPs.); Glass glass.Glass (Glass is the bar's material in ScrollEdgeGlass; zero is regular.); Color ui.Color (Color makes the bar less see-through over glass.); Uncolored bool (Uncolored leaves glass and blur bare, without Color.); Background ui.Color (Background is what content scrolls over; unset, the theme's.)		
+T	layout	ScrollEdgeOptions	Style ScrollEdgeStyle; Bottom bool (Bottom rises from the bottom edge, not the top.); Extent float32 (Extent is how far from the edge it reaches.); Background ui.Color (Background is what content scrolls over; unset, the theme's.); Color ui.Color (Color tints ScrollEdgeBlur, fading with it.); Uncolored bool (Uncolored leaves the blur bare, without Color.)		
+T	layout	ScrollEdgeStyle	int		
 T	layout	ShelfOptions	Action string (Action labels the link; "See all" when empty.)		
 T	learn	Award	Name, Course, Issuer, Signer, ID string; Date time.Time		
 T	learn	CertificateOptions	Title, Awarded, For, Date, Signed, Number string		

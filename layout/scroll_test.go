@@ -98,3 +98,27 @@ func TestScrollAreaEdgeFollowsContent(t *testing.T) {
 		t.Error("no bottom shadow once content overflows")
 	}
 }
+
+// ScrollEdgeBar reserves Inset+Height and docks content.
+func TestScrollEdgeBarExtentAndDock(t *testing.T) {
+	var def, custom float32
+	tt := ui.NewTester(func(c *ui.Context) {
+		def = ScrollEdgeBarOptions{}.Extent(c)
+		custom = ScrollEdgeBarOptions{Height: 60, Inset: 8}.Extent(c)
+		ui.Box(c).Fill().Clip().Children(func() {
+			ui.Box(c).Fill().Label("Under")
+			ScrollEdgeBar(c, ScrollEdgeBarOptions{Bottom: true}, func() { ui.Text(c, "Down") })
+			ScrollEdgeBar(c, ScrollEdgeBarOptions{}, func() { ui.Text(c, "Up") })
+		})
+	}, 300, 200)
+	tt.Advance(time2s)
+	if custom != 68 {
+		t.Errorf("custom extent = %v, want Inset 8 + Height 60 = 68", custom)
+	}
+	if def <= 52 {
+		t.Errorf("default extent = %v, want default height plus inset", def)
+	}
+	if find(t, tt, "Up").Y >= find(t, tt, "Down").Y {
+		t.Error("top bar not docked above the bottom bar")
+	}
+}
