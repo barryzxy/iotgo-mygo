@@ -125,7 +125,7 @@ func drawTabs(c *ui.Context, selected *int, items []tabItem, cfg tabsConfig) tab
 	if selected == nil {
 		panic("navigation: tabs need a selected pointer")
 	}
-	def(&cfg.words.Close, "Close tab")
+	def(&cfg.words.Close, "Close %s")
 	def(&cfg.words.Add, "Add tab")
 	def(&cfg.words.More, "More tabs")
 	*selected = tabClampIndex(*selected, len(items))
@@ -171,7 +171,7 @@ func drawTabs(c *ui.Context, selected *int, items []tabItem, cfg tabsConfig) tab
 					if cfg.closable && !item.NoClose {
 						// RoleTab is a leaf; the button stays a sibling.
 						button := ui.ButtonBase(c.Key(fmt.Sprintf("close-%d", i))).Disabled(item.Disabled)
-						tabOperation(c, button, tabCloseSym, cfg.words.Close+": "+item.Label, cfg)
+						tabOperation(c, button, tabCloseSym, fmt.Sprintf(cfg.words.Close, item.Label), cfg)
 						tabPlaceClose(c, button, closeSlot, parts.List)
 						if button.Clicked() {
 							res.closed = i
