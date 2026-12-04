@@ -22,6 +22,19 @@ const (
 	LayerPanel
 )
 
+// Material 是表面材质档。零值 MaterialElevated 保持现有浮起表现。
+type Material uint8
+
+const (
+	// MaterialElevated 用外投影表达层级。
+	MaterialElevated Material = iota
+	// MaterialFlat 去掉外投影，靠描边与内缘区分面。
+	MaterialFlat
+)
+
+// IsFlat 报告发布中的语言是否平面材质（组件可据此改画描边）。
+func IsFlat() bool { return snap().Effects.Material == MaterialFlat }
+
 // ShadowsOf 返回某层在当前明暗下的投影层，从低到高。
 // 返回值属于调用方：可以改，不会影响发布中的语言。
 func ShadowsOf(c *ui.Context, layer Layer) []Shadow {
@@ -29,7 +42,22 @@ func ShadowsOf(c *ui.Context, layer Layer) []Shadow {
 	if t := c.Theme(); t != nil {
 		dark = t.Dark
 	}
-	return shadowsFor(snap().Elevation, layer, dark)
+	list := shadowsFor(snap().Elevation, layer, dark)
+	if snap().Effects.Material == MaterialFlat {
+		list = onlyInset(list)
+	}
+	return list
+}
+
+// onlyInset 丢掉外投影、保留内缘：平面材质靠描边而不是抬升。
+func onlyInset(sh []Shadow) []Shadow {
+	out := make([]Shadow, 0, len(sh))
+	for _, s := range sh {
+		if s.Inset {
+			out = append(out, s)
+		}
+	}
+	return out
 }
 
 // Paint 把某层投影画到元素上，按从低到高的顺序叠加。

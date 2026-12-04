@@ -175,6 +175,8 @@ type EffectTokens struct {
 	SoftAlpha, SoftAlphaDark float32
 	// SubtleAlpha 系列是中性弱填充的份额：静止、悬停、按下、选中。
 	SubtleAlpha, SubtleHoverAlpha, SubtlePressAlpha, SelectedAlpha float32
+	// Material 是表面材质：浮起用投影表达层级，平面去掉外投影只留描边/内缘。
+	Material Material
 }
 
 // Elevation 是分层次的投影：卡片/静态面、描边控件、浮层、气泡。
