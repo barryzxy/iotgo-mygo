@@ -101,6 +101,31 @@ func checkComments(fset *token.FileSet, f *ast.File) []string {
 	return bad
 }
 
+// checkKeying 守住 v0.11.1 的身份规矩：key 在构造之前用 Context.Key 绑定，
+// 而不是构造之后再调 Element.Key。原生注释写明后置那次晚于控件读自己的状态，
+// 在应用里记警告、在 Tester 里 panic，所以旧写法是会坏的，不是风格问题。
+// 判定只看接收者：c.Key(...) 的接收者是 Context，而任何 X(...)...Key(...) 的
+// 接收者总是一次调用的结果，也就是已经建好的元素。链式再多层也落回同一个根。
+func checkKeying(fset *token.FileSet, f *ast.File) []string {
+	var bad []string
+	ast.Inspect(f, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+		sel, ok := call.Fun.(*ast.SelectorExpr)
+		if !ok || sel.Sel.Name != "Key" {
+			return true
+		}
+		if _, built := sel.X.(*ast.CallExpr); built {
+			bad = append(bad, fmt.Sprintf("%s: key set after construction, pass c.Key(...) to the constructor",
+				fset.Position(call.Pos())))
+		}
+		return true
+	})
+	return bad
+}
+
 // checkComponents enforces one component per file and its signature.
 func checkComponents(file string, f *ast.File) []string {
 	var bad []string

@@ -97,6 +97,9 @@ func TestGoRules(t *testing.T) {
 		}
 		if dir != "internal/archtest" {
 			bad = append(bad, checkImports(dir, f)...)
+			// keying 是 MyGo 的规矩而非 Crychic 的房内规矩，所以不受 ours 豁免：
+			// theme、shell、examples 这些自研目录一样会把元素建好之后再 .Key()。
+			bad = append(bad, checkKeying(fset, f)...)
 			if isCategory(dir) && !ours[dir] && !strings.HasSuffix(rel, "_test.go") {
 				bad = append(bad, checkComponents(rel, f)...)
 			}
@@ -165,6 +168,12 @@ func TestRulesCatch(t *testing.T) {
 		{"host downward", "", "package components\nimport _ \"" + module + "/form\"\n", imports("components"), 0},
 		{"host same tier", "", "package components\nimport _ \"" + module + "/chat\"\n", imports("components"), 1},
 		{"host upward", "", "package components\nimport _ \"" + module + "/desktop\"\n", imports("components"), 1},
+		// keying：元素建好之后再 .Key() 是旧写法，控件已经读过自己的状态了。
+		{"late key", "", head + "func A(c *ui.Context) ui.Element { return ui.Row(c).Key(1) }\n", keying, 1},
+		{"late key after chain", "", head + "func A(c *ui.Context) ui.Element { return ui.Row(c).Gap(6).Key(1) }\n", keying, 1},
+		{"early key", "", head + "func A(c *ui.Context) ui.Element { return ui.Row(c.Key(1)).Gap(6) }\n", keying, 0},
+		// Tester 的 tt.Key 是发按键，不是身份绑定，接收者是 Ident 不是元素。
+		{"tester key", "", head + "func A(tt *ui.Tester) { tt.Key(0, ui.KeyA) }\n", keying, 0},
 	}
 	for _, tc := range cases {
 		fset, f := parse(t, tc.src)
@@ -181,6 +190,8 @@ func imports(dir string) func(*token.FileSet, *ast.File, string) []string {
 func comments(fset *token.FileSet, f *ast.File, _ string) []string { return checkComments(fset, f) }
 
 func components(_ *token.FileSet, f *ast.File, file string) []string { return checkComponents(file, f) }
+
+func keying(fset *token.FileSet, f *ast.File, _ string) []string { return checkKeying(fset, f) }
 
 func TestSnake(t *testing.T) {
 	for in, want := range map[string]string{"Stack": "stack", "KPIGrid": "kpi_grid", "Base64Tool": "base64_tool",
