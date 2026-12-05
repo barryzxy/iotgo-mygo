@@ -44,9 +44,15 @@
 ### 优化
 
 - **工具条「脸等高」立成契约**（`components/faces_test.go`）：无边框按钮补回
-  1 DIP 边框槽，使 `Button`/`TextBox`/`ChooseFixed`/`IconButton` 落在同一行高。
+  1 DIP 边框槽，使 `Button`/`TextInput`/`ChooseFixed`/`IconButton` 落在同一行高。
 - `shell` 侧栏品牌图标与文字间加间距；`components.NavItem` 加滑动胶囊动画并移除
   与选中态重复的 `Selected` 语义；`rail`/`nav` 行点击补 `select` 音效，与 `NavRail` 一致。
+- **控件身份改到构造前绑定**：MyGo v0.11.1 起，元素建好之后再调 `.Key()` 晚于控件
+  读自己的状态（应用里记警告、Tester 里 panic）。全库 144 处改为把 `c.Key(...)` 传进
+  构造函数（`ui.Row(c.Key(1)).Gap(6)` 而非 `ui.Row(c).Gap(6).Key(1)`），由
+  `go tool mygo migrate-ui` 逐包产出并机改 106 个文件，其中 7 处被 `kit.Muted`/`kit.Card`
+  包住的后置 key 人工前移。**导出签名不变**，宿主调用点无需跟着改；但宿主自己的视图层
+  建议照同一写法走（`make migrate-check` 可逐包预览清单）。
 
 ### 测试与守卫
 
@@ -62,3 +68,18 @@
   列表行）里任何 `.Padding` 纵向首参手抄成档值 `Space(1.5)` 即失败，新写的脸也抓得到。
   `choice` 不进负向扫，因其 `.Padding(t.Space(1.5), …)` 是下拉 option 行的列表密度，tie 到
   `ControlPadY` 反是错误耦合，改由正向按文件守 + 跨密度等高兜住。
+- `internal/archtest` 新增 `checkKeying`：把「身份构造前绑定」制成机械闸。判定只看接收者
+  ——`c.Key(...)` 的接收者是 Context，而任何 `X(...)...Key(...)` 的接收者总是一次调用的结果
+  （即已建好的元素），链式再多层也落回同一个根；Tester 的 `tt.Key` 接收者是 Ident，不误伤。
+- `internal/archtest` 再加两条闸：`checkAxes` 守「一个组件只有一根外观轴」（一个文件最多
+  一个导出的 `XxxVariant`/`XxxSize`，转口别名与 `LogLevel` 这类领域数据不算）；
+  `checkThemeInstall` 守「类目包里不许调 `SetTheme`」。两条与 `checkComponents` 挂同一个门
+  （`isCategory`，tier 2–5），所以 theme 与 shell 这些「本来就该装主题的地方」天然豁免。
+  全库现行 44 个类目包零误报：导出的外观枚举只有六处，每文件一处，天然满足。
+- `examples/demo` 新增手写示例表 `handmade` 与 `TestHandmadeDemos`：`button.Button`、
+  `input.TextInput`、`overlay.AnchorMenu`、`layout.ScrollArea`、`form.SettingsPage` 五件（它们是
+  宿主 `ui_kit.go` 的底座，用法承诺错了会散播到八个宿主仓）在自动舞台之外各有一段手写的
+  真实用法，测试按注册表键逐件驱动并只断言包级状态字段：点两下要见计数、回车之前不得见
+  提交值（钉住 `Submitted` 不是 `Changed`）、禁用项不得响应、滚动要真改 `ScrollState.Y`、
+  切分类要写回 `*string`。`form.SettingsPage` 里的开关那一路不在这里测：`Find(标题)` 命中的
+  是标题文字块，靠像素偏移去够开关只会把布局钉死，改由 `choice`/`form` 包自己的测试兜住。

@@ -66,6 +66,10 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
   `Outline`/`Ghost`/`Soft`/`TextButton`/`Destructive` 只是委托它的别名门面；
   `Badge`、`TabBar`（`UnderlineTabs` 等收为其门面）同此形态，变体只换 token，
   不换主干，也不允许出现第二个平行实现。
+- 一个件最多**一根外观轴**：有 `XxxVariant` 就不再自造 `XxxSize`。尺寸档由主题缩放
+  （`theme.Space`/`Rem`/`ControlPad`），两根轴并立意味着宿主要同时回答「按钮多大」
+  和「主题多密」，而这两个答案会打架——工具条里的控件于是永远对不齐。由
+  `internal/archtest` 的 `checkAxes` 守（`Kind`/`Mode`/`Level` 是领域数据，不算外观轴）。
 
 判定顺序：先问是不是同一件事（语义），再问是不是同一件东西的不同颜色
 （变体），最后才问要不要配置（Options）。同一件事只允许一个引擎，
@@ -169,8 +173,12 @@ go run ./examples/demo
 
 - `ui.Element` 只在当前构建轮有效，**不可**保存到应用模型。
 - 跨帧状态存入业务字段、`ui.Handle` 或 `ui.Local`。
-- 有状态控件（选择器、分段、输入框等）之前先调用 `c.Key(key)`。
-- 主题由宿主根视图（或 shell）每帧安装；视图内部与组件都不调用 `SetTheme`。
+- 有状态控件（选择器、分段、输入框等）的身份在**构造之前**用 `c.Key(key)` 绑定；
+  元素建好之后再调 `.Key()` 晚于控件读自己的状态，在应用里记警告、在 Tester 里
+  panic，不是风格问题。由 `checkKeying` 守。
+- 主题由宿主根视图（或 shell）每帧安装；视图内部与组件都不调用 `SetTheme`
+  ——组件装一次会把用户选的强调色与明暗盖掉，下一帧又被 shell 改回来，症状是
+  「偶发的颜色不对」。由 `checkThemeInstall` 守。
 
 ## 错误与 panic 契约
 
