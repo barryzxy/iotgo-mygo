@@ -261,6 +261,10 @@ func (s *seeder) pointer(t reflect.Type, a at) (reflect.Value, bool) {
 			return pv, true
 		}
 	}
+	// diagram 的宿主结构（FlowGraph）反射只能造出退化几何，先交手搭真图（见 seed_flow.go）。
+	if v, ok := flowSample(t); ok {
+		return v, true
+	}
 	pv := reflect.New(t.Elem())
 	if v, ok := s.value(t.Elem(), a); ok {
 		pv.Elem().Set(v)
