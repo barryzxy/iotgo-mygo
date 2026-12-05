@@ -102,6 +102,11 @@ func TestGoRules(t *testing.T) {
 			bad = append(bad, checkKeying(fset, f)...)
 			if isCategory(dir) && !ours[dir] && !strings.HasSuffix(rel, "_test.go") {
 				bad = append(bad, checkComponents(rel, f)...)
+				// 外观轴与「视图不装主题」跟 keying 一样是库的立场，不是 Crychic 的房内
+				// 规矩；它们同样只管类目包——theme 与 shell 本来就是装主题的地方，
+				// 而 tier 1 之下没有外观件可管。
+				bad = append(bad, checkAxes(fset, f)...)
+				bad = append(bad, checkThemeInstall(fset, f)...)
 			}
 		}
 		for _, b := range bad {
@@ -174,6 +179,14 @@ func TestRulesCatch(t *testing.T) {
 		{"early key", "", head + "func A(c *ui.Context) ui.Element { return ui.Row(c.Key(1)).Gap(6) }\n", keying, 0},
 		// Tester 的 tt.Key 是发按键，不是身份绑定，接收者是 Ident 不是元素。
 		{"tester key", "", head + "func A(tt *ui.Tester) { tt.Key(0, ui.KeyA) }\n", keying, 0},
+		// 外观轴：一根可以，第二根（变体之外又造尺寸）不行；转口别名不算自己开了轴。
+		{"one axis", "", head + "type ButtonVariant uint8\n", axes, 0},
+		{"second axis", "", head + "type ButtonVariant uint8\ntype ButtonSize uint8\n", axes, 1},
+		{"alias not an axis", "", head + "type HotkeyVariant = hotkey.Variant\n", axes, 0},
+		{"domain kind", "", head + "type LogLevel uint8\n", axes, 0},
+		// 视图装主题：类目包里不许，下一帧 shell 会盖回来，症状是偶发的颜色不对。
+		{"view sets theme", "", head + "func A(c *ui.Context) { c.SetTheme(nil) }\n", themeInstall, 1},
+		{"view reads theme", "", head + "func A(c *ui.Context) ui.Element { return ui.Box(c).Background(c.Theme().Surface) }\n", themeInstall, 0},
 	}
 	for _, tc := range cases {
 		fset, f := parse(t, tc.src)
@@ -192,6 +205,12 @@ func comments(fset *token.FileSet, f *ast.File, _ string) []string { return chec
 func components(_ *token.FileSet, f *ast.File, file string) []string { return checkComponents(file, f) }
 
 func keying(fset *token.FileSet, f *ast.File, _ string) []string { return checkKeying(fset, f) }
+
+func axes(fset *token.FileSet, f *ast.File, _ string) []string { return checkAxes(fset, f) }
+
+func themeInstall(fset *token.FileSet, f *ast.File, _ string) []string {
+	return checkThemeInstall(fset, f)
+}
 
 func TestSnake(t *testing.T) {
 	for in, want := range map[string]string{"Stack": "stack", "KPIGrid": "kpi_grid", "Base64Tool": "base64_tool",

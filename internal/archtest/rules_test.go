@@ -126,6 +126,57 @@ func checkKeying(fset *token.FileSet, f *ast.File) []string {
 	return bad
 }
 
+// checkAxes 守住「一个组件只有一根外观轴」：一个文件里最多一个导出的
+// XxxVariant / XxxSize 枚举。尺寸本来由 theme 缩放（Space / Rem / ControlPad），
+// 组件再造一根 Size 轴，宿主要就得同时回答「按钮多大」和「主题多密」两个问题，
+// 而这两个答案会打架——工具条里的按钮于是永远对不齐。
+//
+// 后缀只认这两个，不是嫌多：本库里的 Kind / Mode / Level 是领域数据（AuditKind、
+// LogLevel、SensorKind），不是外观轴。换个名字再开一根外观轴也绕过了这里，但评审
+// 看得见——规矩是把默认做法钉住，不是把人心算尽。
+func checkAxes(fset *token.FileSet, f *ast.File) []string {
+	var axes []string
+	for _, d := range f.Decls {
+		gen, ok := d.(*ast.GenDecl)
+		if !ok || gen.Tok != token.TYPE {
+			continue
+		}
+		for _, s := range gen.Specs {
+			ts, ok := s.(*ast.TypeSpec)
+			if !ok || !ts.Name.IsExported() || ts.Assign.IsValid() {
+				continue
+			}
+			if n := ts.Name.Name; !strings.HasSuffix(n, "Variant") && !strings.HasSuffix(n, "Size") {
+				continue
+			}
+			axes = append(axes, fmt.Sprintf("%s (%s)", ts.Name.Name, fset.Position(ts.Name.Pos())))
+		}
+	}
+	if len(axes) <= 1 {
+		return nil
+	}
+	return []string{fmt.Sprintf("one appearance axis per component, found %s", strings.Join(axes, ", "))}
+}
+
+// checkThemeInstall 守住「视图不装主题」：类目包里不许调 SetTheme。装主题是宿主
+// （shell 的窗口框 / 应用根视图）每帧开头干的事，组件调一次就会把用户选的强调色与
+// 明暗盖掉，而且盖得很安静：画面照常出，下一帧又被 shell 改回来，症状是「偶发的颜色不对」。
+func checkThemeInstall(fset *token.FileSet, f *ast.File) []string {
+	var bad []string
+	ast.Inspect(f, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+		if sel, ok := call.Fun.(*ast.SelectorExpr); ok && sel.Sel.Name == "SetTheme" {
+			bad = append(bad, fmt.Sprintf("%s: views must not install a theme, the host does it per frame",
+				fset.Position(call.Pos())))
+		}
+		return true
+	})
+	return bad
+}
+
 // checkComponents enforces one component per file and its signature.
 func checkComponents(file string, f *ast.File) []string {
 	var bad []string
