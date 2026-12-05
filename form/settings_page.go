@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/feedback"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/input"
@@ -18,6 +19,9 @@ import (
 type SettingsItem struct {
 	ID, Title, Description string
 	Build                  func(c *ui.Context)
+	// Toggle 绑一个布尔字段，非 nil 时 SettingsPage 自动画裸开关（choice.SwitchOnly），
+	// 无需写 Build；避免开发者误用 choice.Toggle 导致标题与控件文字重复。
+	Toggle *bool
 	// Stacked puts the control under the text across the row's width. A wide
 	// control (a path, a text box, a swatch row) squeezed beside a sentence gets
 	// clipped by the window's edge, which is what the row looks like when it is
@@ -71,7 +75,6 @@ func SettingsPage(c *ui.Context, category *string, cats []SettingsCategory, o Se
 	if _, ok := picked(cats, *category); !ok {
 		panic(fmt.Sprintf("form: SettingsPage shows unknown category %q", *category))
 	}
-	def(&o.Title, "Settings")
 	def(&o.SearchLabel, "Search settings")
 	def(&o.ResultsTitle, "Results")
 	def(&o.EmptyText, "No settings match that search.")
@@ -84,7 +87,9 @@ func SettingsPage(c *ui.Context, category *string, cats []SettingsCategory, o Se
 	root.Children(func() {
 		ui.Column(c).Width(t.Space(54)).FillHeight().Shrink(0).Gap(t.Space(3)).
 			Background(t.Text.Alpha(0.035)).Padding(theme.InsetCard.Pad(c)).Children(func() {
-			ui.Text(c, o.Title).Bold().FontSize(t.Rem(1.15))
+			if o.Title != "" {
+				ui.Text(c, o.Title).Bold().FontSize(t.Rem(1.15))
+			}
 			field := input.SearchInput(c, query, input.SearchInputOptions{Placeholder: o.SearchPlaceholder})
 			field.Label(o.SearchLabel)
 			if field.Changed() {
@@ -180,6 +185,14 @@ func section(c *ui.Context, title string, items []SettingsItem) {
 
 // itemRow draws an item through the shared setting row.
 func itemRow(c *ui.Context, it SettingsItem) {
+	if it.Toggle != nil {
+		// 快捷开关：标题已由 settingRow 左侧显示，控件只画裸轨道。
+		settingRow(c, Setting{Title: it.Title, Description: it.Description, Stacked: it.Stacked,
+			Control: func(cc *ui.Context) ui.Element {
+				return choice.SwitchOnly(cc, it.Title, it.Toggle)
+			}})
+		return
+	}
 	build := it.Build
 	if build == nil {
 		build = func(c *ui.Context) {}
