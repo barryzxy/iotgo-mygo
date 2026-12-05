@@ -116,7 +116,7 @@ func TestDrawCheck(t *testing.T) {
 }
 
 func TestTextShimmer(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { TextShimmer(c, "Loading the feed") }), 400, 200)
+	tt := ui.NewTester(padded(func(c *ui.Context) { TextShimmer(c, "Loading the feed", TextShimmerOptions{}) }), 400, 200)
 	r := find(t, tt, "Loading the feed")
 	moves(t, tt, "shimmer", func() float32 {
 		img, sum := tt.Image(), 0
@@ -129,6 +129,18 @@ func TestTextShimmer(t *testing.T) {
 		}
 		return float32(sum)
 	})
+}
+
+// TestTextShimmerReduceMotion checks the sweep stops and the static resting
+// text stays under a reduced-motion preference.
+func TestTextShimmerReduceMotion(t *testing.T) {
+	tt := ui.NewTester(padded(func(c *ui.Context) {
+		TextShimmer(c, "Hold on", TextShimmerOptions{})
+	}), 400, 200)
+	stillUnderReduceMotion(t, tt, "text shimmer")
+	if !tt.HasText("Hold on") {
+		t.Errorf("static text missing under reduced motion: %q", tt.Texts())
+	}
 }
 
 func TestMagnify(t *testing.T) {
