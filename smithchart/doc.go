@@ -1,0 +1,34 @@
+// Package smithchart draws a Smith chart: the impedance of a feed, its
+// reflection coefficient and its standing-wave ratio, on the disk of the
+// reflection-coefficient plane.
+//
+// Nothing here knows a protocol, a file or a word of the app's language. The
+// impedances are the caller's, already normalized to its reference; the chart
+// is one call in the view that shows it:
+//
+//	smithchart.Chart(c, smithchart.Props{
+//		Points: []smithchart.Point{{Z: smithchart.Z{R: 2.4, X: -0.2}, VSWR: true}},
+//		Labels: smithchart.Labels{Rings: true, Resistance: true, Reactance: true},
+//		View:   &a.smithView,
+//		Label:  T("Smith Chart"),
+//		OnPick: a.noteSmith,
+//	})
+//
+// The chart's own plane is the disk where |Γ| is at most one, its axes
+// pointing right and up as a printed chart's do, and its centre a matched
+// load. Z and Gamma turn an impedance into a place there and back:
+// Γ = (z − 1) / (z + 1), which maps a resistance to a circle centred at
+// (r/(1+r), 0) with radius 1/(1+r), and a reactance to a circle centred at
+// (1, 1/x) with radius 1/|x| kept to the piece on the disk. Those two
+// families are the grid.
+//
+// It is drawn from a ui.Path in one Draw, since that is what a chart with no
+// pixels of its own can be built out of: an arc is up to four cubic curves
+// because a path holds no arc command, and no frames are asked for at all - a
+// chart whose data changed is rebuilt by the app that holds it, and the
+// rebuild paints it. The pointer reads an impedance back out of the same
+// mapping, the arrow keys move that reading, and everything the chart shows is
+// also said to assistive technology, which is what makes it a chart rather
+// than a picture of one. FormatZ and FormatGamma write a reading the way the
+// chart writes it, for an app that repeats one beside the disk.
+package smithchart

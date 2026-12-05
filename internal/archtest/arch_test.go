@@ -175,6 +175,11 @@ func TestRulesCatch(t *testing.T) {
 		{"host downward", "", "package components\nimport _ \"" + module + "/form\"\n", imports("components"), 0},
 		{"host same tier", "", "package components\nimport _ \"" + module + "/chat\"\n", imports("components"), 1},
 		{"host upward", "", "package components\nimport _ \"" + module + "/desktop\"\n", imports("components"), 1},
+		// smithchart 在 ours 里只免签名与注释规矩，分层照样要守：它是第 4 层的
+		// 一个类目包，与 chart 平级、在领域件之下。
+		{"smithchart downward", "", "package smithchart\nimport _ \"" + module + "/kit\"\n", imports("smithchart"), 0},
+		{"smithchart same tier", "", "package smithchart\nimport _ \"" + module + "/chart\"\n", imports("smithchart"), 1},
+		{"smithchart upward", "", "package smithchart\nimport _ \"" + module + "/chat\"\n", imports("smithchart"), 1},
 		// keying：元素建好之后再 .Key() 是旧写法，控件已经读过自己的状态了。
 		{"late key", "", head + "func A(c *ui.Context) ui.Element { return ui.Row(c).Key(1) }\n", keying, 1},
 		{"late key after chain", "", head + "func A(c *ui.Context) ui.Element { return ui.Row(c).Gap(6).Key(1) }\n", keying, 1},

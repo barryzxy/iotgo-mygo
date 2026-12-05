@@ -22,10 +22,14 @@ var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 
 // 所以它在 tiers 里是第 5 层而不是第 2 层——需要向下 import 各叶子类目。
 // 这些目录沿用本仓的注释与文件组织习惯，不受它的注释与签名规则
 // 约束，仍然要满足分层要求。
+// smithchart 同例：它是本仓自研的仪表件，CrychicUI 没有对应物，公开面是阻抗
+// 几何而非组件——FromZ、RimTicks、FormatZ 这些顶层函数返回的是 Gamma、[]RimMark
+// 和字符串，按签名规则必判红；圈层数学按 grid.go、rim.go 这样一族一文件组织，
+// 也不是一文件一导出件。
 var ours = map[string]bool{".": true, "theme": true, "icons": true, "icons/lucide": true,
 	"internal": true, "internal/archtest": true, "components": true, "examples": true,
 	"examples/demo": true, "tools/demogen": true, "tools/genshots": true, "packager": true,
-	"shell": true}
+	"shell": true, "smithchart": true}
 
 func init() {
 	for p, t := range map[string]int{".": 0, "theme": 0, "icons": 0, "icons/lucide": 0,
@@ -41,7 +45,7 @@ func init() {
 	for t, pkgs := range map[int]string{
 		2: "layout typography button display",
 		3: "input choice feedback motion fx",
-		4: "form datetime color navigation overlay data chart media diagram",
+		4: "form datetime color navigation overlay data chart media diagram smithchart",
 		5: "chat agent code files shop finance dashboard schedule project mail social account devtools game " +
 			"learn health home marketing content desktop geo",
 	} {
