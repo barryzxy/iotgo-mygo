@@ -174,7 +174,7 @@ func newChart(props Props) *chart {
 //	smithchart.Chart(c, smithchart.Props{
 //		Points: []smithchart.Point{{Z: a.feeder, VSWR: true}},
 //		Labels: smithchart.Labels{Rings: true, Resistance: true, Reactance: true},
-//		View:   &a.smithView, Label: i18n.T("Smith Chart"), OnPick: a.noteSmith,
+//		View:   &a.smithView, Label: "Smith Chart", OnPick: a.noteSmith,
 //	})
 //
 // It returns an element, which the app must not keep: only its props, its

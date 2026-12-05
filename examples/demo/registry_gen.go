@@ -54,6 +54,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/series"
 	"github.com/barryzxy/iotgo-mygo/shell"
 	"github.com/barryzxy/iotgo-mygo/shop"
+	"github.com/barryzxy/iotgo-mygo/smithchart"
 	"github.com/barryzxy/iotgo-mygo/social"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
@@ -1610,6 +1611,27 @@ var comps = []comp{
 	{"shop", "Upsell", "label string; products []Product; currency string; added *[]bool; o UpsellOptions", "Upsell is a row of related products; cue Pop.", shop.Upsell},
 	{"shop", "Variants", "colors []VariantStock; sizes []VariantStock; color *int; size *int; o VariantsOptions", "Variants picks a swatch and size, sold-out struck; cue Select.", shop.Variants},
 	{"shop", "Wishlist", "p Product; currency string; saved *bool; o WishlistOptions", "Wishlist is a product row with a heart; cue Toggle.", shop.Wishlist},
+	{"smithchart", "AllLabels", "", "AllLabels is the chart with everything it can write written, which is what", smithchart.AllLabels},
+	{"smithchart", "At", "angle float64; magnitude float64", "At is the place on the chart a reflection coefficient of that size at that", smithchart.At},
+	{"smithchart", "Chart", "props Props", "Chart shows a Smith chart as a native component: one call in the app's own", smithchart.Chart},
+	{"smithchart", "DefaultPalette", "t *ui.Theme", "DefaultPalette takes the theme's colors and adds what a theme has no word", smithchart.DefaultPalette},
+	{"smithchart", "DefaultReactance", "", "", smithchart.DefaultReactance},
+	{"smithchart", "DefaultResistance", "", "DefaultResistance and DefaultReactance are the rings a chart whose caller", smithchart.DefaultResistance},
+	{"smithchart", "FineReactance", "", "FineReactance is the same ladder for the arcs, one for each side of the axis.", smithchart.FineReactance},
+	{"smithchart", "FineResistance", "", "FineResistance is the resistance ladder the dense net is drawn for: hundredths", smithchart.FineResistance},
+	{"smithchart", "FormatGamma", "g Gamma", "FormatGamma writes a reflection coefficient as the second line of a", smithchart.FormatGamma},
+	{"smithchart", "FormatZ", "z Z", "FormatZ writes an impedance as a chart's figure has it, with the", smithchart.FormatZ},
+	{"smithchart", "FromZ", "z Z", "FromZ is the reflection coefficient of an impedance: (z − 1) / (z + 1).", smithchart.FromZ},
+	{"smithchart", "ReactanceLabel", "x float64", "ReactanceLabel is where a reactance arc is numbered: at the end of it away", smithchart.ReactanceLabel},
+	{"smithchart", "ReactanceRing", "x float64", "ReactanceRing is the arc of points whose impedance has that imaginary", smithchart.ReactanceRing},
+	{"smithchart", "ResistanceLabel", "r float64", "ResistanceLabel is where a resistance ring is numbered: where it crosses", smithchart.ResistanceLabel},
+	{"smithchart", "ResistanceRing", "r float64", "ResistanceRing is the circle of points whose impedance has that real part:", smithchart.ResistanceRing},
+	{"smithchart", "RimDegrees", "step float64; label float64", "RimDegrees is the angle of the reflection coefficient, round the edge: a", smithchart.RimDegrees},
+	{"smithchart", "RimTicks", "step float64; label float64", "RimTicks are the marks of the wavelengths-toward-generator scale: a half", smithchart.RimTicks},
+	{"smithchart", "RimTicksLoad", "step float64; label float64", "RimTicksLoad is the same scale read the other way about, toward the load:", smithchart.RimTicksLoad},
+	{"smithchart", "VSWRCircle", "v float64", "VSWRCircle is the ring of points standing that much of a reflection off the", smithchart.VSWRCircle},
+	{"smithchart", "WavelengthsToGenerator", "g Gamma", "WavelengthsToGenerator is what the chart's outer scale reads at that place:", smithchart.WavelengthsToGenerator},
+	{"smithchart", "WavelengthsToLoad", "g Gamma", "WavelengthsToLoad is the same ring of numbers read the other way about,", smithchart.WavelengthsToLoad},
 	{"social", "Bookmark", "saved *bool; o BookmarkOptions", "Bookmark toggles saved state; cue Toggle.", social.Bookmark},
 	{"social", "CommentThread", "comments []Comment; draft *string; o CommentThreadOptions", "CommentThread shows nested comments and sends replies; cue Send.", social.CommentThread},
 	{"social", "Community", "community CommunityData; joined *bool; o CommunityOptions", "Community joins a community card; cue Toggle.", social.Community},

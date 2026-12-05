@@ -1,8 +1,10 @@
 package main
 
 import (
+	"math"
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/smithchart"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,6 +21,7 @@ var handChecks = map[string]handCheck{
 	"overlay.AnchorMenu": checkHandAnchorMenu,
 	"layout.ScrollArea":  checkHandScrollArea,
 	"form.SettingsPage":  checkHandSettings,
+	"smithchart.Chart":   checkHandSmith,
 }
 
 // resetHand 把包级示例状态收回起点：这些变量是宿主替控件养的，上一条测试留下的
@@ -29,6 +32,8 @@ func resetHand() {
 	handAction, handOpen = -1, false
 	handScroll = ui.ScrollState{}
 	handCat, handStatic, handCues = "conn", false, true
+	handSmithView = smithchart.View{}
+	handSmithZ, handSmithTurn = smithchart.Z{R: 1.92, X: -0.34}, 0
 }
 
 // TestHandmadeDemos 逐条跑手写示例。渲染本身不崩是最低要求（签名一改，画进 Tester
@@ -189,5 +194,43 @@ func checkHandSettings(t *testing.T, tt *ui.Tester) {
 	tt.Frame()
 	if handCat != "conn" {
 		t.Errorf("来回切分类之后停在 %q，想要 conn", handCat)
+	}
+}
+
+// checkHandSmith 走完圆图交给宿主的三个量：点盘面立下读数（View.Shown/Picked）、
+// OnPick 把阻抗送回宿主、切「导纳读法」只转画法。最后那步是真判据：转半圈后在圆心
+// 对称的那一点上，读回来的必须还是同一个阻抗——漏改 out 或 gammaAt 中的任意一处，
+// 指针就会拾到图上根本没有的位置。
+func checkHandSmith(t *testing.T, tt *ui.Tester) {
+	r, ok := tt.Find("Smith Chart")
+	if !ok {
+		t.Fatal("圆图没有可读名：Label 没落到元素上，读屏用户找不到它")
+	}
+	cx, cy := r.X+r.W/2, r.Y+r.H/2
+	tt.Move(cx+16, cy-16)
+	tt.Frame()
+	tt.ClickAt(cx+16, cy-16)
+	tt.Frame()
+	if !handSmithView.Shown {
+		t.Fatal("点了盘面却没立下读数，View 的指针没接上或盘子太小")
+	}
+	if handSmithView.Picked.R == 0 && handSmithView.Picked.X == 0 {
+		t.Errorf("盘面上点了一下却读回 %+v，OnPick 没送到宿主", handSmithView.Picked)
+	}
+	if !(handSmithZ.R > 0) || math.IsNaN(handSmithZ.X) || math.IsInf(handSmithZ.X, 0) {
+		t.Errorf("点在内盘却读回 %+v，不像是个量得出的阻抗", handSmithZ)
+	}
+	first := handSmithZ
+	if err := tt.Click("导纳读法"); err != nil {
+		t.Fatalf("点不到导纳读法: %v", err)
+	}
+	tt.Frame()
+	if handSmithTurn != 180 {
+		t.Fatalf("切完导纳读法 handSmithTurn=%v，想要 180", handSmithTurn)
+	}
+	tt.ClickAt(cx-16, cy+16)
+	tt.Frame()
+	if got := handSmithView.Picked; math.Abs(got.R-first.R) > 1e-6 || math.Abs(got.X-first.X) > 1e-6 {
+		t.Errorf("转半圈后对称点读回 %+v，想要 %+v", got, first)
 	}
 }

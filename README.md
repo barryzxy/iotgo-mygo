@@ -1,7 +1,7 @@
 # iotgo-mygo
 
 为 IoTGo 系列桌面应用提供完整的 MyGo UI 设计系统库。全部组件建在原生
-`github.com/egoist/mygo/ui` 之上，随库内置 43 个组件包与本库自研的 token 层，
+`github.com/egoist/mygo/ui` 之上，随库内置 44 个组件包与本库自研的 token 层，
 宿主按需导入，不需要额外的运行时框架。
 
 ## 环境要求
@@ -53,6 +53,7 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
 | button / input / choice / form / overlay / feedback / display / data / chart | 通用控件与展示族：按钮、字段、分段与开关、表单装配、浮层、反馈、徽标统计、表格列表、图表 | MyGo + theme |
 | [components](components/) | 本库独有件：`qrcode`、`hotkey`、`hotkey_input` | MyGo（qrcode 另用 rsc.io/qr） |
 | [diagram](diagram/) | Mermaid 图 | MyGo + pele-go |
+| [smithchart](smithchart/) | 史密斯圆图：阻抗/反射系数盘面、三列外圈刻度、分档细网格、整图旋转（导纳读法）、指针取值与读屏 | MyGo |
 | 其余 28 个领域包 | account agent chat code color content dashboard datetime desktop devtools files finance fx game geo health home learn mail marketing media motion navigation project schedule shop social sound | MyGo + theme |
 
 ## 组件边界口径

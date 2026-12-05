@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/input"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/overlay"
+	"github.com/barryzxy/iotgo-mygo/smithchart"
 	"github.com/barryzxy/iotgo-mygo/typography"
 	"github.com/egoist/mygo/ui"
 )
@@ -33,6 +34,7 @@ var handmade = map[string]handDemo{
 	"overlay.AnchorMenu": {space: 14, draw: handAnchorMenu},
 	"layout.ScrollArea":  {space: 34, draw: handScrollArea},
 	"form.SettingsPage":  {space: 96, draw: handSettings},
+	"smithchart.Chart":   {space: 88, draw: handSmith},
 }
 
 // handNameSeed 是示例的开局值：测试打完字要拿它拼出期望，所以它得能在一处改掉。
@@ -161,5 +163,50 @@ var handCats = []form.SettingsCategory{
 func handSettings(c *ui.Context) {
 	form.SettingsPage(c, &handCat, handCats, form.SettingsPageOptions{
 		Title: "设备设置", SearchLabel: "搜索设置项", SearchPlaceholder: "音效",
+	})
+}
+
+// handSmithZ 是最后一次在盘面上取到的阻抗：OnPick 送来的值得宿主自己养着，
+// 库只在 View 里记读数与盘面。「导纳读法」那档只转画法，所以它单独存一个量。
+var (
+	handSmithView smithchart.View
+	handSmithZ    = smithchart.Z{R: 1.92, X: -0.34}
+	handSmithTurn float64
+)
+
+// handSmith 演示圆图交给宿主的两个跨帧量：View 记读数与盘面尺寸，OnPick 在松手
+// 或回车那一刻把阻抗送回来。三列外圈刻度与分档细网格都开着，就是印刷图那张的
+// 样子；因为三列刻度各要一条半径上的位置，盘子太扁就只剩下半张，所以这段舞台
+// 比别的几段高一档。库内不调 T()，Label 直接给英文字面量，宿主有 i18n 时在这里
+// 换成自己的翻译。转半圈是导纳图的读法：盘面、刻度、读数一个都没变，只是图倒过来拿。
+func handSmith(c *ui.Context) {
+	t := c.Theme()
+	ui.Column(c).FillWidth().Grow(1).MinHeight(0).Children(func() {
+		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
+			variant := button.ButtonQuiet
+			if handSmithTurn != 0 {
+				variant = button.ButtonSolid
+			}
+			if button.Button(c, "导纳读法", button.ButtonOptions{Variant: variant, Dense: true}).Clicked() {
+				if handSmithTurn == 0 {
+					handSmithTurn = 180
+				} else {
+					handSmithTurn = 0
+				}
+				c.Invalidate()
+			}
+			typography.Caption(c, "读数 "+smithchart.FormatZ(handSmithZ)).TextColor(t.TextMuted)
+		})
+		smithchart.Chart(c, smithchart.Props{
+			Labels: smithchart.AllLabels(),
+			View:   &handSmithView,
+			Rotate: handSmithTurn,
+			Label:  "Smith Chart",
+			Points: []smithchart.Point{{Z: handSmithZ, Name: "Input", VSWR: true}},
+			OnPick: func(z smithchart.Z) {
+				handSmithZ = z
+				c.Invalidate()
+			},
+		}).FillWidth().Grow(1).MinHeight(0)
 	})
 }

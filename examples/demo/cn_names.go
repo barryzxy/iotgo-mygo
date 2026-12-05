@@ -1129,6 +1129,8 @@ var cnNames = map[string]string{
 	"shop.Upsell":         "追加销售",
 	"shop.Variants":       "变体",
 	"shop.Wishlist":       "心愿单",
+	// ---- smithchart ----
+	"smithchart.Chart": "史密斯圆图",
 	// ---- social ----
 	"social.Bookmark":          "收藏",
 	"social.CommentThread":     "评论串",
