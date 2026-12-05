@@ -8,14 +8,15 @@ import (
 // what the floating controls read and write; the private half belongs to
 // the pointer gestures inside NodeEditor alone.
 type editState struct {
-	cam     Camera
-	sel     string
-	drag    int
-	link    int
-	panning bool
-	moved   bool
-	last    Pt
-	origin  Pt
+	cam      Camera
+	sel      string
+	drag     int
+	link     int
+	linkPort int
+	panning  bool
+	moved    bool
+	last     Pt
+	origin   Pt
 
 	// Search holds the NodeSearch query text, kept here so the palette
 	// shares one state pointer with the editor instead of a second Local.
@@ -95,6 +96,6 @@ func (s *editState) note(kind, target, detail string) {
 // that build as siblings of the canvas and must not seed a second copy.
 func keepEditState(host ui.Element) *editState {
 	return ui.Local(host, "iotgo.nodeeditor.state", func() editState {
-		return editState{cam: Default(), drag: -1, link: -1}
+		return editState{cam: Default(), drag: -1, link: -1, linkPort: -1}
 	})
 }

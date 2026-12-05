@@ -72,11 +72,13 @@ SampleCubic flattens a cubic curve into n plus one points.
 
 ### `type EditorState { editState }`
 
-### `type FlowEdge { From, To string; Label string }`
+### `type FlowEdge { From, To string; Label string; Color ui.Color; SourcePort string; TargetPort string }`
 
 ### `type FlowGraph { Nodes []FlowNode; Edges []FlowEdge; hist *History[flowSnapshot] }`
 
-### `type FlowNode { ID string (ID is stable and unique; ports link by it.); Label string (Label is the text drawn in the box.); X, Y, W, H float64 (X, Y are the world top-left; W, H the size.); In, Out bool (In and Out give the node an input, output port.); Status theme.Status (Status is the node's live state; Neutral draws no indicator.); Busy bool (Busy marks Status as still running, so its dot gets a ring.) }`
+### `type FlowNode { ID string (ID is stable and unique; ports link by it.); Label string (Label is the text drawn in the box.); X, Y, W, H float64 (X, Y are the world top-left; W, H the size.); In, Out bool (In and Out give the node an input, output port.); Status theme.Status (Status is the node's live state; Neutral draws no indicator.); Busy bool (Busy marks Status as still running, so its dot gets a ring.); Ports []Port (Ports, when set, replaces the In/Out handles with named sockets on) }`
+
+### `type GridKind { int }`
 
 ### `type History { past []T; future []T; limit int }`
 
@@ -84,11 +86,17 @@ SampleCubic flattens a cubic curve into n plus one points.
 
 ### `type LayoutDir { int }`
 
-### `type NodeEditorOptions { Height float32 (Height caps the view; zero lets it fill the parent.); EdgeKind EdgeKind (EdgeKind routes the links; straight by default.); Background ui.Color (Background is the canvas color; zero uses the surface.); Change func() (Change runs on the UI thread after an edit lands.); Controls func(c *ui.Context, st *EditorState) (Controls builds floating panels over the canvas, as React Flow's) }`
+### `type NodeEditorOptions { Height float32 (Height caps the view; zero lets it fill the parent.); EdgeKind EdgeKind (EdgeKind routes the links; straight by default.); Background ui.Color (Background is the canvas color; zero uses the surface.); Grid GridKind (Grid paints a lattice under the nodes; GridNone leaves it plain.); Change func() (Change runs on the UI thread after an edit lands.); Controls func(c *ui.Context, st *EditorState) (Controls builds floating panels over the canvas, as React Flow's) }`
 
 ### `type NodeSearchOptions { Graph *FlowGraph (Graph supplies the nodes the query filters.); Show *bool (Show gates the palette; the × button and a pick clear it.); Limit int (Limit caps the result rows; zero means eight.); Change func() (Change runs after a node is picked.) }`
 
 ### `type NodeToolbarOptions { Graph *FlowGraph (Graph locates the node the editor currently selects.); Gap float32 (Gap is the DIPs between node top and toolbar bottom edge.) }`
+
+### `type Port { ID string (ID is unique within the node and referenced by FlowEdge ends.); Kind PortKind (Kind marks the socket as an input or an output.); Side PortSide (Side is the node edge the socket sits on.) }`
+
+### `type PortKind { int }`
+
+### `type PortSide { int }`
 
 ### `type Pt { X, Y float64 }`
 
@@ -102,6 +110,14 @@ SampleCubic flattens a cubic curve into n plus one points.
 
 ### `EdgeStraight EdgeKind`
 
+### `GridCross `
+
+### `GridDots `
+
+### `GridLines `
+
+### `GridNone GridKind`
+
 ### `LayoutLR LayoutDir`
 
 LayoutLR advances ranks left to right; the default.
@@ -109,4 +125,16 @@ LayoutLR advances ranks left to right; the default.
 ### `LayoutTB `
 
 LayoutTB advances ranks top to bottom.
+
+### `PortInput PortKind`
+
+### `PortOutput `
+
+### `SideBottom `
+
+### `SideLeft PortSide`
+
+### `SideRight `
+
+### `SideTop `
 

@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/flow"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/egoist/mygo/ui"
 )
 
 // flowDemoGraph 是一张手搭的样例画布：flow.FlowGraph 虽然字段全导出，但
@@ -18,17 +19,31 @@ var flowDemoGraph = newFlowDemoGraph()
 func newFlowDemoGraph() *flow.FlowGraph {
 	return &flow.FlowGraph{
 		Nodes: []flow.FlowNode{
-			{ID: "src", Label: "数据源", X: 32, Y: 24, W: 156, H: 56, Out: true},
-			// parse 正在跑：Info + Busy 让节点描边取状态色、角点带脉冲环。
-			{ID: "parse", Label: "解析", X: 32, Y: 128, W: 156, H: 56, In: true, Out: true, Status: theme.StatusInfo, Busy: true},
-			// store 已完成：Success 状态点，示范流水线各节点的不同活性。
-			{ID: "store", Label: "入库", X: 268, Y: 128, W: 156, H: 56, In: true, Out: true, Status: theme.StatusSuccess},
-			{ID: "view", Label: "展示", X: 268, Y: 24, W: 156, H: 56, In: true},
+			// 数据源只有一个输出，摆在右边；Success 状态点表已完成。
+			{ID: "src", Label: "数据源", X: 32, Y: 24, W: 156, H: 56, Status: theme.StatusSuccess,
+				Ports: []flow.Port{{ID: "out", Kind: flow.PortOutput, Side: flow.SideRight}}},
+			// parse 正在跑：左入右出，Info+Busy 让描边取状态色、角点带脉冲环。
+			{ID: "parse", Label: "解析", X: 32, Y: 128, W: 156, H: 56, Status: theme.StatusInfo, Busy: true,
+				Ports: []flow.Port{
+					{ID: "in", Kind: flow.PortInput, Side: flow.SideLeft},
+					{ID: "out", Kind: flow.PortOutput, Side: flow.SideRight},
+				}},
+			// store 一进两出：右、底各一个输出，示范多向端口扇出。
+			{ID: "store", Label: "入库", X: 268, Y: 128, W: 156, H: 56,
+				Ports: []flow.Port{
+					{ID: "in", Kind: flow.PortInput, Side: flow.SideLeft},
+					{ID: "outR", Kind: flow.PortOutput, Side: flow.SideRight},
+					{ID: "outB", Kind: flow.PortOutput, Side: flow.SideBottom},
+				}},
+			// view 从顶端接收，示范非左右侧的端口位置。
+			{ID: "view", Label: "展示", X: 268, Y: 24, W: 156, H: 56,
+				Ports: []flow.Port{{ID: "in", Kind: flow.PortInput, Side: flow.SideTop}}},
 		},
 		Edges: []flow.FlowEdge{
-			{From: "src", To: "parse", Label: "raw"},
-			{From: "parse", To: "store", Label: "rows"},
-			{From: "store", To: "view", Label: "json"},
+			{From: "src", SourcePort: "out", To: "parse", TargetPort: "in", Label: "raw"},
+			{From: "parse", SourcePort: "out", To: "store", TargetPort: "in", Label: "rows"},
+			// json 边自带颜色并接 view 顶端端口：同时示范每边色 + 多向端口。
+			{From: "store", SourcePort: "outR", To: "view", TargetPort: "in", Label: "json", Color: ui.RGB(234, 88, 12)},
 		},
 	}
 }

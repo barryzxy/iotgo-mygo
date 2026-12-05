@@ -91,8 +91,59 @@ func TestFlowGraphHit(t *testing.T) {
 // hitPort reports an output port near its point.
 func TestFlowGraphHitPort(t *testing.T) {
 	g := twoNodes()
-	i, out := g.hitPort(Pt{X: 102, Y: 20}, 12)
-	if i != 0 || !out {
-		t.Fatalf("hitPort = %d,%v, want 0,true", i, out)
+	i, port, out := g.hitPort(Pt{X: 102, Y: 20}, 12)
+	if i != 0 || port != -1 || !out {
+		t.Fatalf("hitPort = %d,%d,%v, want 0,-1,true", i, port, out)
+	}
+}
+
+// multiNode returns a graph whose nodes declare named sockets on several sides.
+func multiNode() *FlowGraph {
+	return &FlowGraph{Nodes: []FlowNode{
+		{ID: "a", X: 0, Y: 0, W: 100, H: 40, Ports: []Port{
+			{ID: "in", Kind: PortInput, Side: SideLeft},
+			{ID: "outT", Kind: PortOutput, Side: SideTop},
+			{ID: "outB", Kind: PortOutput, Side: SideBottom},
+		}},
+		{ID: "b", X: 0, Y: 200, W: 100, H: 40, Ports: []Port{
+			{ID: "in", Kind: PortInput, Side: SideTop},
+		}},
+	}}
+}
+
+// hitPort returns the socket index for a multi-port node's top output.
+func TestFlowGraphHitPortIndexed(t *testing.T) {
+	g := multiNode()
+	i, port, out := g.hitPort(Pt{X: 50, Y: 0}, 12)
+	if i != 0 || port != 1 || !out {
+		t.Fatalf("hitPort = %d,%d,%v, want 0,1,true", i, port, out)
+	}
+}
+
+// Connect dedups by ends and ports, so distinct sockets may both link.
+func TestFlowGraphConnectByPort(t *testing.T) {
+	g := multiNode()
+	if !g.LinkPorts("a", "outT", "b", "in") {
+		t.Fatalf("first port link rejected")
+	}
+	if g.LinkPorts("a", "outT", "b", "in") {
+		t.Errorf("duplicate port link accepted")
+	}
+	if !g.LinkPorts("a", "outB", "b", "in") {
+		t.Errorf("different source socket should link")
+	}
+}
+
+// Editing a node's ports is undoable and must not alias the stored snapshot.
+func TestFlowGraphPortsUndoable(t *testing.T) {
+	g := multiNode()
+	g.Reset(10)
+	g.Nodes[0].Ports = append(g.Nodes[0].Ports, Port{ID: "x", Kind: PortOutput, Side: SideRight})
+	g.Commit()
+	if len(g.Nodes[0].Ports) != 4 {
+		t.Fatalf("after add ports = %d, want 4", len(g.Nodes[0].Ports))
+	}
+	if !g.Undo() || len(g.Nodes[0].Ports) != 3 {
+		t.Fatalf("undo ports = %d, want 3", len(g.Nodes[0].Ports))
 	}
 }

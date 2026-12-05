@@ -1,15 +1,13 @@
 package flow
 
-import ()
-
 // press begins a drag, a port link, or a pan.
 func press(st *editState, g *FlowGraph, world, screen Pt, button int) bool {
 	if button != 0 {
 		return false
 	}
 	grab := edGrabR / st.cam.Zoom
-	if i, out := g.hitPort(world, grab); i >= 0 && out {
-		st.link, st.last, st.moved = i, world, false
+	if i, pn, out := g.hitPort(world, grab); i >= 0 && out {
+		st.link, st.linkPort, st.last, st.moved = i, pn, world, false
 		return true
 	}
 	if i := g.hit(world); i >= 0 {
@@ -47,13 +45,19 @@ func release(st *editState, g *FlowGraph, o NodeEditorOptions, world Pt) {
 			changed(o)
 		}
 	case st.link >= 0:
-		if dst := g.hit(world); dst >= 0 && dst != st.link && g.Nodes[dst].In {
-			if g.Link(g.Nodes[st.link].ID, g.Nodes[dst].ID) {
+		dn, dp, _ := g.hitPort(world, edGrabR/st.cam.Zoom)
+		if dn < 0 {
+			dn, dp = g.hit(world), -1
+		}
+		if dn >= 0 && dn != st.link && g.hasInput(dn) {
+			src := g.portID(st.link, st.linkPort)
+			dst := g.portID(dn, dp)
+			if g.LinkPorts(g.Nodes[st.link].ID, src, g.Nodes[dn].ID, dst) {
 				g.Commit()
-				st.note("link", g.Nodes[st.link].ID+"\u2192"+g.Nodes[dst].ID, "edge added")
+				st.note("link", g.Nodes[st.link].ID+"\u2192"+g.Nodes[dn].ID, "edge added")
 				changed(o)
 			}
 		}
 	}
-	st.drag, st.link, st.panning, st.moved = -1, -1, false, false
+	st.drag, st.link, st.linkPort, st.panning, st.moved = -1, -1, -1, false, false
 }

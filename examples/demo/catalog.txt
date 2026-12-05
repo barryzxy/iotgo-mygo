@@ -1869,8 +1869,18 @@ K	finance	Below
 K	flow	EdgeBezier			
 K	flow	EdgeStep			
 K	flow	EdgeStraight	EdgeKind		
+K	flow	GridCross			
+K	flow	GridDots			
+K	flow	GridLines			
+K	flow	GridNone	GridKind		
 K	flow	LayoutLR	LayoutDir	LayoutLR advances ranks left to right; the default.	
 K	flow	LayoutTB		LayoutTB advances ranks top to bottom.	
+K	flow	PortInput	PortKind		
+K	flow	PortOutput			
+K	flow	SideBottom			
+K	flow	SideLeft	PortSide		
+K	flow	SideRight			
+K	flow	SideTop			
 K	form	Failed			
 K	form	Pending	Outcome		
 K	form	Succeeded			
@@ -2945,15 +2955,19 @@ T	flow	EdgeKind	int
 T	flow	EditorChange	Kind string (Kind is the action: "add", "link", "move", "undo"...); Target string (Target names the node or edge the action touched.); Detail string (Detail carries a short human-readable tail.)		
 T	flow	EditorControlsOptions	Graph *FlowGraph (Graph lets undo, redo, and fit roll this graph; nil hides them.); ZoomStep float64 (ZoomStep scales one click, as React Flow's default 1.2.); Change func() (Change runs after any button lands its camera move.)		
 T	flow	EditorState	editState		
-T	flow	FlowEdge	From, To string; Label string		
+T	flow	FlowEdge	From, To string; Label string; Color ui.Color; SourcePort string; TargetPort string		
 T	flow	FlowGraph	Nodes []FlowNode; Edges []FlowEdge; hist *History[flowSnapshot]		
-T	flow	FlowNode	ID string (ID is stable and unique; ports link by it.); Label string (Label is the text drawn in the box.); X, Y, W, H float64 (X, Y are the world top-left; W, H the size.); In, Out bool (In and Out give the node an input, output port.); Status theme.Status (Status is the node's live state; Neutral draws no indicator.); Busy bool (Busy marks Status as still running, so its dot gets a ring.)		
+T	flow	FlowNode	ID string (ID is stable and unique; ports link by it.); Label string (Label is the text drawn in the box.); X, Y, W, H float64 (X, Y are the world top-left; W, H the size.); In, Out bool (In and Out give the node an input, output port.); Status theme.Status (Status is the node's live state; Neutral draws no indicator.); Busy bool (Busy marks Status as still running, so its dot gets a ring.); Ports []Port (Ports, when set, replaces the In/Out handles with named sockets on)		
+T	flow	GridKind	int		
 T	flow	History	past []T; future []T; limit int		
 T	flow	LayoutBox	ID string (ID keys the node so edges can reference it and callers map back.); W, H float64 (W, H are the box size, used to stack ranks without overlap.)		
 T	flow	LayoutDir	int		
-T	flow	NodeEditorOptions	Height float32 (Height caps the view; zero lets it fill the parent.); EdgeKind EdgeKind (EdgeKind routes the links; straight by default.); Background ui.Color (Background is the canvas color; zero uses the surface.); Change func() (Change runs on the UI thread after an edit lands.); Controls func(c *ui.Context, st *EditorState) (Controls builds floating panels over the canvas, as React Flow's)		
+T	flow	NodeEditorOptions	Height float32 (Height caps the view; zero lets it fill the parent.); EdgeKind EdgeKind (EdgeKind routes the links; straight by default.); Background ui.Color (Background is the canvas color; zero uses the surface.); Grid GridKind (Grid paints a lattice under the nodes; GridNone leaves it plain.); Change func() (Change runs on the UI thread after an edit lands.); Controls func(c *ui.Context, st *EditorState) (Controls builds floating panels over the canvas, as React Flow's)		
 T	flow	NodeSearchOptions	Graph *FlowGraph (Graph supplies the nodes the query filters.); Show *bool (Show gates the palette; the × button and a pick clear it.); Limit int (Limit caps the result rows; zero means eight.); Change func() (Change runs after a node is picked.)		
 T	flow	NodeToolbarOptions	Graph *FlowGraph (Graph locates the node the editor currently selects.); Gap float32 (Gap is the DIPs between node top and toolbar bottom edge.)		
+T	flow	Port	ID string (ID is unique within the node and referenced by FlowEdge ends.); Kind PortKind (Kind marks the socket as an input or an output.); Side PortSide (Side is the node edge the socket sits on.)		
+T	flow	PortKind	int		
+T	flow	PortSide	int		
 T	flow	Pt	X, Y float64		
 T	flow	ZoomSelectOptions	Graph *FlowGraph (Graph powers the Best Fit entry; without it the entry is dropped.); Open *bool (Open gates the popup; the host flips it from its trigger button.); Change func() (Change runs after a level lands on the camera.)		
 T	form	ActionBarOptions	Save, Cancel string (Save and Cancel are button copy.)		

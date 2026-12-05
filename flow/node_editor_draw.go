@@ -12,6 +12,7 @@ type view struct {
 	t    ui.Theme
 	col  theme.Colors
 	kind EdgeKind
+	grid GridKind
 }
 
 // screen maps a world point to drawing coordinates.
@@ -23,20 +24,18 @@ func (v view) screen(p Pt) (float32, float32) {
 // size scales a world length to drawing units.
 func (v view) size(x float64) float32 { return float32(x * v.cam.Zoom) }
 
-// paint draws edges, then nodes, then the minimap overlay.
+// paint draws the backdrop, edges, then nodes, then the minimap overlay.
 func paint(p *ui.Painter, v view, g *FlowGraph, st *editState) {
+	v.paintGrid(p)
 	for _, e := range g.Edges {
 		a, b := g.nodeIndex(e.From), g.nodeIndex(e.To)
 		if a < 0 || b < 0 {
 			continue
 		}
-		ink := v.t.Border
-		if st.sel == e.From || st.sel == e.To {
-			ink = v.t.Accent
-		}
-		v.edge(p, g, a, b, ink, 1.5)
+		ink := v.edgeInk(e, st.sel == e.From || st.sel == e.To)
+		v.edge(p, g, e, a, b, ink, 1.5)
 		if e.Label != "" && v.cam.Zoom >= 0.5 {
-			v.edgeLabel(p, g, a, b, e.Label, ink)
+			v.edgeLabel(p, g, e, a, b, ink)
 		}
 	}
 	if st.link >= 0 {
@@ -48,35 +47,51 @@ func paint(p *ui.Painter, v view, g *FlowGraph, st *editState) {
 	v.minimap(p, g, st)
 }
 
+// edgeInk picks an edge's stroke: its own color wins, else the selection
+// accent, else the neutral border. The zero color means "inherit".
+func (v view) edgeInk(e FlowEdge, selected bool) ui.Color {
+	if e.Color.A != 0 {
+		return e.Color
+	}
+	if selected {
+		return v.t.Accent
+	}
+	return v.t.Border
+}
+
 // edge strokes the routed polyline between two nodes.
-func (v view) edge(p *ui.Painter, g *FlowGraph, a, b int, ink ui.Color, w float32) {
-	pts := v.path(g.portOut(a), g.portIn(b))
-	p.StrokePolyline(pts, w, ink)
+func (v view) edge(p *ui.Painter, g *FlowGraph, e FlowEdge, a, b int, ink ui.Color, w float32) {
+	from, to := g.edgePorts(a, b, e.SourcePort, e.TargetPort)
+	p.StrokePolyline(v.path(from, to), w, ink)
 }
 
 // edgeLabel draws a pill of text at the polyline midpoint, like a DataEdge.
 //
 // It anchors on the routed path so the pill tracks bends rather than floating
 // off a curved edge; the caller skips it once zoom is too small to read.
-func (v view) edgeLabel(p *ui.Painter, g *FlowGraph, a, b int, label string, ink ui.Color) {
-	pts := v.path(g.portOut(a), g.portIn(b))
+func (v view) edgeLabel(p *ui.Painter, g *FlowGraph, e FlowEdge, a, b int, ink ui.Color) {
+	from, to := g.edgePorts(a, b, e.SourcePort, e.TargetPort)
+	pts := v.path(from, to)
 	m := pts[len(pts)/2]
 	fs := v.size(11)
 	if fs < 6 {
 		return
 	}
-	pillW := float32(len(label))*fs*0.62 + v.size(10)
+	pillW := float32(len(e.Label))*fs*0.62 + v.size(10)
 	pillH := fs + v.size(6)
 	box := ui.Rect{X: m[0] - pillW/2, Y: m[1] - pillH/2, W: pillW, H: pillH}
 	p.Fill(box, v.t.Surface, v.t.Radius*0.5)
 	p.Stroke(box, v.t.Border, v.t.Radius*0.5, 1)
-	p.Text(m[0], m[1]+fs/2, label, fs, ink)
+	p.Text(m[0], m[1]+fs/2, e.Label, fs, ink)
 }
 
 // temp draws the link from port to pointer.
 func (v view) temp(p *ui.Painter, g *FlowGraph, st *editState) {
-	pts := v.path(g.portOut(st.link), st.last)
-	p.StrokePolyline(pts, 1.5, v.t.Accent)
+	from, ok := g.findPort(st.link, g.portID(st.link, st.linkPort), PortOutput)
+	if !ok {
+		from = g.portOut(st.link)
+	}
+	p.StrokePolyline(v.path(from, st.last), 1.5, v.t.Accent)
 }
 
 // path routes a world polyline into drawing coordinates.
@@ -119,11 +134,21 @@ func (v view) node(p *ui.Painter, n FlowNode, sel bool) {
 		}
 		p.Text(x+v.size(8), y+box.H/2+fs/2, label, fs, text)
 	}
-	if n.In {
-		v.port(p, Pt{X: n.X, Y: n.Y + n.H/2}, v.t.TextMuted)
+	if len(n.Ports) == 0 {
+		if n.In {
+			v.port(p, Pt{X: n.X, Y: n.Y + n.H/2}, v.t.TextMuted)
+		}
+		if n.Out {
+			v.port(p, Pt{X: n.X + n.W, Y: n.Y + n.H/2}, v.t.Accent)
+		}
+		return
 	}
-	if n.Out {
-		v.port(p, Pt{X: n.X + n.W, Y: n.Y + n.H/2}, v.t.Accent)
+	for _, pt := range n.Ports {
+		ing := v.t.TextMuted
+		if pt.Kind == PortOutput {
+			ing = v.t.Accent
+		}
+		v.port(p, sidePoint(n, pt.Side), ing)
 	}
 }
 
