@@ -108,10 +108,6 @@ Option is a radio whose dot scales in.
 
 OptionCard is a radio card with an animated border.
 
-### `RadioGroup(c *ui.Context, label string; options []string; selected *string; o RadioGroupOptions)`
-
-RadioGroup is radios in a row or column.
-
 ### `OptionTiles(c *ui.Context, label string; tiles []Tile; selected *[]string)`
 
 OptionTiles is icon tiles choosing several; checks pop in.
@@ -123,6 +119,10 @@ PickN is chips limited to n; extra choices shake.
 ### `PlanChoice(c *ui.Context, label string; plans []Plan; selected *string)`
 
 PlanChoice is plan radio cards with prices.
+
+### `RadioGroup(c *ui.Context, label string; options []string; selected *string; o RadioGroupOptions)`
+
+RadioGroup is radios in a row or column.
 
 ### `RangeSlider(c *ui.Context, label string; low *float64; high *float64; lo float64; hi float64; step float64; o RangeSliderOptions)`
 
@@ -230,11 +230,11 @@ YesNo is joined buttons; -1 unanswered, 0 no, 1 yes.
 
 ### `type NumberStepperOptions { Format string (Format writes the value; "%.0f" when empty.); Decrease, Increase string (Decrease and Increase format the button names; "Decrease %s".) }`
 
-### `type RadioGroupOptions { Row bool (Row lays the options out side by side.) }`
-
 ### `type PickNOptions { Refused func() (Refused runs when a choice past n is refused.) }`
 
 ### `type Plan { Name, Price, Period, Note string }`
+
+### `type RadioGroupOptions { Row bool (Row lays the options out side by side.) }`
 
 ### `type RangeSliderOptions { Format string (Format writes both values; "%.0f" when empty.) }`
 

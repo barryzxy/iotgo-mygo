@@ -1,9 +1,7 @@
-package diagram
+package flow
 
 import (
 	"math"
-
-	fl "github.com/barryzxy/iotgo-mygo/flow"
 )
 
 // FlowNode is one box placed in world space.
@@ -35,7 +33,7 @@ type flowSnapshot struct {
 type FlowGraph struct {
 	Nodes []FlowNode
 	Edges []FlowEdge
-	hist  *fl.History[flowSnapshot]
+	hist  *History[flowSnapshot]
 }
 
 // clone copies the graph into an undo snapshot.
@@ -54,7 +52,7 @@ func (g *FlowGraph) apply(s flowSnapshot) {
 
 // Reset starts a fresh undo stack seeded with the graph.
 func (g *FlowGraph) Reset(limit int) {
-	g.hist = fl.NewHistory[flowSnapshot](limit)
+	g.hist = NewHistory[flowSnapshot](limit)
 	g.hist.Push(g.clone())
 }
 
@@ -110,11 +108,11 @@ func (g *FlowGraph) Redo() bool {
 //
 // It borrows the tier-1 flow ranker so the geometry stays testable without a
 // live editor; default sizes stand in for nodes the host never measured.
-func (g *FlowGraph) AutoLayout(dir fl.LayoutDir) {
+func (g *FlowGraph) AutoLayout(dir LayoutDir) {
 	if len(g.Nodes) == 0 {
 		return
 	}
-	boxes := make([]fl.LayoutBox, len(g.Nodes))
+	boxes := make([]LayoutBox, len(g.Nodes))
 	for i, n := range g.Nodes {
 		w, h := n.W, n.H
 		if w == 0 {
@@ -123,13 +121,13 @@ func (g *FlowGraph) AutoLayout(dir fl.LayoutDir) {
 		if h == 0 {
 			h = edNodeH
 		}
-		boxes[i] = fl.LayoutBox{ID: n.ID, W: w, H: h}
+		boxes[i] = LayoutBox{ID: n.ID, W: w, H: h}
 	}
 	edges := make([][2]string, len(g.Edges))
 	for i, e := range g.Edges {
 		edges[i] = [2]string{e.From, e.To}
 	}
-	pos := fl.AutoLayout(dir, boxes, edges, 96, 42)
+	pos := AutoLayout(dir, boxes, edges, 96, 42)
 	for i := range g.Nodes {
 		if p, ok := pos[g.Nodes[i].ID]; ok {
 			g.Nodes[i].X, g.Nodes[i].Y = p.X, p.Y
@@ -177,23 +175,23 @@ func (g *FlowGraph) LinkLabel(from, to, label string) bool {
 }
 
 // portOut returns a node's output port in world space.
-func (g *FlowGraph) portOut(i int) fl.Pt {
+func (g *FlowGraph) portOut(i int) Pt {
 	n := g.Nodes[i]
-	return fl.Pt{X: n.X + n.W, Y: n.Y + n.H/2}
+	return Pt{X: n.X + n.W, Y: n.Y + n.H/2}
 }
 
 // portIn returns a node's input port in world space.
-func (g *FlowGraph) portIn(i int) fl.Pt {
+func (g *FlowGraph) portIn(i int) Pt {
 	n := g.Nodes[i]
-	return fl.Pt{X: n.X, Y: n.Y + n.H/2}
+	return Pt{X: n.X, Y: n.Y + n.H/2}
 }
 
 // hit returns the node whose box holds p, or -1.
-func (g *FlowGraph) hit(p fl.Pt) int {
+func (g *FlowGraph) hit(p Pt) int {
 	for i, n := range g.Nodes {
-		lo := fl.Pt{X: n.X, Y: n.Y}
-		hi := fl.Pt{X: n.X + n.W, Y: n.Y + n.H}
-		if fl.InRect(p, lo, hi) {
+		lo := Pt{X: n.X, Y: n.Y}
+		hi := Pt{X: n.X + n.W, Y: n.Y + n.H}
+		if InRect(p, lo, hi) {
 			return i
 		}
 	}
@@ -201,7 +199,7 @@ func (g *FlowGraph) hit(p fl.Pt) int {
 }
 
 // hitPort finds a port near p and its direction.
-func (g *FlowGraph) hitPort(p fl.Pt, r float64) (int, bool) {
+func (g *FlowGraph) hitPort(p Pt, r float64) (int, bool) {
 	for i, n := range g.Nodes {
 		if n.Out && dist(p, g.portOut(i)) <= r {
 			return i, true
@@ -214,6 +212,6 @@ func (g *FlowGraph) hitPort(p fl.Pt, r float64) (int, bool) {
 }
 
 // dist is the distance between two world points.
-func dist(a, b fl.Pt) float64 {
+func dist(a, b Pt) float64 {
 	return math.Hypot(a.X-b.X, a.Y-b.Y)
 }

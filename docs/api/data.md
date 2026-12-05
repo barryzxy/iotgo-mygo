@@ -366,7 +366,7 @@ VirtualList builds rows in view; chosen may be nil.
 
 ### `type VersionListOptions { Restore, Current string (Restore names the button; Current marks the live one.) }`
 
-### `type VirtualListOptions { Height float32 (Height of the list; zero gives the default.); State *ui.ListState (State keeps the list's own scroll, row identity and selection in the) }`
+### `type VirtualListOptions { Height float32 (Height of the list; zero gives the default.); State *ui.ListState (State keeps the list's own scroll, row identity and selection in the); RowPadding theme.Inset (RowPadding overrides the per-row inset (default theme.InsetRow).) }`
 
 ## 常量
 

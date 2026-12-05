@@ -52,13 +52,13 @@ ErrorSummary counts the form's errors; each focuses its field.
 
 FeedbackForm takes stars and a comment; Send enables once rated.
 
-### `Fieldset(c *ui.Context, legend string; o FieldsetOptions; content func())`
-
-Fieldset frames fields under a legend; it fades in.
-
 ### `FieldGroup(c *ui.Context, label string; o FieldGroupOptions; control func())`
 
 FieldGroup labels a control; its error shakes in.
+
+### `Fieldset(c *ui.Context, legend string; o FieldsetOptions; content func())`
+
+Fieldset frames fields under a legend; it fades in.
 
 ### `FileField(c *ui.Context, label string; path *string; o FileFieldOptions)`
 
@@ -198,9 +198,9 @@ Wizard pages through steps with Back and Next; pages slide.
 
 ### `type FeedbackFormOptions { Rating, Comment, Send string (Rating, Comment and Send are labels.) }`
 
-### `type FieldsetOptions { Disabled bool (Disabled disables every field inside.) }`
-
 ### `type FieldGroupOptions { Help, Error string (Help and Error are caller copy; errors mark controls invalid.) }`
+
+### `type FieldsetOptions { Disabled bool (Disabled disables every field inside.) }`
 
 ### `type FileFieldOptions { Empty, Browse, Remove string (Empty, Browse and Remove are caller copy.) }`
 

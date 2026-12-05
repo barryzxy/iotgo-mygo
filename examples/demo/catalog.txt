@@ -134,6 +134,7 @@ C	chart	Bullet	label string; value float64; target float64; o BulletOptions	Bull
 C	chart	Bump	label string; labels []string; series []Series; at *int; o BumpOptions	Bump draws ranks over labels; at picks series.	string
 C	chart	Candles	label string; candles []Candle; at *int; o CandlesOptions	Candles draws bodies from open to close on wicks.	string
 C	chart	ChartCard	title string; value string; delta float64; o ChartCardOptions; content func()	ChartCard frames a chart under a title, value and change.	string
+C	chart	Choropleth	label string; regions []GeoRegion; at *int; o ChoroplethOptions	Choropleth fills map regions by value, low to high, on a Web Mercator	string
 C	chart	Combo	label string; labels []string; bars Series; line Series; at *int; o ComboOptions	Combo draws bars left, a line right.	string
 C	chart	Crosshair	label string; labels []string; series []Series; at *int; o CrosshairOptions	Crosshair crosses the hovered point, reading values.	string
 C	chart	Dendrogram	label string; leaves []string; joins []Join; at *int; o DendrogramOptions	Dendrogram draws cluster joins; at picks a leaf.	string
@@ -260,10 +261,10 @@ C	choice	NPS	label string; score *int; o NPSOptions	NPS is a 0 to 10 scale; -1 i
 C	choice	NumberStepper	label string; value *float64; lo float64; hi float64; step float64; o NumberStepperOptions	NumberStepper is minus and plus around a rolling value.	string
 C	choice	Option	label string; value string; selected *string	Option is a radio whose dot scales in.	string
 C	choice	OptionCard	title string; body string; value string; selected *string	OptionCard is a radio card with an animated border.	string
-C	choice	RadioGroup	label string; options []string; selected *string; o RadioGroupOptions	RadioGroup is radios in a row or column.	string
 C	choice	OptionTiles	label string; tiles []Tile; selected *[]string	OptionTiles is icon tiles choosing several; checks pop in.	string
 C	choice	PickN	label string; options []string; n int; selected *[]string; o PickNOptions	PickN is chips limited to n; extra choices shake.	string
 C	choice	PlanChoice	label string; plans []Plan; selected *string	PlanChoice is plan radio cards with prices.	string
+C	choice	RadioGroup	label string; options []string; selected *string; o RadioGroupOptions	RadioGroup is radios in a row or column.	string
 C	choice	RangeSlider	label string; low *float64; high *float64; lo float64; hi float64; step float64; o RangeSliderOptions	RangeSlider is two knobs with rolling values above.	string
 C	choice	Ranking	label string; items *[]string	Ranking is rows dragged or Alt-arrowed into order.	string
 C	choice	SearchDropdown	label string; options []string; selected *string; o SearchDropdownOptions	SearchDropdown is a select whose popup filters as you type.	string
@@ -583,13 +584,7 @@ C	devtools	StateTree	root StateNode; o StateTreeOptions	StateTree shows app stat
 C	devtools	Tables	tables []Table; selected *string; o TablesOptions	Tables lists database tables with rows and size; cue Select.	[]Table
 C	devtools	Traces	spans []Span; selected *string; o TracesOptions	Traces is a span waterfall that picks spans; cue Select.	[]Span
 C	devtools	Webhooks	deliveries []Delivery; retry *string; o WebhooksOptions	Webhooks lists deliveries; Retry sets retry; cue Send.	[]Delivery
-C	diagram	DevToolsPanel	st *EditorState; o DevToolsPanelOptions	DevToolsPanel is the floating inspector: viewport, selection, change log.	*EditorState
-C	diagram	EditorControls	st *EditorState; o EditorControlsOptions	EditorControls is a floating strip that zooms, fits, and rolls the graph.	*EditorState
 C	diagram	Mermaid	source string; o MermaidOptions	Mermaid draws Mermaid source in theme colors, shrunk to fit.	string
-C	diagram	NodeEditor	label string; g *FlowGraph; o NodeEditorOptions	NodeEditor draws g on a pan-zoom canvas you can edit.	string
-C	diagram	NodeSearch	st *EditorState; o NodeSearchOptions	NodeSearch is the Ctrl+K palette that finds a node and centers it.	*EditorState
-C	diagram	NodeToolbar	st *EditorState; o NodeToolbarOptions; content func()	NodeToolbar floats content above the selected node, like React Flow's	*EditorState
-C	diagram	ZoomSelect	st *EditorState; o ZoomSelectOptions	ZoomSelect is the dropdown that pins the camera to a chosen scale.	*EditorState
 C	display	AccentCard	content func()	AccentCard is a card with an accent border growing in.	func()
 C	display	Achievement	name string; iconName string; unlocked bool	Achievement shows an icon, name and unlock shine.	string
 C	display	Activity	actor string; action string; object string; when string	Activity shows actor, action, object and time fading in.	string
@@ -779,6 +774,12 @@ C	finance	Transfer	from string; to string; amount *string; currency string; conf
 C	finance	Wallet	coins []Coin; currency string; sent *int; o WalletOptions	Wallet shows coin balances under their total; cue Send.	[]Coin
 C	finance	Watchlist	items []WatchItem; currency string; selected *int; o WatchlistOptions	Watchlist lists symbols with sparklines and change; cue Select.	[]WatchItem
 C	flag	Gallery		Gallery 画一排内置国旗，每面带国家名做无障碍名与 tooltip。	
+C	flow	DevToolsPanel	st *EditorState; o DevToolsPanelOptions	DevToolsPanel is the floating inspector: viewport, selection, change log.	*EditorState
+C	flow	EditorControls	st *EditorState; o EditorControlsOptions	EditorControls is a floating strip that zooms, fits, and rolls the graph.	*EditorState
+C	flow	NodeEditor	label string; g *FlowGraph; o NodeEditorOptions	NodeEditor draws g on a pan-zoom canvas you can edit.	string
+C	flow	NodeSearch	st *EditorState; o NodeSearchOptions	NodeSearch is the Ctrl+K palette that finds a node and centers it.	*EditorState
+C	flow	NodeToolbar	st *EditorState; o NodeToolbarOptions; content func()	NodeToolbar floats content above the selected node, like React Flow's	*EditorState
+C	flow	ZoomSelect	st *EditorState; o ZoomSelectOptions	ZoomSelect is the dropdown that pins the camera to a chosen scale.	*EditorState
 C	form	ActionBar	dirty bool; o ActionBarOptions; content func()	ActionBar scrolls content above a Save bar shown when dirty.	bool
 C	form	AddressForm	value *input.Address; country *string; countries []string; o AddressFormOptions	AddressForm edits a country and a street address.	*input.Address
 C	form	AdvancedSearch	fields []string; rules *[]Rule; o AdvancedSearchOptions	AdvancedSearch edits field, operator and value rules.	[]string
@@ -791,8 +792,8 @@ C	form	DirtyBar	dirty bool; o DirtyBarOptions	DirtyBar slides up with Discard an
 C	form	DynamicFields	fields *[]DynamicField; kinds []string; o DynamicFieldsOptions	DynamicFields adds and removes fields of chosen kinds.	*[]DynamicField
 C	form	ErrorSummary	errors []feedback.FormError; o ErrorSummaryOptions	ErrorSummary counts the form's errors; each focuses its field.	[]feedback.FormError
 C	form	FeedbackForm	value *Feedback; o FeedbackFormOptions	FeedbackForm takes stars and a comment; Send enables once rated.	*Feedback
-C	form	Fieldset	legend string; o FieldsetOptions; content func()	Fieldset frames fields under a legend; it fades in.	string
 C	form	FieldGroup	label string; o FieldGroupOptions; control func()	FieldGroup labels a control; its error shakes in.	string
+C	form	Fieldset	legend string; o FieldsetOptions; content func()	Fieldset frames fields under a legend; it fades in.	string
 C	form	FileField	label string; path *string; o FileFieldOptions	FileField takes a dropped file; browse opens the caller's picker.	string
 C	form	FilterPanel	facets []Facet; selected *[]Filter; o FilterPanelOptions	FilterPanel checks facet options with counts and clears them.	[]Facet
 C	form	FormCard	title string; o FormCardOptions; content func()	FormCard holds titled fields on a card; it rises in.	string
@@ -956,7 +957,7 @@ C	icon	Gallery		Gallery 画一组内置 Lucide 图标，每个带图标名做无
 C	icon	View	svg *ui.SVG	View draws an SVG the caller already holds, e.g. a brand mark.	*ui.SVG
 C	input	AddressField	value *Address; o AddressFieldOptions	AddressField edits street, city, region and postal code.	*Address
 C	input	AdornedField	label string; value *string; prefix func(); suffix func(); o AdornedFieldOptions	AdornedField has prefix and suffix slots with focus tint.	string
-C	input	TextArea	value *string; o TextAreaOptions	TextArea grows with its lines and transitions height.	*string
+C	input	Autocomplete	label string; value *string; suggestions []string	Autocomplete is a text input with filtering styled suggestions.	string
 C	input	AutosizeInput	value *string; o AutosizeInputOptions	AutosizeInput follows its text width with a transition.	*string
 C	input	CVCField	value *string; o CVCFieldOptions	CVCField is three or four masked digits.	*string
 C	input	CardNumberField	value *string; o CardNumberFieldOptions	CardNumberField groups card digits and swaps its brand icon.	*string
@@ -1002,11 +1003,11 @@ C	input	SearchHistory	query *string; history *[]string; o SearchHistoryOptions	S
 C	input	SearchInput	value *string; o SearchInputOptions	SearchInput has a search icon, clear button and Escape clearing.	*string
 C	input	SignaturePad	o SignaturePadOptions	SignaturePad draws pointer strokes and clears them.	SignaturePadOptions
 C	input	SlugField	title string; slug *string; locked *bool; o SlugFieldOptions	SlugField derives a slug from a title until locked.	string
-C	input	Autocomplete	label string; value *string; suggestions []string	Autocomplete is a text input with filtering styled suggestions.	string
 C	input	TagInput	tags *[]string; draft *string; o TagInputOptions	TagInput adds chips with Enter or comma.	*[]string
 C	input	TemplateField	label string; value *string; variables []string; o TemplateFieldOptions	TemplateField inserts variable tokens from a menu.	string
-C	input	TextInput	value *string; o TextInputOptions	TextInput is a bordered input with nothing wrapped around it. The element it	*string
+C	input	TextArea	value *string; o TextAreaOptions	TextArea grows with its lines and transitions height.	*string
 C	input	TextField	label string; value *string; o TextFieldOptions	TextField is a labeled input with a shaking error.	string
+C	input	TextInput	value *string; o TextInputOptions	TextInput is a bordered input with nothing wrapped around it. The element it	*string
 C	input	URLField	label string; value *string; o URLFieldOptions	URLField keeps a scheme and validates hosts on blur.	string
 C	input	UnderlineField	label string; value *string; o UnderlineFieldOptions	UnderlineField grows an underline from its center on focus.	string
 C	input	UnitField	label string; value *float64; unit *string; units []string; o UnitFieldOptions	UnitField pairs a number with a unit select.	string
@@ -1066,6 +1067,7 @@ C	layout	Showcase	content func()	Showcase centers content on a surface stage; co
 C	layout	SidebarLayout	open *bool; side func(); main func()	SidebarLayout puts a side column by main; side springs open.	*bool
 C	layout	SplitPane	size *float32; first func(); second func()	SplitPane sets two panes side by side; *size is width.	*float32
 C	layout	SplitStack	size *float32; first func(); second func()	SplitStack holds two panes stacked; *size is the first's height.	*float32
+C	layout	Spoiler	o SpoilerOptions; body func()	Spoiler cuts body at MaxHeight, fading its last lines out, and adds a	SpoilerOptions
 C	layout	Stack	gap float32; content func()	Stack is a column gapped in theme units; size animates.	float32
 C	layout	Stage	w float32; h float32; content func()	Stage scales fixed-size content to fit, letterboxed; scale springs.	float32
 C	layout	StickyHeader	header func(); content func()	StickyHeader tops a scroll; its shadow fades in once scrolled.	func()
@@ -1235,6 +1237,7 @@ C	motion	Marquee	o MarqueeOptions; content func()	Marquee loops a row of content
 C	motion	Morph	label string; open *bool; content func()	Morph springs between a dot and a card on click.	string
 C	motion	MorphingDialog	open *bool; triggerCard func(); body func(); o MorphingDialogOptions	MorphingDialog is a clickable preview card that springs open into a centered	*bool
 C	motion	MorphingPopover	open *bool; triggerLabel string; content func(); o MorphingPopoverOptions	MorphingPopover is a compact trigger button that springs open into a	*bool
+C	motion	NumberFlip	o NumberFlipOptions	NumberFlip rolls a value to a new one: differing characters slide, those	NumberFlipOptions
 C	motion	NumberTicker	value float64; o NumberTickerOptions	NumberTicker counts to value with easing, from where it shows.	float64
 C	motion	Orbit	n int; item func(i int); o OrbitOptions	Orbit circles n items around a center.	int
 C	motion	Parallax	depths []float32; layer func(i int); o ParallaxOptions	Parallax moves each layer against the pointer by its depth.	[]float32
@@ -2034,6 +2037,8 @@ K	theme	DensityCompact		DensityCompact 收紧控件，适合密集表格与工�
 K	theme	DensityDefault	Density	DensityDefault 保持参考度量，倍数为 1。	
 K	theme	DensityRoomy		DensityRoomy 明显加大高度与间距，适合触屏。	
 K	theme	DensitySnug		DensitySnug 比默认略高一点。	
+K	theme	IconSizePx	float32		
+K	theme	IconSizeSmallPx	float32		
 K	theme	InsetBadge	Inset	InsetBadge 是贴在小件上的计数与按键：计数气泡、kbd、单位角标。	
 K	theme	InsetBar		InsetBar 是一条只有一行控件的横杆：工具条、分页条、表头、菜单项。	
 K	theme	InsetCard		InsetCard 是带边框与底色的面：卡片、面板、弹层的内容区。	
@@ -2256,6 +2261,7 @@ T	chart	BumpOptions	Height float32 (Height of the chart; zero gives the default.
 T	chart	Candle	Label string; Open, High, Low, Close float64		
 T	chart	CandlesOptions	Height float32 (Height of the chart; zero gives the default.); Format string (Format prints a value; "%g" when empty.); Tip string (Tip words a candle: label, open, high, low, close.)		
 T	chart	ChartCardOptions	Delta string (Delta prints the change; "%+.1f%%" when empty.); Down bool (Down marks a fall as good, as for costs.)		
+T	chart	ChoroplethOptions	Height float32 (Height of the map; zero gives the default.); Format string (Format prints a region value; "%g" when empty.)		
 T	chart	ComboOptions	Height float32 (Height of the chart; zero gives the default.); Format, Line string (Format prints bars, Line the line; "%g" default.)		
 T	chart	CrosshairOptions	LineOptions		
 T	chart	DendrogramOptions	Height float32 (Height of the chart; zero gives the default.)		
@@ -2268,6 +2274,8 @@ T	chart	Flow	From, To int; Value float64
 T	chart	FunnelOptions	Format, Rate string (Format prints a value; Rate takes a stage's percent kept.)		
 T	chart	GanttOptions	Height float32 (Height of the chart; zero gives the default.); Date string (Date is a Go layout; "Jan 2" default.)		
 T	chart	GaugeChartOptions	Bands []float64 (Bands are rising band tops: green, amber, red.); Size float32; Format string (Format prints the value; "%g" when empty.)		
+T	chart	GeoPoint	Lon, Lat float64		
+T	chart	GeoRegion	ID, Label string; Value float64; Polygons []Polygon		
 T	chart	Group	Name string; Values []float64		
 T	chart	GroupedBarsOptions	LineOptions		
 T	chart	HBarsOptions	LineOptions		
@@ -2286,6 +2294,7 @@ T	chart	PictogramOptions	Per float64 (Per is one icon's value; zero gives 1.); F
 T	chart	PieOptions	Size float32 (Size is the pie's width; zero gives the default.); Format string (Format prints a value; "%g" when empty.)		
 T	chart	Point	Name string; X, Y, Size float64		
 T	chart	PolarAreaOptions	PieOptions		
+T	chart	Polygon	Rings [][]GeoPoint		
 T	chart	PopulationOptions	LineOptions		
 T	chart	RadarOptions	PieOptions		
 T	chart	RadialBarsOptions	PieOptions		
@@ -2363,9 +2372,9 @@ T	choice	LabeledSwitchOptions	On, Off string (On and Off show inside the track; 
 T	choice	LikertOptions	Labels []string (Labels run disagree to agree; five English steps.)		
 T	choice	NPSOptions	Low, High string (Low and High caption the ends; "Not likely", "Very likely".)		
 T	choice	NumberStepperOptions	Format string (Format writes the value; "%.0f" when empty.); Decrease, Increase string (Decrease and Increase format the button names; "Decrease %s".)		
-T	choice	RadioGroupOptions	Row bool (Row lays the options out side by side.)		
 T	choice	PickNOptions	Refused func() (Refused runs when a choice past n is refused.)		
 T	choice	Plan	Name, Price, Period, Note string		
+T	choice	RadioGroupOptions	Row bool (Row lays the options out side by side.)		
 T	choice	RangeSliderOptions	Format string (Format writes both values; "%.0f" when empty.)		
 T	choice	SearchDropdownOptions	Placeholder string (Placeholder fills the empty filter; "Search" when empty.); Empty string (Empty shows when nothing matches; "No results" when empty.)		
 T	choice	SegmentItem	Label, Icon string		
@@ -2618,7 +2627,7 @@ T	data	TreeRow	Cells []string; Children []TreeRow
 T	data	TreeTableOptions	Expand string (Expand takes the row's first cell.); Height float32 (Height scrolls the rows within it; zero shows them all.)		
 T	data	Version	Name, When, Note string		
 T	data	VersionListOptions	Restore, Current string (Restore names the button; Current marks the live one.)		
-T	data	VirtualListOptions	Height float32 (Height of the list; zero gives the default.); State *ui.ListState (State keeps the list's own scroll, row identity and selection in the)		
+T	data	VirtualListOptions	Height float32 (Height of the list; zero gives the default.); State *ui.ListState (State keeps the list's own scroll, row identity and selection in the); RowPadding theme.Inset (RowPadding overrides the per-row inset (default theme.InsetRow).)		
 T	datetime	AgeOptions	Unit string (Unit follows the number; "years" when empty.)		
 T	datetime	AgendaOptions	Empty string (Empty shows when there are no events.)		
 T	datetime	AlarmRowOptions	Days choice.DayTogglesOptions (Days names the day toggles.)		
@@ -2777,18 +2786,7 @@ T	devtools	Table	Name string; Rows, Size int64
 T	devtools	TablesOptions	Title, Empty, Row, Rows string		
 T	devtools	TracesOptions	Title string		
 T	devtools	WebhooksOptions	Title, Retry, Again, Attempt, Attempts, Timeout, Failing, Delivered string		
-T	diagram	DevToolsPanelOptions	Graph *FlowGraph (Graph supplies node counts for the summary line.); Show *bool (Show gates the panel; its × button clears the flag.); Change func() (Change runs when the panel closes.)		
-T	diagram	EditorChange	Kind string (Kind is the action: "add", "link", "move", "undo"...); Target string (Target names the node or edge the action touched.); Detail string (Detail carries a short human-readable tail.)		
-T	diagram	EditorControlsOptions	Graph *FlowGraph (Graph lets undo, redo, and fit roll this graph; nil hides them.); ZoomStep float64 (ZoomStep scales one click, as React Flow's default 1.2.); Change func() (Change runs after any button lands its camera move.)		
-T	diagram	EditorState	editState		
-T	diagram	FlowEdge	From, To string; Label string		
-T	diagram	FlowGraph	Nodes []FlowNode; Edges []FlowEdge; hist *fl.History[flowSnapshot]		
-T	diagram	FlowNode	ID string (ID is stable and unique; ports link by it.); Label string (Label is the text drawn in the box.); X, Y, W, H float64 (X, Y are the world top-left; W, H the size.); In, Out bool (In and Out give the node an input, output port.)		
 T	diagram	MermaidOptions	Label string (Label names the diagram; empty takes the source's title.); Failed string (Failed heads the error box; empty is English.)		
-T	diagram	NodeEditorOptions	Height float32 (Height caps the view; zero lets it fill the parent.); EdgeKind fl.EdgeKind (EdgeKind routes the links; straight by default.); Background ui.Color (Background is the canvas color; zero uses the surface.); Change func() (Change runs on the UI thread after an edit lands.); Controls func(c *ui.Context, st *EditorState) (Controls builds floating panels over the canvas, as React Flow's)		
-T	diagram	NodeSearchOptions	Graph *FlowGraph (Graph supplies the nodes the query filters.); Show *bool (Show gates the palette; the × button and a pick clear it.); Limit int (Limit caps the result rows; zero means eight.); Change func() (Change runs after a node is picked.)		
-T	diagram	NodeToolbarOptions	Graph *FlowGraph (Graph locates the node the editor currently selects.); Gap float32 (Gap is the DIPs between node top and toolbar bottom edge.)		
-T	diagram	ZoomSelectOptions	Graph *FlowGraph (Graph powers the Best Fit entry; without it the entry is dropped.); Open *bool (Open gates the popup; the host flips it from its trigger button.); Change func() (Change runs after a level lands on the camera.)		
 T	display	AvatarGroupOptions	Max int (Max is how many avatars show before "+N".)		
 T	display	BadgeOptions	Variant BadgeVariant (Variant chooses the badge color.); Icon string (Icon is a kebab icon name before the text.)		
 T	display	BadgeVariant	int		
@@ -2942,11 +2940,22 @@ T	finance	WatchItem	Symbol, Name string; Price, Change float64; Points []float64
 T	finance	WatchlistOptions	Title string		
 T	flag	Country	Code, Name, Region string		
 T	flow	Camera	Pan Pt (Pan is the screen-space translation.); Zoom float64 (Zoom is the scale factor; one is natural size.)		
+T	flow	DevToolsPanelOptions	Graph *FlowGraph (Graph supplies node counts for the summary line.); Show *bool (Show gates the panel; its × button clears the flag.); Change func() (Change runs when the panel closes.)		
 T	flow	EdgeKind	int		
+T	flow	EditorChange	Kind string (Kind is the action: "add", "link", "move", "undo"...); Target string (Target names the node or edge the action touched.); Detail string (Detail carries a short human-readable tail.)		
+T	flow	EditorControlsOptions	Graph *FlowGraph (Graph lets undo, redo, and fit roll this graph; nil hides them.); ZoomStep float64 (ZoomStep scales one click, as React Flow's default 1.2.); Change func() (Change runs after any button lands its camera move.)		
+T	flow	EditorState	editState		
+T	flow	FlowEdge	From, To string; Label string		
+T	flow	FlowGraph	Nodes []FlowNode; Edges []FlowEdge; hist *History[flowSnapshot]		
+T	flow	FlowNode	ID string (ID is stable and unique; ports link by it.); Label string (Label is the text drawn in the box.); X, Y, W, H float64 (X, Y are the world top-left; W, H the size.); In, Out bool (In and Out give the node an input, output port.)		
 T	flow	History	past []T; future []T; limit int		
 T	flow	LayoutBox	ID string (ID keys the node so edges can reference it and callers map back.); W, H float64 (W, H are the box size, used to stack ranks without overlap.)		
 T	flow	LayoutDir	int		
+T	flow	NodeEditorOptions	Height float32 (Height caps the view; zero lets it fill the parent.); EdgeKind EdgeKind (EdgeKind routes the links; straight by default.); Background ui.Color (Background is the canvas color; zero uses the surface.); Change func() (Change runs on the UI thread after an edit lands.); Controls func(c *ui.Context, st *EditorState) (Controls builds floating panels over the canvas, as React Flow's)		
+T	flow	NodeSearchOptions	Graph *FlowGraph (Graph supplies the nodes the query filters.); Show *bool (Show gates the palette; the × button and a pick clear it.); Limit int (Limit caps the result rows; zero means eight.); Change func() (Change runs after a node is picked.)		
+T	flow	NodeToolbarOptions	Graph *FlowGraph (Graph locates the node the editor currently selects.); Gap float32 (Gap is the DIPs between node top and toolbar bottom edge.)		
 T	flow	Pt	X, Y float64		
+T	flow	ZoomSelectOptions	Graph *FlowGraph (Graph powers the Best Fit entry; without it the entry is dropped.); Open *bool (Open gates the popup; the host flips it from its trigger button.); Change func() (Change runs after a level lands on the camera.)		
 T	form	ActionBarOptions	Save, Cancel string (Save and Cancel are button copy.)		
 T	form	AddressFormOptions	Country string (Country labels the select; Address labels the rows.); Address input.AddressFieldOptions		
 T	form	AdvancedSearchOptions	Operators []string (Operators default to contains, is, is not and starts with.); FieldLabel, OpLabel, ValueLabel, Remove, Add, Search string (The rest are labels and button copy.)		
@@ -2963,8 +2972,8 @@ T	form	ErrorSummaryOptions	Title string (Title formats the error count in.)
 T	form	Facet	Title string; Options []string; Counts []int		
 T	form	Feedback	Rating int; Comment string		
 T	form	FeedbackFormOptions	Rating, Comment, Send string (Rating, Comment and Send are labels.)		
-T	form	FieldsetOptions	Disabled bool (Disabled disables every field inside.)		
 T	form	FieldGroupOptions	Help, Error string (Help and Error are caller copy; errors mark controls invalid.)		
+T	form	FieldsetOptions	Disabled bool (Disabled disables every field inside.)		
 T	form	FileFieldOptions	Empty, Browse, Remove string (Empty, Browse and Remove are caller copy.)		
 T	form	Filter	Facet, Option string		
 T	form	FilterPanelOptions	Clear string (Clear is the clear button's copy.)		
@@ -3150,7 +3159,6 @@ T	hotkey	Variant	int
 T	input	Address	Street, City, Region, Postal string		
 T	input	AddressFieldOptions	Street, City, Region, Postal string (Street, City, Region and Postal are row labels.)		
 T	input	AdornedFieldOptions	Placeholder string (Placeholder is caller copy.)		
-T	input	TextAreaOptions	MinLines, MaxLines int (MinLines and MaxLines bound height; zero is 3-8.); Placeholder string		
 T	input	AutosizeInputOptions	Placeholder string (Placeholder is caller copy; MinWidth and MaxWidth bound the field.); MinWidth, MaxWidth float32		
 T	input	CVCFieldOptions	Label, Error string (Label and Error are caller copy.)		
 T	input	CardNumberFieldOptions	Label string (Label is caller copy.)		
@@ -3191,8 +3199,9 @@ T	input	SignaturePadOptions	Width, Height float32 (Width and Height size the pad
 T	input	SlugFieldOptions	Label string (Label is caller copy.)		
 T	input	TagInputOptions	Placeholder string (Placeholder is caller copy.)		
 T	input	TemplateFieldOptions	Placeholder, Insert string (Placeholder and Insert are caller copy.)		
-T	input	TextInputOptions	Placeholder string (Placeholder is what an empty field shows; caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name painted inside the field. It is); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.)		
+T	input	TextAreaOptions	MinLines, MaxLines int (MinLines and MaxLines bound height; zero is 3-8.); Placeholder string		
 T	input	TextFieldOptions	Placeholder, Help, Error string (Placeholder, Help and Error are caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name inside the field.); Buffer *ui.TextBuffer (Buffer edits indexed text in place of value.); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.)		
+T	input	TextInputOptions	Placeholder string (Placeholder is what an empty field shows; caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name painted inside the field. It is); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.)		
 T	input	URLFieldOptions	Scheme, Placeholder, Error string (Scheme, Placeholder and Error are caller copy.)		
 T	input	UnderlineFieldOptions	Placeholder string (Placeholder is caller copy.)		
 T	input	UnitFieldOptions	Min, Max, Step float64 (Min, Max and Step bound the number.)		
@@ -3210,6 +3219,7 @@ T	layout	ScrollEdgeBarOptions	Style ScrollEdgeStyle; Bottom bool (Bottom docks t
 T	layout	ScrollEdgeOptions	Style ScrollEdgeStyle; Bottom bool (Bottom rises from the bottom edge, not the top.); Extent float32 (Extent is how far from the edge it reaches.); Background ui.Color (Background is what content scrolls over; unset, the theme's.); Color ui.Color (Color tints ScrollEdgeBlur, fading with it.); Uncolored bool (Uncolored leaves the blur bare, without Color.)		
 T	layout	ScrollEdgeStyle	int		
 T	layout	ShelfOptions	Action string (Action labels the link; "See all" when empty.)		
+T	layout	SpoilerOptions	Expanded *bool (Expanded is the caller-owned flag; nil keeps it with the element.); MaxHeight float32 (MaxHeight is the collapsed cut, 96 scaled DIPs when zero.); ShowLabel, HideLabel string (ShowLabel and HideLabel replace the toggle's words.)		
 T	learn	Award	Name, Course, Issuer, Signer, ID string; Date time.Time		
 T	learn	CertificateOptions	Title, Awarded, For, Date, Signed, Number string		
 T	learn	Course	Title, Author, Level string; Lessons, Done int; Minutes int; Cover ui.ImageSource		
@@ -3428,6 +3438,7 @@ T	motion	MagnifyOptions	Peak float32 (Peak is the extra scale directly under the
 T	motion	MarqueeOptions	Speed float32 (Speed is DIPs per second; t.Space(10) when zero.)		
 T	motion	MorphingDialogOptions	ModalWidth float32 (ModalWidth is the expanded dialog width; zero uses 440.); Radius float32 (Radius rounds the trigger card and the modal; zero uses 12.); Stiffness float64 (Stiffness, Damping, Mass tune the morph spring.); Damping float64; Mass float64		
 T	motion	MorphingPopoverOptions	Width float32 (Width is the popover panel width; zero uses 280.); Radius float32 (Radius rounds both the trigger and the panel; zero uses 10.); Stiffness float64 (Stiffness, Damping, Mass tune the scale spring.); Damping float64; Mass float64		
+T	motion	NumberFlipOptions	Value string (Value is shown as given; the caller formats separators, sign, unit.); Role theme.Role (Role picks the type scale; the zero value is body text.); Color ui.Color (Color is the ink; alpha zero inherits the foreground.); Label string (Label is the accessible name; Value when empty.)		
 T	motion	NumberTickerOptions	From float64 (From is where the first count starts.); Format string (Format writes the number; "%.0f" when empty.); Group bool (Group inserts a comma every three integer digits, after Format.)		
 T	motion	OrbitOptions	Radius float32 (Radius is the path's radius; t.Space(12) when zero.)		
 T	motion	ParallaxOptions	Height float32 (Height is the scene's height; t.Space(40) when zero.)		

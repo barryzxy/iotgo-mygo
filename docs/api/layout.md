@@ -192,6 +192,10 @@ SplitPane sets two panes side by side; *size is width.
 
 SplitStack holds two panes stacked; *size is the first's height.
 
+### `Spoiler(c *ui.Context, o SpoilerOptions; body func())`
+
+Spoiler cuts body at MaxHeight, fading its last lines out, and adds a
+
 ### `Stack(c *ui.Context, gap float32; content func())`
 
 Stack is a column gapped in theme units; size animates.
@@ -243,6 +247,8 @@ Well is a sunken box; its content fades in.
 ### `type ScrollEdgeStyle { int }`
 
 ### `type ShelfOptions { Action string (Action labels the link; "See all" when empty.) }`
+
+### `type SpoilerOptions { Expanded *bool (Expanded is the caller-owned flag; nil keeps it with the element.); MaxHeight float32 (MaxHeight is the collapsed cut, 96 scaled DIPs when zero.); ShowLabel, HideLabel string (ShowLabel and HideLabel replace the toggle's words.) }`
 
 ## 常量
 

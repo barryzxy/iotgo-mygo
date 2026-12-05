@@ -112,6 +112,10 @@ MorphingDialog is a clickable preview card that springs open into a centered
 
 MorphingPopover is a compact trigger button that springs open into a
 
+### `NumberFlip(c *ui.Context, o NumberFlipOptions)`
+
+NumberFlip rolls a value to a new one: differing characters slide, those
+
 ### `NumberTicker(c *ui.Context, value float64; o NumberTickerOptions)`
 
 NumberTicker counts to value with easing, from where it shows.
@@ -293,6 +297,8 @@ WordRotate cycles words, each sliding up; Changed marks rotations.
 ### `type MorphingDialogOptions { ModalWidth float32 (ModalWidth is the expanded dialog width; zero uses 440.); Radius float32 (Radius rounds the trigger card and the modal; zero uses 12.); Stiffness float64 (Stiffness, Damping, Mass tune the morph spring.); Damping float64; Mass float64 }`
 
 ### `type MorphingPopoverOptions { Width float32 (Width is the popover panel width; zero uses 280.); Radius float32 (Radius rounds both the trigger and the panel; zero uses 10.); Stiffness float64 (Stiffness, Damping, Mass tune the scale spring.); Damping float64; Mass float64 }`
+
+### `type NumberFlipOptions { Value string (Value is shown as given; the caller formats separators, sign, unit.); Role theme.Role (Role picks the type scale; the zero value is body text.); Color ui.Color (Color is the ink; alpha zero inherits the foreground.); Label string (Label is the accessible name; Value when empty.) }`
 
 ### `type NumberTickerOptions { From float64 (From is where the first count starts.); Format string (Format writes the number; "%.0f" when empty.); Group bool (Group inserts a comma every three integer digits, after Format.) }`
 

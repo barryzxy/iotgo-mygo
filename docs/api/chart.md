@@ -40,6 +40,10 @@ Candles draws bodies from open to close on wicks.
 
 ChartCard frames a chart under a title, value and change.
 
+### `Choropleth(c *ui.Context, label string; regions []GeoRegion; at *int; o ChoroplethOptions)`
+
+Choropleth fills map regions by value, low to high, on a Web Mercator
+
 ### `Combo(c *ui.Context, label string; labels []string; bars Series; line Series; at *int; o ComboOptions)`
 
 Combo draws bars left, a line right.
@@ -266,6 +270,8 @@ ZoomChart shows from to to; a brush picks them.
 
 ### `type ChartCardOptions { Delta string (Delta prints the change; "%+.1f%%" when empty.); Down bool (Down marks a fall as good, as for costs.) }`
 
+### `type ChoroplethOptions { Height float32 (Height of the map; zero gives the default.); Format string (Format prints a region value; "%g" when empty.) }`
+
 ### `type ComboOptions { Height float32 (Height of the chart; zero gives the default.); Format, Line string (Format prints bars, Line the line; "%g" default.) }`
 
 ### `type CrosshairOptions { LineOptions }`
@@ -289,6 +295,10 @@ ZoomChart shows from to to; a brush picks them.
 ### `type GanttOptions { Height float32 (Height of the chart; zero gives the default.); Date string (Date is a Go layout; "Jan 2" default.) }`
 
 ### `type GaugeChartOptions { Bands []float64 (Bands are rising band tops: green, amber, red.); Size float32; Format string (Format prints the value; "%g" when empty.) }`
+
+### `type GeoPoint { Lon, Lat float64 }`
+
+### `type GeoRegion { ID, Label string; Value float64; Polygons []Polygon }`
 
 ### `type Group { Name string; Values []float64 }`
 
@@ -325,6 +335,8 @@ ZoomChart shows from to to; a brush picks them.
 ### `type Point { Name string; X, Y, Size float64 }`
 
 ### `type PolarAreaOptions { PieOptions }`
+
+### `type Polygon { Rings [][]GeoPoint }`
 
 ### `type PopulationOptions { LineOptions }`
 

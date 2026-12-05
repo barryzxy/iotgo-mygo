@@ -1,4 +1,4 @@
-package diagram
+package flow
 
 import (
 	"github.com/barryzxy/iotgo-mygo/sound"

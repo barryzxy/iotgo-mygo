@@ -1,13 +1,13 @@
 # API 文档
 
-> 共 3791 个导出件，按包分文件。生成命令见各页顶部。
+> 共 3802 个导出件，按包分文件。生成命令见各页顶部。
 
 - [account](account.md) · 121 个导出件
 - [agent](agent.md) · 104 个导出件
 - [ansi](ansi.md) · 5 个导出件
 - [brand](brand.md) · 5 个导出件
 - [button](button.md) · 82 个导出件
-- [chart](chart.md) · 130 个导出件
+- [chart](chart.md) · 135 个导出件
 - [chat](chat.md) · 92 个导出件
 - [choice](choice.md) · 83 个导出件
 - [code](code.md) · 113 个导出件
@@ -19,13 +19,13 @@
 - [datetime](datetime.md) · 96 个导出件
 - [desktop](desktop.md) · 73 个导出件
 - [devtools](devtools.md) · 125 个导出件
-- [diagram](diagram.md) · 19 个导出件
+- [diagram](diagram.md) · 2 个导出件
 - [display](display.md) · 85 个导出件
 - [feedback](feedback.md) · 113 个导出件
 - [files](files.md) · 104 个导出件
 - [finance](finance.md) · 97 个导出件
 - [flag](flag.md) · 7 个导出件
-- [flow](flow.md) · 18 个导出件
+- [flow](flow.md) · 35 个导出件
 - [form](form.md) · 99 个导出件
 - [formula](formula.md) · 2 个导出件
 - [fuzzy](fuzzy.md) · 6 个导出件
@@ -38,13 +38,13 @@
 - [icon](icon.md) · 5 个导出件
 - [input](input.md) · 107 个导出件
 - [kit](kit.md) · 19 个导出件
-- [layout](layout.md) · 78 个导出件
+- [layout](layout.md) · 80 个导出件
 - [learn](learn.md) · 55 个导出件
 - [mail](mail.md) · 68 个导出件
 - [marketing](marketing.md) · 122 个导出件
 - [mdstream](mdstream.md) · 11 个导出件
 - [media](media.md) · 115 个导出件
-- [motion](motion.md) · 117 个导出件
+- [motion](motion.md) · 119 个导出件
 - [navigation](navigation.md) · 118 个导出件
 - [overlay](overlay.md) · 95 个导出件
 - [packager](packager.md) · 4 个导出件
@@ -55,7 +55,7 @@
 - [shop](shop.md) · 101 个导出件
 - [social](social.md) · 81 个导出件
 - [sound](sound.md) · 34 个导出件
-- [theme](theme.md) · 144 个导出件
+- [theme](theme.md) · 146 个导出件
 - [tileproj](tileproj.md) · 6 个导出件
 - [tonal](tonal.md) · 11 个导出件
 - [typography](typography.md) · 47 个导出件

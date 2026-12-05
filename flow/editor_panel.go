@@ -1,4 +1,4 @@
-package diagram
+package flow
 
 import (
 	"github.com/egoist/mygo/ui"

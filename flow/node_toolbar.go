@@ -1,7 +1,6 @@
-package diagram
+package flow
 
 import (
-	fl "github.com/barryzxy/iotgo-mygo/flow"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -50,6 +49,6 @@ func toolbarAnchor(st *editState, g *FlowGraph) (x, y, w float32, ok bool) {
 	if n.W == 0 {
 		n.W = edNodeW
 	}
-	a := st.cam.ToScreen(fl.Pt{X: n.X, Y: n.Y})
+	a := st.cam.ToScreen(Pt{X: n.X, Y: n.Y})
 	return float32(a.X), float32(a.Y), float32(n.W * st.cam.Zoom), true
 }

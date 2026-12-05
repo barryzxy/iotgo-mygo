@@ -1,11 +1,9 @@
-package diagram
+package flow
 
-import (
-	fl "github.com/barryzxy/iotgo-mygo/flow"
-)
+import ()
 
 // press begins a drag, a port link, or a pan.
-func press(st *editState, g *FlowGraph, world, screen fl.Pt, button int) bool {
+func press(st *editState, g *FlowGraph, world, screen Pt, button int) bool {
 	if button != 0 {
 		return false
 	}
@@ -16,7 +14,7 @@ func press(st *editState, g *FlowGraph, world, screen fl.Pt, button int) bool {
 	}
 	if i := g.hit(world); i >= 0 {
 		st.sel, st.drag, st.moved = g.Nodes[i].ID, i, false
-		st.origin = fl.Pt{X: world.X - g.Nodes[i].X, Y: world.Y - g.Nodes[i].Y}
+		st.origin = Pt{X: world.X - g.Nodes[i].X, Y: world.Y - g.Nodes[i].Y}
 		return true
 	}
 	st.panning, st.last, st.sel = true, screen, ""
@@ -24,7 +22,7 @@ func press(st *editState, g *FlowGraph, world, screen fl.Pt, button int) bool {
 }
 
 // move follows the pointer for the gesture in flight.
-func move(st *editState, g *FlowGraph, world, screen fl.Pt) {
+func move(st *editState, g *FlowGraph, world, screen Pt) {
 	switch {
 	case st.drag >= 0:
 		n := &g.Nodes[st.drag]
@@ -40,7 +38,7 @@ func move(st *editState, g *FlowGraph, world, screen fl.Pt) {
 }
 
 // release ends the gesture and commits any edit.
-func release(st *editState, g *FlowGraph, o NodeEditorOptions, world fl.Pt) {
+func release(st *editState, g *FlowGraph, o NodeEditorOptions, world Pt) {
 	switch {
 	case st.drag >= 0:
 		if st.moved {

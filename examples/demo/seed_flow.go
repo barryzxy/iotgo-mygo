@@ -3,10 +3,10 @@ package main
 import (
 	"reflect"
 
-	"github.com/barryzxy/iotgo-mygo/diagram"
+	"github.com/barryzxy/iotgo-mygo/flow"
 )
 
-// flowDemoGraph 是一张手搭的样例画布：diagram.FlowGraph 虽然字段全导出，但
+// flowDemoGraph 是一张手搭的样例画布：flow.FlowGraph 虽然字段全导出，但
 // FlowNode 的 X/Y/W/H 名字太短，generic real() 认不出是几何，只会造出坐标重叠、
 // 宽高近零的隐形方块，NodeEditor 卡片因而看着一片空白（"flow 画布没在示例里"）。
 // 这里给四个有位移、有端口、有连线的真节点，示例页才看得出 React Flow 式画布。
@@ -14,15 +14,15 @@ var flowDemoGraph = newFlowDemoGraph()
 
 // newFlowDemoGraph 摆一条「数据源 → 解析 → 入库 → 展示」的流水线：x 递增、
 // y 错开一格，端口 In/Out 让 NodeEditor 画出左右把手，Edges 串起相邻节点。
-func newFlowDemoGraph() *diagram.FlowGraph {
-	return &diagram.FlowGraph{
-		Nodes: []diagram.FlowNode{
+func newFlowDemoGraph() *flow.FlowGraph {
+	return &flow.FlowGraph{
+		Nodes: []flow.FlowNode{
 			{ID: "src", Label: "数据源", X: 32, Y: 24, W: 156, H: 56, Out: true},
 			{ID: "parse", Label: "解析", X: 32, Y: 128, W: 156, H: 56, In: true, Out: true},
 			{ID: "store", Label: "入库", X: 268, Y: 128, W: 156, H: 56, In: true, Out: true},
 			{ID: "view", Label: "展示", X: 268, Y: 24, W: 156, H: 56, In: true},
 		},
-		Edges: []diagram.FlowEdge{
+		Edges: []flow.FlowEdge{
 			{From: "src", To: "parse", Label: "raw"},
 			{From: "parse", To: "store", Label: "rows"},
 			{From: "store", To: "view", Label: "json"},
@@ -30,13 +30,13 @@ func newFlowDemoGraph() *diagram.FlowGraph {
 	}
 }
 
-// flowSample 在取到 diagram 的宿主类型时接管造参：反射对这些结构只能给出退化值。
+// flowSample 在取到 flow 的宿主类型时接管造参：反射对这些结构只能给出退化值。
 // 命中返回 (value,true)，否则 (零,false) 交回通用反射路径。
 //
 // FlowGraph 直接回同一张手搭真图：NodeEditor 编辑会就地改它，返回稳定指针正好让
 // 改动跨帧留存，不需要 held 的每卡一份。
 func flowSample(t reflect.Type) (reflect.Value, bool) {
-	if t.Elem() == reflect.TypeOf(diagram.FlowGraph{}) {
+	if t.Elem() == reflect.TypeOf(flow.FlowGraph{}) {
 		return reflect.ValueOf(flowDemoGraph), true
 	}
 	return reflect.Value{}, false

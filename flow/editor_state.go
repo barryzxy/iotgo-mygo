@@ -1,7 +1,6 @@
-package diagram
+package flow
 
 import (
-	fl "github.com/barryzxy/iotgo-mygo/flow"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -9,14 +8,14 @@ import (
 // what the floating controls read and write; the private half belongs to
 // the pointer gestures inside NodeEditor alone.
 type editState struct {
-	cam     fl.Camera
+	cam     Camera
 	sel     string
 	drag    int
 	link    int
 	panning bool
 	moved   bool
-	last    fl.Pt
-	origin  fl.Pt
+	last    Pt
+	origin  Pt
 
 	// Search holds the NodeSearch query text, kept here so the palette
 	// shares one state pointer with the editor instead of a second Local.
@@ -50,7 +49,7 @@ func (s *editState) Selected() string { return s.sel }
 
 // zoomBy rescales around the cached viewport center and keeps the band.
 func (s *editState) zoomBy(factor float64) {
-	s.cam = clampZoom(s.cam.ZoomAt(factor, fl.Pt{X: s.vw / 2, Y: s.vh / 2}))
+	s.cam = clampZoom(s.cam.ZoomAt(factor, Pt{X: s.vw / 2, Y: s.vh / 2}))
 }
 
 // setZoom rescales to an exact level around the viewport center.
@@ -81,7 +80,7 @@ func (s *editState) center(g *FlowGraph, id string) {
 		return
 	}
 	n := g.Nodes[i]
-	s.cam = s.cam.CenterOn(fl.Pt{X: n.X + n.W/2, Y: n.Y + n.H/2}, s.vw, s.vh)
+	s.cam = s.cam.CenterOn(Pt{X: n.X + n.W/2, Y: n.Y + n.H/2}, s.vw, s.vh)
 }
 
 // note appends a change log entry, keeping the last 64 like a scrollback.
@@ -96,6 +95,6 @@ func (s *editState) note(kind, target, detail string) {
 // that build as siblings of the canvas and must not seed a second copy.
 func keepEditState(host ui.Element) *editState {
 	return ui.Local(host, "iotgo.nodeeditor.state", func() editState {
-		return editState{cam: fl.Default(), drag: -1, link: -1}
+		return editState{cam: Default(), drag: -1, link: -1}
 	})
 }

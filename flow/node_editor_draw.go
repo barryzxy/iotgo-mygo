@@ -1,20 +1,19 @@
-package diagram
+package flow
 
 import (
-	fl "github.com/barryzxy/iotgo-mygo/flow"
 	"github.com/egoist/mygo/ui"
 )
 
 // view projects world space onto a drawing rect.
 type view struct {
-	cam  fl.Camera
+	cam  Camera
 	r    ui.Rect
 	t    ui.Theme
-	kind fl.EdgeKind
+	kind EdgeKind
 }
 
 // screen maps a world point to drawing coordinates.
-func (v view) screen(p fl.Pt) (float32, float32) {
+func (v view) screen(p Pt) (float32, float32) {
 	s := v.cam.ToScreen(p)
 	return float32(float64(v.r.X) + s.X), float32(float64(v.r.Y) + s.Y)
 }
@@ -79,8 +78,8 @@ func (v view) temp(p *ui.Painter, g *FlowGraph, st *editState) {
 }
 
 // path routes a world polyline into drawing coordinates.
-func (v view) path(from, to fl.Pt) [][2]float32 {
-	poly := fl.Route(v.kind, from, to, edEdgeStep)
+func (v view) path(from, to Pt) [][2]float32 {
+	poly := Route(v.kind, from, to, edEdgeStep)
 	pts := make([][2]float32, len(poly))
 	for i, q := range poly {
 		pts[i][0], pts[i][1] = v.screen(q)
@@ -96,7 +95,7 @@ func (v view) node(p *ui.Painter, n FlowNode, sel bool) {
 	if n.H == 0 {
 		n.H = edNodeH
 	}
-	x, y := v.screen(fl.Pt{X: n.X, Y: n.Y})
+	x, y := v.screen(Pt{X: n.X, Y: n.Y})
 	box := ui.Rect{X: x, Y: y, W: v.size(n.W), H: v.size(n.H)}
 	fill, text := v.t.Surface, v.t.Text
 	if sel {
@@ -112,15 +111,15 @@ func (v view) node(p *ui.Painter, n FlowNode, sel bool) {
 		p.Text(x+v.size(8), y+box.H/2+fs/2, label, fs, text)
 	}
 	if n.In {
-		v.port(p, fl.Pt{X: n.X, Y: n.Y + n.H/2}, v.t.TextMuted)
+		v.port(p, Pt{X: n.X, Y: n.Y + n.H/2}, v.t.TextMuted)
 	}
 	if n.Out {
-		v.port(p, fl.Pt{X: n.X + n.W, Y: n.Y + n.H/2}, v.t.Accent)
+		v.port(p, Pt{X: n.X + n.W, Y: n.Y + n.H/2}, v.t.Accent)
 	}
 }
 
 // port draws a small connection dot at a world point.
-func (v view) port(p *ui.Painter, w fl.Pt, ink ui.Color) {
+func (v view) port(p *ui.Painter, w Pt, ink ui.Color) {
 	x, y := v.screen(w)
 	r := v.size(edPortR)
 	p.Fill(ui.Rect{X: x - r, Y: y - r, W: 2 * r, H: 2 * r}, ink, r)
@@ -141,17 +140,17 @@ func (v view) minimap(p *ui.Painter, g *FlowGraph, st *editState) {
 		py := my + 4 + float32((n.Y-lo.Y)*s)
 		p.Fill(ui.Rect{X: px, Y: py, W: float32(n.W * s), H: float32(n.H * s)}, v.t.Border, 2)
 	}
-	a := st.cam.ToWorld(fl.Pt{})
-	b := st.cam.ToWorld(fl.Pt{X: float64(v.r.W), Y: float64(v.r.H)})
+	a := st.cam.ToWorld(Pt{})
+	b := st.cam.ToWorld(Pt{X: float64(v.r.W), Y: float64(v.r.H)})
 	vx := mx + 4 + float32((a.X-lo.X)*s)
 	vy := my + 4 + float32((a.Y-lo.Y)*s)
 	p.Stroke(ui.Rect{X: vx, Y: vy, W: float32((b.X - a.X) * s), H: float32((b.Y - a.Y) * s)}, v.t.Accent, 2, 1)
 }
 
 // bbox returns the world bounds around every node box.
-func bbox(g *FlowGraph) (lo, hi fl.Pt) {
-	lo = fl.Pt{X: g.Nodes[0].X, Y: g.Nodes[0].Y}
-	hi = fl.Pt{X: g.Nodes[0].X + g.Nodes[0].W, Y: g.Nodes[0].Y + g.Nodes[0].H}
+func bbox(g *FlowGraph) (lo, hi Pt) {
+	lo = Pt{X: g.Nodes[0].X, Y: g.Nodes[0].Y}
+	hi = Pt{X: g.Nodes[0].X + g.Nodes[0].W, Y: g.Nodes[0].Y + g.Nodes[0].H}
 	for _, n := range g.Nodes {
 		lo.X = min(lo.X, n.X)
 		lo.Y = min(lo.Y, n.Y)
@@ -162,7 +161,7 @@ func bbox(g *FlowGraph) (lo, hi fl.Pt) {
 }
 
 // scale fits the graph bounds into the minimap.
-func scale(lo, hi fl.Pt) float64 {
+func scale(lo, hi Pt) float64 {
 	ex, ey := max(hi.X-lo.X, 1), max(hi.Y-lo.Y, 1)
 	return min(float64(edMapW-8)/ex, float64(edMapH-8)/ey)
 }

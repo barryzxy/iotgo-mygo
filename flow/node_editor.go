@@ -1,7 +1,6 @@
-package diagram
+package flow
 
 import (
-	fl "github.com/barryzxy/iotgo-mygo/flow"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +22,7 @@ type NodeEditorOptions struct {
 	// Height caps the view; zero lets it fill the parent.
 	Height float32
 	// EdgeKind routes the links; straight by default.
-	EdgeKind fl.EdgeKind
+	EdgeKind EdgeKind
 	// Background is the canvas color; zero uses the surface.
 	Background ui.Color
 	// Change runs on the UI thread after an edit lands.
@@ -79,12 +78,12 @@ func NodeEditor(c *ui.Context, label string, g *FlowGraph, o NodeEditorOptions) 
 
 // navigate edits the graph from raw input events.
 func navigate(st *editState, g *FlowGraph, o NodeEditorOptions, ev ui.InputEvent) bool {
-	world := st.cam.ToWorld(fl.Pt{X: float64(ev.X), Y: float64(ev.Y)})
+	world := st.cam.ToWorld(Pt{X: float64(ev.X), Y: float64(ev.Y)})
 	switch ev.Kind {
 	case ui.InputPointerDown:
-		return press(st, g, world, fl.Pt{X: float64(ev.X), Y: float64(ev.Y)}, ev.Button)
+		return press(st, g, world, Pt{X: float64(ev.X), Y: float64(ev.Y)}, ev.Button)
 	case ui.InputPointerMove:
-		move(st, g, world, fl.Pt{X: float64(ev.X), Y: float64(ev.Y)})
+		move(st, g, world, Pt{X: float64(ev.X), Y: float64(ev.Y)})
 		return true
 	case ui.InputPointerUp:
 		release(st, g, o, world)
@@ -94,7 +93,7 @@ func navigate(st *editState, g *FlowGraph, o NodeEditorOptions, ev ui.InputEvent
 		st.cam.Pan.Y -= float64(ev.DY)
 		return true
 	case ui.InputZoom:
-		st.cam = clampZoom(st.cam.ZoomAt(float64(ev.Scale), fl.Pt{X: float64(ev.X), Y: float64(ev.Y)}))
+		st.cam = clampZoom(st.cam.ZoomAt(float64(ev.Scale), Pt{X: float64(ev.X), Y: float64(ev.Y)}))
 		return true
 	}
 	return undoRedo(st, g, o, ev)
@@ -139,7 +138,7 @@ func changed(o NodeEditorOptions) {
 }
 
 // clampZoom keeps the camera inside its scale band.
-func clampZoom(c fl.Camera) fl.Camera {
+func clampZoom(c Camera) Camera {
 	if c.Zoom < edMinZoom {
 		c.Zoom = edMinZoom
 	}

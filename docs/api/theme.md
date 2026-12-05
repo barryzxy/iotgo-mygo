@@ -254,6 +254,10 @@ DensityRoomy 明显加大高度与间距，适合触屏。
 
 DensitySnug 比默认略高一点。
 
+### `IconSizePx float32`
+
+### `IconSizeSmallPx float32`
+
 ### `InsetBadge Inset`
 
 InsetBadge 是贴在小件上的计数与按键：计数气泡、kbd、单位角标。

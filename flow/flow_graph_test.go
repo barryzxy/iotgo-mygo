@@ -1,9 +1,7 @@
-package diagram
+package flow
 
 import (
 	"testing"
-
-	fl "github.com/barryzxy/iotgo-mygo/flow"
 )
 
 // twoNodes returns a graph with two linked-capable boxes.
@@ -69,7 +67,7 @@ func TestFlowGraphLinkLabel(t *testing.T) {
 // hit finds a node only inside its box.
 func TestFlowGraphHit(t *testing.T) {
 	g := twoNodes()
-	if g.hit(fl.Pt{X: 5, Y: 5}) != 0 || g.hit(fl.Pt{X: 250, Y: 5}) != -1 {
+	if g.hit(Pt{X: 5, Y: 5}) != 0 || g.hit(Pt{X: 250, Y: 5}) != -1 {
 		t.Errorf("hit wrong for box and gap")
 	}
 }
@@ -77,7 +75,7 @@ func TestFlowGraphHit(t *testing.T) {
 // hitPort reports an output port near its point.
 func TestFlowGraphHitPort(t *testing.T) {
 	g := twoNodes()
-	i, out := g.hitPort(fl.Pt{X: 102, Y: 20}, 12)
+	i, out := g.hitPort(Pt{X: 102, Y: 20}, 12)
 	if i != 0 || !out {
 		t.Fatalf("hitPort = %d,%v, want 0,true", i, out)
 	}
