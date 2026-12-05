@@ -40,6 +40,10 @@
 - **`icon`/`flag` 陈列件**、**`chat` 会话状态与玻璃输入区**。
 - **`data.VirtualList`** 增加 `State`（滚动与选中交回宿主持有）与
   `VirtualListOptions.RowPadding`（宿主调行间距）。
+- **`docs/api` 可选带一段示例**：件写 `Usage:` 加 tab 缩进代码，`demogen -api` 把它
+  抽成 `go` 代码围栏。示例住在源码注释里，`go doc` 与生成页看到的是同一段，不再养副本；
+  已给 `button.Button`/`input.TextInput`/`overlay.AnchorMenu`/`layout.ScrollArea`/
+  `form.SettingsPage` 五件补上（它们是宿主 `ui_kit.go` 的底座）。
 
 ### 优化
 
