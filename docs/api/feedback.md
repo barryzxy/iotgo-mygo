@@ -246,7 +246,7 @@ UploadProgress is file rows with bars that come and go.
 
 ### `type LiveDotOptions { Text string (Text follows the dot; "LIVE" when empty.) }`
 
-### `type LoadingVeilOptions { Label string (Label names the spinner; "Loading" when empty.) }`
+### `type LoadingVeilOptions { Label string (Label names the spinner; "Loading" when empty.); Lines int (Lines shows this many sheen lines instead of a spinner.); Avatar bool (Avatar leads each skeleton row with a round block.) }`
 
 ### `type MaintenanceOptions { Title, Text string }`
 
@@ -286,7 +286,9 @@ UploadProgress is file rows with bars that come and go.
 
 ### `type ToastCardOptions { Action string (Action labels an optional action button.); Close string (Close names the close button; "Close" when empty.) }`
 
-### `type ToasterOptions { Close string (Close names each close button; "Close" when empty.) }`
+### `type ToastPlacement { uint8 }`
+
+### `type ToasterOptions { Close string (Close names each close button; "Close" when empty.); Placement ToastPlacement (Placement is the window edge the stack hugs.) }`
 
 ### `type Tone { uint8 }`
 
@@ -319,6 +321,14 @@ UploadProgress is file rows with bars that come and go.
 ### `Synced SyncState`
 
 ### `Syncing `
+
+### `ToastBottom ToastPlacement`
+
+### `ToastLeft `
+
+### `ToastRight `
+
+### `ToastTop `
 
 ### `ToneDanger `
 

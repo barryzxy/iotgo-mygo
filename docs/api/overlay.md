@@ -230,7 +230,7 @@ WhatsNew pages through new features in a modal.
 
 ### `type MiniPlayerOptions { Play, Pause string }`
 
-### `type ModalOptions { Close string (Close names the close button.) }`
+### `type ModalOptions { Close string (Close names the close button.); Width float32 (Width is the panel's cap; the theme's when zero.); Confirm string (Confirm labels the dialog's action button.); Danger bool (Danger paints that button in the danger tone.); Confirmed func() (Confirmed runs when that button closes the dialog.); Footer func() (Footer replaces the default button row.) }`
 
 ### `type Notice { Title, Text string; Unread bool }`
 

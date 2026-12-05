@@ -140,6 +140,10 @@ ScheduleField edits the date and the time of one moment.
 
 SettingsForm lays out grouped switch and select rows.
 
+### `SettingsPage(c *ui.Context, category *string; cats []SettingsCategory; o SettingsPageOptions)`
+
+SettingsPage is a category rail over searchable rows.
+
 ### `ShippingForm(c *ui.Context, value *Shipping; speeds []Speed; o ShippingFormOptions)`
 
 ShippingForm edits an address and picks a delivery speed card.
@@ -250,9 +254,17 @@ Wizard pages through steps with Back and Next; pages slide.
 
 ### `type ScheduleFieldOptions { Date, Time string (Date and Time name the two inputs.) }`
 
-### `type Setting { Title, Description string; On *bool; Choice *string; Choices []string }`
+### `type Setting { Title, Description string; On *bool; Choice *string; Choices []string; Control func(c *ui.Context) ui.Element (Control draws its own widget, ahead of On or Choice.) }`
 
 ### `type SettingGroup { Title string; Settings []Setting }`
+
+### `type SettingsCategory { ID, Title, Icon string; Sections []SettingsSection }`
+
+### `type SettingsItem { ID, Title, Description string; Build func(c *ui.Context) }`
+
+### `type SettingsPageOptions { Title string (Title heads the whole page.); SearchLabel string (SearchLabel names the field for readers.); SearchPlaceholder string (SearchPlaceholder is the field's own copy.); ResultsTitle string (ResultsTitle heads matches from every category.); EmptyText string (EmptyText shows when nothing matches.) }`
+
+### `type SettingsSection { ID, Title string; Items []SettingsItem }`
 
 ### `type Shipping { Address input.Address; Speed string }`
 

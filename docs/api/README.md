@@ -1,18 +1,18 @@
 # API 文档
 
-> 共 3617 个导出件，按包分文件。生成命令见各页顶部。
+> 共 3673 个导出件，按包分文件。生成命令见各页顶部。
 
 - [account](account.md) · 121 个导出件
 - [agent](agent.md) · 104 个导出件
 - [ansi](ansi.md) · 5 个导出件
 - [brand](brand.md) · 5 个导出件
-- [button](button.md) · 68 个导出件
+- [button](button.md) · 80 个导出件
 - [chart](chart.md) · 130 个导出件
 - [chat](chat.md) · 84 个导出件
-- [choice](choice.md) · 81 个导出件
+- [choice](choice.md) · 82 个导出件
 - [code](code.md) · 113 个导出件
 - [color](color.md) · 33 个导出件
-- [components](components.md) · 17 个导出件
+- [components](components.md) · 30 个导出件
 - [content](content.md) · 65 个导出件
 - [dashboard](dashboard.md) · 91 个导出件
 - [data](data.md) · 136 个导出件
@@ -21,12 +21,12 @@
 - [devtools](devtools.md) · 125 个导出件
 - [diagram](diagram.md) · 7 个导出件
 - [display](display.md) · 85 个导出件
-- [feedback](feedback.md) · 105 个导出件
+- [feedback](feedback.md) · 110 个导出件
 - [files](files.md) · 104 个导出件
 - [finance](finance.md) · 97 个导出件
 - [flag](flag.md) · 6 个导出件
 - [flow](flow.md) · 13 个导出件
-- [form](form.md) · 94 个导出件
+- [form](form.md) · 99 个导出件
 - [formula](formula.md) · 2 个导出件
 - [fuzzy](fuzzy.md) · 6 个导出件
 - [fx](fx.md) · 49 个导出件
@@ -35,16 +35,16 @@
 - [health](health.md) · 58 个导出件
 - [home](home.md) · 55 个导出件
 - [icon](icon.md) · 4 个导出件
-- [input](input.md) · 103 个导出件
+- [input](input.md) · 105 个导出件
 - [kit](kit.md) · 19 个导出件
-- [layout](layout.md) · 76 个导出件
+- [layout](layout.md) · 77 个导出件
 - [learn](learn.md) · 55 个导出件
 - [mail](mail.md) · 68 个导出件
 - [marketing](marketing.md) · 122 个导出件
 - [mdstream](mdstream.md) · 11 个导出件
 - [media](media.md) · 115 个导出件
 - [motion](motion.md) · 81 个导出件
-- [navigation](navigation.md) · 99 个导出件
+- [navigation](navigation.md) · 116 个导出件
 - [overlay](overlay.md) · 94 个导出件
 - [packager](packager.md) · 4 个导出件
 - [project](project.md) · 113 个导出件

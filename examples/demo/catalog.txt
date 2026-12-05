@@ -79,6 +79,7 @@ C	agent	ToolCall	name string; args string; state StepState; open *bool; o ToolCa
 C	agent	ToolResult	name string; body string; open *bool; o ToolResultOptions	ToolResult is a collapsible result body with copy.	string
 C	agent	VoiceOrb	level float64; o VoiceOrbOptions	VoiceOrb is an orb whose size follows a level.	float64
 C	button	ArrowButton	label string	ArrowButton slides its arrow right on hover.	string
+C	button	Button	label string; o ButtonOptions	Button is the text button every variant delegates to.	string
 C	button	ButtonGroup	items []string; selected *int	ButtonGroup joins buttons and selects one with a tap cue.	[]string
 C	button	ChipButton	label string; on *bool	ChipButton is a filter chip toggling with a growing check.	string
 C	button	CloseButton	label string	CloseButton turns its cross ninety degrees on hover.	string
@@ -93,10 +94,10 @@ C	button	Fab	label string; iconName string	Fab bounces in with a pop cue.	string
 C	button	FollowButton	following *bool; o FollowButtonOptions	FollowButton swaps labels with a width transition.	*bool
 C	button	Ghost	label string	Ghost is transparent until hovered or pressed.	string
 C	button	HoldButton	label string; o HoldButtonOptions	HoldButton fills while held and fires when full.	string
-C	button	IconButton	label string; iconName string	IconButton is a square icon button with a required label.	string
+C	button	IconButton	label string; iconName string; o IconButtonOptions	IconButton is a square icon button with a required label.	string
 C	button	IconLabel	label string; iconName string	IconLabel pairs an icon and text with motion.	string
 C	button	LikeButton	liked *bool; count *int; o LikeButtonOptions	LikeButton fills and bursts a heart as its count rolls.	*bool
-C	button	LoadingButton	label string; busy bool	LoadingButton shows a spinner and disables while busy.	string
+C	button	LoadingButton	label string; busy bool; o LoadingButtonOptions	LoadingButton shows a spinner and disables while busy.	string
 C	button	MagneticButton	label string	MagneticButton leans toward the pointer and springs back.	string
 C	button	MoreButton	label string; targets []string; selected *int	MoreButton shows three dots and opens a menu.	string
 C	button	Outline	label string	Outline is a bordered button with animated border color.	string
@@ -222,6 +223,7 @@ C	chat	Reactions	label string; items *[]Reaction	Reactions shows emoji counts; a
 C	chat	Receipt	state Delivery; o ReceiptOptions	Receipt shows sent, delivered and read checks; checks cross-fade.	Delivery
 C	chat	ReplyQuote	sender string; text string; o ReplyQuoteOptions	ReplyQuote quotes a message; a click jumps to it.	string
 C	chat	Sticker	label string; image *ui.Bitmap; o StickerOptions	Sticker is a large image without a bubble; pops in.	string
+C	chat	StreamingMarkdown	m Message	StreamingMarkdown renders growing Markdown block by block.	Message
 C	chat	SystemMessage	text string	SystemMessage is a centered muted event line.	string
 C	chat	Thread	replies int; open *bool; o ThreadOptions	Thread shows a reply count that opens a side thread.	int
 C	chat	Translate	original string; translated string; showTranslation *bool; o TranslateOptions	Translate toggles original and translation; it cross-fades.	string
@@ -279,6 +281,7 @@ C	choice	VisibilityToggle	label string; visible *bool	VisibilityToggle is an eye
 C	choice	Wheel	label string; items []string; selected *int	Wheel is a snapping picker wheel that ticks per row.	string
 C	choice	YesNo	label string; value *int; o YesNoOptions	YesNo is joined buttons; -1 unanswered, 0 no, 1 yes.	string
 C	code	Annotated	lang string; code string; notes []Note	Annotated shows code with numbered notes beside its lines.	string
+C	code	AnsiText	label string; text string; o AnsiTextOptions	AnsiText draws captured ANSI text with its colors.	string
 C	code	Base64Tool	label string; text *string; encode *bool; o Base64ToolOptions	Base64Tool encodes or decodes between two panes; cue Tick.	string
 C	code	Blame	label string; lines []BlameLine; o BlameOptions	Blame shows code beside who changed each line and when.	string
 C	code	BranchPicker	label string; branches []Branch; current *int; query *string; o BranchPickerOptions	BranchPicker lists branches to search and pick; cue Select.	string
@@ -338,9 +341,18 @@ C	color	ShadePad	label string; value *ui.Color	ShadePad sets saturation across a
 C	color	SwatchGrid	label string; colors []ui.Color; value *ui.Color; o SwatchGridOptions	SwatchGrid picks one of its colors; the chosen one rings.	string
 C	color	ThemePreview	label string; th *ui.Theme	ThemePreview draws a small window in th; colors animate.	string
 C	color	Well	label string; value *ui.Color	Well is a swatch button that opens MyGo's picker.	string
+C	components	HoldDanger	key string; label string; armedLabel string; armedAt *time.Time; disabled bool; busy bool; tip string	HoldDanger 是需要两段式确认的高危按钮，确认那一次返回 true。	string
 C	components	Hotkey	keys string; p HotkeyOptions	Hotkey 将以 "+" 连接的快捷键字符串（如 "mod+shift+k"）渲染成键帽行。	string
 C	components	HotkeyInput	value *string; p HotkeyInputOptions	HotkeyInput 录制键盘快捷键并写入 *value，格式与 Hotkey 一致（如 "mod+shift+k"）。	*string
+C	components	NavChildRow	key string; label string; note string; selected bool	NavChildRow 是侧栏的二级行：父行去掉图标，note 收尾说明这一行是什么。	string
+C	components	NavExternal	key string; label string; iconName string	NavExternal 是一个跳出本应用的侧栏行，末尾的外链标记是它唯一的区别。	string
+C	components	NavItem	key string; label string; iconName string; selected bool	NavItem 是侧栏的一个入口行，配色与 `navigation.SideNav` 的行一致。	string
+C	components	NavMarkBox	el ui.Element; marked bool	NavMarkBox 是卡片版的选中态：卡片本身已有底色，只戴得上一圈描边。	ui.Element
+C	components	NavMarkRow	el ui.Element; marked bool	NavMarkRow 给被路由选中的行加上侧栏同款底色。	ui.Element
 C	components	QRCode	text string; p QRCodeOptions	QRCode 把 text 渲染为二维码位图。text 为空时绘制占位框。	string
+C	components	RailItem	key string; label string; iconName string; selected bool	RailItem 是侧栏折成图标条时的单独一行。	string
+C	components	RailItemTip	key string; label string; tip string; iconName string; selected bool	RailItemTip 允许 tooltip 与 label 不同，例如把状态拼进悬停文字。	string
+C	components	Tabs	selected *int; items []TabItem; o TabsOptions	Tabs 画一页页签并把事件收进 TabsResult。	*int
 C	content	APIRow	method string; path string; text string; o APIRowOptions	APIRow is a method, a path and a description.	string
 C	content	Admonition	kind AdmonitionKind; title string; text string; o AdmonitionOptions	Admonition is a note, tip, warning or danger block.	AdmonitionKind
 C	content	Article	title string; body []string; o ArticleOptions	Article is a title, a byline and paragraphs.	string
@@ -567,6 +579,7 @@ C	devtools	Tables	tables []Table; selected *string; o TablesOptions	Tables lists
 C	devtools	Traces	spans []Span; selected *string; o TracesOptions	Traces is a span waterfall that picks spans; cue Select.	[]Span
 C	devtools	Webhooks	deliveries []Delivery; retry *string; o WebhooksOptions	Webhooks lists deliveries; Retry sets retry; cue Send.	[]Delivery
 C	diagram	Mermaid	source string; o MermaidOptions	Mermaid draws Mermaid source in theme colors, shrunk to fit.	string
+C	diagram	NodeEditor	label string; g *FlowGraph; o NodeEditorOptions	NodeEditor draws g on a pan-zoom canvas you can edit.	string
 C	display	AccentCard	content func()	AccentCard is a card with an accent border growing in.	func()
 C	display	Achievement	name string; iconName string; unlocked bool	Achievement shows an icon, name and unlock shine.	string
 C	display	Activity	actor string; action string; object string; when string	Activity shows actor, action, object and time fading in.	string
@@ -786,6 +799,7 @@ C	form	RequiredLegend	o RequiredLegendOptions	RequiredLegend explains the requir
 C	form	ReviewStep	sections []ReviewSection; edit *int; o ReviewStepOptions	ReviewStep summarizes sections; Edit sets *edit to that section.	[]ReviewSection
 C	form	ScheduleField	label string; at *time.Time; o ScheduleFieldOptions	ScheduleField edits the date and the time of one moment.	string
 C	form	SettingsForm	groups []SettingGroup	SettingsForm lays out grouped switch and select rows.	[]SettingGroup
+C	form	SettingsPage	category *string; cats []SettingsCategory; o SettingsPageOptions	SettingsPage is a category rail over searchable rows.	*string
 C	form	ShippingForm	value *Shipping; speeds []Speed; o ShippingFormOptions	ShippingForm edits an address and picks a delivery speed card.	*Shipping
 C	form	StepHeader	steps []string; current int	StepHeader numbers steps; connectors fill and the current step pops.	[]string
 C	form	Survey	questions []Question; answers *[]int; o SurveyOptions	Survey asks one question at a time; -1 means unanswered.	[]Question
@@ -881,6 +895,7 @@ C	geo	Pin	label string; o PinOptions	Pin is a map pin that drops again; cue Drop
 C	geo	PlaceCard	p Place; o PlaceCardOptions	PlaceCard shows a place with its photo, rating and hours.	Place
 C	geo	RegionSelect	countries []Country; country *string; region *string; o RegionSelectOptions	RegionSelect picks a country, then a region; cue Select.	[]Country
 C	geo	StoreLocator	stores []Store; picked *string; o StoreLocatorOptions	StoreLocator lists stores over a centering map; cue Select.	[]Store
+C	geo	TileMap	view *View; pins []MapPin; o TileMapOptions	TileMap draws live map tiles with pins over them.	*View
 C	health	ActivityRings	rings [3]Ring; o ActivityRingsOptions	ActivityRings closes three nested rings toward their goals.	[3]Ring
 C	health	BMI	kg float64; meters float64; o BMIOptions	BMI places body mass index on a 15–40 band scale.	float64
 C	health	BodyMap	region *int; o BodyMapOptions	BodyMap picks a region on a front-facing figure; cue Select.	*int
@@ -921,6 +936,7 @@ C	home	Speaker	name string; tr Track; playing *bool; volume *float64; o SpeakerO
 C	home	Sprinklers	zones []Zone; running *string; o SprinklersOptions	Sprinklers runs one zone with a countdown; cue Toggle.	[]Zone
 C	home	Thermostat	name string; target *float64; current float64; o ThermostatOptions	Thermostat dials a target temperature; cue Tick.	string
 C	home	Vacuum	name string; state *VacuumState; battery float64; o VacuumOptions	Vacuum starts and docks a robot vacuum; cue Tap.	string
+C	icon	View	svg *ui.SVG	View draws an SVG the caller already holds, e.g. a brand mark.	*ui.SVG
 C	input	AddressField	value *Address; o AddressFieldOptions	AddressField edits street, city, region and postal code.	*Address
 C	input	AdornedField	label string; value *string; prefix func(); suffix func(); o AdornedFieldOptions	AdornedField has prefix and suffix slots with focus tint.	string
 C	input	AutoTextArea	value *string; o AutoTextAreaOptions	AutoTextArea grows with its lines and transitions height.	*string
@@ -945,6 +961,7 @@ C	input	IBANField	value *string; o IBANFieldOptions	IBANField groups by four and
 C	input	IPField	value *string; o IPFieldOptions	IPField edits four octets and validates their range.	*string
 C	input	InlineEdit	value *string; o InlineEditOptions	InlineEdit turns text into an input and saves with Enter.	*string
 C	input	InputGroup	labels []string; values []*string; actionLabel string	InputGroup joins inputs and one action with shared borders.	[]string
+C	input	IntegerField	label string; value *int; o IntegerFieldOptions	IntegerField types a whole number and nudges it by step.	string
 C	input	JSONField	value *string; o JSONFieldOptions	JSONField edits JSON and fades in validation errors.	*string
 C	input	KeyValueField	rows *[]KeyValueRow; o KeyValueFieldOptions	KeyValueField edits rows of keys and values.	*[]KeyValueRow
 C	input	ListField	label string; items *[]string; o ListFieldOptions	ListField edits rows of strings with add and remove.	string
@@ -1019,7 +1036,7 @@ C	layout	Rail	items []RailItem; active *int	Rail is an icon column; the indicato
 C	layout	Ratio	weights []float32; items []func()	Ratio splits a row's width by weights; weights spring.	[]float32
 C	layout	Responsive	minWidth float32; items []func()	Responsive rows items at minWidth or wider, else stacks them.	float32
 C	layout	Reveal	content func()	Reveal rises and fades content in once it shows.	func()
-C	layout	ScrollArea	content func()	ScrollArea scrolls content; edge shadows fade with the offset.	func()
+C	layout	ScrollArea	o ScrollAreaOptions; content func()	ScrollArea scrolls content; edge shadows fade with the offset.	ScrollAreaOptions
 C	layout	ScrollEdge	o ScrollEdgeOptions	ScrollEdge draws a bar's edge effect alone, for custom controls.	ScrollEdgeOptions
 C	layout	ScrollEdgeBar	o ScrollEdgeBarOptions; content func()	ScrollEdgeBar floats a bar of controls over scrolling content's edge.	ScrollEdgeBarOptions
 C	layout	Scroller	content func()	Scroller scrolls sideways; arrows move it a page.	func()
@@ -1148,6 +1165,7 @@ C	media	Lyrics	label string; lines []Line; pos time.Duration; o LyricsOptions	Ly
 C	media	MediaGrid	label string; items []MediaItem; picked *int; o MediaGridOptions	MediaGrid shows photos and clips with type badges.	string
 C	media	Metronome	label string; bpm *float64; playing *bool; o MetronomeOptions	Metronome swings an arm at bpm and ticks each beat.	string
 C	media	MiniBar	track Track; playing *bool; pos time.Duration; o MiniBarOptions	MiniBar is a compact player row with progress.	Track
+C	media	NetImage	label string; url string; o NetImageOptions	NetImage draws a remote image over a themed placeholder.	string
 C	media	NowPlaying	track Track; pos time.Duration; o NowPlayingOptions	NowPlaying shows a track's cover, title, artist and progress.	Track
 C	media	PhotoGrid	label string; images []*ui.Bitmap; o PhotoGridOptions	PhotoGrid lays out mixed sizes; tiles lift.	string
 C	media	Piano	label string; note *int; o PianoOptions	Piano keys play notes and press down.	string
@@ -1272,6 +1290,7 @@ C	navigation	SortMenu	label string; keys []string; key *int; desc *bool; open *b
 C	navigation	StepperNav	label string; steps []Step; current *int	StepperNav is vertical steps with descriptions; lines fill.	string
 C	navigation	Steps	label string; steps []string; current *int	Steps are numbered steps joined by filling lines.	string
 C	navigation	TOC	label string; headings []string; section func(i int); o TOCOptions	TOC lists headings beside their sections; the marker follows scrolling.	string
+C	navigation	TabBar	selected *int; items []TabItem; o TabBarOptions	TabBar draws tabs over *selected; panel is the strip.	*int
 C	navigation	TabBarBadges	label string; names []string; counts []int; active *int	TabBarBadges are tabs with count badges whose digits roll.	string
 C	navigation	ToTop	label string; st *ui.ScrollState; o ToTopOptions	ToTop appears past a scroll and scrolls st back up.	string
 C	navigation	TopBar	title string; o TopBarOptions; actions func()	TopBar is a title between back and actions; titles cross-fade.	string
@@ -1526,8 +1545,29 @@ C	typography	TextLink	label string; url string	TextLink is a link whose underlin
 C	typography	Timestamp	when time.Time	Timestamp is localized date and time with a full tooltip.	time.Time
 C	typography	Title	text string	Title is bold text whose changes cross-fade.	string
 C	typography	Truncate	text string	Truncate is one ellipsized line with a tooltip.	string
+F	ansi	Default	→ Palette	Default returns the standard xterm 256-color palette.	Palette
+F	ansi	Parse	s string; pal Palette; → []Run	Parse turns one stream of ANSI text into styled runs.	[]Run
+F	brand	Get	id string; → *ui.SVG	Get parses the logo for id, or nil when absent.	*ui.SVG
+F	brand	Has	id string; → bool	Has reports whether a logo is bundled for id.	bool
+F	brand	Lookup	id string; → Brand, bool	Lookup returns the metadata recorded for id.	Brand, bool
+F	brand	Names	→ []string	Names lists every bundled provider id.	[]string
 F	components	FormatHotkey	mods ui.Modifiers; key ui.Key; platform HotkeyPlatform; → string, bool	FormatHotkey 把按下时的 (ui.Modifiers, ui.Key) 格式化为 Hotkey 接受的标准字符串（如 "mod+shift+k"）。	string, bool
 F	components	HotkeyBinding	keys string; platform HotkeyPlatform; → ui.Modifiers, ui.Key, bool	HotkeyBinding 把 "mod+shift+k" 解析为 (ui.Modifiers, ui.Key, bool)。	ui.Modifiers, ui.Key, bool
+F	flag	CodeByName	name string; → string, bool	CodeByName maps a country name to its ISO code.	string, bool
+F	flag	Get	code string; → *ui.SVG	Get parses the flag for code, or nil when absent.	*ui.SVG
+F	flag	Has	code string; → bool	Has reports whether a flag is bundled for code.	bool
+F	flag	Lookup	code string; → Country, bool	Lookup returns the metadata recorded for code.	Country, bool
+F	flag	Names	→ []string	Names lists every bundled country code.	[]string
+F	flow	Bezier	from Pt; to Pt; → Pt, Pt	Bezier returns control points for a horizontal cubic edge.	Pt, Pt
+F	flow	CubicAt	p0 Pt; c1 Pt; c2 Pt; p1 Pt; t float64; → Pt	CubicAt evaluates a cubic curve at t within [0,1].	Pt
+F	flow	Default	→ Camera	Default returns a camera at natural scale.	Camera
+F	flow	InRect	p Pt; min Pt; max Pt; → bool	InRect reports whether p lies inside the box bounds.	bool
+F	flow	Route	kind EdgeKind; from Pt; to Pt; steps int; → []Pt	Route returns the polyline for one edge of a kind.	[]Pt
+F	flow	SampleCubic	p0 Pt; c1 Pt; c2 Pt; p1 Pt; n int; → []Pt	SampleCubic flattens a cubic curve into n plus one points.	[]Pt
+F	formula	Eval	expr string; s Sheet; → float64, error	Eval computes an expression body, without the =.	float64, error
+F	fuzzy	NewRecency	→ *Recency	NewRecency makes an empty tracker.	*Recency
+F	fuzzy	Score	query string; text string; → float64, []int, bool	Score matches query as a subsequence of text.	float64, []int, bool
+F	fuzzy	Search	items []Item; query string; → []Hit	Search ranks items by query; empty keeps order.	[]Hit
 F	icon	Filled	name string; → *ui.SVG	Filled returns a filled Lucide icon by name.	*ui.SVG
 F	icon	Must	name string; → *ui.SVG	Must returns the icon named name; it panics when missing.	*ui.SVG
 F	icon	Names	→ []string	Names lists every icon name in order.	[]string
@@ -1542,6 +1582,15 @@ F	kit	Marked	t *ui.Theme; s string; lo int; hi int; → []ui.Span	Marked spans s
 F	kit	Press	e ui.Element; → ui.Element	Press shrinks e while it is pressed.	ui.Element
 F	kit	Resting	e ui.Element; → bool	Resting reports e let go and still.	bool
 F	kit	Shade	a float32; → ui.Color	Shade is black at alpha a, for shadows.	ui.Color
+F	mdstream	New	→ *Stream	New returns an empty streaming buffer.	*Stream
+F	mdstream	Segment	text string; → []Block	Segment splits text at blank lines and keeps fences whole.	[]Block
+F	packager	DefaultTargets	→ []Target	DefaultTargets are the desktop platforms hosts usually ship.	[]Target
+F	series	Bollinger	vs []float64; period int; k float64; → []float64	Bollinger returns mid, upper and lower bands k widths apart.	[]float64
+F	series	EMA	vs []float64; period int; → []float64	EMA returns the exponential moving average over period points.	[]float64
+F	series	KDJ	high []float64; low []float64; cl []float64; n int; kp int; dp int; → []float64	KDJ returns K, D, J lines from candles.	[]float64
+F	series	MACD	vs []float64; fast int; slow int; signal int; → []float64	MACD returns the line, signal line and histogram.	[]float64
+F	series	RSI	vs []float64; period int; → []float64	RSI returns the relative strength index over period points.	[]float64
+F	series	SMA	vs []float64; period int; → []float64	SMA returns the simple moving average over period points.	[]float64
 F	sound	Cues	→ []Cue	Cues lists every cue in order.	[]Cue
 F	sound	Enabled	→ bool	Enabled reports whether cues play.	bool
 F	sound	Pieces	→ []Piece	Pieces lists every drum piece in order.	[]Piece
@@ -1557,20 +1606,38 @@ F	theme	Base	dark bool; → *ui.Theme	Base 返回一套干净的基色主题，�
 F	theme	Current	→ Language	Current 返回发布中的设计语言副本，调用方可以改动后再 Use。	Language
 F	theme	Default	→ Language	Default 返回内置的设计语言；调用方拥有返回值。	Language
 F	theme	DefaultElevation	→ Elevation	DefaultElevation 返回内置投影。抬起来的面受光于上方：内缘在浅色下是一条	Elevation
+F	theme	DetectPlatform	→ Platform	DetectPlatform 把 runtime.GOOS 映射成最接近的外观平台；	Platform
 F	theme	Effects	→ EffectTokens	Effects 返回发布中的效果 token。	EffectTokens
+F	theme	ExportTokens	t *ui.Theme; → Tokens	ExportTokens 从发布中的设计语言构建快照；theme 非 nil 时附带其颜色与明暗，	Tokens
 F	theme	Fade	kind MotionKind; → ui.Animation	Fade 像 Anim，但声明被动画的值不动任何东西（透明度、颜色、模糊）：	ui.Animation
 F	theme	FadeOut	kind MotionKind; → ui.Animation	FadeOut 是 Out 的非移动版本，与 Fade 同理。	ui.Animation
 F	theme	HeadingFont	→ string	HeadingFont 返回标题字体栈，没有单独配置时与正文同族。	string
 F	theme	Instant	→ ui.Animation	Instant 返回「立刻到位」的动画参数：减少动效或无动画的降级路径用它，	ui.Animation
+F	theme	IsFlat	→ bool	IsFlat 报告发布中的语言是否平面材质（组件可据此改画描边）。	bool
 F	theme	Metrics	→ MetricTokens	Metrics 返回发布中的度量 token。	MetricTokens
 F	theme	MonoFont	→ string	MonoFont 返回等宽字体栈；配置里没有通用等宽名时补上，	string
 F	theme	Motion	→ MotionTokens	Motion 返回发布中的动效 token（时长已按 instant 归一）。	MotionTokens
 F	theme	Out	kind MotionKind; → ui.Animation	Out 是离开动画：比进入更短、先慢后快，让人不必等它走完。	ui.Animation
 F	theme	Paint	el ui.Element; c *ui.Context; layer Layer; → ui.Element	Paint 把某层投影画到元素上，按从低到高的顺序叠加。	ui.Element
+F	theme	ProfileByName	name string; → Profile, bool	ProfileByName 按 id 找一档，找不到返回 false。	Profile, bool
+F	theme	Profiles	→ []Profile	Profiles 返回内置主题档，按展示顺序；返回副本防外部改写。	[]Profile
 F	theme	SansFont	→ string	SansFont 返回正文字体栈；未配置时留空，让 MyGo 用系统的 UI 字体。	string
 F	theme	Typography	→ TypeTokens	Typography 返回发布中的字体与字阶 token。	TypeTokens
 F	theme	Use	t Language; → error	Use 发布 t 作为设计语言，校验过的值整体替换当前发布的内容。	error
 F	theme	WithAccent	base *ui.Theme; accent ui.Color; → *ui.Theme	WithAccent 返回副本，避免一个窗口的强调色污染另一个窗口。	*ui.Theme
+F	tileproj	Grid	lat float64; lng float64; z int; size int; width int; height int; → []Cell	Grid tiles a view centered on a place.	[]Cell
+F	tileproj	LatLng	tx int; ty int; z int; → float64	LatLng gives the top-left corner of a tile.	float64
+F	tileproj	URL	template string; x int; y int; z int; → string	URL fills a {z}/{x}/{y} tile template.	string
+F	tileproj	XY	lat float64; lng float64; z int; → float64	XY gives the fractional tile at zoom z.	float64
+F	tonal	At	seed ui.Color; chroma float64; tone float64; → ui.Color	At returns the seed-hue color at a tone.	ui.Color
+F	tonal	ByName	name string; → Preset, bool	ByName finds a preset by its id.	Preset, bool
+F	tonal	Dark	seed ui.Color; → *ui.Theme	Dark returns a dark theme seeded from a color.	*ui.Theme
+F	tonal	DarkNamed	name string; → *ui.Theme, bool	DarkNamed builds a dark theme from a named seed.	*ui.Theme, bool
+F	tonal	Light	seed ui.Color; → *ui.Theme	Light returns a light theme seeded from a color.	*ui.Theme
+F	tonal	LightNamed	name string; → *ui.Theme, bool	LightNamed builds a light theme from a named seed.	*ui.Theme, bool
+F	tonal	Palette	seed ui.Color; chroma float64; → []ui.Color	Palette returns the ramp for a seed hue.	[]ui.Color
+F	tonal	Presets	→ []Preset	Presets returns the built-in seeds in display order.	[]Preset
+F	tonal	Scheme	base *ui.Theme; seed ui.Color; → *ui.Theme	Scheme returns a theme seeded from a color.	*ui.Theme
 K	account	AuditBilling			
 K	account	AuditChange			
 K	account	AuditSecurity			
@@ -1600,6 +1667,13 @@ K	agent	StepRunning
 K	agent	Undecided	Decision		
 K	agent	Web			
 K	agent	Working			
+K	button	ButtonDestructive		ButtonDestructive fills with the danger tone.	
+K	button	ButtonGhost		ButtonGhost fades a surface in on hover.	
+K	button	ButtonOutline		ButtonOutline rides its states on the border.	
+K	button	ButtonQuiet		ButtonQuiet fills with the plain control surface.	
+K	button	ButtonSoft		ButtonSoft fills with a translucent accent.	
+K	button	ButtonSolid	ButtonVariant	ButtonSolid fills with the accent; zero means the same.	
+K	button	ButtonText		ButtonText keeps only animated text color.	
 K	button	SortAscending			
 K	button	SortDescending			
 K	button	SortNone	SortDirection		
@@ -1708,6 +1782,10 @@ K	feedback	SpinSmall
 K	feedback	SyncFailed			
 K	feedback	Synced	SyncState		
 K	feedback	Syncing			
+K	feedback	ToastBottom	ToastPlacement		
+K	feedback	ToastLeft			
+K	feedback	ToastRight			
+K	feedback	ToastTop			
 K	feedback	ToneDanger			
 K	feedback	ToneInfo	Tone		
 K	feedback	ToneSuccess			
@@ -1739,6 +1817,9 @@ K	files	UploadNone	UploadAction
 K	files	Viewer	PermissionRole		
 K	finance	Above	AlertDirection		
 K	finance	Below			
+K	flow	EdgeBezier			
+K	flow	EdgeStep			
+K	flow	EdgeStraight	EdgeKind		
 K	form	Failed			
 K	form	Pending	Outcome		
 K	form	Succeeded			
@@ -1789,6 +1870,12 @@ K	marketing	ChangeNew	ChangeKind
 K	marketing	RoadBuilding			
 K	marketing	RoadPlanned	RoadStage		
 K	marketing	RoadShipped			
+K	mdstream	KindCode			
+K	mdstream	KindHeading			
+K	mdstream	KindList			
+K	mdstream	KindParagraph	Kind		
+K	mdstream	KindQuote			
+K	mdstream	KindThematic			
 K	media	Cool			
 K	media	Faded			
 K	media	Idle	Take		
@@ -1811,11 +1898,22 @@ K	navigation	TabJustifyCenter
 K	navigation	TabJustifyEnd			
 K	navigation	TabJustifyFill			
 K	navigation	TabJustifyStart			
+K	navigation	TabLookBar			
+K	navigation	TabLookCard			
+K	navigation	TabLookHighlight			
+K	navigation	TabLookLine	TabLook	TabLookLine underlines the chosen tab.	
+K	navigation	TabLookSegment			
+K	navigation	TabOverflowNone			
+K	navigation	TabOverflowScroll	TabOverflow	TabOverflowScroll scrolls the strip and adds a menu.	
+K	navigation	TabOverflowWrap			
 K	navigation	TabPlacementAuto	TabPlacement	TabPlacementAuto keeps each bar's own edge.	
 K	navigation	TabPlacementBottom			
 K	navigation	TabPlacementLeft			
 K	navigation	TabPlacementRight			
 K	navigation	TabPlacementTop			
+K	navigation	TabSizeLarge			
+K	navigation	TabSizeMedium	TabSize	TabSizeMedium is the bar's own scale.	
+K	navigation	TabSizeSmall			
 K	project	Doing			
 K	project	Done			
 K	project	High			
@@ -1866,11 +1964,17 @@ K	sound	Tick
 K	sound	Toggle			
 K	sound	Tom			
 K	sound	Warning			
+K	theme	DensityCompact		DensityCompact 收紧控件，适合密集表格与工具条。	
+K	theme	DensityDefault	Density	DensityDefault 保持参考度量，倍数为 1。	
+K	theme	DensityRoomy		DensityRoomy 明显加大高度与间距，适合触屏。	
+K	theme	DensitySnug		DensitySnug 比默认略高一点。	
 K	theme	LayerCard	Layer	LayerCard 是卡片与静态面，LayerField 是描边控件，	
 K	theme	LayerField			
 K	theme	LayerOverlay			
 K	theme	LayerPanel			
 K	theme	LayerTooltip			
+K	theme	MaterialElevated	Material	MaterialElevated 用外投影表达层级。	
+K	theme	MaterialFlat		MaterialFlat 去掉外投影，靠描边与内缘区分面。	
 K	theme	MotionDialog		MotionDialog 是对话框、模态与其遮罩。	
 K	theme	MotionDrawer		MotionDrawer 是抽屉、边缘面板滑入。	
 K	theme	MotionPage		MotionPage 是整页滑到下一页。	
@@ -1880,6 +1984,10 @@ K	theme	MotionReveal		MotionReveal 是内容展开收起：折叠面板、指示
 K	theme	MotionRoll		MotionRoll 是数字翻滚。	
 K	theme	MotionShift		MotionShift 是行/页签为被拖动的那一个让位。	
 K	theme	MotionState	MotionKind	MotionState 是控件原地换态：填充、边框、墨色淡入，勾画法。	
+K	theme	PlatformAuto	Platform	PlatformAuto 跟随当前系统（runtime.GOOS 推断）。	
+K	theme	PlatformGnome	Platform		
+K	theme	PlatformMacOS	Platform		
+K	theme	PlatformWindows	Platform		
 K	theme	RadiusFull			
 K	theme	RadiusLg			
 K	theme	RadiusMd			
@@ -1923,6 +2031,8 @@ K	theme	WeightBold
 K	theme	WeightMedium			
 K	theme	WeightNormal			
 K	theme	WeightSemibold			
+K	tileproj	OSM			
+K	tonal	Tones			
 T	account	A11y	ReduceMotion, HighContrast bool; TextSize int		
 T	account	APIKey	ID, Name, Prefix, Secret, Created string; Revoked bool		
 T	account	APIKeysOptions	Title, Copy, Copied, Revoke, Revoked, Label string		
@@ -2011,7 +2121,7 @@ T	agent	EvalCheck	Name string; Score, Pass float64
 T	agent	EvalScoreOptions	Passed string		
 T	agent	MemoriesOptions	Count, Empty, Remove string		
 T	agent	Memory	Fact, Saved string		
-T	agent	Model	Name, Description, Speed, Cost string		
+T	agent	Model	Name, Description, Speed, Cost, Provider string		
 T	agent	PlanOptions	Format string		
 T	agent	PlanStep	Title, Detail string; State StepState		
 T	agent	PromptBoxOptions	Placeholder, Attach, Send, Hint string		
@@ -2039,11 +2149,19 @@ T	agent	TokenCountOptions	Label, Left, Over string
 T	agent	ToolCallOptions	Pending, Running, Done, Failed, Input string		
 T	agent	ToolResultOptions	Lines, Copy string		
 T	agent	VoiceOrbOptions	Label string		
+T	ansi	Palette	[256]ui.Color		
+T	ansi	Run	Text string; Style Style		
+T	ansi	Style	FG, BG ui.Color (Zero alpha in FG or BG means the terminal default.); Bold bool; Faint bool; Italic bool; Under bool; Reverse bool; Strike bool		
+T	brand	Brand	ID, Name, Docs string		
+T	button	ButtonOptions	Variant ButtonVariant (Variant picks the surface treatment.); Icon string (Icon names a leading kebab glyph.); Busy bool (Busy spins, swallows clicks and eases its width.); Disabled bool (Disabled greys the button out.); Full bool (Full stretches the button across its row.); Dense bool (Dense trims the padding for toolbars.)		
+T	button	ButtonVariant	uint8		
 T	button	ConfirmButtonOptions	Prompt string (Prompt labels the armed state.)		
 T	button	ExpandButtonOptions	Label string (Label names the action.)		
 T	button	FollowButtonOptions	Follow, Following string (Follow and Following label the two states.)		
 T	button	HoldButtonOptions	Duration time.Duration (Duration is the required hold time.)		
+T	button	IconButtonOptions	Flat bool (Flat drops the border and fades in on hover.); Dense bool (Dense shrinks the square hit target.); Size float32 (Size sets the square's edge in DIP.); Active bool (Active keeps the accent tint while chosen.)		
 T	button	LikeButtonOptions	Label string (Label names the action.)		
+T	button	LoadingButtonOptions	Icon string (Icon is the idle glyph, gone once spinning.); Variant ButtonVariant (Variant swaps the quiet surface for another.); Full bool (Full stretches the button across its row.); Dense bool (Dense trims the padding for toolbars.)		
 T	button	PlayButtonOptions	Label string (Label names the action.)		
 T	button	ShortcutButtonOptions	Disabled bool (Disabled blocks click and shortcut activation.)		
 T	button	SlideConfirmOptions	Width float32 (Width is the track width in DIPs.)		
@@ -2174,6 +2292,7 @@ T	choice	Plan	Name, Price, Period, Note string
 T	choice	RangeSliderOptions	Format string (Format writes both values; "%.0f" when empty.)		
 T	choice	SearchDropdownOptions	Placeholder string (Placeholder fills the empty filter; "Search" when empty.); Empty string (Empty shows when nothing matches; "No results" when empty.)		
 T	choice	SegmentItem	Label, Icon string		
+T	choice	SelectOptions	Items []T (Items are the choices, never repeated.); Text func( T) string (Text names an item; needed beyond strings.); Selected *T (Selected holds the choice.); Width float32 (Width pins the trigger in a growing row.); Search bool (Search filters options as you type.); Placeholder string (Placeholder fills the empty filter; "Search" when empty.); Empty string (Empty shows when nothing matches; "No results" when empty.); Changed func( T) (Changed runs after a new choice.)		
 T	choice	StarRatingOptions	Max int (Max is the number of stars; 5 when zero.)		
 T	choice	Swatch	Name string; Color ui.Color		
 T	choice	ThumbsOptions	Up, Down string (Up and Down name the buttons; "Helpful", "Not helpful".)		
@@ -2186,6 +2305,7 @@ T	choice	TriState	uint8
 T	choice	ValueSliderOptions	Step float64 (Step snaps the value; free when zero.); Format string (Format writes the bubble's value; "%.0f" when empty.)		
 T	choice	VerticalSliderOptions	Height float32 (Height is the slider's length; 40 spacing units when zero.); Step float64 (Step snaps the value; free when zero.)		
 T	choice	YesNoOptions	Yes, No string (Yes and No label the buttons; "Yes", "No".)		
+T	code	AnsiTextOptions	Height float32 (Height caps the view; zero shows all lines.); Font string (Font family; monospace by default.); Size float32 (Size is the line font size.); Palette *ansi.Palette (Palette recolors the 256 indexes.); Background, Foreground ui.Color (Background and Foreground are the canvas and ink.)		
 T	code	Base64ToolOptions	Encode, Decode, Invalid string; YourText, Base64, Copy string (YourText and Base64 name the two panes.)		
 T	code	BlameLine	Author, Text string; At time.Time		
 T	code	BlameOptions	Lang string (Lang highlights the code; empty leaves it plain.); FormatAge func(age time.Duration) string		
@@ -2261,6 +2381,10 @@ T	components	HotkeyOptions	Variant HotkeyVariant (Variant 选择键帽样式。)
 T	components	HotkeyPlatform	int		
 T	components	HotkeyVariant	int		
 T	components	QRCodeOptions	Size float32 (Size 是渲染边长（DIP）；0 使用默认 200。); Level string (Level 是纠错等级；留空默认 "M"。可选 "L" "M" "Q" "H"。); Margin int (Margin 是四周留白模块数（放大比例内的白边）；0 使用默认 2。); Dark, Light ui.Color (Dark/Light 是前景/背景色；零值时分别回退到黑/白。); Alt string (Alt 是无障碍名；空时使用 "QR code"。)		
+T	components	TabItem	navigation.TabItem		
+T	components	TabWords	Close string; Add string; More string		
+T	components	TabsOptions	 navigation.TabBarOptions; Words TabWords		
+T	components	TabsResult	Root ui.Element; List ui.Element; Changed bool; Closed int; Added bool		
 T	content	APIRowOptions	Deprecated bool; Label string		
 T	content	AdmonitionKind	int		
 T	content	AdmonitionOptions	Kinds [4]string		
@@ -2575,9 +2699,13 @@ T	devtools	Table	Name string; Rows, Size int64
 T	devtools	TablesOptions	Title, Empty, Row, Rows string		
 T	devtools	TracesOptions	Title string		
 T	devtools	WebhooksOptions	Title, Retry, Again, Attempt, Attempts, Timeout, Failing, Delivered string		
+T	diagram	FlowEdge	From, To string		
+T	diagram	FlowGraph	Nodes []FlowNode; Edges []FlowEdge; hist *fl.History[flowSnapshot]		
+T	diagram	FlowNode	ID string (ID is stable and unique; ports link by it.); Label string (Label is the text drawn in the box.); X, Y, W, H float64 (X, Y are the world top-left; W, H the size.); In, Out bool (In and Out give the node an input, output port.)		
 T	diagram	MermaidOptions	Label string (Label names the diagram; empty takes the source's title.); Failed string (Failed heads the error box; empty is English.)		
+T	diagram	NodeEditorOptions	Height float32 (Height caps the view; zero lets it fill the parent.); EdgeKind fl.EdgeKind (EdgeKind routes the links; straight by default.); Background ui.Color (Background is the canvas color; zero uses the surface.); Change func() (Change runs on the UI thread after an edit lands.)		
 T	display	AvatarGroupOptions	Max int (Max is how many avatars show before "+N".)		
-T	display	BadgeOptions	Variant BadgeVariant (Variant chooses the badge color.)		
+T	display	BadgeOptions	Variant BadgeVariant (Variant chooses the badge color.); Icon string (Icon is a kebab icon name before the text.)		
 T	display	BadgeVariant	int		
 T	display	ChecklistItem	Label string; Done bool		
 T	display	DotBadgeOptions	Color ui.Color (Color is the dot color; zero is Accent.)		
@@ -2603,7 +2731,7 @@ T	feedback	ErrorStateOptions	Title string (Title heads it; "Something went wrong
 T	feedback	FormError	Message string; Field *ui.Handle		
 T	feedback	GaugeOptions	Format string (Format writes the value; "%.0f" when empty.)		
 T	feedback	LiveDotOptions	Text string (Text follows the dot; "LIVE" when empty.)		
-T	feedback	LoadingVeilOptions	Label string (Label names the spinner; "Loading" when empty.)		
+T	feedback	LoadingVeilOptions	Label string (Label names the spinner; "Loading" when empty.); Lines int (Lines shows this many sheen lines instead of a spinner.); Avatar bool (Avatar leads each skeleton row with a round block.)		
 T	feedback	MaintenanceOptions	Title, Text string		
 T	feedback	NotFoundOptions	Code, Title, Text, Home string (Code, Title, Text and Home default to English 404 copy.)		
 T	feedback	OfflineStateOptions	Title, Text, Retry string		
@@ -2623,7 +2751,8 @@ T	feedback	StrengthOptions	Words [4]string (Words name scores 1 to 4; Weak to St
 T	feedback	SyncState	uint8		
 T	feedback	SyncStatusOptions	Synced, Syncing, Failed string		
 T	feedback	ToastCardOptions	Action string (Action labels an optional action button.); Close string (Close names the close button; "Close" when empty.)		
-T	feedback	ToasterOptions	Close string (Close names each close button; "Close" when empty.)		
+T	feedback	ToastPlacement	uint8		
+T	feedback	ToasterOptions	Close string (Close names each close button; "Close" when empty.); Placement ToastPlacement (Placement is the window edge the stack hugs.)		
 T	feedback	Tone	uint8		
 T	feedback	UndoToastOptions	Undo string (Undo labels the button; "Undo" when empty.); Close string (Close names the close button; "Close" when empty.); For time.Duration (For is how long it shows; 5 s when zero.)		
 T	feedback	Upload	Name string; Progress float64		
@@ -2726,6 +2855,11 @@ T	finance	TransferOptions	Title, From, To, Amount, Confirm, Invalid, Done, SentT
 T	finance	WalletOptions	Title, Send, SendFor, Sent string		
 T	finance	WatchItem	Symbol, Name string; Price, Change float64; Points []float64		
 T	finance	WatchlistOptions	Title string		
+T	flag	Country	Code, Name, Region string		
+T	flow	Camera	Pan Pt (Pan is the screen-space translation.); Zoom float64 (Zoom is the scale factor; one is natural size.)		
+T	flow	EdgeKind	int		
+T	flow	History	past []T; future []T; limit int		
+T	flow	Pt	X, Y float64		
 T	form	ActionBarOptions	Save, Cancel string (Save and Cancel are button copy.)		
 T	form	AddressFormOptions	Country string (Country labels the select; Address labels the rows.); Address input.AddressFieldOptions		
 T	form	AdvancedSearchOptions	Operators []string (Operators default to contains, is, is not and starts with.); FieldLabel, OpLabel, ValueLabel, Remove, Add, Search string (The rest are labels and button copy.)		
@@ -2770,14 +2904,22 @@ T	form	ReviewSection	Title string; Items []display.KeyValuePair
 T	form	ReviewStepOptions	Edit, EditFor string (Edit is the link text; EditFor formats its accessible name.)		
 T	form	Rule	Field, Op, Value string		
 T	form	ScheduleFieldOptions	Date, Time string (Date and Time name the two inputs.)		
-T	form	Setting	Title, Description string; On *bool; Choice *string; Choices []string		
+T	form	Setting	Title, Description string; On *bool; Choice *string; Choices []string; Control func(c *ui.Context) ui.Element (Control draws its own widget, ahead of On or Choice.)		
 T	form	SettingGroup	Title string; Settings []Setting		
+T	form	SettingsCategory	ID, Title, Icon string; Sections []SettingsSection		
+T	form	SettingsItem	ID, Title, Description string; Build func(c *ui.Context)		
+T	form	SettingsPageOptions	Title string (Title heads the whole page.); SearchLabel string (SearchLabel names the field for readers.); SearchPlaceholder string (SearchPlaceholder is the field's own copy.); ResultsTitle string (ResultsTitle heads matches from every category.); EmptyText string (EmptyText shows when nothing matches.)		
+T	form	SettingsSection	ID, Title string; Items []SettingsItem		
 T	form	Shipping	Address input.Address; Speed string		
 T	form	ShippingFormOptions	Delivery string (Delivery titles the speed cards; Address labels the rows.); Address input.AddressFieldOptions		
 T	form	Speed	Name, Detail string		
 T	form	SurveyOptions	Progress, Back, Done string (Progress formats "%d of %d"; Back and Done are copy.)		
 T	form	TypeToConfirmOptions	Prompt, Action string (Prompt formats the name in; Action labels the button.)		
 T	form	WizardOptions	Back, Next, Finish string (Back, Next and Finish are button copy.)		
+T	formula	Sheet	interface{}		
+T	fuzzy	Hit	Index int; Score float64; Bound []int		
+T	fuzzy	Item	Text string; Group string; Bonus float64		
+T	fuzzy	Recency	tick int; last map[string]int		
 T	fx	PatternKind	int		
 T	fx	PatternOptions	Kind PatternKind		
 T	game	Achievement	Name, Text, Icon, When string; Goal, Progress int; Unlocked bool		
@@ -2849,6 +2991,7 @@ T	geo	RegionSelectOptions	Country, Region string
 T	geo	Step	Text, Turn string; Meters float64; Minutes int		
 T	geo	Store	Name, Address string; At Point; Open bool		
 T	geo	StoreLocatorOptions	Label, Open, Closed string; From *Point; Imperial bool; Units Units		
+T	geo	TileMapOptions	Label string; Width, Height float32 (Width and Height are the map viewport in pixels.); Zoom int (Zoom is the tile level, 1 to 19.); TileURL string (TileURL is a {z}/{x}/{y} template; OpenStreetMap by default.); TileSize int (TileSize is one tile's edge; 256 by default.)		
 T	geo	Units	Meters, Kilometers, Feet, Miles string		
 T	geo	View	Center Point; Zoom float64		
 T	health	ActivityRingsOptions	Of string		
@@ -2934,6 +3077,7 @@ T	input	FloatingLabelOptions	Placeholder string (Placeholder is used while the v
 T	input	IBANFieldOptions	Label, Error string (Label and Error are caller copy.)		
 T	input	IPFieldOptions	Label, Placeholder, Error string (Label, Placeholder and Error are caller copy.)		
 T	input	InlineEditOptions	Placeholder string (Placeholder shows while the value is empty.)		
+T	input	IntegerFieldOptions	Min, Max int (Min and Max bound the value.); Step int (Step is what an arrow moves by; 1 when empty.); Help, Error string (Help and Error are caller copy.)		
 T	input	JSONFieldOptions	Label, Placeholder, Error string (Label, Placeholder and Error are caller copy.)		
 T	input	KeyValueFieldOptions	Add, Key, Value string (Add, Key and Value are caller copy.)		
 T	input	KeyValueRow	Key, Value string		
@@ -2955,7 +3099,7 @@ T	input	SignaturePadOptions	Width, Height float32 (Width and Height size the pad
 T	input	SlugFieldOptions	Label string (Label is caller copy.)		
 T	input	TagInputOptions	Placeholder string (Placeholder is caller copy.)		
 T	input	TemplateFieldOptions	Placeholder, Insert string (Placeholder and Insert are caller copy.)		
-T	input	TextFieldOptions	Placeholder, Help, Error string (Placeholder, Help and Error are caller copy.)		
+T	input	TextFieldOptions	Placeholder, Help, Error string (Placeholder, Help and Error are caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name inside the field.); Buffer *ui.TextBuffer (Buffer edits indexed text in place of value.)		
 T	input	URLFieldOptions	Scheme, Placeholder, Error string (Scheme, Placeholder and Error are caller copy.)		
 T	input	UnderlineFieldOptions	Placeholder string (Placeholder is caller copy.)		
 T	input	UnitFieldOptions	Min, Max, Step float64 (Min, Max and Step bound the number.)		
@@ -2968,6 +3112,7 @@ T	layout	DockSide	int
 T	layout	HolyGrailSlots	Header, Nav, Main, Aside, Footer func()		
 T	layout	PageHeaderOptions	Subtitle string (Subtitle shows under the title when set.); Actions func() (Actions fill the header's end when set.)		
 T	layout	RailItem	Icon, Label string		
+T	layout	ScrollAreaOptions	Horizontal bool (Horizontal scrolls sideways; the wheel moves it too.); Gap float32 (Gap spaces content out along the axis that scrolls.); KeepBars bool (KeepBars leaves the scrollbar on screen.)		
 T	layout	ScrollEdgeBarOptions	Style ScrollEdgeStyle; Bottom bool (Bottom docks the bar at the bottom edge.); Height float32 (Height is the bar's height in DIPs; zero is 52.); Inset float32 (Inset is the bar's edge and side gap in DIPs.); Glass glass.Glass (Glass is the bar's material in ScrollEdgeGlass; zero is regular.); Color ui.Color (Color makes the bar less see-through over glass.); Uncolored bool (Uncolored leaves glass and blur bare, without Color.); Background ui.Color (Background is what content scrolls over; unset, the theme's.)		
 T	layout	ScrollEdgeOptions	Style ScrollEdgeStyle; Bottom bool (Bottom rises from the bottom edge, not the top.); Extent float32 (Extent is how far from the edge it reaches.); Background ui.Color (Background is what content scrolls over; unset, the theme's.); Color ui.Color (Color tints ScrollEdgeBlur, fading with it.); Uncolored bool (Uncolored leaves the blur bare, without Color.)		
 T	layout	ScrollEdgeStyle	int		
@@ -3118,6 +3263,9 @@ T	marketing	TestimonialsOptions	Title, Prev, Next, Dot string
 T	marketing	Versus	Feature string; Us, Them bool		
 T	marketing	VersusTableOptions	Title, Yes, No string		
 T	marketing	WaitlistOptions	Title, Text, Label, Join, Waiting, Place, Joined string; Count int; Recent []string		
+T	mdstream	Block	Kind Kind; Text string; Lang string; Settled bool		
+T	mdstream	Kind	uint8		
+T	mdstream	Stream	buf strings.Builder		
 T	media	AlbumCardOptions	Play string; Width float32 (Width of the card; zero gives the default.)		
 T	media	AudioPlayerOptions	Play, Seek string		
 T	media	AvatarUploadOptions	Max float64 (Max zoom; zero gives 3.); Size float32 (Size of the crop view; zero gives the default.); Zoom, Pan, Save string; Format string (Format writes the zoom; "%.1f×" when empty.)		
@@ -3148,6 +3296,7 @@ T	media	MediaGridOptions	Columns int (Columns per row; zero gives 3.); Photo, Cl
 T	media	MediaItem	Name string; Image *ui.Bitmap; Length time.Duration		
 T	media	MetronomeOptions	Min, Max float64 (Min and Max bound tempo; defaults 40, 220.); Tempo, Play string (Tempo names the stepper, Play the button.); Format string (Format writes the tempo; "%.0f BPM" when empty.)		
 T	media	MiniBarOptions	Play string		
+T	media	NetImageOptions	Ratio float32 (Ratio is width over height; zero gives square.); Fit ui.Fit (Fit is Contain, Cover or FillBox.); MaxSide int (MaxSide caps the decoded edge; zero uses the default.); NoFade bool (NoFade keeps the image from fading in.)		
 T	media	NowPlayingOptions			
 T	media	PhotoGridOptions	Columns int (Columns per row; zero gives 3.)		
 T	media	PianoOptions	From int (From is the lowest white MIDI key; zero gives C4.); Keys int (Keys counts white keys; zero gives 14.); Height float32 (Height of the keys; zero gives the default.)		
@@ -3220,8 +3369,13 @@ T	navigation	ScrollTabsOptions	Back, Forth string (Back and Forth name the arrow
 T	navigation	SortMenuOptions	Ascending, Descending string		
 T	navigation	Step	Title, Detail string		
 T	navigation	TOCOptions	Title string (Title heads the list of headings.)		
+T	navigation	TabBarOptions	Look TabLook (Look chooses how the chosen tab is marked.); Placement TabPlacement (Placement is the edge the bar runs along.); Justify TabJustify (Justify spreads the tabs along the bar.); Overflow TabOverflow (Overflow is the policy for tabs that do not fit.); Size TabSize (Size scales padding and glyphs.); Gap *float32 (Gap spaces the tabs apart; the theme's when nil.); ScrollState *ui.ScrollState (ScrollState shares the strip's offset with the caller.); KeepScrollbars bool (KeepScrollbars leaves the overflow bar on screen.); Closable bool (Closable puts a close button on every tab.); Addable bool (Addable puts an add button past the tabs.); AddDisabled bool (AddDisabled greys the add button out.); NoSlide bool (NoSlide paints the mark in place instead of gliding.); TabStyle func(tab ui.Element, index int, selected bool) (TabStyle styles one tab after the look is set.); Layout func(root ui.Element) (Layout sizes the bar's root.); TabLayout func(tab ui.Element, i int) (TabLayout lays out one tab.); Prefix, Suffix func(c *ui.Context) (Prefix and Suffix flank the whole strip.); Leading, Trailing func(c *ui.Context, i int, size float32) (Leading and Trailing flank one tab.); Menu func(i int) func( *ui.Menu) (Menu is a tab's context menu.); BeforeLeave func(from to int) bool (BeforeLeave vetoes a switch the user asked for.); Changed func(i int) (Changed runs once a switch was taken.); Closed func(i int) (Closed runs with the tab the user asked to close.); Added func() (Added runs when the add button was taken.); Close, Add, More string (Close, Add and More name the operation buttons.)		
+T	navigation	TabItem	Label string (Label names the tab and is its accessible name.); Icon string (Icon is a kebab icon name before the label.); Badge string (Badge counts beside the label.); Tooltip string (Tooltip is the hover text; Label when blank.); Disabled bool (Disabled keeps the tab out of reach.); NoClose bool (NoClose leaves this tab without a close button.)		
 T	navigation	TabJustify	uint8		
+T	navigation	TabLook	uint8		
+T	navigation	TabOverflow	uint8		
 T	navigation	TabPlacement	uint8		
+T	navigation	TabSize	uint8		
 T	navigation	ToTopOptions	After float32 (After is how far down the button appears.)		
 T	navigation	TopBarOptions	Back string (Back names the back button.)		
 T	navigation	UnderlineTabsOptions	Placement TabPlacement; Justify TabJustify; NoSlide bool; Prefix func(c *ui.Context); Suffix func(c *ui.Context); Leading func(c *ui.Context, i int, size float32); Trailing func(c *ui.Context, i int, size float32)		
@@ -3251,7 +3405,7 @@ T	overlay	LockOverlayOptions	Text, Unlock string
 T	overlay	MentionMenuOptions	Empty string (Empty shows when no one matches.)		
 T	overlay	MenuItem	Label, Icon, Keys string		
 T	overlay	MiniPlayerOptions	Play, Pause string		
-T	overlay	ModalOptions	Close string (Close names the close button.)		
+T	overlay	ModalOptions	Close string (Close names the close button.); Width float32 (Width is the panel's cap; the theme's when zero.); Confirm string (Confirm labels the dialog's action button.); Danger bool (Danger paints that button in the danger tone.); Confirmed func() (Confirmed runs when that button closes the dialog.); Footer func() (Footer replaces the default button row.)		
 T	overlay	Notice	Title, Text string; Unread bool		
 T	overlay	NoticeGroup	Title string; Notices []Notice		
 T	overlay	NotificationPanelOptions	Empty string (Empty shows when there are no notices.)		
@@ -3278,6 +3432,9 @@ T	overlay	TopSheetOptions	Close string (Close names the close button.)
 T	overlay	TourOptions	Back, Next, Done string		
 T	overlay	TourStep	Title, Text string		
 T	overlay	WhatsNewOptions	Back, Next, Done string		
+T	packager	Config	Pkg string (Pkg is the package to build, e.g. "./cmd/app".); Bin string (Bin is the output base name, e.g. "iotgo-serial".); OutDir string (OutDir holds artifacts; "build" when empty.); Version, Commit, Date string (Version, Commit and Date are stamped through -ldflags -X.); Targets []Target (Targets empty means DefaultTargets.); Var string (Var is the ldflags symbol for Version; "main.Version" when empty.); Tags []string (Tags are build tags, Extra adds raw -ldflags entries.); Extra []string		
+T	packager	Job	Target Target; Path string; Args []string; Env []string		
+T	packager	Target	OS, Arch string		
 T	project	AssigneeOptions	Title, None string		
 T	project	BacklogOptions	Title, Total string		
 T	project	BoardOptions	Add, New, Empty string		
@@ -3481,25 +3638,34 @@ T	social	WhoToFollowOptions	Title, Follow, Following, Label string
 T	sound	Cue	uint8		
 T	sound	Piece	uint8		
 T	theme	Colors	Background ui.Color; Foreground ui.Color; Surface ui.Color (Surface 是控件与卡片的面（原生控件也画它），SurfaceFg 是其上的文字；); SurfaceFg ui.Color; Card ui.Color; CardFg ui.Color; Popover ui.Color; PopoverFg ui.Color; Muted ui.Color (Muted 是弱填充（轨道、占位底），MutedForeground 是次要文字。); MutedForeground ui.Color; Subtle ui.Color (Subtle 一族是中性交互底：静止、悬停、按下；Selected 是选中行/项；); SubtleHover ui.Color; SubtlePress ui.Color; Selected ui.Color; SurfaceHover ui.Color; SurfacePressed ui.Color; Border ui.Color; BorderStrong ui.Color; Input ui.Color; Primary ui.Color; PrimaryFg ui.Color; PrimaryHover ui.Color; PrimaryPress ui.Color (PrimaryPress 是按住时的主色；原生主题只有 Accent 一族给了三档，); Secondary ui.Color; SecondaryFg ui.Color; Accent ui.Color (Accent 与 Primary 同源：本库把主题的强调色当作主色用，); AccentFg ui.Color; Success ui.Color; SuccessFg ui.Color; Warning ui.Color; WarningFg ui.Color; Danger ui.Color; DangerFg ui.Color; Info ui.Color (Info 是「提示」那一档，用主题的强调色充当（ui.Theme 没有 Info）。); InfoFg ui.Color; Ring ui.Color; Selection ui.Color; Backdrop ui.Color (Backdrop 是模态遮罩；BackdropMedia 是看图、看视频那种压暗整幅画面的遮罩。); BackdropMedia ui.Color; Scrollbar ui.Color; Inverse ui.Color; InverseFg ui.Color; Link ui.Color		
-T	theme	EffectTokens	PopupScale float32 (PopupScale 是浮层/宽对话框进入时的缩放。); BackdropOpacity, BackdropOpacityMedia float32 (BackdropOpacity 是模态遮罩的不透明度，BackdropOpacityMedia 给看图这类); FadeEdge float32 (FadeEdge 是裁切内容淡出的深度（DIP）。); SpinnerPeriod, SweepPeriod time.Duration (SpinnerPeriod 是转一圈的时长，SweepPeriod 是不确定进度条扫过一遍的时长，); SweepBand float32; LoadingDelay time.Duration (LoadingDelay 让区域的加载指示等一下：比它更早结束的加载不显示指示。); RefreshOpacity float32; ShimmerPeriod time.Duration (ShimmerPeriod 是骨架屏微光一圈的时长（<=0 保持静止），); ShimmerPeak, ShimmerPeakDark float32; ThumbPressScale float32 (ThumbPressScale 是滑块拇指按住时相对静止尺寸的放大倍数。); HoverKeep float32 (HoverKeep 是指针悬停时保留的自身不透明度份额（0.9 即加深一成）。); SoftAlpha, SoftAlphaDark float32 (SoftAlpha 是状态色做软底时的不透明度，明暗分开：暗色底下同样的); SubtleAlpha, SubtleHoverAlpha, SubtlePressAlpha, SelectedAlpha float32 (SubtleAlpha 系列是中性弱填充的份额：静止、悬停、按下、选中。)		
+T	theme	Density	uint8		
+T	theme	EffectTokens	PopupScale float32 (PopupScale 是浮层/宽对话框进入时的缩放。); BackdropOpacity, BackdropOpacityMedia float32 (BackdropOpacity 是模态遮罩的不透明度，BackdropOpacityMedia 给看图这类); FadeEdge float32 (FadeEdge 是裁切内容淡出的深度（DIP）。); SpinnerPeriod, SweepPeriod time.Duration (SpinnerPeriod 是转一圈的时长，SweepPeriod 是不确定进度条扫过一遍的时长，); SweepBand float32; LoadingDelay time.Duration (LoadingDelay 让区域的加载指示等一下：比它更早结束的加载不显示指示。); RefreshOpacity float32; ShimmerPeriod time.Duration (ShimmerPeriod 是骨架屏微光一圈的时长（<=0 保持静止），); ShimmerPeak, ShimmerPeakDark float32; ThumbPressScale float32 (ThumbPressScale 是滑块拇指按住时相对静止尺寸的放大倍数。); HoverKeep float32 (HoverKeep 是指针悬停时保留的自身不透明度份额（0.9 即加深一成）。); SoftAlpha, SoftAlphaDark float32 (SoftAlpha 是状态色做软底时的不透明度，明暗分开：暗色底下同样的); SubtleAlpha, SubtleHoverAlpha, SubtlePressAlpha, SelectedAlpha float32 (SubtleAlpha 系列是中性弱填充的份额：静止、悬停、按下、选中。); Material Material (Material 是表面材质：浮起用投影表达层级，平面去掉外投影只留描边/内缘。)		
 T	theme	Elevation	Resting, Field, Overlay, Tooltip, Panel Shadows		
 T	theme	Language	Typography TypeTokens; Metrics MetricTokens; Motion MotionTokens; Effects EffectTokens; Elevation Elevation		
 T	theme	Layer	uint8		
-T	theme	MetricTokens	TextBase float32 (TextBase 是度量的参考字号（桌面默认 14）；主题的 FontSize 与它之比); Radius float32 (Radius 是圆角基准；<=0 时跟随 c.Theme().Radius。); HeightButtonSM, HeightButtonMD, HeightButtonLG float32 (控件高度。); HeightInput, HeightTextarea, HeightRow, HeightKbd float32; HeightChipSM, HeightChipMD, HeightChipLG float32; HeightBadgeSM, HeightBadgeMD, HeightBadgeLG float32; HeightAvatarSM, HeightAvatarMD, HeightAvatarLG float32; IconXS, IconSM, IconMD, IconLG float32 (IconXS..LG 是图标边长；Hairline 是分隔线在缩放后的取值。); Hairline float32		
+T	theme	Material	uint8		
+T	theme	MetricTokens	TextBase float32 (TextBase 是度量的参考字号（桌面默认 14）；主题的 FontSize 与它之比); Radius float32 (Radius 是圆角基准；<=0 时跟随 c.Theme().Radius。); Density Density (Density 是控件纵向密度档：只缩放高度与间距，不动字号。); SpacingBase float32 (SpacingBase 是密度换算所用的间距参考（DIP），<=0 时按 MyGo 默认的 4。); HeightButtonSM, HeightButtonMD, HeightButtonLG float32 (控件高度。); HeightInput, HeightTextarea, HeightRow, HeightKbd float32; HeightChipSM, HeightChipMD, HeightChipLG float32; HeightBadgeSM, HeightBadgeMD, HeightBadgeLG float32; HeightAvatarSM, HeightAvatarMD, HeightAvatarLG float32; IconXS, IconSM, IconMD, IconLG float32 (IconXS..LG 是图标边长；Hairline 是分隔线在缩放后的取值。); Hairline float32		
 T	theme	MotionKind	uint8		
 T	theme	MotionTokens	State, Reveal, Shift, Roll, Page, Popup, Dialog, Drawer, Resize time.Duration; Ease ui.Easing (Ease 是没有别的曲线时的默认：减速停入新状态。); EaseTravel ui.Easing (EaseTravel 是「在两处静止之间移动」的曲线：指示条、对话框、高亮。); EaseResize ui.Easing (EaseResize 是尺寸变化的曲线。); EaseDrawer ui.Easing (EaseDrawer 是抽屉族的曲线。); EaseExit ui.Easing (EaseExit 是离开动画的曲线（先慢后快，更快消失）。)		
 T	theme	Options	Accent *ui.Color (Accent 覆盖主色，同时重算 AccentHover/Pressed、Selection、Focus 与前景。); FontSize float32 (FontSize 与 Radius 是绝对 DIP：设了就固定，不再随系统文字缩放变化。); Radius float32; Font string (Font 是字体栈，逗号分隔；MyGo 认识 system-ui、monospace 这类通用名。); ThinScrollbars bool (ThinScrollbars 缩细视觉滑块，但保留宽命中区域。)		
+T	theme	Platform	string		
+T	theme	Profile	Name string; Accent ui.Color; Radius float32; FontSize float32; Sans string; ThinScrollbars bool; Density Density; Material Material		
 T	theme	Radii	XS, SM, MD, LG, XL, XXL, Full float32		
 T	theme	RadiusKind	uint8		
 T	theme	ResolvedStyle	Size, Line float32; Weight int; Tracking float32; Font string		
 T	theme	Role	uint8		
 T	theme	Shadow	X, Y, Blur, Spread float32; Color ui.Color; Inset bool		
+T	theme	ShadowToken	X float32; Y float32; Blur float32; Spread float32; Color string; Inset bool		
 T	theme	Shadows	Light, Dark []Shadow		
 T	theme	Shape	uint8		
 T	theme	Size	uint8		
 T	theme	Status	uint8		
 T	theme	TextStyle	Size, Line float32; Weight int; Tracking float32; Mono bool; Heading bool		
+T	theme	Tokens	Dark bool; Radius map[string]float32; Space map[string]float32; Height map[string]float32; Icon map[string]float32; Type map[string]TypeToken; Motion map[string]float32; Effects map[string]float32; Colors map[string]string; Shadow map[string]string		
+T	theme	TypeToken	Size float32; Line float32; Weight int; Font string		
 T	theme	TypeTokens	Sans, Heading, Mono string (Sans 是正文字体栈，Heading 是标题字体栈（空则跟随 Sans），); Roles map[Role]TextStyle (Roles 是未缩放的字阶角色，以 RoleBody 为基准；Style 按主题字号缩放它们。)		
+T	tileproj	Cell	X, Y, Z int; Left, Top int		
+T	tonal	Preset	Name string; Seed ui.Color		
 T	typography	ClampOptions	More, Less string (More and Less label the toggle.)		
 T	typography	Definition	Term, Description string		
 T	typography	LabelOptions	Required bool (Required shows a danger mark.)		

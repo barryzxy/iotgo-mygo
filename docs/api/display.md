@@ -228,7 +228,7 @@ Weather is a condition icon and temperature.
 
 ### `type AvatarGroupOptions { Max int (Max is how many avatars show before "+N".) }`
 
-### `type BadgeOptions { Variant BadgeVariant (Variant chooses the badge color.) }`
+### `type BadgeOptions { Variant BadgeVariant (Variant chooses the badge color.); Icon string (Icon is a kebab icon name before the text.) }`
 
 ### `type BadgeVariant { int }`
 

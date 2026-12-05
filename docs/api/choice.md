@@ -238,6 +238,8 @@ YesNo is joined buttons; -1 unanswered, 0 no, 1 yes.
 
 ### `type SegmentItem { Label, Icon string }`
 
+### `type SelectOptions { Items []T (Items are the choices, never repeated.); Text func( T) string (Text names an item; needed beyond strings.); Selected *T (Selected holds the choice.); Width float32 (Width pins the trigger in a growing row.); Search bool (Search filters options as you type.); Placeholder string (Placeholder fills the empty filter; "Search" when empty.); Empty string (Empty shows when nothing matches; "No results" when empty.); Changed func( T) (Changed runs after a new choice.) }`
+
 ### `type StarRatingOptions { Max int (Max is the number of stars; 5 when zero.) }`
 
 ### `type Swatch { Name string; Color ui.Color }`

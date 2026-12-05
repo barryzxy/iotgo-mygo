@@ -5,6 +5,8 @@ package main
 import (
 	"github.com/barryzxy/iotgo-mygo/account"
 	"github.com/barryzxy/iotgo-mygo/agent"
+	"github.com/barryzxy/iotgo-mygo/ansi"
+	"github.com/barryzxy/iotgo-mygo/brand"
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/chart"
 	"github.com/barryzxy/iotgo-mygo/chat"
@@ -23,7 +25,11 @@ import (
 	"github.com/barryzxy/iotgo-mygo/feedback"
 	"github.com/barryzxy/iotgo-mygo/files"
 	"github.com/barryzxy/iotgo-mygo/finance"
+	"github.com/barryzxy/iotgo-mygo/flag"
+	"github.com/barryzxy/iotgo-mygo/flow"
 	"github.com/barryzxy/iotgo-mygo/form"
+	"github.com/barryzxy/iotgo-mygo/formula"
+	"github.com/barryzxy/iotgo-mygo/fuzzy"
 	"github.com/barryzxy/iotgo-mygo/fx"
 	"github.com/barryzxy/iotgo-mygo/game"
 	"github.com/barryzxy/iotgo-mygo/geo"
@@ -36,16 +42,21 @@ import (
 	"github.com/barryzxy/iotgo-mygo/learn"
 	"github.com/barryzxy/iotgo-mygo/mail"
 	"github.com/barryzxy/iotgo-mygo/marketing"
+	"github.com/barryzxy/iotgo-mygo/mdstream"
 	"github.com/barryzxy/iotgo-mygo/media"
 	"github.com/barryzxy/iotgo-mygo/motion"
 	"github.com/barryzxy/iotgo-mygo/navigation"
 	"github.com/barryzxy/iotgo-mygo/overlay"
+	"github.com/barryzxy/iotgo-mygo/packager"
 	"github.com/barryzxy/iotgo-mygo/project"
 	"github.com/barryzxy/iotgo-mygo/schedule"
+	"github.com/barryzxy/iotgo-mygo/series"
 	"github.com/barryzxy/iotgo-mygo/shop"
 	"github.com/barryzxy/iotgo-mygo/social"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/barryzxy/iotgo-mygo/tileproj"
+	"github.com/barryzxy/iotgo-mygo/tonal"
 	"github.com/barryzxy/iotgo-mygo/typography"
 )
 
@@ -131,7 +142,14 @@ var comps = []comp{
 	{"agent", "ToolCall", "name string; args string; state StepState; open *bool; o ToolCallOptions", "ToolCall shows a tool name, arguments and status; it expands.", agent.ToolCall},
 	{"agent", "ToolResult", "name string; body string; open *bool; o ToolResultOptions", "ToolResult is a collapsible result body with copy.", agent.ToolResult},
 	{"agent", "VoiceOrb", "level float64; o VoiceOrbOptions", "VoiceOrb is an orb whose size follows a level.", agent.VoiceOrb},
+	{"ansi", "Default", "", "Default returns the standard xterm 256-color palette.", ansi.Default},
+	{"ansi", "Parse", "s string; pal Palette", "Parse turns one stream of ANSI text into styled runs.", ansi.Parse},
+	{"brand", "Get", "id string", "Get parses the logo for id, or nil when absent.", brand.Get},
+	{"brand", "Has", "id string", "Has reports whether a logo is bundled for id.", brand.Has},
+	{"brand", "Lookup", "id string", "Lookup returns the metadata recorded for id.", brand.Lookup},
+	{"brand", "Names", "", "Names lists every bundled provider id.", brand.Names},
 	{"button", "ArrowButton", "label string", "ArrowButton slides its arrow right on hover.", button.ArrowButton},
+	{"button", "Button", "label string; o ButtonOptions", "Button is the text button every variant delegates to.", button.Button},
 	{"button", "ButtonGroup", "items []string; selected *int", "ButtonGroup joins buttons and selects one with a tap cue.", button.ButtonGroup},
 	{"button", "ChipButton", "label string; on *bool", "ChipButton is a filter chip toggling with a growing check.", button.ChipButton},
 	{"button", "CloseButton", "label string", "CloseButton turns its cross ninety degrees on hover.", button.CloseButton},
@@ -146,10 +164,10 @@ var comps = []comp{
 	{"button", "FollowButton", "following *bool; o FollowButtonOptions", "FollowButton swaps labels with a width transition.", button.FollowButton},
 	{"button", "Ghost", "label string", "Ghost is transparent until hovered or pressed.", button.Ghost},
 	{"button", "HoldButton", "label string; o HoldButtonOptions", "HoldButton fills while held and fires when full.", button.HoldButton},
-	{"button", "IconButton", "label string; iconName string", "IconButton is a square icon button with a required label.", button.IconButton},
+	{"button", "IconButton", "label string; iconName string; o IconButtonOptions", "IconButton is a square icon button with a required label.", button.IconButton},
 	{"button", "IconLabel", "label string; iconName string", "IconLabel pairs an icon and text with motion.", button.IconLabel},
 	{"button", "LikeButton", "liked *bool; count *int; o LikeButtonOptions", "LikeButton fills and bursts a heart as its count rolls.", button.LikeButton},
-	{"button", "LoadingButton", "label string; busy bool", "LoadingButton shows a spinner and disables while busy.", button.LoadingButton},
+	{"button", "LoadingButton", "label string; busy bool; o LoadingButtonOptions", "LoadingButton shows a spinner and disables while busy.", button.LoadingButton},
 	{"button", "MagneticButton", "label string", "MagneticButton leans toward the pointer and springs back.", button.MagneticButton},
 	{"button", "MoreButton", "label string; targets []string; selected *int", "MoreButton shows three dots and opens a menu.", button.MoreButton},
 	{"button", "Outline", "label string", "Outline is a bordered button with animated border color.", button.Outline},
@@ -275,6 +293,7 @@ var comps = []comp{
 	{"chat", "Receipt", "state Delivery; o ReceiptOptions", "Receipt shows sent, delivered and read checks; checks cross-fade.", chat.Receipt},
 	{"chat", "ReplyQuote", "sender string; text string; o ReplyQuoteOptions", "ReplyQuote quotes a message; a click jumps to it.", chat.ReplyQuote},
 	{"chat", "Sticker", "label string; image *ui.Bitmap; o StickerOptions", "Sticker is a large image without a bubble; pops in.", chat.Sticker},
+	{"chat", "StreamingMarkdown", "m Message", "StreamingMarkdown renders growing Markdown block by block.", chat.StreamingMarkdown},
 	{"chat", "SystemMessage", "text string", "SystemMessage is a centered muted event line.", chat.SystemMessage},
 	{"chat", "Thread", "replies int; open *bool; o ThreadOptions", "Thread shows a reply count that opens a side thread.", chat.Thread},
 	{"chat", "Translate", "original string; translated string; showTranslation *bool; o TranslateOptions", "Translate toggles original and translation; it cross-fades.", chat.Translate},
@@ -332,6 +351,7 @@ var comps = []comp{
 	{"choice", "Wheel", "label string; items []string; selected *int", "Wheel is a snapping picker wheel that ticks per row.", choice.Wheel},
 	{"choice", "YesNo", "label string; value *int; o YesNoOptions", "YesNo is joined buttons; -1 unanswered, 0 no, 1 yes.", choice.YesNo},
 	{"code", "Annotated", "lang string; code string; notes []Note", "Annotated shows code with numbered notes beside its lines.", code.Annotated},
+	{"code", "AnsiText", "label string; text string; o AnsiTextOptions", "AnsiText draws captured ANSI text with its colors.", code.AnsiText},
 	{"code", "Base64Tool", "label string; text *string; encode *bool; o Base64ToolOptions", "Base64Tool encodes or decodes between two panes; cue Tick.", code.Base64Tool},
 	{"code", "Blame", "label string; lines []BlameLine; o BlameOptions", "Blame shows code beside who changed each line and when.", code.Blame},
 	{"code", "BranchPicker", "label string; branches []Branch; current *int; query *string; o BranchPickerOptions", "BranchPicker lists branches to search and pick; cue Select.", code.BranchPicker},
@@ -392,10 +412,19 @@ var comps = []comp{
 	{"color", "ThemePreview", "label string; th *ui.Theme", "ThemePreview draws a small window in th; colors animate.", color.ThemePreview},
 	{"color", "Well", "label string; value *ui.Color", "Well is a swatch button that opens MyGo's picker.", color.Well},
 	{"components", "FormatHotkey", "mods ui.Modifiers; key ui.Key; platform HotkeyPlatform", "FormatHotkey 把按下时的 (ui.Modifiers, ui.Key) 格式化为 Hotkey 接受的标准字符串（如 \"mod+shift+k\"）。", components.FormatHotkey},
+	{"components", "HoldDanger", "key string; label string; armedLabel string; armedAt *time.Time; disabled bool; busy bool; tip string", "HoldDanger 是需要两段式确认的高危按钮，确认那一次返回 true。", components.HoldDanger},
 	{"components", "Hotkey", "keys string; p HotkeyOptions", "Hotkey 将以 \"+\" 连接的快捷键字符串（如 \"mod+shift+k\"）渲染成键帽行。", components.Hotkey},
 	{"components", "HotkeyBinding", "keys string; platform HotkeyPlatform", "HotkeyBinding 把 \"mod+shift+k\" 解析为 (ui.Modifiers, ui.Key, bool)。", components.HotkeyBinding},
 	{"components", "HotkeyInput", "value *string; p HotkeyInputOptions", "HotkeyInput 录制键盘快捷键并写入 *value，格式与 Hotkey 一致（如 \"mod+shift+k\"）。", components.HotkeyInput},
+	{"components", "NavChildRow", "key string; label string; note string; selected bool", "NavChildRow 是侧栏的二级行：父行去掉图标，note 收尾说明这一行是什么。", components.NavChildRow},
+	{"components", "NavExternal", "key string; label string; iconName string", "NavExternal 是一个跳出本应用的侧栏行，末尾的外链标记是它唯一的区别。", components.NavExternal},
+	{"components", "NavItem", "key string; label string; iconName string; selected bool", "NavItem 是侧栏的一个入口行，配色与 `navigation.SideNav` 的行一致。", components.NavItem},
+	{"components", "NavMarkBox", "el ui.Element; marked bool", "NavMarkBox 是卡片版的选中态：卡片本身已有底色，只戴得上一圈描边。", components.NavMarkBox},
+	{"components", "NavMarkRow", "el ui.Element; marked bool", "NavMarkRow 给被路由选中的行加上侧栏同款底色。", components.NavMarkRow},
 	{"components", "QRCode", "text string; p QRCodeOptions", "QRCode 把 text 渲染为二维码位图。text 为空时绘制占位框。", components.QRCode},
+	{"components", "RailItem", "key string; label string; iconName string; selected bool", "RailItem 是侧栏折成图标条时的单独一行。", components.RailItem},
+	{"components", "RailItemTip", "key string; label string; tip string; iconName string; selected bool", "RailItemTip 允许 tooltip 与 label 不同，例如把状态拼进悬停文字。", components.RailItemTip},
+	{"components", "Tabs", "selected *int; items []TabItem; o TabsOptions", "Tabs 画一页页签并把事件收进 TabsResult。", components.Tabs},
 	{"content", "APIRow", "method string; path string; text string; o APIRowOptions", "APIRow is a method, a path and a description.", content.APIRow},
 	{"content", "Admonition", "kind AdmonitionKind; title string; text string; o AdmonitionOptions", "Admonition is a note, tip, warning or danger block.", content.Admonition},
 	{"content", "Article", "title string; body []string; o ArticleOptions", "Article is a title, a byline and paragraphs.", content.Article},
@@ -622,6 +651,7 @@ var comps = []comp{
 	{"devtools", "Traces", "spans []Span; selected *string; o TracesOptions", "Traces is a span waterfall that picks spans; cue Select.", devtools.Traces},
 	{"devtools", "Webhooks", "deliveries []Delivery; retry *string; o WebhooksOptions", "Webhooks lists deliveries; Retry sets retry; cue Send.", devtools.Webhooks},
 	{"diagram", "Mermaid", "source string; o MermaidOptions", "Mermaid draws Mermaid source in theme colors, shrunk to fit.", diagram.Mermaid},
+	{"diagram", "NodeEditor", "label string; g *FlowGraph; o NodeEditorOptions", "NodeEditor draws g on a pan-zoom canvas you can edit.", diagram.NodeEditor},
 	{"display", "AccentCard", "content func()", "AccentCard is a card with an accent border growing in.", display.AccentCard},
 	{"display", "Achievement", "name string; iconName string; unlocked bool", "Achievement shows an icon, name and unlock shine.", display.Achievement},
 	{"display", "Activity", "actor string; action string; object string; when string", "Activity shows actor, action, object and time fading in.", display.Activity},
@@ -807,6 +837,17 @@ var comps = []comp{
 	{"finance", "Transfer", "from string; to string; amount *string; currency string; confirmed *bool; o TransferOptions", "Transfer moves an amount between accounts on confirm; cue Send.", finance.Transfer},
 	{"finance", "Wallet", "coins []Coin; currency string; sent *int; o WalletOptions", "Wallet shows coin balances under their total; cue Send.", finance.Wallet},
 	{"finance", "Watchlist", "items []WatchItem; currency string; selected *int; o WatchlistOptions", "Watchlist lists symbols with sparklines and change; cue Select.", finance.Watchlist},
+	{"flag", "CodeByName", "name string", "CodeByName maps a country name to its ISO code.", flag.CodeByName},
+	{"flag", "Get", "code string", "Get parses the flag for code, or nil when absent.", flag.Get},
+	{"flag", "Has", "code string", "Has reports whether a flag is bundled for code.", flag.Has},
+	{"flag", "Lookup", "code string", "Lookup returns the metadata recorded for code.", flag.Lookup},
+	{"flag", "Names", "", "Names lists every bundled country code.", flag.Names},
+	{"flow", "Bezier", "from Pt; to Pt", "Bezier returns control points for a horizontal cubic edge.", flow.Bezier},
+	{"flow", "CubicAt", "p0 Pt; c1 Pt; c2 Pt; p1 Pt; t float64", "CubicAt evaluates a cubic curve at t within [0,1].", flow.CubicAt},
+	{"flow", "Default", "", "Default returns a camera at natural scale.", flow.Default},
+	{"flow", "InRect", "p Pt; min Pt; max Pt", "InRect reports whether p lies inside the box bounds.", flow.InRect},
+	{"flow", "Route", "kind EdgeKind; from Pt; to Pt; steps int", "Route returns the polyline for one edge of a kind.", flow.Route},
+	{"flow", "SampleCubic", "p0 Pt; c1 Pt; c2 Pt; p1 Pt; n int", "SampleCubic flattens a cubic curve into n plus one points.", flow.SampleCubic},
 	{"form", "ActionBar", "dirty bool; o ActionBarOptions; content func()", "ActionBar scrolls content above a Save bar shown when dirty.", form.ActionBar},
 	{"form", "AddressForm", "value *input.Address; country *string; countries []string; o AddressFormOptions", "AddressForm edits a country and a street address.", form.AddressForm},
 	{"form", "AdvancedSearch", "fields []string; rules *[]Rule; o AdvancedSearchOptions", "AdvancedSearch edits field, operator and value rules.", form.AdvancedSearch},
@@ -841,11 +882,16 @@ var comps = []comp{
 	{"form", "ReviewStep", "sections []ReviewSection; edit *int; o ReviewStepOptions", "ReviewStep summarizes sections; Edit sets *edit to that section.", form.ReviewStep},
 	{"form", "ScheduleField", "label string; at *time.Time; o ScheduleFieldOptions", "ScheduleField edits the date and the time of one moment.", form.ScheduleField},
 	{"form", "SettingsForm", "groups []SettingGroup", "SettingsForm lays out grouped switch and select rows.", form.SettingsForm},
+	{"form", "SettingsPage", "category *string; cats []SettingsCategory; o SettingsPageOptions", "SettingsPage is a category rail over searchable rows.", form.SettingsPage},
 	{"form", "ShippingForm", "value *Shipping; speeds []Speed; o ShippingFormOptions", "ShippingForm edits an address and picks a delivery speed card.", form.ShippingForm},
 	{"form", "StepHeader", "steps []string; current int", "StepHeader numbers steps; connectors fill and the current step pops.", form.StepHeader},
 	{"form", "Survey", "questions []Question; answers *[]int; o SurveyOptions", "Survey asks one question at a time; -1 means unanswered.", form.Survey},
 	{"form", "TypeToConfirm", "name string; typed *string; o TypeToConfirmOptions", "TypeToConfirm enables a destructive action once name is typed exactly.", form.TypeToConfirm},
 	{"form", "Wizard", "steps []string; current *int; page func(i int); o WizardOptions", "Wizard pages through steps with Back and Next; pages slide.", form.Wizard},
+	{"formula", "Eval", "expr string; s Sheet", "Eval computes an expression body, without the =.", formula.Eval},
+	{"fuzzy", "NewRecency", "", "NewRecency makes an empty tracker.", fuzzy.NewRecency},
+	{"fuzzy", "Score", "query string; text string", "Score matches query as a subsequence of text.", fuzzy.Score},
+	{"fuzzy", "Search", "items []Item; query string", "Search ranks items by query; empty keeps order.", fuzzy.Search},
 	{"fx", "Aurora", "content func()", "Aurora moves soft bands of theme colors behind content.", fx.Aurora},
 	{"fx", "Beam", "from ui.Point; to ui.Point; content func()", "Beam runs light between two box-fraction anchors behind content.", fx.Beam},
 	{"fx", "Blob", "content func()", "Blob morphs a soft shape behind content.", fx.Blob},
@@ -936,6 +982,7 @@ var comps = []comp{
 	{"geo", "PlaceCard", "p Place; o PlaceCardOptions", "PlaceCard shows a place with its photo, rating and hours.", geo.PlaceCard},
 	{"geo", "RegionSelect", "countries []Country; country *string; region *string; o RegionSelectOptions", "RegionSelect picks a country, then a region; cue Select.", geo.RegionSelect},
 	{"geo", "StoreLocator", "stores []Store; picked *string; o StoreLocatorOptions", "StoreLocator lists stores over a centering map; cue Select.", geo.StoreLocator},
+	{"geo", "TileMap", "view *View; pins []MapPin; o TileMapOptions", "TileMap draws live map tiles with pins over them.", geo.TileMap},
 	{"health", "ActivityRings", "rings [3]Ring; o ActivityRingsOptions", "ActivityRings closes three nested rings toward their goals.", health.ActivityRings},
 	{"health", "BMI", "kg float64; meters float64; o BMIOptions", "BMI places body mass index on a 15–40 band scale.", health.BMI},
 	{"health", "BodyMap", "region *int; o BodyMapOptions", "BodyMap picks a region on a front-facing figure; cue Select.", health.BodyMap},
@@ -979,6 +1026,7 @@ var comps = []comp{
 	{"icon", "Filled", "name string", "Filled returns a filled Lucide icon by name.", icon.Filled},
 	{"icon", "Must", "name string", "Must returns the icon named name; it panics when missing.", icon.Must},
 	{"icon", "Names", "", "Names lists every icon name in order.", icon.Names},
+	{"icon", "View", "svg *ui.SVG", "View draws an SVG the caller already holds, e.g. a brand mark.", icon.View},
 	{"input", "AddressField", "value *Address; o AddressFieldOptions", "AddressField edits street, city, region and postal code.", input.AddressField},
 	{"input", "AdornedField", "label string; value *string; prefix func(); suffix func(); o AdornedFieldOptions", "AdornedField has prefix and suffix slots with focus tint.", input.AdornedField},
 	{"input", "AutoTextArea", "value *string; o AutoTextAreaOptions", "AutoTextArea grows with its lines and transitions height.", input.AutoTextArea},
@@ -1003,6 +1051,7 @@ var comps = []comp{
 	{"input", "IPField", "value *string; o IPFieldOptions", "IPField edits four octets and validates their range.", input.IPField},
 	{"input", "InlineEdit", "value *string; o InlineEditOptions", "InlineEdit turns text into an input and saves with Enter.", input.InlineEdit},
 	{"input", "InputGroup", "labels []string; values []*string; actionLabel string", "InputGroup joins inputs and one action with shared borders.", input.InputGroup},
+	{"input", "IntegerField", "label string; value *int; o IntegerFieldOptions", "IntegerField types a whole number and nudges it by step.", input.IntegerField},
 	{"input", "JSONField", "value *string; o JSONFieldOptions", "JSONField edits JSON and fades in validation errors.", input.JSONField},
 	{"input", "KeyValueField", "rows *[]KeyValueRow; o KeyValueFieldOptions", "KeyValueField edits rows of keys and values.", input.KeyValueField},
 	{"input", "ListField", "label string; items *[]string; o ListFieldOptions", "ListField edits rows of strings with add and remove.", input.ListField},
@@ -1088,7 +1137,7 @@ var comps = []comp{
 	{"layout", "Ratio", "weights []float32; items []func()", "Ratio splits a row's width by weights; weights spring.", layout.Ratio},
 	{"layout", "Responsive", "minWidth float32; items []func()", "Responsive rows items at minWidth or wider, else stacks them.", layout.Responsive},
 	{"layout", "Reveal", "content func()", "Reveal rises and fades content in once it shows.", layout.Reveal},
-	{"layout", "ScrollArea", "content func()", "ScrollArea scrolls content; edge shadows fade with the offset.", layout.ScrollArea},
+	{"layout", "ScrollArea", "o ScrollAreaOptions; content func()", "ScrollArea scrolls content; edge shadows fade with the offset.", layout.ScrollArea},
 	{"layout", "ScrollEdge", "o ScrollEdgeOptions", "ScrollEdge draws a bar's edge effect alone, for custom controls.", layout.ScrollEdge},
 	{"layout", "ScrollEdgeBar", "o ScrollEdgeBarOptions; content func()", "ScrollEdgeBar floats a bar of controls over scrolling content's edge.", layout.ScrollEdgeBar},
 	{"layout", "Scroller", "content func()", "Scroller scrolls sideways; arrows move it a page.", layout.Scroller},
@@ -1195,6 +1244,8 @@ var comps = []comp{
 	{"marketing", "Testimonials", "quotes []Quote; at *int; o TestimonialsOptions", "Testimonials pages through quotes; cue Swipe.", marketing.Testimonials},
 	{"marketing", "VersusTable", "us string; them string; rows []Versus; o VersusTableOptions", "VersusTable compares us with them.", marketing.VersusTable},
 	{"marketing", "Waitlist", "email *string; place *int; o WaitlistOptions", "Waitlist joins an email, showing its place; cue Success.", marketing.Waitlist},
+	{"mdstream", "New", "", "New returns an empty streaming buffer.", mdstream.New},
+	{"mdstream", "Segment", "text string", "Segment splits text at blank lines and keeps fences whole.", mdstream.Segment},
 	{"media", "AlbumCard", "title string; artist string; art *ui.Bitmap; playing *bool; o AlbumCardOptions", "AlbumCard is a cover whose play button rises.", media.AlbumCard},
 	{"media", "AudioPlayer", "label string; clip Clip; pos *time.Duration; playing *bool; o AudioPlayerOptions", "AudioPlayer plays a synthesized clip with play, seek and time.", media.AudioPlayer},
 	{"media", "AvatarUpload", "label string; image *ui.Bitmap; f *Framing; o AvatarUploadOptions", "AvatarUpload frames an image in a circle; save plays Success.", media.AvatarUpload},
@@ -1217,6 +1268,7 @@ var comps = []comp{
 	{"media", "MediaGrid", "label string; items []MediaItem; picked *int; o MediaGridOptions", "MediaGrid shows photos and clips with type badges.", media.MediaGrid},
 	{"media", "Metronome", "label string; bpm *float64; playing *bool; o MetronomeOptions", "Metronome swings an arm at bpm and ticks each beat.", media.Metronome},
 	{"media", "MiniBar", "track Track; playing *bool; pos time.Duration; o MiniBarOptions", "MiniBar is a compact player row with progress.", media.MiniBar},
+	{"media", "NetImage", "label string; url string; o NetImageOptions", "NetImage draws a remote image over a themed placeholder.", media.NetImage},
 	{"media", "NowPlaying", "track Track; pos time.Duration; o NowPlayingOptions", "NowPlaying shows a track's cover, title, artist and progress.", media.NowPlaying},
 	{"media", "PhotoGrid", "label string; images []*ui.Bitmap; o PhotoGridOptions", "PhotoGrid lays out mixed sizes; tiles lift.", media.PhotoGrid},
 	{"media", "Piano", "label string; note *int; o PianoOptions", "Piano keys play notes and press down.", media.Piano},
@@ -1341,6 +1393,7 @@ var comps = []comp{
 	{"navigation", "StepperNav", "label string; steps []Step; current *int", "StepperNav is vertical steps with descriptions; lines fill.", navigation.StepperNav},
 	{"navigation", "Steps", "label string; steps []string; current *int", "Steps are numbered steps joined by filling lines.", navigation.Steps},
 	{"navigation", "TOC", "label string; headings []string; section func(i int); o TOCOptions", "TOC lists headings beside their sections; the marker follows scrolling.", navigation.TOC},
+	{"navigation", "TabBar", "selected *int; items []TabItem; o TabBarOptions", "TabBar draws tabs over *selected; panel is the strip.", navigation.TabBar},
 	{"navigation", "TabBarBadges", "label string; names []string; counts []int; active *int", "TabBarBadges are tabs with count badges whose digits roll.", navigation.TabBarBadges},
 	{"navigation", "ToTop", "label string; st *ui.ScrollState; o ToTopOptions", "ToTop appears past a scroll and scrolls st back up.", navigation.ToTop},
 	{"navigation", "TopBar", "title string; o TopBarOptions; actions func()", "TopBar is a title between back and actions; titles cross-fade.", navigation.TopBar},
@@ -1395,6 +1448,7 @@ var comps = []comp{
 	{"overlay", "TopSheet", "title string; open *bool; o TopSheetOptions; content func()", "TopSheet is a panel dropping from the top.", overlay.TopSheet},
 	{"overlay", "Tour", "label string; anchors []ui.Element; steps []TourStep; step *int; open *bool; o TourOptions", "Tour spotlights anchors in turn, a card under each.", overlay.Tour},
 	{"overlay", "WhatsNew", "title string; features []Feature; page *int; open *bool; o WhatsNewOptions", "WhatsNew pages through new features in a modal.", overlay.WhatsNew},
+	{"packager", "DefaultTargets", "", "DefaultTargets are the desktop platforms hosts usually ship.", packager.DefaultTargets},
 	{"project", "Assignee", "people []string; selected *int; o AssigneeOptions", "Assignee selects a person with avatars; cue Select.", project.Assignee},
 	{"project", "Backlog", "issues *[]Issue; o BacklogOptions", "Backlog orders issues by drag; cue Drop.", project.Backlog},
 	{"project", "Board", "lanes *[]Lane; o BoardOptions", "Board adds draggable Kanban cards; cue Drop.", project.Board},
@@ -1465,6 +1519,12 @@ var comps = []comp{
 	{"schedule", "WeekView", "days []time.Time; events []Event; selected *string; o WeekViewOptions", "WeekView shows days with hours and event blocks; cue Select.", schedule.WeekView},
 	{"schedule", "YearView", "year int; o YearViewOptions", "YearView shows twelve mini months; today is ringed.", schedule.YearView},
 	{"schedule", "ZoneCompare", "hour int; zones []Zone; o ZoneCompareOptions", "ZoneCompare shows one UTC hour across zones, with work hours.", schedule.ZoneCompare},
+	{"series", "Bollinger", "vs []float64; period int; k float64", "Bollinger returns mid, upper and lower bands k widths apart.", series.Bollinger},
+	{"series", "EMA", "vs []float64; period int", "EMA returns the exponential moving average over period points.", series.EMA},
+	{"series", "KDJ", "high []float64; low []float64; cl []float64; n int; kp int; dp int", "KDJ returns K, D, J lines from candles.", series.KDJ},
+	{"series", "MACD", "vs []float64; fast int; slow int; signal int", "MACD returns the line, signal line and histogram.", series.MACD},
+	{"series", "RSI", "vs []float64; period int", "RSI returns the relative strength index over period points.", series.RSI},
+	{"series", "SMA", "vs []float64; period int", "SMA returns the simple moving average over period points.", series.SMA},
 	{"shop", "AddToCart", "label string; added *bool; o AddToCartOptions", "AddToCart adds with a flying dot and check; cue Pop.", shop.AddToCart},
 	{"shop", "Bundle", "items []Product; selected *[]bool; currency string; o BundleOptions", "Bundle picks items for a bundle price; cue Toggle.", shop.Bundle},
 	{"shop", "CartDrawer", "items []CartItem; currency string; checkout *bool; o CartDrawerOptions", "CartDrawer shows cart items, the subtotal and checkout; cue Open.", shop.CartDrawer},
@@ -1556,8 +1616,10 @@ var comps = []comp{
 	{"theme", "Current", "", "Current 返回发布中的设计语言副本，调用方可以改动后再 Use。", theme.Current},
 	{"theme", "Default", "", "Default 返回内置的设计语言；调用方拥有返回值。", theme.Default},
 	{"theme", "DefaultElevation", "", "DefaultElevation 返回内置投影。抬起来的面受光于上方：内缘在浅色下是一条", theme.DefaultElevation},
+	{"theme", "DetectPlatform", "", "DetectPlatform 把 runtime.GOOS 映射成最接近的外观平台；", theme.DetectPlatform},
 	{"theme", "Edge", "", "Edge 返回一条分隔线的宽度：浅色下 1 DIP，随字号略微增长。", theme.Edge},
 	{"theme", "Effects", "", "Effects 返回发布中的效果 token。", theme.Effects},
+	{"theme", "ExportTokens", "t *ui.Theme", "ExportTokens 从发布中的设计语言构建快照；theme 非 nil 时附带其颜色与明暗，", theme.ExportTokens},
 	{"theme", "Fade", "kind MotionKind", "Fade 像 Anim，但声明被动画的值不动任何东西（透明度、颜色、模糊）：", theme.Fade},
 	{"theme", "FadeOut", "kind MotionKind", "FadeOut 是 Out 的非移动版本，与 Fade 同理。", theme.FadeOut},
 	{"theme", "FontSize", "rem float32", "FontSize 按 em 倍数返回字号（配合 ui.Element.FontSize），随主题字号缩放。", theme.FontSize},
@@ -1566,12 +1628,15 @@ var comps = []comp{
 	{"theme", "Height", "shape Shape; size Size", "Height 返回某族某档控件的高度（DIP，已按字号缩放）。", theme.Height},
 	{"theme", "Icon", "size Size", "Icon 返回某档图标的边长（DIP，已按字号缩放）。", theme.Icon},
 	{"theme", "Instant", "", "Instant 返回「立刻到位」的动画参数：减少动效或无动画的降级路径用它，", theme.Instant},
+	{"theme", "IsFlat", "", "IsFlat 报告发布中的语言是否平面材质（组件可据此改画描边）。", theme.IsFlat},
 	{"theme", "Metrics", "", "Metrics 返回发布中的度量 token。", theme.Metrics},
 	{"theme", "MonoFont", "", "MonoFont 返回等宽字体栈；配置里没有通用等宽名时补上，", theme.MonoFont},
 	{"theme", "Motion", "", "Motion 返回发布中的动效 token（时长已按 instant 归一）。", theme.Motion},
 	{"theme", "Out", "kind MotionKind", "Out 是离开动画：比进入更短、先慢后快，让人不必等它走完。", theme.Out},
 	{"theme", "Paint", "el ui.Element; c *ui.Context; layer Layer", "Paint 把某层投影画到元素上，按从低到高的顺序叠加。", theme.Paint},
 	{"theme", "Palette", "", "Palette 从 c.Theme() 派生语义色。基色能直接映射的就映射，缺的", theme.Palette},
+	{"theme", "ProfileByName", "name string", "ProfileByName 按 id 找一档，找不到返回 false。", theme.ProfileByName},
+	{"theme", "Profiles", "", "Profiles 返回内置主题档，按展示顺序；返回副本防外部改写。", theme.Profiles},
 	{"theme", "RadiiOf", "", "RadiiOf 返回当前帧的圆角刻度。基准取 Metrics.Radius（未设置时用", theme.RadiiOf},
 	{"theme", "Radius", "kind RadiusKind", "Radius 返回某档圆角的像素值：以主题（或设计语言）的基准为中心，", theme.Radius},
 	{"theme", "SansFont", "", "SansFont 返回正文字体栈；未配置时留空，让 MyGo 用系统的 UI 字体。", theme.SansFont},
@@ -1584,6 +1649,19 @@ var comps = []comp{
 	{"theme", "Typography", "", "Typography 返回发布中的字体与字阶 token。", theme.Typography},
 	{"theme", "Use", "t Language", "Use 发布 t 作为设计语言，校验过的值整体替换当前发布的内容。", theme.Use},
 	{"theme", "WithAccent", "base *ui.Theme; accent ui.Color", "WithAccent 返回副本，避免一个窗口的强调色污染另一个窗口。", theme.WithAccent},
+	{"tileproj", "Grid", "lat float64; lng float64; z int; size int; width int; height int", "Grid tiles a view centered on a place.", tileproj.Grid},
+	{"tileproj", "LatLng", "tx int; ty int; z int", "LatLng gives the top-left corner of a tile.", tileproj.LatLng},
+	{"tileproj", "URL", "template string; x int; y int; z int", "URL fills a {z}/{x}/{y} tile template.", tileproj.URL},
+	{"tileproj", "XY", "lat float64; lng float64; z int", "XY gives the fractional tile at zoom z.", tileproj.XY},
+	{"tonal", "At", "seed ui.Color; chroma float64; tone float64", "At returns the seed-hue color at a tone.", tonal.At},
+	{"tonal", "ByName", "name string", "ByName finds a preset by its id.", tonal.ByName},
+	{"tonal", "Dark", "seed ui.Color", "Dark returns a dark theme seeded from a color.", tonal.Dark},
+	{"tonal", "DarkNamed", "name string", "DarkNamed builds a dark theme from a named seed.", tonal.DarkNamed},
+	{"tonal", "Light", "seed ui.Color", "Light returns a light theme seeded from a color.", tonal.Light},
+	{"tonal", "LightNamed", "name string", "LightNamed builds a light theme from a named seed.", tonal.LightNamed},
+	{"tonal", "Palette", "seed ui.Color; chroma float64", "Palette returns the ramp for a seed hue.", tonal.Palette},
+	{"tonal", "Presets", "", "Presets returns the built-in seeds in display order.", tonal.Presets},
+	{"tonal", "Scheme", "base *ui.Theme; seed ui.Color", "Scheme returns a theme seeded from a color.", tonal.Scheme},
 	{"typography", "Abbr", "abbr string; full string", "Abbr is dotted text with a full-term tooltip.", typography.Abbr},
 	{"typography", "AnchorHeading", "text string; anchor string", "AnchorHeading adds a hover anchor that copies its fragment.", typography.AnchorHeading},
 	{"typography", "Blockquote", "quote string", "Blockquote is a quote beside a growing accent bar.", typography.Blockquote},

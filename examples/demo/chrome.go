@@ -18,20 +18,26 @@ import (
 
 // pkgIcons 给每个包一个稳定的 Lucide 图标名。图标只省宽度，标签仍是包名本身，
 // 名字全部核过存在于 icon/svg，否则 icon.Must 会直接 panic。
+//
+// 新包进来时记得补这里；navItems 还有一层兜底，漏配不会拖垮整条侧栏。
 var pkgIcons = map[string]string{
-	"account": "circle-user", "agent": "bot", "button": "mouse-pointer-click",
+	"account": "circle-user", "agent": "bot", "ansi": "square-terminal",
+	"brand": "badge-check", "button": "mouse-pointer-click",
 	"chart": "chart-line", "chat": "message-circle", "choice": "list-checks",
 	"code": "code", "color": "palette", "components": "qr-code", "content": "file-text",
 	"dashboard": "layout-dashboard", "data": "table", "datetime": "calendar",
 	"desktop": "monitor", "devtools": "terminal", "diagram": "network",
 	"display": "layout-grid", "feedback": "alert-circle", "files": "folder",
-	"finance": "dollar-sign", "form": "clipboard-list", "fx": "sparkles",
+	"finance": "dollar-sign", "flag": "flag", "flow": "workflow",
+	"form": "clipboard-list", "formula": "sigma", "fuzzy": "shuffle", "fx": "sparkles",
 	"game": "gamepad", "geo": "map", "health": "heart-pulse", "home": "home",
 	"icon": "shapes", "input": "keyboard", "kit": "puzzle", "layout": "layout",
 	"learn": "book-open", "mail": "mail", "marketing": "megaphone", "media": "image",
-	"motion": "activity", "navigation": "compass", "overlay": "layers",
-	"project": "clipboard-check", "schedule": "clock", "shop": "shopping-cart",
-	"social": "users", "sound": "volume-2", "theme": "sun", "typography": "type",
+	"mdstream": "feather", "motion": "activity", "navigation": "compass", "overlay": "layers",
+	"packager": "package", "project": "clipboard-check", "schedule": "clock",
+	"series": "list-ordered", "shop": "shopping-cart", "social": "users",
+	"sound": "volume-2", "theme": "sun", "tileproj": "map-pin", "tonal": "audio-waveform",
+	"typography": "type",
 }
 
 // navItems 是侧栏条目：第一项「全部」，其余按字母序列出所有包。
@@ -39,7 +45,12 @@ func (a *App) navItems() []navigation.NavItem {
 	out := make([]navigation.NavItem, 0, len(a.pkgs)+1)
 	out = append(out, navigation.NavItem{Label: "全部", Icon: "layout-grid"})
 	for _, p := range a.pkgs {
-		out = append(out, navigation.NavItem{Label: p, Icon: pkgIcons[p]})
+		ic := pkgIcons[p]
+		if ic == "" {
+			// 新包还没配图时的兜底：宁可用通用图标也不能让 icon.Must 拿空名 panic。
+			ic = "package"
+		}
+		out = append(out, navigation.NavItem{Label: p, Icon: ic})
 	}
 	return out
 }

@@ -25,6 +25,7 @@ var (
 	typeColor       = reflect.TypeOf(ui.Color{})
 	typeBitmap      = reflect.TypeOf((*ui.Bitmap)(nil))
 	typeImageSource = reflect.TypeOf((*ui.ImageSource)(nil)).Elem()
+	typeSVG         = reflect.TypeOf((*ui.SVG)(nil))
 	typeTime        = reflect.TypeOf(time.Time{})
 	typeDuration    = reflect.TypeOf(time.Duration(0))
 	typeScroll      = reflect.TypeOf((*ui.ScrollState)(nil))
@@ -184,7 +185,7 @@ func isIntType(t string) bool {
 // ok 递归判断类型造不造得出来，与 value 的分支一一对应。
 func (s *seeder) ok(t reflect.Type, a at) bool {
 	if t == typeColor || t == typeBitmap || t == typeTime || t == typeDuration ||
-		t == typeImageSource || t == typeElement || t == typeScroll || t == typeRouter ||
+		t == typeImageSource || t == typeSVG || t == typeElement || t == typeScroll || t == typeRouter ||
 		t == typeHandle {
 		return true
 	}
@@ -241,6 +242,10 @@ func (s *seeder) value(t reflect.Type, a at) (reflect.Value, bool) {
 	case typeBitmap:
 		return reflect.ValueOf(demoBitmap()), true
 	case typeImageSource:
+		return reflect.ValueOf(icon.Must(s.glyph(a))), true
+	case typeSVG:
+		// *ui.SVG 只有私有字段，反射 new 出来是一张 doc 为空的图标，画到 paint 就
+		// 空指针崩溃（icon.View 之类）；和 ImageSource 一样发一张真图标才安全。
 		return reflect.ValueOf(icon.Must(s.glyph(a))), true
 	case typeTime:
 		return reflect.ValueOf(s.when(a)), true

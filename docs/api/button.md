@@ -8,6 +8,10 @@
 
 ArrowButton slides its arrow right on hover.
 
+### `Button(c *ui.Context, label string; o ButtonOptions)`
+
+Button is the text button every variant delegates to.
+
 ### `ButtonGroup(c *ui.Context, items []string; selected *int)`
 
 ButtonGroup joins buttons and selects one with a tap cue.
@@ -64,7 +68,7 @@ Ghost is transparent until hovered or pressed.
 
 HoldButton fills while held and fires when full.
 
-### `IconButton(c *ui.Context, label string; iconName string)`
+### `IconButton(c *ui.Context, label string; iconName string; o IconButtonOptions)`
 
 IconButton is a square icon button with a required label.
 
@@ -76,7 +80,7 @@ IconLabel pairs an icon and text with motion.
 
 LikeButton fills and bursts a heart as its count rolls.
 
-### `LoadingButton(c *ui.Context, label string; busy bool)`
+### `LoadingButton(c *ui.Context, label string; busy bool; o LoadingButtonOptions)`
 
 LoadingButton shows a spinner and disables while busy.
 
@@ -186,6 +190,10 @@ VoiceButton toggles recording and pulses rings while on.
 
 ## 类型
 
+### `type ButtonOptions { Variant ButtonVariant (Variant picks the surface treatment.); Icon string (Icon names a leading kebab glyph.); Busy bool (Busy spins, swallows clicks and eases its width.); Disabled bool (Disabled greys the button out.); Full bool (Full stretches the button across its row.); Dense bool (Dense trims the padding for toolbars.) }`
+
+### `type ButtonVariant { uint8 }`
+
 ### `type ConfirmButtonOptions { Prompt string (Prompt labels the armed state.) }`
 
 ### `type ExpandButtonOptions { Label string (Label names the action.) }`
@@ -194,7 +202,11 @@ VoiceButton toggles recording and pulses rings while on.
 
 ### `type HoldButtonOptions { Duration time.Duration (Duration is the required hold time.) }`
 
+### `type IconButtonOptions { Flat bool (Flat drops the border and fades in on hover.); Dense bool (Dense shrinks the square hit target.); Size float32 (Size sets the square's edge in DIP.); Active bool (Active keeps the accent tint while chosen.) }`
+
 ### `type LikeButtonOptions { Label string (Label names the action.) }`
+
+### `type LoadingButtonOptions { Icon string (Icon is the idle glyph, gone once spinning.); Variant ButtonVariant (Variant swaps the quiet surface for another.); Full bool (Full stretches the button across its row.); Dense bool (Dense trims the padding for toolbars.) }`
 
 ### `type PlayButtonOptions { Label string (Label names the action.) }`
 
@@ -219,6 +231,34 @@ VoiceButton toggles recording and pulses rings while on.
 ### `type VoiceButtonOptions { Label string (Label names the action.) }`
 
 ## 常量
+
+### `ButtonDestructive `
+
+ButtonDestructive fills with the danger tone.
+
+### `ButtonGhost `
+
+ButtonGhost fades a surface in on hover.
+
+### `ButtonOutline `
+
+ButtonOutline rides its states on the border.
+
+### `ButtonQuiet `
+
+ButtonQuiet fills with the plain control surface.
+
+### `ButtonSoft `
+
+ButtonSoft fills with a translucent accent.
+
+### `ButtonSolid ButtonVariant`
+
+ButtonSolid fills with the accent; zero means the same.
+
+### `ButtonText `
+
+ButtonText keeps only animated text color.
 
 ### `SortAscending `
 

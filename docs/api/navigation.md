@@ -188,6 +188,10 @@ Steps are numbered steps joined by filling lines.
 
 TOC lists headings beside their sections; the marker follows scrolling.
 
+### `TabBar(c *ui.Context, selected *int; items []TabItem; o TabBarOptions)`
+
+TabBar draws tabs over *selected; panel is the strip.
+
 ### `TabBarBadges(c *ui.Context, label string; names []string; counts []int; active *int)`
 
 TabBarBadges are tabs with count badges whose digits roll.
@@ -274,9 +278,19 @@ ZoomControl is minus, a rolling percent, plus and fit.
 
 ### `type TOCOptions { Title string (Title heads the list of headings.) }`
 
+### `type TabBarOptions { Look TabLook (Look chooses how the chosen tab is marked.); Placement TabPlacement (Placement is the edge the bar runs along.); Justify TabJustify (Justify spreads the tabs along the bar.); Overflow TabOverflow (Overflow is the policy for tabs that do not fit.); Size TabSize (Size scales padding and glyphs.); Gap *float32 (Gap spaces the tabs apart; the theme's when nil.); ScrollState *ui.ScrollState (ScrollState shares the strip's offset with the caller.); KeepScrollbars bool (KeepScrollbars leaves the overflow bar on screen.); Closable bool (Closable puts a close button on every tab.); Addable bool (Addable puts an add button past the tabs.); AddDisabled bool (AddDisabled greys the add button out.); NoSlide bool (NoSlide paints the mark in place instead of gliding.); TabStyle func(tab ui.Element, index int, selected bool) (TabStyle styles one tab after the look is set.); Layout func(root ui.Element) (Layout sizes the bar's root.); TabLayout func(tab ui.Element, i int) (TabLayout lays out one tab.); Prefix, Suffix func(c *ui.Context) (Prefix and Suffix flank the whole strip.); Leading, Trailing func(c *ui.Context, i int, size float32) (Leading and Trailing flank one tab.); Menu func(i int) func( *ui.Menu) (Menu is a tab's context menu.); BeforeLeave func(from to int) bool (BeforeLeave vetoes a switch the user asked for.); Changed func(i int) (Changed runs once a switch was taken.); Closed func(i int) (Closed runs with the tab the user asked to close.); Added func() (Added runs when the add button was taken.); Close, Add, More string (Close, Add and More name the operation buttons.) }`
+
+### `type TabItem { Label string (Label names the tab and is its accessible name.); Icon string (Icon is a kebab icon name before the label.); Badge string (Badge counts beside the label.); Tooltip string (Tooltip is the hover text; Label when blank.); Disabled bool (Disabled keeps the tab out of reach.); NoClose bool (NoClose leaves this tab without a close button.) }`
+
 ### `type TabJustify { uint8 }`
 
+### `type TabLook { uint8 }`
+
+### `type TabOverflow { uint8 }`
+
 ### `type TabPlacement { uint8 }`
+
+### `type TabSize { uint8 }`
 
 ### `type ToTopOptions { After float32 (After is how far down the button appears.) }`
 
@@ -308,6 +322,26 @@ TabJustifyAuto keeps each bar's own spread.
 
 ### `TabJustifyStart `
 
+### `TabLookBar `
+
+### `TabLookCard `
+
+### `TabLookHighlight `
+
+### `TabLookLine TabLook`
+
+TabLookLine underlines the chosen tab.
+
+### `TabLookSegment `
+
+### `TabOverflowNone `
+
+### `TabOverflowScroll TabOverflow`
+
+TabOverflowScroll scrolls the strip and adds a menu.
+
+### `TabOverflowWrap `
+
 ### `TabPlacementAuto TabPlacement`
 
 TabPlacementAuto keeps each bar's own edge.
@@ -319,4 +353,12 @@ TabPlacementAuto keeps each bar's own edge.
 ### `TabPlacementRight `
 
 ### `TabPlacementTop `
+
+### `TabSizeLarge `
+
+### `TabSizeMedium TabSize`
+
+TabSizeMedium is the bar's own scale.
+
+### `TabSizeSmall `
 

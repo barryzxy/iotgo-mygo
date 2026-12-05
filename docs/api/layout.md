@@ -144,7 +144,7 @@ Responsive rows items at minWidth or wider, else stacks them.
 
 Reveal rises and fades content in once it shows.
 
-### `ScrollArea(c *ui.Context, content func())`
+### `ScrollArea(c *ui.Context, o ScrollAreaOptions; content func())`
 
 ScrollArea scrolls content; edge shadows fade with the offset.
 
@@ -229,6 +229,8 @@ Well is a sunken box; its content fades in.
 ### `type PageHeaderOptions { Subtitle string (Subtitle shows under the title when set.); Actions func() (Actions fill the header's end when set.) }`
 
 ### `type RailItem { Icon, Label string }`
+
+### `type ScrollAreaOptions { Horizontal bool (Horizontal scrolls sideways; the wheel moves it too.); Gap float32 (Gap spaces content out along the axis that scrolls.); KeepBars bool (KeepBars leaves the scrollbar on screen.) }`
 
 ### `type ScrollEdgeBarOptions { Style ScrollEdgeStyle; Bottom bool (Bottom docks the bar at the bottom edge.); Height float32 (Height is the bar's height in DIPs; zero is 52.); Inset float32 (Inset is the bar's edge and side gap in DIPs.); Glass glass.Glass (Glass is the bar's material in ScrollEdgeGlass; zero is regular.); Color ui.Color (Color makes the bar less see-through over glass.); Uncolored bool (Uncolored leaves glass and blur bare, without Color.); Background ui.Color (Background is what content scrolls over; unset, the theme's.) }`
 

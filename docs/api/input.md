@@ -100,6 +100,10 @@ InlineEdit turns text into an input and saves with Enter.
 
 InputGroup joins inputs and one action with shared borders.
 
+### `IntegerField(c *ui.Context, label string; value *int; o IntegerFieldOptions)`
+
+IntegerField types a whole number and nudges it by step.
+
 ### `JSONField(c *ui.Context, value *string; o JSONFieldOptions)`
 
 JSONField edits JSON and fades in validation errors.
@@ -270,6 +274,8 @@ VerifyField has a send button with a countdown.
 
 ### `type InlineEditOptions { Placeholder string (Placeholder shows while the value is empty.) }`
 
+### `type IntegerFieldOptions { Min, Max int (Min and Max bound the value.); Step int (Step is what an arrow moves by; 1 when empty.); Help, Error string (Help and Error are caller copy.) }`
+
 ### `type JSONFieldOptions { Label, Placeholder, Error string (Label, Placeholder and Error are caller copy.) }`
 
 ### `type KeyValueFieldOptions { Add, Key, Value string (Add, Key and Value are caller copy.) }`
@@ -312,7 +318,7 @@ VerifyField has a send button with a countdown.
 
 ### `type TemplateFieldOptions { Placeholder, Insert string (Placeholder and Insert are caller copy.) }`
 
-### `type TextFieldOptions { Placeholder, Help, Error string (Placeholder, Help and Error are caller copy.) }`
+### `type TextFieldOptions { Placeholder, Help, Error string (Placeholder, Help and Error are caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name inside the field.); Buffer *ui.TextBuffer (Buffer edits indexed text in place of value.) }`
 
 ### `type URLFieldOptions { Scheme, Placeholder, Error string (Scheme, Placeholder and Error are caller copy.) }`
 

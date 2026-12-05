@@ -4,6 +4,10 @@
 
 ## 组件
 
+### `HoldDanger(c *ui.Context, key string; label string; armedLabel string; armedAt *time.Time; disabled bool; busy bool; tip string)`
+
+HoldDanger 是需要两段式确认的高危按钮，确认那一次返回 true。
+
 ### `Hotkey(c *ui.Context, keys string; p HotkeyOptions)`
 
 Hotkey 将以 "+" 连接的快捷键字符串（如 "mod+shift+k"）渲染成键帽行。
@@ -12,9 +16,41 @@ Hotkey 将以 "+" 连接的快捷键字符串（如 "mod+shift+k"）渲染成键
 
 HotkeyInput 录制键盘快捷键并写入 *value，格式与 Hotkey 一致（如 "mod+shift+k"）。
 
+### `NavChildRow(c *ui.Context, key string; label string; note string; selected bool)`
+
+NavChildRow 是侧栏的二级行：父行去掉图标，note 收尾说明这一行是什么。
+
+### `NavExternal(c *ui.Context, key string; label string; iconName string)`
+
+NavExternal 是一个跳出本应用的侧栏行，末尾的外链标记是它唯一的区别。
+
+### `NavItem(c *ui.Context, key string; label string; iconName string; selected bool)`
+
+NavItem 是侧栏的一个入口行，配色与 `navigation.SideNav` 的行一致。
+
+### `NavMarkBox(c *ui.Context, el ui.Element; marked bool)`
+
+NavMarkBox 是卡片版的选中态：卡片本身已有底色，只戴得上一圈描边。
+
+### `NavMarkRow(c *ui.Context, el ui.Element; marked bool)`
+
+NavMarkRow 给被路由选中的行加上侧栏同款底色。
+
 ### `QRCode(c *ui.Context, text string; p QRCodeOptions)`
 
 QRCode 把 text 渲染为二维码位图。text 为空时绘制占位框。
+
+### `RailItem(c *ui.Context, key string; label string; iconName string; selected bool)`
+
+RailItem 是侧栏折成图标条时的单独一行。
+
+### `RailItemTip(c *ui.Context, key string; label string; tip string; iconName string; selected bool)`
+
+RailItemTip 允许 tooltip 与 label 不同，例如把状态拼进悬停文字。
+
+### `Tabs(c *ui.Context, selected *int; items []TabItem; o TabsOptions)`
+
+Tabs 画一页页签并把事件收进 TabsResult。
 
 ## 函数
 
@@ -39,6 +75,14 @@ HotkeyBinding 把 "mod+shift+k" 解析为 (ui.Modifiers, ui.Key, bool)。
 ### `type HotkeyVariant { int }`
 
 ### `type QRCodeOptions { Size float32 (Size 是渲染边长（DIP）；0 使用默认 200。); Level string (Level 是纠错等级；留空默认 "M"。可选 "L" "M" "Q" "H"。); Margin int (Margin 是四周留白模块数（放大比例内的白边）；0 使用默认 2。); Dark, Light ui.Color (Dark/Light 是前景/背景色；零值时分别回退到黑/白。); Alt string (Alt 是无障碍名；空时使用 "QR code"。) }`
+
+### `type TabItem { navigation.TabItem }`
+
+### `type TabWords { Close string; Add string; More string }`
+
+### `type TabsOptions {  navigation.TabBarOptions; Words TabWords }`
+
+### `type TabsResult { Root ui.Element; List ui.Element; Changed bool; Closed int; Added bool }`
 
 ## 常量
 
