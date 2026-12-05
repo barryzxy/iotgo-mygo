@@ -13,19 +13,29 @@ type ScrollAreaOptions struct {
 	Gap float32
 	// KeepBars leaves the scrollbar on screen.
 	KeepBars bool
+	// State keeps the offset outside the frame, e.g. across routes.
+	State *ui.ScrollState
+	// BarTop and BarBottom shorten the scroll bars, clear of overlays such as
+	// a header or a floating composer.
+	BarTop, BarBottom float32
 }
 
 // ScrollArea scrolls content; edge shadows fade with the offset.
 func ScrollArea(c *ui.Context, o ScrollAreaOptions, content func()) ui.Element {
 	t := c.Theme()
 	root := ui.Box(c).Clip()
-	st := ui.Local(root, "scroll", func() ui.ScrollState { return ui.ScrollState{} })
-	// Settle watches the axis that scrolls.
+	st := o.State
+	if st == nil {
+		st = ui.Local(root, "scroll", func() ui.ScrollState { return ui.ScrollState{} })
+	}
+	// Settle watches the axis that scrolls. A host may ask for the end with
+	// math.MaxFloat32, so compare where the container will land, not the raw
+	// request it rewrites every frame.
 	used := func() []float32 {
 		if o.Horizontal {
-			return []float32{st.X, st.MaxX}
+			return []float32{clampTo(st.X, st.MaxX), st.MaxX}
 		}
-		return []float32{st.Y, st.MaxY}
+		return []float32{clampTo(st.Y, st.MaxY), st.MaxY}
 	}
 	kit.Settle(c, root, used(), used)
 	root.Children(func() {
@@ -35,6 +45,9 @@ func ScrollArea(c *ui.Context, o ScrollAreaOptions, content func()) ui.Element {
 			view.HandleInput(wheelSideways(st))
 		}
 		view = view.Fill().TrackScroll(st)
+		if o.BarTop != 0 || o.BarBottom != 0 {
+			view = view.ScrollbarInsets(o.BarTop, 0, o.BarBottom, 0)
+		}
 		if o.Gap != 0 {
 			view = view.Gap(o.Gap)
 		}
@@ -57,6 +70,9 @@ func ScrollArea(c *ui.Context, o ScrollAreaOptions, content func()) ui.Element {
 	})
 	return root
 }
+
+// clampTo keeps a requested offset inside the extent laid out last frame.
+func clampTo(v, limit float32) float32 { return min(max(v, 0), limit) }
 
 // wheelSideways sends a wheel notch sideways.
 func wheelSideways(st *ui.ScrollState) func(ui.InputEvent) bool {

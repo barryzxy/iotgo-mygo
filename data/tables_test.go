@@ -54,6 +54,28 @@ func TestDataTable(t *testing.T) {
 	})
 }
 
+// TestDataTableSelection is why a host keeps a table's list state outside the
+// frame: the choice outlives the rebuild and the row it landed on is reported.
+func TestDataTableSelection(t *testing.T) {
+	cols := []Column{{Title: "Name"}, {Title: "Age", Width: 60, End: true}}
+	choice, picked := -1, 0
+	list := ui.ListState{Selected: &choice}
+	tt := ui.NewTester(func(c *ui.Context) {
+		list.Label = func(i int) string { return people[i][0] }
+		ui.Column(c).Fill().Children(func() {
+			DataTable(c, "People", cols, len(people), nil, func(r, col int) { ui.Text(c, people[r][col]) },
+				DataTableOptions{Fill: true, State: &list, Picked: func(int) { picked++ }}).Grow(1).MinHeight(0)
+		})
+	}, 500, 300)
+	settles(t, tt, "rows")
+	before := baseline()
+	click(t, tt, "Linus")
+	if choice != 2 || picked != 1 {
+		t.Fatalf("click: row %d, picked %d", choice, picked)
+	}
+	cues(t, before, sound.Select)
+}
+
 func compare(a, b string) int {
 	switch {
 	case a < b:

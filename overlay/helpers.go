@@ -96,17 +96,31 @@ func entries(c *ui.Context, items []MenuItem, on int, pick func(i int)) {
 	ui.Column(c).Width(t.Space(60)).Gap(t.Space(0.5)).FocusGroup(ui.Vertical).Children(func() {
 		for i, it := range items {
 			c.Key(i)
+			if it.Group != "" && (i == 0 || items[i-1].Group != it.Group) {
+				kit.Muted(c, it.Group).FontSize(t.Rem(0.75)).FontWeight(600).Padding(t.Space(1), 0, 0, 0)
+			}
 			b := kit.Press(ui.ButtonBase(c).Label(it.Label).FillWidth().Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius).Checked(i == on))
 			bg := t.SurfaceHover.Alpha(unit(b.Hovered()))
 			if i == on {
 				bg = t.Accent.Alpha(0.12)
 			}
-			b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
-				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-					if it.Icon != "" {
-						ui.Icon(c, icon.Must(it.Icon)).Size(16, 16)
-					}
-					ui.Text(c, it.Label).Grow(1).SingleLine()
+			ink := t.Text
+			if it.Disabled {
+				// A row that cannot run keeps its place and loses its colour: the
+				// menu says what the app can do, and shows which of it is out of
+				// reach right now rather than pretending the action never existed.
+				bg, ink = t.Surface, t.TextMuted.Alpha(0.6)
+			}
+			b.Disabled(it.Disabled).
+				Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
+				n := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center)
+				if it.Icon != "" {
+					n.Children(func() {
+						ui.Icon(c, icon.Must(it.Icon)).Size(16, 16).TextColor(ink)
+					})
+				}
+				n.Children(func() {
+					ui.Text(c, it.Label).Grow(1).SingleLine().TextColor(ink)
 					if it.Keys != "" {
 						kit.Muted(c, it.Keys).FontSize(t.Rem(0.8))
 					}

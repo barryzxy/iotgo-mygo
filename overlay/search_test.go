@@ -9,7 +9,7 @@ import (
 )
 
 func TestCommandPalette(t *testing.T) {
-	commands := []MenuItem{{"Open file", "", "Ctrl O"}, {"Save file", "", ""}, {"Save all", "", ""}}
+	commands := []MenuItem{{"Open file", "", "Ctrl O", "", false}, {"Save file", "", "", "", false}, {"Save all", "", "", "", false}}
 	chosen, open := -1, false
 	tt := ui.NewTester(func(c *ui.Context) {
 		ui.Text(c, "Editor")

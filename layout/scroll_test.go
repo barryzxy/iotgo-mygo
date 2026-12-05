@@ -118,6 +118,27 @@ func TestScrollAreaEdgeFollowsContent(t *testing.T) {
 	}
 }
 
+// State lets a host keep the offset between frames, e.g. across routes.
+func TestScrollAreaExternalState(t *testing.T) {
+	var st ui.ScrollState
+	area := func(c *ui.Context) {
+		ScrollArea(c, ScrollAreaOptions{State: &st}, lines(c, 60)).Size(300, 200)
+	}
+	tt := ui.NewTester(area, 300, 200)
+	tt.Scroll(150, 100, 0, 200)
+	tt.Advance(time2s)
+	if st.Y <= 0 {
+		t.Fatalf("external state stayed at %v after scrolling", st.Y)
+	}
+	kept := find(t, tt, "Line 40").Y
+	// A fresh frame reuses the state instead of its own local copy.
+	tt2 := ui.NewTester(area, 300, 200)
+	tt2.Advance(time2s)
+	if got := find(t, tt2, "Line 40").Y; got != kept {
+		t.Errorf("restored offset put Line 40 at %v, was %v", got, kept)
+	}
+}
+
 // ScrollEdgeBar reserves Inset+Height and docks content.
 func TestScrollEdgeBarExtentAndDock(t *testing.T) {
 	var def, custom float32

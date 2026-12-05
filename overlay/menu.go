@@ -7,8 +7,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MenuItem is a label, Lucide icon and shortcut text.
-type MenuItem struct{ Label, Icon, Keys string }
+// MenuItem is a label, Lucide icon, shortcut text, group heading and whether it
+// can be taken at all. Disabled keeps the row visible: hiding
+// rows the host cannot run would make the menu change shape
+// under the cursor. Such a row reads as ink on paper and takes no click.
+type MenuItem struct {
+	Label, Icon, Keys, Group string
+	Disabled                 bool
+}
 
 // Menu is a button opening a styled list of items.
 func Menu(c *ui.Context, label string, list []MenuItem, chosen *int, open *bool) ui.Element {

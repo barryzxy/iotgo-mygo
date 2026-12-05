@@ -104,6 +104,22 @@ func TestHoverCardAndRichTooltip(t *testing.T) {
 		t.Error("the tip text is not on the tip")
 	}
 	panics(t, "no text", func() { render(func(c *ui.Context) { RichTooltip(c, ui.Box(c), "x", "") }) })
+	// Most icon buttons have one line to say and no heading to put on it.
+	plain := ui.NewTester(func(c *ui.Context) {
+		a := ui.ButtonBase(c).Label("Fold").Size(100, 32)
+		RichTooltip(c, a, "", "Fold the list away")
+	}, 600, 400)
+	r = find(t, plain, "Fold")
+	plain.Move(r.X+r.W/2, r.Y+r.H/2)
+	plain.Advance(time.Second)
+	if !plain.HasText("Fold the list away") {
+		t.Fatalf("a tip with no title did not show: %q", plain.Texts())
+	}
+	if got := find(t, plain, "Fold the list away"); got.H > 2*32 {
+		// A fixed-width column would wrap this line into several; one line is the
+		// whole point of leaving the title out.
+		t.Fatalf("a tip with no title is drawn as a column %v tall", got.H)
+	}
 }
 
 func TestCoachmark(t *testing.T) {
@@ -148,7 +164,7 @@ func TestNotificationPanel(t *testing.T) {
 }
 
 func TestMenuAndContextMenu(t *testing.T) {
-	list := []MenuItem{{"Rename", "pencil", "F2"}, {"Delete", "trash-2", ""}}
+	list := []MenuItem{{"Rename", "pencil", "F2", "", false}, {"Delete", "trash-2", "", "", false}}
 	chosen, open, changed := -1, false, 0
 	tt := ui.NewTester(func(c *ui.Context) {
 		if Menu(c, "Actions", list, &chosen, &open).Changed() {

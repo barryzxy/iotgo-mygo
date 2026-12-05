@@ -44,7 +44,7 @@ func TestPromptDialogTakesValueOnOpen(t *testing.T) {
 }
 
 func TestContextMenuStaysInWindow(t *testing.T) {
-	list := []MenuItem{{"Rename", "", ""}, {"Delete", "", ""}}
+	list := []MenuItem{{"Rename", "", "", "", false}, {"Delete", "", "", "", false}}
 	chosen, open := -1, false
 	tt := ui.NewTester(func(c *ui.Context) {
 		target := ui.ButtonBase(c).Label("Canvas").Size(600, 400)
@@ -125,7 +125,7 @@ func TestSearchRevealsAfterFilter(t *testing.T) {
 }
 
 func TestPaletteForgetsHighlight(t *testing.T) {
-	commands := []MenuItem{{"Open file", "", ""}, {"Save file", "", ""}}
+	commands := []MenuItem{{"Open file", "", "", "", false}, {"Save file", "", "", "", false}}
 	chosen, open := -1, false
 	tt := ui.NewTester(func(c *ui.Context) {
 		CommandPalette(c, "Commands", commands, &chosen, &open, CommandPaletteOptions{})

@@ -49,7 +49,7 @@ func TestShareSheet(t *testing.T) {
 }
 
 func TestActionSheet(t *testing.T) {
-	actions := []MenuItem{{"Archive", "archive", ""}, {"Delete", "trash-2", ""}}
+	actions := []MenuItem{{"Archive", "archive", "", "", false}, {"Delete", "trash-2", "", "", false}}
 	chosen, open := -1, true
 	tt := ui.NewTester(func(c *ui.Context) {
 		ActionSheet(c, "Message", actions, &chosen, &open, ActionSheetOptions{})

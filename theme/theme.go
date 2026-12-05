@@ -26,6 +26,10 @@ import (
 // 自定义强调色应当不透明；A 为 0 时保留基色主题的强调色（与系统没给强调色
 // 时的处理一致）。
 type Options struct {
+	// Base 是显式起点，例如宿主强制了明暗（theme.Base(dark)）。
+	// 留空从 c.Theme() 派生。给了 Base 仍按 c.Preferences() 跟随桌面，
+	// 否则强制明暗会连同高对比与文字缩放一起丢掉。
+	Base *ui.Theme
 	// Accent 覆盖主色，同时重算 AccentHover/Pressed、Selection、Focus 与前景。
 	Accent *ui.Color
 	// FontSize 与 Radius 是绝对 DIP：设了就固定，不再随系统文字缩放变化。
@@ -43,9 +47,15 @@ type Options struct {
 // 从 c.Theme() 派生，因此跟随系统明暗、字号与高对比度；不缓存 Context，
 // 也不写回全局主题。
 func For(c *ui.Context, o Options) *ui.Theme {
-	base := c.Theme()
+	base := o.Base
 	if base == nil {
-		base = ui.LightTheme()
+		base = c.Theme()
+		if base == nil {
+			base = ui.LightTheme()
+		}
+	} else {
+		// 自己带的基色主题没跟上桌面，这里补上：强调色、高对比、文字缩放。
+		base = base.WithPreferences(c.Preferences())
 	}
 	t := *base
 	if o.Accent != nil && o.Accent.A != 0 {

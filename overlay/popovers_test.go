@@ -155,7 +155,7 @@ func TestMentionMenu(t *testing.T) {
 
 func TestSlashMenu(t *testing.T) {
 	text, chosen, open := "", -1, false
-	commands := []MenuItem{{"Heading", "heading", ""}, {"Image", "image", ""}, {"Table", "table", ""}}
+	commands := []MenuItem{{"Heading", "heading", "", "", false}, {"Image", "image", "", "", false}, {"Table", "table", "", "", false}}
 	tt := ui.NewTester(func(c *ui.Context) {
 		field := ui.TextInput(c, &text).Label("Note").Width(300)
 		if field.Changed() && strings.HasPrefix(text, "/") {
