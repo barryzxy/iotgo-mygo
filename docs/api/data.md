@@ -92,9 +92,9 @@ Feed shows cards newest first; new ones slide in.
 
 FilterBuilder edits rules; rows enter and leave.
 
-### `GridList(c *ui.Context, label string; tiles []Tile; chosen *int; o GridListOptions)`
+### `GridView(c *ui.Context, label string; tiles []Tile; chosen *int; o GridViewOptions)`
 
-GridList is a ui.GridView of chosen tiles.
+GridView is a ui.GridView of chosen tiles.
 
 ### `GroupedList(c *ui.Context, label string; groups []Group; chosen *[2]int; o GroupedListOptions)`
 
@@ -282,7 +282,7 @@ VirtualList builds rows in view; chosen may be nil.
 
 ### `type FilterBuilderOptions { Add string; Field, Op, Value, Remove string (Rule part names; each takes the rule number.) }`
 
-### `type GridListOptions { Height float32 (Height of the list; zero gives the default.) }`
+### `type GridViewOptions { Height float32 (Height of the list; zero gives the default.) }`
 
 ### `type Group { Title string; Items []string }`
 

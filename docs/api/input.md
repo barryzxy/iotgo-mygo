@@ -12,9 +12,9 @@ AddressField edits street, city, region and postal code.
 
 AdornedField has prefix and suffix slots with focus tint.
 
-### `AutoTextArea(c *ui.Context, value *string; o AutoTextAreaOptions)`
+### `TextArea(c *ui.Context, value *string; o TextAreaOptions)`
 
-AutoTextArea grows with its lines and transitions height.
+TextArea grows with its lines and transitions height.
 
 ### `AutosizeInput(c *ui.Context, value *string; o AutosizeInputOptions)`
 
@@ -196,9 +196,9 @@ SignaturePad draws pointer strokes and clears them.
 
 SlugField derives a slug from a title until locked.
 
-### `Suggest(c *ui.Context, label string; value *string; suggestions []string)`
+### `Autocomplete(c *ui.Context, label string; value *string; suggestions []string)`
 
-Suggest is a text input with filtering styled suggestions.
+Autocomplete is a text input with filtering styled suggestions.
 
 ### `TagInput(c *ui.Context, tags *[]string; draft *string; o TagInputOptions)`
 
@@ -208,9 +208,9 @@ TagInput adds chips with Enter or comma.
 
 TemplateField inserts variable tokens from a menu.
 
-### `TextBox(c *ui.Context, value *string; o TextBoxOptions)`
+### `TextInput(c *ui.Context, value *string; o TextInputOptions)`
 
-TextBox is a bordered input with nothing wrapped around it. The element it
+TextInput is a bordered input with nothing wrapped around it. The element it
 
 ### `TextField(c *ui.Context, label string; value *string; o TextFieldOptions)`
 
@@ -240,7 +240,7 @@ VerifyField has a send button with a countdown.
 
 ### `type AdornedFieldOptions { Placeholder string (Placeholder is caller copy.) }`
 
-### `type AutoTextAreaOptions { MinLines, MaxLines int (MinLines and MaxLines bound height; zero is 3-8.); Placeholder string }`
+### `type TextAreaOptions { MinLines, MaxLines int (MinLines and MaxLines bound height; zero is 3-8.); Placeholder string }`
 
 ### `type AutosizeInputOptions { Placeholder string (Placeholder is caller copy; MinWidth and MaxWidth bound the field.); MinWidth, MaxWidth float32 }`
 
@@ -322,7 +322,7 @@ VerifyField has a send button with a countdown.
 
 ### `type TemplateFieldOptions { Placeholder, Insert string (Placeholder and Insert are caller copy.) }`
 
-### `type TextBoxOptions { Placeholder string (Placeholder is what an empty field shows; caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name painted inside the field. It is); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.) }`
+### `type TextInputOptions { Placeholder string (Placeholder is what an empty field shows; caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name painted inside the field. It is); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.) }`
 
 ### `type TextFieldOptions { Placeholder, Help, Error string (Placeholder, Help and Error are caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name inside the field.); Buffer *ui.TextBuffer (Buffer edits indexed text in place of value.); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.) }`
 

@@ -108,9 +108,9 @@ Option is a radio whose dot scales in.
 
 OptionCard is a radio card with an animated border.
 
-### `OptionGroup(c *ui.Context, label string; options []string; selected *string; o OptionGroupOptions)`
+### `RadioGroup(c *ui.Context, label string; options []string; selected *string; o RadioGroupOptions)`
 
-OptionGroup is radios in a row or column.
+RadioGroup is radios in a row or column.
 
 ### `OptionTiles(c *ui.Context, label string; tiles []Tile; selected *[]string)`
 
@@ -230,7 +230,7 @@ YesNo is joined buttons; -1 unanswered, 0 no, 1 yes.
 
 ### `type NumberStepperOptions { Format string (Format writes the value; "%.0f" when empty.); Decrease, Increase string (Decrease and Increase format the button names; "Decrease %s".) }`
 
-### `type OptionGroupOptions { Row bool (Row lays the options out side by side.) }`
+### `type RadioGroupOptions { Row bool (Row lays the options out side by side.) }`
 
 ### `type PickNOptions { Refused func() (Refused runs when a choice past n is refused.) }`
 
