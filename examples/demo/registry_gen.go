@@ -1173,6 +1173,7 @@ var comps = []comp{
 	{"layout", "SidebarLayout", "open *bool; side func(); main func()", "SidebarLayout puts a side column by main; side springs open.", layout.SidebarLayout},
 	{"layout", "SplitPane", "size *float32; first func(); second func()", "SplitPane sets two panes side by side; *size is width.", layout.SplitPane},
 	{"layout", "SplitStack", "size *float32; first func(); second func()", "SplitStack holds two panes stacked; *size is the first's height.", layout.SplitStack},
+	{"layout", "Spoiler", "o SpoilerOptions; body func()", "Spoiler cuts body at MaxHeight, fading its last lines out, and adds a", layout.Spoiler},
 	{"layout", "Stack", "gap float32; content func()", "Stack is a column gapped in theme units; size animates.", layout.Stack},
 	{"layout", "Stage", "w float32; h float32; content func()", "Stage scales fixed-size content to fit, letterboxed; scale springs.", layout.Stage},
 	{"layout", "StickyHeader", "header func(); content func()", "StickyHeader tops a scroll; its shadow fades in once scrolled.", layout.StickyHeader},

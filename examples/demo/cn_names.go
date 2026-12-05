@@ -656,6 +656,7 @@ var cnNames = map[string]string{
 	"layout.SidebarLayout": "侧栏布局",
 	"layout.SplitPane":     "分屏",
 	"layout.SplitStack":    "分叠",
+	"layout.Spoiler":       "溢出展开",
 	"layout.Stack":         "堆叠",
 	"layout.Stage":         "舞台",
 	"layout.StickyHeader":  "粘性头部",
