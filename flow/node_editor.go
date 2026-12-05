@@ -26,6 +26,8 @@ type NodeEditorOptions struct {
 	EdgeKind EdgeKind
 	// Background is the canvas color; zero uses the surface.
 	Background ui.Color
+	// Grid paints a lattice under the nodes; GridNone leaves it plain.
+	Grid GridKind
 	// Change runs on the UI thread after an edit lands.
 	Change func()
 	// Controls builds floating panels over the canvas, as React Flow's
@@ -67,7 +69,7 @@ func NodeEditor(c *ui.Context, label string, g *FlowGraph, o NodeEditorOptions) 
 		canvas.Cursor(cursorOf(st))
 		canvas.Draw(func(p *ui.Painter, r ui.Rect) {
 			st.vw, st.vh = float64(r.W), float64(r.H)
-			paint(p, view{cam: st.cam, r: r, t: *t, col: theme.Palette(c), kind: o.EdgeKind}, g, st)
+			paint(p, view{cam: st.cam, r: r, t: *t, col: theme.Palette(c), kind: o.EdgeKind, grid: o.Grid}, g, st)
 		})
 		if o.Controls != nil {
 			ui.Box(c).Absolute().Top(0).Right(0).Bottom(0).Left(0).PassThrough().Fill().Children(func() {
