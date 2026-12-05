@@ -21,7 +21,11 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/chart"
+	"github.com/barryzxy/iotgo-mygo/content"
+	"github.com/barryzxy/iotgo-mygo/dashboard"
 	"github.com/barryzxy/iotgo-mygo/display"
+	"github.com/barryzxy/iotgo-mygo/finance"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/navigation"
 	"github.com/barryzxy/iotgo-mygo/theme"
@@ -58,6 +62,41 @@ func shots() []shot {
 		{"pager", func(c *ui.Context) {
 			page := 2
 			navigation.Pager(c, "分页", &page, 8, navigation.PagerOptions{})
+		}},
+		// 以下六件是反射造参满足不了领域不变量的高约束组件（demo 里只能显示
+		// 占位卡），手写合法 fixture 补进样张，纳入 TestShotsRender 的视觉回归网。
+		{"depth", func(c *ui.Context) {
+			finance.Depth(c,
+				[]finance.BookLevel{{Price: 100, Amount: 12}, {Price: 98, Amount: 20}},
+				[]finance.BookLevel{{Price: 102, Amount: 15}, {Price: 105, Amount: 9}},
+				"USDT", finance.DepthOptions{})
+		}},
+		{"allocation", func(c *ui.Context) {
+			finance.Allocation(c, "资产配置", []finance.AllocationPart{
+				{Name: "股票", Share: 0.5}, {Name: "债券", Share: 0.3}, {Name: "现金", Share: 0.2},
+			})
+		}},
+		{"zoomchart", func(c *ui.Context) {
+			from, to := 1, 4
+			chart.ZoomChart(c, "周成交", []string{"一", "二", "三", "四", "五"},
+				[]chart.Series{{Name: "量", Values: []float64{3, 5, 4, 7, 6}}}, &from, &to, chart.ZoomChartOptions{})
+		}},
+		{"weekdaybars", func(c *ui.Context) {
+			at := 2
+			chart.WeekdayBars(c, "每日活跃", []chart.Series{
+				{Name: "本周", Values: []float64{4, 6, 5, 8, 7, 3, 2}},
+				{Name: "上周", Values: []float64{3, 5, 6, 7, 5, 4, 3}},
+			}, &at, chart.WeekdayBarsOptions{})
+		}},
+		{"anomaly", func(c *ui.Context) {
+			dashboard.Anomaly(c, []dashboard.Point{
+				{Label: "00:00", Value: 10}, {Label: "01:00", Value: 12},
+				{Label: "02:00", Value: 48}, {Label: "03:00", Value: 11},
+			}, []int{2}, dashboard.AnomalyOptions{})
+		}},
+		{"apirow", func(c *ui.Context) {
+			content.APIRow(c, "GET", "/v1/devices", "列出全部设备", content.APIRowOptions{})
+			content.APIRow(c, "POST", "/v1/devices", "新建设备", content.APIRowOptions{Deprecated: true})
 		}},
 	}
 }
