@@ -8,15 +8,23 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+// 相对时间读的是时钟，所以测试把 Tester 的时钟钉在 base 上：用 time.Now() 起算的
+// 将来那一档会差上不到一秒，取整就少一分钟，跑得快慢决定结果。
+var clockBase = time.Unix(1700000000, 0)
+
+func newClockView(t *testing.T, when time.Time, o RelativeTimeOptions) *ui.Tester {
+	t.Helper()
+	return ui.NewTesterWith(func(c *ui.Context) { RelativeTime(c, when, o) }, 300, 200,
+		ui.TesterOptions{Now: clockBase})
+}
+
 func TestRelativeTime(t *testing.T) {
-	when := time.Now().Add(-3 * time.Minute)
-	tt := ui.NewTester(func(c *ui.Context) { RelativeTime(c, when, RelativeTimeOptions{}) }, 300, 200)
+	when := clockBase.Add(-3 * time.Minute)
+	tt := newClockView(t, when, RelativeTimeOptions{})
 	find(t, tt, "3 min ago")
 	tt.Advance(4 * time.Minute)
 	find(t, tt, "7 min ago")
-	custom := ui.NewTester(func(c *ui.Context) {
-		RelativeTime(c, when, RelativeTimeOptions{Minute: "分钟", AgoSuffix: " 前"})
-	}, 300, 200)
+	custom := newClockView(t, when, RelativeTimeOptions{Minute: "分钟", AgoSuffix: " 前"})
 	if !custom.HasText("分钟") {
 		t.Errorf("custom units %q", custom.Texts())
 	}
@@ -24,8 +32,8 @@ func TestRelativeTime(t *testing.T) {
 
 func TestRelativeTimeBoundaries(t *testing.T) {
 	t.Run("future unit", func(t *testing.T) {
-		when := time.Now().Add(65 * time.Minute)
-		tt := ui.NewTester(func(c *ui.Context) { RelativeTime(c, when, RelativeTimeOptions{}) }, 300, 200)
+		when := clockBase.Add(65 * time.Minute)
+		tt := newClockView(t, when, RelativeTimeOptions{})
 		find(t, tt, "in 1 hr")
 		tt.Advance(10 * time.Minute)
 		if !tt.HasText("in 55 min") {
@@ -33,8 +41,8 @@ func TestRelativeTimeBoundaries(t *testing.T) {
 		}
 	})
 	t.Run("past unit", func(t *testing.T) {
-		when := time.Now().Add(-61 * time.Minute)
-		tt := ui.NewTester(func(c *ui.Context) { RelativeTime(c, when, RelativeTimeOptions{}) }, 300, 200)
+		when := clockBase.Add(-61 * time.Minute)
+		tt := newClockView(t, when, RelativeTimeOptions{})
 		find(t, tt, "1 hr ago")
 		tt.Advance(59 * time.Minute)
 		if !tt.HasText("2 hr ago") {
