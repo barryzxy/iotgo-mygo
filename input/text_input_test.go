@@ -6,13 +6,13 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// A TextBox hands back the node that takes the typing, so what an app chains
+// A TextInput hands back the node that takes the typing, so what an app chains
 // onto it (name, placeholder, mask, Enter) lands on a node that reads them
 // rather than dying on a wrapper.
-func TestTextBoxIsTheEditableNode(t *testing.T) {
+func TestTextInputIsTheEditableNode(t *testing.T) {
 	value, submitted := "", 0
 	tt := ui.NewTester(func(c *ui.Context) {
-		field := TextBox(c, &value, TextBoxOptions{Placeholder: "name@example.com"}).
+		field := TextInput(c, &value, TextInputOptions{Placeholder: "name@example.com"}).
 			Label("Email").Password()
 		if field.Submitted() {
 			submitted++
@@ -41,10 +41,10 @@ func TestTextBoxIsTheEditableNode(t *testing.T) {
 
 // Painting the icon over the field must not take the field away: the caret
 // still lands on the node and the text still gets through.
-func TestTextBoxLeadingIcon(t *testing.T) {
+func TestTextInputLeadingIcon(t *testing.T) {
 	value := ""
 	tt := ui.NewTester(func(c *ui.Context) {
-		TextBox(c, &value, TextBoxOptions{Placeholder: "Search", LeadingIcon: "search"}).Label("Search")
+		TextInput(c, &value, TextInputOptions{Placeholder: "Search", LeadingIcon: "search"}).Label("Search")
 	}, 400, 240)
 	info, ok := tt.Access("Search")
 	if !ok {

@@ -7,8 +7,8 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TextBoxOptions tune a TextBox.
-type TextBoxOptions struct {
+// TextInputOptions tune a TextInput.
+type TextInputOptions struct {
 	// Placeholder is what an empty field shows; caller copy.
 	Placeholder string
 	// LeadingIcon is a kebab icon name painted inside the field. It is
@@ -18,7 +18,7 @@ type TextBoxOptions struct {
 	ReadOnly bool
 }
 
-// TextBox is a bordered input with nothing wrapped around it. The element it
+// TextInput is a bordered input with nothing wrapped around it. The element it
 // returns is the node that takes the typing, so the methods an app chains -
 // Label, Placeholder, Password, Changed and Submitted - land where they work.
 // TextField wraps its input in a labelled column, which loses them. Key the
@@ -29,9 +29,9 @@ type TextBoxOptions struct {
 // three come out of a toolbar row the same height. components keeps that as a
 // test, since the number itself is a line box plus Space(1.5) plus the border's
 // DIP and no token spells it out.
-func TextBox(c *ui.Context, value *string, o TextBoxOptions) ui.Element {
+func TextInput(c *ui.Context, value *string, o TextInputOptions) ui.Element {
 	if value == nil {
-		panic("input: TextBox needs a value")
+		panic("input: TextInput needs a value")
 	}
 	t := c.Theme()
 	in := ui.TextInputBase(c, value).Placeholder(o.Placeholder)

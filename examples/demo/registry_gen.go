@@ -1101,7 +1101,7 @@ var comps = []comp{
 	{"input", "Suggest", "label string; value *string; suggestions []string", "Suggest is a text input with filtering styled suggestions.", input.Suggest},
 	{"input", "TagInput", "tags *[]string; draft *string; o TagInputOptions", "TagInput adds chips with Enter or comma.", input.TagInput},
 	{"input", "TemplateField", "label string; value *string; variables []string; o TemplateFieldOptions", "TemplateField inserts variable tokens from a menu.", input.TemplateField},
-	{"input", "TextBox", "value *string; o TextBoxOptions", "TextBox is a bordered input with nothing wrapped around it. The element it", input.TextBox},
+	{"input", "TextInput", "value *string; o TextInputOptions", "TextInput is a bordered input with nothing wrapped around it. The element it", input.TextInput},
 	{"input", "TextField", "label string; value *string; o TextFieldOptions", "TextField is a labeled input with a shaking error.", input.TextField},
 	{"input", "URLField", "label string; value *string; o URLFieldOptions", "URLField keeps a scheme and validates hosts on blur.", input.URLField},
 	{"input", "UnderlineField", "label string; value *string; o UnderlineFieldOptions", "UnderlineField grows an underline from its center on focus.", input.UnderlineField},

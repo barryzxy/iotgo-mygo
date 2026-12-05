@@ -21,7 +21,7 @@ func facesRow(spacing float32, s, sel *string) *ui.Tester {
 			}
 		}
 		ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
-			input.TextBox(c.Key("face-field"), s, input.TextBoxOptions{}).Label("face-field")
+			input.TextInput(c.Key("face-field"), s, input.TextInputOptions{}).Label("face-field")
 			ChooseFixed[string](c, "face-list", "face-list", 120, sel,
 				[]string{"cloud"}, func(v string) string { return v })
 			button.Button(c, "face-go", button.ButtonOptions{}).Label("face-go")

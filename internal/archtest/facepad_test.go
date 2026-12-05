@@ -16,9 +16,9 @@ import (
 // 但单一权威就此断掉。这条正向扫描守接线本身：这几个文件一旦不再引用 ControlPadY，
 // 直接失败并指名道姓。
 var faceWiring = []string{
-	"button/helpers.go", // 文字脸基底
-	"input/text_box.go", // 输入框触发脸
-	"choice/popup.go",   // 下拉触发脸
+	"button/helpers.go",   // 文字脸基底
+	"input/text_input.go", // 输入框触发脸
+	"choice/popup.go",     // 下拉触发脸
 }
 
 func TestFaceConsumersUseControlPadToken(t *testing.T) {
