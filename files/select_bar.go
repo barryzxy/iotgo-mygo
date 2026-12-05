@@ -57,7 +57,7 @@ func SelectBar(c *ui.Context, count int, action *SelectAction, o SelectBarOption
 			b.Background(b.AnimateColor("bg", fg.Alpha(0.12*unit(b.Hovered())), ui.Snappy)).TextColor(it.ink)
 			b.Children(func() {
 				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, icon.Must(it.glyph)).Size(14, 14).Shrink(0)
+					ui.Icon(c, icon.Must(it.glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0)
 					ui.Text(c, it.name).FontSize(t.Rem(0.8)).Shrink(0)
 				})
 			})

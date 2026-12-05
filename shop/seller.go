@@ -56,7 +56,7 @@ func Seller(c *ui.Context, name string, rating float64, followed *bool, o Seller
 		b.TextColor(b.AnimateColor("ink", t.AccentText.Mix(t.Text, unit(*followed)), ui.Snappy))
 		b.Children(func() {
 			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(3)).Children(func() {
-				ui.Icon(c, icon.Must(glyph)).Size(14, 14).ContentTransition(ui.ContentTransition{})
+				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).ContentTransition(ui.ContentTransition{})
 				ui.Text(c, name).FontSize(t.Rem(0.85)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{})
 			})
 		})

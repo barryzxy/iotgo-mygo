@@ -41,7 +41,7 @@ func WidgetGrid(c *ui.Context, titles *[]string, o WidgetGridOptions) ui.Element
 			kit.Stagger(c, root, tile, i).Children(func() {
 				ink := palette(t, i)
 				ui.Box(c).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).TextColor(ink).
-					Children(func() { ui.Icon(c, icon.Must("layout-dashboard")).Size(14, 14) })
+					Children(func() { ui.Icon(c, icon.Must("layout-dashboard")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 				ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.25)).Children(func() {
 					ui.Text(c, title).Bold().FontSize(t.Rem(0.85)).FillWidth().SingleLine()
 					kit.Muted(c, o.Hint).FontSize(t.Rem(0.7)).FillWidth().SingleLine()

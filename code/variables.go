@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -27,7 +28,7 @@ func Variables(c *ui.Context, label string, vars []Variable) ui.Element {
 	root := kit.Card(c).FillWidth().Padding(t.Space(1), t.Space(1), t.Space(2), t.Space(1)).Role(ui.RoleTree).Label(label)
 	root.Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2)).Children(func() {
-			ui.Icon(c, icon.Must("braces")).Size(14, 14).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("braces")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted)
 			ui.Text(c, label).FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
 			kit.Numeric(c, fmt.Sprint(len(vars))).FontSize(t.Rem(0.75)).TextColor(t.TextMuted)
 		})
@@ -70,7 +71,7 @@ func variableRows(c *ui.Context, root ui.Element, vars []Variable, depth int) {
 				Radius(t.Radius).Role(ui.RoleTreeItem).Expanded(*open))
 			btn.Background(btn.AnimateColor("bg", t.SurfaceHover.Alpha(unit(btn.Hovered())), ui.Snappy)).Children(func() {
 				ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					ch := ui.Icon(c, icon.Must("chevron-right")).Size(14, 14).Shrink(0).TextColor(t.TextMuted)
+					ch := ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
 					ch.Rotate(90 * ch.AnimateTo("turn", unit(*open), ui.Snappy))
 					variableText(c, v)
 				})

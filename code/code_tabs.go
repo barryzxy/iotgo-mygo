@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -48,7 +49,7 @@ func CodeTabs(c *ui.Context, files []CodeFile, current *int) ui.Element {
 				})
 				b.Children(func() {
 					ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-						ui.Icon(c, icon.Must(glyphFor(f.Name))).Size(14, 14).Shrink(0)
+						ui.Icon(c, icon.Must(glyphFor(f.Name))).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0)
 						ui.Text(c, f.Name).Font("monospace").FontSize(t.Rem(0.8)).Shrink(0)
 					})
 				})

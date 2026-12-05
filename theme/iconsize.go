@@ -10,3 +10,9 @@ package theme
 // 故这里刻意钉死为 16，不进 Space 体系。需要随字号走的大图标另有去处（链式
 // t.Space 自行给定），此常量只服务「小而密」这一档。
 const IconSizePx float32 = 16
+
+// IconSizeSmallPx 是「小」这一档图标的边长（DIP）：面包屑分隔符、代码行的状态
+// 点、变量/分支标记等嵌在密行里的图标比 16 再小一号，用它是为了在同样密集的行里
+// 少占横向空间。与 IconSizePx 一样是绝对像素、不进 Space 体系，理由同上；只收
+// 图标（ui.Icon）这一类，颜色色块等恰好同尺寸的方框不在此列，仍写各自的数。
+const IconSizeSmallPx float32 = 14

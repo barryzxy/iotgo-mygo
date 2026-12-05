@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -87,7 +88,7 @@ func Console(c *ui.Context, label string, entries []LogEntry, filter *int, o Con
 				row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(3)).
 					Background(inks[e.Level].Alpha(0.07 * unit(e.Level != LevelLog))).Transition(rowExit)
 				kit.Stagger(c, root, row, shown).Children(func() {
-					ui.Icon(c, icon.Must(glyphs[e.Level])).Size(14, 14).TextColor(inks[e.Level]).Shrink(0)
+					ui.Icon(c, icon.Must(glyphs[e.Level])).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(inks[e.Level]).Shrink(0)
 					txt := ui.Text(c, e.Text).Font("monospace").FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).Wrap()
 					if e.Level == LevelError {
 						txt.TextColor(t.Danger)

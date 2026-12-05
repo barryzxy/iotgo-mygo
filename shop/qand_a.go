@@ -87,7 +87,7 @@ func QandA(c *ui.Context, questions *[]Question, draft *string, o QandAOptions) 
 			ask = addButton(c, o.Ask).Disabled(strings.TrimSpace(*draft) == "")
 			ask.Children(func() {
 				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, icon.Must("send-horizontal")).Size(14, 14)
+					ui.Icon(c, icon.Must("send-horizontal")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx)
 					ui.Text(c, o.Ask).Bold().Shrink(0)
 				})
 			})

@@ -71,7 +71,7 @@ func Base64Tool(c *ui.Context, label string, text *string, encode *bool, o Base6
 				Background(t.Surface).Border(1, t.Border).Radius(t.Radius).Children(func() {
 				switch {
 				case err != nil:
-					ui.Icon(c, icon.Must("circle-x")).Size(14, 14).Shrink(0).TextColor(t.Danger)
+					ui.Icon(c, icon.Must("circle-x")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.Danger)
 					ui.Text(c, o.Invalid).FontSize(t.Rem(0.85)).TextColor(t.Danger).Grow(1)
 				default:
 					ui.Text(c, out).Font("monospace").FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).Wrap().ContentTransition(ui.ContentTransition{})

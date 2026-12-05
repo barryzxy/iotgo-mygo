@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 	"strconv"
 
@@ -71,7 +72,7 @@ func ProductCard(c *ui.Context, p Product, currency string, added *bool, o Produ
 			ink := t.Accent.Mix(t.AccentHover, unit(add.Hovered())).Mix(t.Success, unit(*added))
 			add.Background(add.AnimateColor("bg", ink, ui.Snappy)).TextColor(t.AccentText).Children(func() {
 				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, icon.Must(glyph)).Size(14, 14).ContentTransition(ui.ContentTransition{})
+					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).ContentTransition(ui.ContentTransition{})
 					ui.Text(c, name).Bold().Shrink(0).ContentTransition(ui.ContentTransition{})
 				})
 			})

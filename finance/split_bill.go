@@ -2,6 +2,7 @@ package finance
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -43,7 +44,7 @@ func SplitBill(c *ui.Context, total float64, people *int, currency string, o Spl
 							}
 							face.Transition(ui.ElementTransition{Animation: &ui.Bouncy, Enter: &ui.Motion{Scale: 0.4},
 								Exit: &ui.Motion{Scale: 0.4}})
-							face.Children(func() { ui.Icon(c, icon.Must("user")).Size(14, 14) })
+							face.Children(func() { ui.Icon(c, icon.Must("user")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 						}
 						if *people > shown {
 							c.Key("more")
@@ -65,7 +66,7 @@ func SplitBill(c *ui.Context, total float64, people *int, currency string, o Spl
 							b := kit.Press(ui.ButtonBase(c).Label(step.name).Tooltip(step.name).Size(t.Space(8), t.Space(8)).
 								Center().Radius(999)).Disabled(!can)
 							b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
-							b.Children(func() { ui.Icon(c, icon.Must(step.glyph)).Size(14, 14) })
+							b.Children(func() { ui.Icon(c, icon.Must(step.glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 							if step.delta < 0 {
 								kit.Numeric(c, fmt.Sprint(*people)).Bold().MinWidth(t.Space(6)).TextAlign(ui.Center).
 									ContentTransition(ui.ContentTransition{Numeric: true})

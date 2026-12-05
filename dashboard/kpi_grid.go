@@ -38,7 +38,7 @@ func KPIGrid(c *ui.Context, tiles []KPI) ui.Element {
 			kit.Stagger(c, root, box, i).Children(func() {
 				ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).TextColor(t.TextMuted).Children(func() {
 					if tile.Icon != "" {
-						ui.Icon(c, icon.Must(tile.Icon)).Size(14, 14).Shrink(0)
+						ui.Icon(c, icon.Must(tile.Icon)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0)
 					}
 					kit.Muted(c, tile.Label).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).SingleLine()
 				})

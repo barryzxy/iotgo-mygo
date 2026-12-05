@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 	"strings"
 	"time"
@@ -89,14 +90,14 @@ func UnixTime(c *ui.Context, label string, epoch *int64, o UnixTimeOptions) (roo
 			})
 			if *bad != "" {
 				ui.Row(c).Key("bad").Gap(t.Space(1.5)).AlignItems(ui.Center).Transition(kit.Enter).Children(func() {
-					ui.Icon(c, icon.Must("circle-x")).Size(14, 14).TextColor(t.Danger)
+					ui.Icon(c, icon.Must("circle-x")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.Danger)
 					ui.Text(c, *bad).FontSize(t.Rem(0.8)).TextColor(t.Danger)
 				})
 				return
 			}
 			at := time.Unix(*epoch, 0).UTC()
 			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2)).Radius(t.Radius).Background(t.Surface).Children(func() {
-				ui.Icon(c, icon.Must("calendar")).Size(14, 14).Shrink(0).TextColor(t.Accent)
+				ui.Icon(c, icon.Must("calendar")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.Accent)
 				ui.Text(c, o.FormatLong(at)).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine().ContentTransition(ui.ContentTransition{})
 				kit.Muted(c, o.FormatSince(c.Now(), at)).FontSize(t.Rem(0.8)).Shrink(0)
 			})

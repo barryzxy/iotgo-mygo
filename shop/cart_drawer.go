@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math/big"
 	"strconv"
 
@@ -79,7 +80,7 @@ func CartDrawer(c *ui.Context, items []CartItem, currency string, checkout *bool
 			send.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy)).TextColor(t.AccentText).Children(func() {
 				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
 					ui.Text(c, o.Checkout).Bold().Shrink(0)
-					arrow := ui.Icon(c, icon.Must("arrow-right")).Size(14, 14)
+					arrow := ui.Icon(c, icon.Must("arrow-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx)
 					arrow.Translate(arrow.AnimateTo("nudge", t.Space(1)*unit(send.Hovered()), ui.Snappy), 0)
 				})
 			})

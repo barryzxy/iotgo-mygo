@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/display"
@@ -61,12 +62,12 @@ func ShareDialog(c *ui.Context, label string, people []SharePerson, link string,
 			BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
 			ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 				ui.Box(c).Size(t.Space(6), t.Space(6)).Center().Radius(999).Background(t.Success.Alpha(0.14)).TextColor(t.Success).
-					Children(func() { ui.Icon(c, icon.Must("globe")).Size(14, 14) })
+					Children(func() { ui.Icon(c, icon.Must("globe")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 				ui.Text(c, o.Anyone).FontSize(t.Rem(0.8))
 			})
 			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(2.5)).
 				Background(t.Background).Border(1, t.Border).Radius(t.Radius).Children(func() {
-				ui.Icon(c, icon.Must("link")).Size(14, 14).Shrink(0).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("link")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
 				ui.Text(c, link).Font("monospace").FontSize(t.Rem(0.75)).Grow(1).MinWidth(0).SingleLine()
 				copy = button.CopyButton(c, o.Copy, link)
 			})

@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -57,7 +58,7 @@ func ColumnBrowser(c *ui.Context, label string, columns [][]string, selected *[]
 								if last {
 									glyph = glyphFor(name)
 								}
-								ui.Icon(c, icon.Must(glyph)).Size(14, 14).Shrink(0)
+								ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0)
 								ui.Text(c, name).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).SingleLine()
 								if !last {
 									ui.Icon(c, icon.Must("chevron-right")).Size(12, 12).Shrink(0).Opacity(0.6)

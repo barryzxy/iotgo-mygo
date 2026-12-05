@@ -1,6 +1,7 @@
 package files
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -46,7 +47,7 @@ func RenameRow(c *ui.Context, name *string) ui.Element {
 		} else {
 			*last = *name
 		}
-		mark := ui.Icon(c, icon.Must("pencil")).Size(14, 14).Shrink(0).TextColor(t.TextMuted)
+		mark := ui.Icon(c, icon.Must("pencil")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
 		mark.Opacity(mark.AnimateTo("hover", 0.4+0.6*unit(root.Hovered()), ui.Snappy))
 	})
 	return root

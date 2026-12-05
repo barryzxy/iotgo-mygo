@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -50,7 +51,7 @@ func Bundle(c *ui.Context, items []Product, selected *[]bool, currency string, o
 			for i, p := range items {
 				c.Key(p.Name)
 				if i > 0 {
-					ui.Icon(c, icon.Must("plus")).Size(14, 14).TextColor(t.TextMuted)
+					ui.Icon(c, icon.Must("plus")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted)
 				}
 				img := thumb(c, p.Image, t.Space(14))
 				img.Opacity(img.AnimateTo("dim", 0.35+0.65*unit((*selected)[i]), ui.Snappy))

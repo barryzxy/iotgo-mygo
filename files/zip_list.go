@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 	"strconv"
 
@@ -60,7 +61,7 @@ func ZipList(c *ui.Context, label string, entries []ZipEntry, opened *int, o Zip
 					row.Background(row.AnimateColor("bg", t.SurfaceHover.Alpha(unit(row.Hovered())).Mix(t.Accent.Alpha(0.1), unit(on)), ui.Snappy))
 					row.Children(func() {
 						ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-							ch := ui.Icon(c, icon.Must("chevron-right")).Size(14, 14).Shrink(0).TextColor(t.TextMuted)
+							ch := ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
 							ch.Rotate(90 * ch.AnimateTo("turn", unit(on), ui.Snappy))
 							fileTile(c, FileItem{Name: e.Name}, t.Space(6))
 							ui.Text(c, e.Name).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()

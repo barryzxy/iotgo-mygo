@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 	"strings"
 
@@ -68,7 +69,7 @@ func BranchPicker(c *ui.Context, label string, branches []Branch, current *int, 
 						if on {
 							ink = t.Accent
 						}
-						ui.Icon(c, icon.Must("git-branch")).Size(14, 14).Shrink(0).TextColor(ink)
+						ui.Icon(c, icon.Must("git-branch")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(ink)
 						ui.RichText(c, kit.Marked(t, b.Name, lo, hi)...).Font("monospace").FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
 						if b.Ahead > 0 {
 							kit.Numeric(c, "↑"+strconv.Itoa(b.Ahead)).FontSize(t.Rem(0.7)).TextColor(t.Success).Shrink(0)

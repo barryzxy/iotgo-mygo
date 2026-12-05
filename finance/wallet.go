@@ -2,6 +2,7 @@ package finance
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 	"strconv"
 
@@ -77,7 +78,7 @@ func Wallet(c *ui.Context, coins []Coin, currency string, sent *int, o WalletOpt
 						Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999).Border(1, t.Border))
 					send.Background(send.AnimateColor("bg", t.Accent.Alpha(0.12*unit(send.Hovered())), ui.Snappy)).
 						TextColor(send.AnimateColor("ink", t.Text.Mix(t.Accent, unit(send.Hovered())), ui.Snappy))
-					send.Children(func() { ui.Icon(c, icon.Must("send")).Size(14, 14) })
+					send.Children(func() { ui.Icon(c, icon.Must("send")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 				})
 				if send.Clicked() {
 					*sent = i

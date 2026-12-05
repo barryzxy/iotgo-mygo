@@ -25,7 +25,7 @@ func CardHead(c *ui.Context, glyph, title string, trailing func()) {
 	t := c.Theme()
 	ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).
 		BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-		ui.Icon(c, icon.Must(glyph)).Size(14, 14).Shrink(0).TextColor(t.TextMuted)
+		ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
 		ui.Text(c, title).FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
 		if trailing != nil {
 			trailing()

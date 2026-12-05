@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -84,7 +85,7 @@ func Conflict(c *ui.Context, label string, mine, theirs FileItem, choice *Confli
 				b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
 				b.Children(func() {
 					ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-						ui.Icon(c, icon.Must(it.glyph)).Size(14, 14).Shrink(0)
+						ui.Icon(c, icon.Must(it.glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0)
 						ui.Text(c, it.name).FontSize(t.Rem(0.8)).Bold().Shrink(0)
 					})
 				})

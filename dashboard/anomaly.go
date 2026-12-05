@@ -87,7 +87,7 @@ func Anomaly(c *ui.Context, points []Point, flags []int, o AnomalyOptions) ui.El
 					row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius).
 						Background(t.Danger.Alpha(0.06))
 					kit.Stagger(c, list, row, i).Children(func() {
-						ui.Icon(c, icon.Must("triangle-alert")).Size(14, 14).Shrink(0).TextColor(t.Danger)
+						ui.Icon(c, icon.Must("triangle-alert")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.Danger)
 						ui.Text(c, point.Label).FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
 						kit.Numeric(c, number(c, point.Value)).FontSize(t.Rem(0.8)).Shrink(0)
 					})

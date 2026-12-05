@@ -66,7 +66,7 @@ func StackTrace(c *ui.Context, message string, list []StackFrame, open *bool, o 
 				BorderWidth(1, 0, 0, 0).BorderColor(t.Border))
 			toggle.Background(toggle.AnimateColor("bg", t.SurfaceHover.Alpha(unit(toggle.Hovered())), ui.Snappy)).Children(func() {
 				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					ch := ui.Icon(c, icon.Must("chevron-right")).Size(14, 14).TextColor(t.TextMuted)
+					ch := ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted)
 					ch.Rotate(90 * ch.AnimateTo("turn", unit(*open), ui.Snappy))
 					kit.Muted(c, label).FontSize(t.Rem(0.8)).Shrink(0)
 				})

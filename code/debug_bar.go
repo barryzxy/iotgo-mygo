@@ -1,6 +1,7 @@
 package code
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -30,7 +31,7 @@ func DebugBar(c *ui.Context, running bool, o DebugBarOptions) (root, cont, over,
 		Role(ui.RoleToolbar).Label("Debug")
 	kit.Arrive(root, ui.Pose{Y: -t.Space(2), Fade: 1}, 0)
 	root.Children(func() {
-		ui.Icon(c, icon.Must("grip-vertical")).Size(14, 14).TextColor(t.TextMuted.Alpha(0.6))
+		ui.Icon(c, icon.Must("grip-vertical")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted.Alpha(0.6))
 		status, ink := o.Paused, t.Warning
 		if running {
 			status, ink = o.Running, t.Success

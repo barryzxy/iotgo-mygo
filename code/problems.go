@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -62,7 +63,7 @@ func Problems(c *ui.Context, label string, problems []Problem, selected *int, o 
 			ui.Text(c, label).FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
 			tally := func(glyph string, ink ui.Color, n int) {
 				ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).TextColor(ink).Children(func() {
-					ui.Icon(c, icon.Must(glyph)).Size(14, 14)
+					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx)
 					kit.Numeric(c, strconv.Itoa(n)).FontSize(t.Rem(0.75)).Bold().Shrink(0)
 				})
 			}
@@ -83,7 +84,7 @@ func Problems(c *ui.Context, label string, problems []Problem, selected *int, o 
 func problemGroup(c *ui.Context, root ui.Element, file string, rows []int, problems []Problem, selected *int, line string, k int) int {
 	t := c.Theme()
 	ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2), t.Space(0.5), t.Space(2)).Children(func() {
-		ui.Icon(c, icon.Must(glyphFor(file))).Size(14, 14).TextColor(t.TextMuted)
+		ui.Icon(c, icon.Must(glyphFor(file))).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted)
 		ui.Text(c, file).Font("monospace").FontSize(t.Rem(0.8)).Bold().Shrink(0)
 		kit.Numeric(c, strconv.Itoa(len(rows))).FontSize(t.Rem(0.7)).Bold().TextColor(t.TextMuted).
 			Padding(0, t.Space(1.5)).Radius(999).Background(t.Surface)
@@ -112,7 +113,7 @@ func problemRow(c *ui.Context, root ui.Element, i, k int, p Problem, selected *i
 	b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())).Mix(t.Accent.Alpha(0.12), unit(on)), ui.Snappy))
 	b.Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, icon.Must(glyph)).Size(14, 14).Shrink(0).TextColor(ink)
+			ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(ink)
 			ui.Text(c, p.Message).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
 			kit.Numeric(c, fmt.Sprintf(line, p.Line)).Font("monospace").FontSize(t.Rem(0.75)).TextColor(t.TextMuted).Shrink(0)
 		})

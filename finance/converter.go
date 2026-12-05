@@ -2,6 +2,7 @@ package finance
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 	"strings"
 
@@ -39,13 +40,13 @@ func Converter(c *ui.Context, amount *string, rate float64, from, to string, o C
 		})
 		ui.Row(c).FillWidth().Justify(ui.Center).Children(func() {
 			ui.Box(c).Size(t.Space(8), t.Space(8)).Center().Radius(999).Border(1, t.Border).Background(t.Background).TextColor(t.TextMuted).
-				Children(func() { ui.Icon(c, icon.Must("arrow-down")).Size(14, 14) })
+				Children(func() { ui.Icon(c, icon.Must("arrow-down")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 		})
 		value, err := strconv.ParseFloat(strings.TrimSpace(*amount), 64)
 		converted := value * rate
 		field().Children(func() {
 			if err != nil || value < 0 || !finite(value) || !finite(converted) {
-				ui.Icon(c, icon.Must("triangle-alert")).Size(14, 14).TextColor(t.Danger)
+				ui.Icon(c, icon.Must("triangle-alert")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.Danger)
 				ui.Text(c, o.Invalid).FontSize(t.Rem(0.85)).TextColor(t.Danger).Grow(1).MinWidth(0)
 				return
 			}

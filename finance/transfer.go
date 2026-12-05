@@ -49,7 +49,7 @@ func Transfer(c *ui.Context, from, to string, amount *string, currency string, c
 			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 				account(o.From, from, t.Accent)
 				ui.Box(c).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999).Border(1, t.Border).Children(func() {
-					ui.Icon(c, icon.Must("arrow-right")).Size(14, 14)
+					ui.Icon(c, icon.Must("arrow-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx)
 				})
 				account(o.To, to, t.Success)
 			})
@@ -65,7 +65,7 @@ func Transfer(c *ui.Context, from, to string, amount *string, currency string, c
 			valid := err == nil && value > 0 && finite(value)
 			if !valid && strings.TrimSpace(*amount) != "" {
 				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).TextColor(t.Danger).Children(func() {
-					ui.Icon(c, icon.Must("circle-alert")).Size(14, 14)
+					ui.Icon(c, icon.Must("circle-alert")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx)
 					ui.Text(c, o.Invalid).FontSize(t.Rem(0.8)).Shrink(0)
 				})
 			}

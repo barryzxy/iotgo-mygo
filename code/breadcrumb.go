@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"path"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -40,7 +41,7 @@ func Breadcrumb(c *ui.Context, label string, parts []string, at *int) ui.Element
 			}
 			ui.Row(c).Gap(t.Space(0.5)).AlignItems(ui.Center).Children(func() {
 				if i > 0 {
-					ui.Icon(c, iconChevron).Size(14, 14).TextColor(t.TextMuted.Alpha(0.6))
+					ui.Icon(c, iconChevron).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted.Alpha(0.6))
 				}
 				on := i == *at
 				b := kit.Press(ui.ButtonBase(c).Label(part).Tooltip(part).Padding(t.Space(0.75), t.Space(1.5)).Radius(t.Radius).Checked(on))
@@ -49,7 +50,7 @@ func Breadcrumb(c *ui.Context, label string, parts []string, at *int) ui.Element
 				b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(on || b.Hovered())), ui.Snappy))
 				b.Children(func() {
 					ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-						ui.Icon(c, icon.Must(glyph)).Size(14, 14).Shrink(0)
+						ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0)
 						txt := ui.Text(c, part).FontSize(t.Rem(0.85)).Shrink(0).MaxWidth(t.Space(40)).SingleLine()
 						if on {
 							txt.Bold()

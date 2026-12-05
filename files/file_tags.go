@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -39,7 +40,7 @@ func FileTags(c *ui.Context, label string, tags []string, selected *[]bool) ui.E
 					ui.Grid(c).Columns(1).Size(t.Space(3.5), t.Space(3.5)).Center().Children(func() {
 						dot := ui.Box(c).ColumnStart(1).RowStart(1).Size(t.Space(2.5), t.Space(2.5)).Radius(999).Background(ink)
 						dot.Scale(1-k, 1-k)
-						ui.Icon(c, icon.Must("check")).ColumnStart(1).RowStart(1).Size(14, 14).TextColor(ink).Scale(k, k).Opacity(min(1, k))
+						ui.Icon(c, icon.Must("check")).ColumnStart(1).RowStart(1).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(ink).Scale(k, k).Opacity(min(1, k))
 					})
 					ui.Text(c, tag).FontSize(t.Rem(0.8)).Bold().Shrink(0).MaxWidth(t.Space(40)).SingleLine()
 				})

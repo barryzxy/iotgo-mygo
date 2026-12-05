@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -52,7 +53,7 @@ func PackageCard(c *ui.Context, p Package, o PackageCardOptions) (root, copy ui.
 		ui.Row(c).Gap(t.Space(4)).AlignItems(ui.Center).Children(func() {
 			stat := func(glyph, text string) {
 				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).TextColor(t.TextMuted).Children(func() {
-					ui.Icon(c, icon.Must(glyph)).Size(14, 14)
+					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx)
 					ui.Text(c, text).FontSize(t.Rem(0.8)).Shrink(0)
 				})
 			}

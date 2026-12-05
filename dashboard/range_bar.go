@@ -51,7 +51,7 @@ func RangeBar(c *ui.Context, start, end *time.Time, compare *bool, o RangeBarOpt
 			}
 		}
 		ui.Row(c).Grow(1).MinWidth(0).Gap(t.Space(2)).AlignItems(ui.Center).Padding(0, t.Space(1)).Children(func() {
-			ui.Icon(c, icon.Must("calendar")).Size(14, 14).Shrink(0).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("calendar")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
 			ui.Text(c, start.Format(o.Format)+" – "+end.Format(o.Format)).FontSize(t.Rem(0.85)).Bold().Grow(1).MinWidth(0).SingleLine().
 				ContentTransition(ui.ContentTransition{})
 			length := o.Days
@@ -69,7 +69,7 @@ func RangeBar(c *ui.Context, start, end *time.Time, compare *bool, o RangeBarOpt
 				if *compare {
 					glyph = "check"
 				}
-				ui.Icon(c, icon.Must(glyph)).Size(14, 14).ContentTransition(ui.ContentTransition{})
+				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).ContentTransition(ui.ContentTransition{})
 				ui.Text(c, o.Compare).FontSize(t.Rem(0.8)).Bold().Shrink(0)
 			})
 		})

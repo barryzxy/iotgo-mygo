@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 	"unicode/utf8"
 
@@ -78,7 +79,7 @@ func REPL(c *ui.Context, label string, history *[]REPLLine, draft *string, o REP
 			send = kit.Press(ui.ButtonBase(c).Label(o.Run).Tooltip(o.Run).Size(t.Space(7), t.Space(7)).Shrink(0).Center().Radius(999)).
 				Disabled(strings.TrimSpace(*draft) == "")
 			send.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy)).TextColor(t.AccentText).
-				Children(func() { ui.Icon(c, icon.Must("corner-down-left")).Size(14, 14) })
+				Children(func() { ui.Icon(c, icon.Must("corner-down-left")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 		})
 	})
 	run := func(src string) {

@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -39,7 +40,7 @@ func SizeGuide(c *ui.Context, rows []SizeRow, open *bool, o SizeGuideOptions) ui
 		b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, unit(*open)), ui.Snappy))
 		b.Children(func() {
 			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(3)).Children(func() {
-				ui.Icon(c, icon.Must("ruler")).Size(14, 14).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("ruler")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted)
 				ui.Text(c, o.Guide).FontSize(t.Rem(0.85)).Shrink(0)
 			})
 		})

@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -45,7 +46,7 @@ func FileTypeFilter(c *ui.Context, label string, types []TypeCount, selected *in
 			b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(on)), ui.Snappy))
 			b.Children(func() {
 				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, icon.Must(itemGlyph(f))).Size(14, 14).Shrink(0).TextColor(ink)
+					ui.Icon(c, icon.Must(itemGlyph(f))).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(ink)
 					ui.Text(c, it.Kind).FontSize(t.Rem(0.8)).Bold().Shrink(0).MaxWidth(t.Space(40)).SingleLine()
 					kit.Numeric(c, strconv.Itoa(it.Count)).FontSize(t.Rem(0.7)).Bold().Shrink(0).TextColor(t.TextMuted).
 						Padding(0, t.Space(1.5)).Radius(999).Background(t.Surface)

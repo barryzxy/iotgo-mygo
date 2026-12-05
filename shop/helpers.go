@@ -103,7 +103,7 @@ func stepper(c *ui.Context, qty, maxQty int, less, more string) (dec, inc ui.Ele
 		side := func(name, glyph string, off bool) ui.Element {
 			b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(7), t.Space(7)).Center().Radius(999)).Disabled(off)
 			b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
-			return b.Children(func() { ui.Icon(c, icon.Must(glyph)).Size(14, 14) })
+			return b.Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 		}
 		dec = side(less, "minus", qty <= 1)
 		kit.Numeric(c, fmt.Sprint(qty)).FontSize(t.Rem(0.85)).Bold().MinWidth(t.Space(5)).TextAlign(ui.Center).

@@ -169,7 +169,7 @@ func pairSide(c *ui.Context, name, glyph string, on bool) ui.Element {
 	b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(on || b.Hovered())), ui.Snappy))
 	return b.Children(func() {
 		ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, icon.Must(glyph)).Size(14, 14).Shrink(0)
+			ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0)
 			ui.Text(c, name).FontSize(t.Rem(0.8)).Shrink(0)
 		})
 	})
@@ -186,7 +186,7 @@ func action(c *ui.Context, label, glyph string, primary bool) ui.Element {
 	}
 	return b.Children(func() {
 		ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, icon.Must(glyph)).Size(14, 14).Shrink(0)
+			ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0)
 			ui.Text(c, label).FontSize(t.Rem(0.85)).Bold().Shrink(0)
 		})
 	})
@@ -336,7 +336,7 @@ func kindBadge(c *ui.Context, kind SymbolKind) ui.Element {
 	inks := [4]ui.Color{t.Accent, t.Success, t.Warning, t.TextMuted}
 	badge := ui.Box(c).Size(t.Space(5.5), t.Space(5.5)).Shrink(0).Center().Radius(t.Radius).
 		Background(inks[kind].Alpha(0.14)).TextColor(inks[kind])
-	return badge.Children(func() { ui.Icon(c, icon.Must(glyphs[kind])).Size(14, 14) })
+	return badge.Children(func() { ui.Icon(c, icon.Must(glyphs[kind])).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 }
 
 // copyButton copies text; it plays Pop.

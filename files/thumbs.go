@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -26,13 +27,13 @@ func Thumbs(c *ui.Context, label string, list []FileItem, zoom *float64, selecte
 	root.Children(func() {
 		kit.CardHead(c, "images", label, func() {
 			ui.Row(c).Width(t.Space(40)).Shrink(0).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, icon.Must("zoom-out")).Size(14, 14).Shrink(0).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("zoom-out")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
 				s := ui.Slider(c, zoom, 0.5, 2).Label(o.Zoom).Grow(1)
 				if kit.Changed(s, sound.Tick) {
 					root.SetChanged()
 					kit.Log("Thumbs", "zoom", "value", *zoom)
 				}
-				ui.Icon(c, icon.Must("zoom-in")).Size(14, 14).Shrink(0).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("zoom-in")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
 			})
 		})
 		side := root.AnimateTo("side", t.Space(24)*float32(*zoom), ui.Snappy)

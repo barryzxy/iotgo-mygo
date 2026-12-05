@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -48,7 +49,7 @@ func RecentFiles(c *ui.Context, label string, list []FileItem, opened *int, o Re
 						}
 					})
 					kit.Muted(c, o.FormatDate(f.Modified)).FontSize(t.Rem(0.75)).Shrink(0)
-					arrow := ui.Icon(c, icon.Must("arrow-up-right")).Size(14, 14).Shrink(0).TextColor(t.TextMuted)
+					arrow := ui.Icon(c, icon.Must("arrow-up-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
 					arrow.Opacity(hover).Translate(t.Space(1)*(1-hover), 0)
 				})
 			})

@@ -62,7 +62,7 @@ func GoalProgress(c *ui.Context, goals []Goal, o GoalProgressOptions) ui.Element
 						kit.Muted(c, fmt.Sprintf(o.Of, number(c, goal.Current), number(c, goal.Target))).FontSize(t.Rem(0.75)).
 							Grow(1).MinWidth(0).SingleLine()
 						if done {
-							ui.Icon(c, icon.Must("circle-check")).Size(14, 14).Shrink(0).TextColor(t.Success)
+							ui.Icon(c, icon.Must("circle-check")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.Success)
 						}
 						kit.Numeric(c, fmt.Sprintf("%.0f%%", 100*share)).Bold().FontSize(t.Rem(0.85)).TextColor(ink).Shrink(0).
 							ContentTransition(ui.ContentTransition{Numeric: true})

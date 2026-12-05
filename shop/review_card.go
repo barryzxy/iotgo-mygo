@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/display"
@@ -51,7 +52,7 @@ func ReviewCard(c *ui.Context, review Review, helpful *bool, o ReviewCardOptions
 		b.TextColor(b.AnimateColor("ink", t.Text.Mix(t.Accent, unit(*helpful)), ui.Snappy))
 		b.Children(func() {
 			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				thumb := ui.Icon(c, icon.Must("thumbs-up")).Size(14, 14)
+				thumb := ui.Icon(c, icon.Must("thumbs-up")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx)
 				lift := thumb.AnimateTo("lift", unit(*helpful), ui.Bouncy)
 				thumb.Rotate(-12*lift).Scale(1+0.15*lift*(1-lift)*4, 1+0.15*lift*(1-lift)*4)
 				ui.Text(c, label).FontSize(t.Rem(0.8)).Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})

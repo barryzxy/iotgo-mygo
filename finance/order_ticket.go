@@ -60,7 +60,7 @@ func OrderTicket(c *ui.Context, quantity *int, price float64, currency string, o
 						can := step.delta < 0 && *quantity > 1 || step.delta > 0 && more
 						b := kit.Press(ui.ButtonBase(c).Label(step.name).Tooltip(step.name).Size(t.Space(8), t.Space(8)).Center().Radius(999)).Disabled(!can)
 						b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
-						b.Children(func() { ui.Icon(c, icon.Must(step.glyph)).Size(14, 14) })
+						b.Children(func() { ui.Icon(c, icon.Must(step.glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 						if step.delta < 0 {
 							kit.Numeric(c, strconv.Itoa(*quantity)).Bold().MinWidth(t.Space(8)).TextAlign(ui.Center).
 								ContentTransition(ui.ContentTransition{Numeric: true})

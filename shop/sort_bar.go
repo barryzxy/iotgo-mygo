@@ -63,7 +63,7 @@ func SortBar(c *ui.Context, count int, sort *string, choices []string, o SortBar
 					item.Background(item.AnimateColor("bg", t.SurfaceHover.Alpha(unit(item.Hovered())), ui.Snappy))
 					item.Children(func() {
 						ui.Text(c, ch).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
-						ui.Icon(c, icon.Must("check")).Size(14, 14).TextColor(t.Accent).Opacity(unit(on))
+						ui.Icon(c, icon.Must("check")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.Accent).Opacity(unit(on))
 					})
 					if item.Clicked() {
 						*open = false

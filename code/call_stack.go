@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -19,7 +20,7 @@ func CallStack(c *ui.Context, label string, list []StackFrame, current *int) ui.
 	root := kit.Card(c).FillWidth().Padding(t.Space(1)).Role(ui.RoleList).Label(label)
 	return root.Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2)).Children(func() {
-			ui.Icon(c, icon.Must("layers")).Size(14, 14).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("layers")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted)
 			ui.Text(c, label).FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
 			kit.Numeric(c, fmt.Sprint(len(list))).FontSize(t.Rem(0.75)).TextColor(t.TextMuted)
 		})

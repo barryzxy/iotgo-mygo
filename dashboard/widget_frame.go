@@ -27,7 +27,7 @@ func WidgetFrame(c *ui.Context, title string, o WidgetFrameOptions, content func
 	root.Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(2), t.Space(2), t.Space(3)).
 			BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			ui.Icon(c, icon.Must(o.Icon)).Size(14, 14).Shrink(0).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must(o.Icon)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
 			ui.Text(c, title).FontSize(t.Rem(0.85)).Bold().Grow(1).MinWidth(0).SingleLine()
 			if o.Note != "" {
 				kit.Muted(c, o.Note).FontSize(t.Rem(0.7)).Shrink(0)

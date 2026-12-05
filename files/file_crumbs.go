@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -31,7 +32,7 @@ func FileCrumbs(c *ui.Context, label string, parts []string, at *int, o FileCrum
 			c.Key(fmt.Sprintf("%q", parts[:i+1]))
 			ui.Row(c).Gap(t.Space(0.5)).AlignItems(ui.Center).Children(func() {
 				if i > 0 {
-					ui.Icon(c, icon.Must("chevron-right")).Size(14, 14).TextColor(t.TextMuted.Alpha(0.6))
+					ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted.Alpha(0.6))
 				}
 				on := i == *at
 				b := kit.Press(ui.ButtonBase(c).Label(part).Padding(t.Space(1), t.Space(1.5)).Radius(t.Radius).Checked(on))
@@ -39,7 +40,7 @@ func FileCrumbs(c *ui.Context, label string, parts []string, at *int, o FileCrum
 				b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())).Mix(t.Accent.Alpha(0.1), unit(on)), ui.Snappy))
 				b.Children(func() {
 					ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-						ui.Icon(c, icon.Must("folder")).Size(14, 14).Shrink(0).TextColor(t.Warning)
+						ui.Icon(c, icon.Must("folder")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.Warning)
 						txt := ui.Text(c, part).FontSize(t.Rem(0.85)).Shrink(0).MaxWidth(t.Space(36)).SingleLine()
 						if on {
 							txt.Bold()

@@ -1,6 +1,7 @@
 package components
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
 	"github.com/egoist/mygo/ui"
@@ -167,7 +168,7 @@ func HotkeyInput(c *ui.Context, value *string, p HotkeyInputOptions) ui.Element 
 					if btn.Hovered() {
 						btn.Background(t.Text.Alpha(0.07))
 					}
-					btn.Children(func() { ui.Icon(c, lucide.RotateCcw()).Size(14, 14) })
+					btn.Children(func() { ui.Icon(c, lucide.RotateCcw()).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 					if btn.Clicked() {
 						*value = p.ResetValue
 						rec.invalid, rec.conflict = false, false
@@ -181,7 +182,7 @@ func HotkeyInput(c *ui.Context, value *string, p HotkeyInputOptions) ui.Element 
 					if btn.Hovered() {
 						btn.Background(t.Text.Alpha(0.07))
 					}
-					btn.Children(func() { ui.Icon(c, lucide.X()).Size(14, 14) })
+					btn.Children(func() { ui.Icon(c, lucide.X()).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 					if btn.Clicked() {
 						*value = ""
 						rec.invalid, rec.conflict = false, false

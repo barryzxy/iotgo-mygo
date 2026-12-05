@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 	"slices"
 	"strconv"
@@ -97,7 +98,7 @@ func UploadList(c *ui.Context, label string, uploads *[]UploadItem, o UploadList
 					b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(7), t.Space(7)).Shrink(0).Center().Radius(999))
 					b.Background(b.AnimateColor("bg", t.Danger.Alpha(0.12*unit(b.Hovered())), ui.Snappy)).
 						TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(b.Hovered())), ui.Snappy)).
-						Children(func() { ui.Icon(c, icon.Must("x")).Size(14, 14) })
+						Children(func() { ui.Icon(c, icon.Must("x")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 					if b.Clicked() {
 						cancel = i
 					}

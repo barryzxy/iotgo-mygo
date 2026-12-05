@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 	"strconv"
 	"strings"
@@ -50,7 +51,7 @@ func Watches(c *ui.Context, label string, watches *[]Watch, o WatchesOptions) ui
 	root.Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2.5), t.Space(3)).
 			BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			ui.Icon(c, icon.Must("eye")).Size(14, 14).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("eye")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted)
 			ui.Text(c, label).FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
 			kit.Numeric(c, strconv.Itoa(len(*watches))).FontSize(t.Rem(0.75)).TextColor(t.TextMuted).ContentTransition(ui.ContentTransition{Numeric: true})
 		})
@@ -75,7 +76,7 @@ func Watches(c *ui.Context, label string, watches *[]Watch, o WatchesOptions) ui
 					del = kit.Press(ui.ButtonBase(c).Label(o.Remove+" "+w.Expr).Tooltip(o.Remove).Size(t.Space(6), t.Space(6)).Shrink(0).Center().Radius(999))
 					del.Background(del.AnimateColor("bg", t.Danger.Alpha(0.12*unit(del.Hovered())), ui.Snappy)).
 						TextColor(del.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(del.Hovered())), ui.Snappy)).
-						Children(func() { ui.Icon(c, icon.Must("x")).Size(14, 14) })
+						Children(func() { ui.Icon(c, icon.Must("x")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 				})
 				if del.Clicked() {
 					delAt = i
@@ -84,7 +85,7 @@ func Watches(c *ui.Context, label string, watches *[]Watch, o WatchesOptions) ui
 		})
 		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).
 			BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
-			ui.Icon(c, icon.Must("plus")).Size(14, 14).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("plus")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted)
 			in := ui.TextInput(c, draft).Grow(1).Placeholder(o.Placeholder).Label(o.Placeholder).Font("monospace").FontSize(t.Rem(0.8))
 			in.OnTextKey(func(k ui.TextKey) bool {
 				if k.Key != ui.KeyEnter || k.Mods != 0 {

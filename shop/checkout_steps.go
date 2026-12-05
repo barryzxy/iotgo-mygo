@@ -1,6 +1,7 @@
 package shop
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -57,7 +58,7 @@ func CheckoutSteps(c *ui.Context, current *CheckoutStep, o CheckoutStepsOptions)
 				dot.Border(t.Space(0.75)*ring, t.Accent.Alpha(0.25))
 				dot.Children(func() {
 					if done {
-						ui.Icon(c, icon.Must("check")).Size(14, 14)
+						ui.Icon(c, icon.Must("check")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx)
 					} else {
 						ui.Text(c, strconv.Itoa(i+1)).FontSize(t.Rem(0.75)).Bold()
 					}

@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -48,7 +49,7 @@ func Categories(c *ui.Context, categories []Category, selected *int, o Categorie
 					badge := ui.Box(c).Absolute().Top(t.Space(1.5)).Right(t.Space(1.5)).Size(t.Space(6), t.Space(6)).Center().
 						Radius(999).Background(t.Accent).TextColor(t.AccentText)
 					s := max(0, badge.AnimateTo("on", unit(on), ui.Bouncy))
-					badge.Scale(s, s).Children(func() { ui.Icon(c, icon.Must("check")).Size(14, 14) })
+					badge.Scale(s, s).Children(func() { ui.Icon(c, icon.Must("check")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 				})
 				ui.Column(c).FillWidth().Gap(t.Space(0.25)).Padding(t.Space(2), t.Space(2.5)).Children(func() {
 					ui.Text(c, cat.Name).Bold().FontSize(t.Rem(0.9)).FillWidth().SingleLine()

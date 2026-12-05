@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/display"
@@ -38,7 +39,7 @@ func Commit(c *ui.Context, hash, message, author string, at time.Time, o CommitO
 		})
 		ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(0.5), t.Space(2)).Radius(t.Radius).
 			Background(t.Accent.Alpha(0.1)).TextColor(t.Accent).Shrink(0).Children(func() {
-			ui.Icon(c, iconCommit).Size(14, 14)
+			ui.Icon(c, iconCommit).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx)
 			ui.Text(c, short(hash)).Font("monospace").FontSize(t.Rem(0.8)).Shrink(0)
 		})
 		copy = copyButton(c, o.Copy, hash)

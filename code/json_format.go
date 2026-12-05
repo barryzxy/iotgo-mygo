@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"io"
 	"strings"
 
@@ -53,7 +54,7 @@ func JSONFormat(c *ui.Context, label string, text *string, o JSONFormatOptions) 
 			if *bad != "" {
 				ui.Row(c).Key("bad").FillWidth().Gap(t.Space(2)).Padding(t.Space(2)).Radius(t.Radius).Background(t.Danger.Alpha(0.08)).
 					Transition(kit.Enter).Children(func() {
-					ui.Icon(c, icon.Must("circle-x")).Size(14, 14).Shrink(0).TextColor(t.Danger)
+					ui.Icon(c, icon.Must("circle-x")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.Danger)
 					ui.Text(c, *bad).FontSize(t.Rem(0.8)).TextColor(t.Danger).Grow(1).MinWidth(0).Wrap()
 				})
 			}

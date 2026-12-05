@@ -58,7 +58,7 @@ func UploadButtonRow(c *ui.Context, action *UploadAction, o UploadButtonRowOptio
 			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
 				ui.Icon(c, icon.Must("plus")).Size(theme.IconSizePx, theme.IconSizePx)
 				ui.Text(c, o.New).Bold().Shrink(0)
-				ui.Icon(c, icon.Must("chevron-down")).Size(14, 14).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted)
 			})
 		})
 		newMenu.Menu(func(m *ui.Menu) {

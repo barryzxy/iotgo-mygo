@@ -2,6 +2,7 @@ package finance
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -59,7 +60,7 @@ func Categorize(c *ui.Context, transaction Transaction, categories []string, sel
 							if on {
 								glyph = "check"
 							}
-							ui.Icon(c, icon.Must(glyph)).Size(14, 14).ContentTransition(ui.ContentTransition{})
+							ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).ContentTransition(ui.ContentTransition{})
 							ui.Text(c, name).FontSize(t.Rem(0.8)).Bold().Shrink(0).MaxWidth(t.Space(44)).Wrap()
 						})
 					})
