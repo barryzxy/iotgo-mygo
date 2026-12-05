@@ -10,7 +10,20 @@ import (
 type ToasterOptions struct {
 	// Close names each close button; "Close" when empty.
 	Close string
+	// Placement is the window edge the stack hugs.
+	Placement ToastPlacement
 }
+
+// ToastPlacement is an edge the toast stack hugs.
+type ToastPlacement uint8
+
+// Placements pick one edge per axis; zero is bottom right.
+const (
+	ToastBottom ToastPlacement = 1 << iota
+	ToastTop
+	ToastLeft
+	ToastRight
+)
 
 var toastMotion = ui.ElementTransition{Animation: &ui.Snappy, Exit: &ui.Motion{X: 40}}
 
@@ -34,9 +47,19 @@ func Toaster(c *ui.Context, o ToasterOptions) ui.Element {
 	if o.Close == "" {
 		o.Close = "Close"
 	}
+	if o.Placement == 0 {
+		o.Placement = ToastBottom | ToastRight
+	}
+	side, end := ui.End, ui.End
+	if o.Placement&ToastLeft != 0 {
+		side = ui.Start
+	}
+	if o.Placement&ToastTop != 0 {
+		end = ui.Start
+	}
 	t := c.Theme()
 	return ui.ToastViewportBase(c, func(viewport ui.Element, toasts []ui.Toast) {
-		viewport.Padding(t.Space(4)).Gap(t.Space(2)).AlignItems(ui.End)
+		viewport.Padding(t.Space(4)).Gap(t.Space(2)).AlignItems(side).Justify(end)
 		seen := ui.Local(viewport, "seen", func() map[uint64]bool { return map[uint64]bool{} })
 		for _, toast := range toasts {
 			tone := toastTone(toast.Type)

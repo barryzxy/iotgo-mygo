@@ -9,6 +9,10 @@ import (
 type LoadingVeilOptions struct {
 	// Label names the spinner; "Loading" when empty.
 	Label string
+	// Lines shows this many sheen lines instead of a spinner.
+	Lines int
+	// Avatar leads each skeleton row with a round block.
+	Avatar bool
 }
 
 var fade = ui.ElementTransition{Exit: &ui.Motion{}}
@@ -23,6 +27,20 @@ func LoadingVeil(c *ui.Context, loading bool, o LoadingVeilOptions, content func
 	}
 	t := c.Theme()
 	root := ui.Box(c).Radius(t.Radius).Clip()
+	if o.Lines > 0 || o.Avatar {
+		return root.Children(func() {
+			if loading {
+				c.Key("skeleton")
+				if o.Avatar {
+					SkeletonList(c, max(o.Lines, 1))
+				} else {
+					SkeletonText(c, o.Lines)
+				}
+				return
+			}
+			kit.Arrive(ui.Box(c).Children(content), ui.Pose{Fade: 1}, 0)
+		})
+	}
 	return root.Children(func() {
 		content()
 		if !loading {

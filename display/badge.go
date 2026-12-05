@@ -1,6 +1,7 @@
 package display
 
 import (
+	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/ui"
 )
@@ -21,6 +22,8 @@ const (
 type BadgeOptions struct {
 	// Variant chooses the badge color.
 	Variant BadgeVariant
+	// Icon is a kebab icon name before the text.
+	Icon string
 }
 
 // Badge is a small semantic pill popping in.
@@ -40,7 +43,12 @@ func Badge(c *ui.Context, text string, o BadgeOptions) ui.Element {
 	case BadgeDanger:
 		bg, fg, border = t.Danger, t.AccentText, t.Danger
 	}
-	root := ui.Row(c).AlignSelf(ui.Start).Padding(t.Space(0.5), t.Space(2)).Radius(999).
-		Background(bg).TextColor(fg).Border(1, border).Children(func() { ui.Text(c, text).FontSize(t.Rem(0.85)) })
+	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(1)).Padding(t.Space(0.5), t.Space(2)).Radius(999).
+		Background(bg).TextColor(fg).Border(1, border).Children(func() {
+		if o.Icon != "" {
+			ui.Icon(c, icon.Must(o.Icon)).Size(12, 12).TextColor(fg).Shrink(0)
+		}
+		ui.Text(c, text).FontSize(t.Rem(0.85))
+	})
 	return kit.Arrive(root, ui.Pose{Scale: 0.8, Fade: 1}, 0)
 }
