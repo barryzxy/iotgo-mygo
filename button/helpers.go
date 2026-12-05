@@ -1,6 +1,9 @@
 package button
 
 import (
+	"time"
+
+	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/ui"
 )
@@ -17,4 +20,21 @@ func unit(on bool) float32 {
 		return 1
 	}
 	return 0
+}
+
+// fill picks the pressed, hovered or idle color.
+func fill(b ui.Element, idle, hover, press ui.Color) ui.Color {
+	switch {
+	case b.Pressed():
+		return press
+	case b.Hovered():
+		return hover
+	}
+	return idle
+}
+
+// spin draws the rotating loader of a busy button.
+func spin(c *ui.Context) {
+	s := ui.Icon(c, icon.Must("loader-circle")).Size(16, 16)
+	s.Rotate(s.Loop("spin", time.Second, ui.Linear) * 360)
 }

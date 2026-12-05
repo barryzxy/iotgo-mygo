@@ -144,9 +144,9 @@ func cell(c *ui.Context, day, m time.Time, w, h float32, lk look, atCursor, toda
 func head(c *ui.Context, title, prev, next string) (back, ahead ui.Element) {
 	t := c.Theme()
 	ui.Row(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
-		back = button.IconButton(c, prev, "chevron-left")
+		back = button.IconButton(c, prev, "chevron-left", button.IconButtonOptions{})
 		ui.Text(c, title).Bold().Grow(1).TextAlign(ui.Center).ContentTransition(ui.ContentTransition{})
-		ahead = button.IconButton(c, next, "chevron-right")
+		ahead = button.IconButton(c, next, "chevron-right", button.IconButtonOptions{})
 	})
 	return back, ahead
 }

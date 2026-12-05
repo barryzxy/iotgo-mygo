@@ -44,7 +44,7 @@ func AdvancedSearch(c *ui.Context, fields []string, rules *[]Rule, o AdvancedSea
 				edited(root, choice.Dropdown(c, o.FieldLabel, fields, &r.Field))
 				edited(root, choice.Dropdown(c, o.OpLabel, o.Operators, &r.Op))
 				edited(root, ui.TextInput(c, &r.Value).Label(o.ValueLabel).Grow(1))
-				if button.IconButton(c, o.Remove, "x").Clicked() {
+				if button.IconButton(c, o.Remove, "x", button.IconButtonOptions{}).Clicked() {
 					gone = i
 				}
 			})

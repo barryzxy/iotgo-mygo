@@ -47,7 +47,9 @@ func TestIconButtons(t *testing.T) {
 		name  string
 		build func(*ui.Context, string) ui.Element
 	}{
-		{"IconButton", func(c *ui.Context, label string) ui.Element { return IconButton(c, label, "pencil") }},
+		{"IconButton", func(c *ui.Context, label string) ui.Element {
+			return IconButton(c, label, "pencil", IconButtonOptions{})
+		}},
 		{"IconLabel", func(c *ui.Context, label string) ui.Element { return IconLabel(c, label, "pencil") }},
 	}
 	for _, tc := range cases {
@@ -65,7 +67,7 @@ func TestIconButtons(t *testing.T) {
 			}
 		})
 	}
-	panics(t, "IconButton label", func() { ui.Render(func(c *ui.Context) { IconButton(c, "", "pencil") }, 10, 10, 1) })
+	panics(t, "IconButton label", func() { ui.Render(func(c *ui.Context) { IconButton(c, "", "pencil", IconButtonOptions{}) }, 10, 10, 1) })
 }
 
 func TestFab(t *testing.T) {

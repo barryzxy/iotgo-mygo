@@ -52,7 +52,7 @@ func TestLoadingButton(t *testing.T) {
 	busy, clicks := false, 0
 	width := float32(0)
 	tt := ui.NewTester(func(c *ui.Context) {
-		b := LoadingButton(c, "Save", busy)
+		b := LoadingButton(c, "Save", busy, LoadingButtonOptions{})
 		width = b.LayoutBounds().W
 		if b.Clicked() {
 			clicks++

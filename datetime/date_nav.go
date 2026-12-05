@@ -62,13 +62,13 @@ func DateNav(c *ui.Context, day *time.Time, o DateNavOptions) ui.Element {
 		kit.Log("DateNav", event)
 	}
 	return root.Children(func() {
-		if button.IconButton(c, o.Previous, "chevron-left").Clicked() {
+		if button.IconButton(c, o.Previous, "chevron-left", button.IconButtonOptions{}).Clicked() {
 			move(step(-1), "previous")
 		}
 		ui.Box(c).MinWidth(t.Space(52)).Center().Children(func() {
 			kit.Slide(c, index, func() { ui.Text(c, title).Bold().SingleLine() })
 		})
-		if button.IconButton(c, o.Next, "chevron-right").Clicked() {
+		if button.IconButton(c, o.Next, "chevron-right", button.IconButtonOptions{}).Clicked() {
 			move(step(1), "next")
 		}
 		if button.Outline(c, o.Today).Disabled(sameDay(*day, now)).Clicked() {

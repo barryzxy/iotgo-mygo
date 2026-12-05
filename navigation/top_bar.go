@@ -21,7 +21,7 @@ func TopBar(c *ui.Context, title string, o TopBarOptions, actions func()) (root,
 	root = ui.Row(c).FillWidth().Height(t.Space(14)).AlignItems(ui.Center).Gap(t.Space(2)).PaddingX(t.Space(2)).
 		Background(t.Surface).Border(1, t.Border).Radius(t.Radius)
 	root.Children(func() {
-		back = button.IconButton(c, o.Back, "chevron-left")
+		back = button.IconButton(c, o.Back, "chevron-left", button.IconButtonOptions{})
 		ui.Text(c, title).Bold().Grow(1).SingleLine().ContentTransition(ui.ContentTransition{})
 		if actions != nil {
 			ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Children(actions)

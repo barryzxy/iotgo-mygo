@@ -1,27 +1,26 @@
 package button
 
 import (
-	"time"
-
-	"github.com/barryzxy/iotgo-mygo/icon"
-	"github.com/barryzxy/iotgo-mygo/kit"
-	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
+// LoadingButtonOptions tune a LoadingButton.
+type LoadingButtonOptions struct {
+	// Icon is the idle glyph, gone once spinning.
+	Icon string
+	// Variant swaps the quiet surface for another.
+	Variant ButtonVariant
+	// Full stretches the button across its row.
+	Full bool
+	// Dense trims the padding for toolbars.
+	Dense bool
+}
+
 // LoadingButton shows a spinner and disables while busy.
-func LoadingButton(c *ui.Context, label string, busy bool) ui.Element {
-	t := c.Theme()
-	spring := ui.Snappy
-	b := textBase(c, label).Disabled(busy).Border(1, t.Border).Background(t.Surface).
-		Transition(ui.ElementTransition{Size: true, Animation: &spring})
-	b.Children(func() {
-		if busy {
-			spin := ui.Icon(c, icon.Must("loader-circle")).Size(16, 16)
-			spin.Rotate(spin.Loop("spin", time.Second, ui.Linear) * 360)
-		}
-		ui.Text(c, label).SingleLine()
-	})
-	kit.Clicked(b, sound.Tap)
-	return b
+func LoadingButton(c *ui.Context, label string, busy bool, o LoadingButtonOptions) ui.Element {
+	variant := o.Variant
+	if variant == 0 {
+		variant = ButtonQuiet
+	}
+	return Button(c, label, ButtonOptions{Variant: variant, Icon: o.Icon, Busy: busy, Full: o.Full, Dense: o.Dense})
 }
