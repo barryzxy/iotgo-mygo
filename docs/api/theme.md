@@ -8,6 +8,22 @@
 
 Apply 就地把 For 的结果装到 Context 上。装同一份主题是空操作，
 
+### `ControlGap(c *ui.Context, )`
+
+ControlGap 返回竖排控件之间应当留的间距（DIP）。列里堆两个按钮时把它交给
+
+### `ControlMinHeight(c *ui.Context, )`
+
+ControlMinHeight 返回控件的最小高度（DIP）：即便内容为空，按钮与输入框
+
+### `ControlPadX(c *ui.Context, )`
+
+ControlPadX 返回控件的横向内衬（DIP，已按密度缩放）。
+
+### `ControlPadY(c *ui.Context, )`
+
+ControlPadY 返回控件的纵向内衬（DIP，已按密度缩放）。
+
 ### `Edge(c *ui.Context, )`
 
 Edge 返回一条分隔线的宽度：浅色下 1 DIP，随字号略微增长。
@@ -172,6 +188,8 @@ WithAccent 返回副本，避免一个窗口的强调色污染另一个窗口。
 
 ### `type Elevation { Resting, Field, Overlay, Tooltip, Panel Shadows }`
 
+### `type Inset { uint8 }`
+
 ### `type Language { Typography TypeTokens; Metrics MetricTokens; Motion MotionTokens; Effects EffectTokens; Elevation Elevation }`
 
 ### `type Layer { uint8 }`
@@ -184,7 +202,7 @@ WithAccent 返回副本，避免一个窗口的强调色污染另一个窗口。
 
 ### `type MotionTokens { State, Reveal, Shift, Roll, Page, Popup, Dialog, Drawer, Resize time.Duration; Ease ui.Easing (Ease 是没有别的曲线时的默认：减速停入新状态。); EaseTravel ui.Easing (EaseTravel 是「在两处静止之间移动」的曲线：指示条、对话框、高亮。); EaseResize ui.Easing (EaseResize 是尺寸变化的曲线。); EaseDrawer ui.Easing (EaseDrawer 是抽屉族的曲线。); EaseExit ui.Easing (EaseExit 是离开动画的曲线（先慢后快，更快消失）。) }`
 
-### `type Options { Accent *ui.Color (Accent 覆盖主色，同时重算 AccentHover/Pressed、Selection、Focus 与前景。); FontSize float32 (FontSize 与 Radius 是绝对 DIP：设了就固定，不再随系统文字缩放变化。); Radius float32; Font string (Font 是字体栈，逗号分隔；MyGo 认识 system-ui、monospace 这类通用名。); ThinScrollbars bool (ThinScrollbars 缩细视觉滑块，但保留宽命中区域。) }`
+### `type Options { Base *ui.Theme (Base 是显式起点，例如宿主强制了明暗（theme.Base(dark)）。); Accent *ui.Color (Accent 覆盖主色，同时重算 AccentHover/Pressed、Selection、Focus 与前景。); FontSize float32 (FontSize 与 Radius 是绝对 DIP：设了就固定，不再随系统文字缩放变化。); Radius float32; Font string (Font 是字体栈，逗号分隔；MyGo 认识 system-ui、monospace 这类通用名。); ThinScrollbars bool (ThinScrollbars 缩细视觉滑块，但保留宽命中区域。) }`
 
 ### `type Platform { string }`
 
@@ -235,6 +253,30 @@ DensityRoomy 明显加大高度与间距，适合触屏。
 ### `DensitySnug `
 
 DensitySnug 比默认略高一点。
+
+### `InsetBadge Inset`
+
+InsetBadge 是贴在小件上的计数与按键：计数气泡、kbd、单位角标。
+
+### `InsetBar `
+
+InsetBar 是一条只有一行控件的横杆：工具条、分页条、表头、菜单项。
+
+### `InsetCard `
+
+InsetCard 是带边框与底色的面：卡片、面板、弹层的内容区。
+
+### `InsetChip `
+
+InsetChip 是一行文字大小的可选中块：chip、tag、状态徽章。
+
+### `InsetRow `
+
+InsetRow 是带说明的一行，或卡片里成组的字段：列表行、内嵌凹槽。
+
+### `InsetSection `
+
+InsetSection 是成块分区：大表单、登录卡、空态，需要更多呼吸。
 
 ### `LayerCard Layer`
 

@@ -68,9 +68,17 @@ EditedMessage is an "(edited)" mark whose tip shows the time.
 
 EmojiBurst is a big emoji message that bounces.
 
+### `FloatingConversation(c *ui.Context, l *FloatingConversationState; s *ConversationState; o FloatingConversationOptions)`
+
+FloatingConversation scrolls the transcript behind a floating composer, but
+
 ### `Forwarded(c *ui.Context, from string; m Message; o ForwardedOptions)`
 
 Forwarded is a "forwarded from" header in a bubble.
+
+### `GlassComposer(c *ui.Context, l *FloatingConversationState; draft *string; onSend func(text string); o GlassComposerOptions)`
+
+GlassComposer keeps the draft, the actions and Enter, and swaps only the
 
 ### `Handoff(c *ui.Context, name string; image *ui.Bitmap; at time.Time; o HandoffOptions)`
 
@@ -176,6 +184,10 @@ Thread shows a reply count that opens a side thread.
 
 Translate toggles original and translation; it cross-fades.
 
+### `Turn(c *ui.Context, outgoing bool; content func( *ui.Context))`
+
+Turn lays one utterance out apart from its surface, such as a Bubble.
+
 ### `Typing(c *ui.Context, label string)`
 
 Typing is three dots bouncing in a bubble.
@@ -210,13 +222,21 @@ VoiceMessage is play, a waveform and the time left.
 
 ### `type Conversation { Name, Last string; At time.Time; Unread int; Avatar *ui.Bitmap }`
 
+### `type ConversationState { Scroll ui.ScrollState (Scroll is where the transcript stands; hosts may read or set it.); paused bool; pauseY float32 }`
+
 ### `type DeletedMessageOptions { Text string }`
 
 ### `type Delivery { uint8 }`
 
 ### `type EditedMessageOptions { Mark string }`
 
+### `type FloatingConversationOptions { JumpLabel string (JumpLabel names the button that resumes following. Required.); Content func( *ui.Context) (Content builds the turns, usually with Turn.); Composer func( *ui.Context) (Composer builds the docked input, usually a GlassComposer.); TopInset float32 (TopInset clears a header the transcript scrolls under; negative is zero.) }`
+
+### `type FloatingConversationState { height float32; cardHeight float32; footerHeight float32 }`
+
 ### `type ForwardedOptions { From string }`
+
+### `type GlassComposerOptions { Label, Placeholder string (Label names the editor, Placeholder hints while it is empty.); Send, Stop string (Send and Stop name the two pill actions.); Running bool (Running reports the host is still working.); Accessory func( *ui.Context) (Accessory holds controls in the card's bottom row, such as chips.); Footer func( *ui.Context) (Footer sits under the card, so the glass stays visually light.); OnStop func() (OnStop runs when Stop is clicked. Required while Running.); Lines int (Lines caps how tall the editor grows; zero gives six lines.) }`
 
 ### `type HandoffOptions { Joined string }`
 
@@ -257,6 +277,8 @@ VoiceMessage is play, a waveform and the time left.
 ### `type VoiceMessageOptions { Play, Pause, Waveform string }`
 
 ## 常量
+
+### `ContentWidth `
 
 ### `Delivered `
 

@@ -136,6 +136,10 @@ PillTabs are tabs whose pill slides to the chosen one.
 
 QuickLinks is a grid of lifting icon tiles.
 
+### `RadialMenu(c *ui.Context, items []NavItem; o RadialMenuOptions)`
+
+RadialMenu tucks tools behind one round button. Pressing the button turns
+
 ### `RecentNav(c *ui.Context, label string; r *ui.Router; open *bool; o RecentNavOptions)`
 
 RecentNav is back, forward and a menu of recent pages.
@@ -267,6 +271,8 @@ ZoomControl is minus, a rolling percent, plus and fit.
 ### `type PaginationOptions { Prev, Next, Page string (Prev, Next name arrows; Page names a page.) }`
 
 ### `type PillTabsOptions { Placement TabPlacement; Justify TabJustify; NoSlide bool; Prefix func(c *ui.Context); Suffix func(c *ui.Context); Leading func(c *ui.Context, i int, size float32); Trailing func(c *ui.Context, i int, size float32) }`
+
+### `type RadialMenuOptions { Stagger time.Duration (Stagger spaces the tools as they deal out, 0 to 70ms; 28ms when zero.); Radius float32 (Radius is the fan reach, 44 to 104; 68 when zero.); OnPick func(i int) (OnPick runs with the index of the tool just picked.) }`
 
 ### `type RecentNavOptions { Back, Forward, Recent string }`
 

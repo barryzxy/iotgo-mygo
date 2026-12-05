@@ -152,6 +152,10 @@ SlotPicker is time slot chips; taken ones dim.
 
 StarRating is previewing stars; the chosen star bounces.
 
+### `SwitchOnly(c *ui.Context, label string; on *bool)`
+
+SwitchOnly is a bare switch track with an accessibility label but no visible
+
 ### `Thumbs(c *ui.Context, label string; value *int; o ThumbsOptions)`
 
 Thumbs is votes of -1, 0 or 1; thumbs bounce.

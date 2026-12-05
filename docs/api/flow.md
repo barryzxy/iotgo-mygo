@@ -4,6 +4,10 @@
 
 ## 函数
 
+### `AutoLayout(dir LayoutDir; boxes []LayoutBox; edges [][2]string; rankGap float64; nodeGap float64) map[string]Pt`
+
+AutoLayout ranks boxes topologically, then orders each rank by barycenter
+
 ### `Bezier(from Pt; to Pt) Pt, Pt`
 
 Bezier returns control points for a horizontal cubic edge.
@@ -36,6 +40,10 @@ SampleCubic flattens a cubic curve into n plus one points.
 
 ### `type History { past []T; future []T; limit int }`
 
+### `type LayoutBox { ID string (ID keys the node so edges can reference it and callers map back.); W, H float64 (W, H are the box size, used to stack ranks without overlap.) }`
+
+### `type LayoutDir { int }`
+
 ### `type Pt { X, Y float64 }`
 
 ## 常量
@@ -45,4 +53,12 @@ SampleCubic flattens a cubic curve into n plus one points.
 ### `EdgeStep `
 
 ### `EdgeStraight EdgeKind`
+
+### `LayoutLR LayoutDir`
+
+LayoutLR advances ranks left to right; the default.
+
+### `LayoutTB `
+
+LayoutTB advances ranks top to bottom.
 

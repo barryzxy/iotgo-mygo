@@ -4,7 +4,7 @@
 
 ## 组件
 
-### `AccordionList(c *ui.Context, label string; titles []string; open *int; detail func(i int))`
+### `AccordionList(c *ui.Context, label string; titles []string; open *int; detail func(i int); o AccordionListOptions)`
 
 AccordionList opens one row's detail at a time.
 
@@ -226,6 +226,8 @@ VirtualList builds rows in view; chosen may be nil.
 
 ## 类型
 
+### `type AccordionListOptions { AllowCollapse *bool (AllowCollapse lets a click close the open row. nil defaults to true;) }`
+
 ### `type Action { Label, Icon string }`
 
 ### `type Audit { Who, What, When string }`
@@ -244,7 +246,7 @@ VirtualList builds rows in view; chosen may be nil.
 
 ### `type CompareTableOptions { Yes, No string (Yes and No name the marks.) }`
 
-### `type DataTableOptions { Empty string (Empty shows while there are no rows.); Height float32 (Height scrolls the rows within it; zero shows them all.) }`
+### `type DataTableOptions { Empty string (Empty shows while there are no rows.); Height float32 (Height scrolls the rows within it; zero shows them all.); State *ui.ListState (State keeps the choice and the offset outside the frame, e.g. across); Fill bool (Fill virtualizes rows into the room the table is given. Height wins.); Picked func(row int) (Picked reports the row chosen in this frame.); Submitted func(row int) (Submitted reports Enter or a double click on the chosen row.) }`
 
 ### `type Density { uint8 }`
 
@@ -364,7 +366,7 @@ VirtualList builds rows in view; chosen may be nil.
 
 ### `type VersionListOptions { Restore, Current string (Restore names the button; Current marks the live one.) }`
 
-### `type VirtualListOptions { Height float32 (Height of the list; zero gives the default.) }`
+### `type VirtualListOptions { Height float32 (Height of the list; zero gives the default.); State *ui.ListState (State keeps the list's own scroll, row identity and selection in the) }`
 
 ## 常量
 

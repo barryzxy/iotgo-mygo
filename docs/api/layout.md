@@ -56,6 +56,10 @@ Columns gives each item an equal column; widths animate.
 
 Container is a centered, padded page column; its width animates.
 
+### `ControlStack(c *ui.Context, content func())`
+
+ControlStack 竖排一组控件，间距取 theme 的统一控件档（ControlGap）——两个
+
 ### `Corner(c *ui.Context, spot CornerSpot; content func())`
 
 Corner places content at a parent's corner; content pops in.
@@ -230,7 +234,7 @@ Well is a sunken box; its content fades in.
 
 ### `type RailItem { Icon, Label string }`
 
-### `type ScrollAreaOptions { Horizontal bool (Horizontal scrolls sideways; the wheel moves it too.); Gap float32 (Gap spaces content out along the axis that scrolls.); KeepBars bool (KeepBars leaves the scrollbar on screen.) }`
+### `type ScrollAreaOptions { Horizontal bool (Horizontal scrolls sideways; the wheel moves it too.); Gap float32 (Gap spaces content out along the axis that scrolls.); KeepBars bool (KeepBars leaves the scrollbar on screen.); State *ui.ScrollState (State keeps the offset outside the frame, e.g. across routes.); BarTop, BarBottom float32 (BarTop and BarBottom shorten the scroll bars, clear of overlays such as) }`
 
 ### `type ScrollEdgeBarOptions { Style ScrollEdgeStyle; Bottom bool (Bottom docks the bar at the bottom edge.); Height float32 (Height is the bar's height in DIPs; zero is 52.); Inset float32 (Inset is the bar's edge and side gap in DIPs.); Glass glass.Glass (Glass is the bar's material in ScrollEdgeGlass; zero is regular.); Color ui.Color (Color makes the bar less see-through over glass.); Uncolored bool (Uncolored leaves glass and blur bare, without Color.); Background ui.Color (Background is what content scrolls over; unset, the theme's.) }`
 

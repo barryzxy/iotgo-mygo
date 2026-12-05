@@ -68,6 +68,10 @@ Ghost is transparent until hovered or pressed.
 
 HoldButton fills while held and fires when full.
 
+### `HoldDelete(c *ui.Context, onDelete func(); o HoldDeleteOptions)`
+
+HoldDelete is a destructive button that needs a long press: the pill fills
+
 ### `IconButton(c *ui.Context, label string; iconName string; o IconButtonOptions)`
 
 IconButton is a square icon button with a required label.
@@ -128,9 +132,9 @@ ShareButton opens share targets with an open cue.
 
 ShimmerButton sweeps a sheen across itself in a loop.
 
-### `ShortcutButton(c *ui.Context, label string; mods ui.Modifiers; key ui.Key; keys []string; o ShortcutButtonOptions)`
+### `ShortcutButton(c *ui.Context, label string; keys string; o ShortcutButtonOptions)`
 
-ShortcutButton shows keys and fires on click or shortcut.
+ShortcutButton shows a hotkey on the button and fires on click or that key.
 
 ### `SlideConfirm(c *ui.Context, label string; o SlideConfirmOptions)`
 
@@ -202,7 +206,9 @@ VoiceButton toggles recording and pulses rings while on.
 
 ### `type HoldButtonOptions { Duration time.Duration (Duration is the required hold time.) }`
 
-### `type IconButtonOptions { Flat bool (Flat drops the border and fades in on hover.); Dense bool (Dense shrinks the square hit target.); Size float32 (Size sets the square's edge in DIP.); Active bool (Active keeps the accent tint while chosen.) }`
+### `type HoldDeleteOptions { Hold time.Duration (Hold is how long the press must last to fire; zero uses 1.5s.); Rewind float32 (Rewind is how fast the fill drains when released, 0..100; zero uses 60.); Shake float32 (Shake is how hard the icon trembles near the end, 0..100; zero uses 50.); Corner float32 (Corner is the pill radius; zero uses 20.); Label string (Label overrides the idle text; empty uses "Delete".) }`
+
+### `type IconButtonOptions { Flat bool (Flat drops the border and fades in on hover.); Dense bool (Dense shrinks the square hit target for a crowded row.); Size float32 (Size sets the square's edge in DIP.); Active bool (Active keeps the accent tint while chosen.) }`
 
 ### `type LikeButtonOptions { Label string (Label names the action.) }`
 
@@ -210,7 +216,7 @@ VoiceButton toggles recording and pulses rings while on.
 
 ### `type PlayButtonOptions { Label string (Label names the action.) }`
 
-### `type ShortcutButtonOptions { Disabled bool (Disabled blocks click and shortcut activation.) }`
+### `type ShortcutButtonOptions { Disabled bool (Disabled blocks click and shortcut activation.); Platform hotkey.Platform (Platform 决定 mod 映射与键名显示；零值 HotkeyAuto 读取当前 OS。); Variant hotkey.Variant (Variant 选择键帽样式；零值 Filled。) }`
 
 ### `type SlideConfirmOptions { Width float32 (Width is the track width in DIPs.) }`
 

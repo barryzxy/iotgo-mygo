@@ -148,6 +148,10 @@ Ruby places a fading annotation over base text.
 
 Subtitle is muted text whose changes cross-fade.
 
+### `Text(c *ui.Context, text string; o TextOptions)`
+
+Text draws text in a type role, scaled by the theme.
+
 ### `TextLink(c *ui.Context, label string; url string)`
 
 TextLink is a link whose underline grows on hover.
@@ -175,4 +179,6 @@ Truncate is one ellipsized line with a tooltip.
 ### `type ReadMoreOptions { Label string (Label names the expand action.) }`
 
 ### `type RelativeTimeOptions { Now, Minute, Hour, Day string; AgoSuffix, InPrefix string }`
+
+### `type TextOptions { Role theme.Role (Role picks the type scale; the zero value is body text.); Size float32 (Size overrides the role's size in DIP.); Weight int (Weight overrides the role's weight.); Color ui.Color (Color overrides the inherited text color; alpha zero means inherit.); Lines int (Lines caps the text: one line truncates, more lines clamp.); Align ui.Align (Align justifies the text on its main axis.); Mono bool (Mono switches to the monospace stack.); Tooltip string (Tooltip names cut-off text; empty falls back to the text itself.); Transition bool (Transition fades the words as they turn over. Off by default, because a) }`
 

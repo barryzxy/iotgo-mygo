@@ -254,13 +254,13 @@ Wizard pages through steps with Back and Next; pages slide.
 
 ### `type ScheduleFieldOptions { Date, Time string (Date and Time name the two inputs.) }`
 
-### `type Setting { Title, Description string; On *bool; Choice *string; Choices []string; Control func(c *ui.Context) ui.Element (Control draws its own widget, ahead of On or Choice.) }`
+### `type Setting { Title, Description string; On *bool; Choice *string; Choices []string; Control func(c *ui.Context) ui.Element (Control draws its own widget, ahead of On or Choice.); Stacked bool (Stacked puts Control under the text across the row's width, for a control) }`
 
 ### `type SettingGroup { Title string; Settings []Setting }`
 
 ### `type SettingsCategory { ID, Title, Icon string; Sections []SettingsSection }`
 
-### `type SettingsItem { ID, Title, Description string; Build func(c *ui.Context) }`
+### `type SettingsItem { ID, Title, Description string; Build func(c *ui.Context); Toggle *bool (Toggle 绑一个布尔字段，非 nil 时 SettingsPage 自动画裸开关（choice.SwitchOnly），); Stacked bool (Stacked puts the control under the text across the row's width. A wide) }`
 
 ### `type SettingsPageOptions { Title string (Title heads the whole page.); SearchLabel string (SearchLabel names the field for readers.); SearchPlaceholder string (SearchPlaceholder is the field's own copy.); ResultsTitle string (ResultsTitle heads matches from every category.); EmptyText string (EmptyText shows when nothing matches.) }`
 

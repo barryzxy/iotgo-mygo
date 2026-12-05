@@ -8,6 +8,10 @@
 
 ActionSheet is a bottom list of actions with Cancel.
 
+### `AnchorMenu(c *ui.Context, trigger ui.Element; label string; list []MenuItem; chosen *int; open *bool)`
+
+AnchorMenu opens a menu list under a trigger the caller built.
+
 ### `BottomSheet(c *ui.Context, title string; open *bool; snap *int; o BottomSheetOptions; content func())`
 
 BottomSheet is dragged between snap heights, or down to close.
@@ -226,7 +230,7 @@ WhatsNew pages through new features in a modal.
 
 ### `type MentionMenuOptions { Empty string (Empty shows when no one matches.) }`
 
-### `type MenuItem { Label, Icon, Keys string }`
+### `type MenuItem { Label, Icon, Keys, Group string; Disabled bool }`
 
 ### `type MiniPlayerOptions { Play, Pause string }`
 

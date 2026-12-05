@@ -68,6 +68,10 @@ FlowingText fills text with gradient stops that keep moving.
 
 Frosted is a panel that blurs what lies behind it.
 
+### `GlowEffect(c *ui.Context, o GlowEffectOptions; content func())`
+
+GlowEffect 给内容包一圈多色流动的柔和光晕。
+
 ### `GradientBackdrop(c *ui.Context, content func())`
 
 GradientBackdrop fills behind content from accent to surface, turning slowly.
@@ -186,6 +190,10 @@ Waves moves layered sine lines behind content.
 
 ## 类型
 
+### `type GlowEffectOptions { Mode GlowMode (Mode 决定光晕怎么动，零值走 GlowRotate。); Colors []ui.Color (Colors 是光晕取用的色；少于两条时改用主题信号色。); Blur float32 (Blur 是光晕外扩的模糊半径。); Scale float32 (Scale 是光晕盒相对内容的放大。); Duration time.Duration (Duration 是一整圈或一次呼吸的周期。); Radius float32 (Radius 是光晕盒的圆角。); Opacity float32 (Opacity 是光晕的峰值不透明度。) }`
+
+### `type GlowMode { string }`
+
 ### `type PatternKind { int }`
 
 ### `type PatternOptions { Kind PatternKind }`
@@ -193,6 +201,18 @@ Waves moves layered sine lines behind content.
 ## 常量
 
 ### `Checks `
+
+### `GlowBreathe GlowMode`
+
+### `GlowFlow GlowMode`
+
+### `GlowPulse GlowMode`
+
+### `GlowRotate GlowMode`
+
+### `GlowShift GlowMode`
+
+### `GlowStatic GlowMode`
 
 ### `Stripes PatternKind`
 

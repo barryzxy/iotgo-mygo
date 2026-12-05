@@ -4,6 +4,10 @@
 
 ## 组件
 
+### `Gallery(c *ui.Context, )`
+
+Gallery 画一组内置 Lucide 图标，每个带图标名做无障碍名与 tooltip。
+
 ### `View(c *ui.Context, svg *ui.SVG)`
 
 View draws an SVG the caller already holds, e.g. a brand mark.

@@ -32,6 +32,10 @@ Battery fills to a level; charging pulses a bolt.
 
 Beacon is a pulsing hotspot; a click opens its tip.
 
+### `BlocksLoader(c *ui.Context, label string)`
+
+BlocksLoader is a three by three grid whose cells dip from corner to corner,
+
 ### `Busy(c *ui.Context, busy bool; working string; done string)`
 
 Busy is a spinner and text fading to done.
@@ -100,6 +104,10 @@ LoadingVeil dims its content under a spinner while loading.
 
 Maintenance is a rocking tools icon and a message.
 
+### `MorphLoader(c *ui.Context, label string)`
+
+MorphLoader is a solid tile that turns while its corners round from a square
+
 ### `NotFound(c *ui.Context, o NotFoundOptions)`
 
 NotFound is a code, message and home action rising in.
@@ -115,6 +123,10 @@ OfflineState is a pulsing offline icon, message and Retry.
 ### `OrbitLoader(c *ui.Context, label string)`
 
 OrbitLoader is a dot orbiting a ring.
+
+### `PixelLoader(c *ui.Context, label string)`
+
+PixelLoader is a disc of tiny pixels rippling outward from the centre.
 
 ### `ProgressBar(c *ui.Context, label string; value float64)`
 
@@ -288,7 +300,7 @@ UploadProgress is file rows with bars that come and go.
 
 ### `type ToastPlacement { uint8 }`
 
-### `type ToasterOptions { Close string (Close names each close button; "Close" when empty.); Placement ToastPlacement (Placement is the window edge the stack hugs.) }`
+### `type ToasterOptions { Close string (Close names each close button; "Close" when empty.); Placement ToastPlacement (Placement is the window edge the stack hugs.); Inset float32 (Inset clears a floating header the stack would sit under.) }`
 
 ### `type Tone { uint8 }`
 

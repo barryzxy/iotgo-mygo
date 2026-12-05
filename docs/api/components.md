@@ -24,7 +24,7 @@ NavChildRow 是侧栏的二级行：父行去掉图标，note 收尾说明这一
 
 NavExternal 是一个跳出本应用的侧栏行，末尾的外链标记是它唯一的区别。
 
-### `NavItem(c *ui.Context, key string; label string; iconName string; selected bool)`
+### `NavItem(c *ui.Context, key string; label string; iconName string; selected bool; groupID uint64)`
 
 NavItem 是侧栏的一个入口行，配色与 `navigation.SideNav` 的行一致。
 
@@ -56,7 +56,7 @@ Tabs 画一页页签并把事件收进 TabsResult。
 
 ### `FormatHotkey(mods ui.Modifiers; key ui.Key; platform HotkeyPlatform) string, bool`
 
-FormatHotkey 把按下时的 (ui.Modifiers, ui.Key) 格式化为 Hotkey 接受的标准字符串（如 "mod+shift+k"）。
+FormatHotkey 把 (ui.Modifiers, ui.Key) 格式化为 Hotkey 接受的标准字符串（如 "mod+shift+k"）。
 
 ### `HotkeyBinding(keys string; platform HotkeyPlatform) ui.Modifiers, ui.Key, bool`
 
@@ -68,11 +68,11 @@ HotkeyBinding 把 "mod+shift+k" 解析为 (ui.Modifiers, ui.Key, bool)。
 
 ### `type HotkeyInputWords { Placeholder string (Placeholder 是没有快捷键时显示的文字（如"按下按键录制快捷键"）。); Reset string (Reset 是恢复默认按钮的无障碍名称（如"恢复默认"）。); Clear string (Clear 是清空按钮的无障碍名称（如"清空快捷键"）。); ConflictTip string (ConflictTip 是快捷键冲突时的提示文字（如"与其他快捷键冲突"）。); InvalidTip string (InvalidTip 是无效输入时的提示文字（如"需要修饰键与普通键组合"）。) }`
 
-### `type HotkeyOptions { Variant HotkeyVariant (Variant 选择键帽样式。); Compact bool (Compact 将所有按键合并进一个键帽。); Platform HotkeyPlatform (Platform 决定键名风格；HotkeyAuto 读取当前 OS。) }`
+### `type HotkeyOptions { hotkey.Options }`
 
-### `type HotkeyPlatform { int }`
+### `type HotkeyPlatform { hotkey.Platform }`
 
-### `type HotkeyVariant { int }`
+### `type HotkeyVariant { hotkey.Variant }`
 
 ### `type QRCodeOptions { Size float32 (Size 是渲染边长（DIP）；0 使用默认 200。); Level string (Level 是纠错等级；留空默认 "M"。可选 "L" "M" "Q" "H"。); Margin int (Margin 是四周留白模块数（放大比例内的白边）；0 使用默认 2。); Dark, Light ui.Color (Dark/Light 是前景/背景色；零值时分别回退到黑/白。); Alt string (Alt 是无障碍名；空时使用 "QR code"。) }`
 
@@ -88,25 +88,13 @@ HotkeyBinding 把 "mod+shift+k" 解析为 (ui.Modifiers, ui.Key, bool)。
 
 ### `HotkeyApple `
 
-HotkeyApple 强制 Apple 风格（⌘ ⌥ ⇧ ⌃）。
-
-### `HotkeyAuto HotkeyPlatform`
-
-HotkeyAuto 按运行设备自动判断（Apple 平台用 ⌘ 等符号）。
+### `HotkeyAuto `
 
 ### `HotkeyBorderless `
 
-HotkeyBorderless 以纯文字展示，无边框无背景。
-
-### `HotkeyFilled HotkeyVariant`
-
-HotkeyFilled 用半透明背景填充键帽。
+### `HotkeyFilled `
 
 ### `HotkeyOther `
 
-HotkeyOther 强制非 Apple 风格（Ctrl Alt Shift）。
-
 ### `HotkeyOutlined `
-
-HotkeyOutlined 绘制键帽边框。
 

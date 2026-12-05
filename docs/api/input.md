@@ -208,6 +208,10 @@ TagInput adds chips with Enter or comma.
 
 TemplateField inserts variable tokens from a menu.
 
+### `TextBox(c *ui.Context, value *string; o TextBoxOptions)`
+
+TextBox is a bordered input with nothing wrapped around it. The element it
+
 ### `TextField(c *ui.Context, label string; value *string; o TextFieldOptions)`
 
 TextField is a labeled input with a shaking error.
@@ -318,7 +322,9 @@ VerifyField has a send button with a countdown.
 
 ### `type TemplateFieldOptions { Placeholder, Insert string (Placeholder and Insert are caller copy.) }`
 
-### `type TextFieldOptions { Placeholder, Help, Error string (Placeholder, Help and Error are caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name inside the field.); Buffer *ui.TextBuffer (Buffer edits indexed text in place of value.) }`
+### `type TextBoxOptions { Placeholder string (Placeholder is what an empty field shows; caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name painted inside the field. It is); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.) }`
+
+### `type TextFieldOptions { Placeholder, Help, Error string (Placeholder, Help and Error are caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name inside the field.); Buffer *ui.TextBuffer (Buffer edits indexed text in place of value.); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.) }`
 
 ### `type URLFieldOptions { Scheme, Placeholder, Error string (Scheme, Placeholder and Error are caller copy.) }`
 
