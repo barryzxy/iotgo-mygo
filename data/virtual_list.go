@@ -17,6 +17,10 @@ type VirtualListOptions struct {
 	// host, so a list that is rebuilt for another page can be restored to the
 	// row it stood on. Zero uses a state held under the element's key.
 	State *ui.ListState
+	// RowPadding overrides the per-row inset (default theme.InsetRow).
+	// Dense trees and file lists use theme.InsetBar or theme.InsetChip to
+	// tighten vertical space.
+	RowPadding theme.Inset
 }
 
 // VirtualList builds rows in view; chosen may be nil.
@@ -33,7 +37,11 @@ func VirtualList(c *ui.Context, label string, n int, chosen *int, row func(i int
 	list.Selected, list.RoundRows = chosen, true
 	root.Children(func() {
 		l := ui.List(c, list, n, func(i int) {
-			r := ui.Row(c).FillWidth().Padding(theme.InsetRow.Pad(c))
+			pad := o.RowPadding
+			if pad == 0 {
+				pad = theme.InsetRow
+			}
+			r := ui.Row(c).FillWidth().Padding(pad.Pad(c))
 			kit.Arrive(r, ui.Pose{Y: t.Space(2), Fade: 1}, 0).Children(func() { row(i) })
 		}).Label(label).Grow(1)
 		if l.Changed() {
