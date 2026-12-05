@@ -1345,6 +1345,7 @@ var comps = []comp{
 	{"motion", "Morph", "label string; open *bool; content func()", "Morph springs between a dot and a card on click.", motion.Morph},
 	{"motion", "MorphingDialog", "open *bool; triggerCard func(); body func(); o MorphingDialogOptions", "MorphingDialog is a clickable preview card that springs open into a centered", motion.MorphingDialog},
 	{"motion", "MorphingPopover", "open *bool; triggerLabel string; content func(); o MorphingPopoverOptions", "MorphingPopover is a compact trigger button that springs open into a", motion.MorphingPopover},
+	{"motion", "NumberFlip", "o NumberFlipOptions", "NumberFlip rolls a value to a new one: differing characters slide, those", motion.NumberFlip},
 	{"motion", "NumberTicker", "value float64; o NumberTickerOptions", "NumberTicker counts to value with easing, from where it shows.", motion.NumberTicker},
 	{"motion", "Orbit", "n int; item func(i int); o OrbitOptions", "Orbit circles n items around a center.", motion.Orbit},
 	{"motion", "Parallax", "depths []float32; layer func(i int); o ParallaxOptions", "Parallax moves each layer against the pointer by its depth.", motion.Parallax},

@@ -869,6 +869,7 @@ var cnNames = map[string]string{
 	"motion.Magnify":         "放大镜",
 	"motion.Marquee":         "跑马灯",
 	"motion.Morph":           "形变",
+	"motion.NumberFlip":      "数字翻滚",
 	"motion.NumberTicker":    "数字跳表",
 	"motion.Orbit":           "环绕",
 	"motion.Parallax":        "视差",
