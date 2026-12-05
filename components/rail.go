@@ -45,45 +45,78 @@ func RailItemTip(c *ui.Context, key, label, tip, iconName string, selected bool)
 //
 // 单列的 SideNav 一次接管整张列表，宿主的侧栏却要在分组之间自己插行，
 // 所以把单行形态开放出来；样式仍取库内既有那套，避免出现第二种侧栏行。
-func NavItem(c *ui.Context, key, label, iconName string, selected bool) ui.Element {
-	return navRow(c, key, label, iconName, selected, nil)
+// groupID 取自父容器的 Element.ID()：非零时选中底色在行间滑动，
+// 与 navigation.SideNav 一致；传 0 则仅有颜色渐变。
+func NavItem(c *ui.Context, key, label, iconName string, selected bool, groupID uint64) ui.Element {
+	return navRow(c, key, label, iconName, selected, groupID, nil)
 }
 
 // NavExternal 是一个跳出本应用的侧栏行，末尾的外链标记是它唯一的区别。
 func NavExternal(c *ui.Context, key, label, iconName string) ui.Element {
 	t := c.Theme()
-	return navRow(c, key, label, iconName, false, func(c *ui.Context) {
+	return navRow(c, key, label, iconName, false, 0, func(c *ui.Context) {
 		ui.Icon(c, icon.Must("external-link")).Size(11, 11).TextColor(t.TextMuted)
 	})
+}
+
+// navMark 让滑动胶囊在行间被识别为同一元素。
+type navMark struct{ id uint64 }
+
+// navGlide 返回带 Snappy 动画的位置过渡，与 navigation.glide 同构。
+func navGlide(id uint64) ui.ElementTransition {
+	return ui.ElementTransition{Animation: &ui.Snappy, Match: navMark{id}}
 }
 
 // navRow 画一行的骨架，trailing 是可选的末尾插槽。
 //
 // 两个导出件共用这一段，否则外链行要么重画一遍，要么往里追加第二个子树。
-// 选中色沿用 `navigation` 侧栏行那套（Accent 淡化底 + Accent 文字），
-// 但不带它的滑动胶囊——那需要 navList 的分组 id，而宿主是自己逐行画。
-func navRow(c *ui.Context, key, label, iconName string, selected bool, trailing func(c *ui.Context)) ui.Element {
+// 选中色沿用 `navigation` 侧栏行那套（Accent 淡化底 + Accent 文字）；
+// groupID 非零时带滑动胶囊——底色 Box 用 navGlide 标记为同一元素，
+// 选中切换时 MyGo 自动把它从旧位置滑到新位置。
+func navRow(c *ui.Context, key, label, iconName string, selected bool, groupID uint64, trailing func(c *ui.Context)) ui.Element {
 	t := c.Theme()
 	b := kit.Press(ui.ButtonBase(c).Key(key).Label(label).FillWidth().MinWidth(0).
-		Radius(t.Radius).Selected(selected))
-	bg, fg := t.SurfaceHover.Alpha(0), t.TextMuted
+		Radius(t.Radius))
+	fg := t.TextMuted
 	if selected {
-		bg, fg = t.Accent.Alpha(0.12), t.Accent
+		fg = t.Accent
 	}
-	b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy))
+	b.TextColor(b.AnimateColor("fg", fg, ui.Snappy))
 	b.Children(func() {
-		row := ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetRow.Pad(c)).AlignItems(ui.Center)
-		if trailing == nil {
+		face := func() {
+			row := ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetRow.Pad(c)).AlignItems(ui.Center)
+			if trailing == nil {
+				row.Children(func() {
+					ui.Icon(c, icon.Must(iconName)).Size(16, 16)
+					ui.Text(c, label).SingleLine()
+				})
+				return
+			}
 			row.Children(func() {
-				ui.Icon(c, icon.Must(iconName)).Size(16, 16)
-				ui.Text(c, label).SingleLine()
+				ui.Icon(c, icon.Must(iconName)).Size(16, 16).TextColor(t.Accent)
+				ui.Text(c, label).SingleLine().Grow(1).MinWidth(0)
+				trailing(c)
 			})
+		}
+		if groupID == 0 {
+			// 无滑动胶囊：底色走颜色动画。
+			bg := t.SurfaceHover.Alpha(0)
+			if selected {
+				bg = t.Accent.Alpha(0.12)
+			}
+			b.Background(b.AnimateColor("bg", bg, ui.Snappy))
+			face()
 			return
 		}
-		row.Children(func() {
-			ui.Icon(c, icon.Must(iconName)).Size(16, 16).TextColor(t.Accent)
-			ui.Text(c, label).SingleLine().Grow(1).MinWidth(0)
-			trailing(c)
+		// 有滑动胶囊：Grid 叠两层，选中底色是独立 Box，靠 Transition 滑位置。
+		ui.Grid(c).Columns(1).FillWidth().Children(func() {
+			if selected {
+				c.Key("mark")
+				ui.Box(c).Radius(t.Radius).Background(t.Accent.Alpha(0.12)).
+					Transition(navGlide(groupID)).ColumnStart(1).RowStart(1)
+			}
+			c.Key("face")
+			ui.Box(c).ColumnStart(1).RowStart(1).Children(face)
 		})
 	})
 	return b
