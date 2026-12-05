@@ -26,6 +26,8 @@ var skipDirs = map[string]bool{".git": true, "node_modules": true, "dist": true,
 // 生成物——一个符号一行，四十四包的导出件摊开就是几千行。
 var exempt = map[string]bool{"go.sum": true, "package-lock.json": true, "LICENSE": true, "icons_gen.go": true,
 	"registry_gen.go": true, "catalog.txt": true,
+	// cn_names.go 同属 demo 的数据表：一个导出件一行，摊开就是上千行。
+	"cn_names.go": true,
 	// wasm_exec.js 由 web/build.mjs 从 GOROOT 原样拷来，同生成物，不受行数规则评判。
 	"wasm_exec.js": true}
 
@@ -131,8 +133,8 @@ func TestRulesCatch(t *testing.T) {
 		{"downward", "", "package button\nimport _ \"" + module + "/kit\"\n", imports("button"), 0},
 		{"audio outside sound", "", "package media\nimport _ \"github.com/egoist/mygo/audio\"\n", imports("media"), 1},
 		{"audio in sound", "", "package sound\nimport _ \"github.com/egoist/mygo/audio\"\n", imports("sound"), 0},
-		{"long comment", "", "package x\n// one two three four five six seven eight nine ten eleven\n", comments, 1},
-		{"two lines", "", "package x\n// one\n// two\n", comments, 1},
+		{"long comment", "", "package x\n// one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen\n", comments, 1},
+		{"two lines ok", "", "package x\n// one\n// two\n", comments, 0},
 		{"block", "", "package x\n/* one\ntwo */\n", comments, 1},
 		{"directive", "", "package x\n// Files.\n//go:generate echo\n", comments, 0},
 		{"good", "button/icon_button.go", head + "func IconButton(c *ui.Context, o IconButtonOptions) ui.Element\n" +

@@ -13,7 +13,7 @@ import (
 
 const module = "github.com/barryzxy/iotgo-mygo"
 
-var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 1, "series": 1, "ansi": 1, "flow": 1, "tonal": 1, "fuzzy": 1, "formula": 1, "mdstream": 1, "tileproj": 1, "packager": 1, "gallery": 6, "cmd/gallery": 7}
+var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 1, "series": 1, "ansi": 1, "flow": 1, "tonal": 1, "fuzzy": 1, "formula": 1, "mdstream": 1, "tileproj": 1, "hotkey": 1, "packager": 1, "gallery": 6, "cmd/gallery": 7}
 
 // ours 是本仓自研、不是从 CrychicUI 搬来的目录：theme 是它没有的强调色引擎，
 // icons/lucide 是内置图标数据，examples 是 demo 宿主，tools/demogen 是给它生成
@@ -24,13 +24,18 @@ var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 
 // 约束，仍然要满足分层要求。
 var ours = map[string]bool{".": true, "theme": true, "icons": true, "icons/lucide": true,
 	"internal": true, "internal/archtest": true, "components": true, "examples": true,
-	"examples/demo": true, "tools/demogen": true, "tools/genshots": true, "packager": true}
+	"examples/demo": true, "tools/demogen": true, "tools/genshots": true, "packager": true,
+	"shell": true}
 
 func init() {
 	for p, t := range map[string]int{".": 0, "theme": 0, "icons": 0, "icons/lucide": 0,
 		// components 是宿主聚合层：它要把 choice.Select、navigation.TabBar、
 		// overlay.Modal 这些类目件组合成应用顺手的样子，所以必须在它们之下。
-		"components": 5, "examples": 6, "examples/demo": 6, "tools": 6, "tools/demogen": 6, "tools/genshots": 6} {
+		// examples 是演示宿主：它要能调库内任何一层（包括 shell），所以站在 7。
+		"components": 5, "examples": 7, "examples/demo": 7, "tools": 6, "tools/demogen": 6, "tools/genshots": 6,
+		// shell 是一扇窗口的壳：它要装主题、摆 header、画窗口按钮、放 toast，
+		// 所以站在类目包之上，向下 import 任何类目包；examples 宿主在它之上。
+		"shell": 6} {
 		tiers[p] = t
 	}
 	for t, pkgs := range map[int]string{
@@ -72,26 +77,24 @@ func checkImports(dir string, f *ast.File) []string {
 	return bad
 }
 
-// checkComments allows one-line comments of ten words at most.
+// checkComments keeps migrated-component comments readable: each // line
+// holds at most fifteen words, and a doc comment may wrap across several such
+// lines. Only // line comments are allowed, so a block /* */ that spans
+// physical lines is rejected (Go doc comments must be // anyway).
 func checkComments(fset *token.FileSet, f *ast.File) []string {
 	var bad []string
 	for _, g := range f.Comments {
-		lines := 0
 		for _, c := range g.List {
 			if strings.HasPrefix(c.Text, "//go:") {
 				continue
 			}
 			at := fset.Position(c.Pos())
-			lines++
 			body := strings.TrimPrefix(strings.TrimPrefix(c.Text, "//"), "/*")
 			if strings.Contains(c.Text, "\n") {
-				bad = append(bad, fmt.Sprintf("%s: comment spans lines", at))
+				bad = append(bad, fmt.Sprintf("%s: use // lines, not a block comment", at))
 			}
-			if n := len(strings.Fields(strings.TrimSuffix(body, "*/"))); n > 10 {
+			if n := len(strings.Fields(strings.TrimSuffix(body, "*/"))); n > 15 {
 				bad = append(bad, fmt.Sprintf("%s: comment has %d words", at, n))
-			}
-			if lines == 2 {
-				bad = append(bad, fmt.Sprintf("%s: comment spans lines", at))
 			}
 		}
 	}

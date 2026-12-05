@@ -1,0 +1,65 @@
+package shell
+
+import (
+	"github.com/barryzxy/iotgo-mygo/feedback"
+	"github.com/egoist/mygo/ui"
+)
+
+// WindowOptions describes a single-content window: a draggable header over one
+// page, with no sidebar. Builders run on the UI thread, once per frame.
+type WindowOptions struct {
+	// Title names the window and shows in the header until the window is renamed.
+	Title string
+	// Hidden creates the window unseen, so handlers can be installed first.
+	Hidden bool
+	// Dimensions are outer DIPs. Zero falls back to 760x560 over a 360x300 floor.
+	Width, Height, MinWidth, MinHeight int
+	// StateKey has MyGo remember the window's bounds. Use one key per window kind.
+	StateKey string
+	// Content builds the page, inset below the header by default.
+	Content func(*ui.Context)
+	// ContentBehindHeader runs Content to the window's top, under the header.
+	ContentBehindHeader bool
+	// HeaderLeading replaces the header's title, e.g. with tabs or a breadcrumb.
+	HeaderLeading func(*ui.Context)
+	// HeaderActions builds trailing controls before the caption buttons.
+	HeaderActions func(*ui.Context)
+	// Toasts places the window's toast stack.
+	Toasts feedback.ToasterOptions
+	// Theme returns this frame's theme and runs every frame, before anything is
+	// built, so views need no SetTheme call of their own.
+	Theme func(*ui.Context) *ui.Theme
+}
+
+// NewWindow opens a plain window. It hides the standard title bar, keeps the
+// native controls on macOS and Linux, and composes caption buttons on Windows.
+func NewWindow(o WindowOptions) *Frame {
+	f := o.frame()
+	f.attach()
+	return f
+}
+
+// frame builds the same Frame NewWindow opens, without a native window, so a
+// host can test a plain layout with its own window stand-in.
+func (o WindowOptions) frame() *Frame {
+	if o.MinWidth <= 0 {
+		o.MinWidth = 360
+	}
+	if o.MinHeight <= 0 {
+		o.MinHeight = 300
+	}
+	if o.Width <= 0 {
+		o.Width = 760
+	}
+	if o.Height <= 0 {
+		o.Height = 560
+	}
+	o.Width, o.Height = max(o.Width, o.MinWidth), max(o.Height, o.MinHeight)
+	f := newFrame(SidebarOptions{
+		Title: o.Title, Hidden: o.Hidden, Width: o.Width, Height: o.Height,
+		MinWidth: o.MinWidth, MinHeight: o.MinHeight, StateKey: o.StateKey,
+		Content: o.Content, Toasts: o.Toasts, Theme: o.Theme,
+	})
+	f.leading, f.actions, f.behind, f.width = o.HeaderLeading, o.HeaderActions, o.ContentBehindHeader, 0
+	return f
+}

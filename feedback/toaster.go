@@ -12,6 +12,8 @@ type ToasterOptions struct {
 	Close string
 	// Placement is the window edge the stack hugs.
 	Placement ToastPlacement
+	// Inset clears a floating header the stack would sit under.
+	Inset float32
 }
 
 // ToastPlacement is an edge the toast stack hugs.
@@ -58,8 +60,15 @@ func Toaster(c *ui.Context, o ToasterOptions) ui.Element {
 		end = ui.Start
 	}
 	t := c.Theme()
+	edge := t.Space(4)
+	pad := [4]float32{edge, edge, edge, edge}
+	if o.Placement&ToastTop != 0 {
+		pad[0] += o.Inset
+	} else {
+		pad[2] += o.Inset
+	}
 	return ui.ToastViewportBase(c, func(viewport ui.Element, toasts []ui.Toast) {
-		viewport.Padding(t.Space(4)).Gap(t.Space(2)).AlignItems(side).Justify(end)
+		viewport.Padding(pad[0], pad[1], pad[2], pad[3]).Gap(t.Space(2)).AlignItems(side).Justify(end)
 		seen := ui.Local(viewport, "seen", func() map[uint64]bool { return map[uint64]bool{} })
 		for _, toast := range toasts {
 			tone := toastTone(toast.Type)
