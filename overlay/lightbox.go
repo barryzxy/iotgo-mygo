@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -55,7 +56,7 @@ func Lightbox(c *ui.Context, label string, images []*ui.Bitmap, captions []strin
 	if *open {
 		ui.Overlay(c, func() {
 			scrim := ui.Column(c).Absolute().Left(0).Top(0).Right(0).Bottom(0).Justify(ui.Center).AlignItems(ui.Center).
-				Gap(t.Space(3)).Padding(t.Space(4)).Modal().Role(ui.RoleDialog).Label(label)
+				Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Modal().Role(ui.RoleDialog).Label(label)
 			kit.Arrive(scrim.Background(kit.Shade(0.88)), ui.Pose{Fade: 1}, 0).Children(func() {
 				ui.Row(c).FillWidth().Justify(ui.End).Children(func() {
 					if arrow(o.Close, "x", false) {

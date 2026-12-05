@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,7 @@ func MetricTile(c *ui.Context, label, value, delta string, points []float64, o M
 	if falling(delta) {
 		ink = t.Danger
 	}
-	root := card(c).Gap(t.Space(2)).Padding(t.Space(4))
+	root := card(c).Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c))
 	root.Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
 			tile(c, o.Icon, ink)

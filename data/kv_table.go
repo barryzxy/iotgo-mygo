@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -45,7 +46,7 @@ func KVTable(c *ui.Context, label string, pairs []Pair, o KVTableOptions) ui.Ele
 	root.Children(func() {
 		for i, p := range pairs {
 			c.Key(i)
-			hovered(c, false).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Children(func() {
+			hovered(c, false).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Children(func() {
 				kit.Muted(c, p.Key).Width(t.Space(36)).Shrink(0).SingleLine()
 				ui.Text(c, p.Value).Grow(1).SingleLine()
 				name := fmt.Sprintf(o.Copy, p.Key)

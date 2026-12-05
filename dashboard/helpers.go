@@ -9,6 +9,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 )
@@ -133,7 +134,7 @@ func deltaChip(c *ui.Context, text string) ui.Element {
 // tone is a tinted pill with an icon and number.
 func tone(c *ui.Context, text string, ink ui.Color, glyph string) ui.Element {
 	t := c.Theme()
-	pill := ui.Row(c).Shrink(0).Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(0.5), t.Space(2)).Radius(999)
+	pill := ui.Row(c).Shrink(0).Gap(t.Space(1)).AlignItems(ui.Center).Padding(theme.InsetChip.Pad(c)).Radius(999)
 	pill.Background(pill.AnimateColor("bg", ink.Alpha(0.12), ui.Snappy)).TextColor(pill.AnimateColor("ink", ink, ui.Snappy))
 	return pill.Children(func() {
 		ui.Icon(c, icon.Must(glyph)).Size(12, 12).ContentTransition(ui.ContentTransition{})

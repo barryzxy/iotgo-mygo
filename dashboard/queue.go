@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,7 @@ func Queue(c *ui.Context, waiting, running int, o QueueOptions) ui.Element {
 	root := card(c)
 	root.Children(func() {
 		kit.CardHead(c, "list-ordered", o.Title, nil)
-		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Children(func() {
+		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Children(func() {
 			row := ui.Row(c).FillWidth().Gap(t.Space(2))
 			row.Children(func() {
 				for i, stat := range []struct {
@@ -32,7 +33,7 @@ func Queue(c *ui.Context, waiting, running int, o QueueOptions) ui.Element {
 					ink         ui.Color
 				}{{o.Waiting, "hourglass", waiting, t.Warning}, {o.Running, "play", running, t.Accent}} {
 					c.Key(i)
-					box := ui.Row(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(2.5)).
+					box := ui.Row(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).
 						Radius(t.Radius).Background(t.Surface)
 					kit.Stagger(c, row, box, i).Children(func() {
 						tile(c, stat.glyph, stat.ink)

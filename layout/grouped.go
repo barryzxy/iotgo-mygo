@@ -1,6 +1,9 @@
 package layout
 
-import "github.com/egoist/mygo/ui"
+import (
+	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/egoist/mygo/ui"
+)
 
 // Grouped joins rows with separators; row changes spring.
 func Grouped(c *ui.Context, rows []func()) ui.Element {
@@ -12,7 +15,7 @@ func Grouped(c *ui.Context, rows []func()) ui.Element {
 					if i > 0 {
 						ui.Box(c).FillWidth().Height(1).Background(t.Border)
 					}
-					ui.Column(c).Padding(t.Space(2), t.Space(3)).Children(row)
+					ui.Column(c).Padding(theme.InsetRow.Pad(c)).Children(row)
 				})
 			}
 		})

@@ -69,6 +69,29 @@ ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 `internal/i18n/zh_cn.go`。红线：icon-only 必须带无障碍 label；图标语义唯一稳定（橡皮擦清空
 当前显示 ≠ 垃圾桶删除已存条目）；高危动作不能只靠图标+颜色。
 
+## 间距：只有一套口径
+
+`theme.Space(n)` 是长度的唯一来源（随密度收放），容器留白则再往上抽一层：`theme.Inset` 六档
+（`theme/inset.go`）按**角色**而不是按件给默认内衬，用法是展开
+`.Padding(theme.InsetCard.Pad(c))`；**一档一个数、四边相同**，不再有纵横两个值。
+
+`InsetBadge`(4) → `InsetChip`(8) → `InsetBar`(10) → `InsetRow`(12) → `InsetCard`(14) →
+`InsetSection`(22)，括号里是默认 DIP。新增容器类件时先选角色再取档，不要回到
+`Padding(t.Space(3))` 这类一次性数字；单侧留白（满幅横杆左右交给外壳 gutter、避让强调色块）
+在调用方写四值 `Padding(pad, pad, pad, pad+t.Space(3))`。档位表与适用面见
+`README.md`「容器内边距的六个档位」。
+
+两个口径管不到控件：`ui.ButtonBase`/`RadioBase`/`CheckboxBase`/`ToggleBase` 的 `Padding` 属于
+「工具条脸等高」契约，换成 `Inset*` 会破同排等高；`kit.Card` 只给表面不给内衬（满幅内容的卡故意
+贴着边框排布）。守卫：`theme/inset_test.go` 与 `components/container_insets_test.go`。
+
+页面最外层的横向留白不属于这六档：用 `shell.Gutter()`（16 DIP），它和 header 标题槽是同一个数；
+宿主不要各页写死 `pagePad = 40`，那会把内容推离标题、看起来被缩进两次。
+
+设置页的版式定在 `form.SettingsPage` 里：左分类栏自取材质与 1 DIP 分隔线（`InsetCard` 内衬），
+右内容区取 `InsetSection`，两边各自滚动；宽控件用 `SettingsItem.Stacked`/`Setting.Stacked` 竖排到
+文字下方占满行宽，而不是在宿主侧用 `Width(260)` 包一层伪装竖排。守卫：`form/settings_page_test.go`。
+
 ## 分包与分层
 
 各组件包按 tier 组织，**只允许向下 import**（`to < from`），由 `internal/archtest` 校验：

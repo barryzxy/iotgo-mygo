@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,7 @@ func Achievement(c *ui.Context, name, iconName string, unlocked bool) ui.Element
 		panic("display: Achievement needs a name")
 	}
 	t := c.Theme()
-	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(2)).Padding(t.Space(1), t.Space(2)).Radius(999).
+	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(2)).Padding(theme.InsetChip.Pad(c)).Radius(999).
 		Border(1, t.Border).Clip()
 	was := ui.Local(root, "was", func() bool { return unlocked })
 	run := ui.Local(root, "run", func() uint64 { return 0 })

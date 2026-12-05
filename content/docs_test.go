@@ -6,17 +6,22 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestArticleMetaFits(t *testing.T) {
 	o := ArticleOptions{Author: "Aleksandra Papadopoulos", Role: "Senior ceramicist and kiln technician at Riverbend Clay",
 		Date: time.Date(2026, 10, 14, 9, 0, 0, 0, time.UTC), Minutes: 7, Read: "Approximate reading time: about %d minutes"}
-	tt := ui.NewTester(within(320, func(c *ui.Context) { Article(c, "Cone 6", []string{"A slow cool grows crystals."}, o) }), 320, 600)
+	var pad float32
+	tt := ui.NewTester(within(320, func(c *ui.Context) {
+		// 卡片四边取 InsetSection 一档，从档位而不是从字面量取，免得一改留白就抓不到。
+		pad = theme.InsetSection.Pad(c)
+		Article(c, "Cone 6", []string{"A slow cool grows crystals."}, o)
+	}), 320, 600)
 	settles(t, tt)
-	// Card padding is 24 DIPs.
 	for _, s := range []string{o.Role, "Oct 14, 2026", "Approximate reading time: about 7 minutes"} {
-		inside(t, s, rectOf(t, tt, s), 0, 320-24)
+		inside(t, s, rectOf(t, tt, s), pad, 320-pad)
 	}
 	panics(t, "blank paragraph", func(c *ui.Context) { Article(c, "Cone 6", []string{" "}, ArticleOptions{Author: "Maya"}) })
 	panics(t, "needs an author", func(c *ui.Context) { Article(c, "Cone 6", []string{"x"}, ArticleOptions{}) })

@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -40,7 +41,7 @@ func Regions(c *ui.Context, regions []RegionValue, o RegionsOptions) ui.Element 
 	root := card(c)
 	root.Children(func() {
 		kit.CardHead(c, "map-pin", o.Title, func() { kit.Chip(c, fmt.Sprintf(o.Total, number(c, total)), t.TextMuted) })
-		list := ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3))
+		list := ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c))
 		list.Children(func() {
 			for i, region := range regions {
 				c.Key(region.Name)
@@ -48,7 +49,7 @@ func Regions(c *ui.Context, regions []RegionValue, o RegionsOptions) ui.Element 
 				kit.Stagger(c, list, line, i).Children(func() {
 					ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 						if region.Code != "" {
-							ui.Box(c).Shrink(0).Padding(t.Space(0.25), t.Space(1.5)).Radius(t.Space(1)).Background(t.Surface).Children(func() {
+							ui.Box(c).Shrink(0).Padding(theme.InsetBadge.Pad(c)).Radius(t.Space(1)).Background(t.Surface).Children(func() {
 								ui.Text(c, region.Code).Font("monospace").FontSize(t.Rem(0.7)).Bold().Shrink(0)
 							})
 						}

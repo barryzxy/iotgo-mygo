@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -26,7 +27,7 @@ func CalloutPopover(c *ui.Context, anchor ui.Element, open *bool, tone feedback.
 			Clip().Role(ui.RoleGroup).Label(title).Children(func() {
 			edge := ui.Box(c).Width(t.Space(1)).FillHeight().Background(ink)
 			kit.Arrive(edge, ui.Pose{Fade: 1}, 120*time.Millisecond)
-			ui.Column(c).Grow(1).Padding(t.Space(3), t.Space(4)).Gap(t.Space(1.5)).Children(func() {
+			ui.Column(c).Grow(1).Padding(theme.InsetCard.Pad(c)).Gap(t.Space(1.5)).Children(func() {
 				ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 					ui.Icon(c, icon.Must(glyph)).Size(16, 16).TextColor(ink)
 					ui.Text(c, title).Bold()

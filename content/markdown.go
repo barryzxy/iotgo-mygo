@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/markdown"
 )
@@ -21,14 +22,14 @@ func Markdown(c *ui.Context, src string, o MarkdownOptions) ui.Element {
 	opts := ui.Local(root, "md", func() *markdown.Options { return &markdown.Options{} })
 	return root.Children(func() {
 		if o.Title != "" {
-			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2.5), t.Space(4)).
+			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetCard.Pad(c)).
 				Background(t.SurfaceHover).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
 				glyph(c, "file-text", 16).TextColor(t.TextMuted)
 				ui.Text(c, o.Title).Font("monospace").FontSize(t.Rem(0.78)).Bold().Grow(1).MinWidth(0).SingleLine()
 			})
 		}
 		c.Key("body")
-		ui.Column(c).FillWidth().Padding(t.Space(5)).Children(func() {
+		ui.Column(c).FillWidth().Padding(theme.InsetSection.Pad(c)).Children(func() {
 			markdown.View(c, src, *opts).FillWidth()
 		})
 	})

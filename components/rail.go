@@ -3,6 +3,7 @@ package components
 import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -71,7 +72,7 @@ func navRow(c *ui.Context, key, label, iconName string, selected bool, trailing 
 	}
 	b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy))
 	b.Children(func() {
-		row := ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(2), t.Space(3)).AlignItems(ui.Center)
+		row := ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetRow.Pad(c)).AlignItems(ui.Center)
 		if trailing == nil {
 			row.Children(func() {
 				ui.Icon(c, icon.Must(iconName)).Size(16, 16)

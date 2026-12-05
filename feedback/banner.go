@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -31,7 +32,7 @@ func Banner(c *ui.Context, message, action string, open *bool, o BannerOptions) 
 			return
 		}
 		c.Key("bar")
-		bar := ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(2), t.Space(4)).Background(col.Alpha(0.12)).
+		bar := ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetRow.Pad(c)).Background(col.Alpha(0.12)).
 			BorderWidth(0, 0, 1, 0).BorderColor(col.Alpha(0.3)).Role(ui.RoleStatus).Label(message)
 		kit.Arrive(bar, ui.Pose{Y: -t.Space(12)}, 0).Transition(collapse).Children(func() {
 			ui.Icon(c, icon.Must(glyph)).Size(16, 16).TextColor(col)

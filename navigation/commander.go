@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -78,7 +79,7 @@ func Commander(c *ui.Context, label string, commands []string, chosen *int, o Co
 				stack(c, n == *hi, func() ui.Element {
 					return ui.Box(c).Radius(t.Radius).Background(t.Accent.Alpha(0.12)).Transition(glide(id))
 				}, func() ui.Element {
-					return ui.Box(c).FillWidth().Padding(t.Space(1.5), t.Space(2.5)).Children(func() { ui.Text(c, commands[i]).SingleLine() })
+					return ui.Box(c).FillWidth().Padding(theme.InsetBar.Pad(c)).Children(func() { ui.Text(c, commands[i]).SingleLine() })
 				})
 			})
 			if b.Clicked() {

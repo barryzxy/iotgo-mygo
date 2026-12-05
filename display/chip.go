@@ -2,6 +2,7 @@ package display
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -11,7 +12,7 @@ func Chip(c *ui.Context, label string, avatar *ui.Bitmap) ui.Element {
 		panic("display: Chip needs an avatar")
 	}
 	t := c.Theme()
-	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(2)).Padding(t.Space(1), t.Space(2)).Radius(999).
+	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(2)).Padding(theme.InsetChip.Pad(c)).Radius(999).
 		Background(t.Surface).Border(1, t.Border)
 	kit.Lift(root).Children(func() {
 		avatarCircle(c, label, avatar, t.Space(6))

@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -47,7 +48,7 @@ func SwipeList(c *ui.Context, label string, items, archived *[]string) ui.Elemen
 						ui.Icon(c, icon.Must("trash-2")).Size(16, 16).TextColor(t.AccentText)
 					})
 				})
-				front := ui.Row(c).ColumnStart(1).RowStart(1).FillWidth().Focusable().Label(it).Padding(t.Space(3)).Background(t.Background).
+				front := ui.Row(c).ColumnStart(1).RowStart(1).FillWidth().Focusable().Label(it).Padding(theme.InsetCard.Pad(c)).Background(t.Background).
 					Border(1, t.Border).Radius(t.Radius).Draggable(drag, ui.DraggableOptions{Axis: ui.Horizontal, Animation: ui.Snappy,
 					Snap: func(p ui.Point) ui.Point {
 						switch {

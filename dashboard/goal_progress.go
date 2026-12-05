@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -47,7 +48,7 @@ func GoalProgress(c *ui.Context, goals []Goal, o GoalProgressOptions) ui.Element
 	root := card(c)
 	root.Children(func() {
 		kit.CardHead(c, "target", o.Title, func() { kit.Chip(c, fmt.Sprintf(o.Met, met, len(goals)), t.Success) })
-		list := ui.Column(c).FillWidth().Gap(t.Space(3.5)).Padding(t.Space(3))
+		list := ui.Column(c).FillWidth().Gap(t.Space(3.5)).Padding(theme.InsetCard.Pad(c))
 		list.Children(func() {
 			for i, goal := range goals {
 				c.Key(goal.Quarter)

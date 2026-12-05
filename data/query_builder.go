@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -55,7 +56,7 @@ func QueryBuilder(c *ui.Context, label string, fields, ops []string, q *Query, o
 	}
 	var group func(g *Query, depth int) bool
 	group = func(g *Query, depth int) (gone bool) {
-		box := ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Radius(t.Radius).Border(1, t.Border).
+		box := ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius).Border(1, t.Border).
 			Background(t.Surface.Alpha(0.5 * unit(depth > 0)))
 		kit.Arrive(box, ui.Pose{Y: t.Space(2), Fade: 1}, 0).Children(func() {
 			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {

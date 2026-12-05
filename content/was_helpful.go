@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -31,7 +32,7 @@ func WasHelpful(c *ui.Context, vote *Helpful, o WasHelpfulOptions) ui.Element {
 		panic(fmt.Sprintf("content: WasHelpful %q needs a known vote", o.Question))
 	}
 	t := c.Theme()
-	root := card(c).Gap(t.Space(2)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	root := card(c).Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c)).Role(ui.RoleGroup)
 	return root.Children(func() {
 		line := ui.Row(c).FillWidth().Wrap().Gap(t.Space(3)).AlignItems(ui.Center)
 		seen := line.LayoutBounds().W

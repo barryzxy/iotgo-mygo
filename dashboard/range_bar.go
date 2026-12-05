@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -31,7 +32,7 @@ func RangeBar(c *ui.Context, start, end *time.Time, compare *bool, o RangeBarOpt
 	span := int(day(*end) - day(*start))
 	step := max(1, span)
 	t := c.Theme()
-	root := kit.Card(c).Row().FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(1.5)).Role(ui.RoleGroup)
+	root := kit.Card(c).Row().FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Padding(theme.InsetBar.Pad(c)).Role(ui.RoleGroup)
 	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
 	root.Children(func() {
 		for i, action := range []struct {

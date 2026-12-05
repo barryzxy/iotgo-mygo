@@ -9,6 +9,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -47,7 +48,7 @@ func Glossary(c *ui.Context, terms []Term, o GlossaryOptions) ui.Element {
 		}
 	}
 	t := c.Theme()
-	root := card(c).Gap(t.Space(4)).Padding(t.Space(5)).Role(ui.RoleList)
+	root := card(c).Gap(t.Space(4)).Padding(theme.InsetCard.Pad(c)).Role(ui.RoleList)
 	root.Children(func() {
 		head(c, "book-open", o.Title)
 		ui.Row(c).FillWidth().Wrap().Gap(t.Space(1)).Children(func() {

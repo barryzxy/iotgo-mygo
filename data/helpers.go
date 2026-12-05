@@ -14,6 +14,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -32,7 +33,7 @@ func columns(component, label string, cols []Column) {
 // line lays a row of cells after lead.
 func line(c *ui.Context, e ui.Element, cols []Column, lead func(), cell func(col int)) ui.Element {
 	t := c.Theme()
-	return e.FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Children(func() {
+	return e.FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Children(func() {
 		if lead != nil {
 			lead()
 		}

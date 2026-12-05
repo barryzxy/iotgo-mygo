@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -38,7 +39,7 @@ func PropertyGrid(c *ui.Context, label string, props []Property) ui.Element {
 	root.Children(func() {
 		for i, p := range props {
 			c.Key(i)
-			row := hovered(c, false).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(3))
+			row := hovered(c, false).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c))
 			kit.Arrive(row, ui.Pose{Y: t.Space(2), Fade: 1}, time.Duration(i)*30*time.Millisecond).Children(func() {
 				kit.Muted(c, p.Name).Width(t.Space(36)).Shrink(0).SingleLine()
 				var e ui.Element

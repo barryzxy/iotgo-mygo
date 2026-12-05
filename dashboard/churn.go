@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -31,7 +32,7 @@ func Churn(c *ui.Context, rate float64, points []Point, o ChurnOptions) ui.Eleme
 	root := card(c)
 	root.Children(func() {
 		kit.CardHead(c, "user-minus", o.Title, func() { tone(c, fmt.Sprintf(o.Change, change), ink, glyph) })
-		ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Children(func() {
+		ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c)).Children(func() {
 			ui.Column(c).Gap(t.Space(0.5)).Children(func() {
 				kit.Numeric(c, fmt.Sprintf("%.1f%%", rate)).Bold().FontSize(t.Rem(1.8)).Shrink(0).
 					ContentTransition(ui.ContentTransition{Numeric: true})

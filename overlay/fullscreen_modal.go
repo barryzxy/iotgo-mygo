@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,7 @@ func FullscreenModal(c *ui.Context, title string, open *bool, o FullscreenModalO
 	t := c.Theme()
 	root := ui.Box(c)
 	place := func(back ui.Element) ui.Element {
-		return ui.Column(c).Grow(1).FillHeight().Padding(t.Space(6)).Gap(t.Space(4))
+		return ui.Column(c).Grow(1).FillHeight().Padding(theme.InsetSection.Pad(c)).Gap(t.Space(4))
 	}
 	if side(c, open, title, place, ui.Pose{Y: t.Space(24), Fade: 1}, func() {
 		if heading(c, title, o.Close).Clicked() {

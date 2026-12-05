@@ -3,6 +3,7 @@ package feedback
 import (
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,7 @@ func LiveDot(c *ui.Context, o LiveDotOptions) ui.Element {
 		o.Text = "LIVE"
 	}
 	t := c.Theme()
-	root := ui.Row(c).Gap(t.Space(1.5)).AlignSelf(ui.Start).Padding(t.Space(0.5), t.Space(2)).Radius(999).
+	root := ui.Row(c).Gap(t.Space(1.5)).AlignSelf(ui.Start).Padding(theme.InsetChip.Pad(c)).Radius(999).
 		Background(t.Danger.Alpha(0.12)).Role(ui.RoleStatus).Label(o.Text)
 	return root.Children(func() {
 		d := t.Space(2)

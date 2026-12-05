@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -28,7 +29,7 @@ func Beacon(c *ui.Context, label, tip string) ui.Element {
 		ui.Box(c).Size(d, d).Radius(999).Background(t.Accent).Border(t.Space(0.5), t.Background)
 	})
 	ui.PopoverBase(c, root, open, func(p ui.Element) {
-		p.Margin(t.Space(1), 0, 0, 0).MaxWidth(t.Space(60)).Padding(t.Space(2), t.Space(3)).Radius(t.Radius).
+		p.Margin(t.Space(1), 0, 0, 0).MaxWidth(t.Space(60)).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius).
 			Background(t.Background).Border(1, t.Border).Shadow(0, 6, 20, 0, kit.Shade(0.18))
 		kit.Arrive(p, ui.Pose{Y: -t.Space(1), Scale: 0.96, Fade: 1}, 0)
 		ui.Text(c, tip)

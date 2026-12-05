@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -41,7 +42,7 @@ func Anomaly(c *ui.Context, points []Point, flags []int, o AnomalyOptions) ui.El
 	phase := root.Loop("pulse", 1400*time.Millisecond, ui.Linear)
 	root.Children(func() {
 		kit.CardHead(c, "radar", o.Title, func() { kit.Chip(c, fmt.Sprintf(o.Flagged, len(flags)), t.Danger) })
-		ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Children(func() {
+		ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c)).Children(func() {
 			chart := ui.Box(c).FillWidth().Height(t.Space(28))
 			draw := chart.Keyframes("crychic.draw", []ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 			chart.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
@@ -83,7 +84,7 @@ func Anomaly(c *ui.Context, points []Point, flags []int, o AnomalyOptions) ui.El
 				for i, index := range flags {
 					c.Key(index)
 					point := points[index]
-					row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius).
+					row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius).
 						Background(t.Danger.Alpha(0.06))
 					kit.Stagger(c, list, row, i).Children(func() {
 						ui.Icon(c, icon.Must("triangle-alert")).Size(14, 14).Shrink(0).TextColor(t.Danger)

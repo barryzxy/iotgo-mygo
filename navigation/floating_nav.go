@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -44,7 +45,7 @@ func FloatingNav(c *ui.Context, label string, links []string, active *int, st *u
 					stack(c, i == cur, func() ui.Element {
 						return ui.Box(c).Radius(999).Background(t.Accent.Alpha(0.12)).Transition(glide(id))
 					}, func() ui.Element {
-						return ui.Box(c).Padding(t.Space(1.5), t.Space(3)).Children(func() { ui.Text(c, l).SingleLine() })
+						return ui.Box(c).Padding(theme.InsetBar.Pad(c)).Children(func() { ui.Text(c, l).SingleLine() })
 					})
 				})
 				if kit.Clicked(b, sound.Tap) && i != *active {

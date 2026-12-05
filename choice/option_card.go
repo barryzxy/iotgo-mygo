@@ -3,6 +3,7 @@ package choice
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,7 @@ func OptionCard(c *ui.Context, title, body, value string, selected *string) ui.E
 		panic("choice: " + who("OptionCard", title) + " needs a title and selection")
 	}
 	t := c.Theme()
-	root := ui.RadioBase(c, selected, value).Label(title).FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Radius(t.Radius)
+	root := ui.RadioBase(c, selected, value).Label(title).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius)
 	on := *selected == value
 	edge, fill := t.Border, t.Background
 	if on {

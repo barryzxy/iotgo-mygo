@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -33,10 +34,10 @@ func Insights(c *ui.Context, cards []Insight, o InsightsOptions) ui.Element {
 	root := card(c)
 	root.Children(func() {
 		kit.CardHead(c, "sparkles", o.Title, nil)
-		list := ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3))
+		list := ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c))
 		list.Children(func() {
 			if len(cards) == 0 {
-				ui.Column(c).Key("empty").FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(4)).Transition(kit.Enter).
+				ui.Column(c).Key("empty").FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(theme.InsetSection.Pad(c)).Transition(kit.Enter).
 					Children(func() {
 						ui.Icon(c, icon.Must("lightbulb")).Size(20, 20).TextColor(t.TextMuted)
 						kit.Muted(c, o.Empty).FontSize(t.Rem(0.85))
@@ -48,7 +49,7 @@ func Insights(c *ui.Context, cards []Insight, o InsightsOptions) ui.Element {
 				if glyph == "" {
 					glyph = "lightbulb"
 				}
-				panel := ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Radius(t.Radius)
+				panel := ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius)
 				panel.Background(panel.AnimateColor("bg", t.Surface.Mix(t.SurfaceHover, unit(panel.Hovered())), ui.Snappy))
 				kit.Stagger(c, list, panel, i).Children(func() {
 					tile(c, glyph, palette(t, i))

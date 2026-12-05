@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,7 +31,7 @@ func CardList(c *ui.Context, label string, cards []Card, chosen *int) ui.Element
 	root.Children(func() {
 		for i, card := range cards {
 			c.Key(i)
-			b := kit.Press(ui.ButtonBase(c).Label(card.Title).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(4)).
+			b := kit.Press(ui.ButtonBase(c).Label(card.Title).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetCard.Pad(c)).
 				Radius(t.Radius).Background(t.Background).Checked(i == shown))
 			lift := b.AnimateTo("lift", unit(b.Hovered()), ui.Snappy)
 			b.Translate(0, -t.Space(1)*lift).Shadow(0, 1, 3, 0, kit.Shade(0.06)).

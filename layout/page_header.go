@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type PageHeaderOptions struct {
 // PageHeader shows a title, subtitle and actions; title slides in.
 func PageHeader(c *ui.Context, title string, o PageHeaderOptions) ui.Element {
 	t := c.Theme()
-	return ui.Row(c).FillWidth().Gap(t.Space(4)).Padding(t.Space(4), 0).Children(func() {
+	// 与 PageFooter 同理：左右交给外壳的 gutter，这里只取档位的纵向呼吸。
+	return ui.Row(c).FillWidth().Gap(t.Space(4)).Padding(theme.InsetCard.Pad(c), 0).Children(func() {
 		ui.Column(c).Grow(1).Basis(0).Gap(t.Space(1)).Children(func() {
 			kit.Arrive(ui.Text(c, title).Bold().FontSize(t.Rem(1.6)), ui.Pose{X: -8, Fade: 1}, 0)
 			if o.Subtitle != "" {

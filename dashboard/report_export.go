@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,7 +31,7 @@ func ReportExport(c *ui.Context, format *string, formats []string, exported *boo
 	root = card(c)
 	root.Children(func() {
 		kit.CardHead(c, "download", o.Title, nil)
-		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Children(func() {
+		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Children(func() {
 			grid := ui.Grid(c).Columns(min(len(formats), 4)).FillWidth().Gap(t.Space(2))
 			grid.Children(func() {
 				for i, choice := range formats {
@@ -56,7 +57,7 @@ func ReportExport(c *ui.Context, format *string, formats []string, exported *boo
 			})
 			if *exported {
 				c.Key("done")
-				banner := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Radius(t.Radius).
+				banner := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius).
 					Background(t.Success.Alpha(0.1)).TextColor(t.Success)
 				kit.Arrive(banner, ui.Pose{Scale: 0.95, Fade: 1}, 0).Children(func() {
 					ui.Icon(c, icon.Must("circle-check")).Size(16, 16).Shrink(0)

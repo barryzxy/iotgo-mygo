@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -36,7 +37,7 @@ func Inspector(c *ui.Context, title string, props []Prop, open *bool, o Inspecto
 	}
 	if *open {
 		ui.Overlay(c, func() {
-			panel := ui.Column(c).Absolute().Top(0).Bottom(0).End(0).Width(t.Space(72)).Padding(t.Space(4)).Gap(t.Space(3)).
+			panel := ui.Column(c).Absolute().Top(0).Bottom(0).End(0).Width(t.Space(72)).Padding(theme.InsetCard.Pad(c)).Gap(t.Space(3)).
 				Background(t.Background).Border(1, t.Border).Role(ui.RoleDialog).Label(title)
 			kit.Arrive(panel, ui.Pose{X: from}, 0).Children(func() {
 				if heading(c, title, o.Close).Clicked() {

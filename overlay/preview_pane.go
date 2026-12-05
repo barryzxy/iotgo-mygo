@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,7 @@ func PreviewPane(c *ui.Context, label string, key int, o PreviewPaneOptions, con
 	}
 	def(&o.Empty, "Select an item to preview")
 	t := c.Theme()
-	root := ui.Grid(c).Columns(1).FillWidth().Padding(t.Space(4)).Radius(t.Radius).Border(1, t.Border).Label(label)
+	root := ui.Grid(c).Columns(1).FillWidth().Padding(theme.InsetCard.Pad(c)).Radius(t.Radius).Border(1, t.Border).Label(label)
 	fade := ui.ElementTransition{Enter: &ui.Motion{}, Exit: &ui.Motion{}}
 	return root.Children(func() {
 		c.Key(key)

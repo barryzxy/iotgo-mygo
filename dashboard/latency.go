@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -32,12 +33,12 @@ func Latency(c *ui.Context, p50, p95, p99 float64, o LatencyOptions) ui.Element 
 	root := card(c)
 	root.Children(func() {
 		kit.CardHead(c, "timer", o.Title, nil)
-		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Children(func() {
+		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Children(func() {
 			tiles := ui.Row(c).FillWidth().Gap(t.Space(2))
 			tiles.Children(func() {
 				for i, row := range rows {
 					c.Key(i)
-					box := ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(0.5)).Padding(t.Space(2.5)).Radius(t.Radius).Background(t.Surface)
+					box := ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(0.5)).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius).Background(t.Surface)
 					kit.Stagger(c, tiles, box, i).Children(func() {
 						ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
 							ui.Box(c).Size(t.Space(2), t.Space(2)).Shrink(0).Radius(999).Background(row.ink)

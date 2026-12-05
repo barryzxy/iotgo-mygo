@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,7 @@ func Ladder(c *ui.Context, rows []func()) ui.Element {
 			r := ui.Row(c).Key(i).FillWidth().AlignItems(ui.Stretch)
 			kit.Arrive(r, ui.Pose{Y: 8, Fade: 1}, time.Duration(i)*60*time.Millisecond).Children(func() {
 				side := func(key string, fill bool) {
-					s := ui.Column(c).Key(key).Grow(1).Basis(0).Padding(t.Space(2), t.Space(3))
+					s := ui.Column(c).Key(key).Grow(1).Basis(0).Padding(theme.InsetRow.Pad(c))
 					if key == "start" {
 						s.AlignItems(ui.End)
 					}

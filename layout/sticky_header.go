@@ -2,6 +2,7 @@ package layout
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,7 @@ func StickyHeader(c *ui.Context, header, content func()) ui.Element {
 	st := ui.Local(root, "scroll", func() ui.ScrollState { return ui.ScrollState{} })
 	kit.Settle(c, root, []float32{st.Y}, func() []float32 { return []float32{st.Y} })
 	return root.Children(func() {
-		head := ui.Row(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(2), t.Space(3)).AlignItems(ui.Center).
+		head := ui.Row(c).FillWidth().Gap(t.Space(2)).Padding(theme.InsetBar.Pad(c)).AlignItems(ui.Center).
 			Background(t.Background)
 		target := float32(0)
 		if st.Y > 0 {

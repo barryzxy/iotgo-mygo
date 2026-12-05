@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -63,7 +64,7 @@ func BottomSheet(c *ui.Context, title string, open *bool, snap *int, o BottomShe
 			back := ui.Column(c).Absolute().Left(0).Top(0).Right(0).Bottom(0).Justify(ui.End).Modal()
 			kit.Arrive(back.Background(kit.Shade(0.3)), ui.Pose{Fade: 1}, 0)
 			back.Children(func() {
-				sheet := ui.Column(c).FillWidth().Height(top).Padding(t.Space(2), t.Space(5), t.Space(5), t.Space(5)).Gap(t.Space(3)).
+				sheet := ui.Column(c).FillWidth().Height(top).Padding(theme.InsetSection.Pad(c)).Gap(t.Space(3)).
 					Radius(t.Radius*2).Background(t.Background).Shadow(0, -4, 24, 0, kit.Shade(0.2)).Role(ui.RoleDialog).Label(title).
 					Draggable(drag, ui.DraggableOptions{Axis: ui.Vertical, Snap: nearest, Animation: ui.Snappy, Bounds: &ui.Rect{H: top}})
 				kit.Arrive(sheet, ui.Pose{Y: top}, 0).Children(func() {

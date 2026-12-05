@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -39,7 +40,7 @@ func Traffic(c *ui.Context, sources []Share, o TrafficOptions) ui.Element {
 	root := card(c)
 	root.Children(func() {
 		kit.CardHead(c, "globe", o.Title, nil)
-		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Children(func() {
+		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Children(func() {
 			bar := ui.Box(c).FillWidth().Height(t.Space(2.5))
 			shares := make([]float32, len(sources))
 			for i, source := range sources {
@@ -59,7 +60,7 @@ func Traffic(c *ui.Context, sources []Share, o TrafficOptions) ui.Element {
 			list.Children(func() {
 				for i, source := range sources {
 					c.Key(source.Name)
-					row := ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius)
+					row := ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(theme.InsetBar.Pad(c)).Radius(t.Radius)
 					row.Background(row.AnimateColor("bg", t.SurfaceHover.Alpha(unit(row.Hovered())), ui.Snappy))
 					kit.Stagger(c, list, row, i).Children(func() {
 						if source.Icon != "" {

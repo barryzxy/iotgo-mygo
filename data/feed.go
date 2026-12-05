@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -47,7 +48,7 @@ func Feed(c *ui.Context, label string, posts []Post) ui.Element {
 	return root.Children(func() {
 		for _, p := range posts {
 			c.Key(p.ID)
-			kit.Card(c).FillWidth().Gap(t.Space(1)).Padding(t.Space(3)).Transition(slide).Role(ui.RoleGroup).Label(p.Title).Children(func() {
+			kit.Card(c).FillWidth().Gap(t.Space(1)).Padding(theme.InsetCard.Pad(c)).Transition(slide).Role(ui.RoleGroup).Label(p.Title).Children(func() {
 				ui.Text(c, p.Title).Bold()
 				if p.Text != "" {
 					kit.Muted(c, p.Text)

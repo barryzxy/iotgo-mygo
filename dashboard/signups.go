@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -37,7 +38,7 @@ func Signups(c *ui.Context, days []SignupDay, o SignupsOptions) ui.Element {
 	root := card(c)
 	root.Children(func() {
 		kit.CardHead(c, "user-plus", o.Title, func() { kit.Chip(c, fmt.Sprintf(o.Total, number(c, total)), t.Accent) })
-		ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(t.Space(3)).Children(func() {
+		ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(theme.InsetCard.Pad(c)).Children(func() {
 			hover := -1
 			chart := ui.Row(c).FillWidth().Height(t.Space(26)).Gap(t.Space(1.5)).AlignItems(ui.Stretch)
 			grow := chart.Keyframes("crychic.grow", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})

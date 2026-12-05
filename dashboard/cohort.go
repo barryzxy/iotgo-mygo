@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -43,7 +44,7 @@ func Cohort(c *ui.Context, rows []CohortRow, o CohortOptions) ui.Element {
 	root := card(c)
 	root.Children(func() {
 		kit.CardHead(c, "grid-3x3", o.Title, nil)
-		body := ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3))
+		body := ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c))
 		body.Children(func() {
 			hover, at := -1, -1
 			cell := t.Space(11)

@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -66,7 +67,7 @@ func NotificationPanel(c *ui.Context, label string, groups []NoticeGroup, open *
 			root.SetChanged()
 		}
 		if ui.PopoverBase(c, bell, open, func(panel ui.Element) {
-			panel.Margin(t.Space(1), 0, 0, 0).Width(t.Space(84)).Padding(t.Space(2)).Radius(t.Radius).Background(t.Background).
+			panel.Margin(t.Space(1), 0, 0, 0).Width(t.Space(84)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius).Background(t.Background).
 				Border(1, t.Border).Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(0.5, 0)
 			kit.Arrive(panel, ui.Pose{Scale: 0.95, Fade: 1}, 0)
 			ui.Column(c).FillWidth().Gap(t.Space(1)).Children(func() {
@@ -82,7 +83,7 @@ func NotificationPanel(c *ui.Context, label string, groups []NoticeGroup, open *
 					kit.Muted(c, grp.Title).Bold().FontSize(t.Rem(0.75)).Padding(t.Space(1), t.Space(2))
 					for i, n := range grp.Notices {
 						c.Key(fmt.Sprint(g, "/", i))
-						ui.Row(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(1.5), t.Space(2)).AlignItems(ui.Start).Radius(t.Radius).Children(func() {
+						ui.Row(c).FillWidth().Gap(t.Space(2)).Padding(theme.InsetBar.Pad(c)).AlignItems(ui.Start).Radius(t.Radius).Children(func() {
 							dot := ui.Box(c).Size(t.Space(2), t.Space(2)).Margin(t.Space(1.5), 0, 0, 0).Shrink(0).Radius(999)
 							dot.Background(dot.AnimateColor("dot", t.Accent.Alpha(unit(n.Unread)), ui.Snappy))
 							ui.Column(c).Grow(1).Gap(t.Space(0.5)).Children(func() {

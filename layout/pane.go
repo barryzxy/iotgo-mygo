@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,7 @@ func Pane(c *ui.Context, title string, open *bool, content func()) ui.Element {
 	root := ui.Column(c).FillWidth().Border(1, t.Border).Radius(t.Radius).Clip().
 		Transition(ui.ElementTransition{Size: true, Animation: &collapseSpring})
 	return root.Children(func() {
-		head := ui.ButtonBase(c).FillWidth().Justify(ui.Start).Gap(t.Space(2)).Padding(t.Space(2), t.Space(3)).
+		head := ui.ButtonBase(c).FillWidth().Justify(ui.Start).Gap(t.Space(2)).Padding(theme.InsetRow.Pad(c)).
 			Expanded(*open)
 		bg := t.Background
 		if head.Hovered() {
@@ -34,7 +35,7 @@ func Pane(c *ui.Context, title string, open *bool, content func()) ui.Element {
 		}
 		Collapse(c, *open, func() {
 			ui.Divider(c)
-			ui.Column(c).Padding(t.Space(3)).Gap(t.Space(2)).Children(content)
+			ui.Column(c).Padding(theme.InsetCard.Pad(c)).Gap(t.Space(2)).Children(content)
 		})
 	})
 }

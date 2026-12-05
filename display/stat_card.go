@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,7 @@ func StatCard(c *ui.Context, label string, value, delta float64) ui.Element {
 		panic("display: StatCard delta must be finite")
 	}
 	t := c.Theme()
-	root := kit.Card(c).AlignSelf(ui.Start).Gap(t.Space(2)).Padding(t.Space(4))
+	root := kit.Card(c).AlignSelf(ui.Start).Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c))
 	return root.Children(func() {
 		kit.Muted(c, label).FontSize(t.Rem(0.85))
 		kit.Numeric(c, formatNumber(c, value)).Bold().FontSize(t.Rem(1.5))

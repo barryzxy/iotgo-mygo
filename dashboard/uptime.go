@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -55,7 +56,7 @@ func Uptime(c *ui.Context, days []UptimeDay, o UptimeOptions) ui.Element {
 			share := float64(up) / float64(len(days))
 			kit.Chip(c, fmt.Sprintf(o.Uptime, fmt.Sprintf("%.2f%%", 100*share)), statusInk(t, Up).Mix(t.Danger, unit(share < 0.99)))
 		})
-		ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Children(func() {
+		ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c)).Children(func() {
 			hover := -1
 			bars := ui.Row(c).FillWidth().Height(t.Space(10)).Gap(t.Space(0.5)).AlignItems(ui.Stretch)
 			sweep := bars.Keyframes("crychic.sweep", []ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})

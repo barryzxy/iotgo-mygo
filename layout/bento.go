@@ -2,6 +2,7 @@ package layout
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,7 @@ func Bento(c *ui.Context, columns int, tiles []BentoTile) ui.Element {
 			if tile.Cols < 0 || tile.Rows < 0 || cols > columns {
 				panic("layout: Bento tile span out of range")
 			}
-			kit.Lift(kit.Card(c).Key(i).Padding(t.Space(4)).Gap(t.Space(2))).ColumnSpan(cols).RowSpan(rows).
+			kit.Lift(kit.Card(c).Key(i).Padding(theme.InsetCard.Pad(c)).Gap(t.Space(2))).ColumnSpan(cols).RowSpan(rows).
 				Children(tile.Content)
 		}
 	})

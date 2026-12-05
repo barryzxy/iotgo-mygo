@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -33,7 +34,7 @@ func ErrorList(c *ui.Context, errors []FormError, o ErrorListOptions) ui.Element
 		o.Title = "Fix these fields"
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(t.Space(3)).Radius(t.Radius).
+	root := ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius).
 		Background(t.Danger.Alpha(0.06)).Border(1, t.Danger.Alpha(0.3)).Role(ui.RoleStatus).Label(o.Title)
 	kit.Arrive(root, ui.Pose{Y: -t.Space(1.5), Fade: 1}, 0)
 	return root.Children(func() {

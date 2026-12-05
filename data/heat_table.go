@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -37,7 +38,7 @@ func HeatTable(c *ui.Context, label string, rows, cols []string, values [][]floa
 	w := t.Space(28)
 	root := frame(c, label)
 	return root.Children(func() {
-		ui.Row(c).FillWidth().Background(t.Surface).Padding(t.Space(2), t.Space(3)).Children(func() {
+		ui.Row(c).FillWidth().Background(t.Surface).Padding(theme.InsetRow.Pad(c)).Children(func() {
 			ui.Box(c).Width(w).Shrink(0)
 			for i, col := range cols {
 				c.Key(i)

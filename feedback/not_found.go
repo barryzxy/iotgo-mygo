@@ -3,6 +3,7 @@ package feedback
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,7 +28,7 @@ func NotFound(c *ui.Context, o NotFoundOptions) (root, home ui.Element) {
 		o.Home = "Go home"
 	}
 	t := c.Theme()
-	root = ui.Column(c).AlignSelf(ui.Center).AlignItems(ui.Center).Gap(t.Space(2)).Padding(t.Space(6)).
+	root = ui.Column(c).AlignSelf(ui.Center).AlignItems(ui.Center).Gap(t.Space(2)).Padding(theme.InsetSection.Pad(c)).
 		Role(ui.RoleStatus).Label(o.Title)
 	kit.Arrive(root, ui.Pose{Y: t.Space(3), Fade: 1}, 0)
 	root.Children(func() {

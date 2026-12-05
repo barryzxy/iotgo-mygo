@@ -5,6 +5,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/feedback"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -32,7 +33,7 @@ func LoginBox(c *ui.Context, value *Login, o LoginBoxOptions) (root, submit ui.E
 	def(&o.Remember, "Remember me")
 	def(&o.Submit, "Sign in")
 	t := c.Theme()
-	root = kit.Arrive(kit.Card(c).FillWidth().Gap(t.Space(4)).Padding(t.Space(6)), ui.Pose{Y: t.Space(3), Fade: 1}, 0)
+	root = kit.Arrive(kit.Card(c).FillWidth().Gap(t.Space(4)).Padding(theme.InsetSection.Pad(c)), ui.Pose{Y: t.Space(3), Fade: 1}, 0)
 	shown := ui.Local(root, "error", func() string { return o.Error })
 	if o.Error != *shown {
 		if *shown = o.Error; o.Error != "" {

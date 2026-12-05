@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -39,7 +40,7 @@ func Devices(c *ui.Context, shares []DeviceShare, o DevicesOptions) ui.Element {
 	root := card(c)
 	root.Children(func() {
 		kit.CardHead(c, "monitor-smartphone", o.Title, nil)
-		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Children(func() {
+		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Children(func() {
 			row := ui.Row(c).FillWidth().Gap(t.Space(2))
 			row.Children(func() {
 				for i, share := range shares {

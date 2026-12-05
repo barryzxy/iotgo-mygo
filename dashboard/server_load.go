@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -35,7 +36,7 @@ func ServerLoad(c *ui.Context, cpu, memory float64, o ServerLoadOptions) ui.Elem
 				kit.Chip(c, o.Host, t.TextMuted)
 			}
 		})
-		list := ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3))
+		list := ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c))
 		list.Children(func() {
 			for i, row := range []struct {
 				name, glyph string

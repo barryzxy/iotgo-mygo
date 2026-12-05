@@ -76,6 +76,10 @@ func Changed(e ui.Element, cue sound.Cue) bool {
 }
 
 // Card returns the shared card surface.
+//
+// 只给表面，不给内衬：满幅内容的卡（代码块、文件卡、商品卡）故意贴着边框排布，
+// 在这里装默认 Padding 会把它们撑开。要留白由调用方取档位
+// theme.InsetCard.Pad(c)，这样同一个角色在各包里仍是一个数。
 func Card(c *ui.Context) ui.Element {
 	t := c.Theme()
 	return ui.Column(c).Background(t.Background).Border(1, t.Border).Radius(t.Radius).

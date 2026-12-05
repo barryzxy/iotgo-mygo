@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,7 +30,7 @@ func HoverCard(c *ui.Context, label string, anchor ui.Element, content func()) u
 	if *shown {
 		ui.Overlay(c, func() {
 			card := ui.Column(c).AttachTo(anchor, ui.AnchorBottom, ui.AnchorTop).Margin(t.Space(2), 0, 0, 0).Width(t.Space(72)).
-				Padding(t.Space(4)).Gap(t.Space(2)).Radius(t.Radius).Background(t.Background).Border(1, t.Border).
+				Padding(theme.InsetCard.Pad(c)).Gap(t.Space(2)).Radius(t.Radius).Background(t.Background).Border(1, t.Border).
 				Shadow(0, 8, 24, 0, kit.Shade(0.16)).Label(label)
 			kit.Arrive(card, ui.Pose{Y: -t.Space(1), Fade: 1}, 0).Children(content)
 			switch {

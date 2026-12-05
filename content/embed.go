@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,7 @@ func Embed(c *ui.Context, title string, o EmbedOptions, body func()) ui.Element 
 	t := c.Theme()
 	root := card(c).Clip().Role(ui.RoleGroup).Label(title)
 	return root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).
+		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).
 			Background(t.SurfaceHover).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
 			glyph(c, o.Icon, 14).TextColor(t.Accent)
 			ui.Text(c, title).FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
@@ -28,6 +29,6 @@ func Embed(c *ui.Context, title string, o EmbedOptions, body func()) ui.Element 
 					Radius(999).Background(t.Background).Shrink(0).MaxWidth(t.Space(36)).SingleLine()
 			}
 		})
-		ui.Column(c).FillWidth().Padding(t.Space(4)).Children(body)
+		ui.Column(c).FillWidth().Padding(theme.InsetCard.Pad(c)).Children(body)
 	})
 }

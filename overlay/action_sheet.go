@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,7 @@ func ActionSheet(c *ui.Context, title string, actions []MenuItem, chosen *int, o
 	t := c.Theme()
 	root := ui.Box(c)
 	row := func(label string) ui.Element {
-		b := kit.Press(ui.ButtonBase(c).Label(label).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(3)).Radius(t.Radius))
+		b := kit.Press(ui.ButtonBase(c).Label(label).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius))
 		return b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
 	}
 	if side(c, open, title, bottom(c), ui.Pose{Y: t.Space(60)}, func() {

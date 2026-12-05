@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -51,7 +52,7 @@ func Inventory(c *ui.Context, label string, stock []Stock, o InventoryOptions) u
 			case frac <= 2*o.Low:
 				ink = t.Warning
 			}
-			hovered(c, false).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Children(func() {
+			hovered(c, false).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Children(func() {
 				kit.Muted(c, s.SKU).FontFeatures("tnum").Width(t.Space(24)).Shrink(0).SingleLine()
 				ui.Text(c, s.Name).Grow(1).SingleLine()
 				ui.Row(c).Width(t.Space(36)).Shrink(0).Children(func() { bar(c, s.Name, float32(frac), ink) })

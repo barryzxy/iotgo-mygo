@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -46,7 +47,7 @@ func SLA(c *ui.Context, actual, target float64, o SLAOptions) ui.Element {
 				kit.Chip(c, o.Missed, t.Danger)
 			}
 		})
-		ui.Column(c).FillWidth().Gap(t.Space(2.5)).Padding(t.Space(3)).Children(func() {
+		ui.Column(c).FillWidth().Gap(t.Space(2.5)).Padding(theme.InsetCard.Pad(c)).Children(func() {
 			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.End).Children(func() {
 				kit.Numeric(c, fmt.Sprintf(o.Actual, actual)).Bold().FontSize(t.Rem(1.8)).TextColor(ink).Shrink(0).
 					ContentTransition(ui.ContentTransition{Numeric: true})

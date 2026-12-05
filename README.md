@@ -73,7 +73,7 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
 
 ## 版式约定
 
-下面两条是**跨包**契约，改任何一侧都要同时想另一侧；两侧各有一个回归测试守着。
+下面三条是**跨包**契约，改任何一侧都要同时想另一侧；两侧各有一个回归测试守着。
 
 ### 工具条脸等高
 
@@ -96,11 +96,58 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
 ### 外壳的 gutter
 
 `shell.Gutter()`（16 DIP）是外壳**唯一**的左内边距口径：header 标题槽与页面内容
-必须站在同一条竖线上，否则标题、返回按钮会越过侧栏分隔线画到侧栏上。页面若
-用别的内边距（例如 `pagePad = 40`），必须通过 `SidebarOptions.ContentGutter` 告知
-外壳，而不是各页面自行加 `Padding` 补齐。
+必须站在同一条竖线上，否则标题、返回按钮会越过侧栏分隔线画到侧栏上。页面横向
+留白直接取 `shell.Gutter()`（宿主侧写成 `var pagePad = shell.Gutter()`，别再写死
+数字）；只有确实要用别的内边距时，才通过 `SidebarOptions.ContentGutter` 告知外壳，
+而不是各页面自行加 `Padding` 补齐。
 
 守卫：`shell/sidebar_test.go` 的 `TestHeaderTitleSitsOnTheGutter`。
+
+### 容器内边距的六个档位
+
+`theme.Inset`（`theme/inset.go`）是容器留白的唯一口径。各基元曾各写一次性数字
+（同一张卡片在三个包里是 12/16/20 DIP），拼在一页就参差；档位把留白收进一张表，
+**一档一个数、四边相同**，取值全是 `Space` 的半整数倍，因此随密度与字号一起收放：
+
+| 档位 | × Space | 默认 DIP | 用在哪 |
+| --- | --- | --- | --- |
+| `InsetBadge` | 1 | 4 | 计数气泡、头像组 +N、kbd |
+| `InsetChip` | 2 | 8 | chip、tag、状态徽章 |
+| `InsetBar` | 2.5 | 10 | 工具条、分页条、表头、菜单项 |
+| `InsetRow` | 3 | 12 | 列表行、内嵌凹槽 |
+| `InsetCard` | 3.5 | 14 | 卡片、面板、弹层内容区 |
+| `InsetSection` | 5.5 | 22 | 大表单、登录卡、空态、sheet、设置页内容区 |
+
+要点：
+
+- 用法是展开：`.Padding(theme.InsetCard.Pad(c))`。一个数就是四边，纵横不再分开取值——
+  两值口径曾让同一档在横竖上量出两个数，页面拼起来对不齐；要单侧留白（满幅横杆左右
+  交给外壳 gutter、避让强调色块）时在调用方写四值 `Padding(pad, pad, pad, pad+t.Space(3))`，
+  别在档位之外另起数字。
+- `InsetBar` 的 `Space(2.5)` 与「工具条脸等高」契约同格取用，两条口径共用同一格。
+- **`kit.Card` 只给表面不给内衬**：满幅内容的卡（代码块、文件卡、商品卡）故意贴着
+  边框排布，在 `kit.Card` 里装默认 `Padding` 会把它们全撑开。留白由调用方取档位。
+- 页面最外层的 gutter 属于外壳契约（上一条），不在这六档里：`pagePad` 之类的
+  页面级留白走 `shell.Gutter()`/`ContentGutter`。
+
+守卫：`theme/inset_test.go`（档位递增、落在网格上、随 Spacing 缩放、越界钳到顶档）与
+`components/container_insets_test.go`（同角色容器量出的内衬落在同一档上，容差 1 DIP 边框）。
+
+### 设置页的三项口径
+
+`form.SettingsPage`（`form/settings_page.go`）把「分类栏 + 内容区」的版式定在库里，
+宿主只提供分类与条目，不再逐页面打补丁：
+
+- 左栏有自己的材质（`t.Text.Alpha(0.035)`）与 1 DIP `t.Border` 分隔线，内衬取
+  `InsetCard`；右栏内容区取 `InsetSection`，两者必须读得出区别。
+- 左栏的分类列表与右栏各自滚动：分类多于八项就会顶出窗口，右栏 keyed 在分类上，
+  换分类不带着上一页的滚动位置。
+- 宽控件（路径、输入框、色块行）用 `SettingsItem.Stacked`/`Setting.Stacked` 竖排到
+  文字下方、占满行宽。平排会被窗口右缘裁掉，而宿主用 `Width(260)` 之类包装列伪装
+  竖排正是「逐页面打补丁」的做法，库里有这一档就不该出现。
+
+守卫：`form/settings_page_test.go` 的 `TestSettingsPageStackedRow`（竖排控件必须落在
+文字下方，平排仍在右侧同行）与 `TestSettingsPageRailReadsApart`（采样两栏像素，底色不同）。
 
 ## 运行示例
 

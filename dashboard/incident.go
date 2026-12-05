@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -38,7 +39,7 @@ func Incident(c *ui.Context, title string, events []IncidentEvent, o IncidentOpt
 	}
 	root := card(c)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(3)).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).
+		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).
 			Children(func() {
 				tile(c, glyph, ink)
 				ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
@@ -49,7 +50,7 @@ func Incident(c *ui.Context, title string, events []IncidentEvent, o IncidentOpt
 				})
 				kit.Chip(c, state, ink)
 			})
-		list := ui.Column(c).FillWidth().Padding(t.Space(3))
+		list := ui.Column(c).FillWidth().Padding(theme.InsetCard.Pad(c))
 		list.Children(func() {
 			kit.Muted(c, o.Timeline).FontSize(t.Rem(0.7)).Bold().Padding(0, 0, t.Space(2), 0)
 			for i, event := range events {

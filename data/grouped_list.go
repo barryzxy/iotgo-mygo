@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -59,12 +60,12 @@ func GroupedList(c *ui.Context, label string, groups []Group, chosen *[2]int, o 
 		l := ui.List(c, list, len(flat), func(r int) {
 			at := flat[r]
 			if at[1] < 0 {
-				ui.Row(c).FillWidth().Padding(t.Space(1.5), t.Space(3)).Background(t.Surface).Children(func() {
+				ui.Row(c).FillWidth().Padding(theme.InsetBar.Pad(c)).Background(t.Surface).Children(func() {
 					kit.Muted(c, groups[at[0]].Title).Bold().FontSize(t.Rem(0.75))
 				})
 				return
 			}
-			ui.Row(c).FillWidth().Padding(t.Space(2), t.Space(3)).Children(func() {
+			ui.Row(c).FillWidth().Padding(theme.InsetRow.Pad(c)).Children(func() {
 				ui.Text(c, groups[at[0]].Items[at[1]]).SingleLine()
 			})
 		}).Label(label).Grow(1)

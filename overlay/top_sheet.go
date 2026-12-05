@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,7 @@ func TopSheet(c *ui.Context, title string, open *bool, o TopSheetOptions, conten
 	root := ui.Box(c)
 	place := func(back ui.Element) ui.Element {
 		back.AlignItems(ui.Start)
-		return ui.Column(c).Grow(1).Padding(t.Space(5)).Gap(t.Space(3))
+		return ui.Column(c).Grow(1).Padding(theme.InsetSection.Pad(c)).Gap(t.Space(3))
 	}
 	if side(c, open, title, place, ui.Pose{Y: -t.Space(24), Fade: 1}, func() {
 		if heading(c, title, o.Close).Clicked() {

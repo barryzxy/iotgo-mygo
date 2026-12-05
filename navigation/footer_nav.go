@@ -3,6 +3,7 @@ package navigation
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -10,7 +11,7 @@ import (
 func FooterNav(c *ui.Context, label string, gs []LinkGroup, picked *[2]int) ui.Element {
 	groups("FooterNav", label, gs, picked)
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Wrap().Gap(t.Space(10)).Padding(t.Space(4)).AlignItems(ui.Start).Label(label)
+	root := ui.Row(c).FillWidth().Wrap().Gap(t.Space(10)).Padding(theme.InsetCard.Pad(c)).AlignItems(ui.Start).Label(label)
 	return root.Children(func() {
 		for g, grp := range gs {
 			c.Key(g)

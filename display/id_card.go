@@ -2,6 +2,7 @@ package display
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -11,7 +12,7 @@ func IDCard(c *ui.Context, name string, image *ui.Bitmap, fields []KeyValuePair)
 		panic("display: IDCard needs fields")
 	}
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(4))
+	root := kit.Card(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c))
 	kit.Arrive(root, ui.Pose{Y: 8, Fade: 1}, 0).Children(func() {
 		ui.Row(c).Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
 			avatarCircle(c, name, image, t.Space(10))

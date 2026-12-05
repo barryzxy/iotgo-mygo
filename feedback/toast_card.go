@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,7 @@ type ToastCardOptions struct {
 // toastFace styles a toast card's surface.
 func toastFace(c *ui.Context, e ui.Element) ui.Element {
 	t := c.Theme()
-	return e.Row().AlignItems(ui.Start).Gap(t.Space(3)).Width(t.Space(90)).Padding(t.Space(3)).Radius(t.Radius+2).
+	return e.Row().AlignItems(ui.Start).Gap(t.Space(3)).Width(t.Space(90)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius+2).
 		Background(t.Background).Border(1, t.Border).Shadow(0, 6, 20, 0, kit.Shade(0.18))
 }
 

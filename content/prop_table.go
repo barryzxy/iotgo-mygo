@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -43,7 +44,7 @@ func PropTable(c *ui.Context, props []Prop, o PropTableOptions) ui.Element {
 		list.Children(func() {
 			for i, p := range props {
 				c.Key(strconv.Quote(p.Name))
-				row := ui.Column(c).FillWidth().Gap(t.Space(1.5)).Padding(t.Space(3), t.Space(4)).BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Role(ui.RoleRow)
+				row := ui.Column(c).FillWidth().Gap(t.Space(1.5)).Padding(theme.InsetCard.Pad(c)).BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Role(ui.RoleRow)
 				kit.Stagger(c, list, row, i).Children(func() {
 					ui.Row(c).FillWidth().Wrap().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 						ui.Text(c, p.Name).Font("monospace").FontSize(t.Rem(0.84)).Bold().Shrink(0).MaxWidth(t.Space(60)).SingleLine()

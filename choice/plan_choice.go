@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -32,7 +33,7 @@ func PlanChoice(c *ui.Context, label string, plans []Plan, selected *string) ui.
 		for _, p := range plans {
 			c.Key(p.Name)
 			b := ui.RadioBase(c, selected, p.Name).Label(p.Name).Column().Grow(1).Basis(0).MinWidth(t.Space(40)).
-				AlignItems(ui.Stretch).Gap(t.Space(2)).Padding(t.Space(4)).Radius(t.Radius + 2)
+				AlignItems(ui.Stretch).Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius + 2)
 			on := *selected == p.Name
 			edge, fill := t.Border, t.Background
 			if on {

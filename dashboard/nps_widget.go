@@ -5,6 +5,7 @@ import (
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -42,7 +43,7 @@ func NPSWidget(c *ui.Context, promoters, passives, detractors int, o NPSWidgetOp
 	root := card(c)
 	root.Children(func() {
 		kit.CardHead(c, "smile", o.Title, nil)
-		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Children(func() {
+		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Children(func() {
 			kit.Numeric(c, fmt.Sprintf(o.Score, score)).Bold().FontSize(t.Rem(1.8)).TextColor(ink).Shrink(0).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 			scale := ui.Box(c).FillWidth().Height(t.Space(4))

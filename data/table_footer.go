@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -42,7 +43,7 @@ func TableFooter(c *ui.Context, total int, page, size *int, o TableFooterOptions
 	def(&o.Prev, "Previous page")
 	def(&o.Next, "Next page")
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Gap(t.Space(4)).AlignItems(ui.Center).Justify(ui.End).Padding(t.Space(2), t.Space(3))
+	root := ui.Row(c).FillWidth().Gap(t.Space(4)).AlignItems(ui.Center).Justify(ui.End).Padding(theme.InsetBar.Pad(c))
 	turn := func(to int) {
 		*page = to
 		root.SetChanged()

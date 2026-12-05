@@ -4,6 +4,7 @@ import (
 	"strconv"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -41,7 +42,7 @@ func AvatarGroup(c *ui.Context, names []string, o AvatarGroupOptions) ui.Element
 			}
 		}
 		if len(names) > shown {
-			kit.Muted(c, "+"+strconv.Itoa(len(names)-shown)).Padding(t.Space(0.5), t.Space(1)).Radius(999).
+			kit.Muted(c, "+"+strconv.Itoa(len(names)-shown)).Padding(theme.InsetBadge.Pad(c)).Radius(999).
 				Background(t.Surface).Border(1, t.Border).Margin(0, 0, 0, overlap)
 		}
 	})

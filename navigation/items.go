@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -46,7 +47,7 @@ func navList(c *ui.Context, component string, id uint64, list []NavItem, active 
 			stack(c, i == shown, func() ui.Element {
 				return ui.Box(c).Radius(t.Radius).Background(t.Accent.Alpha(0.12)).Transition(glide(id))
 			}, func() ui.Element {
-				return ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(2), t.Space(3)).AlignItems(ui.Center).Children(func() {
+				return ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetRow.Pad(c)).AlignItems(ui.Center).Children(func() {
 					ui.Icon(c, icon.Must(it.Icon)).Size(16, 16)
 					ui.Text(c, it.Label).SingleLine().Opacity(1 - narrow)
 				})

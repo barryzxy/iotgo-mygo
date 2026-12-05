@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,7 +31,7 @@ func Coachmark(c *ui.Context, anchor ui.Element, title, text string, open *bool,
 			k := dot.Loop("pulse", 1400*time.Millisecond, ui.EaseOut)
 			dot.Border(t.Space(0.5), t.Accent.Alpha(0.5*(1-k))).Scale(1+k, 1+k)
 			card := ui.Column(c).AttachTo(anchor, ui.AnchorBottom, ui.AnchorTop).Margin(t.Space(3), 0, 0, 0).Width(t.Space(68)).
-				Padding(t.Space(4)).Gap(t.Space(2)).Radius(t.Radius).Background(t.Accent).TextColor(t.AccentText).Role(ui.RoleDialog).Label(title)
+				Padding(theme.InsetCard.Pad(c)).Gap(t.Space(2)).Radius(t.Radius).Background(t.Accent).TextColor(t.AccentText).Role(ui.RoleDialog).Label(title)
 			kit.Arrive(card, ui.Pose{Y: -t.Space(2), Fade: 1}, 0).Children(func() {
 				ui.Text(c, title).Bold()
 				ui.Text(c, text).FontSize(t.Rem(0.9))

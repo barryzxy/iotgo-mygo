@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,7 +28,7 @@ func Drawer(c *ui.Context, title string, open *bool, o DrawerOptions, content fu
 	}
 	place := func(back ui.Element) ui.Element {
 		back.Justify(ui.End)
-		return ui.Column(c).Width(w).FillHeight().Padding(t.Space(5)).Gap(t.Space(3))
+		return ui.Column(c).Width(w).FillHeight().Padding(theme.InsetSection.Pad(c)).Gap(t.Space(3))
 	}
 	if side(c, open, title, place, ui.Pose{X: from}, func() {
 		if heading(c, title, o.Close).Clicked() {

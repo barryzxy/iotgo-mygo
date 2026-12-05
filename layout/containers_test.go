@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -76,7 +77,8 @@ func TestContainerWidth(t *testing.T) {
 	var pad, rem float32
 	width := float32(400)
 	tt := ui.NewTester(func(c *ui.Context) {
-		pad, rem = c.Theme().Space(6), c.Theme().Rem(64)
+		// 从档位取，不写死数字：Container 的横向留白就是 InsetSection 那一档。
+		pad, rem = theme.InsetSection.Pad(c), c.Theme().Rem(64)
 		Container(c, ContainerOptions{MaxWidth: width}, func() { ui.Text(c, "Edge") })
 	}, 1200, 200)
 	if x := find(t, tt, "Edge").X; abs(x-((1200-width)/2+pad)) > 0.5 {

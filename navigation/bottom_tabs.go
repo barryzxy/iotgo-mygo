@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -11,7 +12,7 @@ import (
 func BottomTabs(c *ui.Context, label string, list []NavItem, active *int) ui.Element {
 	items("BottomTabs", label, list, active)
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Padding(t.Space(1.5), t.Space(2)).Background(t.Background).Border(1, t.Border).
+	root := ui.Row(c).FillWidth().Padding(theme.InsetBar.Pad(c)).Background(t.Background).Border(1, t.Border).
 		FocusGroup(ui.Horizontal).Label(label)
 	shown := *active
 	root.Children(func() {

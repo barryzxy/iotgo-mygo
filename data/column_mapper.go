@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -42,7 +43,7 @@ func ColumnMapper(c *ui.Context, label string, sources, fields []string, mapping
 		for i, src := range sources {
 			c.Key(src)
 			mapped := (*mapping)[i] != ""
-			ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Children(func() {
+			ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Children(func() {
 				ui.Text(c, src).Grow(1).SingleLine()
 				arrow := ui.Icon(c, icon.Must("arrow-right")).Size(16, 16)
 				arrow.TextColor(arrow.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(mapped)), ui.Snappy))

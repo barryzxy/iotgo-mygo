@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -26,7 +27,7 @@ func Matrix(c *ui.Context, label string, rows, cols []string, marks *ui.Selectio
 	w := t.Space(28)
 	root := frame(c, label)
 	return root.Children(func() {
-		ui.Row(c).FillWidth().Background(t.Surface).Padding(t.Space(2), t.Space(3)).Children(func() {
+		ui.Row(c).FillWidth().Background(t.Surface).Padding(theme.InsetRow.Pad(c)).Children(func() {
 			ui.Box(c).Width(w).Shrink(0)
 			for i, col := range cols {
 				c.Key(i)
@@ -35,7 +36,7 @@ func Matrix(c *ui.Context, label string, rows, cols []string, marks *ui.Selectio
 		})
 		for r, name := range rows {
 			c.Key(name)
-			hovered(c, false).FillWidth().Padding(t.Space(2), t.Space(3)).AlignItems(ui.Center).Children(func() {
+			hovered(c, false).FillWidth().Padding(theme.InsetRow.Pad(c)).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, name).Width(w).Shrink(0).SingleLine()
 				for i, col := range cols {
 					c.Key(i)

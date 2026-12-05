@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,7 @@ func SidebarLayout(c *ui.Context, open *bool, side, main func()) ui.Element {
 			w = t.Rem(16)
 		}
 		col.Width(col.AnimateTo("w", w, ui.Snappy)).Children(func() {
-			ui.Column(c).Width(t.Rem(16)).Grow(1).Padding(t.Space(3)).Gap(t.Space(1)).Children(side)
+			ui.Column(c).Width(t.Rem(16)).Grow(1).Padding(theme.InsetCard.Pad(c)).Gap(t.Space(1)).Children(side)
 		})
 		ui.Column(c).Grow(1).Basis(0).Children(func() {
 			glyph := "panel-left-open"

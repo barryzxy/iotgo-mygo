@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -26,7 +27,7 @@ func WidgetGrid(c *ui.Context, titles *[]string, o WidgetGridOptions) ui.Element
 	root.Children(func() {
 		for i, title := range *titles {
 			c.Key(title)
-			tile := kit.Card(c).Row().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(2.5)).MinWidth(0).
+			tile := kit.Card(c).Row().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).MinWidth(0).
 				Focusable().Label(title).Cursor(ui.CursorGrab).Drag(widgetDrag{id: *gridID, title: title}).
 				Transition(ui.ElementTransition{Animation: &ui.Snappy, Position: true})
 			over := false

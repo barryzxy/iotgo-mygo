@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,7 @@ func DescriptionList(c *ui.Context, items []KeyValuePair) ui.Element {
 				if i > 0 {
 					ui.Box(c).FillWidth().Height(1).Background(t.Border)
 				}
-				ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(2), t.Space(3)).Children(func() {
+				ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetRow.Pad(c)).Children(func() {
 					kit.Muted(c, item.Key).Width(t.Rem(10))
 					ui.Text(c, item.Value).Grow(1)
 				})

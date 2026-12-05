@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,7 +30,7 @@ func FloatingPanel(c *ui.Context, title string, at *ui.Point, o FloatingPanelOpt
 	held := ui.Local(root, "held", func() bool { return false })
 	start := ui.Local(root, "start", func() ui.Point { return *at })
 	root.Children(func() {
-		panel := ui.Column(c).Absolute().Left(0).Top(0).Width(t.Space(60)).Padding(t.Space(3)).Gap(t.Space(2)).Radius(t.Radius).
+		panel := ui.Column(c).Absolute().Left(0).Top(0).Width(t.Space(60)).Padding(theme.InsetCard.Pad(c)).Gap(t.Space(2)).Radius(t.Radius).
 			Background(t.Background).Border(1, t.Border).Shadow(0, 8, 24, 0, kit.Shade(0.16)).Role(ui.RoleGroup).Label(title)
 		room := func() []float32 {
 			a, s := root.LayoutBounds(), panel.LayoutBounds()

@@ -3,6 +3,7 @@ package feedback
 import (
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,7 @@ func Callout(c *ui.Context, tone Tone, title string, content func()) ui.Element 
 	}
 	t := c.Theme()
 	col, _ := look(t, tone)
-	root := ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(t.Space(3), t.Space(4)).PaddingStart(t.Space(5)).
+	root := ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(theme.InsetCard.Pad(c)).PaddingStart(t.Space(5)).
 		Radius(t.Radius).Background(col.Alpha(0.06))
 	return root.Children(func() {
 		edge := ui.Box(c).Absolute().Start(0).Top(0).Bottom(0).Width(t.Space(1)).Radius(t.Radius, 0, 0, t.Radius).

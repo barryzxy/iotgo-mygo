@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -24,7 +25,7 @@ func FileField(c *ui.Context, label string, path *string, o FileFieldOptions) (r
 	def(&o.Browse, "Browse")
 	def(&o.Remove, "Remove file")
 	t := c.Theme()
-	root = ui.Row(c).Label(label).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(3)).Radius(t.Radius)
+	root = ui.Row(c).Label(label).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius)
 	border := t.Border
 	if root.FileDragOver() {
 		border = t.Accent

@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,7 +30,7 @@ func WelcomeBanner(c *ui.Context, greeting, summary string, o WelcomeBannerOptio
 	}
 	def(&o.Icon, "sun")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(4)).Radius(t.Radius).Background(t.Accent).TextColor(t.AccentText).
+	root := ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius).Background(t.Accent).TextColor(t.AccentText).
 		Role(ui.RoleGroup)
 	kit.Arrive(root, ui.Pose{Y: t.Space(3), Fade: 1}, 0)
 	root.Children(func() {
@@ -46,7 +47,7 @@ func WelcomeBanner(c *ui.Context, greeting, summary string, o WelcomeBannerOptio
 			stats.Children(func() {
 				for i, s := range o.Stats {
 					c.Key(i)
-					box := ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(0.25)).Padding(t.Space(2), t.Space(2.5)).Radius(t.Radius)
+					box := ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(0.25)).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius)
 					box.Background(box.AnimateColor("bg", t.AccentText.Alpha(0.14+0.08*unit(box.Hovered())), ui.Snappy))
 					kit.Stagger(c, stats, box, i).Children(func() {
 						kit.Numeric(c, s.Value).Bold().FontSize(t.Rem(1.1)).FillWidth().SingleLine()

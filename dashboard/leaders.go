@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -38,11 +39,11 @@ func Leaders(c *ui.Context, people []Leader, o LeadersOptions) ui.Element {
 	root := card(c)
 	root.Children(func() {
 		kit.CardHead(c, "trophy", o.Title, nil)
-		list := ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(t.Space(2))
+		list := ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(theme.InsetRow.Pad(c))
 		list.Children(func() {
 			for i, person := range people {
 				c.Key(person.Name)
-				row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius)
+				row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetBar.Pad(c)).Radius(t.Radius)
 				row.Background(row.AnimateColor("bg", t.SurfaceHover.Alpha(unit(row.Hovered())), ui.Snappy))
 				kit.Stagger(c, list, row, i).Children(func() {
 					rank := ui.Box(c).Size(t.Space(6), t.Space(6)).Shrink(0).Center().Radius(999)

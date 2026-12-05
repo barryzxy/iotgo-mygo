@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,7 @@ func ListItem(c *ui.Context, title, subtitle string, o ListItemOptions, trailing
 	} else {
 		root = ui.Row(c).FillWidth()
 	}
-	root.Gap(t.Space(3)).Padding(t.Space(2), t.Space(3)).Radius(t.Radius)
+	root.Gap(t.Space(3)).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius)
 	bg := t.Background.Alpha(0)
 	if root.Hovered() {
 		bg = t.SurfaceHover

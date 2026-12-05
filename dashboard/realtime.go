@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,7 +30,7 @@ func Realtime(c *ui.Context, count int, o RealtimeOptions) ui.Element {
 	}
 	def(&o.Label, "Visitors now")
 	t := c.Theme()
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4))
+	root := card(c).Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c))
 	root.Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 			dot := ui.Box(c).Size(t.Space(4), t.Space(4)).Shrink(0)

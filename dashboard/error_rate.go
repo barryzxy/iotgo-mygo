@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -50,7 +51,7 @@ func ErrorRate(c *ui.Context, rate, limit float64, o ErrorRateOptions) ui.Elemen
 				kit.Chip(c, o.Within, t.Success)
 			}
 		})
-		ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Children(func() {
+		ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c)).Children(func() {
 			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.End).Children(func() {
 				kit.Numeric(c, fmt.Sprintf("%.1f", rate)).Bold().FontSize(t.Rem(1.8)).TextColor(ink).Shrink(0).
 					ContentTransition(ui.ContentTransition{Numeric: true})

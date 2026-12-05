@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/barryzxy/iotgo-mygo/typography"
 	"github.com/egoist/mygo/ui"
 )
@@ -65,7 +66,7 @@ func Revenue(c *ui.Context, points []Point, currency string, period *string, per
 				}
 			})
 		})
-		ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Children(func() {
+		ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c)).Children(func() {
 			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 				typography.Money(c, total, currency).Bold().FontSize(t.Rem(1.6)).Grow(1).MinWidth(0).
 					ContentTransition(ui.ContentTransition{Numeric: true})

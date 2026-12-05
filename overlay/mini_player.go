@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -26,7 +27,7 @@ func MiniPlayer(c *ui.Context, title, artist string, playing *bool, progress flo
 	root := ui.Column(c).FillWidth().MaxWidth(t.Space(110)).Radius(t.Radius*1.5).Background(t.Background).Border(1, t.Border).
 		Shadow(0, 8, 24, 0, kit.Shade(0.16)).Clip().Role(ui.RoleGroup).Label(title)
 	kit.Arrive(root, ui.Pose{Y: t.Space(6), Fade: 1}, 0).Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Children(func() {
+		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Children(func() {
 			ui.Box(c).Size(t.Space(10), t.Space(10)).Center().Radius(t.Radius).Background(t.Accent.Alpha(0.12)).Children(func() {
 				ui.Icon(c, icon.Must("music")).Size(16, 16).TextColor(t.Accent)
 			})

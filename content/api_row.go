@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -26,7 +27,7 @@ func APIRow(c *ui.Context, method, path, text string, o APIRowOptions) ui.Elemen
 	if ink.A == 0 {
 		ink = t.TextMuted
 	}
-	root := card(c).Row().Gap(t.Space(3)).Padding(t.Space(3), t.Space(4)).AlignItems(ui.Start).Role(ui.RoleGroup)
+	root := card(c).Row().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).AlignItems(ui.Start).Role(ui.RoleGroup)
 	return root.Children(func() {
 		ui.Text(c, method).Font("monospace").FontSize(t.Rem(0.7)).Bold().TextColor(ink).Width(t.Space(16)).Shrink(0).TextAlign(ui.Center).
 			Padding(t.Space(0.75), t.Space(1)).Radius(t.Radius).Background(ink.Alpha(0.12)).SingleLine()

@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -37,7 +38,7 @@ func VersionList(c *ui.Context, label string, versions []Version, current *int, 
 		for i, v := range versions {
 			c.Key(v.Name)
 			on := i == shown
-			row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2.5), t.Space(3))
+			row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c))
 			row.Background(row.AnimateColor("bg", t.Accent.Alpha(0.08*unit(on)), ui.Snappy))
 			kit.Arrive(row, ui.Pose{Y: t.Space(2), Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
 				ui.Column(c).Grow(1).Gap(t.Space(0.5)).Children(func() {

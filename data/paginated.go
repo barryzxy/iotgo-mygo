@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -46,7 +47,7 @@ func Paginated(c *ui.Context, label string, cols []Column, n int, cell func(row,
 				line(c, hovered(c, false), cols, nil, func(col int) { cell(i, col) })
 			}
 		})
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Justify(ui.End).Padding(t.Space(2), t.Space(3)).
+		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Justify(ui.End).Padding(theme.InsetBar.Pad(c)).
 			BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
 			kit.Numeric(c, fmt.Sprintf(o.Of, shown+1, pages)).TextColor(t.TextMuted)
 			for i, step := range []struct {

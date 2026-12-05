@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -65,7 +66,7 @@ func Tour(c *ui.Context, label string, anchors []ui.Element, steps []TourStep, s
 				hole := ui.Box(c).Absolute().Left(r.X).Top(r.Y).Width(r.W).Height(r.H)
 				c.Key(shown)
 				card := ui.Column(c).AttachTo(hole, ui.AnchorBottom, ui.AnchorTop).Margin(t.Space(3), 0, 0, 0).Width(t.Space(72)).
-					Padding(t.Space(4)).Gap(t.Space(2)).Radius(t.Radius).Background(t.Background).Shadow(0, 8, 24, 0, kit.Shade(0.2))
+					Padding(theme.InsetCard.Pad(c)).Gap(t.Space(2)).Radius(t.Radius).Background(t.Background).Shadow(0, 8, 24, 0, kit.Shade(0.2))
 				kit.Arrive(card, ui.Pose{Y: t.Space(2), Fade: 1}, 0).Children(func() {
 					kit.Muted(c, fmt.Sprintf("%d / %d", shown+1, len(steps))).FontSize(t.Rem(0.8))
 					ui.Text(c, steps[shown].Title).Bold()

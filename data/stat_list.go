@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/motion"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,7 +31,7 @@ func StatList(c *ui.Context, label string, stats []Stat) ui.Element {
 	return root.Children(func() {
 		for _, s := range stats {
 			c.Key(s.Label)
-			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2.5), t.Space(3)).Children(func() {
+			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Children(func() {
 				kit.Muted(c, s.Label).Grow(1)
 				motion.RollingDigits(c, s.Value).FontSize(t.Rem(1))
 				if s.Unit != "" {

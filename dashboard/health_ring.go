@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,7 +28,7 @@ func HealthRing(c *ui.Context, score int, o HealthRingOptions) ui.Element {
 	case score >= 50:
 		band, ink = o.Fair, t.Warning
 	}
-	root := card(c).Row().Gap(t.Space(4)).AlignItems(ui.Center).Padding(t.Space(4))
+	root := card(c).Row().Gap(t.Space(4)).AlignItems(ui.Center).Padding(theme.InsetCard.Pad(c))
 	root.Children(func() {
 		ring := ui.Box(c).Size(t.Space(28), t.Space(28)).Shrink(0).Center()
 		fill := ring.AnimateTo("health", float32(score)/100, ui.Smooth)

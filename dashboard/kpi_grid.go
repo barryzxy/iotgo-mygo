@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -32,7 +33,7 @@ func KPIGrid(c *ui.Context, tiles []KPI) ui.Element {
 	root.Children(func() {
 		for i, tile := range tiles {
 			c.Key(tile.Label)
-			box := kit.Card(c).Gap(t.Space(1.5)).Padding(t.Space(3)).MinWidth(0)
+			box := kit.Card(c).Gap(t.Space(1.5)).Padding(theme.InsetCard.Pad(c)).MinWidth(0)
 			box.BorderColor(box.AnimateColor("edge", t.Border.Mix(t.Accent, 0.5*unit(box.Hovered())), ui.Snappy))
 			kit.Stagger(c, root, box, i).Children(func() {
 				ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).TextColor(t.TextMuted).Children(func() {

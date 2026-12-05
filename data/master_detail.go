@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -42,7 +43,7 @@ func MasterDetail(c *ui.Context, label string, items []string, chosen *int, deta
 				}
 			}
 		})
-		ui.Box(c).Grow(1).Padding(t.Space(4)).Children(func() {
+		ui.Box(c).Grow(1).Padding(theme.InsetCard.Pad(c)).Children(func() {
 			c.Key(shown)
 			ui.Column(c).FillWidth().Gap(t.Space(2)).Transition(fade).Children(func() {
 				if shown < 0 {

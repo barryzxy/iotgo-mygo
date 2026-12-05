@@ -1,6 +1,9 @@
 package layout
 
-import "github.com/egoist/mygo/ui"
+import (
+	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/egoist/mygo/ui"
+)
 
 // HolyGrailSlots fill a HolyGrail; only Main is required.
 type HolyGrailSlots struct {
@@ -14,7 +17,7 @@ func HolyGrail(c *ui.Context, s HolyGrailSlots) ui.Element {
 	}
 	t := c.Theme()
 	slot := func(key string, fn func()) ui.Element {
-		e := ui.Column(c).Key(key).Gap(t.Space(2)).Padding(t.Space(3))
+		e := ui.Column(c).Key(key).Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c))
 		return e.Transition(ui.ElementTransition{Enter: &ui.Motion{Collapse: true}, Exit: &ui.Motion{Collapse: true}}).
 			Children(fn)
 	}

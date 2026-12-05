@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -35,7 +36,7 @@ func PickN(c *ui.Context, label string, options []string, n int, selected *[]str
 			on := slices.Contains(*selected, option)
 			shown := on
 			c.Key(option)
-			chip := ui.ToggleBase(c, &on).Label(option).Padding(t.Space(1), t.Space(3)).Radius(999)
+			chip := ui.ToggleBase(c, &on).Label(option).Padding(theme.InsetChip.Pad(c)).Radius(999)
 			bg, fg := t.Surface, t.Text
 			if shown {
 				bg, fg = t.Accent, t.AccentText

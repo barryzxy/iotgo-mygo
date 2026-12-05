@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -42,7 +43,7 @@ func FeedbackWidget(c *ui.Context, text *string, open *bool, o FeedbackWidgetOpt
 			root.SetChanged()
 		}
 		if ui.PopoverBase(c, b, open, func(panel ui.Element) {
-			panel.Margin(0, 0, t.Space(2), 0).Width(t.Space(80)).Padding(t.Space(4)).Gap(t.Space(3)).Radius(t.Radius*1.5).
+			panel.Margin(0, 0, t.Space(2), 0).Width(t.Space(80)).Padding(theme.InsetCard.Pad(c)).Gap(t.Space(3)).Radius(t.Radius*1.5).
 				Background(t.Background).Border(1, t.Border).Shadow(0, 12, 32, 0, kit.Shade(0.24)).TransformOrigin(1, 1)
 			kit.Arrive(panel, ui.Pose{Scale: 0.92, Fade: 1}, 0)
 			ui.Text(c, o.Title).Bold()

@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -28,7 +29,7 @@ func cover(c *ui.Context, root ui.Element, on bool, blur float32, content, veil 
 // card is a centered panel: icon, title, text, then actions.
 func card(c *ui.Context, title, text, glyph string, actions func()) {
 	t := c.Theme()
-	ui.Column(c).Width(t.Space(72)).Padding(t.Space(5)).Gap(t.Space(2)).AlignItems(ui.Center).Radius(t.Radius).
+	ui.Column(c).Width(t.Space(72)).Padding(theme.InsetCard.Pad(c)).Gap(t.Space(2)).AlignItems(ui.Center).Radius(t.Radius).
 		Background(t.Background).Border(1, t.Border).Shadow(0, 8, 24, 0, kit.Shade(0.16)).Role(ui.RoleGroup).Label(title).Children(func() {
 		ui.Box(c).Size(t.Space(10), t.Space(10)).Center().Radius(999).Background(t.Accent.Alpha(0.12)).Children(func() {
 			ui.Icon(c, icon.Must(glyph)).Size(16, 16).TextColor(t.Accent)

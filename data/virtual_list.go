@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -32,7 +33,7 @@ func VirtualList(c *ui.Context, label string, n int, chosen *int, row func(i int
 	list.Selected, list.RoundRows = chosen, true
 	root.Children(func() {
 		l := ui.List(c, list, n, func(i int) {
-			r := ui.Row(c).FillWidth().Padding(t.Space(2), t.Space(3))
+			r := ui.Row(c).FillWidth().Padding(theme.InsetRow.Pad(c))
 			kit.Arrive(r, ui.Pose{Y: t.Space(2), Fade: 1}, 0).Children(func() { row(i) })
 		}).Label(label).Grow(1)
 		if l.Changed() {

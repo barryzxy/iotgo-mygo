@@ -2,6 +2,7 @@ package display
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,7 @@ func MediaCard(c *ui.Context, title, body string, image *ui.Bitmap) ui.Element {
 		img := ui.Image(c, image).FillWidth().Height(t.Rem(8)).Fit(ui.Cover)
 		scale := img.AnimateTo("zoom", 1+0.05*unit(root.Hovered()), ui.Snappy)
 		img.Scale(scale, scale)
-		ui.Column(c).Gap(t.Space(1)).Padding(t.Space(3)).Children(func() {
+		ui.Column(c).Gap(t.Space(1)).Padding(theme.InsetRow.Pad(c)).Children(func() {
 			ui.Text(c, title).Bold()
 			kit.Muted(c, body)
 		})

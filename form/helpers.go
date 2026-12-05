@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -137,7 +138,7 @@ func unit(on bool) float32 {
 // bar is a bottom button row sliding up when shown.
 func bar(c *ui.Context, shown bool, lead func(), back, ahead string) (backButton, aheadButton ui.Element) {
 	t := c.Theme()
-	row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(3), t.Space(4)).
+	row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetCard.Pad(c)).
 		Background(t.Background).Border(1, t.Border).Disabled(!shown)
 	h := row.LayoutBounds().H
 	kit.Settle(c, row, []float32{h}, func() []float32 { return []float32{row.LayoutBounds().H} })

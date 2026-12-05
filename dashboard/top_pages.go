@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -42,11 +43,11 @@ func TopPages(c *ui.Context, pages []PageView, o TopPagesOptions) ui.Element {
 	root := card(c)
 	root.Children(func() {
 		kit.CardHead(c, "file-text", o.Title, func() { kit.Chip(c, fmt.Sprintf(o.Views, number(c, total)), t.TextMuted) })
-		list := ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(t.Space(2))
+		list := ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(theme.InsetRow.Pad(c))
 		list.Children(func() {
 			for i, page := range pages {
 				c.Key(page.Path)
-				row := ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(2)).Radius(t.Radius)
+				row := ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius)
 				w := row.AnimateTo("w", float32(page.Views)/float32(peak), ui.Smooth)
 				ink := row.AnimateColor("ink", t.Accent.Alpha(0.08+0.06*unit(row.Hovered())), ui.Snappy)
 				row.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {

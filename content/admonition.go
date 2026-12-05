@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -34,7 +35,7 @@ func Admonition(c *ui.Context, kind AdmonitionKind, title, text string, o Admoni
 	t := c.Theme()
 	ink := [4]ui.Color{t.Accent, t.Success, t.Warning, t.Danger}[kind]
 	mark := [4]string{"info", "lightbulb", "triangle-alert", "octagon-alert"}[kind]
-	root := ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3.5), t.Space(4)).Radius(t.Radius).
+	root := ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius).
 		Background(ink.Alpha(0.08)).BorderWidth(0, 0, 0, t.Space(1)).BorderColor(ink).AlignItems(ui.Start).Role(ui.RoleGroup).Label(title)
 	kit.Arrive(root, ui.Pose{X: -t.Space(2), Fade: 1}, 0)
 	return root.Children(func() {

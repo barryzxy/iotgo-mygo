@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -85,7 +86,7 @@ func Kanban(c *ui.Context, label string, lanes *[]Lane) ui.Element {
 			zone.Children(func() {
 				for ci, card := range ln.Cards {
 					c.Key(card)
-					b := ui.Box(c).FillWidth().Padding(t.Space(2.5), t.Space(3)).Radius(t.Radius).Background(t.Background).
+					b := ui.Box(c).FillWidth().Padding(theme.InsetRow.Pad(c)).Radius(t.Radius).Background(t.Background).
 						Border(1, t.Border).Shadow(0, 1, 3, 0, kit.Shade(0.06)).Focusable().Label(card).
 						Cursor(ui.CursorGrab).Drag(kanbanDrag{id, card}).Transition(slide(card))
 					if *moved == card {

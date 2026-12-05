@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -45,7 +46,7 @@ func WidgetFrame(c *ui.Context, title string, o WidgetFrameOptions, content func
 			})
 		})
 		c.Key(*loads)
-		body := ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3))
+		body := ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c))
 		kit.Arrive(body, ui.Pose{Y: t.Space(1), Fade: 1}, 0).Children(content)
 	})
 	return root

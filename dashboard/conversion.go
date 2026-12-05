@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -45,7 +46,7 @@ func Conversion(c *ui.Context, stages []FunnelStage, o ConversionOptions) ui.Ele
 		kit.CardHead(c, "filter", o.Title, func() {
 			kit.Chip(c, fmt.Sprintf(o.Overall, rate(stages[len(stages)-1].Count, stages[0].Count)), t.Accent)
 		})
-		list := ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(t.Space(3))
+		list := ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(theme.InsetCard.Pad(c))
 		list.Children(func() {
 			for i, stage := range stages {
 				c.Key(stage.Label)

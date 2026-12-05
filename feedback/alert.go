@@ -3,6 +3,7 @@ package feedback
 import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -24,7 +25,7 @@ func alertBox(c *ui.Context, tone Tone, title, body string, end func()) ui.Eleme
 	}
 	t := c.Theme()
 	col, glyph := look(t, tone)
-	root := ui.Row(c).FillWidth().AlignItems(ui.Start).Gap(t.Space(3)).Padding(t.Space(3)).Radius(t.Radius).
+	root := ui.Row(c).FillWidth().AlignItems(ui.Start).Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius).
 		Background(col.Alpha(0.08)).Border(1, col.Alpha(0.3)).Role(ui.RoleStatus).Label(title)
 	return root.Children(func() {
 		ui.Icon(c, icon.Must(glyph)).Size(16, 16).TextColor(col).Margin(t.Space(0.5), 0, 0, 0)

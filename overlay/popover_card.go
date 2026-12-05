@@ -3,6 +3,7 @@ package overlay
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,7 @@ func PopoverCard(c *ui.Context, anchor ui.Element, open *bool, content func()) u
 		kit.Arrive(panel, ui.Pose{Scale: 0.9, Fade: 1}, 0)
 		ui.Column(c).AlignItems(ui.Center).Children(func() {
 			ui.Box(c).Size(t.Space(3), t.Space(3)).Rotate(45).Margin(0, 0, -t.Space(1.5), 0).Background(t.Background).Border(1, t.Border)
-			ui.Column(c).Width(t.Space(72)).Padding(t.Space(4)).Gap(t.Space(2)).Radius(t.Radius).Background(t.Background).
+			ui.Column(c).Width(t.Space(72)).Padding(theme.InsetCard.Pad(c)).Gap(t.Space(2)).Radius(t.Radius).Background(t.Background).
 				Border(1, t.Border).Shadow(0, 8, 24, 0, kit.Shade(0.16)).Children(content)
 		})
 	}).Dismissed() {

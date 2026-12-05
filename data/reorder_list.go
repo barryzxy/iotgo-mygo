@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -38,7 +39,7 @@ func ReorderList(c *ui.Context, label string, items *[]string, o ReorderListOpti
 	list.Key = func(i int) any { return (*items)[i] }
 	root.Children(func() {
 		l := ui.List(c, list, len(*items), func(i int) {
-			slides(c, ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)), i).Children(func() {
+			slides(c, ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)), i).Children(func() {
 				ui.Icon(c, icon.Must("grip-vertical")).Size(16, 16).TextColor(t.TextMuted)
 				ui.Text(c, (*items)[i]).SingleLine()
 			})

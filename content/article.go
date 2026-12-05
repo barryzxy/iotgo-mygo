@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -40,7 +41,7 @@ func Article(c *ui.Context, title string, body []string, o ArticleOptions) ui.El
 				kit.Arrive(ui.Image(c, o.Cover).Fill().Fit(ui.Cover), ui.Pose{Scale: 1.06, Fade: 1}, 0)
 			})
 		}
-		ui.Column(c).FillWidth().Gap(t.Space(4)).Padding(t.Space(6)).Children(func() {
+		ui.Column(c).FillWidth().Gap(t.Space(4)).Padding(theme.InsetSection.Pad(c)).Children(func() {
 			ui.Column(c).FillWidth().Gap(t.Space(2)).Children(func() {
 				if o.Tag != "" {
 					ui.Text(c, o.Tag).FontSize(t.Rem(0.72)).Bold().TextColor(t.Accent).FillWidth().MinWidth(0).SingleLine()

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -41,7 +42,7 @@ func DiffList(c *ui.Context, label string, items []DiffItem, o DiffListOptions) 
 	return root.Children(func() {
 		for i, it := range items {
 			c.Key(i)
-			row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(3)).
+			row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).
 				Background(ink[it.Change].Alpha(0.1 * unit(it.Change != ChangeSame)))
 			kit.Arrive(row, ui.Pose{X: t.Space(-2), Fade: 1}, time.Duration(i)*30*time.Millisecond).Children(func() {
 				ui.Text(c, mark[it.Change]).Bold().TextColor(ink[it.Change]).Width(t.Space(4)).Shrink(0).Label(name[it.Change])

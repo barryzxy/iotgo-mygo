@@ -9,6 +9,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -34,7 +35,7 @@ func DocSearch(c *ui.Context, query *string, pages []DocPage, picked *string, o 
 		panic("content: DocSearch needs a query and a picked page")
 	}
 	t := c.Theme()
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	root := card(c).Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Role(ui.RoleGroup)
 	root.Children(func() {
 		frame := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Radius(999).Background(t.Background)
 		frame.Border(1, frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy))

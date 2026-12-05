@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,7 @@ func sectioned(c *ui.Context, st *ui.ScrollState, titles []string, section func(
 	t := c.Theme()
 	var secs []ui.Element
 	ui.Scroll(c).Grow(1).TrackScroll(st).Children(func() {
-		ui.Column(c).FillWidth().Gap(t.Space(6)).Padding(t.Space(3)).Children(func() {
+		ui.Column(c).FillWidth().Gap(t.Space(6)).Padding(theme.InsetCard.Pad(c)).Children(func() {
 			for i, title := range titles {
 				c.Key(i)
 				s := ui.Column(c).FillWidth().Gap(t.Space(2))

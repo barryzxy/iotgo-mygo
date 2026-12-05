@@ -1,6 +1,9 @@
 package layout
 
-import "github.com/egoist/mygo/ui"
+import (
+	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/egoist/mygo/ui"
+)
 
 // ContainerOptions tune a Container.
 type ContainerOptions struct {
@@ -17,6 +20,6 @@ func Container(c *ui.Context, o ContainerOptions, content func()) ui.Element {
 	if !finite(o.MaxWidth) || o.MaxWidth < 0 {
 		panic("layout: Container MaxWidth must be finite and non-negative")
 	}
-	return ui.Column(c).FillWidth().MaxWidth(o.MaxWidth).Margin(0, ui.Auto).Padding(t.Space(6)).
+	return ui.Column(c).FillWidth().MaxWidth(o.MaxWidth).Margin(0, ui.Auto).Padding(theme.InsetSection.Pad(c)).
 		Transition(ui.ElementTransition{Size: true}).Children(content)
 }

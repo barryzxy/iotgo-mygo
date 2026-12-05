@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,7 +28,7 @@ func EmptyTable(c *ui.Context, label string, cols []Column, text, action string,
 	root = frame(c, label)
 	root.Children(func() {
 		head(c, root, "EmptyTable", cols, nil, nil)
-		box := ui.Column(c).FillWidth().AlignItems(ui.Center).Gap(t.Space(3)).Padding(t.Space(8), t.Space(4))
+		box := ui.Column(c).FillWidth().AlignItems(ui.Center).Gap(t.Space(3)).Padding(theme.InsetSection.Pad(c))
 		kit.Arrive(box, ui.Pose{Y: t.Space(2), Fade: 1}, 0).Children(func() {
 			ui.Icon(c, icon.Must(o.Icon)).Size(t.Space(6), t.Space(6)).TextColor(t.TextMuted)
 			kit.Muted(c, text)

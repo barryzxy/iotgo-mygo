@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,7 @@ func RichTooltip(c *ui.Context, anchor ui.Element, title, text string) ui.Elemen
 		ink, paper = t.Text, t.Background
 	}
 	return ui.TooltipBase(c, anchor, func(tip ui.Element) {
-		tip.Margin(0, 0, t.Space(1.5), 0).Padding(t.Space(2), t.Space(3)).Radius(t.Radius).
+		tip.Margin(0, 0, t.Space(1.5), 0).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius).
 			Background(ink).TextColor(paper)
 		if title == "" {
 			// One line takes the room its words need; a heading gets a column

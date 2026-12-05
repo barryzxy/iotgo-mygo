@@ -2,13 +2,14 @@ package display
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
 // InfoCard is a card with title, body and footer slots.
 func InfoCard(c *ui.Context, title, body string, footer func()) ui.Element {
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(4))
+	root := kit.Card(c).FillWidth().Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c))
 	kit.Lift(root).Children(func() {
 		ui.Text(c, title).Bold()
 		ui.Text(c, body).TextColor(t.TextMuted)

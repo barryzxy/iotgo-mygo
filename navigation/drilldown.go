@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -46,7 +47,7 @@ func Drilldown(c *ui.Context, label string, list []Node, chosen *string, trail *
 					c.Key("back")
 					up := kit.Press(ui.ButtonBase(c).Label(o.Back).FillWidth().Radius(t.Radius))
 					up.Background(up.AnimateColor("bg", t.SurfaceHover.Alpha(unit(up.Hovered())), ui.Snappy)).Children(func() {
-						ui.Row(c).Gap(t.Space(2)).Padding(t.Space(1.5), t.Space(2)).AlignItems(ui.Center).TextColor(t.Accent).Children(func() {
+						ui.Row(c).Gap(t.Space(2)).Padding(theme.InsetBar.Pad(c)).AlignItems(ui.Center).TextColor(t.Accent).Children(func() {
 							ui.Icon(c, icon.Must("chevron-left")).Size(16, 16)
 							ui.Text(c, (*trail)[len(*trail)-1]).Bold().SingleLine()
 						})

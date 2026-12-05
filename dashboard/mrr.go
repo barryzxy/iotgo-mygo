@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/barryzxy/iotgo-mygo/typography"
 	"github.com/egoist/mygo/ui"
 )
@@ -44,7 +45,7 @@ func MRR(c *ui.Context, current, new, expansion, churn float64, currency string,
 			}
 			kit.Chip(c, fmt.Sprintf(o.Net, sign+moneyText(c, net, currency)), changeOf(t, net))
 		})
-		list := ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3))
+		list := ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c))
 		list.Children(func() {
 			typography.Money(c, current, currency).Bold().FontSize(t.Rem(1.8)).ContentTransition(ui.ContentTransition{Numeric: true})
 			for i, row := range []struct {

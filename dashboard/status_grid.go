@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -56,12 +57,12 @@ func StatusGrid(c *ui.Context, services []Service, o StatusGridOptions) ui.Eleme
 				kit.Chip(c, fmt.Sprintf(o.Issues, issues), t.Danger)
 			}
 		})
-		grid := ui.Grid(c).Columns(2).FillWidth().Gap(t.Space(2)).Padding(t.Space(3))
+		grid := ui.Grid(c).Columns(2).FillWidth().Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c))
 		grid.Children(func() {
 			for i, service := range services {
 				c.Key(service.Name)
 				ink := statusInk(t, service.Status)
-				cell := ui.Row(c).Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(2.5)).Radius(t.Radius).MinWidth(0)
+				cell := ui.Row(c).Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius).MinWidth(0)
 				cell.Background(cell.AnimateColor("bg", ink.Alpha(0.08+0.06*unit(cell.Hovered())), ui.Snappy))
 				kit.Stagger(c, grid, cell, i).Children(func() {
 					ui.Icon(c, icon.Must(statusGlyph(service.Status))).Size(16, 16).Shrink(0).TextColor(ink).

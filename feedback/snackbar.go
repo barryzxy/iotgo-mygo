@@ -3,6 +3,7 @@ package feedback
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -25,7 +26,7 @@ func Snackbar(c *ui.Context, message, action string, open *bool) (root, act ui.E
 			return
 		}
 		c.Key("bar")
-		bar := ui.Row(c).Gap(t.Space(4)).Padding(t.Space(2), t.Space(2), t.Space(2), t.Space(4)).Radius(t.Radius).
+		bar := ui.Row(c).Gap(t.Space(4)).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius).
 			Background(fill).TextColor(ink).Shadow(0, 6, 20, 0, kit.Shade(0.2)).Role(ui.RoleStatus).Label(message)
 		if once(bar) {
 			sound.Play(sound.Notify)

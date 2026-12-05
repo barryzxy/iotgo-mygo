@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -33,7 +34,7 @@ func CollapsibleNav(c *ui.Context, label string, list []NavItem, active *int, op
 		}
 		b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).FillWidth().Radius(t.Radius)).Expanded(*open)
 		b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
-			ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(2), t.Space(3)).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetRow.Pad(c)).AlignItems(ui.Center).Children(func() {
 				ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{})
 				ui.Text(c, name).SingleLine().TextColor(t.TextMuted).Opacity(k)
 			})

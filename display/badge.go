@@ -3,6 +3,7 @@ package display
 import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -43,7 +44,7 @@ func Badge(c *ui.Context, text string, o BadgeOptions) ui.Element {
 	case BadgeDanger:
 		bg, fg, border = t.Danger, t.AccentText, t.Danger
 	}
-	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(1)).Padding(t.Space(0.5), t.Space(2)).Radius(999).
+	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(1)).Padding(theme.InsetChip.Pad(c)).Radius(999).
 		Background(bg).TextColor(fg).Border(1, border).Children(func() {
 		if o.Icon != "" {
 			ui.Icon(c, icon.Must(o.Icon)).Size(12, 12).TextColor(fg).Shrink(0)

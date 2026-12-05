@@ -3,6 +3,7 @@ package form
 import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,7 @@ func FormCard(c *ui.Context, title string, o FormCardOptions, content func()) (r
 	def(&o.Submit, "Save")
 	def(&o.Cancel, "Cancel")
 	t := c.Theme()
-	root = kit.Arrive(kit.Card(c).FillWidth().Gap(t.Space(4)).Padding(t.Space(6)), ui.Pose{Y: t.Space(3), Fade: 1}, 0)
+	root = kit.Arrive(kit.Card(c).FillWidth().Gap(t.Space(4)).Padding(theme.InsetSection.Pad(c)), ui.Pose{Y: t.Space(3), Fade: 1}, 0)
 	root.Children(func() {
 		ui.Column(c).Gap(t.Space(1)).Children(func() {
 			ui.Text(c, title).Bold().FontSize(t.Rem(1.25))

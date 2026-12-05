@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,7 @@ func ChipChoice(c *ui.Context, label string, options []string, selected *string)
 	root := ui.RadioGroup(c, func() {
 		for _, option := range options {
 			c.Key(option)
-			chip := ui.RadioBase(c, selected, option).Label(option).Padding(t.Space(1), t.Space(3)).Radius(999)
+			chip := ui.RadioBase(c, selected, option).Label(option).Padding(theme.InsetChip.Pad(c)).Radius(999)
 			bg, fg := t.Surface, t.Text
 			if option == *selected {
 				bg, fg = t.Accent.Alpha(0.14), t.Accent

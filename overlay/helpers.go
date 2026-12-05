@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/feedback"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,7 +28,7 @@ func dialog(c *ui.Context, open *bool, width float32, body func()) ui.Element {
 	t := c.Theme()
 	return ui.DialogBase(c, open, func(backdrop, panel ui.Element) {
 		kit.Arrive(backdrop.Background(kit.Shade(0.4)), ui.Pose{Fade: 1}, 0)
-		panel.FillWidth().MaxWidth(width).Padding(t.Space(5)).Radius(t.Radius*1.5).Background(t.Background).Shadow(0, 12, 32, 0, kit.Shade(0.24))
+		panel.FillWidth().MaxWidth(width).Padding(theme.InsetSection.Pad(c)).Radius(t.Radius*1.5).Background(t.Background).Shadow(0, 12, 32, 0, kit.Shade(0.24))
 		kit.Arrive(panel, ui.Pose{Scale: 0.95, Fade: 1}, 0)
 		ui.Column(c).FillWidth().Gap(t.Space(3)).Children(body)
 	})
@@ -78,7 +79,7 @@ func bottom(c *ui.Context) func(back ui.Element) ui.Element {
 	t := c.Theme()
 	return func(back ui.Element) ui.Element {
 		back.Justify(ui.Center).AlignItems(ui.End)
-		return ui.Column(c).FillWidth().MaxWidth(t.Space(120)).Padding(t.Space(5)).Gap(t.Space(3)).Radius(t.Radius * 2)
+		return ui.Column(c).FillWidth().MaxWidth(t.Space(120)).Padding(theme.InsetCard.Pad(c)).Gap(t.Space(3)).Radius(t.Radius * 2)
 	}
 }
 

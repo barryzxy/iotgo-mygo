@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -33,7 +34,7 @@ func ColumnPicker(c *ui.Context, label string, order *[]string, hidden *ui.Selec
 	root.Children(func() {
 		l := ui.List(c, list, len(*order), func(i int) {
 			name := (*order)[i]
-			slides(c, ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2)), i).Children(func() {
+			slides(c, ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetBar.Pad(c)), i).Children(func() {
 				ui.Icon(c, icon.Must("grip-vertical")).Size(16, 16).TextColor(t.TextMuted)
 				on := !hidden.Has(name)
 				if checkbox(c, name, &on, false).Changed() {

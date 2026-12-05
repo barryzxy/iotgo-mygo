@@ -3,6 +3,7 @@ package choice
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,7 @@ func CheckCard(c *ui.Context, title, body string, checked *bool) ui.Element {
 		panic("choice: " + who("CheckCard", title) + " needs a title and state")
 	}
 	t := c.Theme()
-	root := ui.CheckboxBase(c, checked).Label(title).FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Radius(t.Radius)
+	root := ui.CheckboxBase(c, checked).Label(title).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius)
 	on := *checked
 	edge, fill := t.Border, t.Background
 	if on {

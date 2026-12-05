@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/barryzxy/iotgo-mygo/typography"
 	"github.com/egoist/mygo/ui"
 )
@@ -26,7 +27,7 @@ func KeyHints(c *ui.Context, label string, hints []KeyHint) ui.Element {
 		}
 	}
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Wrap().Gap(t.Space(4)).Padding(t.Space(2), t.Space(3)).AlignItems(ui.Center).
+	root := ui.Row(c).FillWidth().Wrap().Gap(t.Space(4)).Padding(theme.InsetBar.Pad(c)).AlignItems(ui.Center).
 		Background(t.Surface).Border(1, t.Border).Radius(t.Radius).Label(label)
 	return root.Children(func() {
 		for i, h := range hints {
