@@ -38,8 +38,10 @@
 // other way toward the load, a half wavelength behind; and the angle of the
 // reflection coefficient, marked every 2 degrees and numbered every tenth.
 // Labels.Rings, Labels.RimLoad and Labels.RimDegrees ask for the three of them
-// one by one, and Labels.FineGrid lays the dense net of rings and arcs a
-// measurement is read between under the ones the grid is named for.
+// one by one, Labels.FineGrid lays the dense net of rings and arcs a
+// measurement is read between under the ones the grid is named for, and
+// Props.Rotate turns the whole chart about its centre - half a turn is the
+// admittance chart, the very same readings held the other way about.
 //
 // vue turns a group of its marks with the chart, so its figures go sideways
 // with the rim; these are written upright, and the columns are spaced by the

@@ -151,6 +151,74 @@ func TestEveryRimColumnIsWritten(t *testing.T) {
 	}
 }
 
+// Half a turn is the admittance chart: the same disk, the same figures and the
+// same readings, held the other way about. A point read at one place is
+// painted through the centre from where a straight chart puts it, and the
+// pointer finds it there - which is what a chart that turned its painting but
+// not its reading would get wrong.
+func TestATurnedChartPaintsItsReadingsThroughTheCentre(t *testing.T) {
+	up := diskFor(ui.Rect{W: 400, H: 400}, 0)
+	down := up.turned(math.Pi)
+	if down.rot == up.rot {
+		t.Fatal("turned left the disk where it was")
+	}
+	for _, g := range []Gamma{{Re: 1}, {Re: -1}, {Im: 1}, {Re: 0.4, Im: 0.2}} {
+		x0, y0 := up.at(g)
+		x1, y1 := down.at(g)
+		if !nearly(float64(x0+x1), 2*float64(up.CX)) || !nearly(float64(y0+y1), 2*float64(up.CY)) {
+			t.Errorf("%+v is painted at %v,%v rather than through the centre from %v,%v", g, x1, y1, x0, y0)
+		}
+		if back := down.gammaAt(x1, y1); !nearly(back.Re, g.Re) || !nearly(back.Im, g.Im) {
+			t.Errorf("half a turn reads %+v back from its own painting as %+v", g, back)
+		}
+	}
+	// The rim is graduated round the turn too, since it is read off the chart
+	// rather than off the window it is painted in.
+	for _, angle := range []float64{0, math.Pi / 3, math.Pi, -math.Pi / 2} {
+		x0, y0 := down.out(angle, down.R)
+		x1, y1 := down.at(Gamma{Re: math.Cos(angle), Im: math.Sin(angle)})
+		if !nearly(float64(x0), float64(x1)) || !nearly(float64(y0), float64(y1)) {
+			t.Errorf("the rim's mark at %+v stands %v,%v, its own edge %v,%v", angle, x0, y0, x1, y1)
+		}
+	}
+}
+
+// A quarter turn is the same mapping and not its mirror: it puts a place where
+// turning the chart's plane by that angle does, and the pointer is read from
+// the very same disk, so a measurement picked up on a turned chart is the one
+// that was painted.
+func TestPointerPicksThePlaceATurnedChartPaints(t *testing.T) {
+	up := diskFor(ui.Rect{W: 400, H: 400}, 0)
+	right := up.turned(math.Pi / 2)
+	for _, g := range []Gamma{{Re: 1}, {Im: 1}, {Re: 0.4, Im: 0.2}} {
+		// Turning the picture a quarter clockwise is the same picture as the
+		// place itself turned a quarter the other way, which is the one way to
+		// say it that catches a turn applied to only one half of the mapping.
+		x0, y0 := up.at(Gamma{Re: g.Im, Im: -g.Re})
+		x1, y1 := right.at(g)
+		if !nearly(float64(x0), float64(x1)) || !nearly(float64(y0), float64(y1)) {
+			t.Errorf("%+v on a quarter-turned chart is at %v,%v, not %v,%v", g, x1, y1, x0, y0)
+		}
+	}
+
+	var view View
+	tt, _, got := chartTester(320, 320, Props{View: &view, Rotate: 90, Label: "Feeder"})
+	// The 2 + j1 a straight chart paints at 224,128 a quarter turn moves to
+	// 192,224: it comes down from the top and in from the right.
+	view.Show(Z{R: 2, X: 1})
+	tt.Frame()
+	tt.Move(192, 224)
+	tt.Frame()
+	if !view.Shown || math.Abs(view.Picked.R-2) > 0.01 || math.Abs(view.Picked.X-1) > 0.01 {
+		t.Errorf("the place a turned chart painted 2 + j1 at reads %v", view.Picked)
+	}
+	tt.ClickAt(192, 224)
+	tt.Frame()
+	if p := got(); len(p) != 1 || math.Abs(p[0].R-2) > 0.01 {
+		t.Errorf("letting go on a turned chart told the app %v", got())
+	}
+}
+
 // The pointer's place is an impedance read out of the same mapping the grid
 // was drawn with, and only what is let go of is told to the app.
 func TestPointerPicksTheImpedanceItIsOver(t *testing.T) {
@@ -339,6 +407,26 @@ func TestChartPicture(t *testing.T) {
 		tt.Frame()
 		saveShot(t, dir, name, tt.Image())
 	}
+	// And the whole graduated chart beside them, for a person to compare
+	// against the printed one: the three columns of the rim, the dense net
+	// under the grid, and the chart held upside down as an admittance one is
+	// read. None of the pixels are asserted.
+	var pal Palette
+	tt := ui.NewTester(func(c *ui.Context) {
+		pal = DefaultPalette(c.Theme())
+		Chart(c, Props{
+			Palette: &pal,
+			Label:   "Feeder",
+			Labels:  AllLabels(),
+			Rotate:  180,
+			Points: []Point{
+				{Z: Z{R: 1.92, X: -0.34}, Name: "Input", VSWR: true},
+			},
+			Traces: []Trace{{Name: "Sweep", Points: sweep}},
+		})
+	}, 560, 480)
+	tt.Frame()
+	saveShot(t, dir, "smithchart-full.png", tt.Image())
 }
 
 // painted counts the pixels of one color in a box of the picture, which is

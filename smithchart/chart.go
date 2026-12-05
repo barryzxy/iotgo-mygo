@@ -1,6 +1,7 @@
 package smithchart
 
 import (
+	"math"
 	"strings"
 
 	"github.com/egoist/mygo/ui"
@@ -95,6 +96,13 @@ type Props struct {
 	// Label names the chart to assistive technology, in the app's language,
 	// and is the only string a chart asks its caller for.
 	Label string
+	// Rotate turns the whole chart about its centre, in degrees, clockwise as
+	// it is looked at. Half a turn is the admittance chart, where the short
+	// circuit reads as an open one and the chart is worked backwards: it is
+	// the same disk and the same numbers, since nothing about a measurement
+	// changes but the way it is held. A quarter turn hangs a chart that is
+	// read from the top off the wall.
+	Rotate float64
 	// OnPick is called with the impedance the pointer let go of, or the one
 	// an arrow key settled on. With none, the chart takes no pointer and no
 	// keys at all: it is then a picture of a measurement, and a fine one.
@@ -193,7 +201,11 @@ func (ch *chart) build(c *ui.Context) ui.Element {
 		// The pointer's coordinates are the element's own, so the disk is
 		// kept as the box measured it and only moved back for the painting:
 		// this is the frame the next event has to be read against.
-		ch.view.disk = diskFor(ui.Rect{W: r.W, H: r.H}, ch.margin(pal))
+		// Turning it is said to the same disk the pointer is read from, so a
+		// turned chart picks up the place it paints rather than the one a
+		// straight chart would have put there.
+		ch.view.disk = diskFor(ui.Rect{W: r.W, H: r.H}, ch.margin(pal)).
+			turned(ch.props.Rotate * math.Pi / 180)
 		ch.paint(p, pal, ch.view.disk.offset(r.X, r.Y), r)
 	})
 	root = root.Label(ch.props.Label).Description(ch.readout())

@@ -18,6 +18,18 @@ const arcLabel = 0.94
 // which is the one thing this mapping turns over.
 type disk struct {
 	CX, CY, R float32
+	// rot turns the whole chart about its centre, in radians, clockwise as
+	// it is looked at. Nothing about a measurement changes: it is the same
+	// plane, held the other way, which is what an admittance chart is.
+	rot float64
+}
+
+// turned is this disk held at that angle. The places it maps are kept as the
+// chart's own, so a view remembers a reading the same way whether or not the
+// chart it was read from was turned.
+func (d disk) turned(rot float64) disk {
+	d.rot = rot
+	return d
 }
 
 // diskFor is the largest disk that fits the box once each side has given up
@@ -36,18 +48,34 @@ func diskFor(r ui.Rect, margin float32) disk {
 
 // offset is the disk as painted where the box it was measured in stands.
 func (d disk) offset(dx, dy float32) disk {
-	return disk{CX: d.CX + dx, CY: d.CY + dy, R: d.R}
+	return disk{CX: d.CX + dx, CY: d.CY + dy, R: d.R, rot: d.rot}
+}
+
+// spin is a place on the chart's plane after the disk has been turned. It is
+// an ordinary turn of the plane, so it is its own inverse at the opposite
+// angle - which is the one thing a turned chart has to keep straight: at and
+// gammaAt are the same mapping read each way, and a turn said to one and not
+// the other makes the pointer pick up a place the chart does not paint.
+func spin(re, im, rot float64) (float64, float64) {
+	if rot == 0 {
+		return re, im
+	}
+	c, s := math.Cos(rot), math.Sin(rot)
+	return re*c - im*s, re*s + im*c
 }
 
 // at is where a place on the chart's plane is painted.
 func (d disk) at(g Gamma) (x, y float32) {
-	return d.CX + d.R*float32(g.Re), d.CY - d.R*float32(g.Im)
+	re, im := spin(g.Re, g.Im, -d.rot)
+	return d.CX + d.R*float32(re), d.CY - d.R*float32(im)
 }
 
 // out is the point at that angle round the centre and that far off it, in
 // DIPs rather than in the disk's own units, for what is painted outside the
-// edge the disk stops at.
+// edge the disk stops at. The angle is the chart's own, so a turned disk
+// graduates its rim round the turn as well.
 func (d disk) out(angle float64, at float32) (x, y float32) {
+	angle -= d.rot
 	return d.CX + at*float32(math.Cos(angle)), d.CY - at*float32(math.Sin(angle))
 }
 
@@ -57,10 +85,8 @@ func (d disk) gammaAt(x, y float32) Gamma {
 	if d.R <= 0 {
 		return Gamma{}
 	}
-	return Gamma{
-		Re: float64((x - d.CX) / d.R),
-		Im: float64((d.CY - y) / d.R),
-	}
+	re, im := spin(float64((x-d.CX)/d.R), float64((d.CY-y)/d.R), d.rot)
+	return Gamma{Re: re, Im: im}
 }
 
 // circle adds a whole ring to path, as the ring's own circle is drawn: the
