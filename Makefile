@@ -1,0 +1,117 @@
+# iotgo-mygo 的构建入口。本库不打 tag，宿主（../tmai-iotgo-* 各仓）经 go.mod 里
+# 的 `replace github.com/barryzxy/iotgo-mygo => ../iotgo-mygo` 取用，所以这里不产出
+# 可发布的二进制，只产出两件事：一是「原生变了以后库还能用」的证据，二是把原生的
+# 破坏性变更收敛在这一处吸收掉——宿主十五仓不该各自去改调用点。
+#
+# 注释用中文，跟库内 Go 文件的说明性注释一致；@echo 一律英文：Windows 上 make 跑在
+# cmd.exe 里，控制台代码页不是 UTF-8，中文回显会变乱码（配方里的中文路径没有这个问题，
+# 因为那是交给程序自己解码的参数）。
+
+MYGO ?= go tool mygo
+MYGO_MOD ?= github.com/egoist/mygo
+LIB ?= github.com/barryzxy/iotgo-mygo
+
+# gofmt 没有排除项，所以不能写 `gofmt -w .`：`.tmp/` 里躺着别的库的浅克隆
+# （CrychicUI-main、lobe-mygo-main 那些），整树递归会顺手改别人的文件；`tmp/` 里是
+# 一次性扫描件与库副本，同样不该被格式化。`go list ./...` 也不能当目录来源——它会把
+# tmp/iconsize_sweep 这类草稿当成包拖进来。于是只能显式列目录：新增顶层包时把目录名
+# 补进 GODIRS，漏了不会静默出错，只是那一个目录不被 `make fmt` 看到。
+GODIRS := account agent ansi brand button chart chat choice code color components \
+	content dashboard data datetime desktop devtools diagram display feedback files \
+	finance flag flow form formula fuzzy fx game geo health home hotkey icon input \
+	kit layout learn mail marketing mdstream media motion navigation overlay packager \
+	project schedule series shell shop social sound theme tileproj tonal typography \
+	examples icons internal tools
+
+.PHONY: help build test vet fmt demo gen gen-check migrate-check migrate-apply \
+	upgrade-mygo upgrade check version
+
+help:
+	@echo make build              go build ./...
+	@echo make test               go test ./... includes internal/archtest rules
+	@echo make vet                $(MYGO) vet ., which also runs go vet ./... see vet above
+	@echo make fmt                gofmt -w over the listed package dirs
+	@echo make demo               go run ./examples/demo
+	@echo make gen                regenerate catalog, registry and docs/api
+	@echo make gen-check          fail if those generated files drifted from the source
+	@echo make migrate-check      list files affected by the pinned mygo, write nothing
+	@echo make migrate-apply      the same with -write, after you read the migration notes
+	@echo make upgrade-mygo       go get $(MYGO_MOD)@latest + tidy, library only
+	@echo make check              build + test + gen-check, the gate before a commit
+	@echo make upgrade            upgrade-mygo + check; migrate steps are manual, see above
+	@echo make version            show which $(MYGO_MOD) this module resolves to
+
+build:
+	go build ./...
+
+test:
+	go test ./...
+
+vet:
+	$(MYGO) vet .
+
+fmt:
+	gofmt -w $(GODIRS)
+
+demo:
+	go run ./examples/demo
+
+# examples/demo/{catalog.txt,registry_gen.go} 与 docs/api 三份是 tools/demogen 扫源码
+# 生成的：改了组件签名或加了导出件就必须重生成，否则宿主照旧文档写代码，撞到的是
+# 一个不存在的参数名。demogen 按目录全扫，泛型函数不进 catalog。
+gen:
+	go run ./tools/demogen -catalog examples/demo/catalog.txt -registry examples/demo/registry_gen.go -api docs/api
+
+# 漂移守卫：重生成之后工作区还得是干净的，红就说明「源码变了、生成物没跟上」。
+# 注意它按目录全扫，别人在飞未提交的包也会被带进来，报红先认 diff 是谁的再决定提不提。
+# 这条会让工作区变脏（先写后比），不想动树就单跑 `make gen` 自己看 diff。
+gen-check: gen
+	git diff --quiet -- examples/demo docs/api
+
+# 升级原生的三步。0.x 的次版本 bump（0.2 -> 0.3）按破坏性变更对待：先读原生模块里的
+# docs/ui/migration.md，再决定要不要落地。migrate-ui 默认只列文件，人工确认过再 -write；
+# 它不会替你处理 persistent identity、c.Key 与派生绑定值，那三处要人看。
+#
+# 坑：migrate-ui 只接一个目录参数，跳过的目录写死了 .git/node_modules/vendor/build/.mygo，
+# 不认识本库的 .tmp/ 与 tmp/（那边躺着别的库的浅克隆和一次性扫描件）。所以整树跑会被草稿
+# 文件带崩——比如 .tmp/old-gallery.go 是 UTF-16 编码，工具直接报 illegal UTF-8 encoding。
+# 真到升级那步，先清掉 .tmp/ 与 tmp/ 里的 .go 草稿，或者按包逐目录跑 `go tool mygo
+# migrate-ui button` 这样；不要为了绕过它而把库代码从草稿旁边搬走。
+migrate-check:
+	$(MYGO) migrate-ui .
+
+migrate-apply:
+	$(MYGO) migrate-ui -write .
+
+upgrade-mygo:
+	@echo Upgrading $(MYGO_MOD) to latest...
+	go get $(MYGO_MOD)@latest
+	go mod tidy
+
+# 提交前的闸门。库这边不需要 CGO：全仓没有 import "C"，MyGo 在 Windows 上走 purego；
+# 宿主 Makefile 里那句 export CGO_ENABLED := 1 是为 sherpa 的 DLL，不适用于本文件。
+#
+# vet 故意不在这个闸门里：它当前报 5 条 HEAD 既有项（navigation/tabs_engine.go:103、
+# components/tabs.go:34-35、examples/demo/seed.go:62,65），都是「同一构建轮里的返回形状」
+# 这类有意为之的结构，工具按「struct 字段里有 ui.Element」一律报警，分不清是跨帧保存还是
+# 一轮内传递。闸门开箱即红就没人当真跑它，所以先让 vet 单独一条，等这 5 条分诊完（改形状
+# 或确认无误后想办法让工具认）再把它接回 check。
+check: build test gen-check
+
+# 版本漂移的最后一步。app 与库的 go.mod 各自 require $(MYGO_MOD)，宿主又直接 import ui，
+# 所以 MVS 取高者：只升一侧不会报错，会静默按高版本编库、按低版本的期望编宿主。
+# 升完在库和每个宿主各跑一次 `make version`，三个数必须相同。
+#
+# upgrade 不串 migrate-check：migrate-ui 的输出本来就要人逐文件看过才敢 -write，把它编进
+# 自动链只会让下一步在它的退出码上卡住（见上面那条 .tmp 坑）。正确的走法是手动分四步：
+# make upgrade-mygo -> make check（看它编译得过吗）-> 清掉草稿后 make migrate-check，
+# 读过清单再 make migrate-apply -> make check。check 红不代表升不了，只代表得先过 migrate。
+upgrade: upgrade-mygo check
+	@echo Library is on:
+	go list -m $(MYGO_MOD)
+	@echo Now run make upgrade-mygo in each host repo, NOT make upgrade -
+	@echo the latter also runs upgrade-lib, which does go get $(LIB)@latest and
+	@echo retires the ../iotgo-mygo replace, so local library work stops being used.
+
+version:
+	go list -m $(MYGO_MOD)
