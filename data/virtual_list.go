@@ -12,6 +12,10 @@ import (
 type VirtualListOptions struct {
 	// Height of the list; zero gives the default.
 	Height float32
+	// State keeps the list's own scroll, row identity and selection in the
+	// host, so a list that is rebuilt for another page can be restored to the
+	// row it stood on. Zero uses a state held under the element's key.
+	State *ui.ListState
 }
 
 // VirtualList builds rows in view; chosen may be nil.
@@ -21,7 +25,10 @@ func VirtualList(c *ui.Context, label string, n int, chosen *int, row func(i int
 	}
 	t := c.Theme()
 	root := ui.Column(c).FillWidth().Height(height(c, o.Height))
-	list := ui.Local(root, "list", func() ui.ListState { return ui.ListState{} })
+	list := o.State
+	if list == nil {
+		list = ui.Local(root, "list", func() ui.ListState { return ui.ListState{} })
+	}
 	list.Selected, list.RoundRows = chosen, true
 	root.Children(func() {
 		l := ui.List(c, list, n, func(i int) {
@@ -31,7 +38,12 @@ func VirtualList(c *ui.Context, label string, n int, chosen *int, row func(i int
 		if l.Changed() {
 			root.SetChanged()
 			sound.Play(sound.Select)
-			kit.Log("VirtualList", "chose", "index", *chosen)
+			// chosen may be nil, so the index is only read when there is one.
+			if chosen != nil {
+				kit.Log("VirtualList", "chose", "index", *chosen)
+			} else {
+				kit.Log("VirtualList", "moved")
+			}
 		}
 	})
 	return root
