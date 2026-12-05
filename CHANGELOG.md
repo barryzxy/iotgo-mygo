@@ -16,6 +16,13 @@
   「修饰键 + 主键分离」改为单一 `keys string`（如 `"mod+s"`），格式化交回 `hotkey`
   按平台渲染。宿主原先手拼修饰键文本的调用点需改传规范串。
 - **移除 `icon/view_test.go`** 等随 API 演进过期的旧测；`icon.View` 文档已校订。
+- **六个件名对齐 MyGo 原生名**：`input.TextBox`→`input.TextInput`、
+  `input.AutoTextArea`→`input.TextArea`、`input.Suggest`→`input.Autocomplete`、
+  `form.FieldBox`→`form.Fieldset`、`choice.OptionGroup`→`choice.RadioGroup`、
+  `data.GridList`→`data.GridView`。只改确证的薄封装：语义不同的领域件
+  （`input.MultiCombo`、`navigation.AccordionNav`、`layout.Scroller`、
+  `layout.ScrollArea`、`data.PropertyGrid` 与各 `input.*_field`）一律不改。
+  旧名不留别名也不留委托，`Options` 类型名随件名同改，宿主需跟着改调用点。
 
 ### 新增
 
