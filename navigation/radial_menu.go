@@ -1,0 +1,145 @@
+package navigation
+
+import (
+	"fmt"
+	"math"
+	"time"
+
+	"github.com/barryzxy/iotgo-mygo/icon"
+	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/ui"
+)
+
+// RadialMenuOptions tune a RadialMenu.
+type RadialMenuOptions struct {
+	// Stagger spaces the tools as they deal out, 0 to 70ms; 28ms when zero.
+	Stagger time.Duration
+	// Radius is the fan reach, 44 to 104; 68 when zero.
+	Radius float32
+	// OnPick runs with the index of the tool just picked.
+	OnPick func(i int)
+}
+
+// radialMenuState remembers the fold between frames.
+type radialMenuState struct {
+	open     bool
+	toggled  time.Time
+	selected int
+}
+
+const (
+	radialMenuButton = 56
+	radialMenuTool   = 44
+)
+
+// clampf keeps v inside lo and hi.
+func clampf(v, lo, hi float32) float32 {
+	return min(max(v, lo), hi)
+}
+
+// RadialMenu tucks tools behind one round button. Pressing the button turns
+// the plus into a cross and deals the tools out in a half circle; picking
+// one tool marks it and folds the fan away.
+func RadialMenu(c *ui.Context, items []NavItem, o RadialMenuOptions) ui.Element {
+	if len(items) < 2 || len(items) > 6 {
+		panic(fmt.Sprintf("navigation: RadialMenu wants 2 to 6 tools, got %d", len(items)))
+	}
+	for _, it := range items {
+		if it.Label == "" {
+			panic("navigation: RadialMenu tools need labels")
+		}
+		icon.Must(it.Icon)
+	}
+	if o.Stagger == 0 {
+		o.Stagger = 28 * time.Millisecond
+	}
+	o.Stagger = min(max(o.Stagger, 0), 70*time.Millisecond)
+	if o.Radius == 0 {
+		o.Radius = 68
+	}
+	o.Radius = clampf(o.Radius, 44, 104)
+	t := c.Theme()
+	still := c.Preferences().ReduceMotion
+	size := 2*o.Radius + radialMenuTool
+	holder := ui.Box(c).Size(size, size).Role(ui.RoleGroup).Label("Tool fan")
+	st := ui.Local(holder, "radial_menu", func() radialMenuState { return radialMenuState{selected: -1} })
+	since := c.Now().Sub(st.toggled)
+	cx, cy := size/2, size/2
+	n := len(items)
+
+	holder.Children(func() {
+		for i := 0; i < n; i++ {
+			// Deal left to right opening, back right to left closing.
+			order := i
+			if !st.open {
+				order = n - 1 - i
+			}
+			wait := time.Duration(order) * o.Stagger
+			target := unit(st.open && since >= wait) + unit(!st.open && since < wait)
+			if st.toggled.IsZero() {
+				target = 0
+			}
+			// Read the deal-out spring on the holder so it keeps animating
+			// even while a folded tool is not built this frame.
+			k := float32(target)
+			if !still {
+				if since < wait+o.Stagger {
+					c.AnimationFrame()
+				}
+				k = holder.Spring(fmt.Sprintf("crychic.radial.out/%d", i), target,
+					ui.SpringOptions{Duration: 420 * time.Millisecond, Bounce: 0.3})
+			}
+			if k < 0.01 && !st.open {
+				continue
+			}
+			// Sweep from the left, over the top, to the right.
+			a := math.Pi * (1 - float64(i)/float64(n-1))
+			x := cx + float32(math.Cos(a))*o.Radius*k
+			y := cy - float32(math.Sin(a))*o.Radius*k
+			bg, fg := t.Surface, t.Text
+			if i == st.selected {
+				bg, fg = t.Text, t.Surface
+			}
+			// A tool is a round button so it takes focus and clicks.
+			tool := kit.Press(ui.ButtonBase(c).Key(i).Label(items[i].Label).Tooltip(items[i].Label))
+			hover := unit(tool.Hovered())
+			if !still {
+				hover = tool.Spring("crychic.radial.hover", unit(tool.Hovered()), ui.SpringOptions{Duration: 160 * time.Millisecond, Bounce: 0.3})
+			}
+			s := clampf(k, 0, 1.2) * (1 + 0.08*hover)
+			tool.Absolute().Left(x-radialMenuTool/2).Top(y-radialMenuTool/2).Size(radialMenuTool, radialMenuTool).
+				Radius(radialMenuTool/2).Background(bg).Center().Scale(s, s).Opacity(clampf(k*1.4, 0, 1)).
+				Shadow(0, 4, 12, 0, kit.Shade(0.06))
+			tool.Children(func() {
+				ui.Icon(c, icon.Must(items[i].Icon)).Size(18, 18).TextColor(fg)
+			})
+			if kit.Clicked(tool, sound.Tap) {
+				st.selected, st.open, st.toggled = i, false, c.Now()
+				holder.SetChanged()
+				kit.Log("RadialMenu", "pick", "index", i)
+				if o.OnPick != nil {
+					o.OnPick(i)
+				}
+			}
+		}
+
+		btn := kit.Press(ui.ButtonBase(c).Key("button").Label("Tool fan").Tooltip("Tool fan").
+			Absolute().Left(cx-radialMenuButton/2).Top(cy-radialMenuButton/2).
+			Size(radialMenuButton, radialMenuButton).Radius(radialMenuButton / 2).Background(t.Surface).Center())
+		if kit.Clicked(btn, sound.Toggle) {
+			st.open, st.toggled = !st.open, c.Now()
+			holder.SetChanged()
+			kit.Log("RadialMenu", "toggle", "open", st.open)
+		}
+		turn, press := unit(st.open), float32(0)
+		if !still {
+			turn = btn.Spring("crychic.radial.turn", unit(st.open), ui.SpringOptions{Duration: 380 * time.Millisecond, Bounce: 0.25})
+			press = btn.Spring("crychic.radial.press", unit(btn.Pressed()), ui.SpringOptions{Duration: 140 * time.Millisecond})
+		}
+		btn.Scale(1-0.06*press, 1-0.06*press).Children(func() {
+			ui.Icon(c, icon.Must("plus")).Size(20, 20).TextColor(t.Text).Rotate(45 * turn)
+		})
+	})
+	return holder
+}
