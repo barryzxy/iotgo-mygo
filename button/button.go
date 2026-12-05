@@ -45,6 +45,18 @@ type ButtonOptions struct {
 }
 
 // Button is the text button every variant delegates to.
+//
+// Usage:
+//
+//	save := button.Button(c, "Save", button.ButtonOptions{Variant: button.ButtonSolid, Icon: "save"})
+//	if save.Clicked() {
+//		a.save()
+//	}
+//	button.Button(c, "Cancel", button.ButtonOptions{Variant: button.ButtonOutline, Dense: true})
+//
+// The click is polled where the button is drawn, so the handler belongs in the
+// same pass. Dense is the toolbar face; a host that trims padding by hand instead
+// breaks the row's equal-height contract.
 func Button(c *ui.Context, label string, o ButtonOptions) ui.Element {
 	t := c.Theme()
 	b := textBase(c, label)

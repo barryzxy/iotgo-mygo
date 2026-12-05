@@ -29,6 +29,15 @@ type TextInputOptions struct {
 // three come out of a toolbar row the same height. components keeps that as a
 // test, since the number itself is a line box plus Space(1.5) plus the border's
 // DIP and no token spells it out.
+//
+// Usage:
+//
+//	field := input.TextInput(c, &a.host, input.TextInputOptions{LeadingIcon: "globe"}).Label("Host")
+//	if field.Submitted() {
+//		a.connect()
+//	}
+//
+// LeadingIcon is decoration only, so the chained Label is the name a reader gets.
 func TextInput(c *ui.Context, value *string, o TextInputOptions) ui.Element {
 	if value == nil {
 		panic("input: TextInput needs a value")

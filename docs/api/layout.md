@@ -152,6 +152,15 @@ Reveal rises and fades content in once it shows.
 
 ScrollArea scrolls content; edge shadows fade with the offset.
 
+```go
+var st ui.ScrollState // held by the host, so the offset survives a route swap
+layout.ScrollArea(c, layout.ScrollAreaOptions{State: &st}, func() {
+	for _, row := range a.rows {
+		ui.Text(c, row.Name)
+	}
+}).FillWidth().Grow(1).MinHeight(0)
+```
+
 ### `ScrollEdge(c *ui.Context, o ScrollEdgeOptions)`
 
 ScrollEdge draws a bar's edge effect alone, for custom controls.

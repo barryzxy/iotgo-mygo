@@ -57,6 +57,16 @@ type SettingsPageOptions struct {
 }
 
 // SettingsPage is a category rail over searchable rows.
+//
+// Usage:
+//
+//	root, panel := form.SettingsPage(c, &a.category, a.categories, form.SettingsPageOptions{Title: "Device"})
+//	// The item carries its own control: Toggle for a bare switch, otherwise Build.
+//	// A wide control sets Stacked so it drops under the title across the row.
+//
+// The page already carries its insets and its own scroll. Wrapping it in a padded
+// column, or adding a second heading above it, doubles the edge, which is what a
+// settings page looks like when it sits right of every other page.
 func SettingsPage(c *ui.Context, category *string, cats []SettingsCategory, o SettingsPageOptions) (root, panel ui.Element) {
 	if len(cats) == 0 || category == nil {
 		panic("form: SettingsPage needs categories and a selection")

@@ -12,6 +12,12 @@ ActionSheet is a bottom list of actions with Cancel.
 
 AnchorMenu opens a menu list under a trigger the caller built.
 
+```go
+trigger := button.Button(c, "Device", button.ButtonOptions{Variant: button.ButtonQuiet})
+menu := []overlay.MenuItem{{Label: "Export", Icon: "download"}, {Label: "Wipe", Icon: "trash", Disabled: true}}
+overlay.AnchorMenu(c, trigger, "Device", menu, &a.picked, &a.open)
+```
+
 ### `BottomSheet(c *ui.Context, title string; open *bool; snap *int; o BottomSheetOptions; content func())`
 
 BottomSheet is dragged between snap heights, or down to close.

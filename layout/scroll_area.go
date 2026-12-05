@@ -21,6 +21,18 @@ type ScrollAreaOptions struct {
 }
 
 // ScrollArea scrolls content; edge shadows fade with the offset.
+//
+// Usage:
+//
+//	var st ui.ScrollState // held by the host, so the offset survives a route swap
+//	layout.ScrollArea(c, layout.ScrollAreaOptions{State: &st}, func() {
+//		for _, row := range a.rows {
+//			ui.Text(c, row.Name)
+//		}
+//	}).FillWidth().Grow(1).MinHeight(0)
+//
+// The chained Grow(1).MinHeight(0) is not decoration. Inside a column that hands
+// out no bounded height, the area grows to fit its content and never scrolls.
 func ScrollArea(c *ui.Context, o ScrollAreaOptions, content func()) ui.Element {
 	t := c.Theme()
 	root := ui.Box(c).Clip()

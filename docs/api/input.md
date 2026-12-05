@@ -216,6 +216,13 @@ TextField is a labeled input with a shaking error.
 
 TextInput is a bordered input with nothing wrapped around it. The element it
 
+```go
+field := input.TextInput(c, &a.host, input.TextInputOptions{LeadingIcon: "globe"}).Label("Host")
+if field.Submitted() {
+	a.connect()
+}
+```
+
 ### `URLField(c *ui.Context, label string; value *string; o URLFieldOptions)`
 
 URLField keeps a scheme and validates hosts on blur.

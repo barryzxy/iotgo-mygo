@@ -7,6 +7,16 @@ import (
 )
 
 // AnchorMenu opens a menu list under a trigger the caller built.
+//
+// Usage:
+//
+//	trigger := button.Button(c, "Device", button.ButtonOptions{Variant: button.ButtonQuiet})
+//	menu := []overlay.MenuItem{{Label: "Export", Icon: "download"}, {Label: "Wipe", Icon: "trash", Disabled: true}}
+//	overlay.AnchorMenu(c, trigger, "Device", menu, &a.picked, &a.open)
+//
+// The host owns both pointers and starts picked at -1, the "nothing chosen yet"
+// value: a number outside [-1, len(menu)] is refused, and every label has to be
+// readable on its own because an icon-only item cannot be announced.
 func AnchorMenu(c *ui.Context, trigger ui.Element, label string, list []MenuItem, chosen *int, open *bool) ui.Element {
 	items("AnchorMenu", label, list, chosen)
 	if open == nil {
