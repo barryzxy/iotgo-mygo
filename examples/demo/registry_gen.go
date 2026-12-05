@@ -333,7 +333,7 @@ var comps = []comp{
 	{"choice", "NumberStepper", "label string; value *float64; lo float64; hi float64; step float64; o NumberStepperOptions", "NumberStepper is minus and plus around a rolling value.", choice.NumberStepper},
 	{"choice", "Option", "label string; value string; selected *string", "Option is a radio whose dot scales in.", choice.Option},
 	{"choice", "OptionCard", "title string; body string; value string; selected *string", "OptionCard is a radio card with an animated border.", choice.OptionCard},
-	{"choice", "OptionGroup", "label string; options []string; selected *string; o OptionGroupOptions", "OptionGroup is radios in a row or column.", choice.OptionGroup},
+	{"choice", "RadioGroup", "label string; options []string; selected *string; o RadioGroupOptions", "RadioGroup is radios in a row or column.", choice.RadioGroup},
 	{"choice", "OptionTiles", "label string; tiles []Tile; selected *[]string", "OptionTiles is icon tiles choosing several; checks pop in.", choice.OptionTiles},
 	{"choice", "PickN", "label string; options []string; n int; selected *[]string; o PickNOptions", "PickN is chips limited to n; extra choices shake.", choice.PickN},
 	{"choice", "PlanChoice", "label string; plans []Plan; selected *string", "PlanChoice is plan radio cards with prices.", choice.PlanChoice},

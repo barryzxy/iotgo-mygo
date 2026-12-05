@@ -1361,7 +1361,6 @@ var cnNames = map[string]string{
 	"choice.NumberStepper":    "数字步进",
 	"choice.Option":           "选项",
 	"choice.OptionCard":       "选项卡片",
-	"choice.OptionGroup":      "选项组",
 	"choice.OptionTiles":      "选项磁贴",
 	"choice.PickN":            "多选 N",
 	"choice.PlanChoice":       "方案选择",

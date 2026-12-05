@@ -102,7 +102,7 @@ func TestOptions(t *testing.T) {
 	plan, seats, changes := "Free", "One", 0
 	tt := ui.NewTester(func(c *ui.Context) {
 		ui.Column(c).Gap(8).Children(func() {
-			if OptionGroup(c, "Plan", []string{"Free", "Pro"}, &plan, OptionGroupOptions{Row: true}).Changed() {
+			if RadioGroup(c, "Plan", []string{"Free", "Pro"}, &plan, RadioGroupOptions{Row: true}).Changed() {
 				changes++
 			}
 			OptionCard(c, "Team", "For five or more.", "Team", &seats)
