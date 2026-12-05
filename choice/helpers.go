@@ -106,13 +106,20 @@ func who(component, label string) string { return fmt.Sprintf("%s %q", component
 
 // distinct panics unless items are non-empty and unique.
 func distinct(component string, items []string) {
+	distinctValues(component, items, func(item string) string { return item })
+}
+
+// distinctValues panics unless text keeps them unique and non-empty.
+func distinctValues[T comparable](component string, items []T, text func(T) string) {
 	if len(items) == 0 {
 		panic("choice: " + component + " needs items")
 	}
-	for i, item := range items {
-		if item == "" || slices.Contains(items[:i], item) {
+	seen := make(map[T]bool, len(items))
+	for _, item := range items {
+		if text(item) == "" || seen[item] {
 			panic("choice: " + component + " needs distinct, non-empty items")
 		}
+		seen[item] = true
 	}
 }
 
