@@ -20,22 +20,21 @@ type VerticalTabsOptions struct {
 // VerticalTabs are tabs in a column; the indicator slides.
 func VerticalTabs(c *ui.Context, label string, names []string, active *int, o VerticalTabsOptions) ui.Element {
 	tabs("VerticalTabs", label, names, active)
-	res := drawTabs(c, active, tabItems(names), tabsConfig{
-		look:     lookHighlight,
-		axis:     barAxis(o.Placement, axisLeft),
-		just:     barJustify(o.Justify, justifyStart),
-		flow:     flowNone,
-		noSlide:  o.NoSlide,
-		prefix:   o.Prefix,
-		suffix:   o.Suffix,
-		leading:  o.Leading,
-		trailing: o.Trailing,
+	placement := o.Placement
+	if placement == TabPlacementAuto {
+		placement = TabPlacementLeft
+	}
+	var picked bool
+	root, panel := TabBar(c, active, tabItems(names), TabBarOptions{
+		Look: TabLookHighlight, Placement: placement, Justify: o.Justify, Overflow: TabOverflowNone,
+		NoSlide: o.NoSlide, Prefix: o.Prefix, Suffix: o.Suffix, Leading: o.Leading,
+		Trailing: o.Trailing, Changed: func(int) { picked = true },
 	})
-	res.list.Label(label)
-	if res.changed {
-		res.root.SetChanged()
+	panel.Label(label)
+	if picked {
+		root.SetChanged()
 		sound.Play(sound.Select)
 		kit.Log("VerticalTabs", "picked", "index", *active)
 	}
-	return res.root
+	return root
 }

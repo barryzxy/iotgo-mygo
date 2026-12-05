@@ -23,38 +23,35 @@ func ClosableTabs(c *ui.Context, label string, names *[]string, active *int, o C
 	def(&o.Add, "New tab")
 	def(&o.Close, "Close %s")
 	def(&o.Untitled, "Untitled %d")
-	items := make([]tabItem, len(*names))
-	for i, name := range *names {
-		items[i] = tabItem{Label: name}
-	}
-	res := drawTabs(c, active, items, tabsConfig{
-		look:     lookCard,
-		axis:     axisTop,
-		flow:     flowNone,
-		closable: true,
-		addable:  true,
-		words:    tabWords{Close: o.Close, Add: o.Add},
+	items := tabItems(*names)
+	closed, added, picked := -1, false, false
+	root, panel := TabBar(c, active, items, TabBarOptions{
+		Look: TabLookCard, Overflow: TabOverflowNone, Closable: true, Addable: true,
+		Close: o.Close, Add: o.Add,
+		// 回调只报事件，切片的增删留到这一轮画完再做。
+		Closed: func(i int) { closed = i }, Added: func() { added = true },
+		Changed: func(int) { picked = true },
 	})
-	res.list.Label(label)
+	panel.Label(label)
 	switch {
-	case res.closed >= 0:
-		*names = slices.Delete(*names, res.closed, res.closed+1)
-		if res.closed < *active || *active >= len(*names) {
+	case closed >= 0:
+		*names = slices.Delete(*names, closed, closed+1)
+		if closed < *active || *active >= len(*names) {
 			*active--
 		}
-		res.root.SetChanged()
+		root.SetChanged()
 		sound.Play(sound.Close)
 		kit.Log("ClosableTabs", "closed", "tabs", len(*names))
-	case res.added:
+	case added:
 		*names = append(*names, fmt.Sprintf(o.Untitled, len(*names)+1))
 		*active = len(*names) - 1
-		res.root.SetChanged()
+		root.SetChanged()
 		sound.Play(sound.Pop)
 		kit.Log("ClosableTabs", "added", "tabs", len(*names))
-	case res.changed:
-		res.root.SetChanged()
+	case picked:
+		root.SetChanged()
 		sound.Play(sound.Select)
 		kit.Log("ClosableTabs", "picked", "index", *active)
 	}
-	return res.root
+	return root
 }

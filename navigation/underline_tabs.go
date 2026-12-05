@@ -20,22 +20,18 @@ type UnderlineTabsOptions struct {
 // UnderlineTabs are tabs whose underline slides to the chosen one.
 func UnderlineTabs(c *ui.Context, label string, names []string, active *int, o UnderlineTabsOptions) ui.Element {
 	tabs("UnderlineTabs", label, names, active)
-	res := drawTabs(c, active, tabItems(names), tabsConfig{
-		look:     lookLine,
-		axis:     barAxis(o.Placement, axisTop),
-		just:     barJustify(o.Justify, justifyStart),
-		flow:     flowNone,
-		noSlide:  o.NoSlide,
-		prefix:   o.Prefix,
-		suffix:   o.Suffix,
-		leading:  o.Leading,
-		trailing: o.Trailing,
+	var picked bool
+	// TabBar 只把切换汇报给回调，音效与变更记录等收尾在这里补。
+	root, panel := TabBar(c, active, tabItems(names), TabBarOptions{
+		Overflow: TabOverflowNone, NoSlide: o.NoSlide, Prefix: o.Prefix, Suffix: o.Suffix,
+		Leading: o.Leading, Trailing: o.Trailing, Placement: o.Placement, Justify: o.Justify,
+		Changed: func(int) { picked = true },
 	})
-	res.list.Label(label)
-	if res.changed {
-		res.root.SetChanged()
+	panel.Label(label)
+	if picked {
+		root.SetChanged()
 		sound.Play(sound.Select)
 		kit.Log("UnderlineTabs", "picked", "index", *active)
 	}
-	return res.root
+	return root
 }

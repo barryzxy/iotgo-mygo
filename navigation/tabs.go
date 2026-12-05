@@ -72,11 +72,11 @@ func barJustify(j TabJustify, fallback tabJust) tabJust {
 	}
 }
 
-// tabItems maps plain names onto engine items.
-func tabItems(names []string) []tabItem {
-	items := make([]tabItem, len(names))
+// tabItems maps plain names onto bar items.
+func tabItems(names []string) []TabItem {
+	items := make([]TabItem, len(names))
 	for i, name := range names {
-		items[i] = tabItem{Label: name}
+		items[i] = TabItem{Label: name}
 	}
 	return items
 }
