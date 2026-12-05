@@ -61,6 +61,11 @@ func apiMarkdown(pkg string, syms []sym) string {
 			if s.doc != "" {
 				fmt.Fprintf(&b, "%s\n\n", s.doc)
 			}
+			// 示例取自源码注释里的 `Usage:` 段，所以文档与件永远同一次生成；没有写的
+			// 件不占一行，生成页不会长出一堆空围栏。
+			if s.usage != "" {
+				fmt.Fprintf(&b, "```go\n%s\n```\n\n", s.usage)
+			}
 		}
 	}
 	return b.String()

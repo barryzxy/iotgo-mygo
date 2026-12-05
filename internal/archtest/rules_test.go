@@ -93,6 +93,11 @@ func checkComments(fset *token.FileSet, f *ast.File) []string {
 			if strings.Contains(c.Text, "\n") {
 				bad = append(bad, fmt.Sprintf("%s: use // lines, not a block comment", at))
 			}
+			// 缩进行是文档注释里的代码块（`Usage:` 段就长这样）：代码不是散文，十五个
+			// 词的上限对它没有意义，一行参数列表就能数出二十个 token。
+			if strings.HasPrefix(body, "\t") {
+				continue
+			}
 			if n := len(strings.Fields(strings.TrimSuffix(body, "*/"))); n > 15 {
 				bad = append(bad, fmt.Sprintf("%s: comment has %d words", at, n))
 			}

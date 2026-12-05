@@ -47,8 +47,9 @@ var skip = map[string]bool{
 }
 
 // sym 是一条导出符号；params 与 ret 只给注册表用，catalog 里合成在 detail。
+// usage 也只给 -api 用：目录文件一行一条，塞不进多行示例。
 type sym struct {
-	kind, pkg, name, detail, doc, tail, params, ret string
+	kind, pkg, name, detail, doc, tail, params, ret, usage string
 }
 
 func main() {
@@ -136,13 +137,14 @@ func scan(rel string) []sym {
 				kind: funcKind(decl), pkg: pkg, name: decl.Name.Name,
 				params: strings.Join(ps, "; "), ret: ret, doc: docOf(decl.Doc),
 			}
+			s.usage = noteUsage(decl.Doc, rel, decl.Name.Name)
 			s.detail, s.tail = s.params, firstParam(decl)
 			if s.kind == "F" {
 				s.detail, s.tail = strings.Join(append(ps, "→ "+ret), "; "), ret
 			}
 			syms = append(syms, s)
 		case *ast.GenDecl:
-			syms = append(syms, genSyms(decl, pkg)...)
+			syms = append(syms, genSyms(decl, pkg, rel)...)
 		}
 	}
 	return syms
@@ -203,7 +205,7 @@ func dropContext(list []*ast.Field) []*ast.Field {
 }
 
 // genSyms 收录导出的类型与常量，让 demo 能解释参数类型从哪来。
-func genSyms(decl *ast.GenDecl, pkg string) []sym {
+func genSyms(decl *ast.GenDecl, pkg, rel string) []sym {
 	var syms []sym
 	for _, sp := range decl.Specs {
 		switch s := sp.(type) {
@@ -211,10 +213,11 @@ func genSyms(decl *ast.GenDecl, pkg string) []sym {
 			if !s.Name.IsExported() {
 				continue
 			}
+			usage := noteUsage(s.Doc, rel, s.Name.Name)
 			st, ok := s.Type.(*ast.StructType)
 			if !ok {
 				syms = append(syms, sym{kind: "T", pkg: pkg, name: s.Name.Name,
-					detail: typeString(s.Type), doc: docOf(s.Doc)})
+					detail: typeString(s.Type), doc: docOf(s.Doc), usage: usage})
 				continue
 			}
 			var fields []string
@@ -231,7 +234,7 @@ func genSyms(decl *ast.GenDecl, pkg string) []sym {
 				fields = append(fields, field)
 			}
 			syms = append(syms, sym{kind: "T", pkg: pkg, name: s.Name.Name,
-				detail: strings.Join(fields, "; "), doc: docOf(s.Doc)})
+				detail: strings.Join(fields, "; "), doc: docOf(s.Doc), usage: usage})
 		case *ast.ValueSpec:
 			if decl.Tok != token.CONST {
 				continue
@@ -405,4 +408,47 @@ func docOf(doc *ast.CommentGroup) string {
 // flat 去掉制表符与换行，保证一行一条。
 func flat(s string) string {
 	return strings.NewReplacer("\t", " ", "\n", " ", "\r", " ").Replace(s)
+}
+
+// usageMark 是文档注释里示例段的标题行。选这个词而不是 Go 惯例的「Example:」，因为
+// go vet 认为 Example: 后面该是一整段可编译的测试代码，而这里只是一段用法片段。
+const usageMark = "Usage:"
+
+// noteUsage 取文档注释里 `Usage:` 之后那段 tab 缩进的代码，去缩进后交给 -api 渲染成
+// 围栏。缩进是 Go 文档注释里标代码块的原生写法，`go doc` 与生成页看到的是同一段。
+// 常量不配示例（它的用法就是它的值），所以只有件与类型调这里。
+//
+// 写了 `Usage:` 却没跟缩进行是会被静默吐掉的，那等于文档少一段而没人知道，所以这种
+// 写法在这里喊一声。返回空串且无声，就是「根本没写 Usage 段」，生成结果与从前一致。
+func noteUsage(doc *ast.CommentGroup, rel, name string) string {
+	if doc == nil {
+		return ""
+	}
+	var out []string
+	in, marked := false, false
+	for _, cm := range doc.List {
+		body := strings.TrimPrefix(cm.Text, "//")
+		switch {
+		case !in:
+			if strings.TrimSpace(body) == usageMark {
+				in, marked = true, true
+			}
+		case strings.HasPrefix(body, "\t"):
+			out = append(out, strings.TrimPrefix(body, "\t"))
+		case len(out) > 0:
+			// 示例之后不管是空行还是正文，段就到此为止。
+			return strings.Join(out, "\n")
+		case strings.TrimSpace(body) == "":
+			// `Usage:` 与代码之间那个空行，不是段的结束。
+		default:
+			in = false // 正文抢先了：继续找下一个 `Usage:`，别把散文当代码收。
+		}
+	}
+	if len(out) > 0 {
+		return strings.Join(out, "\n")
+	}
+	if marked {
+		log.Printf("demogen: %s: %s 写了 %s 却没有缩进代码，生成页不会出示例", rel, name, usageMark)
+	}
+	return ""
 }

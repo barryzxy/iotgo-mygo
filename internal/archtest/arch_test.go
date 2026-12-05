@@ -145,6 +145,8 @@ func TestRulesCatch(t *testing.T) {
 		{"two lines ok", "", "package x\n// one\n// two\n", comments, 0},
 		{"block", "", "package x\n/* one\ntwo */\n", comments, 1},
 		{"directive", "", "package x\n// Files.\n//go:generate echo\n", comments, 0},
+		// 代码块不计词数：Usage 段里一行长调用不能被当成啰嗦注释。
+		{"indented code", "", "package x\n// Summary.\n//\n// Usage:\n//\n//\tone two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen\n", comments, 0},
 		{"good", "button/icon_button.go", head + "func IconButton(c *ui.Context, o IconButtonOptions) ui.Element\n" +
 			"type IconButtonOptions struct{}\n", components, 0},
 		{"parts", "button/split.go", head + "func Split(c *ui.Context) (root, menu ui.Element)\n", components, 0},
