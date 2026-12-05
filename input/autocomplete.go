@@ -8,10 +8,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Suggest is a text input with filtering styled suggestions.
-func Suggest(c *ui.Context, label string, value *string, suggestions []string) ui.Element {
+// Autocomplete is a text input with filtering styled suggestions.
+func Autocomplete(c *ui.Context, label string, value *string, suggestions []string) ui.Element {
 	if value == nil || len(suggestions) == 0 {
-		panic("input: Suggest needs a value and suggestions")
+		panic("input: Autocomplete needs a value and suggestions")
 	}
 	t := c.Theme()
 	root := ui.Column(c).FillWidth().Gap(t.Space(1))
@@ -47,7 +47,7 @@ func Suggest(c *ui.Context, label string, value *string, suggestions []string) u
 						*open = false
 						*dismissed = item
 						root.SetChanged()
-						kit.Log("Suggest", "selected", "index", i)
+						kit.Log("Autocomplete", "selected", "index", i)
 					}
 				}
 			})

@@ -121,9 +121,9 @@ func TestEditableTitle(t *testing.T) {
 	}
 }
 
-func TestSuggest(t *testing.T) {
+func TestAutocomplete(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { Suggest(c, "Fruit", &value, []string{"Apple", "Pear"}) }, 400, 240)
+	tt := ui.NewTester(func(c *ui.Context) { Autocomplete(c, "Fruit", &value, []string{"Apple", "Pear"}) }, 400, 240)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	tt.Type("ap")

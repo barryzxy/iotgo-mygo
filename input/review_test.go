@@ -24,9 +24,9 @@ func TestPercentFieldClampsTypedText(t *testing.T) {
 	}
 }
 
-func TestSuggestStaysDismissed(t *testing.T) {
+func TestAutocompleteStaysDismissed(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { Suggest(c, "Fruit", &value, []string{"Apple", "Pear"}) }, 400, 240)
+	tt := ui.NewTester(func(c *ui.Context) { Autocomplete(c, "Fruit", &value, []string{"Apple", "Pear"}) }, 400, 240)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("ap")
 	if !tt.HasText("Apple") {
@@ -133,7 +133,7 @@ func TestOTPProgrammaticFillPlaysNoCue(t *testing.T) {
 
 func TestInputValidation(t *testing.T) {
 	panics(t, "TextField value", func() { ui.Render(func(c *ui.Context) { TextField(c, "Email", nil, TextFieldOptions{}) }, 10, 10, 1) })
-	panics(t, "AutoTextArea value", func() { ui.Render(func(c *ui.Context) { AutoTextArea(c, nil, AutoTextAreaOptions{}) }, 10, 10, 1) })
+	panics(t, "TextArea value", func() { ui.Render(func(c *ui.Context) { TextArea(c, nil, TextAreaOptions{}) }, 10, 10, 1) })
 	panics(t, "PasswordField value", func() {
 		ui.Render(func(c *ui.Context) { PasswordField(c, "Password", nil, PasswordFieldOptions{}) }, 10, 10, 1)
 	})
@@ -154,7 +154,7 @@ func TestInputValidation(t *testing.T) {
 	panics(t, "TagInput tags", func() { ui.Render(func(c *ui.Context) { TagInput(c, nil, new(string), TagInputOptions{}) }, 10, 10, 1) })
 	panics(t, "MentionInput items", func() { ui.Render(func(c *ui.Context) { MentionInput(c, "Comment", new(string), nil) }, 10, 10, 1) })
 	panics(t, "InlineEdit value", func() { ui.Render(func(c *ui.Context) { InlineEdit(c, nil, InlineEditOptions{}) }, 10, 10, 1) })
-	panics(t, "Suggest items", func() { ui.Render(func(c *ui.Context) { Suggest(c, "Fruit", new(string), nil) }, 10, 10, 1) })
+	panics(t, "Autocomplete items", func() { ui.Render(func(c *ui.Context) { Autocomplete(c, "Fruit", new(string), nil) }, 10, 10, 1) })
 	panics(t, "ComboField option", func() { ui.Render(func(c *ui.Context) { ComboField(c, "Choice", new(string), nil) }, 10, 10, 1) })
 	panics(t, "MultiCombo options", func() { ui.Render(func(c *ui.Context) { MultiCombo(c, "Choose", new([]string), nil) }, 10, 10, 1) })
 	panics(t, "AddressField value", func() { ui.Render(func(c *ui.Context) { AddressField(c, nil, AddressFieldOptions{}) }, 10, 10, 1) })

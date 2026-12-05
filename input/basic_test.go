@@ -30,12 +30,12 @@ func TestTextField(t *testing.T) {
 	find(t, tt, errorText)
 }
 
-func TestAutoTextArea(t *testing.T) {
+func TestTextArea(t *testing.T) {
 	value := ""
 	height := float32(0)
 	var bounds ui.Rect
 	tt := ui.NewTester(func(c *ui.Context) {
-		b := AutoTextArea(c, &value, AutoTextAreaOptions{Placeholder: "Notes"})
+		b := TextArea(c, &value, TextAreaOptions{Placeholder: "Notes"})
 		height = b.LayoutBounds().H
 		bounds = b.LayoutBounds()
 	}, 400, 300)
@@ -45,7 +45,7 @@ func TestAutoTextArea(t *testing.T) {
 	tt.ClickAt(bounds.X+bounds.W/2, bounds.Y+bounds.H/2)
 	tt.Type("one\ntwo\nthree\nfour\nfive")
 	tt.Frame()
-	settles(t, tt, "AutoTextArea height")
+	settles(t, tt, "TextArea height")
 	if height <= initial {
 		t.Errorf("height %v, initial %v", height, initial)
 	}
