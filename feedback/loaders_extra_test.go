@@ -12,9 +12,10 @@ func TestPixelAndBlocksLoaders(t *testing.T) {
 		ui.Row(c).Gap(12).Children(func() {
 			PixelLoader(c, "Pixel")
 			BlocksLoader(c, "Blocks")
+			MorphLoader(c, "Morph")
 		})
 	}, 200, 80)
-	for _, s := range []string{"Pixel", "Blocks"} {
+	for _, s := range []string{"Pixel", "Blocks", "Morph"} {
 		find(t, tt, s)
 	}
 	// A loader that never repaints is a frozen box, so compare two frames.
@@ -28,5 +29,8 @@ func TestPixelAndBlocksLoaders(t *testing.T) {
 	})
 	panics(t, "empty blocks", func() {
 		render(func(c *ui.Context) { BlocksLoader(c, "") })
+	})
+	panics(t, "empty morph", func() {
+		render(func(c *ui.Context) { MorphLoader(c, "") })
 	})
 }
