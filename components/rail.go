@@ -3,6 +3,7 @@ package components
 import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
@@ -14,7 +15,8 @@ const railItemSize = 24
 //
 // 整条 rail 用 `layout.Rail`；这里只画其中一行，因为宿主的 rail 由自己的
 // 路由渲染，行与行之间插得进分组、分隔与徽标。key 由调用方给，label 仍是
-// 无障碍名与 tooltip；选中态不带点击语义，点击由调用方读 `.Clicked()`。
+// 无障碍名与 tooltip；选中态不带点击语义，点击由调用方读 `.Clicked()`，
+// 音效却由行自己发——侧栏的行发声，与 `navigation.NavRail` 一致。
 //
 // 不复用 `navigation.NavRail` 的行绘制：那一行是「图标在上、文字在下」的
 // 宽行（t.Space(20) 里还要摆下 label），宿主折栏那档只有 24 见方、文字全部
@@ -38,6 +40,9 @@ func RailItemTip(c *ui.Context, key, label, tip, iconName string, selected bool)
 	b.Children(func() {
 		ui.Icon(c, icon.Must(iconName)).Size(t.Space(4.5), t.Space(4.5)).TextColor(t.Accent)
 	})
+	if b.Clicked() {
+		sound.Play(sound.Select)
+	}
 	return b
 }
 
@@ -48,13 +53,13 @@ func RailItemTip(c *ui.Context, key, label, tip, iconName string, selected bool)
 // groupID 取自父容器的 Element.ID()：非零时选中底色在行间滑动，
 // 与 navigation.SideNav 一致；传 0 则仅有颜色渐变。
 func NavItem(c *ui.Context, key, label, iconName string, selected bool, groupID uint64) ui.Element {
-	return navRow(c, key, label, iconName, selected, groupID, nil)
+	return navRow(c, key, label, iconName, selected, groupID, sound.Select, nil)
 }
 
 // NavExternal 是一个跳出本应用的侧栏行，末尾的外链标记是它唯一的区别。
 func NavExternal(c *ui.Context, key, label, iconName string) ui.Element {
 	t := c.Theme()
-	return navRow(c, key, label, iconName, false, 0, func(c *ui.Context) {
+	return navRow(c, key, label, iconName, false, 0, sound.Tap, func(c *ui.Context) {
 		ui.Icon(c, icon.Must("external-link")).Size(11, 11).TextColor(t.TextMuted)
 	})
 }
@@ -67,13 +72,13 @@ func navGlide(id uint64) ui.ElementTransition {
 	return ui.ElementTransition{Animation: &ui.Snappy, Match: navMark{id}}
 }
 
-// navRow 画一行的骨架，trailing 是可选的末尾插槽。
+// navRow 画一行的骨架，cue 是点它时发的那一声，trailing 是可选的末尾插槽。
 //
 // 两个导出件共用这一段，否则外链行要么重画一遍，要么往里追加第二个子树。
 // 选中色沿用 `navigation` 侧栏行那套（Accent 淡化底 + Accent 文字）；
 // groupID 非零时带滑动胶囊——底色 Box 用 navGlide 标记为同一元素，
 // 选中切换时 MyGo 自动把它从旧位置滑到新位置。
-func navRow(c *ui.Context, key, label, iconName string, selected bool, groupID uint64, trailing func(c *ui.Context)) ui.Element {
+func navRow(c *ui.Context, key, label, iconName string, selected bool, groupID uint64, cue sound.Cue, trailing func(c *ui.Context)) ui.Element {
 	t := c.Theme()
 	b := kit.Press(ui.ButtonBase(c).Key(key).Label(label).FillWidth().MinWidth(0).
 		Radius(t.Radius))
@@ -119,6 +124,10 @@ func navRow(c *ui.Context, key, label, iconName string, selected bool, groupID u
 			ui.Box(c).ColumnStart(1).RowStart(1).Children(face)
 		})
 	})
+	// 查询不消耗点击：宿主随后读 .Clicked() 仍然拿得到这一次。
+	if b.Clicked() {
+		sound.Play(cue)
+	}
 	return b
 }
 
@@ -151,6 +160,9 @@ func NavChildRow(c *ui.Context, key, label, note string, selected bool) ui.Eleme
 			ui.Text(c, note).FontSize(11).TextColor(t.TextMuted).SingleLine()
 		}
 	})
+	if b.Clicked() {
+		sound.Play(sound.Select)
+	}
 	return b
 }
 

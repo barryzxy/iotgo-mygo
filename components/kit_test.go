@@ -1,10 +1,12 @@
 package components
 
 import (
+	"slices"
 	"testing"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/navigation"
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,6 +17,30 @@ func click(t *testing.T, tt *ui.Tester, s string) {
 		t.Fatalf("click %q: %v", s, err)
 	}
 	tt.Frame()
+}
+
+// baseline 把 Recent 填成本包不会发的 Swipe，好让 cues 只看之后的。
+func baseline() []sound.Cue {
+	for range 32 {
+		sound.Play(sound.Swipe)
+	}
+	return sound.Recent()
+}
+
+func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
+	t.Helper()
+	after := sound.Recent()
+	var got []sound.Cue
+	if len(before) == 32 && !slices.Equal(before, after) {
+		i := 0
+		for i < len(after) && after[i] == sound.Swipe {
+			i++
+		}
+		got = after[i:]
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("cues %v, want %v", got, want)
+	}
 }
 
 // 高危按钮第一次点击只武装自己，第二次才放行。
@@ -99,5 +125,32 @@ func TestRailItemClicks(t *testing.T) {
 	click(t, tt, "Trend")
 	if !hit {
 		t.Error("the rail row swallowed the press")
+	}
+}
+
+// 侧栏三种行自己发声，宿主的 Clicked() 只管路由：迁移时丢了这一声，
+// 点行就只剩下颜色在动。
+func TestSidebarRowsMakeTheirCue(t *testing.T) {
+	hit := false
+	tt := ui.NewTester(func(c *ui.Context) {
+		for _, b := range []ui.Element{
+			NavItem(c, "nav-1", "Trend", "trending-up", hit, 0),
+			NavChildRow(c, "child-1", "10.0.0.7", "", hit),
+			RailItem(c, "rail-1", "Alarms", "bell", false),
+		} {
+			if b.Clicked() {
+				hit = true
+			}
+		}
+	}, 260, 200)
+	before := baseline()
+	click(t, tt, "Trend")
+	cues(t, before, sound.Select)
+	click(t, tt, "10.0.0.7")
+	cues(t, before, sound.Select, sound.Select)
+	click(t, tt, "Alarms")
+	cues(t, before, sound.Select, sound.Select, sound.Select)
+	if !hit {
+		t.Error("the rows did not report their clicks")
 	}
 }
