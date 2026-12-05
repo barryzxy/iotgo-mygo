@@ -46,6 +46,10 @@ CubicAt evaluates a cubic curve at t within [0,1].
 
 Default returns a camera at natural scale.
 
+### `DefaultPalette() []NodeTemplate`
+
+DefaultPalette returns the ready-made templates a node editor can offer.
+
 ### `InRect(p Pt; min Pt; max Pt) bool`
 
 InRect reports whether p lies inside the box bounds.
@@ -53,6 +57,14 @@ InRect reports whether p lies inside the box bounds.
 ### `LoadJSON(data []byte) *FlowGraph, error`
 
 LoadJSON decodes a document saved by SaveJSON into a fresh editable graph.
+
+### `PresetDataPipeline() *FlowGraph`
+
+PresetDataPipeline returns an extract-transform-load line whose edges carry
+
+### `PresetDatabaseSchema() *FlowGraph`
+
+PresetDatabaseSchema returns a foreign-key graph: two fact tables and the
 
 ### `Route(kind EdgeKind; from Pt; to Pt; steps int) []Pt`
 
@@ -95,6 +107,8 @@ SampleCubic flattens a cubic curve into n plus one points.
 ### `type NodeField { Label string; Value string }`
 
 ### `type NodeSearchOptions { Graph *FlowGraph (Graph supplies the nodes the query filters.); Show *bool (Show gates the palette; the × button and a pick clear it.); Limit int (Limit caps the result rows; zero means eight.); Change func() (Change runs after a node is picked.) }`
+
+### `type NodeTemplate { Kind string (Kind is the stable id behind the spawned node's prefix.); Title string (Title is the box label and palette row text.); Subtitle string (Subtitle is the dimmer second line.); Badge string (Badge is a short tag drawn at the row's right edge.); Accent ui.Color (Accent tints both the palette bar and the node fill.); Status theme.Status (Status seeds the node's live indicator.); Variant NodeVariant (Variant sets the node's visual role.); In, Out bool (In and Out give the spawned node legacy handles when Ports is empty.); Ports []Port (Ports, when set, replaces the handles with named sockets.); Fields []NodeField (Fields are starter label/value rows packed under the label.) }`
 
 ### `type NodeToolbarOptions { Graph *FlowGraph (Graph locates the node the editor currently selects.); Gap float32 (Gap is the DIPs between node top and toolbar bottom edge.) }`
 
