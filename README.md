@@ -54,6 +54,22 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
 | [diagram](diagram/) | Mermaid 图 | MyGo + pele-go |
 | 其余 28 个领域包 | account agent chat code color content dashboard datetime desktop devtools files finance fx game geo health home learn mail marketing media motion navigation project schedule shop social sound | MyGo + theme |
 
+## 组件边界口径
+
+本库的组件以**语义**为边界：一个导出函数就是一个语义件，名字承诺它的全部行为。
+
+- 行为、副作用或参数形态不同 → 拆成独立函数：`CopyButton` 碰剪贴板、
+  `HoldButton` 有计时状态、`SpeedDial` 管理子项，Go 无重载，塞不进同一签名。
+- 同一语义的色彩/状态枚举 → 单一引擎 + Options 的 `Variant` 字段 + 具名薄门面：
+  `button.Button(c, label, ButtonOptions{Variant})` 是唯一画法主干，`Solid`/
+  `Outline`/`Ghost`/`Soft`/`TextButton`/`Destructive` 只是委托它的别名门面；
+  `Badge`、`TabBar`（`UnderlineTabs` 等收为其门面）同此形态，变体只换 token，
+  不换主干，也不允许出现第二个平行实现。
+
+判定顺序：先问是不是同一件事（语义），再问是不是同一件东西的不同颜色
+（变体），最后才问要不要配置（Options）。同一件事只允许一个引擎，
+名字各异的门面必须委托它，不得各自重画。
+
 ## 运行示例
 
 ```sh
@@ -62,8 +78,8 @@ go run ./examples/demo
 
 示例浏览器共三页：
 
-- **示例**：用反射把注册表里的 1571 个导出件当场渲染成活控件（1474 条可自动
-  构造参数），分页浏览，单个组件 panic 只坏一张卡片；
+- **示例**：用反射把注册表里的 1640 个导出件当场渲染成活控件（1525 条可自动
+  构造参数），单页滚动浏览，单个组件 panic 只坏一张卡片；
 - **目录**：全量导出符号检索，按包与种类（组件/函数/类型/常量）过滤；
 - **主题**：明暗、强调色、字号、圆角、细滚动条与音效的实时调节与预览。
 
