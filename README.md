@@ -1,7 +1,7 @@
 # iotgo-mygo
 
 为 IoTGo 系列桌面应用提供完整的 MyGo UI 设计系统库。全部组件建在原生
-`github.com/egoist/mygo/ui` 之上，随库内置 42 个组件包与本库自研的 token 层，
+`github.com/egoist/mygo/ui` 之上，随库内置 43 个组件包与本库自研的 token 层，
 宿主按需导入，不需要额外的运行时框架。
 
 ## 环境要求
@@ -49,6 +49,7 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
 | [layout](layout/) | 骨架与容器：`AppFrame`/`Bar`/`ScrollArea`/`PageHeader`/`Card`/`Section`/`Tiles`/`AutoGrid` | MyGo + theme |
 | [typography](typography/) | 文字族：`Display`/`Heading`/`Title`/`Subtitle`/`Caption` 及正文、代码、引用 | MyGo + theme |
 | [kit](kit/) | 跨包共用小件：`Muted`/`IndexFold`/`Marked`/`Log` 等 | MyGo + theme |
+| [shell](shell/) | 窗口壳：`NewSidebar`/`NewWindow` 起窗、`Header` 拖拽区与 brand 层、Windows 自绘 caption、侧栏拖拽、宿主 `feedback.Toaster` | MyGo + theme + 各叶子类目 |
 | button / input / choice / form / overlay / feedback / display / data / chart | 通用控件与展示族：按钮、字段、分段与开关、表单装配、浮层、反馈、徽标统计、表格列表、图表 | MyGo + theme |
 | [components](components/) | 本库独有件：`qrcode`、`hotkey`、`hotkey_input` | MyGo（qrcode 另用 rsc.io/qr） |
 | [diagram](diagram/) | Mermaid 图 | MyGo + pele-go |
@@ -69,6 +70,37 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
 判定顺序：先问是不是同一件事（语义），再问是不是同一件东西的不同颜色
 （变体），最后才问要不要配置（Options）。同一件事只允许一个引擎，
 名字各异的门面必须委托它，不得各自重画。
+
+## 版式约定
+
+下面两条是**跨包**契约，改任何一侧都要同时想另一侧；两侧各有一个回归测试守着。
+
+### 工具条脸等高
+
+同一横排里的输入框、下拉、按钮必须等高，否则整排锯齿。基准脸高 ≈32.6 DIP
+= 单行行盒 + 上下各 `theme.Space(1.5)` + 1 DIP 边框。要点：
+
+- 纵向 padding 一律 `Space(1.5)`，**不要**写 `Space(2)`——多出的 2 DIP 就是
+  当年「输入框比旁边的按钮低半格」的全部原因。
+- 1 DIP 边框计入脸高，所以**无边框的变体也要留边框槽**：`button.textBase`
+  恒画 `Border(1, ui.Transparent)`，`default`/`ghost`/`soft`/`text` 分支再覆盖颜色。
+  新加无边框变体时沿用这条，别删掉那 1 DIP。
+- `Dense` 是刻意的第二档（更矮），只用于密集行，不与标准脸混排；
+  `button.IconButton` 的方块取整 32 DIP，与 32.6 相差不足 1 DIP，视为同线。
+- 对齐常量不改：MyGo 的 `alignAuto` 在交叉轴解析为 `Stretch`，裸删
+  `AlignSelf(ui.Start)` 会让列内按钮被拉满宽度。做法是统一脸高，让 Start 与
+  Center 结果相同。
+
+守卫：`components/faces_test.go` 的 `TestToolbarFacesShareOneHeight`（容差 1 DIP）。
+
+### 外壳的 gutter
+
+`shell.Gutter()`（16 DIP）是外壳**唯一**的左内边距口径：header 标题槽与页面内容
+必须站在同一条竖线上，否则标题、返回按钮会越过侧栏分隔线画到侧栏上。页面若
+用别的内边距（例如 `pagePad = 40`），必须通过 `SidebarOptions.ContentGutter` 告知
+外壳，而不是各页面自行加 `Padding` 补齐。
+
+守卫：`shell/sidebar_test.go` 的 `TestHeaderTitleSitsOnTheGutter`。
 
 ## 运行示例
 

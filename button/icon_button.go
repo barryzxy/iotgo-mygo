@@ -11,7 +11,7 @@ import (
 type IconButtonOptions struct {
 	// Flat drops the border and fades in on hover.
 	Flat bool
-	// Dense shrinks the square hit target.
+	// Dense shrinks the square hit target for a crowded row.
 	Dense bool
 	// Size sets the square's edge in DIP.
 	Size float32
@@ -25,9 +25,13 @@ func IconButton(c *ui.Context, label, iconName string, o IconButtonOptions) ui.E
 		panic("button: IconButton needs a label")
 	}
 	t := c.Theme()
-	slot := t.Space(10)
+	// Thirty-two DIP is the square a toolbar's one or two actions want; a row of
+	// twenty at that width outgrows the window and the last buttons cannot be
+	// reached at all, so Dense takes the same face at a smaller edge, its glyph
+	// that fits it rather than turning the row into a strip of boxes.
+	slot, glyph := t.Space(8), t.Space(4)
 	if o.Dense {
-		slot = t.Space(8)
+		slot, glyph = t.Space(5), t.Space(3.5)
 	}
 	if o.Size > 0 {
 		slot = o.Size
@@ -44,7 +48,7 @@ func IconButton(c *ui.Context, label, iconName string, o IconButtonOptions) ui.E
 	if !o.Flat {
 		b.Border(1, t.Border)
 	}
-	b.Children(func() { ui.Icon(c, icon.Must(iconName)).Size(16, 16) })
+	b.Children(func() { ui.Icon(c, icon.Must(iconName)).Size(glyph, glyph) })
 	kit.Clicked(b, sound.Tap)
 	return b
 }
