@@ -87,12 +87,14 @@ type NodeField struct {
 // Color tints the stroke; its zero value inherits the editor's edge ink.
 // SourcePort, TargetPort name the sockets linked; empty uses the node's
 // default output, input and, for legacy nodes, the In/Out handle.
+// Animated sends a travelling packet along the edge, like React Flow.
 type FlowEdge struct {
 	From, To   string
 	Label      string
 	Color      ui.Color
 	SourcePort string
 	TargetPort string
+	Animated   bool
 }
 
 // flowSnapshot is one undoable copy of the graph.

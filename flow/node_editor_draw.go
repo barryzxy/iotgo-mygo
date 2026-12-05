@@ -27,7 +27,9 @@ func (v view) size(x float64) float32 { return float32(x * v.cam.Zoom) }
 // paint draws the backdrop, edges, then nodes, then the minimap overlay.
 func paint(p *ui.Painter, v view, g *FlowGraph, st *editState) {
 	v.paintGrid(p)
-	for _, e := range g.Edges {
+	now := p.Now()
+	animated := false
+	for i, e := range g.Edges {
 		a, b := g.nodeIndex(e.From), g.nodeIndex(e.To)
 		if a < 0 || b < 0 {
 			continue
@@ -37,6 +39,13 @@ func paint(p *ui.Painter, v view, g *FlowGraph, st *editState) {
 		if e.Label != "" && v.cam.Zoom >= 0.5 {
 			v.edgeLabel(p, g, e, a, b, ink)
 		}
+		if e.Animated && v.cam.Zoom >= edPacketZoom {
+			v.packet(p, v.edgePath(g, e, a, b), ink, packetPhase(now, i))
+			animated = true
+		}
+	}
+	if animated {
+		p.After(edPacketTick)
 	}
 	if st.link >= 0 {
 		v.temp(p, g, st)

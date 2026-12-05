@@ -48,8 +48,8 @@ func newFlowDemoGraph() *flow.FlowGraph {
 		Edges: []flow.FlowEdge{
 			{From: "src", SourcePort: "out", To: "parse", TargetPort: "in", Label: "raw"},
 			{From: "parse", SourcePort: "out", To: "store", TargetPort: "in", Label: "rows"},
-			// json 边自带颜色并接 view 顶端端口：同时示范每边色 + 多向端口。
-			{From: "store", SourcePort: "outR", To: "view", TargetPort: "in", Label: "json", Color: ui.RGB(234, 88, 12)},
+			// json 边自带颜色、动画粒子并接 view 顶端端口：示范每边色 + 流动。
+			{From: "store", SourcePort: "outR", To: "view", TargetPort: "in", Label: "json", Color: ui.RGB(234, 88, 12), Animated: true},
 		},
 	}
 }

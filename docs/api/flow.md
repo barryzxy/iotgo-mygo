@@ -72,7 +72,7 @@ SampleCubic flattens a cubic curve into n plus one points.
 
 ### `type EditorState { editState }`
 
-### `type FlowEdge { From, To string; Label string; Color ui.Color; SourcePort string; TargetPort string }`
+### `type FlowEdge { From, To string; Label string; Color ui.Color; SourcePort string; TargetPort string; Animated bool }`
 
 ### `type FlowGraph { Nodes []FlowNode; Edges []FlowEdge; hist *History[flowSnapshot] }`
 

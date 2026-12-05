@@ -2958,7 +2958,7 @@ T	flow	EdgeKind	int
 T	flow	EditorChange	Kind string (Kind is the action: "add", "link", "move", "undo"...); Target string (Target names the node or edge the action touched.); Detail string (Detail carries a short human-readable tail.)		
 T	flow	EditorControlsOptions	Graph *FlowGraph (Graph lets undo, redo, and fit roll this graph; nil hides them.); ZoomStep float64 (ZoomStep scales one click, as React Flow's default 1.2.); Change func() (Change runs after any button lands its camera move.)		
 T	flow	EditorState	editState		
-T	flow	FlowEdge	From, To string; Label string; Color ui.Color; SourcePort string; TargetPort string		
+T	flow	FlowEdge	From, To string; Label string; Color ui.Color; SourcePort string; TargetPort string; Animated bool		
 T	flow	FlowGraph	Nodes []FlowNode; Edges []FlowEdge; hist *History[flowSnapshot]		
 T	flow	FlowNode	ID string (ID is stable and unique; ports link by it.); Label string (Label is the text drawn in the box.); X, Y, W, H float64 (X, Y are the world top-left; W, H the size.); In, Out bool (In and Out give the node an input, output port.); Status theme.Status (Status is the node's live state; Neutral draws no indicator.); Busy bool (Busy marks Status as still running, so its dot gets a ring.); Ports []Port (Ports, when set, replaces the In/Out handles with named sockets on); Variant NodeVariant (Variant sets the node's visual role; Base is the ordinary box.); Subtitle string (Subtitle is a dimmer second line drawn under the label.); Accent ui.Color (Accent tints the node's fill; its zero value inherits the surface.); Fields []NodeField (Fields are optional label/value rows packed under the label.)		
 T	flow	GridKind	int		
