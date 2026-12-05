@@ -113,7 +113,7 @@ func (f *Frame) sideHead(c *ui.Context, room float32) {
 			}
 		}
 		if f.options.SideHeader != nil {
-			ui.Row(c).Key("side-head-content").Grow(1).MinWidth(0).FillHeight().AlignItems(ui.Center).Clip().
+			ui.Row(c).Key("side-head-content").Gap(6).Grow(1).MinWidth(0).FillHeight().AlignItems(ui.Center).Clip().
 				Children(func() { f.options.SideHeader(c) })
 		} else if !toggle {
 			ui.Spacer(c)
