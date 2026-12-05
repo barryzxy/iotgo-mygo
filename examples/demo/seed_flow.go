@@ -41,3 +41,21 @@ func flowSample(t reflect.Type) (reflect.Value, bool) {
 	}
 	return reflect.Value{}, false
 }
+
+// mermaidSource 是一段真能被 pele 解析的 flowchart：Mermaid 的 source 是普通
+// string，通用 str() 只会给随机词，组件遂报 "No diagram type detected"。
+// 与 diagram/mermaid_test.go 的 flow 常量同源，示例页才画得出真图。
+const mermaidSource = "flowchart LR\n  accTitle: 下单流程\n  Cart[购物车] --> Pay{已付款?}\n" +
+	"  Pay -- 是 --> Ship([发货])\n  Pay -- 否 --> Cart\n  style Ship fill:#0a7,stroke:#064,color:#fff"
+
+// sampleSource 按「组件.参数」精确命中那些反射造不出合法文本的领域串。
+// 命中返回 (text,true)，否则 ("",false) 交回通用 str() 规则。
+//
+// 只认 diagram.Mermaid 的 source：这是唯一被证明「随机词即报错」的字段，
+// 不做泛化匹配，免得把别处的 source 也劫持成流程图。
+func sampleSource(key, hint string) (string, bool) {
+	if key == "diagram.Mermaid" && hint == "source" {
+		return mermaidSource, true
+	}
+	return "", false
+}

@@ -46,6 +46,10 @@ func (s *seeder) wantsIcon(a at) bool {
 // 三条 "Alpha" 直接让整张卡片停在占位上。
 func (s *seeder) str(a at) string {
 	ps := parts(a.hint)
+	// Mermaid 的 source 必须是真 mermaid 文本，反射给的随机词会被 pele 判成非法图类型。
+	if v, ok := sampleSource(s.key, a.hint); ok {
+		return v
+	}
 	if s.wantsIcon(a) || has(ps, "icon", "glyph", "lucide") {
 		out := s.glyph(a)
 		s.texts[out] = append(s.texts[out], a.path)
