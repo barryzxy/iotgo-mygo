@@ -259,7 +259,7 @@ func TestPullRefresh(t *testing.T) {
 }
 
 func TestMagnet(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Magnet(c, func() { dot(c) }) }), 300, 300)
+	tt := ui.NewTester(padded(func(c *ui.Context) { Magnet(c, func() { dot(c) }, MagnetOptions{}) }), 300, 300)
 	r := find(t, tt, "dot")
 	tt.Move(r.X-20, r.Y-20)
 	tt.Frame()

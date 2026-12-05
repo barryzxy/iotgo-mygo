@@ -1,0 +1,44 @@
+package motion
+
+import (
+	"testing"
+	"time"
+
+	"github.com/egoist/mygo/ui"
+)
+
+// TestMagnetRangeFalloff checks the pull decays to nothing past Range, so a
+// far pointer leaves the content at rest instead of dragging it.
+func TestMagnetRangeFalloff(t *testing.T) {
+	tt := ui.NewTester(padded(func(c *ui.Context) {
+		Magnet(c, func() { dot(c) }, MagnetOptions{Range: 60, Intensity: 0.9})
+	}), 400, 400)
+	r := find(t, tt, "dot")
+
+	// Pointer far from the dot center: past Range, so no movement.
+	tt.Move(20, 20)
+	tt.Frame()
+	tt.Advance(time.Second)
+	if p := find(t, tt, "dot"); abs(p.X-r.X) > 0.6 || abs(p.Y-r.Y) > 0.6 {
+		t.Errorf("pulled beyond range: %v from rest %v", p, r)
+	}
+
+	// Pointer just left of the dot: inside Range, so it drifts toward it.
+	tt.Move(r.X-18, r.Y)
+	tt.Frame()
+	tt.Advance(time.Second)
+	if p := find(t, tt, "dot"); p.X >= r.X {
+		t.Errorf("not pulled within range: %v from %v", p, r)
+	}
+}
+
+// TestMagnetNilContent checks a missing content callback fails loudly early.
+func TestMagnetNilContent(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Error("nil content did not panic")
+		}
+	}()
+	tt := ui.NewTester(func(c *ui.Context) { Magnet(c, nil, MagnetOptions{}) }, 100, 100)
+	tt.Frame()
+}
