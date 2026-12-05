@@ -40,10 +40,11 @@ BOLL/KDJ）、`ansi`（SGR 转义解析）、`flow`（相机、贝塞尔、撤�
 ```sh
 gofmt -l .
 go vet ./...
-go test ./internal/...      # archtest：分层、签名、注释≤10词、文件<500行
+go test ./internal/...      # archtest：分层、签名、注释每行≤15词、文件<500行
 go test ./...
 go build ./...
 ```
 
 新增或改动的 UI 测试用 `-count=5` 跑一遍，偶发就修或删，不要重试放行。archtest 的注释规则对
-`_test.go` 同样生效：每个注释组一行、≤10 词。慢的全量 race 交给用户，别在迭代里反复跑。
+`_test.go` 同样生效：每条 `//` 行不超过 15 词，文档注释可换多行这样写，但不许用 `/* */` 块注释
+（`//go:` 指令行除外）。慢的全量 race 交给用户，别在迭代里反复跑。

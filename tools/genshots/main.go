@@ -24,10 +24,14 @@ import (
 	"github.com/barryzxy/iotgo-mygo/chart"
 	"github.com/barryzxy/iotgo-mygo/content"
 	"github.com/barryzxy/iotgo-mygo/dashboard"
+	"github.com/barryzxy/iotgo-mygo/data"
+	"github.com/barryzxy/iotgo-mygo/datetime"
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/finance"
+	"github.com/barryzxy/iotgo-mygo/health"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/navigation"
+	"github.com/barryzxy/iotgo-mygo/project"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/barryzxy/iotgo-mygo/typography"
 	"github.com/egoist/mygo/ui"
@@ -97,6 +101,39 @@ func shots() []shot {
 		{"apirow", func(c *ui.Context) {
 			content.APIRow(c, "GET", "/v1/devices", "列出全部设备", content.APIRowOptions{})
 			content.APIRow(c, "POST", "/v1/devices", "新建设备", content.APIRowOptions{Deprecated: true})
+		}},
+		{"cycle", func(c *ui.Context) {
+			health.Cycle(c, 8, 28, health.CycleOptions{})
+		}},
+		{"difftable", func(c *ui.Context) {
+			data.DiffTable(c, "点表变更", []data.Column{{Title: "字段"}, {Title: "值"}},
+				[]data.DiffRow{
+					{Change: data.ChangeSame, Cells: []string{"波特率", "9600"}},
+					{Change: data.ChangeEdited, Cells: []string{"校验", "偶"}, Before: []string{"校验", "无"}},
+					{Change: data.ChangeAdded, Cells: []string{"超时", "3s"}},
+				}, data.DiffTableOptions{})
+		}},
+		{"timerangeslider", func(c *ui.Context) {
+			from, to := 9*time.Hour, 17*time.Hour
+			datetime.TimeRangeSlider(c, "推送时段", &from, &to, datetime.TimeRangeSliderOptions{})
+		}},
+		{"timeline", func(c *ui.Context) {
+			tasks := []project.TimelineTask{
+				{Title: "设计", Start: 0, End: 0.35}, {Title: "开发", Start: 0.3, End: 0.8},
+				{Title: "验收", Start: 0.75, End: 1},
+			}
+			project.Timeline(c, &tasks, project.TimelineOptions{Ticks: []string{"一", "二", "三", "四"}})
+		}},
+		{"stickynote", func(c *ui.Context) {
+			content.StickyNote(c, "记得复核寄存器映射", content.StickyNoteOptions{Tint: 0, Tilt: -3})
+		}},
+		{"devices", func(c *ui.Context) {
+			dashboard.Devices(c, []dashboard.DeviceShare{
+				{Kind: "桌面", Share: 0.55}, {Kind: "移动", Share: 0.30}, {Kind: "平板", Share: 0.15},
+			}, dashboard.DevicesOptions{})
+		}},
+		{"creditscore", func(c *ui.Context) {
+			finance.CreditScore(c, 720, finance.CreditScoreOptions{})
 		}},
 	}
 }
