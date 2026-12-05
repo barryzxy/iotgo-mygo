@@ -159,6 +159,10 @@ func TestRulesCatch(t *testing.T) {
 			components, 1},
 		{"grouped options", "button/a.go", head + "func A(c *ui.Context, x, y AOptions) ui.Element\n",
 			components, 1},
+		// 宿主聚合层在第 5 层：它能组合类目件，但不能与领域件平级互引。
+		{"host downward", "", "package components\nimport _ \"" + module + "/form\"\n", imports("components"), 0},
+		{"host same tier", "", "package components\nimport _ \"" + module + "/chat\"\n", imports("components"), 1},
+		{"host upward", "", "package components\nimport _ \"" + module + "/desktop\"\n", imports("components"), 1},
 	}
 	for _, tc := range cases {
 		fset, f := parse(t, tc.src)

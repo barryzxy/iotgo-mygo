@@ -16,17 +16,21 @@ const module = "github.com/barryzxy/iotgo-mygo"
 var tiers = map[string]int{"sound": 0, "icon": 0, "brand": 0, "flag": 0, "kit": 1, "series": 1, "ansi": 1, "flow": 1, "tonal": 1, "fuzzy": 1, "formula": 1, "mdstream": 1, "tileproj": 1, "packager": 1, "gallery": 6, "cmd/gallery": 7}
 
 // ours 是本仓自研、不是从 CrychicUI 搬来的目录：theme 是它没有的强调色引擎，
-// icons/lucide 是内置图标数据，components 只收留上游没有对应物的二维码与快捷键
-// 件，examples 是 demo 宿主，tools/demogen 是给它生成数据的工具，internal/archtest
-// 是校验器自身。这些目录沿用本仓的注释与文件组织习惯，不受它的注释与签名规则
+// icons/lucide 是内置图标数据，examples 是 demo 宿主，tools/demogen 是给它生成
+// 数据的工具，internal/archtest 是校验器自身。components 收留上游没有对应物的
+// 二维码与快捷键件，也承载宿主聚合件（下拉的宽度档、两次点击的高危确认），
+// 所以它在 tiers 里是第 5 层而不是第 2 层——需要向下 import 各叶子类目。
+// 这些目录沿用本仓的注释与文件组织习惯，不受它的注释与签名规则
 // 约束，仍然要满足分层要求。
 var ours = map[string]bool{".": true, "theme": true, "icons": true, "icons/lucide": true,
 	"internal": true, "internal/archtest": true, "components": true, "examples": true,
 	"examples/demo": true, "tools/demogen": true, "tools/genshots": true, "packager": true}
 
 func init() {
-	for p, t := range map[string]int{".": 0, "theme": 0, "icons": 0, "icons/lucide": 0, "components": 2,
-		"examples": 6, "examples/demo": 6, "tools": 6, "tools/demogen": 6, "tools/genshots": 6} {
+	for p, t := range map[string]int{".": 0, "theme": 0, "icons": 0, "icons/lucide": 0,
+		// components 是宿主聚合层：它要把 choice.Select、navigation.TabBar、
+		// overlay.Modal 这些类目件组合成应用顺手的样子，所以必须在它们之下。
+		"components": 5, "examples": 6, "examples/demo": 6, "tools": 6, "tools/demogen": 6, "tools/genshots": 6} {
 		tiers[p] = t
 	}
 	for t, pkgs := range map[int]string{
