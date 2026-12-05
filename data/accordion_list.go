@@ -8,11 +8,19 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+// AccordionListOptions tune an AccordionList.
+type AccordionListOptions struct {
+	// AllowCollapse lets a click close the open row. nil defaults to true;
+	// set it to false to always keep exactly one row expanded.
+	AllowCollapse *bool
+}
+
 // AccordionList opens one row's detail at a time.
-func AccordionList(c *ui.Context, label string, titles []string, open *int, detail func(i int)) ui.Element {
+func AccordionList(c *ui.Context, label string, titles []string, open *int, detail func(i int), o AccordionListOptions) ui.Element {
 	if label == "" || len(titles) == 0 || open == nil || detail == nil || *open < -1 || *open >= len(titles) {
 		panic(fmt.Sprintf("data: AccordionList %q needs titles, an open row or -1, and a detail", label))
 	}
+	allowCollapse := o.AllowCollapse == nil || *o.AllowCollapse
 	unique("AccordionList", label, titles)
 	t := c.Theme()
 	root := frame(c, label).Dividers(1, t.Border)
@@ -29,13 +37,16 @@ func AccordionList(c *ui.Context, label string, titles []string, open *int, deta
 					chevron(c, on)
 				})
 				if b.Clicked() {
-					*open = i
-					if on {
-						*open = -1
+					next := i
+					if on && allowCollapse {
+						next = -1
 					}
-					root.SetChanged()
-					sound.Play(sound.Toggle)
-					kit.Log("AccordionList", "toggled", "index", i, "open", !on)
+					if next != *open {
+						*open = next
+						root.SetChanged()
+						sound.Play(sound.Toggle)
+						kit.Log("AccordionList", "toggled", "index", i, "open", next >= 0)
+					}
 				}
 				kids(c, on, func() {
 					ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(0, t.Space(3), t.Space(3), t.Space(3)).Children(func() { detail(i) })

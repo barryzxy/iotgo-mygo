@@ -11,6 +11,12 @@ import (
 type WordRotateOptions struct {
 	// Every is how long each word shows; 2 s.
 	Every time.Duration
+	// FontSize is the word size; the theme root size when zero.
+	FontSize float32
+	// FontWeight is the word weight; 500 when zero.
+	FontWeight int
+	// Color is the word tone; the theme text token when zero.
+	Color ui.Color
 }
 
 // WordRotate cycles words, each sliding up; Changed marks rotations.
@@ -26,7 +32,19 @@ func WordRotate(c *ui.Context, words []string, o WordRotateOptions) ui.Element {
 	if o.Every == 0 {
 		o.Every = 2 * time.Second
 	}
-	h := c.Theme().Rem(1.25)
+	t := c.Theme()
+	size, weight := float32(0), 0
+	if o.FontSize > 0 {
+		size = o.FontSize
+	}
+	if o.FontWeight > 0 {
+		weight = o.FontWeight
+	}
+	col := pickColor(o.Color, t.Text)
+	h := t.Rem(1.25)
+	if o.FontSize > 0 {
+		h = o.FontSize * 1.25
+	}
 	root := ui.Box(c).ClipY()
 	start := ui.Local(root, "start", func() time.Time { return c.Now() })
 	n := int(c.Now().Sub(*start) / o.Every)
@@ -43,6 +61,12 @@ func WordRotate(c *ui.Context, words []string, o WordRotateOptions) ui.Element {
 	slide := ui.ElementTransition{Animation: &ui.Snappy, Enter: &ui.Motion{Y: h}, Exit: &ui.Motion{Y: -h}}
 	return root.Children(func() {
 		c.Key(n)
-		ui.Text(c, words[i]).Transition(slide)
+		txt := ui.Text(c, words[i]).TextColor(col).Transition(slide).SingleLine()
+		if size > 0 {
+			txt = txt.FontSize(size)
+		}
+		if weight > 0 {
+			txt = txt.FontWeight(weight)
+		}
 	})
 }

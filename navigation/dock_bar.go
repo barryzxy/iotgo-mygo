@@ -20,7 +20,7 @@ func DockBar(c *ui.Context, label string, apps []NavItem, opened *int) ui.Elemen
 	}
 	root := ui.Row(c).FillWidth().Justify(ui.Center).Padding(t.Space(2)).FocusGroup(ui.Horizontal).Label(label)
 	return root.Children(func() {
-		if motion.Magnify(c, items, opened).Changed() {
+		if motion.Magnify(c, items, opened, motion.MagnifyOptions{Indicator: true}).Changed() {
 			root.SetChanged()
 			kit.Log("DockBar", "opened", "index", *opened)
 		}

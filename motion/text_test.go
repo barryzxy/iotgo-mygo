@@ -51,6 +51,12 @@ func TestScramble(t *testing.T) {
 	if !looks(tt2, "## #") {
 		t.Error("custom glyphs not drawn")
 	}
+	// A longer Duration is still noisy where the default short one has settled.
+	slow := ui.NewTester(func(c *ui.Context) { Scramble(c, "CRYCHIC", ScrambleOptions{Duration: 4 * time.Second}) }, 300, 80)
+	slow.Advance(700 * time.Millisecond)
+	if looks(slow, "CRYCHIC") {
+		t.Error("long duration settled too early")
+	}
 }
 
 func TestWordRotate(t *testing.T) {

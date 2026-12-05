@@ -146,7 +146,7 @@ func TestTextShimmerReduceMotion(t *testing.T) {
 func TestMagnify(t *testing.T) {
 	picked := -1
 	items := []MagnifyItem{{"house", "Home"}, {"mail", "Mail"}, {"camera", "Camera"}, {"music", "Music"}, {"settings", "Settings"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Magnify(c, items, &picked) }), 500, 200)
+	tt := ui.NewTester(padded(func(c *ui.Context) { Magnify(c, items, &picked, MagnifyOptions{}) }), 500, 200)
 	home, last := find(t, tt, "Home"), find(t, tt, "Settings")
 	tt.Move(home.X+home.W/2, home.Y+home.H/2)
 	tt.Frame()
@@ -161,6 +161,6 @@ func TestMagnify(t *testing.T) {
 	}
 	cues(t, before, sound.Tap)
 	panics(t, "bad icon", func() {
-		render(func(c *ui.Context) { p := 0; Magnify(c, []MagnifyItem{{"no-such-icon", "x"}}, &p) })
+		render(func(c *ui.Context) { p := 0; Magnify(c, []MagnifyItem{{"no-such-icon", "x"}}, &p, MagnifyOptions{}) })
 	})
 }

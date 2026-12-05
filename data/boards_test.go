@@ -125,7 +125,7 @@ func TestMasterDetail(t *testing.T) {
 func TestAccordionList(t *testing.T) {
 	open := -1
 	tt := ui.NewTester(func(c *ui.Context) {
-		AccordionList(c, "FAQ", []string{"Shipping", "Returns"}, &open, func(i int) { ui.Text(c, []string{"Two days", "Thirty days"}[i]) })
+		AccordionList(c, "FAQ", []string{"Shipping", "Returns"}, &open, func(i int) { ui.Text(c, []string{"Two days", "Thirty days"}[i]) }, AccordionListOptions{})
 	}, 500, 400)
 	before := baseline()
 	click(t, tt, "Returns")
@@ -146,6 +146,25 @@ func TestAccordionList(t *testing.T) {
 		t.Errorf("open %d", open)
 	}
 	cues(t, before, sound.Toggle, sound.Toggle, sound.Toggle)
+
+	// Allowing no collapse keeps exactly one row open on a repeat click.
+	locked, no := 0, false
+	tt2 := ui.NewTester(func(c *ui.Context) {
+		AccordionList(c, "FAQ", []string{"Shipping", "Returns"}, &locked, func(i int) { ui.Text(c, []string{"Two days", "Thirty days"}[i]) }, AccordionListOptions{AllowCollapse: &no})
+	}, 500, 400)
+	settles(t, tt2, "locked start")
+	before = baseline()
+	click(t, tt2, "Shipping")
+	if locked != 0 || !tt2.HasText("Two days") {
+		t.Fatalf("locked open %d", locked)
+	}
+	settles(t, tt2, "locked open")
+	before = baseline()
+	click(t, tt2, "Shipping")
+	if locked != 0 || !tt2.HasText("Two days") {
+		t.Errorf("collapsed despite lock: %d", locked)
+	}
+	cues(t, before)
 }
 
 func TestTagCloud(t *testing.T) {
