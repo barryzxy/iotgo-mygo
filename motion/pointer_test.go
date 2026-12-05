@@ -58,7 +58,7 @@ func TestFlipCard(t *testing.T) {
 
 func TestTiltCard(t *testing.T) {
 	tt := ui.NewTester(padded(func(c *ui.Context) {
-		TiltCard(c, func() { ui.Box(c).Size(120, 80).Label("face") })
+		TiltCard(c, func() { ui.Box(c).Size(120, 80).Label("face") }, TiltCardOptions{})
 	}), 300, 220)
 	flat := find(t, tt, "face")
 	tt.Move(flat.X+5, flat.Y+5)
@@ -71,6 +71,25 @@ func TestTiltCard(t *testing.T) {
 	settles(t, tt, "spring flat")
 	if r := find(t, tt, "face"); math.Abs(float64(r.W-flat.W)) > 0.5 || math.Abs(float64(r.H-flat.H)) > 0.5 {
 		t.Errorf("rests at %v, flat was %v", r, flat)
+	}
+}
+
+// TestTiltCardHoverScale checks a hover pop widens the face, and a reduced
+// motion host keeps it at its resting size.
+func TestTiltCardHoverScale(t *testing.T) {
+	tt := ui.NewTester(padded(func(c *ui.Context) {
+		TiltCard(c, func() { ui.Box(c).Size(100, 60).Label("face") }, TiltCardOptions{HoverScale: 1.2})
+	}), 300, 220)
+	flat := find(t, tt, "face")
+	tt.Move(flat.X+flat.W/2, flat.Y+flat.H/2)
+	tt.Frame()
+	settles(t, tt, "hover pop")
+	if w := find(t, tt, "face").W; w <= flat.W+0.5 {
+		t.Errorf("hover pop did not widen: %v vs flat %v", w, flat.W)
+	}
+	stillUnderReduceMotion(t, tt, "tilt")
+	if r := find(t, tt, "face"); math.Abs(float64(r.W-flat.W)) > 0.6 {
+		t.Errorf("reduce-motion kept the pop: %v vs flat %v", r.W, flat.W)
 	}
 }
 
