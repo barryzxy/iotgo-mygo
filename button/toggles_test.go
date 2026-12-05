@@ -104,7 +104,7 @@ func TestRefreshButton(t *testing.T) {
 func TestShortcutButton(t *testing.T) {
 	changed := 0
 	tt := ui.NewTester(func(c *ui.Context) {
-		if ShortcutButton(c, "Command", ui.Cmd, ui.KeyK, []string{"Ctrl", "K"}, ShortcutButtonOptions{}).Changed() {
+		if ShortcutButton(c, "Command", "mod+k", ShortcutButtonOptions{}).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -117,7 +117,7 @@ func TestShortcutButton(t *testing.T) {
 		t.Errorf("changed %d, cues %v", changed, sound.Recent())
 	}
 	panics(t, "ShortcutButton keys", func() {
-		ui.Render(func(c *ui.Context) { ShortcutButton(c, "Command", 0, ui.KeyK, nil, ShortcutButtonOptions{}) }, 10, 10, 1)
+		ui.Render(func(c *ui.Context) { ShortcutButton(c, "Command", "", ShortcutButtonOptions{}) }, 10, 10, 1)
 	})
 }
 
@@ -125,7 +125,7 @@ func TestShortcutButtonDisabledAncestor(t *testing.T) {
 	changed := 0
 	tt := ui.NewTester(func(c *ui.Context) {
 		ui.Column(c).Disabled(true).Children(func() {
-			if ShortcutButton(c, "Command", ui.Cmd, ui.KeyK, []string{"Ctrl", "K"}, ShortcutButtonOptions{}).Changed() {
+			if ShortcutButton(c, "Command", "mod+k", ShortcutButtonOptions{}).Changed() {
 				changed++
 			}
 		})
@@ -179,7 +179,7 @@ func TestShortcutButtonNested(t *testing.T) {
 	changed := 0
 	tt := ui.NewTester(func(c *ui.Context) {
 		ui.Column(c).Children(func() {
-			if ShortcutButton(c, "Command", ui.Cmd, ui.KeyK, []string{"Ctrl", "K"}, ShortcutButtonOptions{}).Changed() {
+			if ShortcutButton(c, "Command", "mod+k", ShortcutButtonOptions{}).Changed() {
 				changed++
 			}
 			ui.Button(c, "Focus").AutoFocus()
@@ -195,7 +195,7 @@ func TestShortcutButtonNested(t *testing.T) {
 func TestShortcutButtonDisabled(t *testing.T) {
 	changed := 0
 	tt := ui.NewTester(func(c *ui.Context) {
-		b := ShortcutButton(c, "Command", ui.Cmd, ui.KeyK, []string{"Ctrl", "K"}, ShortcutButtonOptions{Disabled: true})
+		b := ShortcutButton(c, "Command", "mod+k", ShortcutButtonOptions{Disabled: true})
 		if b.Changed() {
 			changed++
 		}
