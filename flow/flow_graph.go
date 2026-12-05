@@ -24,6 +24,14 @@ type FlowNode struct {
 	// Ports, when set, replaces the In/Out handles with named sockets on
 	// chosen sides; empty keeps the legacy left-in, right-out behaviour.
 	Ports []Port
+	// Variant sets the node's visual role; Base is the ordinary box.
+	Variant NodeVariant
+	// Subtitle is a dimmer second line drawn under the label.
+	Subtitle string
+	// Accent tints the node's fill; its zero value inherits the surface.
+	Accent ui.Color
+	// Fields are optional label/value rows packed under the label.
+	Fields []NodeField
 }
 
 // PortSide names the node edge a socket sits on.
@@ -54,6 +62,24 @@ type Port struct {
 	Kind PortKind
 	// Side is the node edge the socket sits on.
 	Side PortSide
+}
+
+// NodeVariant picks a node's visual role.
+type NodeVariant int
+
+// The node roles the editor draws. NodeGroup is a translucent backdrop meant
+// to sit behind other nodes; NodeAnnotation is a borderless note with no
+// sockets; both skip the ordinary box chrome.
+const (
+	NodeBase NodeVariant = iota
+	NodeGroup
+	NodeAnnotation
+)
+
+// NodeField is one label/value row drawn inside a node body.
+type NodeField struct {
+	Label string
+	Value string
 }
 
 // FlowEdge links one node's output to another's input.
@@ -97,11 +123,12 @@ func (g *FlowGraph) apply(s flowSnapshot) {
 	g.Edges = append([]FlowEdge(nil), s.edges...)
 }
 
-// copyNodes clones a node slice without sharing the port backing arrays.
+// copyNodes clones a node slice without sharing the port or field arrays.
 func copyNodes(src []FlowNode) []FlowNode {
 	out := make([]FlowNode, len(src))
 	for i, n := range src {
 		n.Ports = append([]Port(nil), n.Ports...)
+		n.Fields = append([]NodeField(nil), n.Fields...)
 		out[i] = n
 	}
 	return out
@@ -144,15 +171,22 @@ func (s flowSnapshot) equal(o flowSnapshot) bool {
 	return true
 }
 
-// equal compares two nodes field by field, then their sockets.
+// equal compares two nodes field by field, then their sockets and rows.
 func (a FlowNode) equal(b FlowNode) bool {
 	if a.ID != b.ID || a.Label != b.Label || a.X != b.X || a.Y != b.Y ||
 		a.W != b.W || a.H != b.H || a.In != b.In || a.Out != b.Out ||
-		a.Status != b.Status || a.Busy != b.Busy || len(a.Ports) != len(b.Ports) {
+		a.Status != b.Status || a.Busy != b.Busy || a.Variant != b.Variant ||
+		a.Subtitle != b.Subtitle || a.Accent != b.Accent ||
+		len(a.Ports) != len(b.Ports) || len(a.Fields) != len(b.Fields) {
 		return false
 	}
 	for i := range a.Ports {
 		if a.Ports[i] != b.Ports[i] {
+			return false
+		}
+	}
+	for i := range a.Fields {
+		if a.Fields[i] != b.Fields[i] {
 			return false
 		}
 	}

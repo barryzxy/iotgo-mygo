@@ -1875,6 +1875,9 @@ K	flow	GridLines
 K	flow	GridNone	GridKind		
 K	flow	LayoutLR	LayoutDir	LayoutLR advances ranks left to right; the default.	
 K	flow	LayoutTB		LayoutTB advances ranks top to bottom.	
+K	flow	NodeAnnotation			
+K	flow	NodeBase	NodeVariant		
+K	flow	NodeGroup			
 K	flow	PortInput	PortKind		
 K	flow	PortOutput			
 K	flow	SideBottom			
@@ -2957,14 +2960,16 @@ T	flow	EditorControlsOptions	Graph *FlowGraph (Graph lets undo, redo, and fit ro
 T	flow	EditorState	editState		
 T	flow	FlowEdge	From, To string; Label string; Color ui.Color; SourcePort string; TargetPort string		
 T	flow	FlowGraph	Nodes []FlowNode; Edges []FlowEdge; hist *History[flowSnapshot]		
-T	flow	FlowNode	ID string (ID is stable and unique; ports link by it.); Label string (Label is the text drawn in the box.); X, Y, W, H float64 (X, Y are the world top-left; W, H the size.); In, Out bool (In and Out give the node an input, output port.); Status theme.Status (Status is the node's live state; Neutral draws no indicator.); Busy bool (Busy marks Status as still running, so its dot gets a ring.); Ports []Port (Ports, when set, replaces the In/Out handles with named sockets on)		
+T	flow	FlowNode	ID string (ID is stable and unique; ports link by it.); Label string (Label is the text drawn in the box.); X, Y, W, H float64 (X, Y are the world top-left; W, H the size.); In, Out bool (In and Out give the node an input, output port.); Status theme.Status (Status is the node's live state; Neutral draws no indicator.); Busy bool (Busy marks Status as still running, so its dot gets a ring.); Ports []Port (Ports, when set, replaces the In/Out handles with named sockets on); Variant NodeVariant (Variant sets the node's visual role; Base is the ordinary box.); Subtitle string (Subtitle is a dimmer second line drawn under the label.); Accent ui.Color (Accent tints the node's fill; its zero value inherits the surface.); Fields []NodeField (Fields are optional label/value rows packed under the label.)		
 T	flow	GridKind	int		
 T	flow	History	past []T; future []T; limit int		
 T	flow	LayoutBox	ID string (ID keys the node so edges can reference it and callers map back.); W, H float64 (W, H are the box size, used to stack ranks without overlap.)		
 T	flow	LayoutDir	int		
 T	flow	NodeEditorOptions	Height float32 (Height caps the view; zero lets it fill the parent.); EdgeKind EdgeKind (EdgeKind routes the links; straight by default.); Background ui.Color (Background is the canvas color; zero uses the surface.); Grid GridKind (Grid paints a lattice under the nodes; GridNone leaves it plain.); Change func() (Change runs on the UI thread after an edit lands.); Controls func(c *ui.Context, st *EditorState) (Controls builds floating panels over the canvas, as React Flow's)		
+T	flow	NodeField	Label string; Value string		
 T	flow	NodeSearchOptions	Graph *FlowGraph (Graph supplies the nodes the query filters.); Show *bool (Show gates the palette; the × button and a pick clear it.); Limit int (Limit caps the result rows; zero means eight.); Change func() (Change runs after a node is picked.)		
 T	flow	NodeToolbarOptions	Graph *FlowGraph (Graph locates the node the editor currently selects.); Gap float32 (Gap is the DIPs between node top and toolbar bottom edge.)		
+T	flow	NodeVariant	int		
 T	flow	Port	ID string (ID is unique within the node and referenced by FlowEdge ends.); Kind PortKind (Kind marks the socket as an input or an output.); Side PortSide (Side is the node edge the socket sits on.)		
 T	flow	PortKind	int		
 T	flow	PortSide	int		

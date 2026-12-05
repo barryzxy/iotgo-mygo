@@ -42,7 +42,14 @@ func paint(p *ui.Painter, v view, g *FlowGraph, st *editState) {
 		v.temp(p, g, st)
 	}
 	for _, n := range g.Nodes {
-		v.node(p, n, n.ID == st.sel)
+		if n.Variant == NodeGroup {
+			v.node(p, n, n.ID == st.sel)
+		}
+	}
+	for _, n := range g.Nodes {
+		if n.Variant != NodeGroup {
+			v.node(p, n, n.ID == st.sel)
+		}
 	}
 	v.minimap(p, g, st)
 }
@@ -104,7 +111,7 @@ func (v view) path(from, to Pt) [][2]float32 {
 	return pts
 }
 
-// node draws one box, its label, and its ports.
+// node draws one box, its text, and its ports, branching on the variant.
 func (v view) node(p *ui.Painter, n FlowNode, sel bool) {
 	if n.W == 0 {
 		n.W = edNodeW
@@ -114,7 +121,18 @@ func (v view) node(p *ui.Painter, n FlowNode, sel bool) {
 	}
 	x, y := v.screen(Pt{X: n.X, Y: n.Y})
 	box := ui.Rect{X: x, Y: y, W: v.size(n.W), H: v.size(n.H)}
+	switch n.Variant {
+	case NodeGroup:
+		v.group(p, box, n, sel)
+		return
+	case NodeAnnotation:
+		v.annotation(p, box, n, sel)
+		return
+	}
 	fill, text := v.t.Surface, v.t.Text
+	if n.Accent.A != 0 {
+		fill = n.Accent
+	}
 	if sel {
 		fill, text = v.t.Accent, v.t.AccentText
 	}
@@ -127,13 +145,7 @@ func (v view) node(p *ui.Painter, n FlowNode, sel bool) {
 	if n.Status != theme.StatusNeutral {
 		v.status(p, n, box)
 	}
-	if fs := v.size(13); fs >= 6 {
-		label := n.Label
-		if label == "" {
-			label = n.ID
-		}
-		p.Text(x+v.size(8), y+box.H/2+fs/2, label, fs, text)
-	}
+	v.nodeText(p, box, n, text)
 	if len(n.Ports) == 0 {
 		if n.In {
 			v.port(p, Pt{X: n.X, Y: n.Y + n.H/2}, v.t.TextMuted)
@@ -149,6 +161,83 @@ func (v view) node(p *ui.Painter, n FlowNode, sel bool) {
 			ing = v.t.Accent
 		}
 		v.port(p, sidePoint(n, pt.Side), ing)
+	}
+}
+
+// nodeText draws the label, an optional subtitle, and any field rows. A bare
+// node keeps the label centred; a dense one stacks lines from the top.
+func (v view) nodeText(p *ui.Painter, box ui.Rect, n FlowNode, text ui.Color) {
+	fs := v.size(13)
+	if fs < 6 {
+		return
+	}
+	label := n.Label
+	if label == "" {
+		label = n.ID
+	}
+	dense := n.Subtitle != "" || len(n.Fields) > 0
+	base := box.Y + box.H/2 + fs/2
+	if dense {
+		base = box.Y + v.size(18) + fs/2
+	}
+	p.Text(box.X+v.size(8), base, label, fs, text)
+	if !dense {
+		return
+	}
+	line := v.size(10)
+	if line < 5 {
+		return
+	}
+	y := base + fs
+	if n.Subtitle != "" {
+		p.Text(box.X+v.size(8), y, n.Subtitle, line, v.t.TextMuted)
+		y += line * 1.5
+	}
+	for _, f := range n.Fields {
+		if y > box.Y+box.H {
+			break
+		}
+		p.Text(box.X+v.size(8), y, f.Label+": "+f.Value, line, v.t.TextMuted)
+		y += line * 1.5
+	}
+}
+
+// group draws a translucent backdrop that sits behind the base nodes.
+func (v view) group(p *ui.Painter, box ui.Rect, n FlowNode, sel bool) {
+	fill := v.t.Surface.Alpha(0.4)
+	if n.Accent.A != 0 {
+		fill = n.Accent.Alpha(0.22)
+	}
+	if sel {
+		fill = v.t.Accent.Alpha(0.22)
+	}
+	p.Fill(box, fill, v.t.Radius)
+	line := v.t.Border
+	if sel {
+		line = v.t.Accent
+	}
+	p.Stroke(box, line, v.t.Radius, 1)
+	name := n.Label
+	if name == "" {
+		name = n.ID
+	}
+	if fs := v.size(12); fs >= 6 {
+		p.Text(box.X+v.size(8), box.Y+fs, name, fs, v.t.TextMuted)
+	}
+}
+
+// annotation draws a borderless note with no sockets.
+func (v view) annotation(p *ui.Painter, box ui.Rect, n FlowNode, sel bool) {
+	ink := v.t.TextMuted
+	if sel {
+		ink = v.t.Accent
+	}
+	text := n.Label
+	if text == "" {
+		text = n.ID
+	}
+	if fs := v.size(12); fs >= 6 {
+		p.Text(box.X+v.size(8), box.Y+box.H/2+fs/2, text, fs, ink)
 	}
 }
 

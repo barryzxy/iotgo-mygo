@@ -134,6 +134,19 @@ func TestFlowGraphConnectByPort(t *testing.T) {
 	}
 }
 
+// Editing a node's fields is undoable and must not alias the stored snapshot.
+func TestFlowGraphFieldsUndoable(t *testing.T) {
+	g := twoNodes()
+	g.Reset(10)
+	g.Nodes[0].Fields = []NodeField{{Label: "rows", Value: "1"}}
+	g.Commit()
+	g.Nodes[0].Fields[0].Value = "2"
+	g.Commit()
+	if !g.Undo() || g.Nodes[0].Fields[0].Value != "1" {
+		t.Fatalf("undo fields = %v, want 1", g.Nodes[0].Fields[0].Value)
+	}
+}
+
 // Editing a node's ports is undoable and must not alias the stored snapshot.
 func TestFlowGraphPortsUndoable(t *testing.T) {
 	g := multiNode()
