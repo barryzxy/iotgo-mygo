@@ -1,0 +1,131 @@
+package components
+
+import (
+	"github.com/barryzxy/iotgo-mygo/icon"
+	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/ui"
+)
+
+// railItemSize 是折叠侧栏一行的边长，取自宿主两处 ui_kit 的同名常量。
+const railItemSize = 24
+
+// RailItem 是侧栏折成图标条时的单独一行。
+//
+// 整条 rail 用 `layout.Rail`；这里只画其中一行，因为宿主的 rail 由自己的
+// 路由渲染，行与行之间插得进分组、分隔与徽标。key 由调用方给，label 仍是
+// 无障碍名与 tooltip；选中态不带点击语义，点击由调用方读 `.Clicked()`。
+func RailItem(c *ui.Context, key, label, iconName string, selected bool) ui.Element {
+	return RailItemTip(c, key, label, "", iconName, selected)
+}
+
+// RailItemTip 允许 tooltip 与 label 不同，例如把状态拼进悬停文字。
+func RailItemTip(c *ui.Context, key, label, tip, iconName string, selected bool) ui.Element {
+	t := c.Theme()
+	b := ui.ButtonBase(c).Key(key).Label(label).Size(railItemSize, railItemSize).
+		Radius(t.Radius).Justify(ui.Center).Selected(selected).Background(ui.Color{}).TextColor(t.Text)
+	if selected {
+		b.Background(t.Text.Alpha(.1))
+	}
+	if tip == "" {
+		tip = label
+	}
+	b.Tooltip(tip)
+	b.Children(func() {
+		ui.Icon(c, icon.Must(iconName)).Size(t.Space(4.5), t.Space(4.5)).TextColor(t.Accent)
+	})
+	return b
+}
+
+// NavItem 是侧栏的一个入口行，配色与 `navigation.SideNav` 的行一致。
+//
+// 单列的 SideNav 一次接管整张列表，宿主的侧栏却要在分组之间自己插行，
+// 所以把单行形态开放出来；样式仍取库内既有那套，避免出现第二种侧栏行。
+func NavItem(c *ui.Context, key, label, iconName string, selected bool) ui.Element {
+	return navRow(c, key, label, iconName, selected, nil)
+}
+
+// NavExternal 是一个跳出本应用的侧栏行，末尾的外链标记是它唯一的区别。
+func NavExternal(c *ui.Context, key, label, iconName string) ui.Element {
+	t := c.Theme()
+	return navRow(c, key, label, iconName, false, func(c *ui.Context) {
+		ui.Icon(c, icon.Must("external-link")).Size(11, 11).TextColor(t.TextMuted)
+	})
+}
+
+// navRow 画一行的骨架，trailing 是可选的末尾插槽。
+//
+// 两个导出件共用这一段，否则外链行要么重画一遍，要么往里追加第二个子树。
+func navRow(c *ui.Context, key, label, iconName string, selected bool, trailing func(c *ui.Context)) ui.Element {
+	t := c.Theme()
+	b := kit.Press(ui.ButtonBase(c).Key(key).Label(label).FillWidth().MinWidth(0).
+		Radius(t.Radius).Selected(selected))
+	bg, fg := t.SurfaceHover.Alpha(0), t.TextMuted
+	if selected {
+		bg, fg = t.Accent.Alpha(0.12), t.Accent
+	}
+	b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy))
+	b.Children(func() {
+		row := ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(2), t.Space(3)).AlignItems(ui.Center)
+		if trailing == nil {
+			row.Children(func() {
+				ui.Icon(c, icon.Must(iconName)).Size(16, 16)
+				ui.Text(c, label).SingleLine()
+			})
+			return
+		}
+		row.Children(func() {
+			ui.Icon(c, icon.Must(iconName)).Size(16, 16).TextColor(t.Accent)
+			ui.Text(c, label).SingleLine().Grow(1).MinWidth(0)
+			trailing(c)
+		})
+	})
+	return b
+}
+
+// navChildIndent 是二级行要缩进的量：父行的内边距、图标与两者之间的间隙。
+//
+// 照搬宿主的算式而不是随手写一个数，图标列和文字列才会对齐。
+func navChildIndent(t *ui.Theme) float32 {
+	return t.Space(2) + t.Space(4.5) + t.Space(2)
+}
+
+// NavChildRow 是侧栏的二级行：父行去掉图标，note 收尾说明这一行是什么。
+//
+// note 与 label 相同时留空——一台没名字的机器读起来就是它的主机名，没必要说两遍。
+// key 来自调用方而不是 label，因为两行完全可能同名（两台都还没命名的机器）。
+func NavChildRow(c *ui.Context, key, label, note string, selected bool) ui.Element {
+	t := c.Theme()
+	if note == label {
+		note = ""
+	}
+	b := ui.ButtonBase(c).Key(key).Label(label).FillWidth().MinWidth(0).Justify(ui.Start).
+		Padding(t.Space(1.75), t.Space(2), t.Space(1.75), navChildIndent(t)).
+		Gap(t.Space(2)).Radius(t.Radius).Selected(selected).Background(ui.Color{}).TextColor(t.Text)
+	if selected {
+		b.Background(t.Text.Alpha(.1))
+	}
+	b.Children(func() {
+		text := ui.Text(c, label).SingleLine()
+		if note != "" {
+			text.Grow(1).Shrink(1).MinWidth(0)
+			ui.Text(c, note).FontSize(11).TextColor(t.TextMuted).SingleLine()
+		}
+	})
+	return b
+}
+
+// NavMarkRow 给被路由选中的行加上侧栏同款底色。
+//
+// marked 由调用方算好传进来（库里没有路由状态）；本函数只做外观，不碰点击。
+func NavMarkRow(c *ui.Context, el ui.Element, marked bool) {
+	if marked {
+		el.Radius(c.Theme().Radius).Background(c.Theme().Text.Alpha(.1))
+	}
+}
+
+// NavMarkBox 是卡片版的选中态：卡片本身已有底色，只戴得上一圈描边。
+func NavMarkBox(c *ui.Context, el ui.Element, marked bool) {
+	if marked {
+		el.Border(1, c.Theme().Accent)
+	}
+}
