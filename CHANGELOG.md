@@ -44,5 +44,10 @@
 ### 测试与守卫
 
 - `layout.ControlStack` 锁定竖排默认间距等于 `theme.ControlGap`，防默认档被抹平。
-- `internal/archtest` 新增图标尺寸守卫：非测试的图标行不得再写裸 `.Size(16, 16)`/
-  `.Size(14, 14)`，须取 `theme` token。
+- `internal/archtest` 新增图标尺寸守卫：非测试的图标行不得再写裸 `.Size(16, 16)`/`.Size(14, 14)`，须取 `theme` token。
+- `components` 的脸等高契约按密度档参数化：文字脸（`TextBox`/`ChooseFixed`/`Button`）
+  在 `Spacing` 4/6/8 下仍同行等高、dense 仍更矮，锁住「走 `theme.ControlPadY` 才能随密度整排收放」。
+  经此发现 `button.IconButton` 的方格是定长 `Space(8)`（仅在默认密度与文字线对齐，非由线盒导出），
+  故不随密度同速收放——属已知设计取舍，跨密度对齐只在默认档断言。
+- `internal/archtest` 新增 face 接线守卫：`button`/`input`/`choice` 三个已知触发脸文件必须引用
+  `theme.ControlPadY`，谁换回裸 `t.Space` 即失败（值相同的手抄是唯一能抓它的手段）。
