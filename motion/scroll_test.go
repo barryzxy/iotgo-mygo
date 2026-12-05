@@ -13,7 +13,7 @@ import (
 
 func TestScrollProgress(t *testing.T) {
 	st := ui.ScrollState{MaxY: 100}
-	tt := ui.NewTester(func(c *ui.Context) { ScrollProgress(c, "Read", &st).Width(200) }, 200, 40)
+	tt := ui.NewTester(func(c *ui.Context) { ScrollProgress(c, "Read", &st, ScrollProgressOptions{}).Width(200) }, 200, 40)
 	th := ui.LightTheme()
 	st.Y = 50
 	tt.Frame()
@@ -29,10 +29,28 @@ func TestScrollProgress(t *testing.T) {
 	}
 }
 
+// TestScrollProgressOptions checks a custom fill color paints the bar and that
+// a reduced-motion host settles without a running spring.
+func TestScrollProgressOptions(t *testing.T) {
+	st := ui.ScrollState{MaxY: 100}
+	red := ui.RGB(220, 40, 40)
+	tt := ui.NewTester(func(c *ui.Context) {
+		ScrollProgress(c, "Read", &st, ScrollProgressOptions{Color: red}).Width(200)
+	}, 200, 40)
+	tt.Frame()
+	st.Y = 80
+	tt.Frame()
+	settles(t, tt, "colored bar")
+	if !tinted(tt, 60, 1, red) {
+		t.Errorf("custom fill color not painted: %q", tt.Texts())
+	}
+	stillUnderReduceMotion(t, tt, "scroll progress")
+}
+
 func TestScrollProgressFollowsTheWheel(t *testing.T) {
 	st := ui.ScrollState{}
 	tt := ui.NewTester(func(c *ui.Context) {
-		ScrollProgress(c, "Read", &st).Width(200)
+		ScrollProgress(c, "Read", &st, ScrollProgressOptions{}).Width(200)
 		ui.Scroll(c).TrackScroll(&st).Height(100).Children(func() {
 			for i := range 20 {
 				ui.Text(c, fmt.Sprint("Line ", i))
@@ -49,7 +67,7 @@ func TestScrollProgressFollowsTheWheel(t *testing.T) {
 func TestScrollProgressFollowsContent(t *testing.T) {
 	st, n := ui.ScrollState{}, 20
 	tt := ui.NewTester(func(c *ui.Context) {
-		ScrollProgress(c, "Read", &st).Width(200)
+		ScrollProgress(c, "Read", &st, ScrollProgressOptions{}).Width(200)
 		ui.Scroll(c).TrackScroll(&st).Height(100).Children(func() {
 			for i := range n {
 				ui.Text(c, fmt.Sprint("Line ", i))
