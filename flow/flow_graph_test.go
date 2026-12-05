@@ -2,6 +2,8 @@ package flow
 
 import (
 	"testing"
+
+	"github.com/barryzxy/iotgo-mygo/theme"
 )
 
 // twoNodes returns a graph with two linked-capable boxes.
@@ -23,6 +25,20 @@ func TestFlowGraphUndoRedo(t *testing.T) {
 	}
 	if !g.Redo() || g.Nodes[0].X != 50 {
 		t.Fatalf("redo move gave x=%v", g.Nodes[0].X)
+	}
+}
+
+// A status change is a distinct snapshot, so undo restores the prior state.
+// This guards flowSnapshot.equal, which compares FlowNode values wholesale.
+func TestFlowGraphStatusUndoable(t *testing.T) {
+	g := twoNodes()
+	g.Reset(10)
+	g.Nodes[0].Status = theme.StatusSuccess
+	g.Commit()
+	g.Nodes[0].Status = theme.StatusDanger
+	g.Commit()
+	if !g.Undo() || g.Nodes[0].Status != theme.StatusSuccess {
+		t.Fatalf("undo status gave %v, want success", g.Nodes[0].Status)
 	}
 }
 

@@ -1,6 +1,7 @@
 package flow
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -9,6 +10,7 @@ type view struct {
 	cam  Camera
 	r    ui.Rect
 	t    ui.Theme
+	col  theme.Colors
 	kind EdgeKind
 }
 
@@ -102,7 +104,14 @@ func (v view) node(p *ui.Painter, n FlowNode, sel bool) {
 		fill, text = v.t.Accent, v.t.AccentText
 	}
 	p.Fill(box, fill, v.t.Radius)
-	p.Stroke(box, v.t.Border, v.t.Radius, 1.5)
+	line := v.t.Border
+	if n.Status != theme.StatusNeutral && !sel {
+		line, _ = v.col.Solid(n.Status)
+	}
+	p.Stroke(box, line, v.t.Radius, 1.5)
+	if n.Status != theme.StatusNeutral {
+		v.status(p, n, box)
+	}
 	if fs := v.size(13); fs >= 6 {
 		label := n.Label
 		if label == "" {
@@ -123,6 +132,18 @@ func (v view) port(p *ui.Painter, w Pt, ink ui.Color) {
 	x, y := v.screen(w)
 	r := v.size(edPortR)
 	p.Fill(ui.Rect{X: x - r, Y: y - r, W: 2 * r, H: 2 * r}, ink, r)
+}
+
+// status paints a corner dot in the node's state color; Busy rings it.
+func (v view) status(p *ui.Painter, n FlowNode, box ui.Rect) {
+	bg, _ := v.col.Solid(n.Status)
+	r := v.size(edPortR)
+	cx, cy := box.X+box.W-v.size(10), box.Y+v.size(10)
+	if n.Busy {
+		rr := r + v.size(2)
+		p.Stroke(ui.Rect{X: cx - rr, Y: cy - rr, W: 2 * rr, H: 2 * rr}, bg.Alpha(0.5), rr, 1.5)
+	}
+	p.Fill(ui.Rect{X: cx - r, Y: cy - r, W: 2 * r, H: 2 * r}, bg, r)
 }
 
 // minimap draws a corner overview and the viewport box.

@@ -2947,7 +2947,7 @@ T	flow	EditorControlsOptions	Graph *FlowGraph (Graph lets undo, redo, and fit ro
 T	flow	EditorState	editState		
 T	flow	FlowEdge	From, To string; Label string		
 T	flow	FlowGraph	Nodes []FlowNode; Edges []FlowEdge; hist *History[flowSnapshot]		
-T	flow	FlowNode	ID string (ID is stable and unique; ports link by it.); Label string (Label is the text drawn in the box.); X, Y, W, H float64 (X, Y are the world top-left; W, H the size.); In, Out bool (In and Out give the node an input, output port.)		
+T	flow	FlowNode	ID string (ID is stable and unique; ports link by it.); Label string (Label is the text drawn in the box.); X, Y, W, H float64 (X, Y are the world top-left; W, H the size.); In, Out bool (In and Out give the node an input, output port.); Status theme.Status (Status is the node's live state; Neutral draws no indicator.); Busy bool (Busy marks Status as still running, so its dot gets a ring.)		
 T	flow	History	past []T; future []T; limit int		
 T	flow	LayoutBox	ID string (ID keys the node so edges can reference it and callers map back.); W, H float64 (W, H are the box size, used to stack ranks without overlap.)		
 T	flow	LayoutDir	int		

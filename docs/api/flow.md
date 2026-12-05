@@ -76,7 +76,7 @@ SampleCubic flattens a cubic curve into n plus one points.
 
 ### `type FlowGraph { Nodes []FlowNode; Edges []FlowEdge; hist *History[flowSnapshot] }`
 
-### `type FlowNode { ID string (ID is stable and unique; ports link by it.); Label string (Label is the text drawn in the box.); X, Y, W, H float64 (X, Y are the world top-left; W, H the size.); In, Out bool (In and Out give the node an input, output port.) }`
+### `type FlowNode { ID string (ID is stable and unique; ports link by it.); Label string (Label is the text drawn in the box.); X, Y, W, H float64 (X, Y are the world top-left; W, H the size.); In, Out bool (In and Out give the node an input, output port.); Status theme.Status (Status is the node's live state; Neutral draws no indicator.); Busy bool (Busy marks Status as still running, so its dot gets a ring.) }`
 
 ### `type History { past []T; future []T; limit int }`
 

@@ -4,6 +4,7 @@ import (
 	"reflect"
 
 	"github.com/barryzxy/iotgo-mygo/flow"
+	"github.com/barryzxy/iotgo-mygo/theme"
 )
 
 // flowDemoGraph 是一张手搭的样例画布：flow.FlowGraph 虽然字段全导出，但
@@ -18,8 +19,10 @@ func newFlowDemoGraph() *flow.FlowGraph {
 	return &flow.FlowGraph{
 		Nodes: []flow.FlowNode{
 			{ID: "src", Label: "数据源", X: 32, Y: 24, W: 156, H: 56, Out: true},
-			{ID: "parse", Label: "解析", X: 32, Y: 128, W: 156, H: 56, In: true, Out: true},
-			{ID: "store", Label: "入库", X: 268, Y: 128, W: 156, H: 56, In: true, Out: true},
+			// parse 正在跑：Info + Busy 让节点描边取状态色、角点带脉冲环。
+			{ID: "parse", Label: "解析", X: 32, Y: 128, W: 156, H: 56, In: true, Out: true, Status: theme.StatusInfo, Busy: true},
+			// store 已完成：Success 状态点，示范流水线各节点的不同活性。
+			{ID: "store", Label: "入库", X: 268, Y: 128, W: 156, H: 56, In: true, Out: true, Status: theme.StatusSuccess},
 			{ID: "view", Label: "展示", X: 268, Y: 24, W: 156, H: 56, In: true},
 		},
 		Edges: []flow.FlowEdge{

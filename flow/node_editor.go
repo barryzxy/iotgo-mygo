@@ -1,6 +1,7 @@
 package flow
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -66,7 +67,7 @@ func NodeEditor(c *ui.Context, label string, g *FlowGraph, o NodeEditorOptions) 
 		canvas.Cursor(cursorOf(st))
 		canvas.Draw(func(p *ui.Painter, r ui.Rect) {
 			st.vw, st.vh = float64(r.W), float64(r.H)
-			paint(p, view{cam: st.cam, r: r, t: *t, kind: o.EdgeKind}, g, st)
+			paint(p, view{cam: st.cam, r: r, t: *t, col: theme.Palette(c), kind: o.EdgeKind}, g, st)
 		})
 		if o.Controls != nil {
 			ui.Box(c).Absolute().Top(0).Right(0).Bottom(0).Left(0).PassThrough().Fill().Children(func() {

@@ -2,6 +2,8 @@ package flow
 
 import (
 	"math"
+
+	"github.com/barryzxy/iotgo-mygo/theme"
 )
 
 // FlowNode is one box placed in world space.
@@ -14,6 +16,10 @@ type FlowNode struct {
 	X, Y, W, H float64
 	// In and Out give the node an input, output port.
 	In, Out bool
+	// Status is the node's live state; Neutral draws no indicator.
+	Status theme.Status
+	// Busy marks Status as still running, so its dot gets a ring.
+	Busy bool
 }
 
 // FlowEdge links one node's output to another's input.
