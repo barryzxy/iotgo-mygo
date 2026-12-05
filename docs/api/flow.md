@@ -50,6 +50,10 @@ Default returns a camera at natural scale.
 
 InRect reports whether p lies inside the box bounds.
 
+### `LoadJSON(data []byte) *FlowGraph, error`
+
+LoadJSON decodes a document saved by SaveJSON into a fresh editable graph.
+
 ### `Route(kind EdgeKind; from Pt; to Pt; steps int) []Pt`
 
 Route returns the polyline for one edge of a kind.
