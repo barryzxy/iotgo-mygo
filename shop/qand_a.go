@@ -40,7 +40,7 @@ func QandA(c *ui.Context, questions *[]Question, draft *string, o QandAOptions) 
 	}
 	var in ui.Element
 	root.Children(func() {
-		list := ui.Column(c).Key("list").FillWidth()
+		list := ui.Column(c.Key("list")).FillWidth()
 		list.Children(func() {
 			if len(*questions) == 0 {
 				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(3), 0).TextColor(t.TextMuted).Children(func() {

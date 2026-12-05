@@ -43,10 +43,10 @@ func WeekStrip(c *ui.Context, label string, day *time.Time) ui.Element {
 				b.Children(func() {
 					ui.Grid(c).Columns(1).Children(func() {
 						if i == shown {
-							ui.Box(c).Key("mark").ColumnStart(1).RowStart(1).Radius(t.Radius).Background(t.Accent).
+							ui.Box(c.Key("mark")).ColumnStart(1).RowStart(1).Radius(t.Radius).Background(t.Accent).
 								Transition(ui.ElementTransition{Animation: &ui.Snappy, Match: weekThumb{id}})
 						}
-						ui.Column(c).Key("face").ColumnStart(1).RowStart(1).Size(t.Space(10), t.Space(14)).
+						ui.Column(c.Key("face")).ColumnStart(1).RowStart(1).Size(t.Space(10), t.Space(14)).
 							AlignItems(ui.Center).Justify(ui.Center).Gap(t.Space(0.5)).Children(func() {
 							ui.Text(c, names[d.Weekday()]).FontSize(t.Rem(0.75))
 							kit.Numeric(c, i18n.FormatDate(loc, d, i18n.DateOptions{Skeleton: "d"})).Bold()

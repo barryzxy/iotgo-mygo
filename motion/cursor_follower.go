@@ -77,7 +77,7 @@ func CursorFollower(c *ui.Context, stage func(), badge func(), o CursorFollowerO
 			return
 		}
 		scale := 0.7 + 0.3*vis
-		ui.Box(c).Key("cursor-badge").Absolute().Left(tx).Top(ty).
+		ui.Box(c.Key("cursor-badge")).Absolute().Left(tx).Top(ty).
 			Opacity(vis).Scale(scale, scale).PassThrough().Children(badge)
 	})
 }

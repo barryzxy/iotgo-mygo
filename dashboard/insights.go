@@ -37,7 +37,7 @@ func Insights(c *ui.Context, cards []Insight, o InsightsOptions) ui.Element {
 		list := ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c))
 		list.Children(func() {
 			if len(cards) == 0 {
-				ui.Column(c).Key("empty").FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(theme.InsetSection.Pad(c)).Transition(kit.Enter).
+				ui.Column(c.Key("empty")).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(theme.InsetSection.Pad(c)).Transition(kit.Enter).
 					Children(func() {
 						ui.Icon(c, icon.Must("lightbulb")).Size(20, 20).TextColor(t.TextMuted)
 						kit.Muted(c, o.Empty).FontSize(t.Rem(0.85))

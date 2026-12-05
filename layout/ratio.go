@@ -19,7 +19,7 @@ func Ratio(c *ui.Context, weights []float32, items []func()) ui.Element {
 	}
 	return ui.Row(c).FillWidth().Gap(c.Theme().Space(3)).AlignItems(ui.Stretch).Children(func() {
 		for i, it := range items {
-			b := ui.Column(c).Key(i).Basis(0).ClipX()
+			b := ui.Column(c.Key(i)).Basis(0).ClipX()
 			b.Grow(b.AnimateTo("w", weights[i], ui.Snappy)).Children(it)
 		}
 	})

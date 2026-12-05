@@ -19,7 +19,7 @@ func RemovableTag(c *ui.Context, text string, visible *bool) ui.Element {
 		if !*visible {
 			return
 		}
-		row := ui.Row(c).Key("tag").Gap(t.Space(1)).Padding(theme.InsetChip.Pad(c)).Radius(t.Radius).
+		row := ui.Row(c.Key("tag")).Gap(t.Space(1)).Padding(theme.InsetChip.Pad(c)).Radius(t.Radius).
 			Background(t.Surface).Border(1, t.Border).Transition(ui.ElementTransition{Exit: &ui.Motion{}})
 		row.Children(func() {
 			ui.Text(c, text).FontSize(t.Rem(0.85))

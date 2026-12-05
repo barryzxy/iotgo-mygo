@@ -57,7 +57,7 @@ func Commander(c *ui.Context, label string, commands []string, chosen *int, o Co
 			choose(matches[*hi])
 		}
 		if len(matches) == 0 {
-			kit.Muted(c, o.Empty).Padding(t.Space(2)).Key("empty").Transition(kit.Enter)
+			kit.Muted(c.Key("empty"), o.Empty).Padding(t.Space(2)).Transition(kit.Enter)
 		}
 		// Rows first: the highlight settles before any is drawn.
 		rows := make([]ui.Element, len(matches))

@@ -20,7 +20,7 @@ func ConditionalField(c *ui.Context, label string, on *bool, content func()) ui.
 			kit.Log("ConditionalField", "toggled", "on", *on)
 		}
 		if *on {
-			ui.Column(c).Key("more").FillWidth().Gap(t.Space(3)).Clip().
+			ui.Column(c.Key("more")).FillWidth().Gap(t.Space(3)).Clip().
 				Transition(ui.ElementTransition{Animation: &spring, Enter: &ui.Motion{Collapse: true}, Exit: &ui.Motion{Collapse: true}}).
 				Children(content)
 		}

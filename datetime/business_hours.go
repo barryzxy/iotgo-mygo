@@ -57,10 +57,10 @@ func BusinessHours(c *ui.Context, label string, week *[7]Hours, o BusinessHoursO
 					}
 				})
 				if !h.Open {
-					kit.Muted(c, o.Closed).Key("closed").Transition(kit.Enter)
+					kit.Muted(c.Key("closed"), o.Closed).Transition(kit.Enter)
 					return
 				}
-				ui.Row(c).Key("hours").Gap(t.Space(2)).AlignItems(ui.Center).Transition(kit.Enter).Children(func() {
+				ui.Row(c.Key("hours")).Gap(t.Space(2)).AlignItems(ui.Center).Transition(kit.Enter).Children(func() {
 					from, to := base.Add(h.From), base.Add(h.To)
 					if kit.Changed(ui.TimeInput(c, &from).Label(fmt.Sprintf(o.From, names[d])), sound.Tick) {
 						h.From = from.Sub(base)

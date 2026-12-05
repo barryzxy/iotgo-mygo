@@ -38,7 +38,7 @@ func RecentColors(c *ui.Context, label string, colors []ui.Color, value *ui.Colo
 	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(1.5)).MinHeight(size).AlignItems(ui.Center).Label(label)
 	return root.Children(func() {
 		if len(shown) == 0 {
-			kit.Muted(c, o.Empty).Key("empty").Transition(kit.Enter)
+			kit.Muted(c.Key("empty"), o.Empty).Transition(kit.Enter)
 			return
 		}
 		for i, col := range shown {

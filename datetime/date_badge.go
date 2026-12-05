@@ -20,7 +20,7 @@ func DateBadge(c *ui.Context, day time.Time) ui.Element {
 		Label(i18n.FormatDate(loc, day, i18n.DateOptions{Skeleton: "yMMMd"}))
 	return root.Children(func() {
 		y, m, d := day.Date()
-		leaf := ui.Column(c).Key(y*10000+int(m)*100+d).Size(w, h).Radius(t.Radius).Background(t.Background).
+		leaf := ui.Column(c.Key(y*10000+int(m)*100+d)).Size(w, h).Radius(t.Radius).Background(t.Background).
 			Border(1, t.Border).Shadow(0, 1, 2, 0, kit.Shade(0.12)).Clip().TransformOrigin(0.5, 0)
 		k := leaf.Keyframes("crychic.flip", []ui.Keyframe{{Value: 0}, {At: 320 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 		leaf.RotateX(-90 * (1 - k)).Perspective(t.Space(100)).Children(func() {

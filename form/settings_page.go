@@ -205,7 +205,7 @@ func itemRow(c *ui.Context, it SettingsItem) {
 func catButton(c *ui.Context, root ui.Element, cat SettingsCategory, category *string) {
 	t := c.Theme()
 	on := cat.ID == *category
-	b := kit.Press(ui.ButtonBase(c).Key(cat.ID).Label(cat.Title).FillWidth().Padding(t.Space(2), t.Space(2.5)).Radius(t.Radius).Checked(on))
+	b := kit.Press(ui.ButtonBase(c.Key(cat.ID)).Label(cat.Title).FillWidth().Padding(t.Space(2), t.Space(2.5)).Radius(t.Radius).Checked(on))
 	bg, fg := t.Surface.Alpha(0), t.Text
 	switch {
 	case on:

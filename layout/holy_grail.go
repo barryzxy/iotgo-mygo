@@ -17,7 +17,7 @@ func HolyGrail(c *ui.Context, s HolyGrailSlots) ui.Element {
 	}
 	t := c.Theme()
 	slot := func(key string, fn func()) ui.Element {
-		e := ui.Column(c).Key(key).Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c))
+		e := ui.Column(c.Key(key)).Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c))
 		return e.Transition(ui.ElementTransition{Enter: &ui.Motion{Collapse: true}, Exit: &ui.Motion{Collapse: true}}).
 			Children(fn)
 	}

@@ -62,7 +62,7 @@ func CodeTabs(c *ui.Context, files []CodeFile, current *int) ui.Element {
 			}
 		})
 		f := files[*current]
-		body := ui.Column(c).FillWidth().Key("body." + f.Name)
+		body := ui.Column(c.Key("body." + f.Name)).FillWidth()
 		kit.Arrive(body, ui.Pose{Y: t.Space(1), Fade: 1}, 0).Children(func() { codeBody(c, f.Lang, f.Code, true, nil, nil) })
 	})
 	return root

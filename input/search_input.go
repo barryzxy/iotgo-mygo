@@ -45,7 +45,7 @@ func SearchInput(c *ui.Context, value *string, o SearchInputOptions) ui.Element 
 		}
 		changed(root, in)
 		if *value != "" {
-			clear := ui.ButtonBase(c).Key("clear").Label("Clear search").Padding(t.Space(1)).TextColor(t.TextMuted)
+			clear := ui.ButtonBase(c.Key("clear")).Label("Clear search").Padding(t.Space(1)).TextColor(t.TextMuted)
 			kit.Arrive(kit.Press(clear), ui.Pose{Scale: 0.5, Fade: 1}, 0).Children(func() {
 				ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
 			})

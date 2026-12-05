@@ -55,7 +55,7 @@ func Survey(c *ui.Context, questions []Question, answers *[]int, o SurveyOptions
 			}
 		})
 		ui.Box(c).FillWidth().Clip().Children(func() {
-			q := ui.Column(c).Key(i).FillWidth().Gap(t.Space(2)).
+			q := ui.Column(c.Key(i)).FillWidth().Gap(t.Space(2)).
 				Transition(ui.ElementTransition{Enter: &ui.Motion{X: shift}, Exit: &ui.Motion{X: -shift}})
 			q.Children(func() {
 				ui.Text(c, questions[i].Text).FontWeight(600)

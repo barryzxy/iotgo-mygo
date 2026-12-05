@@ -48,7 +48,7 @@ func codeInput(c *ui.Context, label string, value *string, length int, masked, s
 		runes := []rune(*value)
 		ui.Row(c).Gap(t.Space(2)).Children(func() {
 			for i := range length {
-				box := ui.Box(c).Key(i).Size(t.Space(10), t.Space(10)).Center().Radius(t.Radius).Background(t.Background)
+				box := ui.Box(c.Key(i)).Size(t.Space(10), t.Space(10)).Center().Radius(t.Radius).Background(t.Background)
 				border := t.Border
 				if in.Focused() && i == min(len(runes), length-1) {
 					border = t.Accent

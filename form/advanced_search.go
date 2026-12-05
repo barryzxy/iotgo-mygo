@@ -40,7 +40,7 @@ func AdvancedSearch(c *ui.Context, fields []string, rules *[]Rule, o AdvancedSea
 		gone := -1
 		for i, key := range keys {
 			r := &(*rules)[i]
-			ui.Row(c).Key(key).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Transition(rowMotion(c)).Children(func() {
+			ui.Row(c.Key(key)).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Transition(rowMotion(c)).Children(func() {
 				edited(root, choice.Dropdown(c, o.FieldLabel, fields, &r.Field))
 				edited(root, choice.Dropdown(c, o.OpLabel, o.Operators, &r.Op))
 				edited(root, ui.TextInput(c, &r.Value).Label(o.ValueLabel).Grow(1))

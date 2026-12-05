@@ -13,10 +13,10 @@ func Ladder(c *ui.Context, rows []func()) ui.Element {
 	t := c.Theme()
 	return ui.Column(c).FillWidth().Children(func() {
 		for i, row := range rows {
-			r := ui.Row(c).Key(i).FillWidth().AlignItems(ui.Stretch)
+			r := ui.Row(c.Key(i)).FillWidth().AlignItems(ui.Stretch)
 			kit.Arrive(r, ui.Pose{Y: 8, Fade: 1}, time.Duration(i)*60*time.Millisecond).Children(func() {
 				side := func(key string, fill bool) {
-					s := ui.Column(c).Key(key).Grow(1).Basis(0).Padding(theme.InsetRow.Pad(c))
+					s := ui.Column(c.Key(key)).Grow(1).Basis(0).Padding(theme.InsetRow.Pad(c))
 					if key == "start" {
 						s.AlignItems(ui.End)
 					}

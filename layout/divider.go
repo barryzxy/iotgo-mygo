@@ -16,7 +16,7 @@ func Divider(c *ui.Context, o DividerOptions) ui.Element {
 	t := c.Theme()
 	return ui.Row(c).FillWidth().Gap(t.Space(3)).Children(func() {
 		hair := func(key string) {
-			line := ui.Box(c).Key(key).Grow(1).Basis(0).Height(1).Background(t.Border)
+			line := ui.Box(c.Key(key)).Grow(1).Basis(0).Height(1).Background(t.Border)
 			line.Scale(grow(line), 1)
 		}
 		hair("start")

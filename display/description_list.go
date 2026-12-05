@@ -13,7 +13,7 @@ func DescriptionList(c *ui.Context, items []KeyValuePair) ui.Element {
 	t := c.Theme()
 	return ui.Column(c).FillWidth().Border(1, t.Border).Radius(t.Radius).Children(func() {
 		for i, item := range items {
-			row := ui.Column(c).Key(i).FillWidth()
+			row := ui.Column(c.Key(i)).FillWidth()
 			kit.Arrive(row, ui.Pose{Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
 				if i > 0 {
 					ui.Box(c).FillWidth().Height(1).Background(t.Border)

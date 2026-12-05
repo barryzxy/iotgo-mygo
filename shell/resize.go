@@ -8,7 +8,7 @@ import (
 // Dragging, arrow keys and a double click all report back through SideResized.
 func (f *Frame) resizeHandle(c *ui.Context, shown float32) {
 	o := f.options
-	handle := ui.Box(c).Key("side-resize").Absolute().Left(shown - 3).Top(0).Bottom(0).Width(6).
+	handle := ui.Box(c.Key("side-resize")).Absolute().Left(shown - 3).Top(0).Bottom(0).Width(6).
 		Cursor(ui.CursorResizeEW).Focusable().Role(ui.RoleSplitter).Label("Resize sidebar")
 	next := shown
 	if dx, _, held := handle.Dragged(); held {
@@ -37,5 +37,5 @@ func (f *Frame) resizeHandle(c *ui.Context, shown float32) {
 
 // divider marks the sidebar's edge without reserving layout space.
 func divider(c *ui.Context) {
-	ui.Box(c).Key("divider").Absolute().Left(0).Top(0).Bottom(0).Width(1).Background(c.Theme().Border)
+	ui.Box(c.Key("divider")).Absolute().Left(0).Top(0).Bottom(0).Width(1).Background(c.Theme().Border)
 }

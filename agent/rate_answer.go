@@ -35,7 +35,7 @@ func RateAnswer(c *ui.Context, rating *int, reasons []string, reason *int, sent 
 		Border(1, t.Border).Role(ui.RoleGroup).Label(o.Question)
 	root.Children(func() {
 		if *sent {
-			done := ui.Row(c).Key("sent").Gap(t.Space(2)).AlignItems(ui.Center).TextColor(t.Success)
+			done := ui.Row(c.Key("sent")).Gap(t.Space(2)).AlignItems(ui.Center).TextColor(t.Success)
 			kit.Arrive(done, ui.Pose{Scale: 0.9, Fade: 1}, 0).Children(func() {
 				ui.Icon(c, icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx)
 				ui.Text(c, o.Thanks).Bold()
@@ -67,7 +67,7 @@ func RateAnswer(c *ui.Context, rating *int, reasons []string, reason *int, sent 
 			return
 		}
 		if len(reasons) > 0 {
-			chips := ui.Row(c).Key(*rating).FillWidth().Wrap().Gap(t.Space(1.5)).FocusGroup(ui.Horizontal)
+			chips := ui.Row(c.Key(*rating)).FillWidth().Wrap().Gap(t.Space(1.5)).FocusGroup(ui.Horizontal)
 			kit.Arrive(chips, ui.Pose{Y: t.Space(1), Fade: 1}, 0).Children(func() {
 				for i, r := range reasons {
 					c.Key(r)

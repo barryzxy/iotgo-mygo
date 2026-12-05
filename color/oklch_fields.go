@@ -41,7 +41,7 @@ func OklchFields(c *ui.Context, label string, value *ui.Color, o OklchFieldsOpti
 			}
 		})
 		if !inSRGB(vals[0]/100, vals[1], vals[2]) {
-			ui.Row(c).Key("gamut").Gap(t.Space(1.5)).AlignItems(ui.Center).TextColor(t.Warning).Transition(kit.Enter).Children(func() {
+			ui.Row(c.Key("gamut")).Gap(t.Space(1.5)).AlignItems(ui.Center).TextColor(t.Warning).Transition(kit.Enter).Children(func() {
 				ui.Icon(c, icon.Must("triangle-alert")).Size(theme.IconSizePx, theme.IconSizePx)
 				ui.Text(c, o.Gamut).FontSize(t.Rem(0.85))
 			})

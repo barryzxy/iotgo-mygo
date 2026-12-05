@@ -41,7 +41,7 @@ func DynamicFields(c *ui.Context, fields *[]DynamicField, kinds []string, o Dyna
 		gone := -1
 		for i, key := range keys {
 			f := &(*fields)[i]
-			ui.Row(c).Key(key).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Transition(rowMotion(c)).Children(func() {
+			ui.Row(c.Key(key)).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Transition(rowMotion(c)).Children(func() {
 				kit.Muted(c, f.Kind).Width(t.Rem(6))
 				edited(root, ui.TextInput(c, &f.Value).Label(f.Kind).Grow(1))
 				if cross(c, o.Remove).Clicked() {

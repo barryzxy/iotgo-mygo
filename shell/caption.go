@@ -30,7 +30,7 @@ func CaptionRoom(c *ui.Context) float32 {
 func (f *Frame) captionButtons(c *ui.Context, height, inset float32) {
 	t := c.Theme()
 	glyph := t.Rem(0.875)
-	ui.Row(c).Key("caption").Absolute().Top(0).Right(0).Height(height).AlignItems(ui.Center).
+	ui.Row(c.Key("caption")).Absolute().Top(0).Right(0).Height(height).AlignItems(ui.Center).
 		Gap(4).Padding(6, max(8, inset), 6, 0).Children(func() {
 		down := f.captionButton(c, "Minimize", "minus", glyph).Padding(t.Rem(0.25), 0, 0, 0)
 		if down.Clicked() && f.host != nil {

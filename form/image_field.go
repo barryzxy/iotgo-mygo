@@ -43,7 +43,7 @@ func ImageField(c *ui.Context, label string, path *string, preview *ui.Bitmap, o
 			if *path == "" {
 				kit.Muted(c, o.Empty)
 			}
-			ui.Row(c).Key("actions").Gap(t.Space(2)).Children(func() {
+			ui.Row(c.Key("actions")).Gap(t.Space(2)).Children(func() {
 				if *path == "" {
 					pick = plain(c, o.Choose)
 					return

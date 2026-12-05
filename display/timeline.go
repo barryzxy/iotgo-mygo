@@ -12,7 +12,7 @@ func Timeline(c *ui.Context, events []string) ui.Element {
 	t := c.Theme()
 	return ui.Column(c).FillWidth().Gap(t.Space(3)).Children(func() {
 		for i, event := range events {
-			row := ui.Row(c).Key(i).Gap(t.Space(2)).AlignItems(ui.Start)
+			row := ui.Row(c.Key(i)).Gap(t.Space(2)).AlignItems(ui.Start)
 			kit.Arrive(row, ui.Pose{Y: 4, Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
 				ui.Column(c).Width(t.Space(2)).AlignItems(ui.Center).Children(func() {
 					ui.Box(c).Size(t.Space(2), t.Space(2)).Radius(999).Background(t.Accent)

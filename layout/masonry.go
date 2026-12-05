@@ -19,7 +19,7 @@ func Masonry(c *ui.Context, columns int, items []func()) ui.Element {
 	used, boxes, sum := make([]float32, len(items)), make([]ui.Element, len(items)), make([]float32, columns)
 	root.Children(func() {
 		for i, item := range items {
-			b := ui.Box(c).Key(i).Absolute().Width(colW).Transition(ui.ElementTransition{Position: true})
+			b := ui.Box(c.Key(i)).Absolute().Width(colW).Transition(ui.ElementTransition{Position: true})
 			used[i] = b.LayoutBounds().H
 			j := slices.Index(sum, slices.Min(sum))
 			b.Left(float32(j) * (colW + gap)).Top(sum[j]).Children(item)

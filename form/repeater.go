@@ -29,7 +29,7 @@ func Repeater[T comparable](c *ui.Context, items *[]T, group func(i int, item *T
 	return root.Children(func() {
 		gone := -1
 		for i, key := range keys {
-			box := ui.Row(c).Key(key).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius).Border(1, t.Border)
+			box := ui.Row(c.Key(key)).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius).Border(1, t.Border)
 			box.Transition(rowMotion(c)).Children(func() {
 				was := (*items)[i]
 				ui.Column(c).Grow(1).Gap(t.Space(3)).Children(func() { group(i, &(*items)[i]) })

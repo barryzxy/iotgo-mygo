@@ -34,7 +34,7 @@ func Wizard(c *ui.Context, steps []string, current *int, page func(i int), o Wiz
 		StepHeader(c, steps, *current)
 		at, shift := *current, *dir*t.Space(8)
 		ui.Box(c).FillWidth().Clip().Children(func() {
-			ui.Column(c).Key(at).FillWidth().Gap(t.Space(3)).
+			ui.Column(c.Key(at)).FillWidth().Gap(t.Space(3)).
 				Transition(ui.ElementTransition{Enter: &ui.Motion{X: shift}, Exit: &ui.Motion{X: -shift}}).
 				Children(func() { page(at) })
 		})

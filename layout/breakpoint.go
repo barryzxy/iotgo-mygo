@@ -17,7 +17,7 @@ func Breakpoint(c *ui.Context, compact, regular, wide func()) ui.Element {
 		key, fill = "regular", regular
 	}
 	return ui.Box(c).FillWidth().Children(func() {
-		slot := ui.Column(c).Key(key).FillWidth().Transition(ui.ElementTransition{Exit: &ui.Motion{}})
+		slot := ui.Column(c.Key(key)).FillWidth().Transition(ui.ElementTransition{Exit: &ui.Motion{}})
 		kit.Arrive(slot, ui.Pose{Fade: 1}, 0).Children(fill)
 	})
 }

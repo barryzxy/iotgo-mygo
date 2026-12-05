@@ -9,7 +9,7 @@ func Cluster(c *ui.Context, align ui.Align, items []func()) ui.Element {
 	}
 	return ui.Row(c).FillWidth().Wrap().Justify(align).Gap(c.Theme().Space(2)).Children(func() {
 		for i, it := range items {
-			ui.Box(c).Key(i).Transition(ui.ElementTransition{Position: true}).Children(it)
+			ui.Box(c.Key(i)).Transition(ui.ElementTransition{Position: true}).Children(it)
 		}
 	})
 }

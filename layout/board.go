@@ -14,7 +14,7 @@ func Board(c *ui.Context, columns []func()) ui.Element {
 	return ui.ScrollHorizontal(c).FillWidth().Children(func() {
 		ui.Row(c).Gap(t.Space(3)).AlignItems(ui.Start).Padding(t.Space(1)).Children(func() {
 			for i, col := range columns {
-				b := ui.Column(c).Key(i).Width(t.Rem(18)).Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius).
+				b := ui.Column(c.Key(i)).Width(t.Rem(18)).Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius).
 					Background(t.Surface)
 				kit.Arrive(b, ui.Pose{X: 16, Fade: 1}, time.Duration(i)*50*time.Millisecond).Children(col)
 			}

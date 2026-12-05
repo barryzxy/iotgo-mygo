@@ -39,7 +39,7 @@ func ReadMore(c *ui.Context, text string, lines int, open *bool, o ReadMoreOptio
 			}
 		})
 		if !*open {
-			button := ui.ButtonBase(c).Key("more").AlignSelf(ui.Start).Padding(t.Space(1), 0).TextColor(t.Accent).
+			button := ui.ButtonBase(c.Key("more")).AlignSelf(ui.Start).Padding(t.Space(1), 0).TextColor(t.Accent).
 				Transition(ui.ElementTransition{Exit: &ui.Motion{}})
 			kit.Press(button).Children(func() { ui.Text(c, o.Label) })
 			if kit.Clicked(button, sound.Tap) {

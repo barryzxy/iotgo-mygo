@@ -32,7 +32,7 @@ func Listbox(c *ui.Context, label string, options []string, selected *string) ui
 				}
 				row.TextColor(row.AnimateColor("fg", fg, quick)).Children(func() {
 					if on {
-						ui.Box(c).Key("highlight").Absolute().Top(0).Left(0).Right(0).Bottom(0).Radius(t.Radius).
+						ui.Box(c.Key("highlight")).Absolute().Top(0).Left(0).Right(0).Bottom(0).Radius(t.Radius).
 							Background(t.Accent.Alpha(0.12)).Transition(slide)
 					}
 					ui.Text(c, option).SingleLine()

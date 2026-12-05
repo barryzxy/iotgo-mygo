@@ -33,7 +33,7 @@ func MessageMenu(c *ui.Context, label string, chosen *int, o MessageMenuOptions,
 		if !shown {
 			return
 		}
-		menu := ui.Row(c).Key("menu").Absolute().Top(0).End(0).Gap(t.Space(0.5)).Padding(t.Space(0.5)).Radius(t.Radius).
+		menu := ui.Row(c.Key("menu")).Absolute().Top(0).End(0).Gap(t.Space(0.5)).Padding(t.Space(0.5)).Radius(t.Radius).
 			Background(t.Background).Border(1, t.Border).Shadow(0, 4, 12, 0, kit.Shade(0.12)).FocusGroup(ui.Horizontal).
 			Role(ui.RoleToolbar).Transition(ui.ElementTransition{Duration: 140 * time.Millisecond, Enter: &ui.Motion{Y: 4}, Exit: &ui.Motion{Y: 4}})
 		menu.Children(func() {

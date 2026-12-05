@@ -11,7 +11,7 @@ func Grouped(c *ui.Context, rows []func()) ui.Element {
 	return ui.Column(c).FillWidth().Border(1, t.Border).Radius(t.Radius).Clip().Background(t.Background).
 		Children(func() {
 			for i, row := range rows {
-				ui.Column(c).Key(i).FillWidth().Transition(collapseMotion).Children(func() {
+				ui.Column(c.Key(i)).FillWidth().Transition(collapseMotion).Children(func() {
 					if i > 0 {
 						ui.Box(c).FillWidth().Height(1).Background(t.Border)
 					}

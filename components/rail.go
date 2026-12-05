@@ -28,7 +28,7 @@ func RailItem(c *ui.Context, key, label, iconName string, selected bool) ui.Elem
 // RailItemTip 允许 tooltip 与 label 不同，例如把状态拼进悬停文字。
 func RailItemTip(c *ui.Context, key, label, tip, iconName string, selected bool) ui.Element {
 	t := c.Theme()
-	b := ui.ButtonBase(c).Key(key).Label(label).Size(railItemSize, railItemSize).
+	b := ui.ButtonBase(c.Key(key)).Label(label).Size(railItemSize, railItemSize).
 		Radius(t.Radius).Justify(ui.Center).Selected(selected).Background(ui.Color{}).TextColor(t.Text)
 	if selected {
 		b.Background(t.Text.Alpha(.1))
@@ -80,7 +80,7 @@ func navGlide(id uint64) ui.ElementTransition {
 // 选中切换时 MyGo 自动把它从旧位置滑到新位置。
 func navRow(c *ui.Context, key, label, iconName string, selected bool, groupID uint64, cue sound.Cue, trailing func(c *ui.Context)) ui.Element {
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Key(key).Label(label).FillWidth().MinWidth(0).
+	b := kit.Press(ui.ButtonBase(c.Key(key)).Label(label).FillWidth().MinWidth(0).
 		Radius(t.Radius))
 	fg := t.TextMuted
 	if selected {
@@ -147,7 +147,7 @@ func NavChildRow(c *ui.Context, key, label, note string, selected bool) ui.Eleme
 	if note == label {
 		note = ""
 	}
-	b := ui.ButtonBase(c).Key(key).Label(label).FillWidth().MinWidth(0).Justify(ui.Start).
+	b := ui.ButtonBase(c.Key(key)).Label(label).FillWidth().MinWidth(0).Justify(ui.Start).
 		Padding(t.Space(1.75), t.Space(2), t.Space(1.75), navChildIndent(t)).
 		Gap(t.Space(2)).Radius(t.Radius).Selected(selected).Background(ui.Color{}).TextColor(t.Text)
 	if selected {

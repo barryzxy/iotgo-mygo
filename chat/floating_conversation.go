@@ -60,7 +60,7 @@ func FloatingConversation(c *ui.Context, l *FloatingConversationState, s *Conver
 						o.Content(c)
 					}
 				})
-				ui.Box(c).Key("composer-clearance").Height(height + t.Space(3)).Shrink(0)
+				ui.Box(c.Key("composer-clearance")).Height(height + t.Space(3)).Shrink(0)
 			})
 		}).FillWidth().Grow(1).MinHeight(0)
 		card := l.cardHeight
@@ -75,7 +75,7 @@ func FloatingConversation(c *ui.Context, l *FloatingConversationState, s *Conver
 		if !follow {
 			jump(c, o.JumpLabel, height, s)
 		}
-		ui.Row(c).Key("floating-composer").Absolute().Attach(ui.AnchorBottom, ui.AnchorBottom).
+		ui.Row(c.Key("floating-composer")).Absolute().Attach(ui.AnchorBottom, ui.AnchorBottom).
 			FillWidth().Justify(ui.Center).Padding(0, t.Space(3), t.Space(2), t.Space(3)).Draw(func(_ *ui.Painter, r ui.Rect) {
 			if l.height != r.H {
 				l.height = r.H

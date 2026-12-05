@@ -41,7 +41,7 @@ func FilterPanel(c *ui.Context, facets []Facet, selected *[]Filter, o FilterPane
 	root := ui.Column(c).FillWidth().Gap(t.Space(4))
 	return root.Children(func() {
 		for _, f := range facets {
-			kit.Arrive(ui.Column(c).Key(f.Title).FillWidth().Gap(t.Space(2)), ui.Pose{Fade: 1}, 0).Children(func() {
+			kit.Arrive(ui.Column(c.Key(f.Title)).FillWidth().Gap(t.Space(2)), ui.Pose{Fade: 1}, 0).Children(func() {
 				ui.Text(c, f.Title).FontWeight(600)
 				for j, opt := range f.Options {
 					pick := Filter{f.Title, opt}

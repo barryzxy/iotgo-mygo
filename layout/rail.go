@@ -23,7 +23,7 @@ func Rail(c *ui.Context, items []RailItem, active *int) ui.Element {
 		mark := ui.Box(c).Absolute().Left(0).Width(3).Height(slot).Radius(999).Background(t.Accent)
 		mark.Top(mark.AnimateTo("y", pad+float32(*active)*(slot+gap), ui.Snappy))
 		for i, it := range items {
-			b := ui.ButtonBase(c).Key(i).Size(slot, slot).Radius(t.Radius).Label(it.Label)
+			b := ui.ButtonBase(c.Key(i)).Size(slot, slot).Radius(t.Radius).Label(it.Label)
 			bg, fg := t.Accent.Alpha(0), t.TextMuted
 			if i == *active {
 				bg, fg = t.Accent.Alpha(0.12), t.Accent

@@ -50,7 +50,7 @@ func PasswordField(c *ui.Context, label string, value *string, o PasswordFieldOp
 		score := passwordStrength(*value)
 		ui.Row(c).Gap(t.Space(1)).Children(func() {
 			for i := range 4 {
-				bar := ui.Box(c).Key(i).Grow(1).Basis(0).Height(t.Space(1)).Radius(999)
+				bar := ui.Box(c.Key(i)).Grow(1).Basis(0).Height(t.Space(1)).Radius(999)
 				color := t.Border
 				if i < score {
 					color = t.Success

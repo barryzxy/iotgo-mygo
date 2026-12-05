@@ -40,7 +40,7 @@ func BulkBar(c *ui.Context, count int, actions []Action, chosen *int, o BulkBarO
 		if count == 0 {
 			return
 		}
-		bar := ui.Row(c).Key("bar").FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius*1.5).
+		bar := ui.Row(c.Key("bar")).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius*1.5).
 			Background(fill).TextColor(ink).Shadow(0, t.Space(2), t.Space(6), 0, kit.Shade(0.2)).
 			Transition(ui.ElementTransition{Animation: &ui.Snappy, Exit: &ui.Motion{Y: t.Space(6)}})
 		kit.Arrive(bar, ui.Pose{Y: t.Space(6), Fade: 1}, 0).Children(func() {

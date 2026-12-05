@@ -57,13 +57,13 @@ func ScrollArea(c *ui.Context, o ScrollAreaOptions, content func()) ui.Element {
 		view.Children(content)
 		edge := t.Space(3)
 		if o.Horizontal {
-			left := ui.Box(c).Key("left").PassThrough().Absolute().Top(0).Bottom(0).Width(edge).Left(0)
-			right := ui.Box(c).Key("right").PassThrough().Absolute().Top(0).Bottom(0).Width(edge).Right(0)
+			left := ui.Box(c.Key("left")).PassThrough().Absolute().Top(0).Bottom(0).Width(edge).Left(0)
+			right := ui.Box(c.Key("right")).PassThrough().Absolute().Top(0).Bottom(0).Width(edge).Right(0)
 			fade(left, st.X > 0, 90)
 			fade(right, st.X < st.MaxX, 270)
 		} else {
-			top := ui.Box(c).Key("top").PassThrough().Absolute().Left(0).Right(0).Height(edge).Top(0)
-			bottom := ui.Box(c).Key("bottom").PassThrough().Absolute().Left(0).Right(0).Height(edge).Bottom(0)
+			top := ui.Box(c.Key("top")).PassThrough().Absolute().Left(0).Right(0).Height(edge).Top(0)
+			bottom := ui.Box(c.Key("bottom")).PassThrough().Absolute().Left(0).Right(0).Height(edge).Bottom(0)
 			fade(top, st.Y > 0, 180)
 			fade(bottom, st.Y < st.MaxY, 0)
 		}

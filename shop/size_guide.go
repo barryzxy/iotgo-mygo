@@ -71,7 +71,7 @@ func SizeGuide(c *ui.Context, rows []SizeRow, open *bool, o SizeGuideOptions) ui
 			}
 			c.Key("head")
 			cells(t.Surface, true, o.Size, o.Chest, o.Waist)
-			list := ui.Scroll(c).Key("rows").FillWidth().MaxHeight(t.Space(64))
+			list := ui.Scroll(c.Key("rows")).FillWidth().MaxHeight(t.Space(64))
 			list.Children(func() {
 				for i, r := range rows {
 					c.Key(i)

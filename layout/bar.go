@@ -13,7 +13,7 @@ func Bar(c *ui.Context, start, center, end func()) ui.Element {
 	t := c.Theme()
 	return ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetBar.Pad(c)).Children(func() {
 		for i, fill := range []func(){start, center, end} {
-			slot := ui.Row(c).Key(i).Gap(t.Space(2))
+			slot := ui.Row(c.Key(i)).Gap(t.Space(2))
 			switch i {
 			case 0:
 				slot.Grow(1).Basis(0)

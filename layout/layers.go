@@ -14,7 +14,7 @@ func Layers(c *ui.Context, layers []func()) ui.Element {
 	}
 	return ui.Box(c).Children(func() {
 		for i, l := range layers {
-			b := ui.Box(c).Key(i)
+			b := ui.Box(c.Key(i))
 			if i > 0 {
 				b.Absolute().Top(0).Right(0).Bottom(0).Left(0)
 			}

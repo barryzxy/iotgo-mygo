@@ -50,7 +50,7 @@ func TagInput(c *ui.Context, tags *[]string, draft *string, o TagInputOptions) u
 		if len(*tags) > 0 {
 			ui.Row(c).Wrap().Gap(t.Space(2)).Children(func() {
 				for i, tag := range *tags {
-					chip := ui.Row(c).Key(i).Gap(t.Space(1)).Padding(t.Space(1), t.Space(2)).Radius(999).
+					chip := ui.Row(c.Key(i)).Gap(t.Space(1)).Padding(t.Space(1), t.Space(2)).Radius(999).
 						Background(t.Accent.Alpha(0.12)).TextColor(t.Accent)
 					kit.Arrive(chip, ui.Pose{Scale: 0.7, Fade: 1}, 0).Children(func() { ui.Text(c, tag) })
 				}

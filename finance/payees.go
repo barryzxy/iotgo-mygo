@@ -82,7 +82,7 @@ func Payees(c *ui.Context, payees []Payee, query *string, selected *int, o Payee
 				}
 			}
 			if hits == 0 {
-				ui.Column(c).Key("empty").FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(4)).Transition(kit.Enter).
+				ui.Column(c.Key("empty")).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(4)).Transition(kit.Enter).
 					Children(func() {
 						ui.Icon(c, icon.Must("search-x")).Size(20, 20).TextColor(t.TextMuted)
 						kit.Muted(c, o.Empty).FontSize(t.Rem(0.85))

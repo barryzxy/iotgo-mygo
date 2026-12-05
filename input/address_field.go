@@ -41,7 +41,7 @@ func AddressField(c *ui.Context, value *Address, o AddressFieldOptions) ui.Eleme
 	}{{o.Street, &value.Street}, {o.City, &value.City}, {o.Region, &value.Region}, {o.Postal, &value.Postal}}
 	return root.Children(func() {
 		for i, row := range rows {
-			line := ui.Row(c).Key(i).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center)
+			line := ui.Row(c.Key(i)).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center)
 			kit.Arrive(line, ui.Pose{Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
 				kit.Muted(c, row.label).Width(t.Rem(6))
 				in := ui.TextInput(c, row.value).Grow(1).Placeholder(row.label).Padding(t.Space(2), t.Space(3)).

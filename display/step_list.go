@@ -14,7 +14,7 @@ func StepList(c *ui.Context, steps []string, current int) ui.Element {
 	t := c.Theme()
 	return ui.Column(c).FillWidth().Gap(t.Space(2)).Children(func() {
 		for i, step := range steps {
-			ui.Row(c).Key(i).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
+			ui.Row(c.Key(i)).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 				mark := ui.Column(c).Size(t.Space(5), t.Space(5)).Center().Radius(999).Border(1, t.Border)
 				bg := t.Background
 				if i == current {

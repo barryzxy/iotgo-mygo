@@ -13,7 +13,7 @@ func Tiles(c *ui.Context, size float32, items []func()) ui.Element {
 	t := c.Theme()
 	return ui.Row(c).FillWidth().Wrap().Gap(t.Space(3)).Children(func() {
 		for i, it := range items {
-			b := ui.Column(c).Key(i).Size(size, size).Center().Radius(t.Radius).Background(t.Surface).Border(1, t.Border)
+			b := ui.Column(c.Key(i)).Size(size, size).Center().Radius(t.Radius).Background(t.Surface).Border(1, t.Border)
 			kit.Lift(b).Children(it)
 		}
 	})

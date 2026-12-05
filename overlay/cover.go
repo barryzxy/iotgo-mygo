@@ -16,10 +16,10 @@ var fadeOut = ui.ElementTransition{Duration: 200 * time.Millisecond, Exit: &ui.M
 func cover(c *ui.Context, root ui.Element, on bool, blur float32, content, veil func()) {
 	root.Children(func() {
 		ui.Grid(c).Columns(1).FillWidth().Children(func() {
-			body := ui.Box(c).Key("content").ColumnStart(1).RowStart(1).Disabled(on)
+			body := ui.Box(c.Key("content")).ColumnStart(1).RowStart(1).Disabled(on)
 			body.Blur(body.AnimateTo("blur", blur*unit(on), ui.Smooth)).Children(content)
 			if on {
-				v := ui.Column(c).Key("veil").ColumnStart(1).RowStart(1).FillWidth().FillHeight().Center().Transition(fadeOut)
+				v := ui.Column(c.Key("veil")).ColumnStart(1).RowStart(1).FillWidth().FillHeight().Center().Transition(fadeOut)
 				kit.Arrive(v, ui.Pose{Fade: 1}, 0).Children(veil)
 			}
 		})

@@ -49,12 +49,12 @@ func Coupon(c *ui.Context, code *string, codes []string, applied *string, o Coup
 		})
 		switch {
 		case *bad:
-			ui.Row(c).Key("bad").Gap(t.Space(1.5)).AlignItems(ui.Center).Transition(kit.Enter).Children(func() {
+			ui.Row(c.Key("bad")).Gap(t.Space(1.5)).AlignItems(ui.Center).Transition(kit.Enter).Children(func() {
 				ui.Icon(c, icon.Must("circle-x")).Size(12, 12).TextColor(t.Danger)
 				ui.Text(c, o.Invalid).FontSize(t.Rem(0.8)).TextColor(t.Danger)
 			})
 		case *applied != "":
-			ui.Row(c).Key("applied").Gap(t.Space(1.5)).AlignItems(ui.Center).Transition(kit.Enter).Children(func() {
+			ui.Row(c.Key("applied")).Gap(t.Space(1.5)).AlignItems(ui.Center).Transition(kit.Enter).Children(func() {
 				ui.Icon(c, icon.Must("circle-check")).Size(12, 12).TextColor(t.Success)
 				ui.Text(c, fmt.Sprintf(o.Applied, *applied)).FontSize(t.Rem(0.8)).Bold().TextColor(t.Success)
 			})

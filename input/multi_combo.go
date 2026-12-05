@@ -20,7 +20,7 @@ func MultiCombo(c *ui.Context, label string, chosen *[]string, options []string)
 		if len(*chosen) > 0 {
 			ui.Row(c).Wrap().Gap(t.Space(2)).Children(func() {
 				for i, item := range *chosen {
-					chip := ui.Row(c).Key(i).Gap(t.Space(1)).Padding(t.Space(1), t.Space(2)).Radius(999).
+					chip := ui.Row(c.Key(i)).Gap(t.Space(1)).Padding(t.Space(1), t.Space(2)).Radius(999).
 						Background(t.Accent.Alpha(0.12)).TextColor(t.Accent)
 					chip.Children(func() {
 						ui.Text(c, item)

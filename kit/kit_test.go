@@ -83,7 +83,7 @@ func TestTransitionsEnterAndExit(t *testing.T) {
 				bg, fill = th.Background, th.Accent
 				ui.Column(c).Size(100, 100).Background(bg).Children(func() {
 					if show {
-						ui.Box(c).Key("b").Size(100, 100).Background(fill).Transition(tr)
+						ui.Box(c.Key("b")).Size(100, 100).Background(fill).Transition(tr)
 					}
 				})
 			}, 100, 100)

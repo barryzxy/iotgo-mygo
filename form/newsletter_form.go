@@ -29,14 +29,14 @@ func NewsletterForm(c *ui.Context, email *string, o NewsletterFormOptions) (root
 	swap := ui.ElementTransition{Exit: &ui.Motion{Opacity: 0, Y: -t.Space(2)}}
 	root.Children(func() {
 		if *done {
-			row := ui.Row(c).Key("done").Gap(t.Space(2)).AlignItems(ui.Center).TextColor(t.Success).Transition(swap)
+			row := ui.Row(c.Key("done")).Gap(t.Space(2)).AlignItems(ui.Center).TextColor(t.Success).Transition(swap)
 			kit.Arrive(row, ui.Pose{Y: t.Space(2), Fade: 1}, 0).Children(func() {
 				ui.Icon(c, icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx)
 				ui.Text(c, o.Done).FontWeight(500)
 			})
 			return
 		}
-		ui.Row(c).Key("form").FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Transition(swap).Children(func() {
+		ui.Row(c.Key("form")).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Transition(swap).Children(func() {
 			edited(root, ui.TextInput(c, email).Label(o.Label).Placeholder(o.Placeholder).Grow(1))
 			subscribe = primary(c, o.Subscribe).Disabled(!emailPattern.MatchString(*email))
 		})

@@ -46,7 +46,7 @@ func ReadingPane(c *ui.Context, mails []Mail, selected *string) ui.Element {
 			}
 		})
 		ui.Column(c).Grow(1.4).Basis(0).MinWidth(0).Padding(t.Space(3)).Children(func() {
-			pane := ui.Column(c).Key(current.ID).FillWidth().Gap(t.Space(2.5)).Transition(kit.Enter)
+			pane := ui.Column(c.Key(current.ID)).FillWidth().Gap(t.Space(2.5)).Transition(kit.Enter)
 			pane.Children(func() {
 				ui.Text(c, current.Subject).FontSize(t.Rem(1)).Bold().Wrap().FillWidth()
 				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {

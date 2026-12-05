@@ -120,7 +120,7 @@ func branch(c *ui.Context, root ui.Element, component, expand, path string, dept
 // kids springs open a branch's children.
 func kids(c *ui.Context, open bool, children func()) {
 	if open {
-		ui.Column(c).Key("kids").FillWidth().Clip().Transition(spring).Children(children)
+		ui.Column(c.Key("kids")).FillWidth().Clip().Transition(spring).Children(children)
 	}
 }
 

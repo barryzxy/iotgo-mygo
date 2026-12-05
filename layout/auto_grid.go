@@ -16,7 +16,7 @@ func AutoGrid(c *ui.Context, minWidth float32, items []func()) ui.Element {
 	kit.Settle(c, root, []float32{w}, func() []float32 { return []float32{root.LayoutBounds().W} })
 	return root.Columns(max(1, int((w+gap)/(minWidth+gap)))).Children(func() {
 		for i, it := range items {
-			ui.Box(c).Key(i).Transition(ui.ElementTransition{Position: true, Size: true}).Children(it)
+			ui.Box(c.Key(i)).Transition(ui.ElementTransition{Position: true, Size: true}).Children(it)
 		}
 	})
 }

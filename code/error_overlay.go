@@ -34,13 +34,13 @@ func ErrorOverlay(c *ui.Context, title, detail string, open *bool, o ErrorOverla
 	var shut ui.Element
 	root.Children(func() {
 		// Content gets its own scope beside the overlay's keys.
-		ui.Box(c).Key("content").FillWidth().Children(content)
+		ui.Box(c.Key("content")).FillWidth().Children(content)
 		if !*open {
 			return
 		}
-		scrim := ui.Box(c).Key("scrim").Absolute().Top(0).Left(0).Right(0).Bottom(0).Background(t.Background.Alpha(0.7)).Transition(overlayFade)
+		scrim := ui.Box(c.Key("scrim")).Absolute().Top(0).Left(0).Right(0).Bottom(0).Background(t.Background.Alpha(0.7)).Transition(overlayFade)
 		kit.Arrive(scrim, ui.Pose{Fade: 1}, 0)
-		panel := ui.Column(c).Key("panel").Absolute().Top(t.Space(2)).Left(t.Space(2)).Right(t.Space(2)).
+		panel := ui.Column(c.Key("panel")).Absolute().Top(t.Space(2)).Left(t.Space(2)).Right(t.Space(2)).
 			Background(t.Background).Border(1, t.Danger.Alpha(0.5)).Radius(t.Radius).Clip().Shadow(0, 8, 24, 0, kit.Shade(0.16)).
 			Role(ui.RoleDialog).Label(title).Transition(ui.ElementTransition{Duration: 180 * time.Millisecond, Exit: &ui.Motion{Y: -t.Space(6)}})
 		kit.Arrive(panel, ui.Pose{Y: -t.Space(6), Fade: 1}, 0)

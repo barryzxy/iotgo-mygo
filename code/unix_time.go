@@ -89,7 +89,7 @@ func UnixTime(c *ui.Context, label string, epoch *int64, o UnixTimeOptions) (roo
 				})
 			})
 			if *bad != "" {
-				ui.Row(c).Key("bad").Gap(t.Space(1.5)).AlignItems(ui.Center).Transition(kit.Enter).Children(func() {
+				ui.Row(c.Key("bad")).Gap(t.Space(1.5)).AlignItems(ui.Center).Transition(kit.Enter).Children(func() {
 					ui.Icon(c, icon.Must("circle-x")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.Danger)
 					ui.Text(c, *bad).FontSize(t.Rem(0.8)).TextColor(t.Danger)
 				})

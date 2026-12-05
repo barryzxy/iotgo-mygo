@@ -73,7 +73,7 @@ func TextRoll(c *ui.Context, text string, o TextRollOptions) ui.Element {
 	row.Children(func() {
 		for i, r := range runes {
 			if r == ' ' {
-				ui.Box(c).Key(i).Width(o.FontSize * 0.32).Height(lineH)
+				ui.Box(c.Key(i)).Width(o.FontSize * 0.32).Height(lineH)
 				continue
 			}
 			ch := string(r)
@@ -82,7 +82,7 @@ func TextRoll(c *ui.Context, text string, o TextRollOptions) ui.Element {
 			if w <= 0 {
 				w = o.FontSize * 0.58
 			}
-			face := ui.Box(c).Key(i).Width(w).Height(lineH).Clip()
+			face := ui.Box(c.Key(i)).Width(w).Height(lineH).Clip()
 			face.Children(func() {
 				if p < 1 {
 					rollFace(c, ch, w, lineH, o.FontSize, o.FontWeight, col, -p*lineH, 1-p*0.75, "top")
@@ -96,7 +96,7 @@ func TextRoll(c *ui.Context, text string, o TextRollOptions) ui.Element {
 
 // rollFace draws one rolling glyph face at a vertical offset and opacity.
 func rollFace(c *ui.Context, ch string, w, lineH, fs float32, fw int, col ui.Color, dy, op float32, key string) {
-	ui.Box(c).Key(key).Absolute().Left(0).Top(0).Width(w).Height(lineH).
+	ui.Box(c.Key(key)).Absolute().Left(0).Top(0).Width(w).Height(lineH).
 		Center().Translate(0, dy).Opacity(op).Children(func() {
 		ui.Text(c, ch).FontSize(fs).FontWeight(fw).TextColor(col).SingleLine()
 	})

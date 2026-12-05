@@ -41,7 +41,7 @@ func Trash(c *ui.Context, label string, items []FileItem, restored *int, o Trash
 		})
 		ui.Column(c).FillWidth().Padding(t.Space(1)).Children(func() {
 			if len(items) == 0 {
-				ui.Column(c).Key("empty").FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(4)).Transition(kit.Enter).Children(func() {
+				ui.Column(c.Key("empty")).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(4)).Transition(kit.Enter).Children(func() {
 					ui.Icon(c, icon.Must("trash-2")).Size(20, 20).TextColor(t.TextMuted)
 					kit.Muted(c, o.Empty).FontSize(t.Rem(0.85))
 				})

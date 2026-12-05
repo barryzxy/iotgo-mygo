@@ -43,7 +43,7 @@ func ExpandTable(c *ui.Context, label string, cols []Column, n int, open *ui.Sel
 					}
 				}, func(col int) { cell(i, col) })
 				if shown {
-					ui.Column(c).Key("detail").FillWidth().Clip().Padding(t.Space(3), t.Space(3), t.Space(3), t.Space(12)).
+					ui.Column(c.Key("detail")).FillWidth().Clip().Padding(t.Space(3), t.Space(3), t.Space(3), t.Space(12)).
 						Background(t.Surface).Transition(spring).Children(func() { detail(i) })
 				}
 			})

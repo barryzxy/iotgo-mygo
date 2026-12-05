@@ -21,7 +21,7 @@ func Legend(c *ui.Context, items []LegendItem) ui.Element {
 			if item.Label == "" || item.Color.A == 0 {
 				panic("display: Legend items need a label and color")
 			}
-			row := ui.Row(c).Key(i).Gap(t.Space(1)).AlignItems(ui.Center)
+			row := ui.Row(c.Key(i)).Gap(t.Space(1)).AlignItems(ui.Center)
 			kit.Arrive(row, ui.Pose{Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
 				ui.Box(c).Size(t.Space(2.5), t.Space(2.5)).Radius(t.Space(0.5)).Background(item.Color)
 				ui.Text(c, item.Label).FontSize(t.Rem(0.85))

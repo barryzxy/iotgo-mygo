@@ -83,13 +83,13 @@ func ToolbarDynamic(c *ui.Context, query *string, o ToolbarDynamicOptions) ui.El
 
 	pill.Children(func() {
 		if !isOpen {
-			ui.Row(c).Key("closed").AlignItems(ui.Center).Gap(6).Children(func() {
+			ui.Row(c.Key("closed")).AlignItems(ui.Center).Gap(6).Children(func() {
 				pillIcon(c, t, "user", o.UserIcon, "U", nil)
 				pillIcon(c, t, "search", o.SearchIcon, "S", func() { setOpen(true) })
 			})
 			return
 		}
-		ui.Row(c).Key("open").WidthPercent(100).AlignItems(ui.Center).Gap(6).Children(func() {
+		ui.Row(c.Key("open")).WidthPercent(100).AlignItems(ui.Center).Gap(6).Children(func() {
 			pillIcon(c, t, "back", o.BackIcon, "←", func() { setOpen(false) })
 			q := query
 			if q == nil {
@@ -110,7 +110,7 @@ func ToolbarDynamic(c *ui.Context, query *string, o ToolbarDynamicOptions) ui.El
 
 // pillIcon draws one icon button in the pill and runs onClick when tapped.
 func pillIcon(c *ui.Context, t *ui.Theme, key string, icon *ui.SVG, fallback string, onClick func()) {
-	b := ui.Box(c).Key(key).Size(34, 34).Shrink(0).Radius(float32(t.Radius) * 0.6).
+	b := ui.Box(c.Key(key)).Size(34, 34).Shrink(0).Radius(float32(t.Radius) * 0.6).
 		Center().Cursor(ui.CursorPointer).Label(key)
 	fg := t.TextMuted
 	if b.Hovered() {

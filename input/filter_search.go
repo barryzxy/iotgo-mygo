@@ -32,7 +32,7 @@ func FilterSearch(c *ui.Context, query *string, filters []string, selected *[]st
 		ui.Row(c).Wrap().Gap(t.Space(2)).Children(func() {
 			for i, filter := range filters {
 				on := slices.Contains(*selected, filter)
-				chip := ui.ButtonBase(c).Key(i).Label(filter).Gap(t.Space(1)).Padding(t.Space(1), t.Space(2)).Radius(999).
+				chip := ui.ButtonBase(c.Key(i)).Label(filter).Gap(t.Space(1)).Padding(t.Space(1), t.Space(2)).Radius(999).
 					Checked(on).Border(1, t.Border).Transition(ui.ElementTransition{Position: true, Size: true})
 				bg, fg := t.Surface, t.Text
 				if on {

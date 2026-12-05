@@ -26,7 +26,7 @@ func Stars(c *ui.Context, rating float64, o StarsOptions) ui.Element {
 	return ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(1)).Children(func() {
 		for i := range o.Max {
 			fill := min(1, max(0, float32(rating)-float32(i)))
-			star := ui.Box(c).Key(i).Size(t.Space(4), t.Space(4))
+			star := ui.Box(c.Key(i)).Size(t.Space(4), t.Space(4))
 			kit.Arrive(star, ui.Pose{Scale: 0.5, Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
 				ui.Icon(c, icon.Must("star")).Fill().TextColor(t.Border)
 				if fill > 0 {

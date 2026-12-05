@@ -71,7 +71,7 @@ func ProposedDiff(c *ui.Context, path, diff string, decision *Decision, o Propos
 				if *decision == Denied {
 					text, glyph, ink = o.Rejected, "circle-x", t.Danger
 				}
-				done := ui.Row(c).Key(*decision).Gap(t.Space(1.5)).AlignItems(ui.Center).TextColor(ink)
+				done := ui.Row(c.Key(*decision)).Gap(t.Space(1.5)).AlignItems(ui.Center).TextColor(ink)
 				kit.Arrive(done, ui.Pose{Y: t.Space(1), Fade: 1}, 0).Children(func() {
 					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
 					ui.Text(c, text).Bold()

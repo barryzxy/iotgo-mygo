@@ -75,7 +75,7 @@ func ToolbarExpandable(c *ui.Context, items []ToolbarItem, activeIndex *int, o T
 
 	shell.Children(func() {
 		if drawerH > 1 {
-			ui.Box(c).Key("drawer").WidthPercent(100).Height(drawerH).Clip().
+			ui.Box(c.Key("drawer")).WidthPercent(100).Height(drawerH).Clip().
 				BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Opacity(drawerOp).
 				Children(func() {
 					if isOpen && items[active].Content != nil {
@@ -84,7 +84,7 @@ func ToolbarExpandable(c *ui.Context, items []ToolbarItem, activeIndex *int, o T
 					}
 				})
 		}
-		ui.Row(c).Key("bar").WidthPercent(100).Padding(6).
+		ui.Row(c.Key("bar")).WidthPercent(100).Padding(6).
 			Justify(ui.SpaceAround).AlignItems(ui.Center).Children(func() {
 			for i, item := range items {
 				toolbarBtn(c, t, i, item, active, activeIndex)
@@ -101,7 +101,7 @@ func toolbarBtn(c *ui.Context, t *ui.Theme, idx int, item ToolbarItem, active in
 	if name == "" {
 		name = item.Glyph
 	}
-	btn := ui.Box(c).Key(idx).Size(38, 34).Radius(float32(t.Radius) * 0.6).
+	btn := ui.Box(c.Key(idx)).Size(38, 34).Radius(float32(t.Radius) * 0.6).
 		Center().Cursor(ui.CursorPointer).Label(name).Tooltip(item.Label)
 	fg := t.TextMuted
 	switch {

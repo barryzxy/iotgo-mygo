@@ -102,7 +102,7 @@ func RadialMenu(c *ui.Context, items []NavItem, o RadialMenuOptions) ui.Element 
 				bg, fg = t.Text, t.Surface
 			}
 			// A tool is a round button so it takes focus and clicks.
-			tool := kit.Press(ui.ButtonBase(c).Key(i).Label(items[i].Label).Tooltip(items[i].Label))
+			tool := kit.Press(ui.ButtonBase(c.Key(i)).Label(items[i].Label).Tooltip(items[i].Label))
 			hover := unit(tool.Hovered())
 			if !still {
 				hover = tool.Spring("crychic.radial.hover", unit(tool.Hovered()), ui.SpringOptions{Duration: 160 * time.Millisecond, Bounce: 0.3})
@@ -124,7 +124,7 @@ func RadialMenu(c *ui.Context, items []NavItem, o RadialMenuOptions) ui.Element 
 			}
 		}
 
-		btn := kit.Press(ui.ButtonBase(c).Key("button").Label("Tool fan").Tooltip("Tool fan").
+		btn := kit.Press(ui.ButtonBase(c.Key("button")).Label("Tool fan").Tooltip("Tool fan").
 			Absolute().Left(cx-radialMenuButton/2).Top(cy-radialMenuButton/2).
 			Size(radialMenuButton, radialMenuButton).Radius(radialMenuButton / 2).Background(t.Surface).Center())
 		if kit.Clicked(btn, sound.Toggle) {

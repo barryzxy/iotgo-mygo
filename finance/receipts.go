@@ -48,7 +48,7 @@ func Receipts(c *ui.Context, receipts []Receipt, currency string, o ReceiptsOpti
 		list := ui.Column(c).FillWidth().Padding(t.Space(1), t.Space(3))
 		list.Children(func() {
 			if len(receipts) == 0 {
-				ui.Column(c).Key("empty").FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(5)).Transition(kit.Enter).
+				ui.Column(c.Key("empty")).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(5)).Transition(kit.Enter).
 					Children(func() {
 						ui.Icon(c, icon.Must("receipt")).Size(22, 22).TextColor(t.TextMuted)
 						kit.Muted(c, o.Empty).FontSize(t.Rem(0.85))

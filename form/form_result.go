@@ -35,7 +35,7 @@ func FormResult(c *ui.Context, outcome Outcome, o FormResultOptions, content fun
 	swap := ui.ElementTransition{Exit: &ui.Motion{Opacity: 0}}
 	root = ui.Box(c).FillWidth()
 	root.Children(func() {
-		panel := ui.Column(c).Key(outcome).FillWidth().Transition(swap)
+		panel := ui.Column(c.Key(outcome)).FillWidth().Transition(swap)
 		panel.Children(func() {
 			switch outcome {
 			case Succeeded:

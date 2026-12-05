@@ -91,12 +91,12 @@ func shimmerWave(c *ui.Context, text string, o TextShimmerOptions, base, peak ui
 	return ui.Row(c).AlignItems(ui.Center).Children(func() {
 		for i, r := range runes {
 			if r == ' ' {
-				ui.Box(c).Key(i).Width(c.Theme().Space(2))
+				ui.Box(c.Key(i)).Width(c.Theme().Space(2))
 				continue
 			}
 			dist := (float64(i) - center) / spread
 			k := float32(math.Exp(-dist * dist * 1.6))
-			ui.Text(c, string(r)).Key(i).NoWrap().
+			ui.Text(c.Key(i), string(r)).NoWrap().
 				TextColor(base.Mix(peak, k)).
 				Translate(0, -2.5*k).
 				Scale(1+0.12*k, 1+0.12*k)

@@ -53,7 +53,7 @@ func NewFolder(c *ui.Context, name *string, o NewFolderOptions) (root, create ui
 				Children(func() { ui.Text(c, o.Create).Bold().Shrink(0) })
 		})
 		if strings.ContainsAny(*name, `/\`) {
-			ui.Row(c).Key("invalid").Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(0, 0, 0, t.Space(10.5)).Transition(kit.Enter).Children(func() {
+			ui.Row(c.Key("invalid")).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(0, 0, 0, t.Space(10.5)).Transition(kit.Enter).Children(func() {
 				ui.Icon(c, icon.Must("circle-x")).Size(12, 12).TextColor(t.Danger)
 				ui.Text(c, o.Invalid).FontSize(t.Rem(0.75)).TextColor(t.Danger)
 			})

@@ -46,7 +46,7 @@ func SortMenu(c *ui.Context, label string, keys []string, key *int, desc, open *
 						pick("key", i)
 					}
 				}
-				ui.Box(c).Key("rule").FillWidth().Height(1).Background(t.Border)
+				ui.Box(c.Key("rule")).FillWidth().Height(1).Background(t.Border)
 				for i, name := range []string{o.Ascending, o.Descending} {
 					c.Key(fmt.Sprint("dir", i))
 					if kit.Clicked(checked(c, name, shownDesc == (i == 1), nil), sound.Select) {

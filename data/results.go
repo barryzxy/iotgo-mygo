@@ -34,7 +34,7 @@ func Results(c *ui.Context, label, query string, results []Result, chosen *int, 
 	root := ui.Column(c).FillWidth().Gap(t.Space(1)).Role(ui.RoleList).Label(label)
 	root.Children(func() {
 		if len(results) == 0 {
-			kit.Muted(c, o.Empty).Padding(theme.InsetRow.Pad(c)).Key("empty").Transition(kit.Enter)
+			kit.Muted(c.Key("empty"), o.Empty).Padding(theme.InsetRow.Pad(c)).Transition(kit.Enter)
 			return
 		}
 		for i, r := range results {

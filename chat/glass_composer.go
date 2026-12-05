@@ -97,7 +97,7 @@ func GlassComposer(c *ui.Context, l *FloatingConversationState, draft *string, o
 		l.footerHeight = 0
 		if o.Footer != nil {
 			l.footerHeight = footerRow
-			ui.Row(c).Key("composer-footer").FillWidth().MinWidth(0).Padding(t.Space(1), t.Space(3), 0, t.Space(3)).
+			ui.Row(c.Key("composer-footer")).FillWidth().MinWidth(0).Padding(t.Space(1), t.Space(3), 0, t.Space(3)).
 				Children(func() { o.Footer(c) })
 		}
 		// Only a resting card shows the height the blur is measured against.

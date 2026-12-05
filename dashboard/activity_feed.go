@@ -37,7 +37,7 @@ func ActivityFeed(c *ui.Context, events []Activity, o ActivityFeedOptions) ui.El
 		list := ui.Column(c).FillWidth().Padding(t.Space(1), t.Space(3), t.Space(2), t.Space(3))
 		list.Children(func() {
 			if len(events) == 0 {
-				ui.Column(c).Key("empty").FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(theme.InsetSection.Pad(c)).Transition(kit.Enter).
+				ui.Column(c.Key("empty")).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(theme.InsetSection.Pad(c)).Transition(kit.Enter).
 					Children(func() {
 						ui.Icon(c, icon.Must("inbox")).Size(20, 20).TextColor(t.TextMuted)
 						kit.Muted(c, o.Empty).FontSize(t.Rem(0.85))

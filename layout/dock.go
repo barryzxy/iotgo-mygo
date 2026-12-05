@@ -44,7 +44,7 @@ func Dock(c *ui.Context, side DockSide, open bool, content func()) ui.Element {
 		if !open {
 			return
 		}
-		panel := ui.Column(c).Key("panel").Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c)).Background(t.Background).
+		panel := ui.Column(c.Key("panel")).Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c)).Background(t.Background).
 			Border(1, t.Border).Shadow(0, 4, 12, 0, kit.Shade(0.1))
 		if from.X != 0 {
 			panel.Width(w).FillHeight()

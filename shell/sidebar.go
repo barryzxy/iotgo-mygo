@@ -240,7 +240,7 @@ func (f *Frame) build(c *ui.Context, header float32) {
 	shown := f.sideWidth(width, progress)
 	flip := page != nil
 	root.Children(func() {
-		ui.Column(c).Key(flip).Fill().Clip().Children(func() {
+		ui.Column(c.Key(flip)).Fill().Clip().Children(func() {
 			if flip {
 				ui.Column(c).Fill().Background(t.Background.Alpha(1)).Children(func() { page(c) })
 				return
@@ -250,7 +250,7 @@ func (f *Frame) build(c *ui.Context, header float32) {
 				if drawSide {
 					f.side(c, shown, t)
 				}
-				ui.Column(c).Key("content").Grow(1).MinWidth(0).FillHeight().Clip().
+				ui.Column(c.Key("content")).Grow(1).MinWidth(0).FillHeight().Clip().
 					Background(t.Background.Alpha(1)).Padding(f.inset(header), 0, 0, 0).Children(func() {
 					ui.Column(c).Fill().Children(func() {
 						if f.options.Content != nil {
@@ -294,7 +294,7 @@ func (f *Frame) sideWidth(width, progress float32) float32 {
 
 // side draws the sidebar column clipped to its shown width.
 func (f *Frame) side(c *ui.Context, shown float32, t *ui.Theme) {
-	column := ui.Column(c).Key("side").Width(shown).Shrink(0).FillHeight().Clip()
+	column := ui.Column(c.Key("side")).Width(shown).Shrink(0).FillHeight().Clip()
 	if !c.Vibrancy() {
 		column.Background(t.Surface.Alpha(1))
 	}

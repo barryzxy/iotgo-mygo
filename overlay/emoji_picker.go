@@ -91,7 +91,7 @@ func EmojiPicker(c *ui.Context, label string, groups []EmojiGroup, chosen *strin
 					})
 				}
 				if !found {
-					kit.Muted(c, o.Empty).Padding(t.Space(3)).Key("empty").Transition(kit.Enter)
+					kit.Muted(c.Key("empty"), o.Empty).Padding(t.Space(3)).Transition(kit.Enter)
 				}
 			})
 		})

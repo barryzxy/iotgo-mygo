@@ -62,7 +62,7 @@ func PresetRange(c *ui.Context, label string, start, end *time.Time, o PresetRan
 			kit.Log("PresetRange", "picked", "index", pick)
 		}
 		if pick == len(o.Presets) {
-			ui.Row(c).Key("custom").Gap(t.Space(2)).Transition(ui.ElementTransition{Enter: &ui.Motion{Y: -t.Space(2)},
+			ui.Row(c.Key("custom")).Gap(t.Space(2)).Transition(ui.ElementTransition{Enter: &ui.Motion{Y: -t.Space(2)},
 				Exit: &ui.Motion{Collapse: true}}).Children(func() {
 				from := ui.DateInput(c, start).Label(o.From)
 				to := ui.DateInput(c, end).Label(o.To)

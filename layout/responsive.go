@@ -20,7 +20,7 @@ func Responsive(c *ui.Context, minWidth float32, items []func()) ui.Element {
 	}
 	return root.Children(func() {
 		for i, it := range items {
-			b := ui.Column(c).Key(i).Transition(ui.ElementTransition{Position: true, Size: true})
+			b := ui.Column(c.Key(i)).Transition(ui.ElementTransition{Position: true, Size: true})
 			if wide {
 				b.Grow(1).Basis(0)
 			}

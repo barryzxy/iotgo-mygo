@@ -39,10 +39,10 @@ func segmentControl(c *ui.Context, component, label string, items []SegmentItem,
 			seg.Children(func() {
 				ui.Grid(c).Columns(1).Children(func() {
 					if i == *selected {
-						ui.Box(c).Key("thumb").ColumnStart(1).RowStart(1).Radius(r).Background(t.Background).
+						ui.Box(c.Key("thumb")).ColumnStart(1).RowStart(1).Radius(r).Background(t.Background).
 							Shadow(0, 1, 2, 0, kit.Shade(0.12)).Transition(ui.ElementTransition{Animation: &ui.Snappy, Match: thumbMatch{id}})
 					}
-					face := ui.Row(c).Key("face").ColumnStart(1).RowStart(1).Gap(t.Space(1.5)).Padding(t.Space(1), t.Space(3)).
+					face := ui.Row(c.Key("face")).ColumnStart(1).RowStart(1).Gap(t.Space(1.5)).Padding(t.Space(1), t.Space(3)).
 						AlignItems(ui.Center)
 					if iconOnly {
 						face.Padding(t.Space(1.5))

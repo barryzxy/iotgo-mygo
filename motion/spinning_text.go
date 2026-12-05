@@ -66,7 +66,7 @@ func SpinningText(c *ui.Context, text string, o SpinningTextOptions) ui.Element 
 			rad := (deg - 90) * float32(math.Pi) / 180
 			x := center + o.Radius*float32(math.Cos(float64(rad))) - cell/2
 			y := center + o.Radius*float32(math.Sin(float64(rad))) - cell/2
-			ui.Box(c).Key(i).Absolute().Left(x).Top(y).Width(cell).Height(cell).
+			ui.Box(c.Key(i)).Absolute().Left(x).Top(y).Width(cell).Height(cell).
 				Center().Rotate(deg).Children(func() {
 				ui.Text(c, string(r)).FontSize(o.FontSize).FontWeight(o.FontWeight).
 					TextColor(col).SingleLine()

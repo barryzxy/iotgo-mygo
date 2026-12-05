@@ -78,7 +78,7 @@ func results(c *ui.Context, root, field ui.Element, query string, n int, label, 
 		return
 	}
 	if len(matches) == 0 {
-		kit.Muted(c, empty).Padding(t.Space(3)).Key("empty").Transition(kit.Enter)
+		kit.Muted(c.Key("empty"), empty).Padding(t.Space(3)).Transition(kit.Enter)
 		return
 	}
 	ui.Scroll(c).FillWidth().MaxHeight(t.Space(90)).Children(func() {

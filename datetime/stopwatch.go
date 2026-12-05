@@ -68,7 +68,7 @@ func Stopwatch(c *ui.Context, o StopwatchOptions) ui.Element {
 			if i > 0 {
 				split -= (*laps)[i-1]
 			}
-			ui.Row(c).Key(i).FillWidth().Transition(ui.ElementTransition{Enter: &ui.Motion{Y: -t.Space(2)}}).Children(func() {
+			ui.Row(c.Key(i)).FillWidth().Transition(ui.ElementTransition{Enter: &ui.Motion{Y: -t.Space(2)}}).Children(func() {
 				kit.Muted(c, fmt.Sprintf(o.Lap, i+1)).Grow(1)
 				ui.Text(c, stopwatch(split))
 			})

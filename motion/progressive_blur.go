@@ -64,7 +64,7 @@ func ProgressiveBlur(c *ui.Context, media func(), overlay func(), o ProgressiveB
 			frac := float32(i+1) / float32(o.Layers)
 			span := o.Coverage * 100 * (1 - float32(i)/float32(o.Layers)*0.72)
 			alpha := float32(tint.A) / 255 * (0.12 + 0.22*frac*frac)
-			layer := ui.Box(c).Key(i).Absolute().Blur(float32(i+1) * o.BlurIntensity).PassThrough()
+			layer := ui.Box(c.Key(i)).Absolute().Blur(float32(i+1) * o.BlurIntensity).PassThrough()
 			switch o.Direction {
 			case BlurTop:
 				layer.Top(0).Left(0).Right(0).HeightPercent(span).

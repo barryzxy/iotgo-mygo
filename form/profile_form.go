@@ -60,7 +60,7 @@ func ProfileForm(c *ui.Context, value *Profile, o ProfileFormOptions) (root, sav
 			ui.Text(c, o.Links).FontWeight(500)
 			gone := -1
 			for i, key := range keys {
-				ui.Row(c).Key(key).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Transition(rowMotion(c)).Children(func() {
+				ui.Row(c.Key(key)).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Transition(rowMotion(c)).Children(func() {
 					edited(root, ui.TextInput(c, &value.Links[i]).Label(o.Link).Grow(1))
 					if button.IconButton(c, o.Remove, "x", button.IconButtonOptions{}).Clicked() {
 						gone = i

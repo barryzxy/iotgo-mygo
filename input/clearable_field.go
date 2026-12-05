@@ -31,7 +31,7 @@ func ClearableField(c *ui.Context, label string, value *string, o ClearableField
 			in := ui.TextInputBase(c, value).Grow(1).Placeholder(o.Placeholder).Padding(t.Space(2), t.Space(3))
 			changed(root, in)
 			if *value != "" {
-				clear := ui.ButtonBase(c).Key("clear").Label(o.Clear).Padding(t.Space(2)).TextColor(t.TextMuted)
+				clear := ui.ButtonBase(c.Key("clear")).Label(o.Clear).Padding(t.Space(2)).TextColor(t.TextMuted)
 				kit.Arrive(kit.Press(clear), ui.Pose{Scale: 0.5, Fade: 1}, 0).Children(func() {
 					ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
 				})

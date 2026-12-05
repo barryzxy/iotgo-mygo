@@ -32,7 +32,7 @@ func (f *Frame) header(c *ui.Context, shown, height float32) {
 		right += captionWidth(c)
 	}
 	page := f.page
-	ui.Row(c).Key("header").Absolute().Top(0).Left(0).Right(0).Height(height).
+	ui.Row(c.Key("header")).Absolute().Top(0).Left(0).Right(0).Height(height).
 		AlignItems(ui.Center).Gap(t.Space(1)).Padding(6, right, 6, left).DragWindow().Children(func() {
 		if page != nil {
 			return
@@ -43,7 +43,7 @@ func (f *Frame) header(c *ui.Context, shown, height float32) {
 		}
 		room := max(0, shown-left-8)
 		f.sideHead(c, room)
-		ui.Row(c).Key("content-title").Grow(1).MinWidth(0).FillHeight().Clip().
+		ui.Row(c.Key("content-title")).Grow(1).MinWidth(0).FillHeight().Clip().
 			Padding(0, 8, 0, f.titleInset(shown, left+room+t.Space(1))).Children(func() {
 			if f.options.ContentTitle != nil {
 				f.options.ContentTitle(c)
@@ -59,13 +59,13 @@ func (f *Frame) header(c *ui.Context, shown, height float32) {
 func (f *Frame) plainHead(c *ui.Context) {
 	t := c.Theme()
 	if f.leading != nil {
-		ui.Row(c).Key("head-leading").Grow(1).MinWidth(0).FillHeight().AlignItems(ui.Center).Clip().
+		ui.Row(c.Key("head-leading")).Grow(1).MinWidth(0).FillHeight().AlignItems(ui.Center).Clip().
 			Children(func() { f.leading(c) })
 	} else {
 		f.title(c)
 	}
 	if f.actions != nil {
-		ui.Row(c).Key("head-actions").Shrink(0).Gap(t.Space(1)).Children(func() { f.actions(c) })
+		ui.Row(c.Key("head-actions")).Shrink(0).Gap(t.Space(1)).Children(func() { f.actions(c) })
 	}
 }
 
@@ -79,7 +79,7 @@ func (f *Frame) title(c *ui.Context) {
 		ui.Spacer(c)
 		return
 	}
-	ui.Row(c).Key("head-title").Grow(1).MinWidth(0).FillHeight().AlignItems(ui.Center).Clip().Children(func() {
+	ui.Row(c.Key("head-title")).Grow(1).MinWidth(0).FillHeight().AlignItems(ui.Center).Clip().Children(func() {
 		ui.Text(c, name).Bold().SingleLine().Ellipsis("…")
 	})
 }
@@ -102,7 +102,7 @@ func (f *Frame) sideHead(c *ui.Context, room float32) {
 		return
 	}
 	toggle := f.options.ShowToggle && f.options.Side != nil
-	ui.Row(c).Key("side-head").Width(room).Shrink(0).FillHeight().AlignItems(ui.Center).Gap(t.Space(1)).
+	ui.Row(c.Key("side-head")).Width(room).Shrink(0).FillHeight().AlignItems(ui.Center).Gap(t.Space(1)).
 		Clip().Children(func() {
 		if toggle {
 			label := f.options.ToggleLabel
@@ -114,7 +114,7 @@ func (f *Frame) sideHead(c *ui.Context, room float32) {
 			}
 		}
 		if f.options.SideHeader != nil {
-			ui.Row(c).Key("side-head-content").Gap(6).Grow(1).MinWidth(0).FillHeight().AlignItems(ui.Center).Clip().
+			ui.Row(c.Key("side-head-content")).Gap(6).Grow(1).MinWidth(0).FillHeight().AlignItems(ui.Center).Clip().
 				Children(func() { f.options.SideHeader(c) })
 		} else if !toggle {
 			ui.Spacer(c)
