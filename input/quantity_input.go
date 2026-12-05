@@ -26,7 +26,7 @@ func QuantityInput(c *ui.Context, label string, value *int, o QuantityInputOptio
 		panic("input: QuantityInput needs a valid range")
 	}
 	t := c.Theme()
-	root := ui.Row(c).AlignSelf(ui.Start).AlignItems(ui.Center).Radius(t.Radius).Background(t.Background).Border(1, t.Border)
+	root := numberBase(c).Border(1, t.Border).AlignSelf(ui.Start)
 	return root.Children(func() {
 		decrease := ui.ButtonBase(c).Label("Decrease " + label).Padding(t.Space(2)).TextColor(t.TextMuted)
 		kit.Press(decrease).Children(func() { ui.Text(c, "−") })

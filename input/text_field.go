@@ -3,6 +3,7 @@ package input
 import (
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/ui"
 )
@@ -11,12 +12,16 @@ import (
 type TextFieldOptions struct {
 	// Placeholder, Help and Error are caller copy.
 	Placeholder, Help, Error string
+	// LeadingIcon is a kebab icon name inside the field.
+	LeadingIcon string
+	// Buffer edits indexed text in place of value.
+	Buffer *ui.TextBuffer
 }
 
 // TextField is a labeled input with a shaking error.
 func TextField(c *ui.Context, label string, value *string, o TextFieldOptions) ui.Element {
-	if value == nil {
-		panic("input: TextField needs a value")
+	if value == nil && o.Buffer == nil || value != nil && o.Buffer != nil {
+		panic("input: TextField needs exactly one of a value and a Buffer")
 	}
 	t := c.Theme()
 	root := ui.Column(c).FillWidth().Gap(t.Space(1))
@@ -28,16 +33,29 @@ func TextField(c *ui.Context, label string, value *string, o TextFieldOptions) u
 	}
 	return root.Children(func() {
 		ui.Text(c, label).FontWeight(500)
-		in := ui.TextInputBase(c, value).FillWidth().Placeholder(o.Placeholder).Padding(t.Space(2), t.Space(3)).
-			Radius(t.Radius).Background(t.Background)
+		field, input := ui.Row(c), ui.Element{}
+		hot := false
+		field.Children(func() {
+			if o.LeadingIcon != "" {
+				ui.Icon(c, icon.Must(o.LeadingIcon)).Size(16, 16).TextColor(t.TextMuted).Shrink(0)
+			}
+			if o.Buffer != nil {
+				input = ui.TextInputBufferBase(c, o.Buffer)
+			} else {
+				input = ui.TextInputBase(c, value)
+			}
+			input.Grow(1).Placeholder(o.Placeholder)
+			hot = input.Focused()
+			changed(root, input)
+		})
 		border := t.Border
 		if o.Error != "" {
 			border = t.Danger
-		} else if in.Focused() {
+		} else if hot {
 			border = t.Accent
 		}
-		in.Border(1, in.AnimateColor("border", border, ui.Snappy))
-		changed(root, in)
+		field.FillWidth().AlignItems(ui.Center).Gap(t.Space(2)).Padding(t.Space(2), t.Space(3)).
+			Radius(t.Radius).Background(t.Background).Border(1, field.AnimateColor("border", border, ui.Snappy))
 		if o.Error != "" {
 			err := ui.Text(c, o.Error).TextColor(t.Danger).FontSize(t.Rem(0.85))
 			shake := err.Keyframes("shake", []ui.Keyframe{

@@ -31,3 +31,9 @@ func changed(root, input ui.Element) bool {
 	sound.Play(sound.Tick)
 	return true
 }
+
+// numberBase is the row holding a number and its arrows.
+func numberBase(c *ui.Context) ui.Element {
+	t := c.Theme()
+	return ui.Row(c).AlignItems(ui.Center).Radius(t.Radius).Background(t.Background)
+}

@@ -31,7 +31,7 @@ func NumberField(c *ui.Context, label string, value *float64, o NumberFieldOptio
 		panic("input: NumberField needs a valid range and step")
 	}
 	t := c.Theme()
-	root := ui.Row(c).AlignSelf(ui.Start).AlignItems(ui.Center).Radius(t.Radius).Background(t.Background).Border(1, t.Border)
+	root := numberBase(c).Border(1, t.Border).AlignSelf(ui.Start)
 	root.Children(func() {
 		decrease := ui.ButtonBase(c).Label("Decrease " + label).Padding(t.Space(2)).TextColor(t.TextMuted)
 		kit.Press(decrease).Children(func() { ui.Text(c, "−") })
