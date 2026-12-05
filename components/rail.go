@@ -14,6 +14,10 @@ const railItemSize = 24
 // 整条 rail 用 `layout.Rail`；这里只画其中一行，因为宿主的 rail 由自己的
 // 路由渲染，行与行之间插得进分组、分隔与徽标。key 由调用方给，label 仍是
 // 无障碍名与 tooltip；选中态不带点击语义，点击由调用方读 `.Clicked()`。
+//
+// 不复用 `navigation.NavRail` 的行绘制：那一行是「图标在上、文字在下」的
+// 宽行（t.Space(20) 里还要摆下 label），宿主折栏那档只有 24 见方、文字全部
+// 收进 tooltip（图标规范 A 档）。两者不是同一种行，硬套会改掉了宿主的密度。
 func RailItem(c *ui.Context, key, label, iconName string, selected bool) ui.Element {
 	return RailItemTip(c, key, label, "", iconName, selected)
 }
@@ -55,6 +59,8 @@ func NavExternal(c *ui.Context, key, label, iconName string) ui.Element {
 // navRow 画一行的骨架，trailing 是可选的末尾插槽。
 //
 // 两个导出件共用这一段，否则外链行要么重画一遍，要么往里追加第二个子树。
+// 选中色沿用 `navigation` 侧栏行那套（Accent 淡化底 + Accent 文字），
+// 但不带它的滑动胶囊——那需要 navList 的分组 id，而宿主是自己逐行画。
 func navRow(c *ui.Context, key, label, iconName string, selected bool, trailing func(c *ui.Context)) ui.Element {
 	t := c.Theme()
 	b := kit.Press(ui.ButtonBase(c).Key(key).Label(label).FillWidth().MinWidth(0).

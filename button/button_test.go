@@ -114,6 +114,10 @@ func TestIconButtonFlatHovers(t *testing.T) {
 	if r.W != 28 || r.H != 28 {
 		t.Errorf("Size 28 measured %v", r)
 	}
+	// 图标规范红线 1：没有无障碍名的 icon-only 按钮当场就炸，不能静默画一个哑图标。
+	panics(t, "icon button without label", func() {
+		ui.Render(func(c *ui.Context) { IconButton(c, "", "pencil", IconButtonOptions{Flat: true}) }, 60, 60, 1)
+	})
 	x, y := int(r.X+r.W/2), int(r.Y+r.H/2)
 	idle := tt.Image().RGBAAt(x, y)
 	tt.Move(float32(x), float32(y))
