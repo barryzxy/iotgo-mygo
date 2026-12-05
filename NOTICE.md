@@ -109,6 +109,43 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 函数调用，`icon/svg` 给 `icon` 包里按名取图的组件（按钮、标签、侧栏导航等）使用。
 新增图标需求时优先用 `icons/lucide`，别再往 `icon/svg` 里加文件。
 
+## 迁移源码（源自 mygox-ui，MIT）
+
+本库的若干节点画布、动效与交互块能力是从 [mygox-ui](https://github.com/margbug01/mygox-ui)
+（模块路径 `github.com/margbug01/mygox-ui`，依赖 mygo v0.10.0）迁移而来的。迁移按本库
+约定逐件处理：撞名件先与现有实现对比、功能相同则合并两者优点为单一权威实现，缺失件
+才新迁入对应 tier 包；**不引入 mygox-ui 为 go.mod 依赖**，`go.mod` 与编译产物中都不出现
+该模块，搬入的是经改写、换用本库 `theme` token 与生命周期约定的源码。
+
+涉及的上游子集：`flow`（React Flow 画布件）、`motion`（motion-primitives 件）、
+`coss`（基元与 particles 组合件）、`bencho`（交互块）。
+
+mygox-ui 的授权（MIT License）：
+
+```text
+MIT License
+
+Copyright (c) 2026 margbug01
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## 测试数据（diagram/testdata/corpus.json）
 
 `diagram` 的语料是 Mermaid 语法文档里的示例集合（Pele 1.13.0 的 `tests/corpus`

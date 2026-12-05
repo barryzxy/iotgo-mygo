@@ -1,0 +1,37 @@
+package fx
+
+import (
+	"testing"
+	"time"
+
+	"github.com/egoist/mygo/ui"
+)
+
+// TestGlowEffectKeepsFrame 验动模式持续要帧、static 静帧不空转。
+func TestGlowEffectKeepsFrame(t *testing.T) {
+	tt := ui.NewTester(func(c *ui.Context) {
+		GlowEffect(c, GlowEffectOptions{Mode: GlowRotate}, func() {
+			ui.Box(c).Size(200, 120).Label("card")
+		}).Height(160)
+	}, 300, 200)
+	if !tt.FramePending() {
+		t.Error("rotate halo asked for no frame")
+	}
+	tt.Advance(time.Second)
+	if !tt.FramePending() {
+		t.Error("turning halo stopped requesting frames")
+	}
+
+	still := ui.NewTester(func(c *ui.Context) {
+		GlowEffect(c, GlowEffectOptions{Mode: GlowStatic}, func() {
+			ui.Box(c).Size(200, 120).Label("card")
+		}).Height(160)
+	}, 300, 200)
+	still.Advance(time.Second)
+	if still.FramePending() {
+		t.Error("static halo kept requesting frames")
+	}
+	if r := find(t, still, "card"); r.W <= 0 {
+		t.Error("content did not render")
+	}
+}
