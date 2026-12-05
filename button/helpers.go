@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ import (
 func textBase(c *ui.Context, label string) ui.Element {
 	t := c.Theme()
 	return kit.Press(ui.ButtonBase(c).Label(label).AlignSelf(ui.Start).Gap(t.Space(1.5)).
-		Padding(t.Space(1.5), t.Space(3.5)).Radius(t.Radius).Border(1, ui.Transparent))
+		Padding(theme.ControlPadY(c), theme.ControlPadX(c)).MinHeight(theme.ControlMinHeight(c)).
+		Radius(t.Radius).Border(1, ui.Transparent))
 }
 
 // unit converts a boolean to an animation target.

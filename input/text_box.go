@@ -3,6 +3,7 @@ package input
 import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -57,7 +58,7 @@ func TextBox(c *ui.Context, value *string, o TextBoxOptions) ui.Element {
 			p.Icon(glyph, ui.Rect{X: r.X + t.Space(3), Y: r.Y + (r.H-size)/2, W: size, H: size}, t.TextMuted)
 		}))
 	}
-	in.ReadOnly(o.ReadOnly).Padding(t.Space(1.5), right, t.Space(1.5), left).
+	in.ReadOnly(o.ReadOnly).Padding(theme.ControlPadY(c), right, theme.ControlPadY(c), left).
 		Radius(t.Radius).Background(background).Border(1, in.AnimateColor("border", border, ui.Snappy))
 	if o.ReadOnly {
 		in.TextColor(t.TextMuted)

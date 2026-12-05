@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,7 @@ func trigger(c *ui.Context, b ui.Element, open bool, content func()) ui.Element 
 	case b.Hovered():
 		face = t.SurfaceHover
 	}
-	b.Justify(ui.SpaceBetween).MinWidth(t.Space(35)).Gap(t.Space(2)).Padding(t.Space(1.5), t.Space(3)).Radius(t.Radius).
+	b.Justify(ui.SpaceBetween).MinWidth(t.Space(35)).Gap(t.Space(2)).Padding(theme.ControlPadY(c), t.Space(3)).Radius(t.Radius).
 		Background(b.AnimateColor("face", face, quick)).Border(1, t.Border)
 	return b.Children(func() {
 		content()
