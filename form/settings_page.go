@@ -10,6 +10,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,6 +18,12 @@ import (
 type SettingsItem struct {
 	ID, Title, Description string
 	Build                  func(c *ui.Context)
+	// Stacked puts the control under the text across the row's width. A wide
+	// control (a path, a text box, a swatch row) squeezed beside a sentence gets
+	// clipped by the window's edge, which is what the row looks like when it is
+	// left horizontal; narrow rows stay on one line because a button is a note
+	// beside the title, not a field.
+	Stacked bool
 }
 
 // SettingsSection groups items under a heading.
@@ -69,38 +76,56 @@ func SettingsPage(c *ui.Context, category *string, cats []SettingsCategory, o Se
 	def(&o.ResultsTitle, "Results")
 	def(&o.EmptyText, "No settings match that search.")
 	t := c.Theme()
-	root = ui.Column(c).FillWidth().Gap(t.Space(5))
+	// The rail is its own material, and a one DIP divider keeps it apart: without
+	// either the two read as one page, and the category list looks like content
+	// that wandered to the left edge.
+	root = ui.Row(c).Fill().MinWidth(0)
 	query := ui.Local(root, "query", func() string { return "" })
 	root.Children(func() {
-		ui.Text(c, o.Title).Bold().FontSize(t.Rem(1.4))
-		ui.Row(c).FillWidth().Gap(t.Space(6)).AlignItems(ui.Start).Children(func() {
-			ui.Column(c).Width(t.Space(50)).Shrink(0).Gap(t.Space(3)).Children(func() {
-				field := input.SearchInput(c, query, input.SearchInputOptions{Placeholder: o.SearchPlaceholder})
-				field.Label(o.SearchLabel)
-				if field.Changed() {
-					root.SetChanged()
-				}
-				ui.Column(c).FillWidth().Gap(t.Space(0.5)).FocusGroup(ui.Vertical).Children(func() {
+		ui.Column(c).Width(t.Space(54)).FillHeight().Shrink(0).Gap(t.Space(3)).
+			Background(t.Text.Alpha(0.035)).Padding(theme.InsetCard.Pad(c)).Children(func() {
+			ui.Text(c, o.Title).Bold().FontSize(t.Rem(1.15))
+			field := input.SearchInput(c, query, input.SearchInputOptions{Placeholder: o.SearchPlaceholder})
+			field.Label(o.SearchLabel)
+			if field.Changed() {
+				root.SetChanged()
+			}
+			// The list scrolls on its own: eight categories already stand taller than
+			// a short window, and a page that grows past its frame hides the rest.
+			layout.ScrollArea(c, layout.ScrollAreaOptions{}, func() {
+				ui.Column(c.Key("settings-categories")).FillWidth().Gap(t.Space(0.5)).
+					FocusGroup(ui.Vertical).Children(func() {
 					for _, cat := range cats {
 						catButton(c, root, cat, category)
 					}
 				})
-			})
-			panel = ui.Column(c).Grow(1).Gap(t.Space(5))
-			panel.Children(func() {
-				if *query != "" {
-					matches(c, cats, *query, o)
-					return
-				}
-				for _, cat := range cats {
-					if cat.ID != *category {
-						continue
+			}).Grow(1).MinHeight(0)
+		})
+		ui.Box(c).Width(1).FillHeight().Shrink(0).Background(t.Border)
+		panel = ui.Column(c).Grow(1).MinWidth(0).FillHeight()
+		panel.Children(func() {
+			layout.ScrollArea(c, layout.ScrollAreaOptions{}, func() {
+				// Keyed on the category so the offset starts over when the reader
+				// turns to another page instead of carrying a scroll from a longer one.
+				ui.Column(c.Key(*category)).FillWidth().MinWidth(0).
+					Padding(theme.InsetSection.Pad(c)).Gap(t.Space(5)).Children(func() {
+					if *query != "" {
+						matches(c, cats, *query, o)
+						return
 					}
-					for _, sec := range cat.Sections {
-						section(c, sec.Title, sec.Items)
+					// The panel heads itself with the picked category: the rail says
+					// where the reader is, and the page repeats it where the eye landed.
+					for _, cat := range cats {
+						if cat.ID != *category {
+							continue
+						}
+						ui.Text(c, cat.Title).Bold().FontSize(t.Rem(1.15))
+						for _, sec := range cat.Sections {
+							section(c, sec.Title, sec.Items)
+						}
 					}
-				}
-			})
+				})
+			}).Grow(1).MinHeight(0)
 		})
 	})
 	return root, panel
@@ -159,7 +184,7 @@ func itemRow(c *ui.Context, it SettingsItem) {
 	if build == nil {
 		build = func(c *ui.Context) {}
 	}
-	settingRow(c, Setting{Title: it.Title, Description: it.Description,
+	settingRow(c, Setting{Title: it.Title, Description: it.Description, Stacked: it.Stacked,
 		Control: func(cc *ui.Context) ui.Element { return ui.Box(cc).Children(func() { build(cc) }) }})
 }
 

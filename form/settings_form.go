@@ -17,6 +17,9 @@ type Setting struct {
 	Choices            []string
 	// Control draws its own widget, ahead of On or Choice.
 	Control func(c *ui.Context) ui.Element
+	// Stacked puts Control under the text across the row's width, for a control
+	// too wide to share a line with a sentence. See SettingsItem.
+	Stacked bool
 }
 
 // SettingGroup is a titled list of settings.
@@ -83,13 +86,24 @@ func settingRow(c *ui.Context, s Setting) bool {
 		return choice.ToggleRow(c, s.Title, s.Description, s.On).Changed()
 	}
 	edited := false
-	ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-		ui.Column(c).Grow(1).Gap(t.Space(0.5)).Children(func() {
+	text := func() {
+		col := ui.Column(c).Gap(t.Space(0.5))
+		if s.Stacked {
+			// Stacked rows give the text the whole line; beside a control the column
+			// only takes what is left over.
+			col = col.FillWidth()
+		} else {
+			col = col.Grow(1)
+		}
+		col.Children(func() {
 			ui.Text(c, s.Title).FontWeight(500)
 			if s.Description != "" {
 				kit.Muted(c, s.Description)
 			}
 		})
+	}
+	draw := func() {
+		text()
 		if s.Control != nil {
 			field := s.Control(c)
 			if !field.Valid() {
@@ -100,6 +114,11 @@ func settingRow(c *ui.Context, s Setting) bool {
 			return
 		}
 		edited = choice.Dropdown(c, s.Title, s.Choices, s.Choice).Changed()
-	})
+	}
+	if s.Stacked {
+		ui.Column(c).FillWidth().MinWidth(0).Gap(t.Space(2)).Children(draw)
+	} else {
+		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(draw)
+	}
 	return edited
 }
