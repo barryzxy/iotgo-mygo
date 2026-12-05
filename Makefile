@@ -23,8 +23,11 @@ GODIRS := account agent ansi brand button chart chat choice code color component
 	project schedule series shell shop social sound theme tileproj tonal typography \
 	examples icons internal tools
 
+# .PHONY 里写 pattern 本身，不要展开成 mcheck-button 这些具体名字：名字一进 .PHONY，
+# make 就给它记下一条「无配方」的显式目标，反过来压制 mcheck-% 那条 pattern，
+# 整条 migrate-check 只会回一句 Nothing to be done。
 .PHONY: help build test vet fmt demo gen gen-check migrate-check migrate-apply \
-	upgrade-mygo upgrade check version
+	upgrade-mygo upgrade check version mcheck-% mapply-%
 
 help:
 	@echo make build              go build ./...
@@ -50,6 +53,11 @@ test:
 vet:
 	$(MYGO) vet .
 
+# gofmt 的目录白名单同样是为了 tmp/：但 build/test 反过来用 ./...，因为它们宁可多编
+# 也不愿漏掉一个新增的顶层包。两者的分工记在这：一次性 .go 草稿写进 .tmp/（Go 与
+# filepath.Walk 都跳过点开头目录，archtest 的 walk 也跳），不要写进 tmp/——那里躺着
+# 提交说明草稿与冒烟 exe，没带 go.mod 的 .go 草稿会被 ./... 当成包吞进编译范围，闸门
+# 红得与库无关。这一轮就栽在 tmp/dgchk2/registry_gen.go 的 undefined: comp 上。
 fmt:
 	gofmt -w $(GODIRS)
 
@@ -72,16 +80,19 @@ gen-check: gen
 # docs/ui/migration.md，再决定要不要落地。migrate-ui 默认只列文件，人工确认过再 -write；
 # 它不会替你处理 persistent identity、c.Key 与派生绑定值，那三处要人看。
 #
-# 坑：migrate-ui 只接一个目录参数，跳过的目录写死了 .git/node_modules/vendor/build/.mygo，
-# 不认识本库的 .tmp/ 与 tmp/（那边躺着别的库的浅克隆和一次性扫描件）。所以整树跑会被草稿
-# 文件带崩——比如 .tmp/old-gallery.go 是 UTF-16 编码，工具直接报 illegal UTF-8 encoding。
-# 真到升级那步，先清掉 .tmp/ 与 tmp/ 里的 .go 草稿，或者按包逐目录跑 `go tool mygo
-# migrate-ui button` 这样；不要为了绕过它而把库代码从草稿旁边搬走。
-migrate-check:
-	$(MYGO) migrate-ui .
+# 两个目标都按包逐目录展开，不整树跑：migrate-ui 只接一个目录参数，跳过的目录写死了
+# .git/node_modules/vendor/build/.mygo，不认识本库的 .tmp/ 与 tmp/（那边躺着别的库的浅
+# 克隆和一次性扫描件），整树跑会被带崩。逐目录也正好对上 gofmt 那份 GODIRS；根包只有
+# doc.go，没有 UI 代码，不在此列。
+migrate-check: $(addprefix mcheck-,$(GODIRS))
 
-migrate-apply:
-	$(MYGO) migrate-ui -write .
+mcheck-%:
+	@$(MYGO) migrate-ui $*
+
+migrate-apply: $(addprefix mapply-,$(GODIRS))
+
+mapply-%:
+	@$(MYGO) migrate-ui -write $*
 
 upgrade-mygo:
 	@echo Upgrading $(MYGO_MOD) to latest...
