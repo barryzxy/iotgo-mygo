@@ -34,6 +34,9 @@ func paint(p *ui.Painter, v view, g *FlowGraph, st *editState) {
 			ink = v.t.Accent
 		}
 		v.edge(p, g, a, b, ink, 1.5)
+		if e.Label != "" && v.cam.Zoom >= 0.5 {
+			v.edgeLabel(p, g, a, b, e.Label, ink)
+		}
 	}
 	if st.link >= 0 {
 		v.temp(p, g, st)
@@ -48,6 +51,25 @@ func paint(p *ui.Painter, v view, g *FlowGraph, st *editState) {
 func (v view) edge(p *ui.Painter, g *FlowGraph, a, b int, ink ui.Color, w float32) {
 	pts := v.path(g.portOut(a), g.portIn(b))
 	p.StrokePolyline(pts, w, ink)
+}
+
+// edgeLabel draws a pill of text at the polyline midpoint, like a DataEdge.
+//
+// It anchors on the routed path so the pill tracks bends rather than floating
+// off a curved edge; the caller skips it once zoom is too small to read.
+func (v view) edgeLabel(p *ui.Painter, g *FlowGraph, a, b int, label string, ink ui.Color) {
+	pts := v.path(g.portOut(a), g.portIn(b))
+	m := pts[len(pts)/2]
+	fs := v.size(11)
+	if fs < 6 {
+		return
+	}
+	pillW := float32(len(label))*fs*0.62 + v.size(10)
+	pillH := fs + v.size(6)
+	box := ui.Rect{X: m[0] - pillW/2, Y: m[1] - pillH/2, W: pillW, H: pillH}
+	p.Fill(box, v.t.Surface, v.t.Radius*0.5)
+	p.Stroke(box, v.t.Border, v.t.Radius*0.5, 1)
+	p.Text(m[0], m[1]+fs/2, label, fs, ink)
 }
 
 // temp draws the link from port to pointer.

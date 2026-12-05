@@ -52,6 +52,20 @@ func TestFlowGraphLink(t *testing.T) {
 	}
 }
 
+// LinkLabel stores a midpoint label and still dedups by endpoints.
+func TestFlowGraphLinkLabel(t *testing.T) {
+	g := twoNodes()
+	if !g.LinkLabel("a", "b", "auth") {
+		t.Fatalf("labeled link rejected")
+	}
+	if g.LinkLabel("a", "b", "x") || g.Edges[0].Label != "auth" {
+		t.Errorf("label rules wrong: %+v", g.Edges)
+	}
+	if !g.Link("b", "a") || g.Edges[1].Label != "" {
+		t.Errorf("plain link should carry an empty label")
+	}
+}
+
 // hit finds a node only inside its box.
 func TestFlowGraphHit(t *testing.T) {
 	g := twoNodes()

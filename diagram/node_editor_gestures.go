@@ -2,11 +2,10 @@ package diagram
 
 import (
 	fl "github.com/barryzxy/iotgo-mygo/flow"
-	"github.com/egoist/mygo/ui"
 )
 
 // press begins a drag, a port link, or a pan.
-func press(canvas ui.Element, st *editState, g *FlowGraph, world, screen fl.Pt, button int) bool {
+func press(st *editState, g *FlowGraph, world, screen fl.Pt, button int) bool {
 	if button != 0 {
 		return false
 	}
@@ -41,18 +40,20 @@ func move(st *editState, g *FlowGraph, world, screen fl.Pt) {
 }
 
 // release ends the gesture and commits any edit.
-func release(canvas ui.Element, st *editState, g *FlowGraph, o NodeEditorOptions, world fl.Pt) {
+func release(st *editState, g *FlowGraph, o NodeEditorOptions, world fl.Pt) {
 	switch {
 	case st.drag >= 0:
 		if st.moved {
 			g.Commit()
-			changed(canvas, o)
+			st.note("move", g.Nodes[st.drag].ID, "dropped at new spot")
+			changed(o)
 		}
 	case st.link >= 0:
 		if dst := g.hit(world); dst >= 0 && dst != st.link && g.Nodes[dst].In {
 			if g.Link(g.Nodes[st.link].ID, g.Nodes[dst].ID) {
 				g.Commit()
-				changed(canvas, o)
+				st.note("link", g.Nodes[st.link].ID+"\u2192"+g.Nodes[dst].ID, "edge added")
+				changed(o)
 			}
 		}
 	}

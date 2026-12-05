@@ -38,6 +38,31 @@ func (c Camera) ZoomAt(factor float64, focus Pt) Camera {
 	return Camera{Pan: pan, Zoom: zoom}
 }
 
+// ZoomTo rescales so Zoom becomes want, keeping the viewport center still.
+func (c Camera) ZoomTo(want float64, vw, vh float64) Camera {
+	if want <= 0 || c.Zoom <= 0 {
+		return c
+	}
+	return c.ZoomAt(want/c.Zoom, Pt{X: vw / 2, Y: vh / 2})
+}
+
+// Fit pans and scales so the world box lo..hi sits inside a vw by vh
+// viewport with margin DIPs of slack on every side.
+func (c Camera) Fit(lo, hi Pt, vw, vh, margin float64) Camera {
+	ex, ey := max(hi.X-lo.X, 1e-6), max(hi.Y-lo.Y, 1e-6)
+	zoom := min((vw-2*margin)/ex, (vh-2*margin)/ey)
+	if zoom <= 0 {
+		zoom = 0.01
+	}
+	mid := Pt{X: (lo.X + hi.X) / 2, Y: (lo.Y + hi.Y) / 2}
+	return Camera{Pan: Pt{X: vw/2 - mid.X*zoom, Y: vh/2 - mid.Y*zoom}, Zoom: zoom}
+}
+
+// CenterOn pans so the world point w lands at the viewport center.
+func (c Camera) CenterOn(w Pt, vw, vh float64) Camera {
+	return Camera{Pan: Pt{X: vw/2 - w.X*c.Zoom, Y: vh/2 - w.Y*c.Zoom}, Zoom: c.Zoom}
+}
+
 // EdgeKind selects how an edge is routed between ports.
 type EdgeKind int
 

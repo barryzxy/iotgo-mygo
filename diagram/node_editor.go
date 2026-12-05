@@ -28,19 +28,14 @@ type NodeEditorOptions struct {
 	Background ui.Color
 	// Change runs on the UI thread after an edit lands.
 	Change func()
+	// Controls builds floating panels over the canvas, as React Flow's
+	// Panel does; they share the editor state through st.
+	Controls func(c *ui.Context, st *EditorState)
 }
 
-// editState keeps camera and gesture between frames.
-type editState struct {
-	cam     fl.Camera
-	sel     string
-	drag    int
-	link    int
-	panning bool
-	moved   bool
-	last    fl.Pt
-	origin  fl.Pt
-}
+// editState keeps camera and gesture between frames; EditorState is the
+// handle the floating controls share with the canvas.
+type EditorState = editState
 
 // NodeEditor draws g on a pan-zoom canvas you can edit.
 func NodeEditor(c *ui.Context, label string, g *FlowGraph, o NodeEditorOptions) ui.Element {
@@ -65,60 +60,79 @@ func NodeEditor(c *ui.Context, label string, g *FlowGraph, o NodeEditorOptions) 
 	}
 	return root.Children(func() {
 		canvas := ui.Box(c).Fill().Clip().Role(ui.RoleImage).Label(label).Focusable().Background(o.Background)
-		st := ui.Local(canvas, "iotgo.nodeeditor", func() editState {
-			return editState{cam: fl.Default(), drag: -1, link: -1}
-		})
-		canvas.HandleInput(func(ev ui.InputEvent) bool { return navigate(canvas, st, g, o, ev) })
+		st := keepEditState(canvas)
+		// 输入回调里绝不能用捕获的 canvas 句柄（SetChanged/Shortcut 会跨帧
+		// 取节点而 panic）：改 st 后 return true，deliver 会自动请求新帧重绘。
+		canvas.HandleInput(func(ev ui.InputEvent) bool { return navigate(st, g, o, ev) })
 		canvas.Cursor(cursorOf(st))
 		canvas.Draw(func(p *ui.Painter, r ui.Rect) {
+			st.vw, st.vh = float64(r.W), float64(r.H)
 			paint(p, view{cam: st.cam, r: r, t: *t, kind: o.EdgeKind}, g, st)
 		})
+		if o.Controls != nil {
+			ui.Box(c).Absolute().Top(0).Right(0).Bottom(0).Left(0).PassThrough().Fill().Children(func() {
+				o.Controls(c, st)
+			})
+		}
 	})
 }
 
 // navigate edits the graph from raw input events.
-func navigate(canvas ui.Element, st *editState, g *FlowGraph, o NodeEditorOptions, ev ui.InputEvent) bool {
+func navigate(st *editState, g *FlowGraph, o NodeEditorOptions, ev ui.InputEvent) bool {
 	world := st.cam.ToWorld(fl.Pt{X: float64(ev.X), Y: float64(ev.Y)})
 	switch ev.Kind {
 	case ui.InputPointerDown:
-		return press(canvas, st, g, world, fl.Pt{X: float64(ev.X), Y: float64(ev.Y)}, ev.Button)
+		return press(st, g, world, fl.Pt{X: float64(ev.X), Y: float64(ev.Y)}, ev.Button)
 	case ui.InputPointerMove:
 		move(st, g, world, fl.Pt{X: float64(ev.X), Y: float64(ev.Y)})
-		canvas.SetChanged()
 		return true
 	case ui.InputPointerUp:
-		release(canvas, st, g, o, world)
+		release(st, g, o, world)
 		return true
 	case ui.InputScroll:
 		st.cam.Pan.X -= float64(ev.DX)
 		st.cam.Pan.Y -= float64(ev.DY)
-		canvas.SetChanged()
 		return true
 	case ui.InputZoom:
 		st.cam = clampZoom(st.cam.ZoomAt(float64(ev.Scale), fl.Pt{X: float64(ev.X), Y: float64(ev.Y)}))
-		canvas.SetChanged()
 		return true
 	}
-	return undoRedo(canvas, g, o)
+	return undoRedo(st, g, o, ev)
 }
 
-// undoRedo rolls the graph on a control-Z or control-shift-Z.
-func undoRedo(canvas ui.Element, g *FlowGraph, o NodeEditorOptions) bool {
-	if canvas.Shortcut(ui.Cmd, ui.KeyZ) && g.Undo() {
-		changed(canvas, o)
-		return true
+// undoRedo rolls the graph on a control-Z or control-shift-Z read straight
+// off the key event, since the handler can't touch the canvas handle.
+func undoRedo(st *editState, g *FlowGraph, o NodeEditorOptions, ev ui.InputEvent) bool {
+	if ev.Kind != ui.InputKeyDown || ev.Mods&ui.Cmd == 0 {
+		return false
 	}
-	redo := canvas.Shortcut(ui.Cmd|ui.Shift, ui.KeyZ) || canvas.Shortcut(ui.Cmd, ui.KeyY)
-	if redo && g.Redo() {
-		changed(canvas, o)
-		return true
+	switch ev.Key {
+	case ui.KeyZ:
+		if ev.Mods&ui.Shift != 0 {
+			if g.Redo() {
+				st.note("redo", "", "restored one edit")
+				changed(o)
+				return true
+			}
+			return false
+		}
+		if g.Undo() {
+			st.note("undo", "", "rolled one edit back")
+			changed(o)
+			return true
+		}
+	case ui.KeyY:
+		if g.Redo() {
+			st.note("redo", "", "restored one edit")
+			changed(o)
+			return true
+		}
 	}
 	return false
 }
 
-// changed repaints and tells the host an edit landed.
-func changed(canvas ui.Element, o NodeEditorOptions) {
-	canvas.SetChanged()
+// changed tells the host an edit landed; the returned true repaints the canvas.
+func changed(o NodeEditorOptions) {
 	if o.Change != nil {
 		o.Change()
 	}

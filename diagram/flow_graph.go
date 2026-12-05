@@ -19,7 +19,11 @@ type FlowNode struct {
 }
 
 // FlowEdge links one node's output to another's input.
-type FlowEdge struct{ From, To string }
+// Label is optional text drawn as a pill at the edge midpoint (DataEdge).
+type FlowEdge struct {
+	From, To string
+	Label    string
+}
 
 // flowSnapshot is one undoable copy of the graph.
 type flowSnapshot struct {
@@ -102,6 +106,38 @@ func (g *FlowGraph) Redo() bool {
 	return true
 }
 
+// AutoLayout repositions nodes into topological ranks and records the edit.
+//
+// It borrows the tier-1 flow ranker so the geometry stays testable without a
+// live editor; default sizes stand in for nodes the host never measured.
+func (g *FlowGraph) AutoLayout(dir fl.LayoutDir) {
+	if len(g.Nodes) == 0 {
+		return
+	}
+	boxes := make([]fl.LayoutBox, len(g.Nodes))
+	for i, n := range g.Nodes {
+		w, h := n.W, n.H
+		if w == 0 {
+			w = edNodeW
+		}
+		if h == 0 {
+			h = edNodeH
+		}
+		boxes[i] = fl.LayoutBox{ID: n.ID, W: w, H: h}
+	}
+	edges := make([][2]string, len(g.Edges))
+	for i, e := range g.Edges {
+		edges[i] = [2]string{e.From, e.To}
+	}
+	pos := fl.AutoLayout(dir, boxes, edges, 96, 42)
+	for i := range g.Nodes {
+		if p, ok := pos[g.Nodes[i].ID]; ok {
+			g.Nodes[i].X, g.Nodes[i].Y = p.X, p.Y
+		}
+	}
+	g.Commit()
+}
+
 // nodeIndex returns the position of id, or -1.
 func (g *FlowGraph) nodeIndex(id string) int {
 	for i := range g.Nodes {
@@ -121,8 +157,13 @@ func (g *FlowGraph) AddNode(n FlowNode) bool {
 	return true
 }
 
-// Link adds an edge unless it loops or duplicates.
+// Link adds an unlabelled edge unless it loops or duplicates.
 func (g *FlowGraph) Link(from, to string) bool {
+	return g.LinkLabel(from, to, "")
+}
+
+// LinkLabel adds an edge carrying a midpoint label, same dedup rules as Link.
+func (g *FlowGraph) LinkLabel(from, to, label string) bool {
 	if from == to || g.nodeIndex(from) < 0 || g.nodeIndex(to) < 0 {
 		return false
 	}
@@ -131,7 +172,7 @@ func (g *FlowGraph) Link(from, to string) bool {
 			return false
 		}
 	}
-	g.Edges = append(g.Edges, FlowEdge{From: from, To: to})
+	g.Edges = append(g.Edges, FlowEdge{From: from, To: to, Label: label})
 	return true
 }
 
