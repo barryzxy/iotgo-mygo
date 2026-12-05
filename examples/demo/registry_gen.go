@@ -878,7 +878,7 @@ var comps = []comp{
 	{"form", "DynamicFields", "fields *[]DynamicField; kinds []string; o DynamicFieldsOptions", "DynamicFields adds and removes fields of chosen kinds.", form.DynamicFields},
 	{"form", "ErrorSummary", "errors []feedback.FormError; o ErrorSummaryOptions", "ErrorSummary counts the form's errors; each focuses its field.", form.ErrorSummary},
 	{"form", "FeedbackForm", "value *Feedback; o FeedbackFormOptions", "FeedbackForm takes stars and a comment; Send enables once rated.", form.FeedbackForm},
-	{"form", "FieldBox", "legend string; o FieldBoxOptions; content func()", "FieldBox frames fields under a legend; it fades in.", form.FieldBox},
+	{"form", "Fieldset", "legend string; o FieldsetOptions; content func()", "Fieldset frames fields under a legend; it fades in.", form.Fieldset},
 	{"form", "FieldGroup", "label string; o FieldGroupOptions; control func()", "FieldGroup labels a control; its error shakes in.", form.FieldGroup},
 	{"form", "FileField", "label string; path *string; o FileFieldOptions", "FileField takes a dropped file; browse opens the caller's picker.", form.FileField},
 	{"form", "FilterPanel", "facets []Facet; selected *[]Filter; o FilterPanelOptions", "FilterPanel checks facet options with counts and clears them.", form.FilterPanel},

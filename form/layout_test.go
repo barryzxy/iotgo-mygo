@@ -104,10 +104,10 @@ func shot(tt *ui.Tester) uint64 {
 	return h.Sum64()
 }
 
-func TestFieldBoxDisablesItsFields(t *testing.T) {
+func TestFieldsetDisablesItsFields(t *testing.T) {
 	off, clicks := true, 0
 	tt := ui.NewTester(func(c *ui.Context) {
-		FieldBox(c, "Shipping", FieldBoxOptions{Disabled: off}, func() {
+		Fieldset(c, "Shipping", FieldsetOptions{Disabled: off}, func() {
 			if ui.Button(c, "Inside").Clicked() {
 				clicks++
 			}
@@ -121,7 +121,7 @@ func TestFieldBoxDisablesItsFields(t *testing.T) {
 	if clicks != 1 {
 		t.Errorf("%d clicks; the disabled one should not count", clicks)
 	}
-	settles(t, tt, "FieldBox")
+	settles(t, tt, "Fieldset")
 }
 
 func TestStepHeader(t *testing.T) {

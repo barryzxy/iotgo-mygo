@@ -6,16 +6,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// FieldBoxOptions tune a FieldBox.
-type FieldBoxOptions struct {
+// FieldsetOptions tune a Fieldset.
+type FieldsetOptions struct {
 	// Disabled disables every field inside.
 	Disabled bool
 }
 
-// FieldBox frames fields under a legend; it fades in.
-func FieldBox(c *ui.Context, legend string, o FieldBoxOptions, content func()) ui.Element {
+// Fieldset frames fields under a legend; it fades in.
+func Fieldset(c *ui.Context, legend string, o FieldsetOptions, content func()) ui.Element {
 	if legend == "" || content == nil {
-		panic("form: FieldBox needs a legend and content")
+		panic("form: Fieldset needs a legend and content")
 	}
 	t := c.Theme()
 	box := ui.Fieldset(c, legend, content).Disabled(o.Disabled).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).
