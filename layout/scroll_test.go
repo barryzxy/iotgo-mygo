@@ -21,7 +21,7 @@ func lines(c *ui.Context, n int) func() {
 
 func TestScrollAreaEdges(t *testing.T) {
 	tt := ui.NewTester(func(c *ui.Context) {
-		ScrollArea(c, lines(c, 60)).Size(300, 200)
+		ScrollArea(c, ScrollAreaOptions{}, lines(c, 60)).Size(300, 200)
 	}, 300, 200)
 	tt.Advance(time2s)
 	top, bottom := lum(tt.Image(), 290, 1), lum(tt.Image(), 290, 198)
@@ -32,6 +32,25 @@ func TestScrollAreaEdges(t *testing.T) {
 	tt.Advance(time2s)
 	if lum(tt.Image(), 290, 1) >= top {
 		t.Error("no top shadow once scrolled")
+	}
+}
+
+// The plain wheel moves a sideways area along its axis.
+func TestScrollAreaHorizontalWheel(t *testing.T) {
+	tt := ui.NewTester(func(c *ui.Context) {
+		ScrollArea(c, ScrollAreaOptions{Horizontal: true}, func() {
+			ui.Row(c).Children(lines(c, 60))
+		}).Size(300, 200)
+	}, 300, 200)
+	tt.Advance(time2s)
+	left, right := lum(tt.Image(), 1, 190), lum(tt.Image(), 290, 190)
+	if right >= left {
+		t.Fatal("no right shadow while content continues")
+	}
+	tt.Scroll(150, 190, 0, 200)
+	tt.Advance(time2s)
+	if lum(tt.Image(), 1, 190) >= left {
+		t.Error("the wheel did not move the area sideways")
 	}
 }
 
@@ -87,7 +106,7 @@ func TestStickyHeaderStays(t *testing.T) {
 func TestScrollAreaEdgeFollowsContent(t *testing.T) {
 	n := 3
 	tt := ui.NewTester(func(c *ui.Context) {
-		ScrollArea(c, lines(c, n)).Size(300, 200)
+		ScrollArea(c, ScrollAreaOptions{}, lines(c, n)).Size(300, 200)
 	}, 300, 200)
 	tt.Advance(time2s)
 	flat := lum(tt.Image(), 290, 198)

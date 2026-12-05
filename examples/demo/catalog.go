@@ -116,7 +116,7 @@ func (a *App) catalogPage(c *ui.Context) {
 		layout.PageHeader(c, "符号目录", layout.PageHeaderOptions{
 			Subtitle: a.catalogHint(q, len(list)),
 		}).Shrink(0)
-		layout.ScrollArea(c, func() {
+		layout.ScrollArea(c, layout.ScrollAreaOptions{}, func() {
 			ui.Column(c).FillWidth().Gap(t.Space(1)).Children(func() {
 				if q == "" && a.nav == 0 {
 					a.pkgOverview(c)

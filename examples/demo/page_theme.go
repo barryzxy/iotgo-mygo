@@ -104,7 +104,7 @@ func (a *App) themePage(c *ui.Context) {
 				kit.Muted(c, a.themeLabel()).FontSize(t.Rem(0.82))
 			},
 		}).Shrink(0)
-		layout.ScrollArea(c, func() {
+		layout.ScrollArea(c, layout.ScrollAreaOptions{}, func() {
 			ui.Column(c).FillWidth().Gap(t.Space(3)).Children(func() {
 				a.controlPanel(c)
 				a.palettePanel(c)

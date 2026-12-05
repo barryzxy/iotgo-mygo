@@ -29,7 +29,7 @@ func (a *App) demoPage(c *ui.Context) {
 			w, n := w, i
 			items = append(items, func() { a.card(c, w, n) })
 		}
-		layout.ScrollArea(c, func() {
+		layout.ScrollArea(c, layout.ScrollAreaOptions{}, func() {
 			if len(items) == 0 {
 				ui.Text(c, "没有匹配的导出件").TextColor(c.Theme().TextMuted)
 				return
