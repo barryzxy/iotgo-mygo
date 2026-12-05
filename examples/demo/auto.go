@@ -67,6 +67,10 @@ func (a *App) card(c *ui.Context, w comp, i int) {
 func (a *App) stage(c *ui.Context, w comp, i int) {
 	t := c.Theme()
 	key := w.pkg + "." + w.name
+	if d, ok := handmade[key]; ok {
+		a.handStage(c, key, d)
+		return
+	}
 	box := ui.Box(c).FillWidth().Height(t.Space(46)).Clip().Padding(t.Space(1)).
 		Background(t.Background).Border(1, t.Border).Radius(t.Radius)
 	if why, bad := a.broken[key]; bad {
@@ -96,6 +100,27 @@ func (a *App) stage(c *ui.Context, w comp, i int) {
 	case skip != "":
 		a.broken[key] = skip
 		box.Children(func() { a.placeholder(c, skip) })
+	}
+}
+
+// handStage 把表里那段手写示例画进舞台：外框与自动舞台一致，里面换成宿主自己写的
+// 用法。容器取 Column 而不是 Box，示例里的 Grow(1) 才有个能撑满的纵向父节点。
+//
+// 手写件照样兜 panic 并记进 broken：这里崩了只可能是库改了签名而示例没跟上，那是
+// 真信号，比整页没了有用；测试那边（handmade_test.go）不兜，直接红给你看。
+func (a *App) handStage(c *ui.Context, key string, d handDemo) {
+	t := c.Theme()
+	space := d.space
+	if space == 0 {
+		space = 46
+	}
+	box := ui.Column(c).FillWidth().Height(t.Space(space)).Clip().Padding(t.Space(1)).
+		Background(t.Background).Border(1, t.Border).Radius(t.Radius)
+	if why := guard(func() { box.Children(func() { d.draw(c) }) }); why != "" {
+		a.broken[key], a.halted = why, true
+		a.note(key + "（手写示例）" + why)
+		box.Children(func() { a.placeholder(c, why) })
+		c.Invalidate()
 	}
 }
 

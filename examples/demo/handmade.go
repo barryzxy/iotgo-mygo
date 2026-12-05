@@ -1,0 +1,165 @@
+package main
+
+import (
+	"fmt"
+
+	"github.com/barryzxy/iotgo-mygo/button"
+	"github.com/barryzxy/iotgo-mygo/form"
+	"github.com/barryzxy/iotgo-mygo/input"
+	"github.com/barryzxy/iotgo-mygo/layout"
+	"github.com/barryzxy/iotgo-mygo/overlay"
+	"github.com/barryzxy/iotgo-mygo/typography"
+	"github.com/egoist/mygo/ui"
+)
+
+// handDemo 是一段手写的示例。自动造参只保证「画得出来」，保证不了「画得像用法」：
+// 反射填进去的字符串没有语义，指针参数每次重建都换地址，浮层永远停在关着的样子。
+// 表里的键与 stage 用的 `包名.组件名` 同一个形状，命中就换掉反射舞台。
+//
+// 这几件是 app 侧 ui_kit.go 的底座，它们的用法承诺写错会散到八个宿主仓，所以每段
+// 示例都配一条会点真鼠标的测试（见 handmade_test.go），而不是只列个名字。
+type handDemo struct {
+	// space 是舞台高度，按主题空间单位算（t.Space 要 float32）；0 表示沿用自动舞台那一档。
+	space float32
+	// draw 在舞台里画出这段示例，画进当前父节点即可，返回值没有宿主会接。
+	draw func(*ui.Context)
+}
+
+// handmade 是手写示例表。新增一条就必须在 handmade_test.go 配一条同键的检查，
+// 那里的测试会把「有条目没检查」直接判红——示例写着却没人点过，和没写一样。
+var handmade = map[string]handDemo{
+	"button.Button":      {space: 12, draw: handButton},
+	"input.TextInput":    {space: 14, draw: handInput},
+	"overlay.AnchorMenu": {space: 14, draw: handAnchorMenu},
+	"layout.ScrollArea":  {space: 34, draw: handScrollArea},
+	"form.SettingsPage":  {space: 96, draw: handSettings},
+}
+
+// handNameSeed 是示例的开局值：测试打完字要拿它拼出期望，所以它得能在一处改掉。
+const handNameSeed = "gateway-01"
+
+// 跨帧状态放包级变量：控件吃指针，值必须活得比一轮绘制长。测试点完直接读这些字段，
+// 不去断言屏幕上出现了哪些字——措辞一改测试就跟着改，那是在抄视图代码。
+var (
+	handSaved  int            // button.Button 上「保存」被按下的次数
+	handWipe   int            // 「删除」被按下的次数，用来确认高危档位照收点击
+	handName   = handNameSeed // input.TextInput 绑的就是这个值
+	handSent   string         // 按下回车那一刻抄下的值
+	handAction = -1           // overlay.AnchorMenu 的选中下标，-1 是还没选
+	handOpen   bool           // overlay.AnchorMenu 是否展开
+	handScroll ui.ScrollState // layout.ScrollArea 的滚动状态，宿主自持才能跨帧记住
+	handCat    = "conn"       // form.SettingsPage 当前分类
+	handStatic bool           // 两个 Toggle 直接绑宿主字段，页上不另存副本
+	handCues   = true
+)
+
+// handButton 演示 Button 的一个引擎 + Options.Variant：档位是选项里的枚举，不是
+// 五个函数。图标一律与文字同义（save 对「保存」、trash 对「删除」），高危档用
+// Destructive 而不是靠颜色暗示。
+func handButton(c *ui.Context) {
+	t := c.Theme()
+	ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
+		if button.Button(c, "保存", button.ButtonOptions{Variant: button.ButtonSolid, Icon: "save"}).Clicked() {
+			handSaved++
+			c.Invalidate()
+		}
+		if button.Button(c, "删除", button.ButtonOptions{Variant: button.ButtonDestructive, Icon: "trash"}).Clicked() {
+			handWipe++
+			c.Invalidate()
+		}
+		// Dense 是工具条那一档：行密的时候按钮脸要矮，不靠宿主自己改 padding。
+		button.Button(c, "取消", button.ButtonOptions{Variant: button.ButtonOutline, Dense: true})
+	})
+	ui.Text(c, fmt.Sprintf("已保存 %d 次，删除 %d 次", handSaved, handWipe)).
+		FontSize(t.Rem(0.85)).TextColor(t.TextMuted)
+}
+
+// handInput 演示 TextInput 的两条承诺：值以指针绑定、变更与提交在下一轮汇报；
+// 以及 LeadingIcon 只是装饰，可读名必须自己链上去（见该字段的注释）。
+func handInput(c *ui.Context) {
+	t := c.Theme()
+	ui.Column(c).FillWidth().Gap(t.Space(1)).Children(func() {
+		field := input.TextInput(c, &handName, input.TextInputOptions{
+			Placeholder: "gateway-01", LeadingIcon: "id-card",
+		}).Label("设备名")
+		if field.Submitted() {
+			handSent = handName
+			c.Invalidate()
+		}
+		typography.Caption(c, "回车提交，最后一次提交的是 "+fmt.Sprintf("%q", handSent)).TextColor(t.TextMuted)
+	})
+}
+
+// handAnchorMenu 演示浮层要宿主自备的两样：一个 trigger（库不替你造按钮）和
+// open/chosen 两个指针（收起与选中态都存在宿主这边）。菜单项的图标同样带文字。
+func handAnchorMenu(c *ui.Context) {
+	t := c.Theme()
+	menu := []overlay.MenuItem{
+		{Label: "导出配置", Icon: "download"},
+		{Label: "重启设备", Icon: "rotate-ccw", Keys: "Ctrl+R"},
+		{Label: "恢复出厂", Icon: "trash", Group: "危险"},
+		{Label: "移除设备", Icon: "eraser", Disabled: true},
+	}
+	trigger := button.Button(c, "设备操作", button.ButtonOptions{Variant: button.ButtonQuiet, Dense: true})
+	overlay.AnchorMenu(c, trigger, "设备操作", menu, &handAction, &handOpen)
+	picked := "还没选过"
+	if handAction >= 0 && handAction < len(menu) {
+		picked = menu[handAction].Label
+	}
+	ui.Text(c, picked).FontSize(t.Rem(0.85)).TextColor(t.TextMuted)
+}
+
+// handScrollArea 演示把滚动位置交给宿主：State 传自己的 ScrollState，切换页签或
+// 重进路由时偏移不会丢，测试也能直接读写它来确认滚动真的生效。
+func handScrollArea(c *ui.Context) {
+	t := c.Theme()
+	ui.Column(c).FillWidth().Grow(1).MinHeight(0).Children(func() {
+		layout.ScrollArea(c, layout.ScrollAreaOptions{State: &handScroll, Gap: t.Space(1)}, func() {
+			for i := 0; i < 24; i++ {
+				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
+					typography.Caption(c, fmt.Sprintf("第 %02d 行", i+1)).TextColor(t.TextMuted)
+					ui.Text(c, "寄存器 0x"+fmt.Sprintf("%04X", i*8)).Grow(1).SingleLine()
+				})
+			}
+		}).FillWidth().Grow(1).MinHeight(0)
+	})
+}
+
+// handCats 是给 SettingsPage 的两个分类：一个用 Toggle 绑裸布尔，一个用 Build 画
+// 宽控件并标 Stacked（路径框这种横向控件挤在一行文字右边会被窗口边缘切掉）。
+var handCats = []form.SettingsCategory{
+	{
+		ID: "conn", Title: "连接", Icon: "network",
+		Sections: []form.SettingsSection{{
+			ID: "conn-main", Title: "链路",
+			Items: []form.SettingsItem{
+				{ID: "static", Title: "静态地址", Description: "关掉 DHCP，手动填主机与端口。", Toggle: &handStatic},
+				{
+					ID: "host", Title: "主机地址", Description: "设备的 IP 或域名。", Stacked: true,
+					Build: func(c *ui.Context) {
+						input.TextInput(c, &handName, input.TextInputOptions{
+							Placeholder: "192.168.1.20", LeadingIcon: "globe",
+						}).Label("主机地址")
+					},
+				},
+			},
+		}},
+	},
+	{
+		ID: "ux", Title: "交互", Icon: "sliders-horizontal",
+		Sections: []form.SettingsSection{{
+			ID: "ux-main", Title: "反馈",
+			Items: []form.SettingsItem{
+				{ID: "cues", Title: "组件音效", Description: "点击与删除时给一声。", Toggle: &handCues},
+			},
+		}},
+	},
+}
+
+// handSettings 演示 SettingsPage 的分类栏 + 右侧内容区：分类选中态是宿主持有的
+// *string，页面自己不管状态。整页需要的高度远超卡片，舞台给它单独放宽。
+func handSettings(c *ui.Context) {
+	form.SettingsPage(c, &handCat, handCats, form.SettingsPageOptions{
+		Title: "设备设置", SearchLabel: "搜索设置项", SearchPlaceholder: "音效",
+	})
+}

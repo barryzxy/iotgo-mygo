@@ -1,0 +1,193 @@
+package main
+
+import (
+	"testing"
+
+	"github.com/egoist/mygo/ui"
+)
+
+// handCheck 驱动一段手写示例：把示例画进自己的窗口，用真鼠标键盘点它，然后读包级
+// 状态字段。断言一律落在「宿主的状态有没有按承诺变」上，不落在我写了哪些字上——
+// 措辞改了不该让测试红。
+type handCheck = func(t *testing.T, tt *ui.Tester)
+
+// handChecks 必须与 handmade 一一对应：示例写着却没人点过，签名变了也照样画得出来。
+// 下面的 TestHandmadeDemos 会把缺检查的条目直接判红。
+var handChecks = map[string]handCheck{
+	"button.Button":      checkHandButton,
+	"input.TextInput":    checkHandInput,
+	"overlay.AnchorMenu": checkHandAnchorMenu,
+	"layout.ScrollArea":  checkHandScrollArea,
+	"form.SettingsPage":  checkHandSettings,
+}
+
+// resetHand 把包级示例状态收回起点：这些变量是宿主替控件养的，上一条测试留下的
+// 痕迹会让下一条的断言毫无意义。
+func resetHand() {
+	handSaved, handWipe = 0, 0
+	handName, handSent = handNameSeed, ""
+	handAction, handOpen = -1, false
+	handScroll = ui.ScrollState{}
+	handCat, handStatic, handCues = "conn", false, true
+}
+
+// TestHandmadeDemos 逐条跑手写示例。渲染本身不崩是最低要求（签名一改，画进 Tester
+// 就红），真正要看的是每条检查点完之后的状态。
+func TestHandmadeDemos(t *testing.T) {
+	for key, d := range handmade {
+		check, ok := handChecks[key]
+		if !ok {
+			t.Errorf("%s 有手写示例却没有对应的检查", key)
+			continue
+		}
+		if !inRegistry(key) {
+			t.Errorf("%s 写了手写示例，但注册表里没有这件（键拼错或该件已改名）", key)
+		}
+		t.Run(key, func(t *testing.T) {
+			resetHand()
+			draw, space := d.draw, d.space
+			if space == 0 {
+				space = 46
+			}
+			// 舞台与 app 里的 handStage 同一个形状：示例里的 Grow(1) 需要一个有界的框，
+			// 否则滚动区会被内容撑到刚好装下，MaxY 永远是 0，测的就不是滚动了。
+			tt := ui.NewTester(func(c *ui.Context) {
+				t := c.Theme()
+				ui.Column(c).FillWidth().Height(t.Space(space)).Padding(t.Space(1)).
+					Children(func() { draw(c) })
+			}, 760, 560)
+			tt.Frame()
+			check(t, tt)
+		})
+	}
+}
+
+// inRegistry 看这个键对不对得上 demogen 生成的注册表条目。手写示例表是手写的，
+// 组件改名之后它会安静地失效——舞台再也换不上，谁也不会发现。
+func inRegistry(key string) bool {
+	for _, w := range comps {
+		if w.pkg+"."+w.name == key {
+			return true
+		}
+	}
+	return false
+}
+
+// checkHandButton 点两次「保存」再点「删除」：计数走的是 Clicked()，只涨一次说明
+// 事件被吞过，删掉计数那行则两项都该红。
+func checkHandButton(t *testing.T, tt *ui.Tester) {
+	for i := 0; i < 2; i++ {
+		if err := tt.Click("保存"); err != nil {
+			t.Fatalf("点不到保存按钮: %v", err)
+		}
+		tt.Frame()
+	}
+	if handSaved != 2 || handWipe != 0 {
+		t.Errorf("点两次保存之后 saved=%d wipe=%d，想要 2 与 0", handSaved, handWipe)
+	}
+	if err := tt.Click("删除"); err != nil {
+		t.Fatalf("点不到删除按钮: %v", err)
+	}
+	tt.Frame()
+	if handWipe != 1 {
+		t.Errorf("高危档没把点击送到宿主: wipe=%d", handWipe)
+	}
+}
+
+// checkHandInput 先打字再回车：Typed 之后绑定的值就该跟着变（控件吃指针的承诺），
+// 而 handSent 必须等到回车才动——把 Submitted 写成 Changed 这里就会红。
+func checkHandInput(t *testing.T, tt *ui.Tester) {
+	r, ok := tt.Find("设备名")
+	if !ok {
+		t.Fatal("输入框没有可读名：LeadingIcon 只是装饰，名字得自己链 Label")
+	}
+	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+	tt.Frame()
+	tt.Type("-02")
+	tt.Frame()
+	if handName != handNameSeed+"-02" {
+		t.Fatalf("打字没进到绑定值里，现在是 %q", handName)
+	}
+	if handSent != "" {
+		t.Errorf("还没回车就记下了提交值 %q", handSent)
+	}
+	tt.Key(0, ui.KeyEnter)
+	tt.Frame()
+	if handSent != handName {
+		t.Errorf("回车之后提交值是 %q，绑定值是 %q", handSent, handName)
+	}
+}
+
+// checkHandAnchorMenu 走完浮层的整条承诺：trigger 展开、选中写回 chosen 并收起、
+// Disabled 项占位但不吃点击。
+func checkHandAnchorMenu(t *testing.T, tt *ui.Tester) {
+	if err := tt.Click("设备操作"); err != nil {
+		t.Fatalf("点不到 trigger: %v", err)
+	}
+	tt.Frame()
+	if !handOpen {
+		t.Fatal("点了 trigger 菜单没展开，open 指针没接上")
+	}
+	if err := tt.Click("重启设备"); err != nil {
+		t.Fatalf("展开之后点不到菜单项: %v", err)
+	}
+	tt.Frame()
+	if handAction != 1 || handOpen {
+		t.Errorf("选完是 action=%d open=%v，想要 1 与 false", handAction, handOpen)
+	}
+	if err := tt.Click("设备操作"); err != nil {
+		t.Fatalf("收起之后点不开 trigger: %v", err)
+	}
+	tt.Frame()
+	if err := tt.Click("移除设备"); err != nil {
+		t.Fatalf("禁用项该还在原位: %v", err)
+	}
+	tt.Frame()
+	if handAction != 1 {
+		t.Errorf("禁用项被选中了，action=%d", handAction)
+	}
+}
+
+// checkHandScrollArea 确认滚动区真的在滚：内容比可视区高（MaxY 由容器写），宿主写
+// 进 State 的偏移会被采纳，滚轮再动它。把 State 换成 ui.Local，第一条就会红。
+func checkHandScrollArea(t *testing.T, tt *ui.Tester) {
+	tt.Frame()
+	if handScroll.MaxY <= 0 {
+		t.Fatalf("内容没有溢出可视区（MaxY=%v），这段示例根本没在滚", handScroll.MaxY)
+	}
+	handScroll.Y = 40
+	tt.Frame()
+	if handScroll.Y <= 0 {
+		t.Errorf("宿主写的偏移被丢掉了，Y=%v", handScroll.Y)
+	}
+	before := handScroll.Y
+	tt.Scroll(200, 60, 0, 120)
+	tt.Frame()
+	if handScroll.Y == before {
+		t.Errorf("滚轮滚了 120 而偏移没动，还是 %v", handScroll.Y)
+	}
+}
+
+// checkHandSettings 只点分类栏：两侧都是宿主的字段——开局得照 handCat 现有的选中
+// 走，点完得把新分类写回来。开关那一路（SettingsItem.Toggle → choice.SwitchOnly）的
+// 点击行为在 choice/form 包里有测试，这里再去按像素位置只是把布局钉死。
+func checkHandSettings(t *testing.T, tt *ui.Tester) {
+	tt.Frame()
+	if handCat != "conn" {
+		t.Fatalf("开局分类是 %q，页面把宿主的选中改写了", handCat)
+	}
+	if err := tt.Click("交互"); err != nil {
+		t.Fatalf("点不到分类: %v", err)
+	}
+	tt.Frame()
+	if handCat != "ux" {
+		t.Fatalf("点分类之后 handCat=%q，页面没往宿主写回选中项", handCat)
+	}
+	if err := tt.Click("连接"); err != nil {
+		t.Fatalf("点不回第一个分类: %v", err)
+	}
+	tt.Frame()
+	if handCat != "conn" {
+		t.Errorf("来回切分类之后停在 %q，想要 conn", handCat)
+	}
+}
