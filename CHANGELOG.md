@@ -49,5 +49,9 @@
   在 `Spacing` 4/6/8 下仍同行等高、dense 仍更矮，锁住「走 `theme.ControlPadY` 才能随密度整排收放」。
   经此发现 `button.IconButton` 的方格是定长 `Space(8)`（仅在默认密度与文字线对齐，非由线盒导出），
   故不随密度同速收放——属已知设计取舍，跨密度对齐只在默认档断言。
-- `internal/archtest` 新增 face 接线守卫：`button`/`input`/`choice` 三个已知触发脸文件必须引用
-  `theme.ControlPadY`，谁换回裸 `t.Space` 即失败（值相同的手抄是唯一能抓它的手段）。
+- `internal/archtest` 新增 face 内衬守卫，双向夹住「脸必须走单一源」：
+  正向按文件守——`button`/`input`/`choice` 三个已知触发脸文件必须引用 `theme.ControlPadY`，
+  谁换回裸 `t.Space` 即失败；负向 AST 扫——纯控件包（`button`/`input`/`components`，只住脸不住
+  列表行）里任何 `.Padding` 纵向首参手抄成档值 `Space(1.5)` 即失败，新写的脸也抓得到。
+  `choice` 不进负向扫，因其 `.Padding(t.Space(1.5), …)` 是下拉 option 行的列表密度，tie 到
+  `ControlPadY` 反是错误耦合，改由正向按文件守 + 跨密度等高兜住。
