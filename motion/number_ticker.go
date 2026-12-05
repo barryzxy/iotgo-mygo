@@ -2,6 +2,7 @@ package motion
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -13,6 +14,8 @@ type NumberTickerOptions struct {
 	From float64
 	// Format writes the number; "%.0f" when empty.
 	Format string
+	// Group inserts a comma every three integer digits, after Format.
+	Group bool
 }
 
 var count = []ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: 1, Ease: ui.EaseOut}}
@@ -40,7 +43,33 @@ func NumberTicker(c *ui.Context, value float64, o NumberTickerOptions) ui.Elemen
 			}
 		}
 		w.Children(func() {
-			ui.Text(c, fmt.Sprintf(o.Format, *shown)).FontFeatures("tnum").Label(fmt.Sprintf(o.Format, *to))
+			ui.Text(c, renderNumber(o.Format, *shown, o.Group)).FontFeatures("tnum").
+				Label(renderNumber(o.Format, *to, o.Group))
 		})
 	})
+}
+
+// renderNumber formats a value and, when grouped, threads thousands separators
+// into the integer part without disturbing any fraction Format already applied.
+func renderNumber(format string, v float64, group bool) string {
+	s := fmt.Sprintf(format, v)
+	if !group {
+		return s
+	}
+	sign := ""
+	if strings.HasPrefix(s, "-") {
+		sign, s = "-", s[1:]
+	}
+	whole, frac := s, ""
+	if i := strings.IndexByte(s, '.'); i >= 0 {
+		whole, frac = s[:i], s[i:]
+	}
+	var b strings.Builder
+	for i, ch := range []byte(whole) {
+		if i > 0 && (len(whole)-i)%3 == 0 {
+			b.WriteByte(',')
+		}
+		b.WriteByte(ch)
+	}
+	return sign + b.String() + frac
 }
