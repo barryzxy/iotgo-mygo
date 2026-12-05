@@ -206,6 +206,7 @@ var comps = []comp{
 	{"chart", "Bump", "label string; labels []string; series []Series; at *int; o BumpOptions", "Bump draws ranks over labels; at picks series.", chart.Bump},
 	{"chart", "Candles", "label string; candles []Candle; at *int; o CandlesOptions", "Candles draws bodies from open to close on wicks.", chart.Candles},
 	{"chart", "ChartCard", "title string; value string; delta float64; o ChartCardOptions; content func()", "ChartCard frames a chart under a title, value and change.", chart.ChartCard},
+	{"chart", "Choropleth", "label string; regions []GeoRegion; at *int; o ChoroplethOptions", "Choropleth fills map regions by value, low to high, on a Web Mercator", chart.Choropleth},
 	{"chart", "Combo", "label string; labels []string; bars Series; line Series; at *int; o ComboOptions", "Combo draws bars left, a line right.", chart.Combo},
 	{"chart", "Crosshair", "label string; labels []string; series []Series; at *int; o CrosshairOptions", "Crosshair crosses the hovered point, reading values.", chart.Crosshair},
 	{"chart", "Dendrogram", "label string; leaves []string; joins []Join; at *int; o DendrogramOptions", "Dendrogram draws cluster joins; at picks a leaf.", chart.Dendrogram},

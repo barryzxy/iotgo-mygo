@@ -35,6 +35,7 @@ var cnNames = map[string]string{
 	"chart.BoxPlot":     "箱线图",
 	"chart.Bubble":      "气泡图",
 	"chart.Chord":       "弦图",
+	"chart.Choropleth":  "分级统计地图",
 	"chart.Counter":     "计数图",
 	"chart.Funnel":      "漏斗图",
 	"chart.Gauge":       "仪表盘",
