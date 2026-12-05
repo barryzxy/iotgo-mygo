@@ -25,6 +25,7 @@ func flatPalette() Palette {
 		Edge:    ui.Hex("#ffffff"),
 		Ring:    ui.Hex("#00ff00"),
 		Axis:    ui.Hex("#ff00ff"),
+		Fine:    ui.Hex("#006060"),
 		Tick:    ui.Hex("#00ffff"),
 		Text:    ui.Hex("#ffff00"),
 		Small:   ui.Hex("#8000ff"),
@@ -38,6 +39,7 @@ func flatPalette() Palette {
 		TraceWidth: 3,
 		MarkWidth:  3,
 		TickWidth:  2,
+		FineWidth:  2,
 		TextSize:   14,
 		SmallSize:  12,
 		Dot:        8,
@@ -106,13 +108,13 @@ func TestRimScaleIsPaintedOutsideTheEdge(t *testing.T) {
 	// The disk a box this size leaves gives up each side enough room for the
 	// scale's marks and their numbers, and the mark at the short circuit -
 	// the left-hand edge of the chart, where the scale begins - is drawn out
-	// from there with its number at the end of it. Half that number is
-	// painted past the box if the room is measured from the marks alone, as
-	// it was before the numbers were counted in.
-	if n := painted(img, 0, 146, 40, 28, pal.Tick); n == 0 {
+	// from there with its number at the end of it. The strip looked at is the
+	// box's own quarter: the band of marks and the column of numbers both fall
+	// within it, and neither of them anywhere near the middle of the chart.
+	if n := painted(img, 0, 140, 80, 40, pal.Tick); n == 0 {
 		t.Error("the rim's scale left no mark outside the disk's edge")
 	}
-	if n := painted(img, 0, 146, 40, 28, pal.Small); n == 0 {
+	if n := painted(img, 0, 140, 80, 40, pal.Small); n == 0 {
 		t.Error("the scale's number at the short circuit was not painted")
 	}
 	if n := painted(img, 100, 150, 120, 20, pal.Tick); n > 0 {
@@ -120,6 +122,32 @@ func TestRimScaleIsPaintedOutsideTheEdge(t *testing.T) {
 	}
 	if n := painted(img, 100, 150, 120, 20, pal.Small); n > 0 {
 		t.Errorf("%d pixels of the scale's numbers were painted on the chart itself", n)
+	}
+}
+
+// Every column the rim can carry is written, and the room the chart asks its
+// box for holds all three of them: a figure cut off at the edge of the box is
+// one nobody can read, though it is still told, and one painted over the disk
+// is read as part of the grid.
+func TestEveryRimColumnIsWritten(t *testing.T) {
+	one, pal, _ := chartTester(640, 640, Props{Labels: Labels{Rings: true}})
+	plain := painted(one.Image(), 0, 0, 640, 640, pal.Small)
+	tt, _, _ := chartTester(640, 640, Props{Labels: AllLabels()})
+	img := tt.Image()
+	// The two wavelength columns are numbered at fifty places apiece and the
+	// degrees at thirty-six, so a whole graduated rim is written of far more
+	// than the one column's worth of figures.
+	if n := painted(img, 0, 0, 640, 640, pal.Small); n <= plain+plain/2 {
+		t.Errorf("the graduated rim painted %d pixels of figures, one column painted %d", n, plain)
+	}
+	// None of them on the chart's own face, which is where the grid is read.
+	if n := painted(img, 300, 300, 100, 40, pal.Small); n > 0 {
+		t.Errorf("%d pixels of the rim's numbers were painted over the disk", n)
+	}
+	for _, edge := range [4][4]int{{0, 0, 640, 1}, {0, 639, 640, 1}, {0, 0, 1, 640}, {639, 0, 1, 640}} {
+		if n := painted(img, edge[0], edge[1], edge[2], edge[3], pal.Small); n > 0 {
+			t.Errorf("%d pixels of the rim's numbers were painted at the box's own edge", n)
+		}
 	}
 }
 

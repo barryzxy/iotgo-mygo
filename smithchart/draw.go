@@ -4,14 +4,6 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// How far the rim's scale is painted past the disk's edge: its marks in
-// DIPs, and its numbers in the size they are written at.
-const (
-	rimTick      = 3
-	rimTickMajor = 6
-	rimReach     = 1.3
-)
-
 // paint draws one frame of the chart: the disk and the net of rings on it,
 // the figures that name them, what the caller measured on top, and what the
 // pointer is asking for.
@@ -23,6 +15,7 @@ func (ch *chart) paint(p *ui.Painter, pal Palette, d disk, r ui.Rect) {
 	circle(face, d, Circle{R: 1})
 	p.FillPath(face, pal.Disk)
 
+	ch.paintFine(p, pal, d)
 	ch.paintGrid(p, pal, d)
 	ch.paintLabels(p, pal, d)
 
@@ -90,26 +83,8 @@ func (ch *chart) paintLabels(p *ui.Painter, pal Palette, d disk) {
 			t.put(p, x, y-t.ascent/2, alignCentre, pal.Text)
 		}
 	}
-	if ch.props.Labels.Rings {
-		ticks := &ui.Path{}
-		for _, m := range RimTicks(rimStep, rimLabel) {
-			reach := float32(rimTick)
-			if m.Label != "" {
-				reach = float32(rimTickMajor)
-			}
-			x0, y0 := d.out(m.Angle, d.R)
-			x1, y1 := d.out(m.Angle, d.R+reach)
-			ticks.MoveTo(x0, y0).LineTo(x1, y1)
-		}
-		p.StrokePath(ticks.Cap(ui.ButtCap), max(pal.TickWidth, 0.5), pal.Tick)
-		for _, m := range RimTicks(rimStep, rimLabel) {
-			if m.Label == "" {
-				continue
-			}
-			t := shapeText(m.Label, pal.SmallSize)
-			x, y := d.out(m.Angle, d.R+pal.SmallSize*rimReach)
-			t.put(p, x, y-t.ascent/2, alignCentre, pal.Small)
-		}
+	if ch.props.Labels.anyRim() {
+		ch.paintRim(p, pal, d)
 	}
 }
 

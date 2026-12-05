@@ -20,18 +20,44 @@ type Grid struct {
 	Reactance  []float64
 }
 
-// Labels says which of the chart's own numbers are written. What they say is
+// Labels says which of the chart's own markings are drawn. What they say is
 // never a word: the rings are named by figures, and the rim by a share of a
-// wavelength, so nothing here has to be translated to be read.
+// wavelength or a degree, so nothing here has to be translated to be read.
 type Labels struct {
 	// Rings writes the wavelengths toward the generator round the edge, and
 	// marks where the next one of them begins.
 	Rings bool
+	// RimLoad adds the second column of the same scale, the wavelengths
+	// toward the load, just outside the generator's own. RimDegrees adds the
+	// angle of the reflection coefficient, in degrees, outside both.
+	RimLoad    bool
+	RimDegrees bool
 	// Resistance numbers each ring where it crosses the axis, and
 	// Reactance each arc where its own curve runs out to the edge.
 	Resistance bool
 	Reactance  bool
+	// FineGrid is the one thing in here that writes no figure: the dense net
+	// of rings a printed chart lays under the ones it names, for reading a
+	// measurement between two of them.
+	FineGrid bool
 }
+
+// AllLabels is the chart with everything it can write written, which is what
+// a picture of a chart for a document, or a hand-drawn example, wants.
+func AllLabels() Labels {
+	return Labels{
+		Rings:      true,
+		RimLoad:    true,
+		RimDegrees: true,
+		FineGrid:   true,
+		Resistance: true,
+		Reactance:  true,
+	}
+}
+
+// anyRim says whether a column of figures is written outside the disk's edge
+// at all, which is what the room the chart asks its box for is kept for.
+func (l Labels) anyRim() bool { return l.Rings || l.RimLoad || l.RimDegrees }
 
 // Point is one impedance held up on the chart.
 type Point struct {
@@ -149,13 +175,14 @@ func Chart(c *ui.Context, props Props) ui.Element {
 	return newChart(props).build(c)
 }
 
-// palette is the chart's colors: the caller's when it brought them, the
-// theme's otherwise.
+// palette is the chart's colors: the caller's when it brought them, with the
+// measures it left out filled in from the theme's.
 func (ch *chart) palette(c *ui.Context) Palette {
+	pal := DefaultPalette(c.Theme())
 	if ch.props.Palette != nil {
-		return *ch.props.Palette
+		pal = ch.props.Palette.filled(pal)
 	}
-	return DefaultPalette(c.Theme())
+	return pal
 }
 
 func (ch *chart) build(c *ui.Context) ui.Element {
@@ -182,8 +209,8 @@ func (ch *chart) build(c *ui.Context) ui.Element {
 // disk it holds; the figures then run past it rather than shrink the chart
 // they name.
 func (ch *chart) margin(pal Palette) float32 {
-	if ch.props.Labels.Rings {
-		return rimRoom(pal)
+	if ch.props.Labels.anyRim() {
+		return rimRoom(pal, ch.props.Labels)
 	}
 	if ch.props.Labels.Reactance || ch.props.Labels.Resistance {
 		return pal.TextSize * 0.6
@@ -191,20 +218,19 @@ func (ch *chart) margin(pal Palette) float32 {
 	return 0
 }
 
-// rimRoom is how far the scale's marks, and the numbers at the end of the
+// rimRoom is how far the rim's marks, and the numbers at the end of the
 // numbered ones, reach outside the disk's edge - and half the width of the
 // widest number besides, since the one at the short circuit is written
 // straight out from the centre, where half of it would otherwise be painted
-// past the box and lost.
-func rimRoom(pal Palette) float32 {
-	reach := pal.SmallSize * rimReach
-	widest := float32(0)
-	for _, m := range RimTicks(rimStep, rimLabel) {
-		if t := shapeText(m.Label, pal.SmallSize); t.width > widest {
-			widest = t.width
-		}
+// past the box and lost. Of the columns the caller asked for, it is measured
+// from the furthest out, and that column's numbers are the ones measured.
+func rimRoom(pal Palette, l Labels) float32 {
+	columns := rimColumns(l, pal)
+	if len(columns) == 0 {
+		return 0
 	}
-	return reach + widest/2 + 2
+	wide := widestFigure(columns[len(columns)-1].marks, pal)
+	return columns[len(columns)-1].at + wide/2 + 2
 }
 
 // resistance and reactance are the rings the grid is drawn for.

@@ -10,7 +10,7 @@
 //		Points: []smithchart.Point{{Z: smithchart.Z{R: 2.4, X: -0.2}, VSWR: true}},
 //		Labels: smithchart.Labels{Rings: true, Resistance: true, Reactance: true},
 //		View:   &a.smithView,
-//		Label:  T("Smith Chart"),
+//		Label:  "Feeder impedance",
 //		OnPick: a.noteSmith,
 //	})
 //
@@ -31,4 +31,19 @@
 // also said to assistive technology, which is what makes it a chart rather
 // than a picture of one. FormatZ and FormatGamma write a reading the way the
 // chart writes it, for an app that repeats one beside the disk.
+//
+// What is graduated round the edge is what a printed chart carries, and what
+// vue-smith-chart draws: the wavelengths toward the generator, marked every
+// 0.002 of a wavelength and numbered every 0.01; the same places read the
+// other way toward the load, a half wavelength behind; and the angle of the
+// reflection coefficient, marked every 2 degrees and numbered every tenth.
+// Labels.Rings, Labels.RimLoad and Labels.RimDegrees ask for the three of them
+// one by one, and Labels.FineGrid lays the dense net of rings and arcs a
+// measurement is read between under the ones the grid is named for.
+//
+// vue turns a group of its marks with the chart, so its figures go sideways
+// with the rim; these are written upright, and the columns are spaced by the
+// width of the figures themselves. That is why the room the chart asks its box
+// for is measured from them rather than fixed, and why a chart given larger
+// numbers is graduated wider.
 package smithchart

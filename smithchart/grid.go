@@ -1,9 +1,6 @@
 package smithchart
 
-import (
-	"math"
-	"strconv"
-)
+import "math"
 
 // Circle is one of the grid's whole rings, on the chart's own plane: its
 // centre and its radius in units of the disk's radius, with the axes
@@ -124,12 +121,14 @@ type RimMark struct {
 	Label string
 }
 
-// rimStep and rimLabel are the scale a chart whose caller asked for none
-// draws: a mark every 0.02 of a wavelength toward the generator and a number
-// every 0.1 of them, as a printed chart carries it.
+// The rim's own graduation, as a printed chart carries it: a mark every two
+// thousandths of a wavelength, numbered every hundredth, and the angle of the
+// reflection coefficient marked every two degrees, numbered every tenth.
 const (
-	rimStep  = 0.02
-	rimLabel = 0.1
+	rimStep         = 0.002
+	rimLabel        = 0.01
+	rimDegreesStep  = 2
+	rimDegreesLabel = 10
 )
 
 // RimTicks are the marks of the wavelengths-toward-generator scale: a half
@@ -137,6 +136,22 @@ const (
 // scale begins at the short circuit on the left and grows clockwise, which is
 // why the angle is π with the distance taken off four times.
 func RimTicks(step, label float64) []RimMark {
+	return rimMarks(step, label, false)
+}
+
+// RimTicksLoad is the same scale read the other way about, toward the load:
+// the very same places, numbered a half wavelength off. A printed chart, and
+// vue-smith-chart, carry the two columns one inside the other at each place,
+// since they are one reading said twice - 0.00 toward the generator is 0.50
+// toward the load, the short circuit standing for both.
+func RimTicksLoad(step, label float64) []RimMark {
+	return rimMarks(step, label, true)
+}
+
+// rimMarks is the wavelengths' scale, told by which of its two readings of a
+// place is written. A step with no room in it, or a scale numbered oftener
+// than it is marked, is no scale at all.
+func rimMarks(step, label float64, toLoad bool) []RimMark {
 	if !(step > 0) || label < step {
 		return nil
 	}
@@ -148,7 +163,32 @@ func RimTicks(step, label float64) []RimMark {
 		}
 		m := RimMark{Angle: math.Pi - 4*math.Pi*w}
 		if k := w / label; math.Abs(k-math.Round(k)) < 1e-9 {
-			m.Label = strconv.FormatFloat(math.Round(k)*label, 'f', 2, 64)
+			v := math.Round(k) * label
+			if toLoad {
+				v = 0.5 - v
+			}
+			m.Label = figure(v, 2)
+		}
+		out = append(out, m)
+	}
+	return out
+}
+
+// RimDegrees is the angle of the reflection coefficient, round the edge: a
+// mark every step degrees and a number every label of them, from 180 at the
+// short circuit round by 90 at the top to 0 at the open circuit. It is the
+// same turning as the wavelengths' scale, read in the degrees a printed chart
+// prints there, and it runs the same way: the angle is what RimMark says it
+// is, anticlockwise from the right-hand edge.
+func RimDegrees(step, label float64) []RimMark {
+	if !(step > 0) || label < step {
+		return nil
+	}
+	var out []RimMark
+	for a := 180.0; a > -180.0; a -= step {
+		m := RimMark{Angle: a * math.Pi / 180}
+		if k := a / label; math.Abs(k-math.Round(k)) < 1e-9 {
+			m.Label = figure(math.Round(k)*label, 0)
 		}
 		out = append(out, m)
 	}

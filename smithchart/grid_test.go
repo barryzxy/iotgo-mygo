@@ -179,11 +179,12 @@ func TestNoRingForAValueThatIsNone(t *testing.T) {
 }
 
 // The rim's scale is the same mapping as the readings: a mark numbered at
-// one place has to be read back from that place.
+// one place has to be read back from that place. Its graduation is the one a
+// printed chart carries, so the counts are the printed chart's too.
 func TestRimScaleMarksAndNumbers(t *testing.T) {
 	marks := RimTicks(rimStep, rimLabel)
-	if len(marks) != 25 {
-		t.Fatalf("the scale carries %d marks, want one every 0.02 of a half wavelength", len(marks))
+	if len(marks) != 250 {
+		t.Fatalf("the scale carries %d marks, want one every 0.002 of a half wavelength", len(marks))
 	}
 	// It begins at the short circuit, at the left-hand edge.
 	if marks[0].Label != "0.00" {
@@ -206,8 +207,8 @@ func TestRimScaleMarksAndNumbers(t *testing.T) {
 			t.Errorf("the mark numbered %s reads back as %v", m.Label, got)
 		}
 	}
-	if numbered != 5 {
-		t.Errorf("the scale numbers %d of its marks, want five", numbered)
+	if numbered != 50 {
+		t.Errorf("the scale numbers %d of its marks, want one every 0.01", numbered)
 	}
 	// A scale with no room between its marks, or with the numbers further
 	// apart than the marks, says nothing at all.
