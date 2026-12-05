@@ -1547,7 +1547,7 @@ var cnNames = map[string]string{
 	"data.Facets":        "分面",
 	"data.Feed":          "数据流",
 	"data.FilterBuilder": "筛选构建器",
-	"data.GridList":      "网格列表",
+	"data.GridView":      "网格列表",
 	"data.GroupedList":   "分组列表",
 	"data.HeatTable":     "热列表格",
 	"data.Inventory":     "库存表",

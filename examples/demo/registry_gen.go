@@ -515,7 +515,7 @@ var comps = []comp{
 	{"data", "Facets", "label string; facets []Facet; chosen *ui.Selection[string]", "Facets checks options; chosen holds \"title/label\".", data.Facets},
 	{"data", "Feed", "label string; posts []Post", "Feed shows cards newest first; new ones slide in.", data.Feed},
 	{"data", "FilterBuilder", "label string; fields []string; ops []string; rs *[]Rule; o FilterBuilderOptions", "FilterBuilder edits rules; rows enter and leave.", data.FilterBuilder},
-	{"data", "GridList", "label string; tiles []Tile; chosen *int; o GridListOptions", "GridList is a ui.GridView of chosen tiles.", data.GridList},
+	{"data", "GridView", "label string; tiles []Tile; chosen *int; o GridViewOptions", "GridView is a ui.GridView of chosen tiles.", data.GridView},
 	{"data", "GroupedList", "label string; groups []Group; chosen *[2]int; o GroupedListOptions", "GroupedList pins group titles; chosen is group, item.", data.GroupedList},
 	{"data", "HeatTable", "label string; rows []string; cols []string; values [][]float64; o HeatTableOptions", "HeatTable tints cells by value; tints animate.", data.HeatTable},
 	{"data", "Inventory", "label string; stock []Stock; o InventoryOptions", "Inventory shows SKU rows with stock bars colored by level.", data.Inventory},

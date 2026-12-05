@@ -13,20 +13,20 @@ import (
 // Tile is a label and Lucide icon.
 type Tile struct{ Label, Icon string }
 
-// GridListOptions tune a GridList.
-type GridListOptions struct {
+// GridViewOptions tune a GridView.
+type GridViewOptions struct {
 	// Height of the list; zero gives the default.
 	Height float32
 }
 
-// GridList is a ui.GridView of chosen tiles.
-func GridList(c *ui.Context, label string, tiles []Tile, chosen *int, o GridListOptions) ui.Element {
+// GridView is a ui.GridView of chosen tiles.
+func GridView(c *ui.Context, label string, tiles []Tile, chosen *int, o GridViewOptions) ui.Element {
 	if label == "" || len(tiles) == 0 || chosen == nil || *chosen < -1 || *chosen >= len(tiles) {
-		panic(fmt.Sprintf("data: GridList %q needs tiles and a choice or -1", label))
+		panic(fmt.Sprintf("data: GridView %q needs tiles and a choice or -1", label))
 	}
 	for _, tl := range tiles {
 		if tl.Label == "" {
-			panic(fmt.Sprintf("data: GridList %q tiles need labels", label))
+			panic(fmt.Sprintf("data: GridView %q tiles need labels", label))
 		}
 		icon.Must(tl.Icon)
 	}
@@ -49,7 +49,7 @@ func GridList(c *ui.Context, label string, tiles []Tile, chosen *int, o GridList
 		if g.Changed() {
 			root.SetChanged()
 			sound.Play(sound.Select)
-			kit.Log("GridList", "chose", "index", *chosen)
+			kit.Log("GridView", "chose", "index", *chosen)
 		}
 	})
 	return root

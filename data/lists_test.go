@@ -136,10 +136,10 @@ func TestCardList(t *testing.T) {
 	cues(t, before, sound.Tap)
 }
 
-func TestGridList(t *testing.T) {
+func TestGridView(t *testing.T) {
 	tiles := []Tile{{"Photos", "image"}, {"Music", "music"}, {"Docs", "file-text"}}
 	chosen := -1
-	tt := ui.NewTester(func(c *ui.Context) { GridList(c, "Apps", tiles, &chosen, GridListOptions{}) }, 500, 400)
+	tt := ui.NewTester(func(c *ui.Context) { GridView(c, "Apps", tiles, &chosen, GridViewOptions{}) }, 500, 400)
 	before := baseline()
 	click(t, tt, "Music")
 	if chosen != 1 {
