@@ -16,6 +16,8 @@ type TextFieldOptions struct {
 	LeadingIcon string
 	// Buffer edits indexed text in place of value.
 	Buffer *ui.TextBuffer
+	// ReadOnly keeps the text selectable and copyable but out of reach.
+	ReadOnly bool
 }
 
 // TextField is a labeled input with a shaking error.
@@ -45,6 +47,9 @@ func TextField(c *ui.Context, label string, value *string, o TextFieldOptions) u
 				input = ui.TextInputBase(c, value)
 			}
 			input.Grow(1).Placeholder(o.Placeholder)
+			if o.ReadOnly {
+				input.ReadOnly(true).TextColor(t.TextMuted)
+			}
 			hot = input.Focused()
 			changed(root, input)
 		})
