@@ -59,6 +59,9 @@ func (s *seeder) str(a at) string {
 	switch {
 	case len(ps) == 1 && labels[ps[0]] != "":
 		out = labels[ps[0]]
+	case has(ps, "keys", "hotkey"):
+		// 快捷键位给一个真能解析的键串，ShortcutButton/Hotkey/KeyTable 才画得出键帽、按得响。
+		out = "mod+shift+k"
 	case has(ps, "hex"):
 		out = "3B82F6"
 	case has(ps, "color", "background", "tint", "stroke", "fill"):
@@ -215,6 +218,13 @@ func (s *seeder) real(t reflect.Type, a at) reflect.Value {
 func (s *seeder) pointer(t reflect.Type, a at) (reflect.Value, bool) {
 	if t == typeContext {
 		return reflect.ValueOf(s.c), true
+	}
+	// overlay 件的 open 闸门走窗口级 ui.Overlay：起始给 false（关闭），
+	// 把指针交给卡片的「打开」按钮。否则顶层 bool 造 true，一加载就弹满屏遮罩。
+	if s.pkg == "overlay" && a.hint == "open" && t.Elem().Kind() == reflect.Bool {
+		pv := s.held(t, a, func() any { return new(bool) })
+		s.openPtr = pv.Interface().(*bool)
+		return pv, true
 	}
 	key := s.key + "#" + a.path
 	if held, ok := s.app.holds[key]; ok {

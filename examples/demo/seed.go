@@ -61,6 +61,7 @@ type seeder struct {
 	app      *App
 	c        *ui.Context
 	key      string
+	pkg      string
 	anchor   ui.Element
 	names    []string // 参数名，按除 c 之外的下标对齐
 	types    []string // 参数类型文本，用来分辨 pages 是整数还是列表
@@ -69,6 +70,10 @@ type seeder struct {
 	oneBased bool                // 页码从 1 数（navigation.Pager 族）
 	hasBound bool                // 签名里有 total/max/hi，value 就该落在它下面
 	card     int
+
+	// openPtr 记住本卡 overlay 件的窗口级开关：造它时起始给 false（关闭），
+	// 交给卡片画一个「打开」按钮去翻它，别一加载就弹满屏遮罩把整页埋了。
+	openPtr *bool
 
 	// pool 与 poolN 记住「刚才那串选项」：choice 包普遍要求选中项必须在列表里
 	// （slices.Contains），图表要求每个标签有一个值，各造一套必然对不上。
@@ -95,7 +100,7 @@ type at struct {
 func newSeeder(a *App, c *ui.Context, w comp, i int, anchor ui.Element) *seeder {
 	names, types := paramHints(w.params)
 	s := &seeder{
-		app: a, c: c, key: w.pkg + "." + w.name, anchor: anchor, card: i,
+		app: a, c: c, key: w.pkg + "." + w.name, pkg: w.pkg, anchor: anchor, card: i,
 		names: names, types: types,
 		iconed: a.iconed[w.pkg+"."+w.name],
 		texts:  map[string][]string{},

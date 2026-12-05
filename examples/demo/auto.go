@@ -39,7 +39,7 @@ func (a *App) demoPage(c *ui.Context) {
 	})
 }
 
-// card 是一张组件卡片：名字、签名、说明，下面是不定高也不会串页的舞台。
+// card 是一张组件卡片：名字、中文名、签名、说明，下面是不定高也不会串页的舞台。
 func (a *App) card(c *ui.Context, w comp, i int) {
 	t := c.Theme()
 	ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Radius(t.Radius).
@@ -47,6 +47,9 @@ func (a *App) card(c *ui.Context, w comp, i int) {
 		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 			display.Tag(c, w.pkg, display.TagOptions{})
 			typography.Title(c, w.name)
+			if cn := cnName(w.pkg, w.name); cn != "" {
+				typography.Subtitle(c, cn).TextColor(t.TextMuted)
+			}
 		})
 		if w.doc != "" {
 			typography.Caption(c, w.doc).TextColor(t.TextMuted).Wrap()
@@ -113,6 +116,17 @@ func (a *App) invoke(c *ui.Context, w comp, i int, anchor ui.Element) string {
 	}
 	a.texts[w.pkg+"."+w.name] = s.texts
 	v.Call(args)
+	// overlay 件起始关闭（见 seeder.pointer），卡片补一个触发钮：点了才把
+	// 窗口级 open 翻 true，弹出来的遮罩靠它自己的背景点击/关闭钮收掉。
+	if s.openPtr != nil && !*s.openPtr {
+		t := c.Theme()
+		btn := ui.ButtonBase(c).Label("打开 "+w.name).Padding(t.Space(1), t.Space(3)).Radius(t.Radius)
+		btn.Children(func() { ui.Text(c, "打开 "+w.name).Bold().SingleLine() })
+		if btn.Clicked() {
+			*s.openPtr = true
+			c.Invalidate()
+		}
+	}
 	return ""
 }
 

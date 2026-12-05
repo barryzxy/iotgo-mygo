@@ -167,7 +167,7 @@ func (a *App) filtered() []comp {
 		if pkg != "" && w.pkg != pkg {
 			continue
 		}
-		if q != "" && !strings.Contains(strings.ToLower(w.pkg+" "+w.name+" "+w.doc+" "+w.params), q) {
+		if q != "" && !strings.Contains(strings.ToLower(w.pkg+" "+w.name+" "+w.doc+" "+w.params+" "+cnName(w.pkg, w.name)), q) {
 			continue
 		}
 		out = append(out, w)
