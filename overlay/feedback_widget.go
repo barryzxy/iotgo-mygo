@@ -36,7 +36,7 @@ func FeedbackWidget(c *ui.Context, text *string, open *bool, o FeedbackWidgetOpt
 				if *open {
 					glyph = "x"
 				}
-				ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 			})
 		if b.Clicked() {
 			*open = !*open

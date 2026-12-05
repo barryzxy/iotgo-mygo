@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/brand"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,8 +31,8 @@ func ProviderButton(c *ui.Context, label, iconName string) ui.Element {
 // providerGlyph draws a brand logo, else a Lucide icon.
 func providerGlyph(c *ui.Context, name string) {
 	if svg := brand.Get(name); svg != nil {
-		ui.Icon(c, svg).Size(16, 16)
+		ui.Icon(c, svg).Size(theme.IconSizePx, theme.IconSizePx)
 		return
 	}
-	ui.Icon(c, icon.Must(name)).Size(16, 16)
+	ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx)
 }

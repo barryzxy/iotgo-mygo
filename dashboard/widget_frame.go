@@ -35,7 +35,7 @@ func WidgetFrame(c *ui.Context, title string, o WidgetFrameOptions, content func
 			c.Key("menu")
 			menu := kit.Press(ui.ButtonBase(c).Label(o.Menu).Tooltip(o.Menu).Size(t.Space(7), t.Space(7)).Shrink(0).Center().Radius(999))
 			menu.Background(menu.AnimateColor("bg", t.SurfaceHover.Alpha(unit(menu.Hovered())), ui.Snappy))
-			menu.Children(func() { ui.Icon(c, icon.Must("ellipsis")).Size(16, 16) })
+			menu.Children(func() { ui.Icon(c, icon.Must("ellipsis")).Size(theme.IconSizePx, theme.IconSizePx) })
 			menu.Menu(func(m *ui.Menu) {
 				if m.Item(o.Refresh).Chosen() {
 					*loads++

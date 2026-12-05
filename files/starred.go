@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -56,7 +57,7 @@ func Starred(c *ui.Context, label string, list []FileItem, starred *[]bool, o St
 					b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Warning, unit(on)), ui.Snappy))
 					pop := b.AnimateTo("pop", unit(on), ui.Bouncy)
 					b.Children(func() {
-						star := ui.Icon(c, icon.Must("star")).Size(16, 16)
+						star := ui.Icon(c, icon.Must("star")).Size(theme.IconSizePx, theme.IconSizePx)
 						star.Scale(1+0.15*pop*(1-pop)*4, 1+0.15*pop*(1-pop)*4)
 					})
 					if b.Clicked() {

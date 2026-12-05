@@ -1,6 +1,7 @@
 package code
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"unicode/utf8"
 
 	"github.com/barryzxy/iotgo-mygo/button"
@@ -26,7 +27,7 @@ func Snippet(c *ui.Context, title, lang, code string, o SnippetOptions) (root, c
 	kit.Arrive(root, ui.Pose{Y: t.Space(1), Fade: 1}, 0)
 	root.Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, icon.Must("square-terminal")).Size(16, 16).Shrink(0).TextColor(t.Accent)
+			ui.Icon(c, icon.Must("square-terminal")).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0).TextColor(t.Accent)
 			ui.Text(c, title).Bold().Grow(1).MinWidth(0).SingleLine()
 			if lang != "" {
 				langChip(c, lang)

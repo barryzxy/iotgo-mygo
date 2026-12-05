@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/button"
@@ -34,9 +35,9 @@ func ToolResult(c *ui.Context, name, body string, open *bool, o ToolResultOption
 				Padding(t.Space(2), t.Space(3)).Checked(*open)
 			head.Background(head.AnimateColor("bg", t.SurfaceHover.Alpha(unit(head.Hovered())), ui.Snappy))
 			head.Children(func() {
-				ch := ui.Icon(c, icon.Must("chevron-down")).Size(16, 16).TextColor(t.TextMuted)
+				ch := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 				ch.Rotate(-90 + 90*ch.AnimateTo("turn", unit(*open), ui.Snappy))
-				ui.Icon(c, icon.Must("file-output")).Size(16, 16).TextColor(t.Success)
+				ui.Icon(c, icon.Must("file-output")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Success)
 				ui.Text(c, name).Bold().FontSize(t.Rem(0.9)).Grow(1).SingleLine()
 				tag(c, fmt.Sprintf(o.Lines, lines))
 			})

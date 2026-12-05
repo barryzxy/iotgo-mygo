@@ -2,6 +2,7 @@
 package feedback
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 	"time"
 
@@ -79,7 +80,7 @@ func cross(c *ui.Context, b ui.Element) ui.Element {
 		bg = t.Text.Alpha(0.08)
 	}
 	b.Background(b.AnimateColor("bg", bg, quick))
-	return kit.Press(b).Children(func() { ui.Icon(c, icon.Must("x")).Size(16, 16) })
+	return kit.Press(b).Children(func() { ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx) })
 }
 
 // once reports true on e's first build only.

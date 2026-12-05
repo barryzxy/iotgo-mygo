@@ -2,6 +2,7 @@ package media
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 	"time"
 
@@ -79,7 +80,7 @@ func MediaGrid(c *ui.Context, label string, items []MediaItem, picked *int, o Me
 							ui.Row(c).ColumnStart(1).RowStart(1).AlignSelf(ui.Start).JustifySelf(ui.Start).Margin(t.Space(2)).
 								Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(0.5), t.Space(2)).Radius(999).
 								Background(kit.Shade(0.6)).TextColor(ink).Children(func() {
-								ui.Icon(c, icon.Must(glyph)).Size(16, 16)
+								ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
 								kit.Numeric(c, note).FontSize(t.Rem(0.75))
 							})
 						})

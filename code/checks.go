@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -41,12 +42,12 @@ func Checks(c *ui.Context, label string, checks []Check, o ChecksOptions) ui.Ele
 				kit.Stagger(c, root, row, i).Children(func() {
 					switch k.State {
 					case CheckPending:
-						e := ui.Icon(c, iconSpin).Size(16, 16).TextColor(t.Warning)
+						e := ui.Icon(c, iconSpin).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Warning)
 						e.Rotate(e.Loop("spin", 1200*time.Millisecond, ui.Linear) * 360)
 					case CheckPass:
-						ui.Icon(c, iconCheckCircle).Size(16, 16).TextColor(t.Success).ContentTransition(ui.ContentTransition{})
+						ui.Icon(c, iconCheckCircle).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Success).ContentTransition(ui.ContentTransition{})
 					case CheckFail:
-						ui.Icon(c, iconXCircle).Size(16, 16).TextColor(t.Danger).ContentTransition(ui.ContentTransition{})
+						ui.Icon(c, iconXCircle).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Danger).ContentTransition(ui.ContentTransition{})
 					}
 					ui.Text(c, k.Name).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
 					when := o.Running

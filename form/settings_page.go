@@ -216,7 +216,7 @@ func catButton(c *ui.Context, root ui.Element, cat SettingsCategory, category *s
 	b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(fg).Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 			if cat.Icon != "" {
-				ui.Icon(c, icon.Must(cat.Icon)).Size(16, 16)
+				ui.Icon(c, icon.Must(cat.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 			}
 			ui.Text(c, cat.Title).Grow(1).SingleLine()
 		})

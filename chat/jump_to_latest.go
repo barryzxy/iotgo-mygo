@@ -2,6 +2,7 @@ package chat
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -34,7 +35,7 @@ func JumpToLatest(c *ui.Context, count int, o JumpToLatestOptions) ui.Element {
 		Padding(t.Space(1.5), t.Space(3)).Radius(999).Background(t.Accent).TextColor(t.AccentText))
 	kit.Arrive(root, ui.Pose{Scale: 0.8, Fade: 1}, 0)
 	root.Children(func() {
-		ui.Icon(c, icon.Must("arrow-down")).Size(16, 16)
+		ui.Icon(c, icon.Must("arrow-down")).Size(theme.IconSizePx, theme.IconSizePx)
 		kit.Numeric(c, label).FontSize(t.Rem(0.9)).Bold().SingleLine()
 	})
 	if kit.Clicked(root, sound.Tap) {

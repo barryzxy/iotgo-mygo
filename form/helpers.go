@@ -48,7 +48,7 @@ func cross(c *ui.Context, label string) ui.Element {
 		ink = t.Danger
 	}
 	return b.TextColor(b.AnimateColor("ink", ink, ui.Snappy)).Children(func() {
-		ui.Icon(c, icon.Must("x")).Size(16, 16)
+		ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
 	})
 }
 

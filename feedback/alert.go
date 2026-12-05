@@ -28,7 +28,7 @@ func alertBox(c *ui.Context, tone Tone, title, body string, end func()) ui.Eleme
 	root := ui.Row(c).FillWidth().AlignItems(ui.Start).Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius).
 		Background(col.Alpha(0.08)).Border(1, col.Alpha(0.3)).Role(ui.RoleStatus).Label(title)
 	return root.Children(func() {
-		ui.Icon(c, icon.Must(glyph)).Size(16, 16).TextColor(col).Margin(t.Space(0.5), 0, 0, 0)
+		ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(col).Margin(t.Space(0.5), 0, 0, 0)
 		ui.Column(c).Grow(1).Gap(t.Space(1)).Children(func() {
 			if title != "" {
 				ui.Text(c, title).Bold()

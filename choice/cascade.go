@@ -2,6 +2,7 @@ package choice
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -61,7 +62,7 @@ func Cascade(c *ui.Context, label string, items []TreeItem, path *[]string) ui.E
 					row.Background(row.AnimateColor("bg", bg, quick)).TextColor(fg).Children(func() {
 						ui.Text(c, it.Label).SingleLine().Grow(1)
 						if len(it.Children) > 0 {
-							ui.Icon(c, icon.Must("chevron-right")).Size(16, 16)
+							ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx)
 						}
 					})
 					if kit.Clicked(row, sound.Select) && it.Label != chosen {

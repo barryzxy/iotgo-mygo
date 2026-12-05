@@ -1,6 +1,7 @@
 package code
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"path"
 	"strings"
 
@@ -30,7 +31,7 @@ func FileHeader(c *ui.Context, filePath, lang string, o FileHeaderOptions) (root
 	kit.Arrive(root, ui.Pose{Y: t.Space(1), Fade: 1}, 0)
 	root.Children(func() {
 		ui.Box(c).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(t.Radius).Background(t.Accent.Alpha(0.12)).
-			TextColor(t.Accent).Children(func() { ui.Icon(c, icon.Must(glyphFor(base))).Size(16, 16) })
+			TextColor(t.Accent).Children(func() { ui.Icon(c, icon.Must(glyphFor(base))).Size(theme.IconSizePx, theme.IconSizePx) })
 		ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
 			ui.Row(c).FillWidth().Children(func() {
 				if dir != "" {

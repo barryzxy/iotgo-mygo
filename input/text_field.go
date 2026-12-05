@@ -1,6 +1,7 @@
 package input
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -39,7 +40,7 @@ func TextField(c *ui.Context, label string, value *string, o TextFieldOptions) u
 		hot := false
 		field.Children(func() {
 			if o.LeadingIcon != "" {
-				ui.Icon(c, icon.Must(o.LeadingIcon)).Size(16, 16).TextColor(t.TextMuted).Shrink(0)
+				ui.Icon(c, icon.Must(o.LeadingIcon)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted).Shrink(0)
 			}
 			if o.Buffer != nil {
 				input = ui.TextInputBufferBase(c, o.Buffer)

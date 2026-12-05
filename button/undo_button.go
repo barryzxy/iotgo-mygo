@@ -1,6 +1,7 @@
 package button
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -45,7 +46,7 @@ func UndoButton(c *ui.Context, label string, o UndoButtonOptions) ui.Element {
 		kit.Log("UndoButton", "committed")
 	}
 	return root.Children(func() {
-		ring := ui.Box(c).Size(16, 16)
+		ring := ui.Box(c).Size(theme.IconSizePx, theme.IconSizePx)
 		ring.Draw(func(p *ui.Painter, r ui.Rect) {
 			if progress > 0 {
 				circle := (&ui.Path{}).Circle(r.X+r.W/2, r.Y+r.H/2, 6)

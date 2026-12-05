@@ -1,6 +1,7 @@
 package chat
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -37,7 +38,7 @@ func Translate(c *ui.Context, original, translated string, showTranslation *bool
 			toggle = kit.Press(ui.ButtonBase(c).Label(label).Tooltip(label).Row().Gap(t.Space(1)).AlignItems(ui.Center).
 				Padding(t.Space(0.5), t.Space(1.5)).Radius(999).TextColor(t.TextMuted))
 			toggle.Background(toggle.AnimateColor("bg", t.Text.Alpha(0.08*unit(toggle.Hovered())), ui.Snappy)).Children(func() {
-				ui.Icon(c, icon.Must("languages")).Size(16, 16)
+				ui.Icon(c, icon.Must("languages")).Size(theme.IconSizePx, theme.IconSizePx)
 				ui.Text(c, label).FontSize(t.Rem(0.75)).SingleLine().ContentTransition(ui.ContentTransition{})
 			})
 		})

@@ -45,7 +45,7 @@ func ColumnMapper(c *ui.Context, label string, sources, fields []string, mapping
 			mapped := (*mapping)[i] != ""
 			ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Children(func() {
 				ui.Text(c, src).Grow(1).SingleLine()
-				arrow := ui.Icon(c, icon.Must("arrow-right")).Size(16, 16)
+				arrow := ui.Icon(c, icon.Must("arrow-right")).Size(theme.IconSizePx, theme.IconSizePx)
 				arrow.TextColor(arrow.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(mapped)), ui.Snappy))
 				pick := (*mapping)[i]
 				if pick == "" {

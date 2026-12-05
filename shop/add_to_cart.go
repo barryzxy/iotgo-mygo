@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -40,7 +41,7 @@ func AddToCart(c *ui.Context, label string, added *bool, o AddToCartOptions) ui.
 				if flying {
 					glyph, text = "check", o.Added
 				}
-				ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 				ui.Text(c, text).Bold().Shrink(0).ContentTransition(ui.ContentTransition{})
 			})
 		})

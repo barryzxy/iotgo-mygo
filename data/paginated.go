@@ -58,7 +58,7 @@ func Paginated(c *ui.Context, label string, cols []Column, n int, cell func(row,
 				b := kit.Press(ui.ButtonBase(c).Label(step.name).Tooltip(step.name).Size(t.Space(8), t.Space(8)).Center().Radius(t.Radius)).
 					Disabled(!valid(step.to, pages))
 				b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
-					ui.Icon(c, icon.Must(step.glyph)).Size(16, 16)
+					ui.Icon(c, icon.Must(step.glyph)).Size(theme.IconSizePx, theme.IconSizePx)
 				})
 				if b.Clicked() {
 					*page = step.to

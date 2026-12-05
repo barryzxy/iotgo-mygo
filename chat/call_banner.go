@@ -2,6 +2,7 @@ package chat
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 	"time"
 
@@ -32,7 +33,7 @@ func CallBanner(c *ui.Context, title string, joined *bool, o CallBannerOptions) 
 			Background(t.Success.Alpha(0.15)).TextColor(t.Success)
 		ph := float64(beacon.Loop("pulse", 1500*time.Millisecond, ui.Linear))
 		beacon.Opacity(0.6 + 0.4*float32(math.Sin(2*math.Pi*ph)))
-		beacon.Children(func() { ui.Icon(c, icon.Must("phone")).Size(16, 16) })
+		beacon.Children(func() { ui.Icon(c, icon.Must("phone")).Size(theme.IconSizePx, theme.IconSizePx) })
 		ui.Text(c, title).Bold().Grow(1).SingleLine()
 		label := o.Join
 		if *joined {

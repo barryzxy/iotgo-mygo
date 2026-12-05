@@ -2,6 +2,7 @@ package account
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/brand"
@@ -67,7 +68,7 @@ func providerTile(c *ui.Context, provider string, ink ui.Color) {
 	t := c.Theme()
 	if svg := brand.Get(provider); svg != nil {
 		ui.Box(c).Size(t.Space(6), t.Space(6)).Shrink(0).Center().Radius(999).
-			Children(func() { ui.Icon(c, svg).Size(16, 16) })
+			Children(func() { ui.Icon(c, svg).Size(theme.IconSizePx, theme.IconSizePx) })
 		return
 	}
 	letter := strings.ToUpper(string([]rune(provider)[:1]))

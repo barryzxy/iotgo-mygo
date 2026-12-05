@@ -2,6 +2,7 @@ package data
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -30,7 +31,7 @@ func ExportMenu(c *ui.Context, label string, exports []Export, chosen *int, open
 		b := kit.Press(ui.ButtonBase(c).Label(label).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(3)).
 			Radius(t.Radius).Border(1, t.Border)).Expanded(*open)
 		b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(*open || b.Hovered())), ui.Snappy)).Children(func() {
-			ui.Icon(c, icon.Must("download")).Size(16, 16)
+			ui.Icon(c, icon.Must("download")).Size(theme.IconSizePx, theme.IconSizePx)
 			ui.Text(c, label)
 		})
 		menu(c, root, b, "ExportMenu", label, actions, open, func(i int) {

@@ -1,6 +1,7 @@
 package choice
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 	"strconv"
 
@@ -52,7 +53,7 @@ func Ranking(c *ui.Context, label string, items *[]string) ui.Element {
 				row.Opacity(0.4)
 			}
 			row.Children(func() {
-				ui.Icon(c, icon.Must("grip-vertical")).Size(16, 16).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("grip-vertical")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 				kit.Numeric(c, strconv.Itoa(i+1)).TextColor(t.TextMuted).MinWidth(t.Space(4))
 				ui.Text(c, item).Grow(1)
 			})

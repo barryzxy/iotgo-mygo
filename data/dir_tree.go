@@ -2,6 +2,7 @@ package data
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -57,7 +58,7 @@ func DirTree(c *ui.Context, label string, dirs []Dir, open *ui.Selection[string]
 						if open.Has(path) {
 							glyph = "folder-open"
 						}
-						ui.Icon(c, icon.Must(glyph)).Size(16, 16).TextColor(t.Accent).ContentTransition(ui.ContentTransition{})
+						ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent).ContentTransition(ui.ContentTransition{})
 						ui.Text(c, d.Name).Grow(1).SingleLine()
 						kit.Numeric(c, fmt.Sprint(d.Count)).FontSize(t.Rem(0.75)).TextColor(t.TextMuted)
 					})

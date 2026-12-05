@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,7 +30,7 @@ func Menu(c *ui.Context, label string, list []MenuItem, chosen *int, open *bool)
 		trigger := kit.Press(ui.ButtonBase(c).Label(label).Gap(t.Space(1.5)).Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius)).Expanded(*open)
 		trigger.Background(trigger.AnimateColor("bg", t.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
 			ui.Text(c, label).SingleLine()
-			chev := ui.Icon(c, icon.Must("chevron-down")).Size(16, 16)
+			chev := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
 			chev.Rotate(180 * chev.AnimateTo("turn", unit(*open), ui.Snappy))
 		})
 		if trigger.Clicked() {

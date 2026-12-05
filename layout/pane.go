@@ -24,7 +24,7 @@ func Pane(c *ui.Context, title string, open *bool, content func()) ui.Element {
 			bg = t.SurfaceHover
 		}
 		head.Background(head.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
-			chevron := ui.Icon(c, icon.Must("chevron-down")).Size(16, 16)
+			chevron := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
 			chevron.Rotate(chevron.AnimateTo("turn", -90*unit(!*open), ui.Snappy))
 			ui.Text(c, title).Bold()
 		})

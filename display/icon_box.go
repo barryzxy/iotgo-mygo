@@ -2,6 +2,7 @@ package display
 
 import (
 	"github.com/barryzxy/iotgo-mygo/icon"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,7 @@ func IconBox(c *ui.Context, name string, o IconBoxOptions) ui.Element {
 	t := c.Theme()
 	box := ui.Column(c).AlignSelf(ui.Start).Size(t.Space(10), t.Space(10)).Center().Radius(t.Radius)
 	box.Background(box.AnimateColor("tint", o.Color.Alpha(0.14), ui.Snappy)).Children(func() {
-		ui.Icon(c, icon.Must(name)).Size(16, 16).TextColor(box.AnimateColor("icon", o.Color, ui.Snappy))
+		ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(box.AnimateColor("icon", o.Color, ui.Snappy))
 	})
 	return box
 }

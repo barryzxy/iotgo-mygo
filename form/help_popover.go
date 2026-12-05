@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,7 @@ func HelpPopover(c *ui.Context, label, help string) ui.Element {
 		ink = t.Accent
 	}
 	b.TextColor(b.AnimateColor("ink", ink, ui.Snappy)).Expanded(*open).Children(func() {
-		ui.Icon(c, icon.Must("circle-question-mark")).Size(16, 16)
+		ui.Icon(c, icon.Must("circle-question-mark")).Size(theme.IconSizePx, theme.IconSizePx)
 	})
 	if b.Clicked() {
 		if *open = !*open; *open {

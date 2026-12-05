@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -34,7 +35,7 @@ func Seller(c *ui.Context, name string, rating float64, followed *bool, o Seller
 			ui.Row(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, name).Bold().MinWidth(0).SingleLine()
 				if o.Verified {
-					ui.Icon(c, icon.Must("badge-check")).Size(16, 16).TextColor(t.Accent)
+					ui.Icon(c, icon.Must("badge-check")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 				}
 			})
 			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {

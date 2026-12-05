@@ -1,6 +1,7 @@
 package color
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -28,7 +29,7 @@ func BeforeAfter(c *ui.Context, before, after ui.Color, o BeforeAfterOptions) ui
 	}
 	return ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
 		side(o.Before, before)
-		arrow := ui.Icon(c, icon.Must("arrow-right")).Size(16, 16).TextColor(t.TextMuted)
+		arrow := ui.Icon(c, icon.Must("arrow-right")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 		kit.Arrive(arrow, ui.Pose{X: -t.Space(2), Fade: 1}, 150*time.Millisecond)
 		side(o.After, after)
 	})

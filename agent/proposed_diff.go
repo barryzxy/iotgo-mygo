@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 	"strings"
 
@@ -41,7 +42,7 @@ func ProposedDiff(c *ui.Context, path, diff string, decision *Decision, o Propos
 	root.Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).
 			BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			ui.Icon(c, icon.Must("file-code")).Size(16, 16).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("file-code")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			ui.Text(c, path).Font("monospace").FontSize(t.Rem(0.85)).Bold().Grow(1).MinWidth(0).SingleLine()
 			kit.Numeric(c, "+"+strconv.Itoa(added)).FontSize(t.Rem(0.8)).TextColor(t.Success)
 			kit.Numeric(c, "−"+strconv.Itoa(removed)).FontSize(t.Rem(0.8)).TextColor(t.Danger)
@@ -72,7 +73,7 @@ func ProposedDiff(c *ui.Context, path, diff string, decision *Decision, o Propos
 				}
 				done := ui.Row(c).Key(*decision).Gap(t.Space(1.5)).AlignItems(ui.Center).TextColor(ink)
 				kit.Arrive(done, ui.Pose{Y: t.Space(1), Fade: 1}, 0).Children(func() {
-					ui.Icon(c, icon.Must(glyph)).Size(16, 16)
+					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
 					ui.Text(c, text).Bold()
 				})
 				return

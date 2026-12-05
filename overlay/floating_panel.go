@@ -44,7 +44,7 @@ func FloatingPanel(c *ui.Context, title string, at *ui.Point, o FloatingPanelOpt
 		}
 		panel.Draggable(at, drag).Children(func() {
 			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, icon.Must("grip-horizontal")).Size(16, 16).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("grip-horizontal")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 				ui.Text(c, title).Bold().SingleLine()
 			})
 			content()

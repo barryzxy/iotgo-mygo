@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -41,7 +42,7 @@ func Suggestions(c *ui.Context, label string, prompts []Suggestion, draft *strin
 			kit.Arrive(b, ui.Pose{Y: t.Space(2), Fade: 1}, time.Duration(i)*40*time.Millisecond)
 			b.Children(func() {
 				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, icon.Must(p.Icon)).Size(16, 16).TextColor(t.Accent)
+					ui.Icon(c, icon.Must(p.Icon)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 					ui.Text(c, p.Text).FontSize(t.Rem(0.9)).Shrink(0).MaxWidth(t.Space(44)).Wrap()
 				})
 			})

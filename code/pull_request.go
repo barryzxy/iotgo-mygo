@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 	"time"
 
@@ -94,7 +95,7 @@ func PullRequest(c *ui.Context, pr PR, o PullRequestOptions) ui.Element {
 	return root.Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(2.5)).Padding(t.Space(3)).Children(func() {
 			ui.Box(c).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999).Background(ink.Alpha(0.12)).TextColor(ink).
-				Children(func() { ui.Icon(c, icon.Must(glyph)).Size(16, 16) })
+				Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(1)).Children(func() {
 				ui.Row(c).FillWidth().Gap(t.Space(2)).Children(func() {
 					ui.Text(c, pr.Title).Bold().Grow(1).MinWidth(0).Wrap()

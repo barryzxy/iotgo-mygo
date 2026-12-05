@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,7 @@ func BackLink(c *ui.Context, label string) ui.Element {
 	}
 	hot := b.Hovered() || b.Focused()
 	b.Children(func() {
-		arrow := ui.Icon(c, icon.Must("arrow-left")).Size(16, 16)
+		arrow := ui.Icon(c, icon.Must("arrow-left")).Size(theme.IconSizePx, theme.IconSizePx)
 		arrow.Translate(back*t.Space(1)*arrow.AnimateTo("nudge", unit(hot), ui.Bouncy), 0)
 		ui.Text(c, label)
 	})

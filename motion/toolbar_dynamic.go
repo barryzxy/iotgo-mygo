@@ -1,6 +1,7 @@
 package motion
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -118,7 +119,7 @@ func pillIcon(c *ui.Context, t *ui.Theme, key string, icon *ui.SVG, fallback str
 	}
 	b.Children(func() {
 		if icon != nil {
-			ui.Icon(c, icon).Size(16, 16).TextColor(fg)
+			ui.Icon(c, icon).Size(theme.IconSizePx, theme.IconSizePx).TextColor(fg)
 		} else {
 			ui.Text(c, fallback).FontSize(14).FontWeight(600).TextColor(fg).SingleLine()
 		}

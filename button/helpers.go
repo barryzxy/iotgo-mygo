@@ -42,6 +42,6 @@ func fill(b ui.Element, idle, hover, press ui.Color) ui.Color {
 
 // spin draws the rotating loader of a busy button.
 func spin(c *ui.Context) {
-	s := ui.Icon(c, icon.Must("loader-circle")).Size(16, 16)
+	s := ui.Icon(c, icon.Must("loader-circle")).Size(theme.IconSizePx, theme.IconSizePx)
 	s.Rotate(s.Loop("spin", time.Second, ui.Linear) * 360)
 }

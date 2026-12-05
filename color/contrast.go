@@ -2,6 +2,7 @@ package color
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -52,7 +53,7 @@ func mark(c *ui.Context, name string, pass bool, o ContrastOptions) {
 	m := ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(0.5), t.Space(2)).Radius(999).TextColor(t.AccentText).
 		Role(ui.RoleText).Label(name + " " + word)
 	m.Background(m.AnimateColor("tint", tint, ui.Snappy)).Children(func() {
-		ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+		ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 		ui.Text(c, name).FontSize(t.Rem(0.85)).Bold()
 	})
 }

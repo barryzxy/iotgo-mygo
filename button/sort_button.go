@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,7 +31,7 @@ func SortButton(c *ui.Context, label string, direction *SortDirection) ui.Elemen
 		if *direction != SortNone {
 			name = "arrow-up"
 		}
-		arrow := ui.Icon(c, icon.Must(name)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+		arrow := ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 		arrow.Rotate(arrow.AnimateTo("turn", 180*unit(*direction == SortDescending), ui.Snappy))
 	})
 	if root.Clicked() {

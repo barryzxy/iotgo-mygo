@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -56,7 +57,7 @@ func Artifact(c *ui.Context, name string, kind ArtifactKind, meta string, o Arti
 			open.Background(open.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(open.Hovered())), ui.Snappy)).TextColor(t.AccentText).
 				Children(func() {
 					ui.Text(c, o.Open).Bold().Shrink(0)
-					ui.Icon(c, icon.Must("arrow-up-right")).Size(16, 16)
+					ui.Icon(c, icon.Must("arrow-up-right")).Size(theme.IconSizePx, theme.IconSizePx)
 				})
 		})
 	})

@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -59,7 +60,7 @@ func FileCard(c *ui.Context, item FileItem, action *FileAction, o FileCardOption
 			})
 			menu = kit.Press(ui.ButtonBase(c).Label(o.Menu).Tooltip(o.Menu).Size(t.Space(7), t.Space(7)).Shrink(0).Center().Radius(999))
 			menu.Background(menu.AnimateColor("bg", t.SurfaceHover.Alpha(unit(menu.Hovered())), ui.Snappy)).
-				Children(func() { ui.Icon(c, icon.Must("ellipsis")).Size(16, 16) })
+				Children(func() { ui.Icon(c, icon.Must("ellipsis")).Size(theme.IconSizePx, theme.IconSizePx) })
 			menu.Menu(func(m *ui.Menu) {
 				for _, it := range []struct {
 					name   string

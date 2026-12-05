@@ -1,6 +1,7 @@
 package motion
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -63,7 +64,7 @@ func PullRefresh(c *ui.Context, refreshing *bool, o PullRefreshOptions, content 
 		}
 		ui.Row(c).Absolute().Top(0).Start(0).End(0).Height(max(y, 0)).ClipY().Gap(t.Space(2)).Center().
 			TextColor(t.TextMuted).Children(func() {
-			i := ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+			i := ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 			if *refreshing {
 				i.Transform(ui.Rotation(i.Loop("spin", 900*time.Millisecond, ui.Linear) * 360))
 			} else {

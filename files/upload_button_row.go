@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -41,7 +42,7 @@ func UploadButtonRow(c *ui.Context, action *UploadAction, o UploadButtonRowOptio
 		upload.Children(func() {
 			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
 				lift := upload.AnimateTo("lift", unit(upload.Hovered()), ui.Snappy)
-				ui.Icon(c, icon.Must("upload")).Size(16, 16).Translate(0, -t.Space(0.5)*lift)
+				ui.Icon(c, icon.Must("upload")).Size(theme.IconSizePx, theme.IconSizePx).Translate(0, -t.Space(0.5)*lift)
 				ui.Text(c, o.Upload).Bold().Shrink(0)
 			})
 		})
@@ -55,7 +56,7 @@ func UploadButtonRow(c *ui.Context, action *UploadAction, o UploadButtonRowOptio
 		newMenu.Background(newMenu.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(newMenu.Hovered())), ui.Snappy))
 		newMenu.Children(func() {
 			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, icon.Must("plus")).Size(16, 16)
+				ui.Icon(c, icon.Must("plus")).Size(theme.IconSizePx, theme.IconSizePx)
 				ui.Text(c, o.New).Bold().Shrink(0)
 				ui.Icon(c, icon.Must("chevron-down")).Size(14, 14).TextColor(t.TextMuted)
 			})

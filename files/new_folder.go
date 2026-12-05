@@ -1,6 +1,7 @@
 package files
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 	"unicode/utf8"
 
@@ -35,7 +36,7 @@ func NewFolder(c *ui.Context, name *string, o NewFolderOptions) (root, create ui
 	root.Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
 			ui.Box(c).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(t.Radius).Background(t.Warning.Alpha(0.14)).TextColor(t.Warning).
-				Children(func() { ui.Icon(c, icon.Must("folder-plus")).Size(16, 16) })
+				Children(func() { ui.Icon(c, icon.Must("folder-plus")).Size(theme.IconSizePx, theme.IconSizePx) })
 			in := ui.TextInput(c, name).Label(o.Placeholder).Placeholder(o.Placeholder).Grow(1)
 			in.OnTextKey(func(k ui.TextKey) bool {
 				if k.Key != ui.KeyEnter || k.Mods != 0 {

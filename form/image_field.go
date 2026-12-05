@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -35,7 +36,7 @@ func ImageField(c *ui.Context, label string, path *string, preview *ui.Bitmap, o
 			if preview != nil {
 				ui.Image(c, preview).Fill().Fit(ui.Cover).ContentTransition(ui.ContentTransition{})
 			} else {
-				ui.Icon(c, icon.Must("image")).Size(16, 16).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("image")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			}
 		})
 		ui.Column(c).Grow(1).Gap(t.Space(2)).Children(func() {

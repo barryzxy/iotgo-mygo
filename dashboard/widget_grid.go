@@ -46,7 +46,7 @@ func WidgetGrid(c *ui.Context, titles *[]string, o WidgetGridOptions) ui.Element
 					ui.Text(c, title).Bold().FontSize(t.Rem(0.85)).FillWidth().SingleLine()
 					kit.Muted(c, o.Hint).FontSize(t.Rem(0.7)).FillWidth().SingleLine()
 				})
-				ui.Icon(c, icon.Must("grip-vertical")).Size(16, 16).Shrink(0).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("grip-vertical")).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0).TextColor(t.TextMuted)
 			})
 			if d, ok := ui.Drop[widgetDrag](tile); ok && d.id == *gridID {
 				moveTitle, moveTo = d.title, i

@@ -3,6 +3,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -157,7 +158,7 @@ func thumb(c *ui.Context, img *ui.Bitmap, side float32) ui.Element {
 	t := c.Theme()
 	if img == nil {
 		return ui.Box(c).Size(side, side).Shrink(0).Center().Radius(t.Radius).Background(t.Surface).TextColor(t.TextMuted).
-			Children(func() { ui.Icon(c, icon.Must("package")).Size(16, 16) })
+			Children(func() { ui.Icon(c, icon.Must("package")).Size(theme.IconSizePx, theme.IconSizePx) })
 	}
 	return ui.Image(c, img).Size(side, side).Shrink(0).Fit(ui.Cover).Radius(t.Radius)
 }

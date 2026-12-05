@@ -1,6 +1,7 @@
 package input
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 	"strings"
 
@@ -32,7 +33,7 @@ func CardNumberField(c *ui.Context, value *string, o CardNumberFieldOptions) ui.
 			if changed(root, in) {
 				*value = groupCardDigits(*value)
 			}
-			ui.Icon(c, icon.Must(cardBrandIcon(*value))).Size(16, 16).TextColor(t.TextMuted).
+			ui.Icon(c, icon.Must(cardBrandIcon(*value))).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted).
 				ContentTransition(ui.ContentTransition{})
 		})
 	})

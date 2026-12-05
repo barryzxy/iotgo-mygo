@@ -2,6 +2,7 @@ package data
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -68,7 +69,7 @@ func FilterBuilder(c *ui.Context, label string, fields, ops []string, rs *[]Rule
 		add := kit.Press(ui.ButtonBase(c.Key("add")).Label(o.Add).AlignSelf(ui.Start).Gap(t.Space(1.5)).AlignItems(ui.Center).
 			Padding(t.Space(1.5), t.Space(3)).Radius(t.Radius))
 		add.Background(add.AnimateColor("bg", t.SurfaceHover.Alpha(unit(add.Hovered())), ui.Snappy)).TextColor(t.Accent).Children(func() {
-			ui.Icon(c, icon.Must("plus")).Size(16, 16)
+			ui.Icon(c, icon.Must("plus")).Size(theme.IconSizePx, theme.IconSizePx)
 			ui.Text(c, o.Add)
 		})
 		if add.Clicked() {

@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -44,7 +45,7 @@ func Specs(c *ui.Context, groups []SpecGroup) ui.Element {
 			kit.Stagger(c, root, section, i).Children(func() {
 				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(0, 0, t.Space(1.5), 0).Children(func() {
 					if g.Icon != "" {
-						ui.Icon(c, icon.Must(g.Icon)).Size(16, 16).TextColor(t.Accent)
+						ui.Icon(c, icon.Must(g.Icon)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 					}
 					ui.Text(c, g.Name).Bold().Shrink(0)
 				})

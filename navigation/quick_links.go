@@ -2,6 +2,7 @@ package navigation
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -29,7 +30,7 @@ func QuickLinks(c *ui.Context, label string, links []NavItem, picked *int) ui.El
 			k := tile.AnimateTo("lift", unit(tile.Hovered()), ui.Snappy)
 			tile.Translate(0, -k*t.Space(1)).Shadow(0, 1+3*k, 2+6*k, 0, kit.Shade(0.06+0.08*k)).Children(func() {
 				ui.Column(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Start).Children(func() {
-					ui.Icon(c, icon.Must(l.Icon)).Size(16, 16).TextColor(t.Accent)
+					ui.Icon(c, icon.Must(l.Icon)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 					ui.Text(c, l.Label).SingleLine()
 				})
 			})

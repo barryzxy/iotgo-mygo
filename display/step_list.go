@@ -2,6 +2,7 @@ package display
 
 import (
 	"github.com/barryzxy/iotgo-mygo/icon"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,7 @@ func StepList(c *ui.Context, steps []string, current int) ui.Element {
 				mark.Background(mark.AnimateColor("bg", bg, ui.Snappy))
 				mark.Children(func() {
 					if i < current {
-						ui.Icon(c, icon.Must("check")).Size(16, 16).TextColor(t.Success).ContentTransition(ui.ContentTransition{})
+						ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Success).ContentTransition(ui.ContentTransition{})
 					} else if i == current {
 						ui.Box(c).Size(t.Space(2), t.Space(2)).Radius(999).Background(t.Accent).ContentTransition(ui.ContentTransition{})
 					}

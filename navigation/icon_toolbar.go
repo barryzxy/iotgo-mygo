@@ -2,6 +2,7 @@ package navigation
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -38,7 +39,7 @@ func IconToolbar(c *ui.Context, label string, groups [][]NavItem, used *[2]int) 
 				c.Key(fmt.Sprint(g, "/", i))
 				b := kit.Press(ui.ButtonBase(c).Label(tool.Label).Tooltip(tool.Label).Size(t.Space(8), t.Space(8)).Center().Radius(t.Radius))
 				b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
-					ui.Icon(c, icon.Must(tool.Icon)).Size(16, 16)
+					ui.Icon(c, icon.Must(tool.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 				})
 				if kit.Clicked(b, sound.Tap) {
 					*used = [2]int{g, i}

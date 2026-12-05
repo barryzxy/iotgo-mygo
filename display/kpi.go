@@ -3,6 +3,7 @@ package display
 import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,7 @@ func KPI(c *ui.Context, label string, value, delta float64) ui.Element {
 		kit.Muted(c, label).FontSize(t.Rem(0.85))
 		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 			kit.Numeric(c, formatNumber(c, value)).Bold().FontSize(t.Rem(2))
-			arrow := ui.Icon(c, icon.Must(name)).Size(16, 16).TextColor(color)
+			arrow := ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(color)
 			kit.Arrive(arrow, ui.Pose{X: -4, Fade: 1}, 0)
 		})
 	})

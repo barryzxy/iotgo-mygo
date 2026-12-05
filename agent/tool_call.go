@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -34,11 +35,11 @@ func ToolCall(c *ui.Context, name, args string, state StepState, open *bool, o T
 		head.Background(head.AnimateColor("bg", t.SurfaceHover.Alpha(unit(head.Hovered())), ui.Snappy))
 		head.Children(func() {
 			mark(c, state)
-			ui.Icon(c, icon.Must("wrench")).Size(16, 16).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("wrench")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			ui.Text(c, name).Bold().Font("monospace").FontSize(t.Rem(0.85)).Shrink(0).SingleLine()
 			kit.Muted(c, args).Font("monospace").FontSize(t.Rem(0.8)).Grow(1).SingleLine()
 			stateBadge(c, state, o.Pending, o.Running, o.Done, o.Failed)
-			ch := ui.Icon(c, icon.Must("chevron-down")).Size(16, 16).TextColor(t.TextMuted)
+			ch := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			ch.Rotate(180 * ch.AnimateTo("turn", unit(*open), ui.Snappy))
 		})
 		layout.Collapse(c, *open, func() {

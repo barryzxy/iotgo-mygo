@@ -1,6 +1,7 @@
 package chat
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 	"unicode/utf8"
 
@@ -46,7 +47,7 @@ func Composer(c *ui.Context, draft *string, onSend func(text string), o Composer
 		send = kit.Press(ui.ButtonBase(c).Label(o.Send).Tooltip(o.Send).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999)).
 			Disabled(blank)
 		send.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy)).
-			TextColor(t.AccentText).Children(func() { ui.Icon(c, icon.Must("send")).Size(16, 16) })
+			TextColor(t.AccentText).Children(func() { ui.Icon(c, icon.Must("send")).Size(theme.IconSizePx, theme.IconSizePx) })
 	})
 	if kit.Clicked(attach, sound.Tap) {
 		kit.Log("Composer", "attach")

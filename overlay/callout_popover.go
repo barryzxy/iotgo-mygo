@@ -29,7 +29,7 @@ func CalloutPopover(c *ui.Context, anchor ui.Element, open *bool, tone feedback.
 			kit.Arrive(edge, ui.Pose{Fade: 1}, 120*time.Millisecond)
 			ui.Column(c).Grow(1).Padding(theme.InsetCard.Pad(c)).Gap(t.Space(1.5)).Children(func() {
 				ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, icon.Must(glyph)).Size(16, 16).TextColor(ink)
+					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(ink)
 					ui.Text(c, title).Bold()
 				})
 				if text != "" {

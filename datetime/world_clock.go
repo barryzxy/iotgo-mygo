@@ -2,6 +2,7 @@ package datetime
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 	"time"
 
@@ -58,7 +59,7 @@ func WorldClock(c *ui.Context, zones []Zone, o WorldClockOptions) ui.Element {
 			}
 			row := ui.Row(c).Key(z.Name).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2), 0)
 			kit.Arrive(row, ui.Pose{Y: t.Space(2), Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
-				ui.Icon(c, icon.Must(sky)).Size(16, 16).TextColor(t.TextMuted).ContentTransition(ui.ContentTransition{})
+				ui.Icon(c, icon.Must(sky)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted).ContentTransition(ui.ContentTransition{})
 				ui.Column(c).Grow(1).Children(func() {
 					ui.Text(c, z.Name).FontWeight(500)
 					kit.Muted(c, offset)

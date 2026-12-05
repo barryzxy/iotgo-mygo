@@ -2,6 +2,7 @@ package chat
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -35,7 +36,7 @@ func HoldToRecord(c *ui.Context, label string, recording *bool, onCancel func(),
 			fg, bg = t.AccentText, t.Danger
 		}
 		btn.TextColor(btn.AnimateColor("fg", fg, ui.Snappy)).Background(btn.AnimateColor("bg", bg, ui.Snappy)).
-			Children(func() { ui.Icon(c, icon.Must("mic")).Size(16, 16) })
+			Children(func() { ui.Icon(c, icon.Must("mic")).Size(theme.IconSizePx, theme.IconSizePx) })
 		if *recording {
 			hint := kit.Muted(c, o.CancelHint).FontSize(t.Rem(0.8))
 			kit.Arrive(hint, ui.Pose{Fade: 1}, 0)

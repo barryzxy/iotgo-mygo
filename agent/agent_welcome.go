@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -81,7 +82,7 @@ func AgentWelcome(c *ui.Context, greeting string, prompts []Suggestion, capabili
 				b.Background(b.AnimateColor("bg", t.Background.Mix(t.Accent.Alpha(0.08), unit(on)), ui.Snappy))
 				b.Children(func() {
 					ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-						ui.Icon(c, icon.Must(p.Icon)).Size(16, 16).TextColor(t.Accent)
+						ui.Icon(c, icon.Must(p.Icon)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 						ui.Text(c, p.Text).FontSize(t.Rem(0.9)).Shrink(0).MaxWidth(t.Space(44)).Wrap()
 					})
 				})

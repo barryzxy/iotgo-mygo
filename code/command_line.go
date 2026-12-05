@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 	"unicode/utf8"
 
@@ -110,7 +111,7 @@ func CommandLine(c *ui.Context, label string, history []Command, draft *string, 
 			})
 			send = kit.Press(ui.ButtonBase(c).Label(o.Run).Tooltip(o.Run).Size(t.Space(7), t.Space(7)).Shrink(0).Center().Radius(999)).Disabled(blank)
 			send.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy)).
-				TextColor(t.AccentText).Children(func() { ui.Icon(c, icon.Must("play")).Size(16, 16) })
+				TextColor(t.AccentText).Children(func() { ui.Icon(c, icon.Must("play")).Size(theme.IconSizePx, theme.IconSizePx) })
 		})
 	})
 	if *moved {

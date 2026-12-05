@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 	"strings"
 
@@ -43,7 +44,7 @@ func StackTrace(c *ui.Context, message string, list []StackFrame, open *bool, o 
 	root.Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(2.5), t.Space(3)).Background(t.Danger.Alpha(0.08)).
 			BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			ui.Icon(c, icon.Must("circle-x")).Size(16, 16).Shrink(0).TextColor(t.Danger)
+			ui.Icon(c, icon.Must("circle-x")).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0).TextColor(t.Danger)
 			ui.Text(c, message).Font("monospace").FontSize(t.Rem(0.8)).Bold().TextColor(t.Danger).Grow(1).MinWidth(0).Wrap()
 		})
 		ui.Column(c).FillWidth().Padding(t.Space(1), 0).Children(func() {

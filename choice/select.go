@@ -1,6 +1,7 @@
 package choice
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 	"strings"
 
@@ -105,7 +106,7 @@ func typedSelect[T comparable](c *ui.Context, label string, o SelectOptions[T], 
 		var pick T
 		found := false
 		ui.Row(c).Gap(t.Space(2)).Padding(t.Space(1.5), t.Space(2.5)).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			ui.Icon(c, icon.Must("search")).Size(16, 16).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("search")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			c.Key("filter")
 			in := ui.TextInputBase(c, query).Grow(1).Label(o.Placeholder).Placeholder(o.Placeholder).AutoFocus()
 			if in.Submitted() && len(matches) > 0 {

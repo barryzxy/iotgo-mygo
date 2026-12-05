@@ -2,6 +2,7 @@ package dashboard
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -56,7 +57,7 @@ func Scorecard(c *ui.Context, goals []ScoreGoal, o ScorecardOptions) ui.Element 
 				row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2), 0).
 					BorderWidth(0, 0, 1, 0).BorderColor(t.Border.Alpha(unit(i < len(goals)-1)))
 				kit.Stagger(c, list, row, i).Children(func() {
-					ui.Icon(c, icon.Must(glyph)).Size(16, 16).Shrink(0).TextColor(ink)
+					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0).TextColor(ink)
 					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(1)).Children(func() {
 						ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 							ui.Text(c, goal.Label).Bold().FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()

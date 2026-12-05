@@ -2,6 +2,7 @@ package navigation
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -35,7 +36,7 @@ func ToTop(c *ui.Context, label string, st *ui.ScrollState, o ToTopOptions) (roo
 		up = kit.Press(ui.ButtonBase(c).Label(label).Tooltip(label).Size(t.Space(10), t.Space(10)).Center().Radius(999)).
 			Transition(ui.ElementTransition{Enter: &ui.Motion{Y: t.Space(4)}, Exit: &ui.Motion{Y: t.Space(4)}})
 		up.Background(t.Background).Border(1, t.Border).Shadow(0, 2, 8, 0, kit.Shade(0.12)).Children(func() {
-			ui.Icon(c, icon.Must("arrow-up")).Size(16, 16)
+			ui.Icon(c, icon.Must("arrow-up")).Size(theme.IconSizePx, theme.IconSizePx)
 		})
 		if kit.Clicked(up, sound.Tap) {
 			st.ScrollTo(st.X, 0, ui.Smooth)

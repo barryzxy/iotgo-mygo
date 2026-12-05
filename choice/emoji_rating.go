@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -43,7 +44,7 @@ func EmojiRating(c *ui.Context, label string, value *int, o EmojiRatingOptions) 
 				if on {
 					pose.Scale = 1.5
 				}
-				ui.Icon(c, icon.Must(face)).Size(16, 16).AnimatePose(pose, ui.Bouncy)
+				ui.Icon(c, icon.Must(face)).Size(theme.IconSizePx, theme.IconSizePx).AnimatePose(pose, ui.Bouncy)
 			})
 			changed = kit.Changed(b, sound.Select) || changed
 		}

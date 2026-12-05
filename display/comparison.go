@@ -3,6 +3,7 @@ package display
 import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,7 @@ func Comparison(c *ui.Context, before, after float64) ui.Element {
 	}
 	return ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 		kit.Muted(c, formatNumber(c, before))
-		ui.Icon(c, icon.Must("arrow-right")).Size(16, 16).TextColor(t.TextMuted)
+		ui.Icon(c, icon.Must("arrow-right")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 		kit.Numeric(c, formatNumber(c, after)).TextColor(color).Bold()
 	})
 }

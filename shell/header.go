@@ -1,6 +1,7 @@
 package shell
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"runtime"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -132,7 +133,7 @@ func (f *Frame) toggleButton(c *ui.Context, label string, open bool) ui.Element 
 	size := max(28, t.Rem(2))
 	b := kit.Press(ui.ButtonBase(c).Label(label).Tooltip(label).Size(size, size).Center().Radius(t.Radius))
 	b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
-	b.Children(func() { ui.Icon(c, icon.Must(name)).Size(16, 16) })
+	b.Children(func() { ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx) })
 	return b
 }
 

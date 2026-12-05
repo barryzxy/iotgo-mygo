@@ -2,6 +2,7 @@ package data
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -49,10 +50,10 @@ func CompareTable(c *ui.Context, label string, plans []string, features []Featur
 					return
 				}
 				if !f.Has[col-1] {
-					ui.Icon(c, icon.Must("minus")).Size(16, 16).TextColor(t.TextMuted).Label(o.No)
+					ui.Icon(c, icon.Must("minus")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted).Label(o.No)
 					return
 				}
-				mark := ui.Box(c).Size(16, 16).Role(ui.RoleImage).Label(o.Yes)
+				mark := ui.Box(c).Size(theme.IconSizePx, theme.IconSizePx).Role(ui.RoleImage).Label(o.Yes)
 				k := mark.Keyframes("draw", []ui.Keyframe{{Value: 0}, {At: 400 * time.Millisecond, Value: 1, Ease: ui.EaseOut}},
 					ui.KeyframeOptions{Delay: time.Duration(r*len(plans)+col) * 40 * time.Millisecond})
 				mark.Draw(func(p *ui.Painter, b ui.Rect) {

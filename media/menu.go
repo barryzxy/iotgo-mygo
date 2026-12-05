@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,7 @@ func opener(c *ui.Context, name, text string, open bool) ui.Element {
 	b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered() || open)), ui.Snappy))
 	return b.Children(func() {
 		kit.Numeric(c, text).ContentTransition(ui.ContentTransition{})
-		ui.Icon(c, icon.Must("chevron-down")).Size(16, 16).AnimatePose(ui.Pose{Rotate: 180 * unit(open)}, ui.Snappy)
+		ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx).AnimatePose(ui.Pose{Rotate: 180 * unit(open)}, ui.Snappy)
 	})
 }
 
@@ -48,9 +49,9 @@ func menu(c *ui.Context, trigger ui.Element, component, label string, names []st
 					item.AutoFocus()
 				}
 				item.Background(item.AnimateColor("bg", t.SurfaceHover.Alpha(unit(item.Hovered())), ui.Snappy)).Children(func() {
-					ui.Box(c).Size(16, 16).Shrink(0).Children(func() {
+					ui.Box(c).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0).Children(func() {
 						if on {
-							kit.Arrive(ui.Icon(c, icon.Must("check")).Size(16, 16).TextColor(t.Accent), ui.Pose{Scale: 0.4, Fade: 1}, 0)
+							kit.Arrive(ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent), ui.Pose{Scale: 0.4, Fade: 1}, 0)
 						}
 					})
 					ui.Text(c, name).SingleLine()

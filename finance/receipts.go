@@ -2,6 +2,7 @@ package finance
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -60,7 +61,7 @@ func Receipts(c *ui.Context, receipts []Receipt, currency string, o ReceiptsOpti
 				kit.Stagger(c, list, row, i).Children(func() {
 					ui.Box(c).Size(t.Space(8), t.Space(10)).Shrink(0).Center().Radius(t.Space(1)).Background(t.Surface).
 						Border(1, t.Border).TextColor(palette(t, i)).Children(func() {
-						ui.Icon(c, icon.Must("receipt-text")).Size(16, 16)
+						ui.Icon(c, icon.Must("receipt-text")).Size(theme.IconSizePx, theme.IconSizePx)
 					})
 					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
 						ui.Text(c, r.Merchant).Bold().FontSize(t.Rem(0.85)).FillWidth().SingleLine()

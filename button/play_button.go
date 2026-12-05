@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,7 +30,7 @@ func PlayButton(c *ui.Context, playing *bool, o PlayButtonOptions) ui.Element {
 		if *playing {
 			name = "pause"
 		}
-		ui.Icon(c, icon.Must(name)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+		ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 	})
 	if root.Clicked() {
 		*playing = !*playing

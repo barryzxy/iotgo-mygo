@@ -1,6 +1,7 @@
 package button
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 	"time"
 
@@ -106,7 +107,7 @@ func HoldDelete(c *ui.Context, onDelete func(), o HoldDeleteOptions) ui.Element 
 			if done {
 				name, text = "check", "Deleted"
 			}
-			sym := ui.Icon(c, icon.Must(name)).Size(16, 16).TextColor(t.Danger)
+			sym := ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Danger)
 			if near := (fill - 0.7) / 0.3; near > 0 && !done {
 				// Tremble harder as the hold nears its end; scale 0..100 to degrees.
 				amp := o.Shake / 100 * 14 * near

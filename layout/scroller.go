@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,7 @@ func Scroller(c *ui.Context, content func()) (root, back, forward ui.Element) {
 	root.Children(func() {
 		arrow := func(glyph, label string, off bool) ui.Element {
 			b := ui.Button(c, "").Label(label).Disabled(off).Children(func() {
-				ui.Icon(c, icon.Must(glyph)).Size(16, 16)
+				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
 			})
 			return kit.Press(b)
 		}

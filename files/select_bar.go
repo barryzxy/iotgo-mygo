@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -42,7 +43,7 @@ func SelectBar(c *ui.Context, count int, action *SelectAction, o SelectBarOption
 	kit.Arrive(root, ui.Pose{Y: t.Space(4), Scale: 0.96, Fade: 1}, 0)
 	root.Children(func() {
 		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Padding(0, t.Space(2), 0, 0).Children(func() {
-			ui.Icon(c, icon.Must("square-check")).Size(16, 16).TextColor(t.Accent)
+			ui.Icon(c, icon.Must("square-check")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 			ui.Text(c, fmt.Sprintf(o.Format, count)).FontSize(t.Rem(0.85)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 		ui.Box(c).Size(1, t.Space(5)).Background(fg.Alpha(0.2))

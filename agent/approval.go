@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -58,7 +59,7 @@ func Approval(c *ui.Context, tool, action, reason string, decision *Decision, o 
 				}
 				done := ui.Row(c).Key(*decision).Gap(t.Space(1.5)).AlignItems(ui.Center).TextColor(ink)
 				kit.Arrive(done, ui.Pose{Y: t.Space(1), Fade: 1}, 0).Children(func() {
-					ui.Icon(c, icon.Must(glyph)).Size(16, 16)
+					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
 					ui.Text(c, text).Bold()
 				})
 				return

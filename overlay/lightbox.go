@@ -50,7 +50,7 @@ func Lightbox(c *ui.Context, label string, images []*ui.Bitmap, captions []strin
 	arrow := func(name, glyph string, off bool) bool {
 		b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(11), t.Space(11)).Shrink(0).Center().Radius(999)).Disabled(off)
 		b.Background(b.AnimateColor("bg", ink.Alpha(0.12+0.12*unit(b.Hovered())), ui.Snappy)).TextColor(ink).
-			Children(func() { ui.Icon(c, icon.Must(glyph)).Size(16, 16) })
+			Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 		return b.Clicked()
 	}
 	if *open {

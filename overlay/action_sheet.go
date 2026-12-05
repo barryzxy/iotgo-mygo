@@ -34,7 +34,7 @@ func ActionSheet(c *ui.Context, title string, actions []MenuItem, chosen *int, o
 				b := row(a.Label)
 				b.Children(func() {
 					if a.Icon != "" {
-						ui.Icon(c, icon.Must(a.Icon)).Size(16, 16)
+						ui.Icon(c, icon.Must(a.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 					}
 					ui.Text(c, a.Label).Grow(1).SingleLine()
 				})

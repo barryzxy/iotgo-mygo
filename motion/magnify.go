@@ -1,6 +1,7 @@
 package motion
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -70,7 +71,7 @@ func Magnify(c *ui.Context, items []MagnifyItem, picked *int, o MagnifyOptions) 
 				b := ui.ButtonBase(c).Label(it.Label).Size(size, size).Radius(t.Radius).Center().
 					TransformOrigin(0.5, 1).Tooltip(it.Label)
 				k := b.AnimateTo("scale", s, ui.Snappy)
-				b.Scale(k, k).Children(func() { ui.Icon(c, icon.Must(it.Icon)).Size(16, 16) })
+				b.Scale(k, k).Children(func() { ui.Icon(c, icon.Must(it.Icon)).Size(theme.IconSizePx, theme.IconSizePx) })
 				if kit.Clicked(b, sound.Tap) {
 					*picked = i
 					root.SetChanged()

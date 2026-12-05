@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -26,7 +27,7 @@ func SearchInput(c *ui.Context, value *string, o SearchInputOptions) ui.Element 
 		Background(t.Background).Border(1, t.Border)
 	cleared := ui.Local(root, "cleared", func() bool { return false })
 	return root.Children(func() {
-		ui.Icon(c, icon.Must("search")).Size(16, 16).TextColor(t.TextMuted)
+		ui.Icon(c, icon.Must("search")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 		in := ui.TextInputBase(c, value).Grow(1).Placeholder(o.Placeholder).Padding(t.Space(2), 0)
 		in.OnTextKey(func(k ui.TextKey) bool {
 			if k.Key != ui.KeyEscape || k.Text() == "" {
@@ -46,7 +47,7 @@ func SearchInput(c *ui.Context, value *string, o SearchInputOptions) ui.Element 
 		if *value != "" {
 			clear := ui.ButtonBase(c).Key("clear").Label("Clear search").Padding(t.Space(1)).TextColor(t.TextMuted)
 			kit.Arrive(kit.Press(clear), ui.Pose{Scale: 0.5, Fade: 1}, 0).Children(func() {
-				ui.Icon(c, icon.Must("x")).Size(16, 16)
+				ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
 			})
 			if kit.Clicked(clear, sound.Close) {
 				*value = ""

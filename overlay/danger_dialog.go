@@ -2,6 +2,7 @@ package overlay
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -28,7 +29,7 @@ func DangerDialog(c *ui.Context, title, text string, open *bool, o DangerDialogO
 		ui.Row(c).Gap(t.Space(3)).AlignItems(ui.Start).Children(func() {
 			badge := ui.Box(c).Size(t.Space(10), t.Space(10)).Shrink(0).Center().Radius(999).Background(t.Danger.Alpha(0.12))
 			kit.Arrive(badge, ui.Pose{Scale: 0.6, Fade: 1}, 0).Children(func() {
-				ui.Icon(c, icon.Must("triangle-alert")).Size(16, 16).TextColor(t.Danger)
+				ui.Icon(c, icon.Must("triangle-alert")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Danger)
 			})
 			ui.Column(c).Grow(1).Gap(t.Space(1.5)).Children(func() {
 				ui.Text(c, title).Bold().FontSize(t.Rem(1.1))

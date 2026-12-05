@@ -3,6 +3,7 @@ package display
 import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,7 @@ func Thumbnail(c *ui.Context, image *ui.Bitmap, iconName string) ui.Element {
 			return
 		}
 		c.Key("icon")
-		kit.Arrive(ui.Icon(c, icon.Must(iconName)).Size(16, 16).TextColor(t.TextMuted), ui.Pose{Fade: 1}, 0)
+		kit.Arrive(ui.Icon(c, icon.Must(iconName)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted), ui.Pose{Fade: 1}, 0)
 	})
 	return kit.Arrive(root, ui.Pose{Fade: 1}, 0)
 }

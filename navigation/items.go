@@ -48,7 +48,7 @@ func navList(c *ui.Context, component string, id uint64, list []NavItem, active 
 				return ui.Box(c).Radius(t.Radius).Background(t.Accent.Alpha(0.12)).Transition(glide(id))
 			}, func() ui.Element {
 				return ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetRow.Pad(c)).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, icon.Must(it.Icon)).Size(16, 16)
+					ui.Icon(c, icon.Must(it.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 					ui.Text(c, it.Label).SingleLine().Opacity(1 - narrow)
 				})
 			})

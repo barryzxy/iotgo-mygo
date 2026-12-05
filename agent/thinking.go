@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 	"time"
 
@@ -30,7 +31,7 @@ func Thinking(c *ui.Context, since time.Time, o ThinkingOptions) ui.Element {
 	took := max(0, c.Now().Sub(since))
 	c.After(time.Second - took%time.Second)
 	return root.Children(func() {
-		brain := ui.Icon(c, icon.Must("brain")).Size(16, 16).TextColor(t.Accent)
+		brain := ui.Icon(c, icon.Must("brain")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 		ph := float64(brain.Loop("pulse", 1400*time.Millisecond, ui.Linear))
 		s := float32(1 + 0.08*math.Sin(2*math.Pi*ph))
 		brain.Scale(s, s)

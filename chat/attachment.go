@@ -2,6 +2,7 @@ package chat
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -22,7 +23,7 @@ func Attachment(c *ui.Context, name string, bytes int64) ui.Element {
 	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
 	root.Children(func() {
 		ui.Box(c).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(t.Radius).Background(t.Accent.Alpha(0.12)).
-			TextColor(t.Accent).Children(func() { ui.Icon(c, icon.Must("file")).Size(16, 16) })
+			TextColor(t.Accent).Children(func() { ui.Icon(c, icon.Must("file")).Size(theme.IconSizePx, theme.IconSizePx) })
 		ui.Column(c).Children(func() {
 			ui.Text(c, name).Bold().SingleLine()
 			typography.Bytes(c, bytes).FontSize(t.Rem(0.8)).TextColor(t.TextMuted)

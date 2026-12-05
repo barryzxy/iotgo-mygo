@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -61,7 +62,7 @@ func EvalScore(c *ui.Context, label string, checks []EvalCheck, o EvalScoreOptio
 			kit.Arrive(row, ui.Pose{Y: t.Space(1), Fade: 1}, time.Duration(i)*40*time.Millisecond)
 			fill := row.AnimateTo("fill", float32(k.Score), ui.Smooth) * g
 			row.Children(func() {
-				ui.Icon(c, icon.Must(glyph)).Size(16, 16).TextColor(ink)
+				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(ink)
 				ui.Text(c, k.Name).FontSize(t.Rem(0.85)).Width(t.Space(34)).Shrink(0).SingleLine()
 				track := ui.Box(c).Grow(1).Height(t.Space(2)).Radius(999).Background(t.Surface)
 				track.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {

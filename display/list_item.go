@@ -31,7 +31,7 @@ func ListItem(c *ui.Context, title, subtitle string, o ListItemOptions, trailing
 	}
 	root.Background(root.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
 		if o.Icon != "" {
-			ui.Icon(c, icon.Must(o.Icon)).Size(16, 16).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must(o.Icon)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 		}
 		ui.Column(c).Grow(1).Gap(t.Space(0.5)).Children(func() {
 			ui.Text(c, title)

@@ -2,6 +2,7 @@ package overlay
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -48,7 +49,7 @@ func ShareSheet(c *ui.Context, title, link string, targets []ShareTarget, chosen
 				b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
 					ui.Column(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
 						ui.Box(c).Size(t.Space(12), t.Space(12)).Center().Radius(999).Background(t.Accent.Alpha(0.12)).Children(func() {
-							ui.Icon(c, icon.Must(s.Icon)).Size(16, 16).TextColor(t.Accent)
+							ui.Icon(c, icon.Must(s.Icon)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 						})
 						ui.Text(c, s.Label).FontSize(t.Rem(0.8)).SingleLine()
 					})

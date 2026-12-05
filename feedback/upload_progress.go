@@ -2,6 +2,7 @@ package feedback
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -38,7 +39,7 @@ func UploadProgress(c *ui.Context, uploads []Upload) ui.Element {
 				if u.Progress == 1 {
 					glyph, tint = "circle-check", t.Success
 				}
-				ui.Icon(c, icon.Must(glyph)).Size(16, 16).TextColor(tint).ContentTransition(ui.ContentTransition{})
+				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(tint).ContentTransition(ui.ContentTransition{})
 				ui.Column(c).Grow(1).Gap(t.Space(1)).Children(func() {
 					ui.Row(c).Children(func() {
 						ui.Text(c, u.Name).Grow(1).MaxLines(1)

@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -24,7 +25,7 @@ func Recently(c *ui.Context, label string, products []Product, currency string) 
 	root := ui.Column(c).FillWidth().Gap(t.Space(2.5)).Role(ui.RoleGroup)
 	root.Children(func() {
 		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, icon.Must("history")).Size(16, 16).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("history")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			ui.Text(c, label).Bold().Shrink(0)
 			kit.Chip(c, fmt.Sprint(len(products)), t.TextMuted)
 		})

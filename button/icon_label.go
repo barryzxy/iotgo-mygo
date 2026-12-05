@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,7 @@ func IconLabel(c *ui.Context, label, iconName string) ui.Element {
 		bg = t.SurfaceHover
 	}
 	b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Border(1, t.Border).Children(func() {
-		glyph := ui.Icon(c, icon.Must(iconName)).Size(16, 16)
+		glyph := ui.Icon(c, icon.Must(iconName)).Size(theme.IconSizePx, theme.IconSizePx)
 		glyph.Translate(glyph.AnimateTo("nudge", 2*unit(b.Hovered()), ui.Snappy), 0)
 		ui.Text(c, label).SingleLine()
 	})

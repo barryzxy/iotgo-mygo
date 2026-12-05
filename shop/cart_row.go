@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -57,7 +58,7 @@ func CartRow(c *ui.Context, item *CartItem, currency string, removed *bool, o Ca
 		remove := kit.Press(ui.ButtonBase(c).Label(o.Remove).Tooltip(o.Remove).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999))
 		remove.Background(remove.AnimateColor("bg", t.Danger.Alpha(0.12*unit(remove.Hovered())), ui.Snappy)).
 			TextColor(remove.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(remove.Hovered())), ui.Snappy)).
-			Children(func() { ui.Icon(c, icon.Must("trash-2")).Size(16, 16) })
+			Children(func() { ui.Icon(c, icon.Must("trash-2")).Size(theme.IconSizePx, theme.IconSizePx) })
 		if remove.Clicked() {
 			*removed = true
 			root.SetChanged()

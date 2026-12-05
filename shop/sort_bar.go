@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -40,10 +41,10 @@ func SortBar(c *ui.Context, count int, sort *string, choices []string, o SortBar
 			Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius).Border(1, t.Border).Expanded(*open))
 		trigger.Background(trigger.AnimateColor("bg", t.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy))
 		trigger.Children(func() {
-			ui.Icon(c, icon.Must("arrow-down-wide-narrow")).Size(16, 16).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("arrow-down-wide-narrow")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			kit.Muted(c, o.Sort).FontSize(t.Rem(0.85)).Shrink(0)
 			ui.Text(c, *sort).FontSize(t.Rem(0.85)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{})
-			chev := ui.Icon(c, icon.Must("chevron-down")).Size(16, 16).TextColor(t.TextMuted)
+			chev := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			chev.Rotate(180 * chev.AnimateTo("turn", unit(*open), ui.Snappy))
 		})
 		if trigger.Clicked() {

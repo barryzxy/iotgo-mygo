@@ -41,7 +41,7 @@ func heading(c *ui.Context, title, closeLabel string) (shut ui.Element) {
 		ui.Text(c, title).Bold().FontSize(t.Rem(1.1)).Grow(1).SingleLine()
 		shut = kit.Press(ui.ButtonBase(c).Label(closeLabel).Tooltip(closeLabel).Size(t.Space(8), t.Space(8)).Center().Radius(t.Radius))
 		shut.Background(shut.AnimateColor("bg", t.SurfaceHover.Alpha(unit(shut.Hovered())), ui.Snappy)).Children(func() {
-			ui.Icon(c, icon.Must("x")).Size(16, 16)
+			ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
 		})
 	})
 	return shut
@@ -117,7 +117,7 @@ func entries(c *ui.Context, items []MenuItem, on int, pick func(i int)) {
 				n := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center)
 				if it.Icon != "" {
 					n.Children(func() {
-						ui.Icon(c, icon.Must(it.Icon)).Size(16, 16).TextColor(ink)
+						ui.Icon(c, icon.Must(it.Icon)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(ink)
 					})
 				}
 				n.Children(func() {

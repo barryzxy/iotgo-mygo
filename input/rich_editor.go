@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/richtext"
 )
@@ -33,7 +34,7 @@ func RichEditor(c *ui.Context, doc *richtext.Document) ui.Element {
 					bg = t.Accent.Alpha(0.14)
 				}
 				kit.Press(button).Background(button.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
-					ui.Icon(c, icon.Must(action.icon)).Size(16, 16)
+					ui.Icon(c, icon.Must(action.icon)).Size(theme.IconSizePx, theme.IconSizePx)
 				})
 				if kit.Clicked(button, sound.Toggle) {
 					action.run()

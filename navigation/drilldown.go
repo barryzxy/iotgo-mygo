@@ -48,7 +48,7 @@ func Drilldown(c *ui.Context, label string, list []Node, chosen *string, trail *
 					up := kit.Press(ui.ButtonBase(c).Label(o.Back).FillWidth().Radius(t.Radius))
 					up.Background(up.AnimateColor("bg", t.SurfaceHover.Alpha(unit(up.Hovered())), ui.Snappy)).Children(func() {
 						ui.Row(c).Gap(t.Space(2)).Padding(theme.InsetBar.Pad(c)).AlignItems(ui.Center).TextColor(t.Accent).Children(func() {
-							ui.Icon(c, icon.Must("chevron-left")).Size(16, 16)
+							ui.Icon(c, icon.Must("chevron-left")).Size(theme.IconSizePx, theme.IconSizePx)
 							ui.Text(c, (*trail)[len(*trail)-1]).Bold().SingleLine()
 						})
 					})
@@ -64,7 +64,7 @@ func Drilldown(c *ui.Context, label string, list []Node, chosen *string, trail *
 						ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 							ui.Text(c, n.Label).Grow(1).SingleLine()
 							if n.Children != nil {
-								ui.Icon(c, icon.Must("chevron-right")).Size(16, 16).TextColor(t.TextMuted)
+								ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 							}
 						})
 					})

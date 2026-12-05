@@ -42,7 +42,7 @@ func RangeBar(c *ui.Context, start, end *time.Time, compare *bool, o RangeBarOpt
 			c.Key(i)
 			b := kit.Press(ui.ButtonBase(c).Label(action.name).Tooltip(action.name).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999))
 			b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
-			b.Children(func() { ui.Icon(c, icon.Must(action.glyph)).Size(16, 16) })
+			b.Children(func() { ui.Icon(c, icon.Must(action.glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 			if b.Clicked() {
 				*start, *end = start.AddDate(0, 0, action.days), end.AddDate(0, 0, action.days)
 				root.SetChanged()

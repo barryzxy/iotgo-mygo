@@ -1,6 +1,7 @@
 package button
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -37,7 +38,7 @@ func SpeedDial(c *ui.Context, open *bool, actions []SpeedDialAction, selected *i
 				a.Delay = time.Duration(i) * 30 * time.Millisecond
 				b.Transition(ui.ElementTransition{Animation: &a, Enter: &ui.Motion{Y: 8}, Exit: &ui.Motion{Y: 8}}).
 					Children(func() {
-						ui.Icon(c, icon.Must(action.Icon)).Size(16, 16)
+						ui.Icon(c, icon.Must(action.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 						ui.Text(c, action.Label).SingleLine()
 					})
 				if kit.Clicked(b, sound.Tap) {

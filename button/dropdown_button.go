@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -26,7 +27,7 @@ func DropdownButton(c *ui.Context, label string, items []string, open *bool, sel
 	}
 	root.Children(func() {
 		ui.Text(c, label).SingleLine()
-		chevron := ui.Icon(c, icon.Must("chevron-down")).Size(16, 16)
+		chevron := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
 		chevron.Rotate(chevron.AnimateTo("flip", 180*unit(*open), ui.Snappy))
 	})
 	panel := ui.Popover(c, root, open, func() {

@@ -2,6 +2,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -46,7 +47,7 @@ func ErrorOverlay(c *ui.Context, title, detail string, open *bool, o ErrorOverla
 		panel.Children(func() {
 			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(2), t.Space(2), t.Space(3)).
 				Background(t.Danger.Alpha(0.08)).Children(func() {
-				ui.Icon(c, icon.Must("circle-x")).Size(16, 16).Shrink(0).TextColor(t.Danger)
+				ui.Icon(c, icon.Must("circle-x")).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0).TextColor(t.Danger)
 				ui.Text(c, title).Bold().TextColor(t.Danger).Grow(1).MinWidth(0).SingleLine()
 				shut = round(c, o.Close, "x").Size(t.Space(7), t.Space(7))
 			})

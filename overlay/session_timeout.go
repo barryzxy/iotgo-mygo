@@ -2,6 +2,7 @@ package overlay
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -47,7 +48,7 @@ func SessionTimeout(c *ui.Context, deadline time.Time, open *bool, o SessionTime
 	}
 	if dialog(c, open, t.Space(90), func() {
 		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			clock := ui.Icon(c, icon.Must("timer")).Size(16, 16).TextColor(t.Warning)
+			clock := ui.Icon(c, icon.Must("timer")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Warning)
 			clock.Rotate(12 * (clock.Loop("tick", time.Second, ui.Bounce(ui.EaseInOut)) - 0.5))
 			ui.Text(c, o.Title).Bold().FontSize(t.Rem(1.1))
 		})

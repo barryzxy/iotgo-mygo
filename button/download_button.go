@@ -1,6 +1,7 @@
 package button
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -31,7 +32,7 @@ func progressButton(c *ui.Context, label string, progress float64) ui.Element {
 	}))
 	return root.Children(func() {
 		if progress >= 1 {
-			ui.Icon(c, icon.Must("check")).Size(16, 16).ContentTransition(ui.ContentTransition{})
+			ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 		} else {
 			ui.Text(c, label).SingleLine()
 		}

@@ -25,7 +25,7 @@ func BottomTabs(c *ui.Context, label string, list []NavItem, active *int) ui.Ele
 			}
 			b.TextColor(b.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
 				ui.Column(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
-					ic := ui.Icon(c, icon.Must(it.Icon)).Size(16, 16)
+					ic := ui.Icon(c, icon.Must(it.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 					k := ic.AnimateTo("lift", unit(i == shown), ui.Bouncy)
 					ic.Translate(0, -t.Space(0.5)*k).Scale(1+0.15*k, 1+0.15*k)
 					ui.Text(c, it.Label).FontSize(t.Rem(0.75)).SingleLine()

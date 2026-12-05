@@ -2,6 +2,7 @@ package navigation
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -59,7 +60,7 @@ func RecentNav(c *ui.Context, label string, r *ui.Router, open *bool, o RecentNa
 		trigger := kit.Press(ui.ButtonBase(c).Label(o.Recent).Gap(t.Space(1.5)).Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius)).Expanded(*open)
 		trigger.Background(trigger.AnimateColor("bg", t.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
 			ui.Text(c, now.title).Bold().SingleLine().ContentTransition(ui.ContentTransition{})
-			chev := ui.Icon(c, icon.Must("chevron-down")).Size(16, 16)
+			chev := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
 			chev.Rotate(180 * chev.AnimateTo("turn", unit(*open), ui.Snappy))
 		})
 		popup(c, trigger, open, func() {

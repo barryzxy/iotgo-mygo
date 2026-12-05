@@ -2,6 +2,7 @@ package navigation
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -44,7 +45,7 @@ func StepperNav(c *ui.Context, label string, steps []Step, current *int) ui.Elem
 						dot := ui.Box(c).Size(t.Space(7), t.Space(7)).Shrink(0).Center().Radius(999).Border(2, b.AnimateColor("edge", edge, ui.Snappy))
 						dot.Background(dot.AnimateColor("bg", bg, ui.Snappy)).TextColor(dot.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
 							if done {
-								ui.Icon(c, icon.Must("check")).Size(16, 16).ContentTransition(ui.ContentTransition{})
+								ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 							} else {
 								kit.Numeric(c, strconv.Itoa(i+1)).Bold().FontSize(t.Rem(0.8)).ContentTransition(ui.ContentTransition{})
 							}

@@ -2,6 +2,7 @@ package geo
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 	"strconv"
 
@@ -124,7 +125,7 @@ func RegionSelect(c *ui.Context, countries []Country, country, region *string, o
 func regionFlag(c *ui.Context, name string, t *ui.Theme) {
 	if code, ok := flag.CodeByName(name); ok {
 		if svg := flag.Get(code); svg != nil {
-			ui.Icon(c, svg).Size(16, 16)
+			ui.Icon(c, svg).Size(theme.IconSizePx, theme.IconSizePx)
 			return
 		}
 	}

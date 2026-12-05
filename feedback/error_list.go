@@ -39,7 +39,7 @@ func ErrorList(c *ui.Context, errors []FormError, o ErrorListOptions) ui.Element
 	kit.Arrive(root, ui.Pose{Y: -t.Space(1.5), Fade: 1}, 0)
 	return root.Children(func() {
 		ui.Row(c).Gap(t.Space(2)).Margin(0, 0, t.Space(1), 0).Children(func() {
-			ui.Icon(c, icon.Must("circle-alert")).Size(16, 16).TextColor(t.Danger)
+			ui.Icon(c, icon.Must("circle-alert")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Danger)
 			ui.Text(c, o.Title).Bold()
 		})
 		for i, e := range errors {
@@ -50,7 +50,7 @@ func ErrorList(c *ui.Context, errors []FormError, o ErrorListOptions) ui.Element
 				fg = t.Danger
 			}
 			b.TextColor(b.AnimateColor("fg", fg, quick)).Children(func() {
-				ui.Icon(c, icon.Must("arrow-right")).Size(16, 16)
+				ui.Icon(c, icon.Must("arrow-right")).Size(theme.IconSizePx, theme.IconSizePx)
 				ui.Text(c, e.Message).Underline()
 			})
 			if kit.Clicked(b, sound.Tap) {

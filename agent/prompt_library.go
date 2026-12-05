@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 	"time"
 
@@ -53,7 +54,7 @@ func PromptLibrary(c *ui.Context, label string, prompts []SavedPrompt, query *st
 			if len(hits) == 0 {
 				empty := ui.Column(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(6))
 				kit.Arrive(empty, ui.Pose{Fade: 1}, 0).Children(func() {
-					ui.Icon(c, icon.Must("search-x")).Size(16, 16).TextColor(t.TextMuted)
+					ui.Icon(c, icon.Must("search-x")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 					kit.Muted(c, o.Empty)
 				})
 				return
@@ -71,7 +72,7 @@ func PromptLibrary(c *ui.Context, label string, prompts []SavedPrompt, query *st
 				}
 				b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
 					ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-						ui.Icon(c, icon.Must("message-square-text")).Size(16, 16).TextColor(t.Accent)
+						ui.Icon(c, icon.Must("message-square-text")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 						ui.Text(c, p.Title).Bold().Grow(1).SingleLine()
 						if p.Tag != "" {
 							tag(c, p.Tag)

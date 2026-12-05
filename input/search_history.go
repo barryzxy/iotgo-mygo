@@ -1,6 +1,7 @@
 package input
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -63,7 +64,7 @@ func SearchHistory(c *ui.Context, query *string, history *[]string, o SearchHist
 						kit.Log("SearchHistory", "selected", "index", i)
 					}
 					remove := ui.ButtonBase(c).Label("Remove " + item).Padding(t.Space(1)).TextColor(t.TextMuted)
-					remove.Children(func() { ui.Icon(c, icon.Must("x")).Size(16, 16) })
+					remove.Children(func() { ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx) })
 					if kit.Clicked(remove, sound.Delete) {
 						*history = append((*history)[:i], (*history)[i+1:]...)
 						root.SetChanged()

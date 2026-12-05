@@ -1,6 +1,7 @@
 package choice
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 	"strconv"
 
@@ -53,7 +54,7 @@ func Transfer(c *ui.Context, left, right *[]string, o TransferOptions) ui.Elemen
 				}
 				row.Background(row.AnimateColor("bg", bg, quick)).Children(func() {
 					ui.Text(c, item).SingleLine().Grow(1)
-					ui.Icon(c, icon.Must(arrow)).Size(16, 16).TextColor(t.TextMuted).Opacity(row.AnimateTo("hint", unit(row.Hovered()), quick))
+					ui.Icon(c, icon.Must(arrow)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted).Opacity(row.AnimateTo("hint", unit(row.Hovered()), quick))
 				})
 				if kit.Clicked(row, sound.Drop) {
 					moved = item

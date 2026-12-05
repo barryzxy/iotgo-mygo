@@ -30,7 +30,7 @@ func SidebarLayout(c *ui.Context, open *bool, side, main func()) ui.Element {
 				glyph = "panel-left-close"
 			}
 			b := ui.Button(c, "").Label("Toggle sidebar").Margin(t.Space(2)).Children(func() {
-				ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 			})
 			if kit.Clicked(kit.Press(b), sound.Toggle) {
 				*open = !*open

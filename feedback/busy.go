@@ -2,6 +2,7 @@ package feedback
 
 import (
 	"github.com/barryzxy/iotgo-mygo/icon"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -24,7 +25,7 @@ func Busy(c *ui.Context, busy bool, working, done string) ui.Element {
 				return
 			}
 			c.Key("done")
-			mark := ui.Icon(c, icon.Must("check")).Size(16, 16).TextColor(t.Success)
+			mark := ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Success)
 			mark.Transition(fade)
 		})
 		ui.Text(c, text).TextColor(t.TextMuted).ContentTransition(ui.ContentTransition{})

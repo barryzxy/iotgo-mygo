@@ -2,6 +2,7 @@ package navigation
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -33,7 +34,7 @@ func SortMenu(c *ui.Context, label string, keys []string, key *int, desc, open *
 		trigger := kit.Press(ui.ButtonBase(c).Label(label).Gap(t.Space(1.5)).Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius)).Expanded(*open)
 		trigger.Background(trigger.AnimateColor("bg", t.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
 			ui.Text(c, keys[*key]).SingleLine().ContentTransition(ui.ContentTransition{})
-			arrow := ui.Icon(c, icon.Must("arrow-up")).Size(16, 16)
+			arrow := ui.Icon(c, icon.Must("arrow-up")).Size(theme.IconSizePx, theme.IconSizePx)
 			arrow.Rotate(180 * arrow.AnimateTo("turn", unit(*desc), ui.Snappy))
 		})
 		popup(c, trigger, open, func() {

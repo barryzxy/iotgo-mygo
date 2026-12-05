@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 	"unicode/utf8"
 
@@ -48,7 +49,7 @@ func PromptBox(c *ui.Context, draft *string, model string, onSend func(text stri
 			attach = round(c, o.Attach, "paperclip")
 			ui.Row(c).Shrink(0).Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(2)).Radius(999).Background(t.Surface).
 				Children(func() {
-					ui.Icon(c, icon.Must("sparkles")).Size(16, 16).TextColor(t.Accent)
+					ui.Icon(c, icon.Must("sparkles")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 					ui.Text(c, model).FontSize(t.Rem(0.8)).Shrink(0)
 				})
 			kit.Muted(c, o.Hint).FontSize(t.Rem(0.75)).Grow(1).MinWidth(0).SingleLine()
@@ -59,7 +60,7 @@ func PromptBox(c *ui.Context, draft *string, model string, onSend func(text stri
 				bg = t.Accent.Mix(t.AccentHover, unit(send.Hovered()))
 			}
 			send.Background(send.AnimateColor("bg", bg, ui.Snappy)).TextColor(send.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(!blank)), ui.Snappy)).
-				Children(func() { ui.Icon(c, icon.Must("arrow-up")).Size(16, 16) })
+				Children(func() { ui.Icon(c, icon.Must("arrow-up")).Size(theme.IconSizePx, theme.IconSizePx) })
 		})
 	})
 	if kit.Clicked(attach, sound.Tap) {

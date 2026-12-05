@@ -5,6 +5,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -73,7 +74,7 @@ func arrowButton(c *ui.Context, name, glyph string, off bool, cue sound.Cue) boo
 	t := c.Theme()
 	b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(8), t.Space(8)).Center().Radius(t.Radius)).Disabled(off)
 	b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
-		ui.Icon(c, icon.Must(glyph)).Size(16, 16)
+		ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
 	})
 	return kit.Clicked(b, cue)
 }

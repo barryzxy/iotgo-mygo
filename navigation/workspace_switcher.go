@@ -2,6 +2,7 @@ package navigation
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -24,7 +25,7 @@ func WorkspaceSwitcher(c *ui.Context, label string, spaces []string, picked *int
 		trigger.Background(trigger.AnimateColor("bg", t.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
 			avatar(spaces[*picked])
 			ui.Text(c, spaces[*picked]).Bold().SingleLine().ContentTransition(ui.ContentTransition{})
-			ui.Icon(c, icon.Must("chevrons-up-down")).Size(16, 16).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("chevrons-up-down")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 		})
 		popup(c, trigger, open, func() {
 			ui.Column(c).Width(t.Space(56)).Gap(t.Space(0.5)).Children(func() {

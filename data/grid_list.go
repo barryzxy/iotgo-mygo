@@ -2,6 +2,7 @@ package data
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -39,7 +40,9 @@ func GridList(c *ui.Context, label string, tiles []Tile, chosen *int, o GridList
 			ui.Column(c).FillWidth().FillHeight().Center().Gap(t.Space(1.5)).Children(func() {
 				badge := ui.Box(c).Size(t.Space(10), t.Space(10)).Center().Radius(999).Background(t.Accent.Alpha(0.12))
 				k := 1 + 0.12*badge.AnimateTo("pop", unit(i == *chosen), ui.Bouncy)
-				badge.Scale(k, k).Children(func() { ui.Icon(c, icon.Must(tiles[i].Icon)).Size(16, 16).TextColor(t.Accent) })
+				badge.Scale(k, k).Children(func() {
+					ui.Icon(c, icon.Must(tiles[i].Icon)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
+				})
 				ui.Text(c, tiles[i].Label).FontSize(t.Rem(0.8)).SingleLine()
 			})
 		}).Label(label).Gap(t.Space(1)).Grow(1)

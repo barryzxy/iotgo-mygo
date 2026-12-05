@@ -2,6 +2,7 @@ package overlay
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -19,7 +20,7 @@ func InfoPopover(c *ui.Context, label, text string, open *bool) ui.Element {
 	root.Children(func() {
 		b := kit.Press(ui.ButtonBase(c).Label(label).Tooltip(label).Size(t.Space(7), t.Space(7)).Center().Radius(999)).Expanded(*open)
 		b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(*open || b.Hovered())), ui.Snappy)).Children(func() {
-			ui.Icon(c, icon.Must("info")).Size(16, 16).TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(*open)), ui.Snappy))
+			ui.Icon(c, icon.Must("info")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(*open)), ui.Snappy))
 		})
 		if b.Clicked() {
 			*open = !*open

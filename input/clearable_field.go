@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -32,7 +33,7 @@ func ClearableField(c *ui.Context, label string, value *string, o ClearableField
 			if *value != "" {
 				clear := ui.ButtonBase(c).Key("clear").Label(o.Clear).Padding(t.Space(2)).TextColor(t.TextMuted)
 				kit.Arrive(kit.Press(clear), ui.Pose{Scale: 0.5, Fade: 1}, 0).Children(func() {
-					ui.Icon(c, icon.Must("x")).Size(16, 16)
+					ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
 				})
 				if kit.Clicked(clear, sound.Close) {
 					*value = ""

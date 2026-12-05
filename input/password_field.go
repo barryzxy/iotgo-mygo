@@ -1,6 +1,7 @@
 package input
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"unicode"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -38,7 +39,7 @@ func PasswordField(c *ui.Context, label string, value *string, o PasswordFieldOp
 				if *visible {
 					name = "eye-off"
 				}
-				ui.Icon(c, icon.Must(name)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+				ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 			})
 			if kit.Clicked(button, sound.Toggle) {
 				*visible = !*visible

@@ -1,6 +1,7 @@
 package chat
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 	"unicode/utf8"
 
@@ -136,7 +137,7 @@ func pill(c *ui.Context, label, glyph string, back, fore ui.Color, disabled bool
 	b := kit.Press(ui.ButtonBase(c).Label(label).Tooltip(label).Size(t.Space(7), t.Space(7)).
 		Shrink(0).Center().Radius(999)).Disabled(disabled)
 	b.Background(back).TextColor(fore).Children(func() {
-		ui.Icon(c, icon.Must(glyph)).Size(16, 16)
+		ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
 	})
 	return b
 }

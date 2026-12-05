@@ -3,6 +3,7 @@ package code
 import (
 	"encoding/base64"
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -61,7 +62,7 @@ func Base64Tool(c *ui.Context, label string, text *string, encode *bool, o Base6
 			convert()
 			ui.Row(c).FillWidth().Gap(t.Space(2)).Justify(ui.Center).AlignItems(ui.Center).Children(func() {
 				typography.Bytes(c, int64(len(*text))).FontSize(t.Rem(0.7)).TextColor(t.TextMuted)
-				arrow := ui.Icon(c, icon.Must("arrow-down")).Size(16, 16).TextColor(t.TextMuted)
+				arrow := ui.Icon(c, icon.Must("arrow-down")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 				arrow.Rotate(180 * arrow.AnimateTo("turn", unit(!*encode), ui.Snappy))
 				typography.Bytes(c, int64(len(out))).FontSize(t.Rem(0.7)).TextColor(t.TextMuted)
 			})

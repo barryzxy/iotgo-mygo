@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -39,9 +40,9 @@ func Reasoning(c *ui.Context, body string, open *bool, o ReasoningOptions) ui.El
 		head.Background(head.AnimateColor("bg", t.SurfaceHover.Alpha(unit(head.Hovered())), ui.Snappy))
 		head.TextColor(head.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(head.Hovered())), ui.Snappy))
 		head.Children(func() {
-			ui.Icon(c, icon.Must("brain")).Size(16, 16)
+			ui.Icon(c, icon.Must("brain")).Size(theme.IconSizePx, theme.IconSizePx)
 			ui.Text(c, title).FontSize(t.Rem(0.9)).Shrink(0)
-			ch := ui.Icon(c, icon.Must("chevron-down")).Size(16, 16)
+			ch := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
 			ch.Rotate(-90 + 90*ch.AnimateTo("turn", unit(*open), ui.Snappy))
 		})
 		layout.Collapse(c, *open, func() {

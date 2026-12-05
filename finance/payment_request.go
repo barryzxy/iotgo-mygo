@@ -2,6 +2,7 @@ package finance
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -44,7 +45,7 @@ func PaymentRequest(c *ui.Context, amount float64, payer, currency string, paid 
 		pay.Background(pay.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(pay.Hovered())).Mix(t.Success, unit(*paid)), ui.Snappy))
 		pay.Children(func() {
 			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 				ui.Text(c, name).Bold().Shrink(0).ContentTransition(ui.ContentTransition{})
 			})
 		})

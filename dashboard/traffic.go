@@ -64,7 +64,7 @@ func Traffic(c *ui.Context, sources []Share, o TrafficOptions) ui.Element {
 					row.Background(row.AnimateColor("bg", t.SurfaceHover.Alpha(unit(row.Hovered())), ui.Snappy))
 					kit.Stagger(c, list, row, i).Children(func() {
 						if source.Icon != "" {
-							ui.Icon(c, icon.Must(source.Icon)).Size(16, 16).Shrink(0).TextColor(palette(t, i))
+							ui.Icon(c, icon.Must(source.Icon)).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0).TextColor(palette(t, i))
 						} else {
 							ui.Box(c).Size(t.Space(2.5), t.Space(2.5)).Shrink(0).Radius(999).Background(palette(t, i))
 						}

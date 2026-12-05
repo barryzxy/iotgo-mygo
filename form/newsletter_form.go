@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,7 +31,7 @@ func NewsletterForm(c *ui.Context, email *string, o NewsletterFormOptions) (root
 		if *done {
 			row := ui.Row(c).Key("done").Gap(t.Space(2)).AlignItems(ui.Center).TextColor(t.Success).Transition(swap)
 			kit.Arrive(row, ui.Pose{Y: t.Space(2), Fade: 1}, 0).Children(func() {
-				ui.Icon(c, icon.Must("circle-check")).Size(16, 16)
+				ui.Icon(c, icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx)
 				ui.Text(c, o.Done).FontWeight(500)
 			})
 			return

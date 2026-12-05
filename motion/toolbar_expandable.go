@@ -1,6 +1,7 @@
 package motion
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -113,7 +114,7 @@ func toolbarBtn(c *ui.Context, t *ui.Theme, idx int, item ToolbarItem, active in
 	}
 	btn.Children(func() {
 		if item.Icon != nil {
-			ui.Icon(c, item.Icon).Size(16, 16).TextColor(fg)
+			ui.Icon(c, item.Icon).Size(theme.IconSizePx, theme.IconSizePx).TextColor(fg)
 		} else {
 			ui.Text(c, item.Glyph).FontSize(13).FontWeight(600).TextColor(fg).SingleLine()
 		}

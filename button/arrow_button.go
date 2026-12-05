@@ -3,6 +3,7 @@ package button
 import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,7 @@ func ArrowButton(c *ui.Context, label string) ui.Element {
 	root := textBase(c, label).Border(1, t.Border).Background(t.Surface)
 	root.Children(func() {
 		ui.Text(c, label).SingleLine()
-		arrow := ui.Icon(c, icon.Must("arrow-right")).Size(16, 16)
+		arrow := ui.Icon(c, icon.Must("arrow-right")).Size(theme.IconSizePx, theme.IconSizePx)
 		arrow.Translate(arrow.AnimateTo("slide", 4*unit(root.Hovered()), ui.Snappy), 0)
 	})
 	if root.Clicked() {

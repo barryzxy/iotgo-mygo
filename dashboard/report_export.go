@@ -60,7 +60,7 @@ func ReportExport(c *ui.Context, format *string, formats []string, exported *boo
 				banner := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius).
 					Background(t.Success.Alpha(0.1)).TextColor(t.Success)
 				kit.Arrive(banner, ui.Pose{Scale: 0.95, Fade: 1}, 0).Children(func() {
-					ui.Icon(c, icon.Must("circle-check")).Size(16, 16).Shrink(0)
+					ui.Icon(c, icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0)
 					ui.Text(c, fmt.Sprintf(o.Done, *format)).Bold().FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).Wrap()
 				})
 			}
@@ -69,7 +69,7 @@ func ReportExport(c *ui.Context, format *string, formats []string, exported *boo
 			export.Background(export.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(export.Hovered())), ui.Snappy))
 			export.Children(func() {
 				ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, icon.Must("download")).Size(16, 16)
+					ui.Icon(c, icon.Must("download")).Size(theme.IconSizePx, theme.IconSizePx)
 					ui.Text(c, o.Export).Bold().Shrink(0)
 				})
 			})

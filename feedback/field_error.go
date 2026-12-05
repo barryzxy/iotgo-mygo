@@ -3,6 +3,7 @@ package feedback
 import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -24,7 +25,7 @@ func FieldError(c *ui.Context, message string) ui.Element {
 		row := ui.Row(c).Gap(t.Space(1.5)).Role(ui.RoleStatus).Label(message).TextColor(t.Danger)
 		kit.Arrive(row, ui.Pose{Fade: 1}, 0).Transition(collapse)
 		row.Translate(row.Keyframes("shake", shake, ui.KeyframeOptions{Run: *runs}), 0).Children(func() {
-			ui.Icon(c, icon.Must("circle-alert")).Size(16, 16)
+			ui.Icon(c, icon.Must("circle-alert")).Size(theme.IconSizePx, theme.IconSizePx)
 			ui.Text(c, message).FontSize(t.Rem(0.85))
 		})
 	})

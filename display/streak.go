@@ -1,6 +1,7 @@
 package display
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 	"time"
 
@@ -17,7 +18,7 @@ func Streak(c *ui.Context, days int) ui.Element {
 	t := c.Theme()
 	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(2)).AlignItems(ui.Center)
 	return root.Children(func() {
-		flame := ui.Icon(c, icon.Must("flame")).Size(16, 16).TextColor(t.Warning)
+		flame := ui.Icon(c, icon.Must("flame")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Warning)
 		phase := root.Loop("flicker", 900*time.Millisecond, ui.Linear)
 		pulse := phase * 2
 		if pulse > 1 {

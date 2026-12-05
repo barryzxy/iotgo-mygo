@@ -165,7 +165,7 @@ func moneyText(c *ui.Context, v float64, currency string) string {
 func tile(c *ui.Context, glyph string, ink ui.Color) ui.Element {
 	t := c.Theme()
 	return ui.Box(c).Size(t.Space(9), t.Space(9)).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).
-		TextColor(ink).Children(func() { ui.Icon(c, icon.Must(glyph)).Size(16, 16) })
+		TextColor(ink).Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 }
 
 // unique panics unless names are set and distinct.

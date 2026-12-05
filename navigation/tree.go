@@ -2,6 +2,7 @@ package navigation
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -83,14 +84,14 @@ func (b branch) rows(c *ui.Context, list []Node, parent string, depth int) {
 		r.Background(r.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
 			ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2), t.Space(1.5), t.Space(2)+float32(depth)*t.Space(4)).
 				Children(func() {
-					arrow := ui.Box(c).Size(16, 16).Shrink(0)
+					arrow := ui.Box(c).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0)
 					if folder {
 						arrow.Rotate(turn * arrow.AnimateTo("turn", unit(open), ui.Snappy)).Children(func() {
-							ui.Icon(c, icon.Must("chevron-right")).Size(16, 16).TextColor(t.TextMuted)
+							ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 						})
 					}
 					if b.glyph != nil {
-						ui.Icon(c, icon.Must(b.glyph(n, open))).Size(16, 16).ContentTransition(ui.ContentTransition{})
+						ui.Icon(c, icon.Must(b.glyph(n, open))).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 					}
 					ui.Text(c, n.Label).SingleLine()
 				})

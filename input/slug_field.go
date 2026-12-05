@@ -1,6 +1,7 @@
 package input
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 	"unicode"
 
@@ -46,7 +47,7 @@ func SlugField(c *ui.Context, title string, slug *string, locked *bool, o SlugFi
 				if *locked {
 					name = "lock"
 				}
-				ui.Icon(c, icon.Must(name)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+				ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 			})
 			if kit.Clicked(lock, sound.Toggle) {
 				*locked = !*locked

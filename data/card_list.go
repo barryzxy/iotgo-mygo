@@ -38,7 +38,7 @@ func CardList(c *ui.Context, label string, cards []Card, chosen *int) ui.Element
 				Border(1, b.AnimateColor("edge", t.Border.Mix(t.Accent, unit(i == shown)), ui.Snappy))
 			kit.Arrive(b, ui.Pose{Y: t.Space(3), Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
 				ui.Box(c).Size(t.Space(10), t.Space(10)).Shrink(0).Center().Radius(t.Radius).Background(t.Accent.Alpha(0.12)).Children(func() {
-					ui.Icon(c, icon.Must(card.Icon)).Size(16, 16).TextColor(t.Accent)
+					ui.Icon(c, icon.Must(card.Icon)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 				})
 				ui.Column(c).Grow(1).Gap(t.Space(0.5)).Children(func() {
 					ui.Text(c, card.Title).Bold()

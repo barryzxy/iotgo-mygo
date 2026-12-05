@@ -2,6 +2,7 @@ package chat
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -42,7 +43,7 @@ func ContactMessage(c *ui.Context, name string, image *ui.Bitmap, added *bool, o
 		}
 		btn.Background(btn.AnimateColor("bg", bg, ui.Snappy)).TextColor(btn.AnimateColor("fg", fg, ui.Snappy)).
 			Border(1, t.Accent).Children(func() {
-			ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+			ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 			ui.Text(c, label).FontSize(t.Rem(0.9)).Bold().SingleLine().ContentTransition(ui.ContentTransition{})
 		})
 	})

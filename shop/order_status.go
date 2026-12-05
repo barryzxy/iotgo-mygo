@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -70,7 +71,9 @@ func OrderStatus(c *ui.Context, current OrderStage, o OrderStatusOptions) ui.Ele
 				if done {
 					glyph = "check"
 				}
-				dot.Children(func() { ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{}) })
+				dot.Children(func() {
+					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+				})
 				label := ui.Text(c, name).FontSize(t.Rem(0.75)).Shrink(0)
 				switch {
 				case on:

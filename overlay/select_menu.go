@@ -2,6 +2,7 @@ package overlay
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -41,7 +42,7 @@ func SelectMenu(c *ui.Context, label string, options []string, chosen *int, open
 			} else {
 				ui.Text(c, options[*chosen]).Grow(1).SingleLine().ContentTransition(ui.ContentTransition{})
 			}
-			chev := ui.Icon(c, icon.Must("chevrons-up-down")).Size(16, 16).TextColor(t.TextMuted)
+			chev := ui.Icon(c, icon.Must("chevrons-up-down")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			chev.Rotate(180 * chev.AnimateTo("turn", unit(*open), ui.Snappy))
 		})
 		if trigger.Clicked() {

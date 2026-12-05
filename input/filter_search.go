@@ -1,6 +1,7 @@
 package input
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -39,7 +40,7 @@ func FilterSearch(c *ui.Context, query *string, filters []string, selected *[]st
 				}
 				chip.Background(chip.AnimateColor("bg", bg, ui.Snappy)).TextColor(fg).Children(func() {
 					if on {
-						ui.Icon(c, icon.Must("check")).Size(16, 16).ContentTransition(ui.ContentTransition{})
+						ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 					}
 					ui.Text(c, filter)
 				})

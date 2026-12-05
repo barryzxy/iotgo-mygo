@@ -65,7 +65,7 @@ func StatusGrid(c *ui.Context, services []Service, o StatusGridOptions) ui.Eleme
 				cell := ui.Row(c).Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius).MinWidth(0)
 				cell.Background(cell.AnimateColor("bg", ink.Alpha(0.08+0.06*unit(cell.Hovered())), ui.Snappy))
 				kit.Stagger(c, grid, cell, i).Children(func() {
-					ui.Icon(c, icon.Must(statusGlyph(service.Status))).Size(16, 16).Shrink(0).TextColor(ink).
+					ui.Icon(c, icon.Must(statusGlyph(service.Status))).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0).TextColor(ink).
 						ContentTransition(ui.ContentTransition{})
 					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.25)).Children(func() {
 						ui.Text(c, service.Name).Bold().FontSize(t.Rem(0.85)).FillWidth().SingleLine()

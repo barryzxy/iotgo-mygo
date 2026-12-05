@@ -2,6 +2,7 @@ package media
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -77,7 +78,9 @@ func PlayerControls(c *ui.Context, label string, playing, shuffle *bool, repeat 
 			fg, bg = t.Accent, t.Accent.Alpha(0.12)
 		}
 		b.Checked(on).TextColor(b.AnimateColor("fg", fg, ui.Snappy)).Background(b.AnimateColor("bg", bg, ui.Snappy)).
-			Children(func() { ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{}) })
+			Children(func() {
+				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+			})
 	}
 	style(sh, *shuffle, "shuffle")
 	if *repeat == RepeatOne {

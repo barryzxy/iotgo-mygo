@@ -47,7 +47,7 @@ func opener(c *ui.Context, label string, open, link bool) ui.Element {
 	}
 	return b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(fg).Children(func() {
 		ui.Text(c, label).SingleLine()
-		chev := ui.Icon(c, icon.Must("chevron-down")).Size(16, 16)
+		chev := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
 		chev.Rotate(180 * chev.AnimateTo("turn", unit(open), ui.Snappy))
 	})
 }
@@ -87,10 +87,10 @@ func checked(c *ui.Context, label string, on bool, lead func()) ui.Element {
 				lead()
 			}
 			ui.Text(c, label).Grow(1).SingleLine()
-			mark := ui.Box(c).Size(16, 16).Shrink(0)
+			mark := ui.Box(c).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0)
 			if on {
 				mark.Children(func() {
-					kit.Arrive(ui.Icon(c, icon.Must("check")).Size(16, 16).TextColor(t.Accent), ui.Pose{Scale: 0.5, Fade: 1}, 0)
+					kit.Arrive(ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent), ui.Pose{Scale: 0.5, Fade: 1}, 0)
 				})
 			}
 		})

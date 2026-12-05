@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,7 +31,7 @@ func Rail(c *ui.Context, items []RailItem, active *int) ui.Element {
 				bg = t.SurfaceHover
 			}
 			b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy))
-			kit.Press(b).Children(func() { ui.Icon(c, icon.Must(it.Icon)).Size(16, 16) })
+			kit.Press(b).Children(func() { ui.Icon(c, icon.Must(it.Icon)).Size(theme.IconSizePx, theme.IconSizePx) })
 			if kit.Clicked(b, sound.Tap) && i != *active {
 				*active = i
 				root.SetChanged()

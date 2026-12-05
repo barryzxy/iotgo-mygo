@@ -2,6 +2,7 @@ package form
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -45,7 +46,7 @@ func StepHeader(c *ui.Context, steps []string, current int) ui.Element {
 			}
 			dot.Children(func() {
 				if i < current {
-					ui.Icon(c, icon.Must("check")).Size(16, 16)
+					ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx)
 				} else {
 					ui.Text(c, fmt.Sprint(i+1)).FontSize(t.Rem(0.85)).FontWeight(600)
 				}

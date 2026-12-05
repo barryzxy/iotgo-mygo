@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -48,7 +49,7 @@ func segmentControl(c *ui.Context, component, label string, items []SegmentItem,
 					}
 					face.Children(func() {
 						if item.Icon != "" {
-							ui.Icon(c, icon.Must(item.Icon)).Size(16, 16)
+							ui.Icon(c, icon.Must(item.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 						}
 						if !iconOnly {
 							ui.Text(c, item.Label).SingleLine()

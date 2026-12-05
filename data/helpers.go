@@ -83,7 +83,7 @@ func head(c *ui.Context, root ui.Element, component string, cols []Column, sort 
 		b := kit.Press(ui.ButtonBase(c).Label(title).Gap(t.Space(1)).AlignItems(ui.Center).Radius(t.Radius))
 		b.Children(func() {
 			ui.Text(c, title).Bold().FontSize(t.Rem(0.8)).TextColor(t.TextMuted).SingleLine()
-			arrow := ui.Icon(c, icon.Must("arrow-up")).Size(16, 16).TextColor(t.TextMuted)
+			arrow := ui.Icon(c, icon.Must("arrow-up")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			arrow.Rotate(180 * arrow.AnimateTo("turn", unit(on && sort.Descending), ui.Snappy)).
 				Opacity(arrow.AnimateTo("show", 0.25+0.75*unit(on), ui.Snappy))
 		})
@@ -137,7 +137,7 @@ func named(component, label string, names []string) {
 
 // chevron is an arrow turning open.
 func chevron(c *ui.Context, open bool) {
-	ch := ui.Icon(c, icon.Must("chevron-right")).Size(16, 16).TextColor(c.Theme().TextMuted)
+	ch := ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(c.Theme().TextMuted)
 	turn := float32(90)
 	if c.Direction() == ui.RightToLeft {
 		turn = -90
@@ -277,7 +277,7 @@ func ruleRow(c *ui.Context, fields, ops []string, r *Rule, n int, say ruleCopy) 
 		name := fmt.Sprintf(say.remove, n)
 		b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(t.Radius))
 		b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
-			ui.Icon(c, icon.Must("x")).Size(16, 16).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 		})
 		remove = b.Clicked()
 	})
@@ -400,7 +400,7 @@ func menu(c *ui.Context, root, b ui.Element, component, label string, actions []
 				item := kit.Press(ui.ButtonBase(c).Label(a.Label).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).
 					Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius))
 				item.Background(item.AnimateColor("bg", t.SurfaceHover.Alpha(unit(item.Hovered())), ui.Snappy)).Children(func() {
-					ui.Icon(c, icon.Must(a.Icon)).Size(16, 16)
+					ui.Icon(c, icon.Must(a.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 					ui.Text(c, a.Label)
 				})
 				if item.Clicked() {

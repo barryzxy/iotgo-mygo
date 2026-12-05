@@ -1,6 +1,7 @@
 package overlay
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 	"time"
 
@@ -38,7 +39,7 @@ func dropOverlay(c *ui.Context, root ui.Element, files *[]string, o DropOverlayO
 	cover(c, root, over, 0, content, func() {
 		ui.Column(c).FillWidth().FillHeight().Center().Gap(t.Space(2)).Padding(t.Space(4)).Radius(t.Radius).
 			Background(t.Background.Mix(t.Accent, 0.1)).Border(1, t.Accent).Children(func() {
-			up := ui.Icon(c, icon.Must("upload")).Size(16, 16).TextColor(t.Accent)
+			up := ui.Icon(c, icon.Must("upload")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 			up.Translate(0, -t.Space(1)*up.Loop("bob", 1200*time.Millisecond, ui.Bounce(ui.EaseInOut)))
 			ui.Text(c, o.Text).Bold().TextColor(t.Accent)
 		})

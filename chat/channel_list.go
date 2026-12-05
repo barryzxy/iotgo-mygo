@@ -2,6 +2,7 @@ package chat
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -45,7 +46,7 @@ func ChannelList(c *ui.Context, label string, channels []Channel, selected *int)
 			}
 			b.Background(b.AnimateColor(fmt.Sprint("bg.", i), bg, ui.Snappy)).TextColor(b.AnimateColor(fmt.Sprint("fg.", i), fg, ui.Snappy)).
 				Children(func() {
-					ui.Icon(c, icon.Must("hash")).Size(16, 16).TextColor(t.TextMuted)
+					ui.Icon(c, icon.Must("hash")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 					ui.Text(c, ch.Name).Grow(1).SingleLine()
 					if ch.Unread > 0 {
 						dot := ui.Box(c).Size(t.Space(2), t.Space(2)).Radius(999).Background(t.Accent)

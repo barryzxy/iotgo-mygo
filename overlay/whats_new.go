@@ -2,6 +2,7 @@ package overlay
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -47,7 +48,7 @@ func WhatsNew(c *ui.Context, title string, features []Feature, page *int, open *
 			f := features[shown]
 			ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(2), 0).Children(func() {
 				ui.Box(c).Size(t.Space(12), t.Space(12)).Center().Radius(t.Radius).Background(t.Accent.Alpha(0.12)).Children(func() {
-					ui.Icon(c, icon.Must(f.Icon)).Size(16, 16).TextColor(t.Accent)
+					ui.Icon(c, icon.Must(f.Icon)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 				})
 				ui.Text(c, f.Title).Bold().FontSize(t.Rem(1.2))
 				kit.Muted(c, f.Text)

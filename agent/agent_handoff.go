@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/display"
@@ -41,7 +42,7 @@ func AgentHandoff(c *ui.Context, from, to, note string, at time.Time) ui.Element
 			}))
 			track.Children(func() {
 				ui.Box(c).Size(t.Space(6), t.Space(6)).Center().Radius(999).Background(t.Accent).TextColor(t.AccentText).
-					Children(func() { ui.Icon(c, icon.Must(glyph)).Size(16, 16) })
+					Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 			})
 			side(to)
 		})

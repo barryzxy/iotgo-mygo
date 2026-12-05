@@ -2,6 +2,7 @@ package navigation
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 	"strconv"
 	"time"
@@ -72,7 +73,7 @@ func pageButton(c *ui.Context, name, glyph string, on, off bool) ui.Element {
 	}
 	b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy))
 	if glyph != "" {
-		b.Children(func() { ui.Icon(c, icon.Must(glyph)).Size(16, 16) })
+		b.Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 	}
 	return b
 }

@@ -2,6 +2,7 @@ package finance
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 	"strconv"
 
@@ -42,7 +43,7 @@ func OrderTicket(c *ui.Context, quantity *int, price float64, currency string, o
 		b.Background(b.AnimateColor("bg", ink.Mix(t.Text, 0.15*unit(b.Hovered())), ui.Snappy))
 		return b.Children(func() {
 			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, icon.Must(glyph)).Size(16, 16)
+				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
 				ui.Text(c, name).Bold().Shrink(0)
 			})
 		})

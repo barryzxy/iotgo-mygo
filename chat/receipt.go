@@ -2,6 +2,7 @@ package chat
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/egoist/mygo/ui"
@@ -42,6 +43,6 @@ func Receipt(c *ui.Context, state Delivery, o ReceiptOptions) ui.Element {
 	root := ui.Box(c).AlignSelf(ui.Start).Role(ui.RoleStatus).Label(name).Tooltip(name)
 	root.TextColor(root.AnimateColor("ink", ink, ui.Snappy))
 	return root.Children(func() {
-		ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+		ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 	})
 }

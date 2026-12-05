@@ -92,13 +92,13 @@ func navRow(c *ui.Context, key, label, iconName string, selected bool, groupID u
 			row := ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetRow.Pad(c)).AlignItems(ui.Center)
 			if trailing == nil {
 				row.Children(func() {
-					ui.Icon(c, icon.Must(iconName)).Size(16, 16)
+					ui.Icon(c, icon.Must(iconName)).Size(theme.IconSizePx, theme.IconSizePx)
 					ui.Text(c, label).SingleLine()
 				})
 				return
 			}
 			row.Children(func() {
-				ui.Icon(c, icon.Must(iconName)).Size(16, 16).TextColor(t.Accent)
+				ui.Icon(c, icon.Must(iconName)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 				ui.Text(c, label).SingleLine().Grow(1).MinWidth(0)
 				trailing(c)
 			})

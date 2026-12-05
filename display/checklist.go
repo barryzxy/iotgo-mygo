@@ -1,6 +1,7 @@
 package display
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -23,7 +24,7 @@ func Checklist(c *ui.Context, items []ChecklistItem) ui.Element {
 			kit.Arrive(row, ui.Pose{Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
 				mark := ui.Column(c).Size(t.Space(5), t.Space(5)).Center().Radius(t.Space(1)).Border(1, t.Border)
 				mark.Children(func() {
-					check := ui.Icon(c, icon.Must("check")).Size(16, 16).TextColor(t.Success)
+					check := ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Success)
 					p := check.AnimateTo("draw", unit(item.Done), ui.Snappy)
 					check.Scale(p, p).Opacity(p)
 				})

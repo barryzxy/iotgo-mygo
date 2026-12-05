@@ -3,6 +3,7 @@ package media
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 	"time"
 
@@ -82,7 +83,7 @@ func cover(c *ui.Context, art *ui.Bitmap, side float32) ui.Element {
 			ui.Image(c, art).Fill().Fit(ui.Cover)
 			return
 		}
-		ui.Icon(c, icon.Must("music")).Size(16, 16).TextColor(t.TextMuted)
+		ui.Icon(c, icon.Must("music")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 	})
 }
 
@@ -92,7 +93,7 @@ func round(c *ui.Context, name, glyph string, side float32) ui.Element {
 	b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(side, side).Shrink(0).Center().Radius(999))
 	b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
 	return b.Children(func() {
-		ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+		ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 	})
 }
 

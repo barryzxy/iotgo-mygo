@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 	"strings"
 	"time"
@@ -41,7 +42,7 @@ func StreamCode(c *ui.Context, lang, code string, done bool, o StreamCodeOptions
 	root.Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(3)).
 			Background(t.SurfaceHover).Children(func() {
-			ui.Icon(c, icon.Must("file-code")).Size(16, 16).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("file-code")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			kit.Muted(c, lang).FontSize(t.Rem(0.75)).Bold().Grow(1).SingleLine()
 			copy = button.CopyButton(c, o.Copy, code).Disabled(streaming && len(shown) < len(code))
 		})

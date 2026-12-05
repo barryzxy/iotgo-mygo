@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,7 @@ func ShareButton(c *ui.Context, label string, targets []string, selected *int) u
 	t := c.Theme()
 	root := textBase(c, label).Border(1, t.Border).Background(t.Surface)
 	root.Children(func() {
-		ui.Icon(c, icon.Must("share-2")).Size(16, 16)
+		ui.Icon(c, icon.Must("share-2")).Size(theme.IconSizePx, theme.IconSizePx)
 		ui.Text(c, label).SingleLine()
 	})
 	root.Menu(func(m *ui.Menu) {

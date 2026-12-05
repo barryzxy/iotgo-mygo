@@ -2,6 +2,7 @@ package chat
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -22,7 +23,7 @@ func LinkPreview(c *ui.Context, title, host string, image *ui.Bitmap) ui.Element
 		}
 		ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(t.Space(2), t.Space(3)).Children(func() {
 			ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, icon.Must("link")).Size(16, 16).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("link")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 				kit.Muted(c, host).FontSize(t.Rem(0.8)).SingleLine()
 			})
 			ui.Text(c, title).Bold().Wrap()

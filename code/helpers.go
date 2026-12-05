@@ -3,6 +3,7 @@ package code
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 	"path"
 	"strconv"
@@ -59,7 +60,7 @@ func round(c *ui.Context, name, glyph string) ui.Element {
 	b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999))
 	b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
 	return b.Children(func() {
-		ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+		ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 	})
 }
 
@@ -226,7 +227,7 @@ func codeHeader(c *ui.Context, title, lang string, actions func()) {
 	t := c.Theme()
 	ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(3)).
 		Background(t.SurfaceHover).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-		ui.Icon(c, icon.Must(glyphFor(title))).Size(16, 16).Shrink(0).TextColor(t.TextMuted)
+		ui.Icon(c, icon.Must(glyphFor(title))).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0).TextColor(t.TextMuted)
 		ui.Text(c, title).Font("monospace").FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
 		if lang != "" && lang != title {
 			langChip(c, lang)

@@ -2,6 +2,7 @@ package datetime
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -39,7 +40,7 @@ func DueChip(c *ui.Context, due time.Time, o DueChipOptions) ui.Element {
 	root.Background(root.AnimateColor("bg", bg, ui.Smooth)).Border(1, root.AnimateColor("edge", edge, ui.Smooth)).
 		TextColor(root.AnimateColor("fg", fg, ui.Smooth))
 	return root.Children(func() {
-		ui.Icon(c, icon.Must("calendar")).Size(16, 16)
+		ui.Icon(c, icon.Must("calendar")).Size(theme.IconSizePx, theme.IconSizePx)
 		ui.Text(c, text).FontSize(t.Rem(0.85))
 	})
 }

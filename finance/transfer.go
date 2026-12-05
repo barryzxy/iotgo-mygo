@@ -2,6 +2,7 @@ package finance
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -73,7 +74,7 @@ func Transfer(c *ui.Context, from, to string, amount *string, currency string, c
 				banner := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Radius(t.Radius).
 					Background(t.Success.Alpha(0.1)).TextColor(t.Success)
 				kit.Arrive(banner, ui.Pose{Scale: 0.95, Fade: 1}, 0).Children(func() {
-					ui.Icon(c, icon.Must("circle-check")).Size(16, 16)
+					ui.Icon(c, icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx)
 					ui.Text(c, fmt.Sprintf(o.SentTo, moneyText(c, value, currency), to)).Bold().FontSize(t.Rem(0.85)).
 						Grow(1).MinWidth(0).Wrap()
 				})
@@ -88,7 +89,7 @@ func Transfer(c *ui.Context, from, to string, amount *string, currency string, c
 				Mix(t.Success, unit(*confirmed)), ui.Snappy))
 			confirm.Children(func() {
 				ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 					ui.Text(c, text).Bold().Shrink(0).ContentTransition(ui.ContentTransition{})
 				})
 			})

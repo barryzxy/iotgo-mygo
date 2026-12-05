@@ -2,6 +2,7 @@ package chart
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -39,7 +40,7 @@ func ChartCard(c *ui.Context, title, value string, delta float64, o ChartCardOpt
 			kit.Muted(c, title).Grow(1).FontSize(t.Rem(0.85))
 			badge := ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(0.5), t.Space(2)).Radius(999)
 			badge.Background(badge.AnimateColor("bg", ink.Alpha(0.12), ui.Snappy)).Children(func() {
-				ui.Icon(c, icon.Must(glyph)).Size(16, 16).TextColor(ink).ContentTransition(ui.ContentTransition{})
+				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(ink).ContentTransition(ui.ContentTransition{})
 				kit.Numeric(c, fmt.Sprintf(o.Delta, delta)).FontSize(t.Rem(0.8)).Bold().TextColor(ink).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			})

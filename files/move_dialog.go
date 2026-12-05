@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -53,7 +54,7 @@ func MoveDialog(c *ui.Context, label string, folders []string, target *int, o Mo
 						if on {
 							glyph, ink = "folder-open", t.Accent
 						}
-						ui.Icon(c, icon.Must(glyph)).Size(16, 16).Shrink(0).TextColor(ink).ContentTransition(ui.ContentTransition{})
+						ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0).TextColor(ink).ContentTransition(ui.ContentTransition{})
 						txt := ui.Text(c, name).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
 						if on {
 							txt.Bold()

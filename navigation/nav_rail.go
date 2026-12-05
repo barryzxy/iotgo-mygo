@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -28,7 +29,7 @@ func NavRail(c *ui.Context, label string, list []NavItem, active *int) ui.Elemen
 						return ui.Box(c).Radius(999).Background(t.Accent.Alpha(0.16)).Transition(glide(id))
 					}, func() ui.Element {
 						return ui.Box(c).Size(t.Space(14), t.Space(8)).Center().Children(func() {
-							ui.Icon(c, icon.Must(it.Icon)).Size(16, 16)
+							ui.Icon(c, icon.Must(it.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 						})
 					})
 					ui.Text(c, it.Label).FontSize(t.Rem(0.75)).SingleLine()

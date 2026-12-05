@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 	"time"
 
@@ -73,7 +74,7 @@ func SlashCommands(c *ui.Context, label string, commands []Command, query string
 		}
 		if n == 0 {
 			ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(3)).Children(func() {
-				ui.Icon(c, icon.Must("search-x")).Size(16, 16).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("search-x")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 				kit.Muted(c, o.Empty)
 			})
 		}

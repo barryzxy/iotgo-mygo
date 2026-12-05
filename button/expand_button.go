@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -25,7 +26,7 @@ func ExpandButton(c *ui.Context, expanded *bool, o ExpandButtonOptions) ui.Eleme
 	root := kit.Press(ui.ButtonBase(c).Label(o.Label).Tooltip(o.Label).AlignSelf(ui.Start).Size(t.Space(10), t.Space(10)).Center().
 		Radius(t.Radius).Background(t.Surface).Border(1, t.Border).Expanded(*expanded))
 	root.Children(func() {
-		chevron := ui.Icon(c, icon.Must("chevron-down")).Size(16, 16)
+		chevron := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
 		chevron.Rotate(chevron.AnimateTo("turn", 180*unit(*expanded), ui.Snappy))
 	})
 	if root.Clicked() {

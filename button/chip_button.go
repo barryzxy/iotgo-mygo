@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,7 @@ func ChipButton(c *ui.Context, label string, on *bool) ui.Element {
 		bg, fg = t.Accent.Alpha(0.16), t.Accent
 	}
 	root.Background(root.AnimateColor("bg", bg, ui.Snappy)).TextColor(fg).Children(func() {
-		check := ui.Icon(c, icon.Must("check")).Size(16, 16)
+		check := ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx)
 		scale := check.AnimateTo("show", unit(*on), ui.Snappy)
 		check.Scale(scale, scale).Opacity(scale)
 		ui.Text(c, label).SingleLine()

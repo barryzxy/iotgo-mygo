@@ -52,7 +52,7 @@ func NotificationPanel(c *ui.Context, label string, groups []NoticeGroup, open *
 	root.Children(func() {
 		bell := kit.Press(ui.ButtonBase(c).Label(label).Tooltip(label).Size(t.Space(9), t.Space(9)).Center().Radius(t.Radius)).Expanded(*open)
 		bell.Background(bell.AnimateColor("bg", t.SurfaceHover.Alpha(unit(*open || bell.Hovered())), ui.Snappy)).Children(func() {
-			ui.Icon(c, icon.Must("bell")).Size(16, 16)
+			ui.Icon(c, icon.Must("bell")).Size(theme.IconSizePx, theme.IconSizePx)
 			if unread > 0 {
 				c.Key("count")
 				badge := ui.Box(c).Absolute().Top(t.Space(0.5)).End(t.Space(0.5)).Padding(0, t.Space(1)).

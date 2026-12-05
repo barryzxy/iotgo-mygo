@@ -40,7 +40,7 @@ func FilterChips(c *ui.Context, label string, options []string, selected *[]stri
 					TextColor(chip.AnimateColor("fg", fg, quick))
 				shown := on
 				kit.Press(chip).Children(func() {
-					check := ui.Icon(c, icon.Must("check")).Size(16, 16)
+					check := ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx)
 					w := check.AnimateTo("w", 16*unit(shown), ui.Snappy)
 					check.Width(max(w, 0)).Opacity(min(max(w/16, 0), 1))
 					ui.Text(c, option).SingleLine()

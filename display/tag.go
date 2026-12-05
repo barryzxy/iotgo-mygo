@@ -19,7 +19,7 @@ func Tag(c *ui.Context, text string, o TagOptions) ui.Element {
 	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(1)).Padding(theme.InsetChip.Pad(c)).Radius(t.Radius).
 		Background(t.Surface).Border(1, t.Border).Children(func() {
 		if o.Icon != "" {
-			ui.Icon(c, icon.Must(o.Icon)).Size(16, 16)
+			ui.Icon(c, icon.Must(o.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 		}
 		ui.Text(c, text).FontSize(t.Rem(0.85))
 	})

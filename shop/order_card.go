@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -68,7 +69,7 @@ func OrderCard(c *ui.Context, number string, when time.Time, total float64, curr
 					track(c, status)
 				}
 			})
-			chev := ui.Icon(c, icon.Must("chevron-right")).Size(16, 16).TextColor(t.TextMuted)
+			chev := ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			chev.Translate(t.Space(1)*chev.AnimateTo("nudge", unit(root.Hovered()), ui.Snappy), 0)
 		})
 		if len(o.Images) > 0 {

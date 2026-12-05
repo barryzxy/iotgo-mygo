@@ -1,6 +1,7 @@
 package overlay
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/fuzzy"
@@ -106,7 +107,7 @@ func results(c *ui.Context, root, field ui.Element, query string, n int, label, 
 					Children(func() {
 						ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 							if glyph != nil && glyph(i) != "" {
-								ui.Icon(c, icon.Must(glyph(i))).Size(16, 16)
+								ui.Icon(c, icon.Must(glyph(i))).Size(theme.IconSizePx, theme.IconSizePx)
 							}
 							ui.Text(c, label(i)).Grow(1).SingleLine()
 						})

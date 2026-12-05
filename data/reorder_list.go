@@ -40,7 +40,7 @@ func ReorderList(c *ui.Context, label string, items *[]string, o ReorderListOpti
 	root.Children(func() {
 		l := ui.List(c, list, len(*items), func(i int) {
 			slides(c, ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)), i).Children(func() {
-				ui.Icon(c, icon.Must("grip-vertical")).Size(16, 16).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("grip-vertical")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 				ui.Text(c, (*items)[i]).SingleLine()
 			})
 		}).Label(label).Grow(1)

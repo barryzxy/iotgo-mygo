@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -25,7 +26,7 @@ func Picker(c *ui.Context, label string, value *ui.Color) ui.Element {
 	b.Border(1, b.AnimateColor("edge", edge, ui.Snappy)).Expanded(*open).Children(func() {
 		swatch(c, *value, t.Space(5), t.Space(5))
 		kit.Numeric(c, hexOf(*value)).ContentTransition(ui.ContentTransition{})
-		chev := ui.Icon(c, icon.Must("chevron-down")).Size(16, 16)
+		chev := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
 		chev.Rotate(chev.AnimateTo("turn", 180*unit(*open), ui.Snappy))
 	})
 	if b.Clicked() {

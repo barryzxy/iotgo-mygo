@@ -49,7 +49,7 @@ func BulkBar(c *ui.Context, count int, actions []Action, chosen *int, o BulkBarO
 				c.Key(i)
 				b := kit.Press(ui.ButtonBase(c).Label(a.Label).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius))
 				b.Background(b.AnimateColor("bg", ink.Alpha(0.12*unit(b.Hovered())), ui.Snappy)).Children(func() {
-					ui.Icon(c, icon.Must(a.Icon)).Size(16, 16)
+					ui.Icon(c, icon.Must(a.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 					ui.Text(c, a.Label)
 				})
 				if b.Clicked() {
@@ -60,7 +60,7 @@ func BulkBar(c *ui.Context, count int, actions []Action, chosen *int, o BulkBarO
 				}
 			}
 			clear = kit.Press(ui.ButtonBase(c).Label(o.Clear).Tooltip(o.Clear).Size(t.Space(8), t.Space(8)).Center().Radius(t.Radius))
-			clear.Children(func() { ui.Icon(c, icon.Must("x")).Size(16, 16) })
+			clear.Children(func() { ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx) })
 			if clear.Clicked() {
 				sound.Play(sound.Tap)
 				kit.Log("BulkBar", "cleared")

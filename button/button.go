@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -82,7 +83,7 @@ func Button(c *ui.Context, label string, o ButtonOptions) ui.Element {
 		case o.Busy:
 			spin(c)
 		case o.Icon != "":
-			ui.Icon(c, icon.Must(o.Icon)).Size(16, 16)
+			ui.Icon(c, icon.Must(o.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 		}
 		ui.Text(c, label).SingleLine()
 	})

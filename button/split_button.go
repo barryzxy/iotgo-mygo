@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,7 @@ func SplitButton(c *ui.Context, label string, targets []string, selected *int) (
 		main = Solid(c, label).Radius(t.Radius, 0, 0, t.Radius)
 		chevron := textBase(c, label+" menu").FillHeight().Radius(0, t.Radius, t.Radius, 0).
 			Background(t.Accent).TextColor(t.AccentText)
-		chevron.Children(func() { ui.Icon(c, icon.Must("chevron-down")).Size(16, 16) })
+		chevron.Children(func() { ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx) })
 		chevron.Menu(func(m *ui.Menu) {
 			chosen := false
 			for i, target := range targets {

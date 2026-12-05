@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 	"unicode/utf8"
 
@@ -43,7 +44,7 @@ func QandA(c *ui.Context, questions *[]Question, draft *string, o QandAOptions) 
 		list.Children(func() {
 			if len(*questions) == 0 {
 				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(3), 0).TextColor(t.TextMuted).Children(func() {
-					ui.Icon(c, icon.Must("message-square-text")).Size(16, 16)
+					ui.Icon(c, icon.Must("message-square-text")).Size(theme.IconSizePx, theme.IconSizePx)
 					ui.Text(c, o.None).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).Wrap()
 				})
 			}

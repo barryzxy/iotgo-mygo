@@ -47,7 +47,7 @@ func Achievement(c *ui.Context, name, iconName string, unlocked bool) ui.Element
 		}))
 	}
 	return root.Children(func() {
-		ui.Icon(c, icon.Must(iconName)).Size(16, 16)
+		ui.Icon(c, icon.Must(iconName)).Size(theme.IconSizePx, theme.IconSizePx)
 		ui.Text(c, name).FontSize(t.Rem(0.85))
 	})
 }

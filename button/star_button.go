@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,7 +30,7 @@ func StarButton(c *ui.Context, on *bool, o StarButtonOptions) ui.Element {
 		if *on {
 			glyph = icon.Filled("star")
 		}
-		star := ui.Icon(c, glyph).Size(16, 16)
+		star := ui.Icon(c, glyph).Size(theme.IconSizePx, theme.IconSizePx)
 		if *on {
 			star.TextColor(t.Warning)
 		}

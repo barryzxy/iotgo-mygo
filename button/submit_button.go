@@ -1,6 +1,7 @@
 package button
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -45,7 +46,7 @@ func SubmitButton(c *ui.Context, label string, state SubmitState) ui.Element {
 		case SubmitError:
 			name = "x"
 		}
-		glyph := ui.Icon(c, icon.Must(name)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+		glyph := ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 		if state == SubmitLoading {
 			glyph.Rotate(glyph.Loop("spin", time.Second, ui.Linear) * 360)
 		}

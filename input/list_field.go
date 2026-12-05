@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -39,7 +40,7 @@ func ListField(c *ui.Context, label string, items *[]string, o ListFieldOptions)
 				in := ui.TextInput(c, &(*items)[i]).Grow(1).Placeholder(o.Item).Padding(t.Space(2), t.Space(3)).Radius(t.Radius).Background(t.Background).Border(1, t.Border)
 				changed(root, in)
 				remove := ui.ButtonBase(c).Label("Remove " + o.Item).Padding(t.Space(2)).TextColor(t.TextMuted)
-				kit.Press(remove).Children(func() { ui.Icon(c, icon.Must("x")).Size(16, 16) })
+				kit.Press(remove).Children(func() { ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx) })
 				if kit.Clicked(remove, sound.Delete) {
 					*items = append((*items)[:i], (*items)[i+1:]...)
 					root.SetChanged()
@@ -50,7 +51,7 @@ func ListField(c *ui.Context, label string, items *[]string, o ListFieldOptions)
 		}
 		add := ui.ButtonBase(c).Label(o.Add).Gap(t.Space(1)).Padding(t.Space(2), t.Space(3)).Radius(t.Radius).Background(t.Surface).Border(1, t.Border)
 		kit.Press(add).Children(func() {
-			ui.Icon(c, icon.Must("plus")).Size(16, 16)
+			ui.Icon(c, icon.Must("plus")).Size(theme.IconSizePx, theme.IconSizePx)
 			ui.Text(c, o.Add)
 		})
 		if kit.Clicked(add, sound.Pop) {

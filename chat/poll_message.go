@@ -2,6 +2,7 @@ package chat
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 	"time"
 
@@ -63,7 +64,7 @@ func PollMessage(c *ui.Context, question string, options []string, votes *[]int,
 			}))
 			b.Children(func() {
 				if i == *chosen {
-					ui.Icon(c, icon.Must("check")).Size(16, 16).TextColor(t.Accent)
+					ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 				}
 				ui.Text(c, opt).Grow(1).SingleLine()
 				pct := 0

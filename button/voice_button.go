@@ -1,6 +1,7 @@
 package button
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -46,7 +47,7 @@ func VoiceButton(c *ui.Context, recording *bool, o VoiceButtonOptions) ui.Elemen
 		if *recording {
 			name = "mic-off"
 		}
-		ui.Icon(c, icon.Must(name)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+		ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 	})
 	if root.Clicked() {
 		*recording = !*recording

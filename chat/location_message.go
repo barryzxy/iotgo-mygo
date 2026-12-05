@@ -3,6 +3,7 @@ package chat
 import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -28,11 +29,11 @@ func LocationMessage(c *ui.Context, address string) ui.Element {
 			}
 		}))
 		tile.Children(func() {
-			pin := ui.Icon(c, icon.Must("map-pin")).Size(16, 16).TextColor(t.Danger)
+			pin := ui.Icon(c, icon.Must("map-pin")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Danger)
 			kit.Arrive(pin, ui.Pose{Y: -t.Space(3), Fade: 1}, 0)
 		})
 		ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Children(func() {
-			ui.Icon(c, icon.Must("map-pin")).Size(16, 16).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("map-pin")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			ui.Text(c, address).FontSize(t.Rem(0.9)).Wrap()
 		})
 	})

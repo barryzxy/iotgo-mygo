@@ -27,7 +27,7 @@ func toastFace(c *ui.Context, e ui.Element) ui.Element {
 func toastBody(c *ui.Context, tone Tone, title, body string) {
 	t := c.Theme()
 	col, glyph := look(t, tone)
-	ui.Icon(c, icon.Must(glyph)).Size(16, 16).TextColor(col).Margin(t.Space(0.5), 0, 0, 0)
+	ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(col).Margin(t.Space(0.5), 0, 0, 0)
 	ui.Column(c).Grow(1).Gap(t.Space(1)).Children(func() {
 		ui.Text(c, title).Bold()
 		if body != "" {

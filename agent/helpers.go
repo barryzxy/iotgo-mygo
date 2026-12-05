@@ -3,6 +3,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -58,14 +59,14 @@ func mark(c *ui.Context, s StepState) ui.Element {
 		c.Key(s)
 		switch s {
 		case StepRunning:
-			ic := ui.Icon(c, icon.Must("loader-circle")).Size(16, 16).TextColor(t.Accent)
+			ic := ui.Icon(c, icon.Must("loader-circle")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 			ic.Rotate(360 * float32(ic.Loop("spin", time.Second, ui.Linear)))
 		case StepDone:
-			kit.Arrive(ui.Icon(c, icon.Must("circle-check")).Size(16, 16).TextColor(t.Success), ui.Pose{Scale: 0.4, Fade: 1}, 0)
+			kit.Arrive(ui.Icon(c, icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Success), ui.Pose{Scale: 0.4, Fade: 1}, 0)
 		case StepFailed:
-			kit.Arrive(ui.Icon(c, icon.Must("circle-x")).Size(16, 16).TextColor(t.Danger), ui.Pose{Scale: 0.4, Fade: 1}, 0)
+			kit.Arrive(ui.Icon(c, icon.Must("circle-x")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Danger), ui.Pose{Scale: 0.4, Fade: 1}, 0)
 		default:
-			ui.Icon(c, icon.Must("circle-dashed")).Size(16, 16).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("circle-dashed")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 		}
 	})
 }
@@ -89,7 +90,7 @@ func stateBadge(c *ui.Context, s StepState, pending, running, done, failed strin
 func tile(c *ui.Context, glyph string, ink ui.Color, side float32) ui.Element {
 	t := c.Theme()
 	return ui.Box(c).Size(side, side).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).TextColor(ink).
-		Children(func() { ui.Icon(c, icon.Must(glyph)).Size(16, 16) })
+		Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 }
 
 // hostTile is a site's first letter in a tinted square.
@@ -133,7 +134,7 @@ func round(c *ui.Context, name, glyph string) ui.Element {
 	b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999))
 	b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
 	return b.Children(func() {
-		ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+		ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 	})
 }
 

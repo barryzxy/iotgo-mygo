@@ -1,6 +1,7 @@
 package button
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -21,7 +22,7 @@ func fabBase(c *ui.Context, label, iconName string) ui.Element {
 		bg = t.AccentHover
 	}
 	b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
-		ui.Icon(c, icon.Must(iconName)).Size(16, 16)
+		ui.Icon(c, icon.Must(iconName)).Size(theme.IconSizePx, theme.IconSizePx)
 	})
 	scale := b.Keyframes("arrive", []ui.Keyframe{
 		{Value: 0.5},

@@ -2,6 +2,7 @@ package devtools
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -44,7 +45,7 @@ func Schema(c *ui.Context, table string, columns []Column, o SchemaOptions) ui.E
 				row := ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(2)).Radius(t.Radius)
 				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())), ui.Snappy))
 				kit.Stagger(c, list, row, i).Children(func() {
-					ui.Box(c).Size(16, 16).Shrink(0).Children(func() {
+					ui.Box(c).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0).Children(func() {
 						switch {
 						case col.Primary:
 							glyph(c, "key-round", 16).TextColor(t.Warning)

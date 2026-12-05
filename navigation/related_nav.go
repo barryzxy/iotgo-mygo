@@ -2,6 +2,7 @@ package navigation
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -29,7 +30,7 @@ func RelatedNav(c *ui.Context, title string, links []string, picked *int) ui.Ele
 			b.Children(func() {
 				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 					ui.Text(c, l).Grow(1).SingleLine().TextColor(t.Accent)
-					ui.Icon(c, icon.Must("arrow-right")).Size(16, 16).TextColor(t.Accent).Translate(k*nudge, 0)
+					ui.Icon(c, icon.Must("arrow-right")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent).Translate(k*nudge, 0)
 				})
 			})
 			if kit.Clicked(b, sound.Tap) {

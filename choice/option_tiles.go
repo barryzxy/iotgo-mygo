@@ -1,6 +1,7 @@
 package choice
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -40,13 +41,13 @@ func OptionTiles(c *ui.Context, label string, tiles []Tile, selected *[]string) 
 			}
 			b.Background(b.AnimateColor("fill", fill, ui.Snappy)).Border(1, b.AnimateColor("edge", edge, ui.Snappy))
 			kit.Press(b).Children(func() {
-				ui.Icon(c, icon.Must(tl.Icon)).Size(16, 16).TextColor(b.AnimateColor("fg", fg, quick))
+				ui.Icon(c, icon.Must(tl.Icon)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(b.AnimateColor("fg", fg, quick))
 				ui.Text(c, tl.Label).FontSize(t.Rem(0.85))
 				badge := ui.Box(c).Attach(ui.AnchorTopRight, ui.AnchorTopRight).Top(t.Space(1.5)).Right(t.Space(1.5)).
 					Size(t.Space(5), t.Space(5)).Center().Radius(999).Background(t.Accent).TextColor(t.AccentText)
 				k := badge.AnimateTo("pop", unit(shown), ui.Bouncy)
 				badge.Scale(max(k, 0), max(k, 0)).Opacity(min(max(k, 0), 1)).Children(func() {
-					ui.Icon(c, icon.Must("check")).Size(16, 16)
+					ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx)
 				})
 			})
 			if kit.Changed(b, sound.Toggle) {

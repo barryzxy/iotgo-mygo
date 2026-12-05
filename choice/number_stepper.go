@@ -2,6 +2,7 @@ package choice
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -56,7 +57,7 @@ func NumberStepper(c *ui.Context, label string, value *float64, lo, hi, step flo
 			bg = t.SurfaceHover
 		}
 		b.Background(b.AnimateColor("bg", bg, quick))
-		return kit.Press(b).Children(func() { ui.Icon(c, icon.Must(glyph)).Size(16, 16) })
+		return kit.Press(b).Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 	}
 	return root.Children(func() {
 		c.Key("minus")

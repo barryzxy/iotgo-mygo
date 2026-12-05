@@ -2,6 +2,7 @@ package navigation
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -26,7 +27,7 @@ func AppSwitcher(c *ui.Context, label string, apps []NavItem, picked *int, open 
 	root.Children(func() {
 		trigger := kit.Press(ui.ButtonBase(c).Label(label).Tooltip(label).Size(t.Space(9), t.Space(9)).Center().Radius(t.Radius)).Expanded(*open)
 		trigger.Background(trigger.AnimateColor("bg", t.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
-			ui.Icon(c, icon.Must("grid-3x3")).Size(16, 16)
+			ui.Icon(c, icon.Must("grid-3x3")).Size(theme.IconSizePx, theme.IconSizePx)
 		})
 		popup(c, trigger, open, func() {
 			ui.Grid(c).Columns(3).Gap(t.Space(1)).Children(func() {
@@ -39,7 +40,7 @@ func AppSwitcher(c *ui.Context, label string, apps []NavItem, picked *int, open 
 					}
 					tile.Background(tile.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
 						ui.Column(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-							ui.Icon(c, icon.Must(a.Icon)).Size(16, 16)
+							ui.Icon(c, icon.Must(a.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 							ui.Text(c, a.Label).FontSize(t.Rem(0.8)).SingleLine()
 						})
 					})

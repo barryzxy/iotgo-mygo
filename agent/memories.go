@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 	"time"
 
@@ -50,7 +51,7 @@ func Memories(c *ui.Context, label string, facts *[]Memory, o MemoriesOptions) u
 		if len(*facts) == 0 {
 			empty := ui.Column(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(5))
 			kit.Arrive(empty, ui.Pose{Fade: 1}, 0).Children(func() {
-				ui.Icon(c, icon.Must("brain")).Size(16, 16).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("brain")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 				kit.Muted(c, o.Empty)
 			})
 			return
@@ -73,7 +74,7 @@ func Memories(c *ui.Context, label string, facts *[]Memory, o MemoriesOptions) u
 				del.Opacity(del.AnimateTo("show", max(unit(row.Hovered()), unit(del.Focused()), 0.45), ui.Snappy))
 				del.Background(del.AnimateColor("bg", t.Danger.Alpha(0.12*unit(del.Hovered())), ui.Snappy)).
 					TextColor(del.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(del.Hovered())), ui.Snappy)).
-					Children(func() { ui.Icon(c, icon.Must("trash-2")).Size(16, 16) })
+					Children(func() { ui.Icon(c, icon.Must("trash-2")).Size(theme.IconSizePx, theme.IconSizePx) })
 			})
 			if del.Clicked() {
 				delAt = i

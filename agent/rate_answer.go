@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -36,7 +37,7 @@ func RateAnswer(c *ui.Context, rating *int, reasons []string, reason *int, sent 
 		if *sent {
 			done := ui.Row(c).Key("sent").Gap(t.Space(2)).AlignItems(ui.Center).TextColor(t.Success)
 			kit.Arrive(done, ui.Pose{Scale: 0.9, Fade: 1}, 0).Children(func() {
-				ui.Icon(c, icon.Must("circle-check")).Size(16, 16)
+				ui.Icon(c, icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx)
 				ui.Text(c, o.Thanks).Bold()
 			})
 			return
@@ -89,7 +90,7 @@ func RateAnswer(c *ui.Context, rating *int, reasons []string, reason *int, sent 
 			Padding(t.Space(1.5), t.Space(3)).Radius(t.Radius)).Disabled(!ready)
 		send.Background(send.AnimateColor("bg", t.SurfaceHover.Mix(t.Accent.Mix(t.AccentHover, unit(send.Hovered())), unit(ready)), ui.Snappy)).
 			TextColor(send.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(ready)), ui.Snappy)).Children(func() {
-			ui.Icon(c, icon.Must("send")).Size(16, 16)
+			ui.Icon(c, icon.Must("send")).Size(theme.IconSizePx, theme.IconSizePx)
 			ui.Text(c, o.Send).Bold().Shrink(0)
 		})
 		kit.Arrive(send, ui.Pose{Y: t.Space(1), Fade: 1}, 0)

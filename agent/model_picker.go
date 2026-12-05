@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/brand"
@@ -62,7 +63,7 @@ func ModelPicker(c *ui.Context, label string, models []Model, selected *int) ui.
 						kit.Muted(c, m.Description).FontSize(t.Rem(0.8)).SingleLine()
 					}
 				})
-				check := ui.Icon(c, icon.Must("check")).Size(16, 16).TextColor(t.Accent)
+				check := ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 				check.Opacity(check.AnimateTo("on", unit(on), ui.Snappy))
 			})
 			if b.Clicked() && !on {
@@ -84,5 +85,5 @@ func modelTile(c *ui.Context, provider string, ink ui.Color, side float32) {
 	}
 	t := c.Theme()
 	ui.Box(c).Size(side, side).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).
-		Children(func() { ui.Icon(c, svg).Size(16, 16) })
+		Children(func() { ui.Icon(c, svg).Size(theme.IconSizePx, theme.IconSizePx) })
 }

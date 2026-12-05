@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -30,7 +31,7 @@ func Upsell(c *ui.Context, label string, products []Product, currency string, ad
 	root := ui.Column(c).FillWidth().Gap(t.Space(2.5)).Role(ui.RoleGroup)
 	root.Children(func() {
 		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, icon.Must("sparkles")).Size(16, 16).TextColor(t.Accent)
+			ui.Icon(c, icon.Must("sparkles")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 			ui.Text(c, label).Bold().Shrink(0)
 		})
 		row := ui.Row(c).FillWidth().Gap(t.Space(2.5))
@@ -59,7 +60,7 @@ func Upsell(c *ui.Context, label string, products []Product, currency string, ad
 							if on {
 								glyph = "check"
 							}
-							ui.Icon(c, icon.Must(glyph)).Size(16, 16).Scale(s, s).ContentTransition(ui.ContentTransition{})
+							ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).Scale(s, s).ContentTransition(ui.ContentTransition{})
 						})
 					})
 					ui.Text(c, p.Name).FontSize(t.Rem(0.8)).Padding(0, t.Space(2)).FillWidth().SingleLine()

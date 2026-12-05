@@ -56,7 +56,7 @@ func KVTable(c *ui.Context, label string, pairs []Pair, o KVTableOptions) ui.Ele
 					if *copied == i {
 						glyph, ink = "check", t.Success
 					}
-					ui.Icon(c, icon.Must(glyph)).Size(16, 16).TextColor(ink).ContentTransition(ui.ContentTransition{})
+					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(ink).ContentTransition(ui.ContentTransition{})
 				})
 				if b.Clicked() {
 					c.WriteClipboard(p.Value)

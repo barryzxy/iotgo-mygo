@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -54,7 +55,7 @@ func Permissions(c *ui.Context, label string, role *PermissionRole, o Permission
 				ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
 					ink := t.TextMuted.Mix(t.Accent, unit(on))
 					ui.Box(c).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).TextColor(ink).
-						Children(func() { ui.Icon(c, icon.Must(it.glyph)).Size(16, 16) })
+						Children(func() { ui.Icon(c, icon.Must(it.glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 					ui.Column(c).Grow(1).MinWidth(0).Children(func() {
 						ui.Text(c, it.name).Bold().FontSize(t.Rem(0.9))
 						kit.Muted(c, it.note).FontSize(t.Rem(0.8)).Wrap()

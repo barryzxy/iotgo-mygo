@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,7 +31,7 @@ func Shelf(c *ui.Context, title string, o ShelfOptions, content func()) (root, s
 			}
 			kit.Press(seeAll).TextColor(seeAll.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
 				ui.Text(c, o.Action)
-				arrow := ui.Icon(c, icon.Must("chevron-right")).Size(16, 16)
+				arrow := ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx)
 				arrow.Translate(arrow.AnimateTo("nudge", 2*unit(seeAll.Hovered()), ui.Snappy), 0)
 			})
 			if kit.Clicked(seeAll, sound.Tap) {

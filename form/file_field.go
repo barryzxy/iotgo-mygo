@@ -33,7 +33,7 @@ func FileField(c *ui.Context, label string, path *string, o FileFieldOptions) (r
 	root.Border(1, root.AnimateColor("border", border, ui.Snappy))
 	take(root, path, root.DroppedFiles(), "FileField")
 	root.Children(func() {
-		ui.Icon(c, icon.Must("paperclip")).Size(16, 16).TextColor(t.TextMuted)
+		ui.Icon(c, icon.Must("paperclip")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 		if *path == "" {
 			ui.Text(c, o.Empty).Grow(1).SingleLine().TextColor(t.TextMuted).ContentTransition(ui.ContentTransition{})
 		} else {

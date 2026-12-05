@@ -42,10 +42,10 @@ func SwipeList(c *ui.Context, label string, items, archived *[]string) ui.Elemen
 			row.Children(func() {
 				ui.Row(c).ColumnStart(1).RowStart(1).FillWidth().FillHeight().Children(func() {
 					ui.Row(c).Grow(1).FillHeight().AlignItems(ui.Center).Padding(0, t.Space(4)).Background(t.Success).Children(func() {
-						ui.Icon(c, icon.Must("archive")).Size(16, 16).TextColor(t.AccentText)
+						ui.Icon(c, icon.Must("archive")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.AccentText)
 					})
 					ui.Row(c).Grow(1).FillHeight().AlignItems(ui.Center).Justify(ui.End).Padding(0, t.Space(4)).Background(t.Danger).Children(func() {
-						ui.Icon(c, icon.Must("trash-2")).Size(16, 16).TextColor(t.AccentText)
+						ui.Icon(c, icon.Must("trash-2")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.AccentText)
 					})
 				})
 				front := ui.Row(c).ColumnStart(1).RowStart(1).FillWidth().Focusable().Label(it).Padding(theme.InsetCard.Pad(c)).Background(t.Background).

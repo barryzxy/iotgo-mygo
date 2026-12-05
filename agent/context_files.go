@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"path"
 	"slices"
 	"strings"
@@ -60,7 +61,7 @@ func ContextFiles(c *ui.Context, label string, files *[]ContextFile, o ContextFi
 			empty := ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Radius(t.Radius).
 				Border(1, t.Border)
 			kit.Arrive(empty, ui.Pose{Fade: 1}, 0).Children(func() {
-				ui.Icon(c, icon.Must("paperclip")).Size(16, 16).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("paperclip")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 				kit.Muted(c, o.Empty).FontSize(t.Rem(0.85))
 			})
 		}
@@ -79,7 +80,7 @@ func ContextFiles(c *ui.Context, label string, files *[]ContextFile, o ContextFi
 				del = kit.Press(ui.ButtonBase(c).Label(o.Remove+" "+f.Name).Tooltip(o.Remove).Size(t.Space(6), t.Space(6)).Shrink(0).Center().Radius(999))
 				del.Background(del.AnimateColor("bg", t.Danger.Alpha(0.15*unit(del.Hovered())), ui.Snappy)).
 					TextColor(del.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(del.Hovered())), ui.Snappy)).
-					Children(func() { ui.Icon(c, icon.Must("x")).Size(16, 16) })
+					Children(func() { ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx) })
 			})
 			if del.Clicked() {
 				delAt = i

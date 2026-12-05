@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,7 +28,7 @@ func link(c *ui.Context, label, url string, external bool) ui.Element {
 	root.Children(func() {
 		ui.Text(c, label)
 		if external {
-			arrow := ui.Icon(c, icon.Must("arrow-up-right")).Size(16, 16)
+			arrow := ui.Icon(c, icon.Must("arrow-up-right")).Size(theme.IconSizePx, theme.IconSizePx)
 			arrow.Translate(2*hover, 0)
 		}
 	})

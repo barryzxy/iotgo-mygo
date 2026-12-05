@@ -1,6 +1,7 @@
 package button
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 	"time"
 
@@ -44,7 +45,7 @@ func LikeButton(c *ui.Context, liked *bool, count *int, o LikeButtonOptions) ui.
 		if *liked {
 			glyph = icon.Filled("heart")
 		}
-		heart := ui.Icon(c, glyph).Size(16, 16)
+		heart := ui.Icon(c, glyph).Size(theme.IconSizePx, theme.IconSizePx)
 		if *liked {
 			heart.TextColor(t.Danger)
 		}

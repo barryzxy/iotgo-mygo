@@ -2,6 +2,7 @@ package chat
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -37,17 +38,17 @@ func MessageStatus(c *ui.Context, state SendState, retry func(), o MessageStatus
 	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(1)).AlignItems(ui.Center).Role(ui.RoleStatus)
 	if state == Sending {
 		root.Label(o.Sending).Tooltip(o.Sending).Children(func() {
-			ic := ui.Icon(c, icon.Must("clock-3")).Size(16, 16).TextColor(t.TextMuted)
+			ic := ui.Icon(c, icon.Must("clock-3")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			ic.Rotate(360 * float32(ic.Loop("spin", 2*time.Second, ui.Linear)))
 		})
 		return root
 	}
 	root.Label(o.Failed).Children(func() {
-		ui.Icon(c, icon.Must("triangle-alert")).Size(16, 16).TextColor(t.Danger)
+		ui.Icon(c, icon.Must("triangle-alert")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Danger)
 		btn := kit.Press(ui.ButtonBase(c).Label(o.Retry).Row().Gap(t.Space(1.5)).AlignItems(ui.Center).
 			Padding(t.Space(1.5), t.Space(3)).Radius(999).TextColor(t.Danger))
 		btn.Background(btn.AnimateColor("bg", t.Danger.Alpha(0.12*unit(btn.Hovered())), ui.Snappy)).Children(func() {
-			ui.Icon(c, icon.Must("rotate-cw")).Size(16, 16)
+			ui.Icon(c, icon.Must("rotate-cw")).Size(theme.IconSizePx, theme.IconSizePx)
 			ui.Text(c, o.Retry).FontSize(t.Rem(0.9)).Bold().SingleLine()
 		})
 		if btn.Clicked() {

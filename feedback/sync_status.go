@@ -1,6 +1,7 @@
 package feedback
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -48,7 +49,7 @@ func SyncStatus(c *ui.Context, state SyncState, o SyncStatusOptions) ui.Element 
 	}
 	root := ui.Row(c).Gap(t.Space(1.5)).AlignSelf(ui.Start).Role(ui.RoleStatus).Label(text)
 	return root.Children(func() {
-		i := ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+		i := ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 		i.TextColor(i.AnimateColor("tint", tint, quick))
 		if state == Syncing {
 			i.Rotate(i.Loop("spin", time.Second, ui.Linear) * 360)

@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -36,7 +37,7 @@ func PromptHistory(c *ui.Context, entries []string, at *int, o PromptHistoryOpti
 	var older, newer ui.Element
 	root.Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Padding(0, 0, 0, t.Space(1)).Children(func() {
-			ui.Icon(c, icon.Must("history")).Size(16, 16).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("history")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			ui.Text(c, o.Label).Bold().FontSize(t.Rem(0.85)).Grow(1).SingleLine()
 			kit.Numeric(c, fmt.Sprintf(o.Format, *at+1, len(entries))).FontSize(t.Rem(0.75)).TextColor(t.TextMuted)
 			older = round(c, o.Older, "arrow-up").Disabled(*at == len(entries)-1)

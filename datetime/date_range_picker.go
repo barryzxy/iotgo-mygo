@@ -1,6 +1,7 @@
 package datetime
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -33,7 +34,7 @@ func DateRangePicker(c *ui.Context, label string, start, end *time.Time, o DateR
 	}
 	field.Background(t.Background).Border(1, field.AnimateColor("border", border, ui.Snappy)).Expanded(*open).
 		Children(func() {
-			ui.Icon(c, icon.Must("calendar")).Size(16, 16).TextColor(t.TextMuted)
+			ui.Icon(c, icon.Must("calendar")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			ui.Text(c, shown).ContentTransition(ui.ContentTransition{})
 		})
 	if field.Clicked() {

@@ -2,6 +2,7 @@ package shop
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 	"time"
 
@@ -49,7 +50,7 @@ func ProductGallery(c *ui.Context, images []*ui.Bitmap, selected *int, o Product
 					b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(9), t.Space(9)).Center().Radius(999)).Disabled(off)
 					b.Background(b.AnimateColor("bg", t.Background.Alpha(0.75+0.25*unit(b.Hovered())), ui.Snappy)).
 						Shadow(0, 1, 3, 0, kit.Shade(0.08))
-					return b.Children(func() { ui.Icon(c, icon.Must(glyph)).Size(16, 16) })
+					return b.Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 				}
 				prev = arrow(o.Previous, "chevron-left", *selected == 0)
 				next = arrow(o.Next, "chevron-right", *selected == len(images)-1)

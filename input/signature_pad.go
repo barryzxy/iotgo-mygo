@@ -1,6 +1,7 @@
 package input
 
 import (
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -93,7 +94,7 @@ func SignaturePad(c *ui.Context, o SignaturePadOptions) ui.Element {
 		}
 		clear := ui.ButtonBase(c).Label(o.Clear).Gap(t.Space(1)).Padding(t.Space(1), t.Space(2)).Radius(t.Radius).Background(t.Surface).Border(1, t.Border)
 		kit.Press(clear).Children(func() {
-			ui.Icon(c, icon.Must("x")).Size(16, 16)
+			ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
 			ui.Text(c, o.Clear)
 		})
 		if kit.Clicked(clear, sound.Close) {

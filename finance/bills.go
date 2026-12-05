@@ -2,6 +2,7 @@ package finance
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -56,7 +57,7 @@ func Bills(c *ui.Context, bills []Bill, paid *[]bool, currency string, o BillsOp
 			banner := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).
 				Margin(t.Space(2), t.Space(3), 0, t.Space(3)).Radius(t.Radius).Background(t.Success.Alpha(0.1)).TextColor(t.Success)
 			kit.Arrive(banner, ui.Pose{Scale: 0.95, Fade: 1}, 0).Children(func() {
-				ui.Icon(c, icon.Must("circle-check")).Size(16, 16)
+				ui.Icon(c, icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx)
 				ui.Text(c, o.AllPaid).Bold().FontSize(t.Rem(0.85)).Shrink(0)
 			})
 		}

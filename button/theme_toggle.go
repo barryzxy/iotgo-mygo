@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,7 +30,7 @@ func ThemeToggle(c *ui.Context, dark *bool, o ThemeToggleOptions) ui.Element {
 		if *dark {
 			name = "sun"
 		}
-		glyph := ui.Icon(c, icon.Must(name)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+		glyph := ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 		glyph.Rotate(glyph.AnimateTo("turn", 180*unit(*dark), ui.Snappy))
 	})
 	if root.Clicked() {

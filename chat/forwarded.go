@@ -3,6 +3,7 @@ package chat
 import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,7 @@ func Forwarded(c *ui.Context, from string, m Message, o ForwardedOptions) ui.Ele
 	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
 	return root.Children(func() {
 		ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Opacity(0.75).Children(func() {
-			ui.Icon(c, icon.Must("forward")).Size(16, 16)
+			ui.Icon(c, icon.Must("forward")).Size(theme.IconSizePx, theme.IconSizePx)
 			ui.Text(c, sprintf(o.From, from)).Italic().FontSize(t.Rem(0.75)).SingleLine()
 		})
 		ui.Text(c, m.Text).Wrap()

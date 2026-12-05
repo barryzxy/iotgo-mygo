@@ -2,6 +2,7 @@ package files
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -40,7 +41,7 @@ func FolderCard(c *ui.Context, name string, count int, opened *bool, o FolderCar
 				ui.Text(c, name).Bold().FillWidth().SingleLine()
 				kit.Muted(c, fmt.Sprintf(format, count)).FontSize(t.Rem(0.8))
 			})
-			ch := ui.Icon(c, icon.Must("chevron-right")).Size(16, 16).TextColor(t.TextMuted)
+			ch := ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			ch.Translate(ch.AnimateTo("nudge", t.Space(1)*unit(root.Hovered()), ui.Snappy), 0)
 		})
 	})

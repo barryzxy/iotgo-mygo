@@ -25,7 +25,7 @@ func trigger(c *ui.Context, b ui.Element, open bool, content func()) ui.Element 
 		Background(b.AnimateColor("face", face, quick)).Border(1, t.Border)
 	return b.Children(func() {
 		content()
-		chevron := ui.Icon(c, icon.Must("chevron-down")).Size(16, 16).TextColor(t.TextMuted)
+		chevron := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 		chevron.Rotate(chevron.AnimateTo("turn", 180*unit(open), ui.Snappy))
 	})
 }
@@ -54,7 +54,7 @@ func entry(c *ui.Context, item ui.Element, label string, chosen, hot bool) ui.El
 		Background(item.AnimateColor("bg", bg, quick)).TextColor(fg)
 	return item.Children(func() {
 		ui.Text(c, label).SingleLine().Grow(1)
-		check := ui.Icon(c, icon.Must("check")).Size(16, 16)
+		check := ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx)
 		k := check.AnimateTo("on", unit(chosen), ui.Bouncy)
 		check.Scale(k, k).Opacity(min(max(k, 0), 1))
 	})

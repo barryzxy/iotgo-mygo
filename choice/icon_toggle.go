@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -25,7 +26,7 @@ func iconToggle(c *ui.Context, component, label, off, on string, value *bool, li
 	}
 	b.Background(b.AnimateColor("bg", bg, quick)).TextColor(b.AnimateColor("fg", fg, quick))
 	kit.Press(b).Children(func() {
-		ui.Icon(c, glyphs[int(unit(shown))]).Size(16, 16).ContentTransition(ui.ContentTransition{}).
+		ui.Icon(c, glyphs[int(unit(shown))]).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{}).
 			AnimatePose(ui.Pose{Y: -lift * unit(shown)}, ui.Bouncy)
 	})
 	if kit.Changed(b, sound.Toggle) {

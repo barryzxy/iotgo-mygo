@@ -2,6 +2,7 @@ package chat
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -32,9 +33,9 @@ func Thread(c *ui.Context, replies int, open *bool, o ThreadOptions) ui.Element 
 		Padding(t.Space(1), t.Space(2)).Radius(t.Radius).Checked(*open))
 	root.Background(root.AnimateColor("bg", t.Accent.Alpha(0.12*unit(root.Hovered() || *open)), ui.Snappy)).TextColor(t.Accent)
 	root.Children(func() {
-		ui.Icon(c, icon.Must("message-circle")).Size(16, 16)
+		ui.Icon(c, icon.Must("message-circle")).Size(theme.IconSizePx, theme.IconSizePx)
 		kit.Numeric(c, label).FontSize(t.Rem(0.9)).Bold().SingleLine()
-		ch := ui.Icon(c, icon.Must("chevron-right")).Size(16, 16)
+		ch := ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx)
 		ch.Rotate(90 * ch.AnimateTo("turn", unit(*open), ui.Snappy))
 	})
 	if root.Clicked() {

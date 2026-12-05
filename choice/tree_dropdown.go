@@ -2,6 +2,7 @@ package choice
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -65,7 +66,7 @@ func TreeDropdown(c *ui.Context, label string, items []TreeItem, selected *strin
 					expand := ui.ButtonBase(c).Label(fmt.Sprintf(name, it.Label)).Expanded((*expanded)[it.Label]).
 						Size(t.Space(6), t.Space(6)).Radius(t.Radius).TextColor(t.TextMuted)
 					kit.Press(expand).Children(func() {
-						chevron := ui.Icon(c, icon.Must("chevron-right")).Size(16, 16)
+						chevron := ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx)
 						chevron.Rotate(chevron.AnimateTo("turn", 90*unit((*expanded)[it.Label]), ui.Snappy))
 					})
 					if kit.Clicked(expand, sound.Tick) {

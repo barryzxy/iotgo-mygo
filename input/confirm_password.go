@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -41,7 +42,7 @@ func ConfirmPassword(c *ui.Context, password, confirm *string, o ConfirmPassword
 		match := *password != "" && *password == *confirm
 		ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
 			if match {
-				kit.Arrive(ui.Icon(c, icon.Must("check-circle")).Size(16, 16).TextColor(t.Success), ui.Pose{Scale: 0.5, Fade: 1}, 0)
+				kit.Arrive(ui.Icon(c, icon.Must("check-circle")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Success), ui.Pose{Scale: 0.5, Fade: 1}, 0)
 			} else if *confirm != "" {
 				ui.Text(c, o.Error).TextColor(t.Danger).FontSize(t.Rem(0.85))
 			}

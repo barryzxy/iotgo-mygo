@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"strconv"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -33,7 +34,7 @@ func SourceCard(c *ui.Context, n int, src Source) ui.Element {
 			kit.Muted(c, src.Snippet).FontSize(t.Rem(0.85)).Wrap()
 		}
 		ui.Row(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).TextColor(t.Accent).Children(func() {
-			ui.Icon(c, icon.Must("external-link")).Size(16, 16)
+			ui.Icon(c, icon.Must("external-link")).Size(theme.IconSizePx, theme.IconSizePx)
 			ui.Text(c, src.URL).FontSize(t.Rem(0.75)).Grow(1).MinWidth(0).SingleLine()
 		})
 	})

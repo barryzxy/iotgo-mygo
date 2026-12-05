@@ -2,6 +2,7 @@ package media
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 	"time"
 
@@ -105,7 +106,9 @@ func Recorder(c *ui.Context, label string, state *Take, level float64, o Recorde
 	}
 	main.Label(name).Tooltip(name).TextColor(main.AnimateColor("fg", fg, ui.Snappy)).
 		Background(main.AnimateColor("bg", bg, ui.Snappy)).
-		Children(func() { ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{}) })
-	stop.Disabled(*state == Idle).Children(func() { ui.Icon(c, icon.Must("square")).Size(16, 16) })
+		Children(func() {
+			ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+		})
+	stop.Disabled(*state == Idle).Children(func() { ui.Icon(c, icon.Must("square")).Size(theme.IconSizePx, theme.IconSizePx) })
 	return root
 }

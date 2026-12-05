@@ -29,7 +29,7 @@ func MiniPlayer(c *ui.Context, title, artist string, playing *bool, progress flo
 	kit.Arrive(root, ui.Pose{Y: t.Space(6), Fade: 1}, 0).Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Children(func() {
 			ui.Box(c).Size(t.Space(10), t.Space(10)).Center().Radius(t.Radius).Background(t.Accent.Alpha(0.12)).Children(func() {
-				ui.Icon(c, icon.Must("music")).Size(16, 16).TextColor(t.Accent)
+				ui.Icon(c, icon.Must("music")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 			})
 			ui.Column(c).Grow(1).Children(func() {
 				ui.Text(c, title).Bold().SingleLine()
@@ -44,7 +44,7 @@ func MiniPlayer(c *ui.Context, title, artist string, playing *bool, progress flo
 			b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(10), t.Space(10)).Center().Radius(999))
 			b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentText, 0.12*unit(b.Hovered())), ui.Snappy)).TextColor(t.AccentText).
 				Children(func() {
-					ui.Icon(c, icon.Must(glyph)).Size(16, 16).ContentTransition(ui.ContentTransition{})
+					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 				})
 			if b.Clicked() {
 				*playing = !*playing

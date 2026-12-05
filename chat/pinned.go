@@ -2,6 +2,7 @@ package chat
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -27,7 +28,7 @@ func Pinned(c *ui.Context, sender, text string, o PinnedOptions) ui.Element {
 	root.Background(root.AnimateColor("bg", t.Surface.Mix(t.SurfaceHover, unit(root.Hovered())), ui.Snappy))
 	kit.Arrive(root, ui.Pose{Y: -t.Space(2), Fade: 1}, 0)
 	root.Children(func() {
-		ui.Icon(c, icon.Must("pin")).Size(16, 16).TextColor(t.Accent)
+		ui.Icon(c, icon.Must("pin")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
 		ui.Column(c).Grow(1).Children(func() {
 			ui.Text(c, sender).Bold().FontSize(t.Rem(0.8)).TextColor(t.Accent).SingleLine()
 			ui.Text(c, text).SingleLine().FontSize(t.Rem(0.9))

@@ -5,6 +5,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/plugins/glass"
 	"github.com/egoist/mygo/ui"
 )
@@ -107,7 +108,7 @@ func jump(c *ui.Context, label string, height float32, s *ConversationState) {
 	// A soft lift keeps the control off the transcript without a hard edge.
 	b.Border(0, ui.Transparent).TextColor(t.Text).Shadow(0, 1, 2, 0, shadow).
 		Material(glass.Glass{Style: glass.Regular, Tint: tint, Interactive: true}).
-		Children(func() { ui.Icon(c, icon.Must("arrow-down")).Size(16, 16) })
+		Children(func() { ui.Icon(c, icon.Must("arrow-down")).Size(theme.IconSizePx, theme.IconSizePx) })
 	if b.Clicked() {
 		s.JumpToLatest()
 		sound.Play(sound.Tap)

@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -44,7 +45,7 @@ func Thumbs(c *ui.Context, label string, value *int, o ThumbsOptions) ui.Element
 			}
 			b.Background(b.AnimateColor("bg", bg, quick)).TextColor(b.AnimateColor("fg", fg, quick))
 			b.Children(func() {
-				i := ui.Icon(c, icon.Must(glyph)).Size(16, 16)
+				i := ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
 				if on && *runs > 0 {
 					k := i.Keyframes("bounce", bounce, ui.KeyframeOptions{Run: *runs})
 					i.Scale(k, k)

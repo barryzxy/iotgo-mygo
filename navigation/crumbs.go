@@ -2,6 +2,7 @@ package navigation
 
 import (
 	"fmt"
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -44,7 +45,7 @@ func Crumbs(c *ui.Context, label string, path []string, chosen *int, o CrumbsOpt
 		for n, i := range shown {
 			c.Key(i)
 			if n > 0 {
-				ui.Icon(c, icon.Must("chevron-right")).Size(16, 16).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			}
 			if n == 1 && i > 1 {
 				more := kit.Press(ui.ButtonBase(c).Label(o.More).Tooltip(o.More).Padding(0, t.Space(1.5)).Radius(t.Radius))
@@ -58,7 +59,7 @@ func Crumbs(c *ui.Context, label string, path []string, chosen *int, o CrumbsOpt
 						}
 					}
 				})
-				ui.Icon(c, icon.Must("chevron-right")).Size(16, 16).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			}
 			if i == len(path)-1 {
 				ui.Text(c, path[i]).Bold().SingleLine().ContentTransition(ui.ContentTransition{})

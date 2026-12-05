@@ -35,7 +35,7 @@ func ColumnPicker(c *ui.Context, label string, order *[]string, hidden *ui.Selec
 		l := ui.List(c, list, len(*order), func(i int) {
 			name := (*order)[i]
 			slides(c, ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetBar.Pad(c)), i).Children(func() {
-				ui.Icon(c, icon.Must("grip-vertical")).Size(16, 16).TextColor(t.TextMuted)
+				ui.Icon(c, icon.Must("grip-vertical")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 				on := !hidden.Has(name)
 				if checkbox(c, name, &on, false).Changed() {
 					toggle(hidden, name)
