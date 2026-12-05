@@ -15,6 +15,8 @@ type Setting struct {
 	On                 *bool
 	Choice             *string
 	Choices            []string
+	// Control draws its own widget, ahead of On or Choice.
+	Control func(c *ui.Context) ui.Element
 }
 
 // SettingGroup is a titled list of settings.
@@ -30,8 +32,8 @@ func SettingsForm(c *ui.Context, groups []SettingGroup) ui.Element {
 	}
 	for _, g := range groups {
 		for _, s := range g.Settings {
-			if s.Title == "" || (s.On == nil) == (s.Choice == nil) {
-				panic(fmt.Sprintf("form: setting %q needs a title and exactly one of On or Choice", s.Title))
+			if s.Title == "" || bound(s) != 1 {
+				panic(fmt.Sprintf("form: setting %q needs a title and one control", s.Title))
 			}
 		}
 	}
@@ -41,27 +43,63 @@ func SettingsForm(c *ui.Context, groups []SettingGroup) ui.Element {
 		for _, g := range groups {
 			layout.Section(c, g.Title, func() {
 				for _, s := range g.Settings {
-					if s.On != nil {
-						if choice.ToggleRow(c, s.Title, s.Description, s.On).Changed() {
-							root.SetChanged()
-							kit.Log("SettingsForm", "toggled", "setting", s.Title, "on", *s.On)
-						}
+					if !settingRow(c, s) {
 						continue
 					}
-					ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-						ui.Column(c).Grow(1).Gap(t.Space(0.5)).Children(func() {
-							ui.Text(c, s.Title).FontWeight(500)
-							if s.Description != "" {
-								kit.Muted(c, s.Description)
-							}
-						})
-						if choice.Dropdown(c, s.Title, s.Choices, s.Choice).Changed() {
-							root.SetChanged()
-							kit.Log("SettingsForm", "selected", "setting", s.Title)
-						}
-					})
+					root.SetChanged()
+					switch {
+					case s.On != nil:
+						kit.Log("SettingsForm", "toggled", "setting", s.Title, "on", *s.On)
+					case s.Control != nil:
+						kit.Log("SettingsForm", "edited", "setting", s.Title)
+					default:
+						kit.Log("SettingsForm", "selected", "setting", s.Title)
+					}
 				}
 			})
 		}
 	})
+}
+
+// bound counts the controls a setting carries.
+func bound(s Setting) int {
+	have := 0
+	if s.On != nil {
+		have++
+	}
+	if s.Choice != nil {
+		have++
+	}
+	if s.Control != nil {
+		have++
+	}
+	return have
+}
+
+// settingRow draws one setting; it reports whether it changed.
+func settingRow(c *ui.Context, s Setting) bool {
+	t := c.Theme()
+	if s.On != nil {
+		return choice.ToggleRow(c, s.Title, s.Description, s.On).Changed()
+	}
+	edited := false
+	ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
+		ui.Column(c).Grow(1).Gap(t.Space(0.5)).Children(func() {
+			ui.Text(c, s.Title).FontWeight(500)
+			if s.Description != "" {
+				kit.Muted(c, s.Description)
+			}
+		})
+		if s.Control != nil {
+			field := s.Control(c)
+			if !field.Valid() {
+				panic(fmt.Sprintf("form: setting %q control drew nothing", s.Title))
+			}
+			// Clicks count so buttons report through the slot.
+			edited = field.Changed() || field.Clicked()
+			return
+		}
+		edited = choice.Dropdown(c, s.Title, s.Choices, s.Choice).Changed()
+	})
+	return edited
 }
