@@ -1,7 +1,8 @@
 package flow
 
-// press begins a drag, a port link, or a pan.
-func press(st *editState, g *FlowGraph, world, screen Pt, button int) bool {
+// press begins a drag, a port link, or a pan. additive extends the selection
+// set instead of replacing it, matching shift-click on a node.
+func press(st *editState, g *FlowGraph, world, screen Pt, button int, additive bool) bool {
 	if button != 0 {
 		return false
 	}
@@ -11,11 +12,15 @@ func press(st *editState, g *FlowGraph, world, screen Pt, button int) bool {
 		return true
 	}
 	if i := g.hit(world); i >= 0 {
-		st.sel, st.drag, st.moved = g.Nodes[i].ID, i, false
+		st.SelectNode(g, g.Nodes[i].ID, additive)
+		st.drag, st.moved = i, false
 		st.origin = Pt{X: world.X - g.Nodes[i].X, Y: world.Y - g.Nodes[i].Y}
 		return true
 	}
-	st.panning, st.last, st.sel = true, screen, ""
+	st.panning, st.last = true, screen
+	if !additive {
+		st.ClearSelection()
+	}
 	return true
 }
 

@@ -34,7 +34,7 @@ func paint(p *ui.Painter, v view, g *FlowGraph, st *editState) {
 		if a < 0 || b < 0 {
 			continue
 		}
-		ink := v.edgeInk(e, st.sel == e.From || st.sel == e.To)
+		ink := v.edgeInk(e, st.isSelected(e.From) || st.isSelected(e.To))
 		v.edge(p, g, e, a, b, ink, 1.5)
 		if e.Label != "" && v.cam.Zoom >= 0.5 {
 			v.edgeLabel(p, g, e, a, b, ink)
@@ -52,12 +52,12 @@ func paint(p *ui.Painter, v view, g *FlowGraph, st *editState) {
 	}
 	for _, n := range g.Nodes {
 		if n.Variant == NodeGroup {
-			v.node(p, n, n.ID == st.sel)
+			v.node(p, n, st.isSelected(n.ID))
 		}
 	}
 	for _, n := range g.Nodes {
 		if n.Variant != NodeGroup {
-			v.node(p, n, n.ID == st.sel)
+			v.node(p, n, st.isSelected(n.ID))
 		}
 	}
 	v.minimap(p, g, st)

@@ -84,7 +84,7 @@ func navigate(st *editState, g *FlowGraph, o NodeEditorOptions, ev ui.InputEvent
 	world := st.cam.ToWorld(Pt{X: float64(ev.X), Y: float64(ev.Y)})
 	switch ev.Kind {
 	case ui.InputPointerDown:
-		return press(st, g, world, Pt{X: float64(ev.X), Y: float64(ev.Y)}, ev.Button)
+		return press(st, g, world, Pt{X: float64(ev.X), Y: float64(ev.Y)}, ev.Button, ev.Mods&ui.Shift != 0)
 	case ui.InputPointerMove:
 		move(st, g, world, Pt{X: float64(ev.X), Y: float64(ev.Y)})
 		return true
@@ -99,7 +99,37 @@ func navigate(st *editState, g *FlowGraph, o NodeEditorOptions, ev ui.InputEvent
 		st.cam = clampZoom(st.cam.ZoomAt(float64(ev.Scale), Pt{X: float64(ev.X), Y: float64(ev.Y)}))
 		return true
 	}
-	return undoRedo(st, g, o, ev)
+	if undoRedo(st, g, o, ev) {
+		return true
+	}
+	return editKeys(st, g, o, ev)
+}
+
+// editKeys deletes or duplicates the whole selection from a plain key, since
+// the canvas cannot own a button for it the way the Inspector can.
+func editKeys(st *editState, g *FlowGraph, o NodeEditorOptions, ev ui.InputEvent) bool {
+	if ev.Kind != ui.InputKeyDown {
+		return false
+	}
+	sel := st.SelectedNodes()
+	switch ev.Key {
+	case ui.KeyDelete, ui.KeyBackspace:
+		if n := g.RemoveNodes(sel); n > 0 {
+			st.ClearSelection()
+			st.note("delete", "", "removed selected nodes")
+			changed(o)
+			return true
+		}
+	case ui.KeyD:
+		if ev.Mods&ui.Cmd != 0 && len(sel) > 0 {
+			if ids := g.DuplicateNodes(sel, 24, 24); len(ids) > 0 {
+				st.note("duplicate", ids[0], "cloned selection")
+				changed(o)
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // undoRedo rolls the graph on a control-Z or control-shift-Z read straight

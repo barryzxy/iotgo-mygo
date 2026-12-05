@@ -10,6 +10,7 @@ import (
 type editState struct {
 	cam      Camera
 	sel      string
+	also     []string
 	drag     int
 	link     int
 	linkPort int
@@ -48,6 +49,63 @@ func (s *editState) Pan() (x, y float64) { return s.cam.Pan.X, s.cam.Pan.Y }
 // Selected is the node id the editor highlights, or "".
 func (s *editState) Selected() string { return s.sel }
 
+// SelectedNodes lists the whole selection, primary first. A single click
+// leaves it one long; shift-clicks grow it.
+func (s *editState) SelectedNodes() []string {
+	if s.sel == "" {
+		return append([]string(nil), s.also...)
+	}
+	return append([]string{s.sel}, s.also...)
+}
+
+// isSelected reports whether id is primary or an added member of the set.
+func (s *editState) isSelected(id string) bool {
+	if id == "" || id == s.sel {
+		return id != ""
+	}
+	for _, x := range s.also {
+		if x == id {
+			return true
+		}
+	}
+	return false
+}
+
+// SelectNode makes id the selection, or toggles its membership when additive.
+// The primary slot stays populated so the toolbar keeps one anchor to hang on.
+func (s *editState) SelectNode(g *FlowGraph, id string, additive bool) {
+	if id == "" {
+		return
+	}
+	if !additive {
+		s.sel, s.also = id, nil
+		s.center(g, id)
+		return
+	}
+	if s.sel == "" {
+		s.sel = id
+		return
+	}
+	if s.sel == id {
+		if len(s.also) > 0 {
+			s.sel, s.also = s.also[0], s.also[1:]
+		} else {
+			s.sel = ""
+		}
+		return
+	}
+	for i, x := range s.also {
+		if x == id {
+			s.also = append(s.also[:i], s.also[i+1:]...)
+			return
+		}
+	}
+	s.also = append(s.also, id)
+}
+
+// ClearSelection empties the whole set.
+func (s *editState) ClearSelection() { s.sel, s.also = "", nil }
+
 // zoomBy rescales around the cached viewport center and keeps the band.
 func (s *editState) zoomBy(factor float64) {
 	s.cam = clampZoom(s.cam.ZoomAt(factor, Pt{X: s.vw / 2, Y: s.vh / 2}))
@@ -60,7 +118,7 @@ func (s *editState) setZoom(want float64) {
 
 // pick selects a node for the editor and recenters it, as search does.
 func (s *editState) pick(g *FlowGraph, id string) {
-	s.sel = id
+	s.sel, s.also = id, nil
 	s.center(g, id)
 	s.note("select", id, "focused from panel")
 }
