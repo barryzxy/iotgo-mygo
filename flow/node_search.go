@@ -28,6 +28,10 @@ func NodeSearch(c *ui.Context, st *EditorState, o NodeSearchOptions) (root ui.El
 		panic("diagram: NodeSearch needs Show and Graph")
 	}
 	if !*o.Show {
+		if st.searchWas {
+			// Folding away is heard too, however the host cleared the flag.
+			sound.Play(sound.Close)
+		}
 		st.searchWas = false // reset so the next open chimes again
 		return ui.Box(c).Fill().PassThrough()
 	}

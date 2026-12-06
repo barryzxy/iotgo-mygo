@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -66,6 +67,7 @@ func TestNodeSearchPicksNode(t *testing.T) {
 	g := twoNodes()
 	show := true
 	var st *EditorState
+	before := baseline()
 	tt := editorWith(t, g, &st, func(c *ui.Context, s *EditorState) {
 		NodeSearch(c, s, NodeSearchOptions{Graph: g, Show: &show})
 	})
@@ -73,6 +75,8 @@ func TestNodeSearchPicksNode(t *testing.T) {
 	if !tt.HasText("a") {
 		t.Fatalf("palette listed %q", tt.Texts())
 	}
+	// Opening is chimed once, not on every frame the palette is rebuilt.
+	cues(t, before, sound.Open)
 	st.Search = "no-such-node"
 	tt.Frame()
 	if !tt.HasText("No matching nodes") {
@@ -80,6 +84,7 @@ func TestNodeSearchPicksNode(t *testing.T) {
 	}
 	st.Search = ""
 	tt.Frame()
+	before = baseline()
 	if _, ok := tt.Find("id · b"); ok {
 		tt.Click("id · b")
 		tt.Frame()
@@ -89,6 +94,8 @@ func TestNodeSearchPicksNode(t *testing.T) {
 	if show {
 		t.Error("picking a row did not close the palette")
 	}
+	// The pick sounds, and so does the palette folding back out of the way.
+	cues(t, before, sound.Select, sound.Close)
 	if st.Selected() != "b" {
 		t.Errorf("selection is %q, want b", st.Selected())
 	}
@@ -106,6 +113,7 @@ func TestZoomSelectPinsLevel(t *testing.T) {
 		ZoomSelect(c, s, ZoomSelectOptions{Graph: g, Open: &open})
 	})
 	tt.Frame()
+	before := baseline()
 	if _, ok := tt.Find("150%"); ok {
 		tt.Click("150%")
 		tt.Frame()
@@ -118,6 +126,8 @@ func TestZoomSelectPinsLevel(t *testing.T) {
 	if open {
 		t.Error("popup stayed open after a pick")
 	}
+	// A pinned level is a choice, so it says so once.
+	cues(t, before, sound.Select)
 }
 
 // TestDevToolsPanelReportsState 验面板回显视口与选中、× 关闭。
@@ -125,6 +135,7 @@ func TestDevToolsPanelReportsState(t *testing.T) {
 	g := twoNodes()
 	show := true
 	var st *EditorState
+	before := baseline()
 	tt := editorWith(t, g, &st, func(c *ui.Context, s *EditorState) {
 		DevToolsPanel(c, s, DevToolsPanelOptions{Graph: g, Show: &show})
 	})
@@ -132,6 +143,8 @@ func TestDevToolsPanelReportsState(t *testing.T) {
 	if !tt.HasText("FLOW DEVTOOLS") || !tt.HasText("2 nodes  0 edges") {
 		t.Fatalf("panel text %q", tt.Texts())
 	}
+	// The inspector chimes once as it comes up, not on each rebuilt frame.
+	cues(t, before, sound.Open)
 	tt.Press(50, 20)
 	tt.Move(70, 30)
 	tt.Release(70, 30)
@@ -140,6 +153,7 @@ func TestDevToolsPanelReportsState(t *testing.T) {
 	if !tt.HasText("selected: a") {
 		t.Errorf("selection line missing after press: %q", tt.Texts())
 	}
+	before = baseline()
 	if _, ok := tt.Find("×"); ok {
 		tt.Click("×")
 		tt.Frame()
@@ -147,6 +161,7 @@ func TestDevToolsPanelReportsState(t *testing.T) {
 	if show {
 		t.Error("close button did not fold the panel")
 	}
+	cues(t, before, sound.Close)
 }
 
 // TestNodeToolbarSurvivesCamera 验锚点随选中出现、相机移动后仍无跨帧句柄 panic。

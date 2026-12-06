@@ -24,6 +24,8 @@ type editState struct {
 	Search string
 	// searchWas latches the palette's open edge to chime only once.
 	searchWas bool
+	// devWas latches the inspector's open edge the same way.
+	devWas bool
 	// Log records recent edits for DevToolsPanel, newest last.
 	Log []EditorChange
 	// vw, vh cache the canvas viewport measured during Draw.

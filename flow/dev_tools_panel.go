@@ -3,6 +3,7 @@ package flow
 import (
 	"fmt"
 
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,7 +28,18 @@ func DevToolsPanel(c *ui.Context, st *EditorState, o DevToolsPanelOptions) (root
 	}
 	root = ui.Box(c).Fill().PassThrough()
 	if !*o.Show {
+		if st.devWas {
+			// The × is not the only way out, so the leaving sounds here.
+			sound.Play(sound.Close)
+		}
+		st.devWas = false
 		return root
+	}
+	// One chime per opening, as NodeSearch does: the panel is rebuilt every
+	// frame, so the latch rides shared editor state.
+	if !st.devWas {
+		sound.Play(sound.Open)
+		st.devWas = true
 	}
 	card := panel(c, 240).Padding(t.Space(2), t.Space(2.5))
 	// Dock bottom-right: the top-left of a canvas belongs to its nodes,

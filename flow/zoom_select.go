@@ -3,6 +3,7 @@ package flow
 import (
 	"strconv"
 
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -73,6 +74,7 @@ func applyZoom(c *ui.Context, st *EditorState, o ZoomSelectOptions, item zoomLev
 		return
 	}
 	*o.Open = false
+	sound.Play(sound.Select)
 	st.note("zoom", item.label, "camera pinned")
 	poke(c, o.Change)
 }
