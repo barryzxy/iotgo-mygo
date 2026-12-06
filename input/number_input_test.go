@@ -103,6 +103,30 @@ func TestNumberInputTakesWhatTheAppSets(t *testing.T) {
 	}
 }
 
+func TestNumberInputSuffixKeepsTheNumberAlone(t *testing.T) {
+	// A unit painted inside the box is copy, not part of the value: the field
+	// still shows the number on its own, the arrow still steps it, and a digit
+	// typed next to the unit still parses as a number.
+	ms := 5000.0
+	tt := ui.NewTester(func(c *ui.Context) {
+		NumberInput(c, "Timeout", &ms, NumberInputOptions{Min: 0, Max: 60000, Step: 100, Suffix: "ms"})
+	}, 300, 200)
+	if got := shown(t, tt, "Timeout"); got != "5000" {
+		t.Fatalf("the unit came into the field's own text: %q", got)
+	}
+	if err := tt.Click("Increase Timeout"); err != nil {
+		t.Fatal(err)
+	}
+	if ms != 5100 {
+		t.Fatalf("one step up with a unit in the box gave %v", ms)
+	}
+	typeInto(t, tt, "Timeout")
+	tt.Type("9")
+	if ms != 51009 {
+		t.Fatalf("a digit typed beside the unit gave %v", ms)
+	}
+}
+
 func TestNumberInputPutsADraftBackOnBlur(t *testing.T) {
 	days := 7.0
 	tt := ui.NewTester(func(c *ui.Context) {

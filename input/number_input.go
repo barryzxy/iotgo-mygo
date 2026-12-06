@@ -20,6 +20,12 @@ type NumberInputOptions struct {
 	NoStepper bool
 	// Placeholder is what an empty field shows; caller copy.
 	Placeholder string
+	// Suffix is a unit painted inside the box after the number. The ms of a
+	// wait or the percent of a share is what it is for. It is caller copy and
+	// names nothing of its own: the value stays the number alone, so what is
+	// typed, stepped and written back is not the unit's business. An empty
+	// suffix draws nothing.
+	Suffix string
 }
 
 // NumberInput types a number, and steps it by arrow or key.
@@ -120,6 +126,17 @@ func NumberInput(c *ui.Context, label string, value *float64, o NumberInputOptio
 		}
 		if !field.Focused() || field.Submitted() {
 			*text = format(*value)
+		}
+		if o.Suffix != "" {
+			// Inside the box rather than beside it: the box keeps whatever width
+			// the row leaves it, and the unit does not have to fight the number
+			// for room. It holds its own width, so a tight box clips the number
+			// the person can still read in the arrows, not the word that says
+			// what the number means. It is padded rather than left flush, since the
+			// number it follows and the arrow that comes after it are both drawn
+			// without a gap of their own.
+			kit.Muted(c, o.Suffix).Shrink(0).
+				Padding(0, t.Space(1), 0, t.Space(1))
 		}
 		if !o.NoStepper {
 			arrow("Increase", "+", o.Step, *value >= o.Max)
