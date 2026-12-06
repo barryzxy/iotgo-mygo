@@ -309,20 +309,54 @@ func DefaultReactance() []float64 {
 // a family is converging on one of the two ends.
 const thinEnds = 0.7
 
+// thinLevels is how many bands the tails are cut into, and so how many times the
+// room a rung must leave the rung kept before it is doubled between the middle of
+// the chart and its edge. One room asked of every rung would be one cut, and a
+// printed chart's mesh does not stop at one line: it coarsens by stages as it is
+// run out, the cells doubling and doubling again until the last of them is the
+// width of a figure. The bands are counted across what thinEnds leaves, so the
+// crowded tails are given up a step at a time rather than all together.
+const thinLevels = 3
+
+// thinLevel is the stage of the tails a rung standing a DIP from the centre has
+// run out to: nothing while it is inside the middle the chart keeps whole, one
+// for the first band past it, and one more for each band after that. A rung
+// standing on the edge itself is in the last of the stages rather than past it.
+func thinLevel(a, reach float64) int {
+	zone := reach * thinEnds
+	band := reach - zone
+	if reach <= 0 || band <= 0 || a < zone {
+		return 0
+	}
+	level := int((a - zone) / band * thinLevels)
+	if level > thinLevels-1 {
+		return thinLevels - 1
+	}
+	return level
+}
+
+// thinRoom is how far a rung standing a DIP from the centre must clear the rung
+// kept before it: the chart's own figure of room, doubled once for each stage of
+// the tails it has run out to.
+func thinRoom(a, reach float64, gap float32) float64 {
+	return float64(gap) * float64(int(1)<<thinLevel(a, reach))
+}
+
 // thinLadder cuts a family's crowded ends out of its ladder. Every ring of a
 // family runs through the open circuit, and the ones beyond the matched point
 // close back on the short circuit, so a ladder denser than the handful a printed
 // chart names is a wall of ink at the two ends of the axis: rungs whose widest
-// separation is less than the room the chart leaves between two of its own
-// numbers can be neither pointed at nor read. (cross) is where a rung meets the
-// real axis, as a signed share of the disk's radius - the widest it ever stands
-// from the rung beside it, and the place it is numbered - and (group) is which
-// crowd it belongs to, which is the end of the axis it runs out at and, for the
-// arcs, which side of the axis it is drawn on: a curve and its mirror meet the
-// axis at the very same place without lying on one another. The ladder is walked
-// outwards from the matched centre, so the further rung of a crowded pair is the
-// one given up. What is kept stays in the order it was listed, being the order
-// the curves are drawn and numbered in.
+// separation is less than the room the chart asks of the stage they have run out
+// to can be neither pointed at nor read. (cross) is where a rung meets the real
+// axis, as a signed share of the disk's radius - the widest it ever stands from
+// the rung beside it, and the place it is numbered - and (group) is which crowd
+// it belongs to, which is the end of the axis it runs out at and, for the arcs,
+// which side of the axis it is drawn on: a curve and its mirror meet the axis at
+// the very same place without lying on one another. The ladder is walked outwards
+// from the matched centre, so the further rung of a crowded pair is the one given
+// up, and the room it is asked for is its own - which is what makes the density
+// fall by stages rather than stop at one boundary. What is kept stays in the
+// order it was listed, being the order the curves are drawn and numbered in.
 func thinLadder(vals []float64, reach, gap float32, cross func(float64) float64, group func(float64) int) []float64 {
 	at := make([]float64, len(vals))
 	order := make([]int, len(vals))
@@ -338,7 +372,8 @@ func thinLadder(vals []float64, reach, gap float32, cross func(float64) float64,
 	last := map[int]float64{}
 	for _, i := range order {
 		g := group(vals[i])
-		if prev, ok := last[g]; ok && math.Abs(at[i]) >= zone && math.Abs(at[i]-prev) < float64(gap) {
+		a := math.Abs(at[i])
+		if prev, ok := last[g]; ok && a >= zone && math.Abs(at[i]-prev) < thinRoom(a, float64(reach), gap) {
 			continue
 		}
 		keep[i], last[g] = true, at[i]

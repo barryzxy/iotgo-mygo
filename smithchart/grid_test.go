@@ -329,9 +329,9 @@ func TestThinningCutsTheEndsAndKeepsTheMiddle(t *testing.T) {
 			t.Errorf("thinning dropped the resistance %v, %v DIP from the centre", v, math.Abs(cross(v)))
 		}
 	}
-	// What stands past the zone clears the rung kept before it toward the same end
-	// by the room the chart asks for. Two rings nearer than that are one line, and
-	// one of them is ink for nothing.
+	// What stands past the zone clears the rung kept before it by the room the chart
+	// asks of the stage it has itself run out to. Two rings nearer than that are one
+	// line, and one of them is ink for nothing.
 	for _, toward := range []float64{-1, 1} {
 		prev := math.NaN()
 		var before float64
@@ -339,9 +339,9 @@ func TestThinningCutsTheEndsAndKeepsTheMiddle(t *testing.T) {
 			if math.Signbit(toward) != math.Signbit(cross(v)) || math.Abs(cross(v)) < reach*thinEnds {
 				continue
 			}
-			if !math.IsNaN(prev) && math.Abs(cross(v)-prev) < float64(gap) {
-				t.Errorf("rungs %v and %v stand %.2f DIP apart toward %v, within the gap of %v",
-					before, v, math.Abs(cross(v)-prev), toward, gap)
+			if room := thinRoom(math.Abs(cross(v)), reach, gap); !math.IsNaN(prev) && math.Abs(cross(v)-prev) < room {
+				t.Errorf("rungs %v and %v stand %.2f DIP apart toward %v, within the %v the stage asks",
+					before, v, math.Abs(cross(v)-prev), toward, room)
 			}
 			prev, before = cross(v), v
 		}
@@ -395,7 +395,7 @@ func TestThinningArcsKeepsBothHalvesOfTheLadder(t *testing.T) {
 		}
 	}
 	// Each of the four crowds - the two ends of the axis on either side of it -
-	// keeps the room between its rungs.
+	// keeps the room its own stage asks for.
 	for _, half := range []float64{-1, 1} {
 		for _, toward := range []float64{-1, 1} {
 			prev := math.NaN()
@@ -405,9 +405,9 @@ func TestThinningArcsKeepsBothHalvesOfTheLadder(t *testing.T) {
 					math.Abs(cross(v)) < reach*thinEnds {
 					continue
 				}
-				if !math.IsNaN(prev) && math.Abs(cross(v)-prev) < float64(gap) {
-					t.Errorf("arcs %v and %v stand %.2f DIP apart, within the gap of %v",
-						before, v, math.Abs(cross(v)-prev), gap)
+				if room := thinRoom(math.Abs(cross(v)), reach, gap); !math.IsNaN(prev) && math.Abs(cross(v)-prev) < room {
+					t.Errorf("arcs %v and %v stand %.2f DIP apart, within the %v the stage asks",
+						before, v, math.Abs(cross(v)-prev), room)
 				}
 				prev, before = cross(v), v
 			}
@@ -446,6 +446,53 @@ func TestThinningIsAskedForAndReachesBothNets(t *testing.T) {
 	listed := newChart(Props{Grid: Grid{Resistance: FineResistance(), Thin: true}})
 	if got := listed.resistance(pal, d); len(got) >= len(FineResistance()) {
 		t.Errorf("a chart given its own ladder thinned none of it: %v", got)
+	}
+}
+
+// Thinning is a scale and not one cut: the room a rung must leave the rung kept
+// before it is doubled once for each stage of the tails it has run out to, so the
+// mesh coarsens by steps toward the two ends the way a printed one does. What says
+// so is the rung a single figure of room would have left standing and its own
+// stage gives up - without any of those the grading is only the one boundary it
+// replaced, drawn in more places.
+func TestThinningGradesTheRoomByStages(t *testing.T) {
+	gap := figureGap(flatPalette())
+	const reach = 117.0
+	cross := func(r float64) float64 { return (r - 1) / (r + 1) * reach }
+	// The first band asks for the chart's own figure of room and the last for it
+	// doubled as many times as there are bands, the rung standing on the edge
+	// itself being in the last of them rather than past it.
+	if got := thinRoom(reach*thinEnds, reach, gap); got != float64(gap) {
+		t.Errorf("the first band asks for %v, want one figure of room", got)
+	}
+	if got := thinRoom(reach, reach, gap); got != float64(gap)*(1<<(thinLevels-1)) {
+		t.Errorf("the last band asks for %v, want %v", got, float64(gap)*(1<<(thinLevels-1)))
+	}
+	kept := thinResistance(FineResistance(), reach, gap)
+	cut := 0
+	for _, v := range FineResistance() {
+		a := math.Abs(cross(v))
+		if has(kept, v) || a < reach*thinEnds {
+			continue
+		}
+		// The rung kept before it is the one the walk had reached on the same side
+		// of the centre, the curve and its mirror being asked for each for itself.
+		near := cross(v) < 0
+		prev := math.Inf(-1)
+		for _, k := range kept {
+			if (cross(k) < 0) != near {
+				continue
+			}
+			if ka := math.Abs(cross(k)); ka <= a && ka > prev {
+				prev = ka
+			}
+		}
+		if room := thinRoom(a, reach, gap); a-prev >= float64(gap) && a-prev < room {
+			cut++
+		}
+	}
+	if cut == 0 {
+		t.Error("nothing is given up for the room of its stage, so the tails are cut once rather than graded")
 	}
 }
 

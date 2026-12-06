@@ -37,10 +37,11 @@ type Grid struct {
 	// one and the dense net under it. Each family of curves converges on the open
 	// circuit and, past the matched point, back on the short one, so a long ladder
 	// is a wall of ink at the two ends of the axis where no line can be pointed
-	// at. With this said, a rung is drawn only where it stands that far from the
-	// rung kept before it, measured out from the matched centre: the middle of the
-	// chart keeps its whole ladder and only the tails thin out, and the figures go
-	// with the curves they name.
+	// at. With this said, a rung is drawn only where it stands the room the chart
+	// asks of it from the rung kept before it, measured out from the matched centre,
+	// and that room is doubled once for each stage of the tails: the middle keeps
+	// its whole ladder, the mesh past it coarsens by steps rather than stopping at
+	// one line, and the figures go with the curves they name.
 	Thin bool
 }
 
