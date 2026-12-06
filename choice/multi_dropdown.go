@@ -23,7 +23,7 @@ func MultiDropdown(c *ui.Context, label string, options []string, selected *[]st
 		*open = !*open
 	}
 	n := len(*selected)
-	trigger(c, root, *open, func() {
+	trigger(c, root, *open, 0, func() {
 		ui.Row(c).Gap(t.Space(2)).Children(func() {
 			ui.Text(c, label).SingleLine()
 			count := kit.Numeric(c, strconv.Itoa(n)).FontSize(t.Rem(0.85)).Padding(0, t.Space(1.5)).Radius(999).

@@ -11,8 +11,11 @@ import (
 
 var quick = ui.Animation{Duration: 120 * time.Millisecond}
 
-// trigger styles a button that opens a popup below it.
-func trigger(c *ui.Context, b ui.Element, open bool, content func()) ui.Element {
+// trigger styles a button that opens a popup below it. width is the face's
+// own width when the caller pins one: MyGo keeps the larger minimum, so a
+// floor above the pinned width widens the box back to it and the row it was
+// measured for clips the box away. 0 leaves the box to size itself.
+func trigger(c *ui.Context, b ui.Element, open bool, width float32, content func()) ui.Element {
 	t := c.Theme()
 	face := t.Surface
 	switch {
@@ -21,8 +24,15 @@ func trigger(c *ui.Context, b ui.Element, open bool, content func()) ui.Element 
 	case b.Hovered():
 		face = t.SurfaceHover
 	}
-	b.Justify(ui.SpaceBetween).MinWidth(t.Space(35)).Gap(t.Space(2)).Padding(theme.ControlPadY(c), t.Space(3)).Radius(t.Radius).
+	floor := t.Space(35)
+	if width > 0 {
+		floor = min(floor, width)
+	}
+	b.Justify(ui.SpaceBetween).MinWidth(floor).Gap(t.Space(2)).Padding(theme.ControlPadY(c), t.Space(3)).Radius(t.Radius).
 		Background(b.AnimateColor("face", face, quick)).Border(1, t.Border)
+	if width > 0 {
+		b.Width(width)
+	}
 	return b.Children(func() {
 		content()
 		chevron := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)

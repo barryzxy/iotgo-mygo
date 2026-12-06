@@ -1,6 +1,8 @@
 package choice
 
 import (
+	"cmp"
+
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 	"strings"
@@ -61,10 +63,10 @@ func Select[T comparable](c *ui.Context, label string, o SelectOptions[T]) ui.El
 func listedSelect[T comparable](c *ui.Context, label string, o SelectOptions[T], text func(T) string) ui.Element {
 	sel := ui.SelectBase(c, o.Selected)
 	shown := text(*o.Selected)
-	root := trigger(c, sel.Trigger.Label(label), sel.Open(), func() { ui.Text(c, shown).SingleLine() })
-	if o.Width > 0 {
-		root.Width(o.Width)
-	}
+	root := trigger(c, sel.Trigger.Label(label), sel.Open(), o.Width, func() { ui.Text(c, shown).SingleLine() })
+	// 框里写着什么就该念什么，而 MyGo 把选中项的原值当作 accValue 念给读
+	// 屏（整数 0），所以这里换成给人看的文案。
+	root.Value(shown)
 	sel.Popup(func(p ui.Element) {
 		panel(c, p)
 		optionList(c, func() {
@@ -88,12 +90,15 @@ func typedSelect[T comparable](c *ui.Context, label string, o SelectOptions[T], 
 		*open, *query = !*open, ""
 	}
 	shown := text(*o.Selected)
-	trigger(c, root, *open, func() { ui.Text(c, shown).SingleLine() })
-	if o.Width > 0 {
-		root.Width(o.Width)
-	}
+	// 门面是个 ButtonBase，得自己说清这是个选择框：否则读屏、键盘和按名字
+	// 找件的测试都只看到一个按钮，也念不出当前选的是什么。
+	root.Role(ui.RolePopUpButton).Expanded(*open).Value(shown)
+	trigger(c, root, *open, o.Width, func() { ui.Text(c, shown).SingleLine() })
 	w := root.LayoutBounds().W
 	kit.Settle(c, root, []float32{w}, func() []float32 { return []float32{root.LayoutBounds().W} })
+	// 那两句文案不填就取内置值（文档早已这么承诺）：过滤框没有名字就读不出
+	// 无障碍名，空结果没有文字就只剩一片空白。
+	placeholder, empty := cmp.Or(o.Placeholder, "Search"), cmp.Or(o.Empty, "No results")
 	ui.PopoverBase(c, root, open, func(p ui.Element) {
 		panel(c, p).MinWidth(w).Gap(t.Space(1))
 		var matches []T
@@ -108,14 +113,14 @@ func typedSelect[T comparable](c *ui.Context, label string, o SelectOptions[T], 
 		ui.Row(c).Gap(t.Space(2)).Padding(t.Space(1.5), t.Space(2.5)).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
 			ui.Icon(c, icon.Must("search")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
 			c.Key("filter")
-			in := ui.TextInputBase(c, query).Grow(1).Label(o.Placeholder).Placeholder(o.Placeholder).AutoFocus()
+			in := ui.TextInputBase(c, query).Grow(1).Label(placeholder).Placeholder(placeholder).AutoFocus()
 			if in.Submitted() && len(matches) > 0 {
 				pick, found = matches[0], true
 			}
 		})
 		optionList(c, func() {
 			if len(matches) == 0 {
-				kit.Muted(c, o.Empty).Padding(t.Space(1.5), t.Space(2.5)).Transition(kit.Enter)
+				kit.Muted(c, empty).Padding(t.Space(1.5), t.Space(2.5)).Transition(kit.Enter)
 			}
 			for _, option := range matches {
 				c.Key(option)

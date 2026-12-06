@@ -49,7 +49,7 @@ func TreeDropdown(c *ui.Context, label string, items []TreeItem, selected *strin
 	t := c.Theme()
 	sel := ui.SelectBase(c, selected)
 	shown := *selected
-	root := trigger(c, sel.Trigger.Label(label), sel.Open(), func() { ui.Text(c, shown).SingleLine() })
+	root := trigger(c, sel.Trigger.Label(label), sel.Open(), 0, func() { ui.Text(c, shown).SingleLine() })
 	expanded := ui.Local(root, "expanded", func() map[string]bool { return map[string]bool{} })
 	var level func(items []TreeItem, depth int)
 	level = func(items []TreeItem, depth int) {

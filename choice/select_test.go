@@ -52,6 +52,62 @@ func TestSelectSearchValues(t *testing.T) {
 	}
 }
 
+// 不传那两句时用内置值：过滤框没有名字就读不出无障碍名，空结果没有文字就只剩
+// 一片空白。文档早写了“Search”/“No results”，这里钉住它。
+func TestSelectSearchDefaultWords(t *testing.T) {
+	sizes, size := []int{10, 20}, 10
+	tt := ui.NewTester(func(c *ui.Context) {
+		Select(c, "Size", SelectOptions[int]{
+			Items: sizes, Selected: &size, Search: true,
+			Text: func(n int) string { return fmt.Sprintf("%d px", n) },
+		})
+	}, 300, 300)
+	click(t, tt, "Size")
+	click(t, tt, "Search")
+	tt.Type("zzz")
+	tt.Advance(2 * time.Second)
+	if !tt.HasText("No results") {
+		t.Errorf("nothing matched yet the panel says nothing about it: %q", tt.Texts())
+	}
+}
+
+// 钉死的宽度必须真钉死：MyGo 取较大的 min-width，门面那条 35 格的下限会把
+// 46 的框抬回 140，挤不进那一行就被 Clip 剪成 0×0，读屏与测试都再也点不到它。
+// 搜索档的门面是个 ButtonBase，不自己声明角色就只是个普通按钮。
+func TestSelectPinnedFaceIsAPopUpButton(t *testing.T) {
+	sizes := []int{10, 20}
+	for _, search := range []bool{false, true} {
+		size := 10
+		tt := ui.NewTester(func(c *ui.Context) {
+			ui.Row(c).Clip().Children(func() {
+				Select(c, "Size", SelectOptions[int]{
+					Items: sizes, Selected: &size, Search: search, Width: 46,
+					Text: func(n int) string { return fmt.Sprintf("%d px", n) },
+				})
+			})
+		}, 200, 120)
+		tt.Frame()
+		a, ok := tt.AccessByRole(ui.RolePopUpButton, "Size")
+		if !ok {
+			t.Fatalf("search=%v: no pop-up button named Size", search)
+		}
+		if a.Bounds.W > 46 {
+			t.Errorf("search=%v: the pinned 46 came out %v", search, a.Bounds.W)
+		}
+		if a.Value != "10 px" {
+			t.Errorf("search=%v: reads %q, want the shown item", search, a.Value)
+		}
+		if a.Expanded {
+			t.Errorf("search=%v: expanded while closed", search)
+		}
+		click(t, tt, "Size")
+		tt.Frame()
+		if a, ok = tt.AccessByRole(ui.RolePopUpButton, "Size"); !ok || !a.Expanded {
+			t.Errorf("search=%v: expanded=%v once open", search, a.Expanded)
+		}
+	}
+}
+
 func TestSelectPanics(t *testing.T) {
 	panics(t, "no Text for ints", func() {
 		n := 1

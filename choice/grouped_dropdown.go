@@ -31,7 +31,7 @@ func GroupedDropdown(c *ui.Context, label string, groups []DropdownGroup, select
 	t := c.Theme()
 	sel := ui.SelectBase(c, selected)
 	shown := *selected
-	root := trigger(c, sel.Trigger.Label(label), sel.Open(), func() { ui.Text(c, shown).SingleLine() })
+	root := trigger(c, sel.Trigger.Label(label), sel.Open(), 0, func() { ui.Text(c, shown).SingleLine() })
 	sel.Popup(func(p ui.Element) {
 		panel(c, p)
 		optionList(c, func() {
