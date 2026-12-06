@@ -76,6 +76,10 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
 （变体），最后才问要不要配置（Options）。同一件事只允许一个引擎，
 名字各异的门面必须委托它，不得各自重画。
 
+每族件与 MyGo 原生 `ui` 的对应关系（锚点/扩展/直用/裁定不做）逐件记在
+[`docs/native-parity.md`](docs/native-parity.md)；mygo 升级时按该文的对照表与
+流程补齐本库，新增或换名锚点后同步更新那张表。
+
 ## 版式约定
 
 下面三条是**跨包**契约，改任何一侧都要同时想另一侧；两侧各有一个回归测试守着。
