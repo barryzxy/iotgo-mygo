@@ -10,10 +10,14 @@ import (
 // readings of a place. A printed chart lays them one outside the other, from
 // the wavelengths nearest its own edge out to the angle of the reflection
 // coefficient, and vue-smith-chart carries the same three at 48, 72 and 32
-// past its radius. Those are the distances its figures are laid out at turned
-// with the rim, so that they take their height along the radius; these are
-// written upright, which is a better thing to read and a wider one to place, so
-// how far out each column goes is measured from the figures themselves.
+// past its radius. Its figures are turned with the rim, so that each of them
+// takes its own height out along the radius rather than its width: the
+// graduation then needs a third of the room standing figures ask and the disk
+// keeps the rest. The turn keeps every figure readable from outside the chart,
+// and the ones under the centre take a half turn back, so that the bottom of
+// the rim is not an invitation to tilt the page. A circle outside the furthest
+// column closes the graduation into a band, as a printed chart and the bezel of
+// an instrument do.
 
 // rimColumn is one of the columns of figures round the edge: the places its
 // marks stand, and how far past the edge its own figures are written, in DIPs.
@@ -40,22 +44,30 @@ func rimColumns(l Labels, pal Palette) []rimColumn {
 	// The first column hangs off the edge by a share of the size its figures
 	// are written at; the ones outside it are clear of the figures of the one
 	// before it, and no nearer than the palette's own least gap.
-	at, prevW, prevH := pal.RimReach*pal.SmallSize, float32(0), float32(0)
+	at, prevH := pal.RimReach*pal.SmallSize, float32(0)
 	for i := range out {
-		wide, high := rimFigureSize(out[i].marks, pal)
+		_, high := rimFigureSize(out[i].marks, pal)
 		if i > 0 {
-			// A figure is written upright, so it is its width that lies along the
-			// radius, and the columns pass the short circuit all along one line.
-			// Two of them a distance apart along a radius are painted over one
-			// another wherever the radius is round enough from the horizontal to
-			// fail to clear them by their heights as well, which is at the angle
-			// where the two ways fail together: the diagonal of their half-extents.
-			need := float32(math.Hypot(float64((wide+prevW)/2), float64((high+prevH)/2))) + 1
-			at += max(pal.RimGap*pal.SmallSize, need)
+			// A figure is turned with the rim, so it is its height, not its width,
+			// that lies along the radius. Two columns half their heights apart
+			// clear one another wherever they stand; the width a standing figure
+			// would have had to keep between them is only wanted along the arc,
+			// where the marks are further apart than any number is wide.
+			at += max(pal.RimGap*pal.SmallSize, (high+prevH)/2+1)
 		}
-		out[i].at, prevW, prevH = at, wide, high
+		out[i].at, prevH = at, high
 	}
 	return out
+}
+
+// rimBezel is how far past the edge the circle enclosing the graduation is
+// drawn: outside the furthest column's figures by half the gap the columns keep
+// from one another, so the scale reads as a band of its own rather than as
+// numbers loose round the chart. It is called only when there is a column.
+func rimBezel(columns []rimColumn, pal Palette) float32 {
+	last := columns[len(columns)-1]
+	_, high := rimFigureSize(last.marks, pal)
+	return last.at + high/2 + pal.RimGap*pal.SmallSize/2
 }
 
 // rimFigureSize is the widest of a column's numbers and how tall they stand:
@@ -76,26 +88,26 @@ func rimFigureSize(marks []RimMark, pal Palette) (wide, high float32) {
 	return wide, high
 }
 
-// widestFigure is the widest of a column's numbers.
-func widestFigure(marks []RimMark, pal Palette) float32 {
-	wide, _ := rimFigureSize(marks, pal)
-	return wide
-}
-
-// rimFigure is one of the rim's numbers as it is laid out: the box it covers,
-// where its centre stands, the figure itself and the text it was shaped from,
-// and which of the columns wrote it.
+// rimFigure is one of the rim's numbers as it is laid out: the place round the
+// disk it stands at, how far out, how far it reaches along the arc and across
+// the radius, the figure itself and the text it was shaped from, and which of
+// the columns wrote it.
 type rimFigure struct {
-	x, y, w, h float32
-	label      string
-	fig        text
-	column     int
+	angle  float64
+	radius float32
+	x, y   float32
+	w, h   float32
+	label  string
+	fig    text
+	column int
 }
 
 // rimFigures lays the columns' numbers out round a disk. It is kept apart from
 // painting them so that a test can say the columns do not write one figure
 // over another, and do not reach past the room the chart asked its box for,
-// without going through the pixels and the blend of every glyph in them.
+// without going through the pixels and the blend of every glyph in them. A
+// figure's (w) is its own width, which is the room it takes along the arc once
+// turned, and (h) its height, which is the room it takes out along the radius.
 func rimFigures(columns []rimColumn, pal Palette, d disk) []rimFigure {
 	var out []rimFigure
 	for i, col := range columns {
@@ -104,8 +116,15 @@ func rimFigures(columns []rimColumn, pal Palette, d disk) []rimFigure {
 				continue
 			}
 			t := shapeText(m.Label, pal.SmallSize)
-			x, y := d.out(m.Angle, d.R+col.at)
-			out = append(out, rimFigure{x: x, y: y, w: t.width, h: t.ascent, label: m.Label, fig: t, column: i})
+			radius := d.R + col.at
+			x, y := d.out(m.Angle, radius)
+			out = append(out, rimFigure{
+				angle:  m.Angle,
+				radius: radius,
+				x:      x, y: y,
+				w: t.width, h: t.ascent,
+				label: m.Label, fig: t, column: i,
+			})
 		}
 	}
 	return out
@@ -133,11 +152,36 @@ func (ch *chart) paintRim(p *ui.Painter, pal Palette, d disk) {
 	}
 	p.StrokePath(marks.Cap(ui.ButtCap), max(pal.TickWidth, 0.5), pal.Tick)
 
-	for _, f := range rimFigures(columns, pal, d) {
-		// A figure is written standing where its own mark is, at the height it
-		// is written at: turned with the chart but not turned about, so that
-		// the column at the top is read from the top and the one at the bottom
-		// is not an invitation to tilt the page.
-		f.fig.put(p, f.x, f.y-f.h/2, alignCentre, pal.Small)
+	// The circle closing the band is painted before the figures, so that one
+	// whose arc happens to reach it goes over the line instead of cutting it.
+	if len(columns) > 0 {
+		bezel := &ui.Path{}
+		bezel.Circle(d.CX, d.CY, d.R+rimBezel(columns, pal))
+		p.StrokePath(bezel, max(pal.TickWidth, 0.5), pal.Tick)
 	}
+
+	for _, f := range rimFigures(columns, pal, d) {
+		// Turned with the rim, as a printed chart carries its scale: the figure
+		// reads along the tangent, with its top facing out of the disk, and takes
+		// a half turn back under the centre rather than read upside down.
+		p.Transform(ui.Rotation(rimTurn(f.angle, d.rot)), f.x, f.y, func() {
+			f.fig.put(p, f.x, f.y-f.h/2, alignCentre, pal.Small)
+		})
+	}
+}
+
+// rimTurn is the degrees a figure standing at that angle round the disk is
+// turned by. The angle is the chart's own, so a turned disk carries its
+// graduation round the turn as well.
+func rimTurn(angle, rot float64) float32 {
+	phi := angle - rot
+	// Turned so that the figure's top lies out along the radius, which is the
+	// way the scale is read from outside the chart.
+	deg := float32(90 - phi*180/math.Pi)
+	if math.Sin(phi) < 0 {
+		// Under the centre the same turn would lay the figure upside down; half a
+		// turn back reads it from inside instead, which costs the reader nothing.
+		deg += 180
+	}
+	return deg
 }

@@ -122,13 +122,13 @@ func TestRimScaleIsPaintedOutsideTheEdge(t *testing.T) {
 	if n := painted(img, 0, 140, 80, 40, pal.Tick); n == 0 {
 		t.Error("the rim's scale left no mark outside the disk's edge")
 	}
-	if n := painted(img, 0, 140, 80, 40, pal.Small); n == 0 {
+	if n := paintedBlend(img, 0, 140, 80, 40, pal.Small, ui.Color{R: 255, G: 255, B: 255, A: 255}); n == 0 {
 		t.Error("the scale's number at the short circuit was not painted")
 	}
 	if n := painted(img, 100, 150, 120, 20, pal.Tick); n > 0 {
 		t.Errorf("%d pixels of the scale's marks were painted on the chart itself", n)
 	}
-	if n := painted(img, 100, 150, 120, 20, pal.Small); n > 0 {
+	if n := paintedBlend(img, 100, 150, 120, 20, pal.Small, pal.Disk); n > 0 {
 		t.Errorf("%d pixels of the scale's numbers were painted on the chart itself", n)
 	}
 }
@@ -454,6 +454,43 @@ func painted(img *image.RGBA, x, y, w, h int, c ui.Color) int {
 // isColor says whether a painted pixel is that color at all of it.
 func isColor(p color.RGBA, c ui.Color) bool {
 	return p.A == 255 && p.R == c.R && p.G == c.G && p.B == c.B
+}
+
+// paintedBlend counts the pixels that are the color partway over what it
+// crossed, which is how a turned figure is found at all: laid along the tangent
+// rather than on the pixel grid, its glyphs are anti-aliased into blends of
+// their color with the face behind them, and hardly one pixel of them is pure.
+func paintedBlend(img *image.RGBA, x, y, w, h int, c, over ui.Color) int {
+	n := 0
+	for py := y; py < y+h; py++ {
+		for px := x; px < x+w; px++ {
+			p := img.RGBAAt(px, py)
+			if p.A != 255 {
+				continue
+			}
+			between, inked := true, 0
+			for _, ch := range []struct{ got, from, to uint8 }{
+				{p.R, over.R, c.R}, {p.G, over.G, c.G}, {p.B, over.B, c.B},
+			} {
+				lo, hi := int(ch.from), int(ch.to)
+				if lo > hi {
+					lo, hi = hi, lo
+				}
+				if v := int(ch.got); v < lo-2 || v > hi+2 {
+					between = false
+				}
+				d := int(ch.got) - int(ch.from)
+				if d < 0 {
+					d = -d
+				}
+				inked = max(inked, d)
+			}
+			if between && inked > 16 {
+				n++
+			}
+		}
+	}
+	return n
 }
 
 func saveShot(t *testing.T, dir, name string, img image.Image) {

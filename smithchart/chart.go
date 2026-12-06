@@ -300,19 +300,19 @@ func (ch *chart) margin(pal Palette) float32 {
 	return 0
 }
 
-// rimRoom is how far the rim's marks, and the numbers at the end of the
-// numbered ones, reach outside the disk's edge - and half the width of the
-// widest number besides, since the one at the short circuit is written
-// straight out from the centre, where half of it would otherwise be painted
-// past the box and lost. Of the columns the caller asked for, it is measured
-// from the furthest out, and that column's numbers are the ones measured.
+// rimRoom is how far the rim's graduation reaches outside the disk's edge. The
+// figures are turned with the rim, so what lies out along the radius is their
+// height rather than their width, and the outermost thing written is the circle
+// that closes the band: the room is measured from it, plus half its own stroke,
+// so that the box is never told to hold a line cut in two. Of the columns the
+// caller asked for, it is measured from the furthest out, and that column's
+// numbers are the ones measured.
 func rimRoom(pal Palette, l Labels) float32 {
 	columns := rimColumns(l, pal)
 	if len(columns) == 0 {
 		return 0
 	}
-	wide := widestFigure(columns[len(columns)-1].marks, pal)
-	return columns[len(columns)-1].at + wide/2 + 2
+	return rimBezel(columns, pal) + 2
 }
 
 // resistance and reactance are the rings the grid is drawn for: what the

@@ -151,18 +151,33 @@ func TestTheRimAsksRoomForItsOwnFurthestColumn(t *testing.T) {
 	}
 }
 
-// The three columns are written one outside the other, and a figure is written
-// upright: it is its own width that lies along the radius, and the columns all
-// pass the short circuit along one line. Spaced by less than the figures they
-// carry call for, one column's numbers are painted over the next and neither
-// can be read. How far out they are is measured on a disk that leaves the box
-// no room to crowd the figures together, so that only the columns' own spacing
-// is being asked about.
+// The three columns are written one outside the other, and a figure is turned
+// with the rim: it is its own height that lies along the radius, so a column
+// clears the one before it by half their heights rather than by the width a
+// standing figure would have had to keep. Spaced by less than that, one
+// column's numbers are painted over the next and neither can be read.
 func TestRimColumnsAreSpacedByTheFiguresTheyWrite(t *testing.T) {
 	for _, pal := range []Palette{DefaultPalette(nil), flatPalette()} {
 		columns := rimColumns(AllLabels(), pal)
 		if len(columns) != 3 {
 			t.Fatalf("a chart asked of every column writes %d of them", len(columns))
+		}
+		// Turned, a column clears the one before it by their heights: the room a
+		// standing figure would have had to keep along the radius is its own
+		// width, which is more than two heights together. A graduation spaced by
+		// widths is written standing.
+		sizes := make([][2]float32, len(columns))
+		for i, col := range columns {
+			sizes[i][0], sizes[i][1] = rimFigureSize(col.marks, pal)
+		}
+		for i := 1; i < len(columns); i++ {
+			gap := columns[i].at - columns[i-1].at
+			if need := sizes[i][1] + sizes[i-1][1]; gap > need {
+				t.Errorf("column %d stands %v past column %d, more than the %v of their two heights", i, gap, i-1, need)
+			}
+			if gap >= sizes[i][0] {
+				t.Errorf("column %d is %v past column %d, a figure's %v width: the numbers are standing, not turned", i, gap, i-1, sizes[i][0])
+			}
 		}
 		against := disk{CX: 10000, CY: 10000, R: 10000}
 		figures := rimFigures(columns, pal, against)
@@ -172,9 +187,9 @@ func TestRimColumnsAreSpacedByTheFiguresTheyWrite(t *testing.T) {
 				if a.column == b.column {
 					continue
 				}
-				if abs(a.x-b.x)*2 < a.w+b.w && abs(a.y-b.y)*2 < a.h+b.h {
-					t.Errorf("at SmallSize %v, %q of column %d and %q of column %d stand over one another %v apart in x and %v in y",
-						pal.SmallSize, a.label, a.column, b.label, b.column, abs(a.x-b.x), abs(a.y-b.y))
+				if figuresClash(a, b) {
+					t.Errorf("at SmallSize %v, %q of column %d and %q of column %d cover one place: %v apart in radius, %v in angle",
+						pal.SmallSize, a.label, a.column, b.label, b.column, abs(a.radius-b.radius), math.Abs(a.angle-b.angle))
 				}
 			}
 		}
@@ -188,10 +203,54 @@ func TestRimColumnsAreSpacedByTheFiguresTheyWrite(t *testing.T) {
 	}
 }
 
+// figuresClash says whether two of the rim's numbers cover one place. Turned
+// with the rim, a figure reaches its height out along the radius and its width
+// along the arc, so two of them clash only where the band of radius they cover
+// and the arc they cover both meet.
+func figuresClash(a, b rimFigure) bool {
+	if abs(a.radius-b.radius)*2 >= a.h+b.h {
+		return false
+	}
+	d := math.Mod(a.angle-b.angle, 2*math.Pi)
+	if d > math.Pi {
+		d -= 2 * math.Pi
+	} else if d < -math.Pi {
+		d += 2 * math.Pi
+	}
+	arc := math.Abs(d) * float64((a.radius+b.radius)/2)
+	return arc*2 < float64(a.w+b.w)
+}
+
+// rimExtent is half the box a turned figure covers on the page: its width lies
+// along the tangent and its height out along the radius, so the angle of the
+// radius decides how the two share out between x and y.
+func rimExtent(f rimFigure, d disk) (float32, float32) {
+	phi := f.angle - d.rot
+	c, s := math.Abs(math.Cos(phi)), math.Abs(math.Sin(phi))
+	return float32(c)*f.h/2 + float32(s)*f.w/2, float32(s)*f.h/2 + float32(c)*f.w/2
+}
+
+// A turned scale is only worth having if nobody has to tilt the page to read
+// it: the figures under the centre take a half turn back, so no figure's
+// numbers ever advance towards the left, whichever way the disk is turned.
+func TestRimFiguresAreNeverTurnedUpsideDown(t *testing.T) {
+	for _, rot := range []float64{0, math.Pi / 2, -math.Pi / 3} {
+		for i := range 360 {
+			angle := float64(i) * math.Pi / 180
+			deg := float64(rimTurn(angle, rot)) * math.Pi / 180
+			if math.Cos(deg) < -1e-6 {
+				t.Errorf("at %v degrees of the rim, with the disk turned %v, a figure is turned %v and reads backwards",
+					i, rot*180/math.Pi, deg*180/math.Pi)
+			}
+		}
+	}
+}
+
 func TestNoTwoRimFiguresAreWrittenOverEachOther(t *testing.T) {
 	pal := DefaultPalette(nil)
 	columns := rimColumns(AllLabels(), pal)
-	d := diskFor(ui.Rect{W: 640, H: 640}, rimRoom(pal, AllLabels()))
+	room := rimRoom(pal, AllLabels())
+	d := diskFor(ui.Rect{W: 640, H: 640}, room)
 	if d.R <= 0 {
 		t.Fatal("a box of 640 leaves no disk at all")
 	}
@@ -201,22 +260,29 @@ func TestNoTwoRimFiguresAreWrittenOverEachOther(t *testing.T) {
 	}
 	for i := range figures {
 		a := figures[i]
-		// The room asked for is the room taken: nothing is cut off at the edge
-		// of a box measured to hold it.
-		if a.x-a.w/2 < 0 || a.y-a.h/2 < 0 || a.x+a.w/2 > 640 || a.y+a.h/2 > 640 {
-			t.Errorf("%q is laid out over the box: %v wide at %v,%v", a.label, a.w, a.x, a.y)
-		}
 		// Off the disk's own face, which is where the grid is read from.
-		if dx, dy := a.x-d.CX, a.y-d.CY; dx*dx+dy*dy < d.R*d.R {
+		if a.radius-a.h/2 < d.R {
 			t.Errorf("%q is laid out inside the chart's edge", a.label)
+		}
+		// Inside the room asked of the box: the turn lays the figure across the
+		// page differently at every angle, and it is that box, not the figure's
+		// own width and height, that the edge of the window would cut.
+		hx, hy := rimExtent(a, d)
+		if a.x-hx < 0 || a.x+hx > 640 || a.y-hy < 0 || a.y+hy > 640 {
+			t.Errorf("%q is laid out over the box: %v wide at %v,%v", a.label, 2*hx, a.x, a.y)
 		}
 		for j := i + 1; j < len(figures); j++ {
 			b := figures[j]
-			if abs(a.x-b.x)*2 < a.w+b.w && abs(a.y-b.y)*2 < a.h+b.h {
+			if figuresClash(a, b) {
 				t.Errorf("%q of column %d and %q of column %d are written over one another at %v,%v and %v,%v",
 					a.label, a.column, b.label, b.column, a.x, a.y, b.x, b.y)
 			}
 		}
+	}
+	// The circle closing the band is the outermost thing the rim writes, and the
+	// room asked of the box holds it whole.
+	if reach := d.R + rimBezel(columns, pal); reach > 320 {
+		t.Errorf("the enclosing circle stands at %v, past the %v the box gives up", reach, 320)
 	}
 }
 
@@ -225,6 +291,38 @@ func abs(v float32) float32 {
 		return -v
 	}
 	return v
+}
+
+// The graduation is closed by a circle of its own, which is what makes the
+// scale read as a band rather than as numbers loose round the chart. It is
+// drawn in the scale's colour at the room the rim asked for, so it is looked
+// for at the four places where that room is tightest - and nowhere nearer the
+// middle, where the disk's own edge already is.
+func TestRimClosesItsGraduationWithACircle(t *testing.T) {
+	pal := flatPalette()
+	labels := Labels{Rings: true, RimLoad: true, RimDegrees: true}
+	tt := ui.NewTester(func(c *ui.Context) {
+		Chart(c, Props{Labels: labels, Palette: &pal, Label: "Feeder"})
+	}, 400, 400)
+	tt.Frame()
+	img := tt.Image()
+	white := ui.Color{R: 255, G: 255, B: 255, A: 255}
+	d := diskFor(ui.Rect{W: 400, H: 400}, rimRoom(pal, labels))
+	if d.R <= 0 {
+		t.Fatal("a box of 400 leaves no disk at all")
+	}
+	at := int(d.R + rimBezel(rimColumns(labels, pal), pal))
+	cx, cy := int(d.CX), int(d.CY)
+	for _, place := range [][2]int{{cx + at, cy}, {cx - at, cy}, {cx, cy - at}, {cx, cy + at}} {
+		if n := paintedBlend(img, place[0]-3, place[1]-3, 7, 7, pal.Tick, white); n == 0 {
+			t.Errorf("no scale colour crosses %v, where the circle enclosing the graduation is drawn", place)
+		}
+	}
+	// Inside the band the circle closes there is only the chart's own face: a
+	// second ring of the scale's colour would be a bezel drawn twice over.
+	if n := paintedBlend(img, cx+at-14, cy-3, 10, 7, pal.Tick, white); n > 0 {
+		t.Errorf("%d pixels of scale colour stand inside the enclosing circle", n)
+	}
 }
 
 // hasColumn says whether every column the first set writes is written by the
