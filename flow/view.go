@@ -54,6 +54,9 @@ type View struct {
 	// so a release there is a pipe being chosen and a release that strayed
 	// is the end of a drag.
 	press *Point
+	// look is the overview being held: its moves follow the pointer instead
+	// of passing over it, until the press is let go of.
+	look bool
 	// keys is the screen's own handle, which is what the zoom and the fit
 	// answer to while the focus sits anywhere inside this screen.
 	keys ui.Handle

@@ -29,6 +29,15 @@ const (
 	glowSpeed = 120
 )
 
+// portMarks is the ask to square a pipe's ends: off for a screen read off
+// a wall, on for one being laid out, where a port is what the pointer
+// aims at. bg is the canvas behind the pipe, which edges a socket off
+// the face it sits on.
+type portMarks struct {
+	on bool
+	bg ui.Color
+}
+
 // drawnLink is a pipe as the painter needs it: its route in the screen's
 // units, its look, and whether it carries. The route and the liveness come
 // out as the screen builds, because a paint runs more than once a frame and
@@ -67,9 +76,10 @@ func planLinks(d *Doc, pal Palette, v *values) []drawnLink {
 }
 
 // paintLinks strokes every pipe in one pass, then what runs along the live
-// ones and the heads saying which way they go. It says whether any of it
-// moves, which is how a still screen comes to ask for no frames.
-func paintLinks(p *ui.Painter, r ui.Rect, zoom float32, pal Palette, links []drawnLink) bool {
+// ones, the heads saying which way they go, and the sockets at their ends
+// when the screen shows them. It says whether any of it moves, which is how
+// a still screen comes to ask for no frames.
+func paintLinks(p *ui.Painter, r ui.Rect, zoom float32, pal Palette, links []drawnLink, marks portMarks) bool {
 	moving := false
 	now := float64(p.Now().UnixMicro()) / 1e6
 	for _, l := range links {
@@ -100,19 +110,37 @@ func paintLinks(p *ui.Painter, r ui.Rect, zoom float32, pal Palette, links []dra
 				head(p, endAt(r, l.pts, zoom, false), neg(dir(l.pts, false)), s, col)
 			}
 		}
-		if l.flow == FlowNone || !l.live {
-			continue
+		if l.flow != FlowNone && l.live {
+			moving = true
+			if l.flow == FlowGlow {
+				glow(p, r, zoom, pal, l, now)
+			} else if on, off, offset := flowDash(l, now, zoom); on > 0 {
+				p.StrokePath(path.Dash(offset, on, off), width, pal.Flow)
+			}
 		}
-		moving = true
-		if l.flow == FlowGlow {
-			glow(p, r, zoom, pal, l, now)
-			continue
-		}
-		if on, off, offset := flowDash(l, now, zoom); on > 0 {
-			p.StrokePath(path.Dash(offset, on, off), width, pal.Flow)
-		}
+		// Drawn after the dash that runs over the whole route, so a socket
+		// keeps its square instead of showing whatever dash landed on it.
+		ports(p, r, zoom, pal, l, col, marks)
 	}
 	return moving
+}
+
+// ports squares both ends of one pipe. Half of each lies under the node's
+// own face, which is what makes it read as a socket rather than as the
+// last pixel of a line.
+func ports(p *ui.Painter, r ui.Rect, zoom float32, pal Palette, l drawnLink, col ui.Color, marks portMarks) {
+	size := pal.PortSize * zoom
+	if !marks.on || size < 2 {
+		// A socket under two DIPs is a smudge: the same cut paintGrid makes of
+		// its lines closer than two of them.
+		return
+	}
+	for atEnd := range 2 {
+		at := endAt(r, l.pts, zoom, atEnd == 1)
+		box := ui.Rect{X: at.X - size/2, Y: at.Y - size/2, W: size, H: size}
+		p.Fill(box, col, 1.5)
+		p.Stroke(box, marks.bg, 1.5, max(1, zoom))
+	}
 }
 
 // glow runs the comet along a pipe: how

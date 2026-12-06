@@ -22,6 +22,9 @@ type Labels struct {
 	Fit     string
 	Undo    string
 	Redo    string
+	// Minimap is the overview floated beside the canvas, named for what it
+	// pictures rather than for a button.
+	Minimap string
 }
 
 // DefaultLabels are the English words a screen falls back on when the app
@@ -32,7 +35,7 @@ func DefaultLabels() Labels {
 		Alarm: "Alarm", Fault: "Fault", NoData: "No data",
 		Forced: "Forced", Masked: "Masked",
 		ZoomIn: "Zoom in", ZoomOut: "Zoom out", Fit: "Fit",
-		Undo: "Undo", Redo: "Redo",
+		Undo: "Undo", Redo: "Redo", Minimap: "Overview",
 	}
 }
 
@@ -78,6 +81,9 @@ func withDefaults(l Labels) Labels {
 	}
 	if l.Redo == "" {
 		l.Redo = d.Redo
+	}
+	if l.Minimap == "" {
+		l.Minimap = d.Minimap
 	}
 	return l
 }

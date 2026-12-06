@@ -73,7 +73,8 @@ func (s *screen) build(c *ui.Context) ui.Element {
 		if o.EnableZoom || o.EnablePan || s.props.OnLinkClick != nil {
 			canvas = canvas.HandleInput(s.pointer(o))
 		}
-		s.zoom = s.view.setZoom(s.doc, canvas.Bounds(), o, c.Now())
+		avail := canvas.Bounds()
+		s.zoom = s.view.setZoom(s.doc, avail, o, c.Now())
 		if s.view.easing() {
 			// The size is drawn from the clock, so the frames that show it
 			// moving are asked for here rather than by writing the next one
@@ -81,9 +82,12 @@ func (s *screen) build(c *ui.Context) ui.Element {
 			c.AnimationFrame()
 		}
 		s.links = planLinks(s.doc, pal, data)
-		canvas.Children(func() { s.buildCanvas(c, pal, data) })
+		canvas.Children(func() { s.buildCanvas(c, pal, data, o.ShowPorts) })
 		if o.EnableZoom || o.ShowFitButton || o.EnableHistory {
 			s.buildToolbar(c, pal, o)
+		}
+		if o.EnableMinimap {
+			s.buildMinimap(c, pal, avail)
 		}
 	})
 	return root
@@ -91,8 +95,9 @@ func (s *screen) build(c *ui.Context) ui.Element {
 
 // buildCanvas is what the canvas scrolls: a surface the size of the screen
 // drawn at this zoom, the pipes under everything on it, and the nodes over
-// them, in the order the screen wrote them.
-func (s *screen) buildCanvas(c *ui.Context, pal Palette, data *values) {
+// them, in the order the screen wrote them. showPorts is the ask to square
+// where each pipe ends.
+func (s *screen) buildCanvas(c *ui.Context, pal Palette, data *values, showPorts bool) {
 	reveal := s.view.takeReveal()
 	before := s.view.Hovered
 	hovered := ""
@@ -101,7 +106,7 @@ func (s *screen) buildCanvas(c *ui.Context, pal Palette, data *values) {
 		Draw(func(p *ui.Painter, r ui.Rect) { paintGrid(p, r, pal, s.zoom) })
 	surface.Children(func() {
 		pipes := ui.Box(c.Key("diagram-pipes")).Absolute().Fill().Draw(func(p *ui.Painter, r ui.Rect) {
-			if paintLinks(p, r, s.zoom, pal, s.links) {
+			if paintLinks(p, r, s.zoom, pal, s.links, portMarks{on: showPorts, bg: s.bg}) {
 				p.AnimationFrameRate(30)
 			}
 		})

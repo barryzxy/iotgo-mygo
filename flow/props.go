@@ -45,6 +45,14 @@ type ViewOptions struct {
 	// to roll to. A wall screen is not being laid out, and an operator has
 	// nothing there to undo.
 	EnableHistory bool
+	// EnableMinimap floats the whole screen at the canvas's far corner from
+	// its toolbar, and a press on it moves the canvas there. A screen read
+	// off a wall shows the whole of itself already, so it wants none.
+	EnableMinimap bool
+	// ShowPorts squares the two ends of every pipe, so a screen being laid
+	// out shows where its leads plug in. A wall screen leaves them off: an
+	// operator reads the plant, not how it is wired.
+	ShowPorts bool
 	// MinZoom and MaxZoom bound the zoom, and ZoomStep is how much a press
 	// of a button takes, as a factor of what it is. Left alone they are
 	// 0.2, 4 and 1.4.

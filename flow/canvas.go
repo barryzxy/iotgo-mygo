@@ -52,6 +52,9 @@ type Palette struct {
 	Corner float32
 	// Arrow is the length of an arrowhead.
 	Arrow float32
+	// PortSize is the side of the square drawn over a pipe's end when the
+	// screen shows where its leads plug in, in the screen's units.
+	PortSize float32
 	// GridStep and GridLine are the spacing and the weight of a canvas's
 	// shading, in the screen's units.
 	GridStep float32
@@ -92,6 +95,7 @@ func DefaultPalette(t *ui.Theme) Palette {
 		Stub:        16,
 		Corner:      8,
 		Arrow:       12,
+		PortSize:    9,
 		GridStep:    40,
 		GridLine:    1,
 	}
