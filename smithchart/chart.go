@@ -165,6 +165,12 @@ type Props struct {
 	// asks for. The pointer, the keys and the rim all follow the disk it is
 	// said to, so a reading taken on a zoomed chart is the same reading.
 	Scale float64
+	// Snap says what the pointer is pulled onto: the sweep it is passing over,
+	// or the crossing of the net it is pointing at. Left at none, the reading is
+	// the plain place the cursor stands, as it has always been. Only the pointer
+	// is pulled - the arrows still walk the plane rung by rung, because a key
+	// that snapped to the nearest crossing could never be used to step past it.
+	Snap Snap
 	// OnPick is called with the impedance the pointer let go of, or the one
 	// an arrow key settled on. With none, the chart takes no pointer and no
 	// keys at all: it is then a picture of a measurement, and a fine one.
@@ -187,7 +193,11 @@ type View struct {
 	gamma Gamma
 	held  bool
 	disk  disk
-	keys  ui.Handle
+	// pal is the look the last frame was painted with, kept beside the disk it
+	// went with: the pointer has no theme to ask, and what it pulls to has to be
+	// the net that was drawn rather than the ladder before it was thinned.
+	pal  Palette
+	keys ui.Handle
 }
 
 // Show puts the chart's reading at an impedance, as though the pointer had
@@ -268,6 +278,7 @@ func (ch *chart) build(c *ui.Context) ui.Element {
 		// straight chart would have put there.
 		ch.view.disk = diskFor(ui.Rect{W: r.W, H: r.H}, ch.margin(pal)).
 			turned(ch.props.Rotate * math.Pi / 180).zoomed(ch.zoom())
+		ch.view.pal = pal
 		// The box is what the chart promised the app around it, and a zoom past
 		// one's own edge keeps the middle of the disk rather than the rim: what
 		// no longer fits is cut here, because the box's Clip says nothing about
@@ -408,14 +419,17 @@ func (ch *chart) pointer() func(ui.InputEvent) bool {
 // look is what the pointer is reading: the impedance under it, where the
 // pointer is on the disk, and nothing where it has gone off into the margin
 // the figures live in or past the edge of the chart altogether - a reading
-// that stuck to the edge would be a measurement that was never made.
+// that stuck to the edge would be a measurement that was never made. Where the
+// chart was asked to snap, the place is pulled onto the sweep or the crossing
+// it stands nearest before it is read, so what is painted, what is read out and
+// what the app is told are all the one pulled place.
 func (ch *chart) look(x, y float32) {
 	g := ch.view.disk.gammaAt(x, y)
 	if !g.Inside() {
 		ch.view.Shown = false
 		return
 	}
-	ch.view.set(g)
+	ch.view.set(ch.snap(g))
 }
 
 // bindKeys moves a reading about the chart without a pointer, which is what

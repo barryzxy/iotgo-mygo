@@ -122,13 +122,15 @@ WavelengthsToLoad is the same ring of numbers read the other way about,
 
 ### `type Point { Z Z; Name string (Name is what the caller calls it, written beside it: the chart knows); Color ui.Color (Color is the dot's own, where the caller has one to keep; left out,); VSWR bool (VSWR rings the chart through the point, which is what makes a standing) }`
 
-### `type Props { Grid Grid; Labels Labels; Points []Point; Traces []Trace; View *View (View is the app's own memory of the chart: the reading the pointer is); Palette *Palette (Palette is the chart's look; left out, it follows the window's theme.); Label string (Label names the chart to assistive technology, in the app's language,); Rotate float64 (Rotate turns the whole chart about its centre, in degrees, clockwise as); Scale float64 (Scale is how much of the box the disk is given: one, or nothing said,); OnPick func( Z) (OnPick is called with the impedance the pointer let go of, or the one) }`
+### `type Props { Grid Grid; Labels Labels; Points []Point; Traces []Trace; View *View (View is the app's own memory of the chart: the reading the pointer is); Palette *Palette (Palette is the chart's look; left out, it follows the window's theme.); Label string (Label names the chart to assistive technology, in the app's language,); Rotate float64 (Rotate turns the whole chart about its centre, in degrees, clockwise as); Scale float64 (Scale is how much of the box the disk is given: one, or nothing said,); Snap Snap (Snap says what the pointer is pulled onto: the sweep it is passing over,); OnPick func( Z) (OnPick is called with the impedance the pointer let go of, or the one) }`
 
 ### `type RimMark { Angle float64; Label string }`
 
+### `type Snap { Trace bool (Trace pulls the pointer onto the sweep it is passing over, at a place on); Grid bool (Grid pulls the pointer onto the crossing of two named curves, which is) }`
+
 ### `type Trace { Name string; Points []Z; Color ui.Color }`
 
-### `type View { Picked Z (Picked is where the pointer or the keys last put the reading, and); Shown bool; gamma Gamma; held bool; disk disk; keys ui.Handle }`
+### `type View { Picked Z (Picked is where the pointer or the keys last put the reading, and); Shown bool; gamma Gamma; held bool; disk disk; pal Palette (pal is the look the last frame was painted with, kept beside the disk it); keys ui.Handle }`
 
 ### `type Z { R, X float64 }`
 

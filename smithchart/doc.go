@@ -27,10 +27,12 @@
 // because a path holds no arc command, and no frames are asked for at all - a
 // chart whose data changed is rebuilt by the app that holds it, and the
 // rebuild paints it. The pointer reads an impedance back out of the same
-// mapping, the arrow keys move that reading, and everything the chart shows is
-// also said to assistive technology, which is what makes it a chart rather
-// than a picture of one. FormatZ and FormatGamma write a reading the way the
-// chart writes it, for an app that repeats one beside the disk.
+// mapping, the arrow keys move that reading, Props.Snap can pull the pointer
+// onto the sweep or the crossing it stands nearest without pulling the keys
+// along with it, and everything the chart shows is also said to assistive
+// technology, which is what makes it a chart rather than a picture of one.
+// FormatZ and FormatGamma write a reading the way the chart writes it, for an
+// app that repeats one beside the disk.
 //
 // What is graduated round the edge is what a printed chart carries, and what
 // vue-smith-chart draws: the wavelengths toward the generator, marked every
