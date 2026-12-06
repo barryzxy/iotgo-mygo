@@ -120,6 +120,18 @@ Pill is a fully rounded solid button.
 
 PlayButton crosses play and pause icons when toggled.
 
+### `PopoverMenuButton(c *ui.Context, label string; build func(m *ui.Menu); o PopoverMenuButtonOptions)`
+
+PopoverMenuButton is a MenuButton whose menu MyGo draws in the window itself,
+
+### `PrimaryButton(c *ui.Context, label string)`
+
+PrimaryButton is Solid under MyGo's native name; both stay in sync.
+
+### `PrimarySplitButton(c *ui.Context, label string; targets []string; selected *int)`
+
+PrimarySplitButton is SplitButton under MyGo's native name; both stay in sync.
+
 ### `ProviderButton(c *ui.Context, label string; iconName string)`
 
 ProviderButton is a sign-in button with a provider icon.
@@ -227,6 +239,8 @@ VoiceButton toggles recording and pulses rings while on.
 ### `type LoadingButtonOptions { Icon string (Icon is the idle glyph, gone once spinning.); Variant ButtonVariant (Variant swaps the quiet surface for another.); Full bool (Full stretches the button across its row.); Dense bool (Dense trims the padding for toolbars.) }`
 
 ### `type PlayButtonOptions { Label string (Label names the action.) }`
+
+### `type PopoverMenuButtonOptions { ui.PopoverMenuButtonOptions }`
 
 ### `type ShortcutButtonOptions { Disabled bool (Disabled blocks click and shortcut activation.); Platform hotkey.Platform (Platform 决定 mod 映射与键名显示；零值 HotkeyAuto 读取当前 OS。); Variant hotkey.Variant (Variant 选择键帽样式；零值 Filled。) }`
 

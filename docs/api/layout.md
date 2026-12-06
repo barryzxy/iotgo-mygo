@@ -173,6 +173,17 @@ layout.ScrollArea(c, layout.ScrollAreaOptions{State: &st}, func() {
 }).FillWidth().Grow(1).MinHeight(0)
 ```
 
+### `ScrollBoth(c *ui.Context, o ScrollBothOptions; content func())`
+
+ScrollBoth scrolls content sideways and down, as a canvas or a wide table does.
+
+```go
+var st ui.ScrollState // held by the host, so both offsets survive a route swap
+layout.ScrollBoth(c, layout.ScrollBothOptions{State: &st}, func() {
+	canvas(c)
+}).FillWidth().Grow(1).MinHeight(0)
+```
+
 ### `ScrollEdge(c *ui.Context, o ScrollEdgeOptions)`
 
 ScrollEdge draws a bar's edge effect alone, for custom controls.
@@ -264,6 +275,8 @@ Well is a sunken box; its content fades in.
 ### `type RailItem { Icon, Label string }`
 
 ### `type ScrollAreaOptions { Horizontal bool (Horizontal scrolls sideways; the wheel moves it too.); Gap float32 (Gap spaces content out along the axis that scrolls.); KeepBars bool (KeepBars leaves the scrollbar on screen.); State *ui.ScrollState (State keeps the offset outside the frame, e.g. across routes.); BarTop, BarBottom float32 (BarTop and BarBottom shorten the scroll bars, clear of overlays such as) }`
+
+### `type ScrollBothOptions { Gap float32 (Gap spaces content out along both axes.); KeepBars bool (KeepBars leaves both scroll bars on screen.); State *ui.ScrollState (State keeps the offsets outside the frame, e.g. across routes.) }`
 
 ### `type ScrollEdgeBarOptions { Style ScrollEdgeStyle; Bottom bool (Bottom docks the bar at the bottom edge.); Height float32 (Height is the bar's height in DIPs; zero is 52.); Inset float32 (Inset is the bar's edge and side gap in DIPs.); Glass glass.Glass (Glass is the bar's material in ScrollEdgeGlass; zero is regular.); Color ui.Color (Color makes the bar less see-through over glass.); Uncolored bool (Uncolored leaves glass and blur bare, without Color.); Background ui.Color (Background is what content scrolls over; unset, the theme's.) }`
 

@@ -105,6 +105,9 @@ C	button	MoreButton	label string; targets []string; selected *int	MoreButton sho
 C	button	Outline	label string	Outline is a bordered button with animated border color.	string
 C	button	Pill	label string	Pill is a fully rounded solid button.	string
 C	button	PlayButton	playing *bool; o PlayButtonOptions	PlayButton crosses play and pause icons when toggled.	*bool
+C	button	PopoverMenuButton	label string; build func(m *ui.Menu); o PopoverMenuButtonOptions	PopoverMenuButton is a MenuButton whose menu MyGo draws in the window itself,	string
+C	button	PrimaryButton	label string	PrimaryButton is Solid under MyGo's native name; both stay in sync.	string
+C	button	PrimarySplitButton	label string; targets []string; selected *int	PrimarySplitButton is SplitButton under MyGo's native name; both stay in sync.	string
 C	button	ProviderButton	label string; iconName string	ProviderButton is a sign-in button with a provider icon.	string
 C	button	PulseButton	label string	PulseButton pulses a ring until clicked.	string
 C	button	RefreshButton	label string; refreshing bool	RefreshButton spins its icon while refreshing.	string
@@ -799,10 +802,12 @@ C	form	DirtyBar	dirty bool; o DirtyBarOptions	DirtyBar slides up with Discard an
 C	form	DynamicFields	fields *[]DynamicField; kinds []string; o DynamicFieldsOptions	DynamicFields adds and removes fields of chosen kinds.	*[]DynamicField
 C	form	ErrorSummary	errors []feedback.FormError; o ErrorSummaryOptions	ErrorSummary counts the form's errors; each focuses its field.	[]feedback.FormError
 C	form	FeedbackForm	value *Feedback; o FeedbackFormOptions	FeedbackForm takes stars and a comment; Send enables once rated.	*Feedback
+C	form	Field	label string; content func()	Field labels the control content builds; clicking the label focuses or toggles	string
 C	form	FieldGroup	label string; o FieldGroupOptions; control func()	FieldGroup labels a control; its error shakes in.	string
 C	form	Fieldset	legend string; o FieldsetOptions; content func()	Fieldset frames fields under a legend; it fades in.	string
 C	form	FileField	label string; path *string; o FileFieldOptions	FileField takes a dropped file; browse opens the caller's picker.	string
 C	form	FilterPanel	facets []Facet; selected *[]Filter; o FilterPanelOptions	FilterPanel checks facet options with counts and clears them.	[]Facet
+C	form	Form	content func()	Form lays its Fields macOS-style: labels in one right-aligned column beside	func()
 C	form	FormCard	title string; o FormCardOptions; content func()	FormCard holds titled fields on a card; it rises in.	string
 C	form	FormResult	outcome Outcome; o FormResultOptions; content func()	FormResult swaps the form for a success or error panel.	Outcome
 C	form	FormRow	fields []func()	FormRow sets fields side by side, stacking them when narrow.	[]func()
@@ -1068,6 +1073,7 @@ C	layout	Ratio	weights []float32; items []func()	Ratio splits a row's width by w
 C	layout	Responsive	minWidth float32; items []func()	Responsive rows items at minWidth or wider, else stacks them.	float32
 C	layout	Reveal	content func()	Reveal rises and fades content in once it shows.	func()
 C	layout	ScrollArea	o ScrollAreaOptions; content func()	ScrollArea scrolls content; edge shadows fade with the offset.	ScrollAreaOptions
+C	layout	ScrollBoth	o ScrollBothOptions; content func()	ScrollBoth scrolls content sideways and down, as a canvas or a wide table does.	ScrollBothOptions
 C	layout	ScrollEdge	o ScrollEdgeOptions	ScrollEdge draws a bar's edge effect alone, for custom controls.	ScrollEdgeOptions
 C	layout	ScrollEdgeBar	o ScrollEdgeBarOptions; content func()	ScrollEdgeBar floats a bar of controls over scrolling content's edge.	ScrollEdgeBarOptions
 C	layout	Scroller	content func()	Scroller scrolls sideways; arrows move it a page.	func()
@@ -2293,6 +2299,7 @@ T	button	IconButtonOptions	Flat bool (Flat drops the border and fades in on hove
 T	button	LikeButtonOptions	Label string (Label names the action.)		
 T	button	LoadingButtonOptions	Icon string (Icon is the idle glyph, gone once spinning.); Variant ButtonVariant (Variant swaps the quiet surface for another.); Full bool (Full stretches the button across its row.); Dense bool (Dense trims the padding for toolbars.)		
 T	button	PlayButtonOptions	Label string (Label names the action.)		
+T	button	PopoverMenuButtonOptions	ui.PopoverMenuButtonOptions		
 T	button	ShortcutButtonOptions	Disabled bool (Disabled blocks click and shortcut activation.); Platform hotkey.Platform (Platform 决定 mod 映射与键名显示；零值 HotkeyAuto 读取当前 OS。); Variant hotkey.Variant (Variant 选择键帽样式；零值 Filled。)		
 T	button	SlideConfirmOptions	Width float32 (Width is the track width in DIPs.)		
 T	button	SortDirection	int		
@@ -3280,6 +3287,7 @@ T	layout	HolyGrailSlots	Header, Nav, Main, Aside, Footer func()
 T	layout	PageHeaderOptions	Subtitle string (Subtitle shows under the title when set.); Actions func() (Actions fill the header's end when set.)		
 T	layout	RailItem	Icon, Label string		
 T	layout	ScrollAreaOptions	Horizontal bool (Horizontal scrolls sideways; the wheel moves it too.); Gap float32 (Gap spaces content out along the axis that scrolls.); KeepBars bool (KeepBars leaves the scrollbar on screen.); State *ui.ScrollState (State keeps the offset outside the frame, e.g. across routes.); BarTop, BarBottom float32 (BarTop and BarBottom shorten the scroll bars, clear of overlays such as)		
+T	layout	ScrollBothOptions	Gap float32 (Gap spaces content out along both axes.); KeepBars bool (KeepBars leaves both scroll bars on screen.); State *ui.ScrollState (State keeps the offsets outside the frame, e.g. across routes.)		
 T	layout	ScrollEdgeBarOptions	Style ScrollEdgeStyle; Bottom bool (Bottom docks the bar at the bottom edge.); Height float32 (Height is the bar's height in DIPs; zero is 52.); Inset float32 (Inset is the bar's edge and side gap in DIPs.); Glass glass.Glass (Glass is the bar's material in ScrollEdgeGlass; zero is regular.); Color ui.Color (Color makes the bar less see-through over glass.); Uncolored bool (Uncolored leaves glass and blur bare, without Color.); Background ui.Color (Background is what content scrolls over; unset, the theme's.)		
 T	layout	ScrollEdgeOptions	Style ScrollEdgeStyle; Bottom bool (Bottom rises from the bottom edge, not the top.); Extent float32 (Extent is how far from the edge it reaches.); Background ui.Color (Background is what content scrolls over; unset, the theme's.); Color ui.Color (Color tints ScrollEdgeBlur, fading with it.); Uncolored bool (Uncolored leaves the blur bare, without Color.)		
 T	layout	ScrollEdgeStyle	int		

@@ -1,12 +1,12 @@
 # API 文档
 
-> 共 3889 个导出件，按包分文件。生成命令见各页顶部。
+> 共 3897 个导出件，按包分文件。生成命令见各页顶部。
 
 - [account](account.md) · 121 个导出件
 - [agent](agent.md) · 104 个导出件
 - [ansi](ansi.md) · 5 个导出件
 - [brand](brand.md) · 5 个导出件
-- [button](button.md) · 83 个导出件
+- [button](button.md) · 87 个导出件
 - [chart](chart.md) · 135 个导出件
 - [chat](chat.md) · 92 个导出件
 - [choice](choice.md) · 88 个导出件
@@ -26,7 +26,7 @@
 - [finance](finance.md) · 97 个导出件
 - [flag](flag.md) · 7 个导出件
 - [flow](flow.md) · 59 个导出件
-- [form](form.md) · 99 个导出件
+- [form](form.md) · 101 个导出件
 - [formula](formula.md) · 2 个导出件
 - [fuzzy](fuzzy.md) · 6 个导出件
 - [fx](fx.md) · 58 个导出件
@@ -38,7 +38,7 @@
 - [icon](icon.md) · 5 个导出件
 - [input](input.md) · 109 个导出件
 - [kit](kit.md) · 19 个导出件
-- [layout](layout.md) · 84 个导出件
+- [layout](layout.md) · 86 个导出件
 - [learn](learn.md) · 55 个导出件
 - [mail](mail.md) · 68 个导出件
 - [marketing](marketing.md) · 122 个导出件

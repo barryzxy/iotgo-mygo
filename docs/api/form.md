@@ -52,6 +52,10 @@ ErrorSummary counts the form's errors; each focuses its field.
 
 FeedbackForm takes stars and a comment; Send enables once rated.
 
+### `Field(c *ui.Context, label string; content func())`
+
+Field labels the control content builds; clicking the label focuses or toggles
+
 ### `FieldGroup(c *ui.Context, label string; o FieldGroupOptions; control func())`
 
 FieldGroup labels a control; its error shakes in.
@@ -67,6 +71,10 @@ FileField takes a dropped file; browse opens the caller's picker.
 ### `FilterPanel(c *ui.Context, facets []Facet; selected *[]Filter; o FilterPanelOptions)`
 
 FilterPanel checks facet options with counts and clears them.
+
+### `Form(c *ui.Context, content func())`
+
+Form lays its Fields macOS-style: labels in one right-aligned column beside
 
 ### `FormCard(c *ui.Context, title string; o FormCardOptions; content func())`
 
