@@ -24,8 +24,8 @@ mygo 模块 `docs/ui/<kebab>.md` 与 `ui/` 包源码 doc comment；库内每件�
 | `Toggle(on *bool, label)` | `button.Toggle` | 按下保持态；文件名 toggle.go |
 | `MenuButton(label, build func(m *ui.Menu))` | `button.MenuButton` | 本轮新增锚点 |
 | `SplitButton(...)` | `button.SplitButton` | DropdownButton 是同族扩展 |
-| `PrimaryButton` / `PrimarySplitButton` | `button.Solid` 已覆盖语义 | 具名门面未补（可选） |
-| `PopoverMenuButton` | 未补门面 | 等价：button + overlay 组合 |
+| `PrimaryButton` / `PrimarySplitButton` | `button.PrimaryButton` / `button.PrimarySplitButton` | 原生名门面：委托 Solid/SplitButton；原生返回 parts，库保持 (root, main) 对 |
+| `PopoverMenuButton` | `button.PopoverMenuButton` | 菜单画在窗口层；Options 是 ui.PopoverMenuButtonOptions 别名（At/Self 锚点） |
 | `BackButton` / `ForwardButton` | `button.ArrowButton` 承载 | 浏览器 chrome 归 shell/header |
 
 ### 选择（原生 → choice，除标注外）
@@ -59,9 +59,9 @@ mygo 模块 `docs/ui/<kebab>.md` 与 `ui/` 包源码 doc comment；库内每件�
 | `EditableText(value *string)` | `input.EditableText` | |
 | `SearchField(value *string)` | `input.SearchField` | DebouncedSearch/FilterSearch 扩展 |
 | `FindBar(open, query, matches, current)` | `input.FindBar` | 本轮收编入库 |
-| `Field(...)`（带标签表单项） | `input.AdornedField` 族 + `form.FormRow` | 无一一对应件 |
+| `Field(...)`（带标签表单项） | `form.Field` | Description/Error 链式内核直用；点击标签聚焦控件 |
 | `Fieldset` | `form.Fieldset` | |
-| `Form(...)` | form 包族承载（SettingsForm/LoginBox/…） | 无一一对应件 |
+| `Form(...)` | `form.Form` | 标签右对齐成列（macOS 风）；SettingsForm/LoginBox 等仍是扩展 |
 
 ### 布局与滚动（原生 → layout，除标注外）
 
@@ -71,7 +71,7 @@ mygo 模块 `docs/ui/<kebab>.md` 与 `ui/` 包源码 doc comment；库内每件�
 | `Divider` | `layout.Divider` | VDivider 扩展 |
 | `Spacer` | `layout.Gutter(c, n)` 近似 | 纯推开仍直用 `ui.Spacer` |
 | `Scroll` / `ScrollHorizontal` | `layout.ScrollArea`（带滚动条设计） | 裸横滚直用 `ui.ScrollHorizontal` |
-| `ScrollBoth` | **缺口**：无双向滚动设计件 | 见「待对齐」 |
+| `ScrollBoth` | `layout.ScrollBoth` | 双向设计件：State 跟双轴、四边渐隐阴影 |
 | `Toolbar` | `layout.Toolbar` | 委托内核 ui.Toolbar 加 bar 脸 |
 | `Split` / `SplitVertical` / `Split(Vertical)Percent` | `layout.SplitPane` / `SplitStack` | |
 | `Collapsible(label, open *bool, fn)` / `CollapsibleBase` | `layout.Collapsible` | Collapse 是无头引擎 |
@@ -137,9 +137,10 @@ mygo 模块 `docs/ui/<kebab>.md` 与 `ui/` 包源码 doc comment；库内每件�
 1. ~~换名候选~~ → 已实现双命名：`choice.Segmented`、`choice.Slider`、`choice.Rating`、
    `datetime.TimeInput` 作为原生名薄门面，委托库名引擎、type alias Options。
    用户可选任一名；未来 mygo 新增或改签名时按门面委托模式跟进。
-2. **缺口件**：双向滚动设计件（对应 `ui.ScrollBoth`）；`PopoverMenuButton`、
-   `PrimaryButton`/`PrimarySplitButton` 具名门面；`ui.Form`/`ui.Field` 的
-   一一对应件（现由 form 族分承担）。
+2. ~~缺口件~~ → 已补齐：`layout.ScrollBoth`（双向滚动设计件，State/Gap/KeepBars
+   + 四边阴影）；`button.PopoverMenuButton`（Options 为内核别名，直通 At/Self 锚点）、
+   `button.PrimaryButton`/`button.PrimarySplitButton`（薄门面委托）；
+   `form.Form`/`form.Field`（直托内核，Description/Error 链式可用）。
 3. **裁定不做**：`NativeView`、`WebView`（平台宿主能力）、裸 `Overlay`（内核层）、
    `DropData`（拖拽数据类型，非件）。
 4. **刻意保留原名**：`feedback` 的 `SpinSize/SpinSmall/SpinMedium/SpinLarge`
