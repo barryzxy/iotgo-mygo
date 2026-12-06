@@ -267,8 +267,11 @@ C	choice	PlanChoice	label string; plans []Plan; selected *string	PlanChoice is p
 C	choice	RadioGroup	label string; options []string; selected *string; o RadioGroupOptions	RadioGroup is radios in a row or column.	string
 C	choice	RangeSlider	label string; low *float64; high *float64; lo float64; hi float64; step float64; o RangeSliderOptions	RangeSlider is two knobs with rolling values above.	string
 C	choice	Ranking	label string; items *[]string	Ranking is rows dragged or Alt-arrowed into order.	string
+C	choice	Rating	label string; value *int; o RatingOptions	Rating is StarRating under MyGo's native name; both stay in sync.	string
 C	choice	SearchDropdown	label string; options []string; selected *string; o SearchDropdownOptions	SearchDropdown is a select whose popup filters as you type.	string
+C	choice	Segmented	label string; labels []string; selected *int	Segmented is Segments under MyGo's native name; both stay in sync.	string
 C	choice	Segments	label string; labels []string; selected *int	Segments is a segmented control whose thumb slides.	string
+C	choice	Slider	label string; value *float64; lo float64; hi float64; o SliderOptions	Slider is ValueSlider under MyGo's native name; both stay in sync.	string
 C	choice	SizeChoice	label string; sizes []string; unavailable []string; selected *string	SizeChoice is size boxes; unavailable ones are struck through.	string
 C	choice	SlotPicker	label string; slots []string; taken []string; selected *string	SlotPicker is time slot chips; taken ones dim.	string
 C	choice	StarRating	label string; value *int; o StarRatingOptions	StarRating is previewing stars; the chosen star bounces.	string
@@ -513,6 +516,7 @@ C	datetime	RelativeDate	label string; date *time.Time; o RelativeDateOptions	Rel
 C	datetime	Stopwatch	o StopwatchOptions	Stopwatch counts up with start, lap and reset.	StopwatchOptions
 C	datetime	SunArc	sunrise time.Time; sunset time.Time	SunArc moves the sun along an arc, sunrise to sunset.	time.Time
 C	datetime	TimeAgo	at time.Time; o TimeAgoOptions	TimeAgo says how long ago at was, updating on time.	time.Time
+C	datetime	TimeInput	label string; at *time.Time; o TimeInputOptions	TimeInput is TimePicker under MyGo's native name; both stay in sync.	string
 C	datetime	TimePicker	label string; at *time.Time; o TimePickerOptions	TimePicker turns hour and minute wheels in the region's cycle.	string
 C	datetime	TimeRangeSlider	label string; from *time.Duration; to *time.Duration; o TimeRangeSliderOptions	TimeRangeSlider is two thumbs over one day.	string
 C	datetime	TimeSlots	label string; slots []time.Time; taken []time.Time; selected *time.Time	TimeSlots picks one of a day's slots; taken ones dim.	string
@@ -2423,9 +2427,11 @@ T	choice	PickNOptions	Refused func() (Refused runs when a choice past n is refus
 T	choice	Plan	Name, Price, Period, Note string		
 T	choice	RadioGroupOptions	Row bool (Row lays the options out side by side.)		
 T	choice	RangeSliderOptions	Format string (Format writes both values; "%.0f" when empty.)		
+T	choice	RatingOptions	StarRatingOptions		
 T	choice	SearchDropdownOptions	Placeholder string (Placeholder fills the empty filter; "Search" when empty.); Empty string (Empty shows when nothing matches; "No results" when empty.)		
 T	choice	SegmentItem	Label, Icon string		
 T	choice	SelectOptions	Items []T (Items are the choices, never repeated.); Text func( T) string (Text names an item; needed beyond strings.); Selected *T (Selected holds the choice.); Width float32 (Width pins the trigger in a growing row.); Search bool (Search filters options as you type.); Placeholder string (Placeholder fills the empty filter; "Search" when empty.); Empty string (Empty shows when nothing matches; "No results" when empty.); Changed func( T) (Changed runs after a new choice.)		
+T	choice	SliderOptions	ValueSliderOptions		
 T	choice	StarRatingOptions	Max int (Max is the number of stars; 5 when zero.)		
 T	choice	StepSliderOptions	Labels []string (Labels name each tick; the values when empty.)		
 T	choice	StepperOptions	Format string (Format writes the value; "%.0f" when empty.); Decrease, Increase string (Decrease and Increase format the button names; "Decrease %s".)		
@@ -2716,6 +2722,7 @@ T	datetime	RelativeDateOptions	Choices []Relative (Choices default to today thro
 T	datetime	Rule	Every int; Unit Unit; Days [7]bool (Days are weekdays, Sunday first.)		
 T	datetime	StopwatchOptions	Start, Stop, Lap, Reset string (Button copy; Lap formats the lap number in.)		
 T	datetime	TimeAgoOptions	Now, Minutes, Hours, Days string (Now covers under a minute; Minutes, Hours, Days format counts.)		
+T	datetime	TimeInputOptions	TimePickerOptions		
 T	datetime	TimePickerOptions	Step int (Step is minutes between choices, dividing 60; 5 when zero.); Hours, Minutes, Period string (Hours, Minutes and Period name the wheels.)		
 T	datetime	TimeRangeSliderOptions	Step time.Duration (Step divides a day; 30 minutes when zero.)		
 T	datetime	Unit	int		

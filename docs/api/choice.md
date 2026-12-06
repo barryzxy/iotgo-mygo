@@ -128,9 +128,17 @@ RangeSlider is two knobs with rolling values above.
 
 Ranking is rows dragged or Alt-arrowed into order.
 
+### `Rating(c *ui.Context, label string; value *int; o RatingOptions)`
+
+Rating is StarRating under MyGo's native name; both stay in sync.
+
 ### `SearchDropdown(c *ui.Context, label string; options []string; selected *string; o SearchDropdownOptions)`
 
 SearchDropdown is a select whose popup filters as you type.
+
+### `Segmented(c *ui.Context, label string; labels []string; selected *int)`
+
+Segmented is Segments under MyGo's native name; both stay in sync.
 
 ### `Segments(c *ui.Context, label string; labels []string; selected *int)`
 
@@ -139,6 +147,10 @@ Segments is a segmented control whose thumb slides.
 ### `SizeChoice(c *ui.Context, label string; sizes []string; unavailable []string; selected *string)`
 
 SizeChoice is size boxes; unavailable ones are struck through.
+
+### `Slider(c *ui.Context, label string; value *float64; lo float64; hi float64; o SliderOptions)`
+
+Slider is ValueSlider under MyGo's native name; both stay in sync.
 
 ### `SlotPicker(c *ui.Context, label string; slots []string; taken []string; selected *string)`
 
@@ -236,11 +248,15 @@ YesNo is joined buttons; -1 unanswered, 0 no, 1 yes.
 
 ### `type RangeSliderOptions { Format string (Format writes both values; "%.0f" when empty.) }`
 
+### `type RatingOptions { StarRatingOptions }`
+
 ### `type SearchDropdownOptions { Placeholder string (Placeholder fills the empty filter; "Search" when empty.); Empty string (Empty shows when nothing matches; "No results" when empty.) }`
 
 ### `type SegmentItem { Label, Icon string }`
 
 ### `type SelectOptions { Items []T (Items are the choices, never repeated.); Text func( T) string (Text names an item; needed beyond strings.); Selected *T (Selected holds the choice.); Width float32 (Width pins the trigger in a growing row.); Search bool (Search filters options as you type.); Placeholder string (Placeholder fills the empty filter; "Search" when empty.); Empty string (Empty shows when nothing matches; "No results" when empty.); Changed func( T) (Changed runs after a new choice.) }`
+
+### `type SliderOptions { ValueSliderOptions }`
 
 ### `type StarRatingOptions { Max int (Max is the number of stars; 5 when zero.) }`
 

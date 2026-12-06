@@ -152,6 +152,10 @@ SunArc moves the sun along an arc, sunrise to sunset.
 
 TimeAgo says how long ago at was, updating on time.
 
+### `TimeInput(c *ui.Context, label string; at *time.Time; o TimeInputOptions)`
+
+TimeInput is TimePicker under MyGo's native name; both stay in sync.
+
 ### `TimePicker(c *ui.Context, label string; at *time.Time; o TimePickerOptions)`
 
 TimePicker turns hour and minute wheels in the region's cycle.
@@ -263,6 +267,8 @@ ZoneSelect picks a time zone from a filtered list.
 ### `type StopwatchOptions { Start, Stop, Lap, Reset string (Button copy; Lap formats the lap number in.) }`
 
 ### `type TimeAgoOptions { Now, Minutes, Hours, Days string (Now covers under a minute; Minutes, Hours, Days format counts.) }`
+
+### `type TimeInputOptions { TimePickerOptions }`
 
 ### `type TimePickerOptions { Step int (Step is minutes between choices, dividing 60; 5 when zero.); Hours, Minutes, Period string (Hours, Minutes and Period name the wheels.) }`
 

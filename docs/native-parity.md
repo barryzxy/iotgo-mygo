@@ -38,12 +38,12 @@ mygo 模块 `docs/ui/<kebab>.md` 与 `ui/` 包源码 doc comment；库内每件�
 | `RadioGroup(labels, selected *int)` | `choice.RadioGroup` | |
 | `CheckboxGroup(labels, selected *[]string)` | `choice.CheckboxGroup` | |
 | `Select(selected *string, options)` | `choice.Select`（泛型）/ `choice.Dropdown` | Choose* 在 components 是门面 |
-| `Segmented(selected *int, labels...)` / `SegmentedBase` | `choice.Segments` | IconSegments 扩展 |
-| `Slider(value *float64, lo, hi)` / `SliderBase` | `choice.ValueSlider` | 名字差异见下节 |
+| `Segmented(selected *int, labels...)` / `SegmentedBase` | `choice.Segments` / `choice.Segmented` | 双命名；IconSegments 扩展 |
+| `Slider(value *float64, lo, hi)` / `SliderBase` | `choice.ValueSlider` / `choice.Slider` | 双命名 |
 | `RangeSlider(...)` | `choice.RangeSlider` | |
 | `StepSlider(...)` | `choice.StepSlider` | 刻度吸附 |
 | `Stepper(value, lo, hi, step)` | `choice.Stepper` | AppKit 箭头对 |
-| `Rating(value *int, max)` | `choice.StarRating` | 另有 EmojiRating/Likert/NPS 扩展 |
+| `Rating(value *int, max)` | `choice.StarRating` / `choice.Rating` | 双命名；EmojiRating/Likert/NPS 扩展 |
 | `Combobox(selected *string, options)` / `ComboboxBase` | `input.Combobox` | MultiCombo 扩展 |
 | `Autocomplete(value *string, suggestions)` | `input.Autocomplete` | |
 | `TokenField(...)` | `input.TokenField` | |
@@ -110,7 +110,7 @@ mygo 模块 `docs/ui/<kebab>.md` 与 `ui/` 包源码 doc comment；库内每件�
 | --- | --- | --- |
 | `Calendar(date *time.Time)` | `datetime.Calendar` | 月网格；MonthPicker/RangeCalendar 扩展 |
 | `DateInput` | `datetime.DateInput` | 字段+日历下拉 |
-| `TimeInput(tm *time.Time)` | `datetime.TimePicker` | 名字差异见下节 |
+| `TimeInput(tm *time.Time)` | `datetime.TimePicker` / `datetime.TimeInput` | 双命名 |
 | `ColorPicker` | `color.ColorPicker` | 字段开 picker |
 | `ColorWell` | `color.ColorWell` | 色块开 picker |
 
@@ -134,9 +134,9 @@ mygo 模块 `docs/ui/<kebab>.md` 与 `ui/` 包源码 doc comment；库内每件�
 
 以下不算破坏锚点规矩，但下次碰到该族时应顺手对齐或补齐：
 
-1. **换名候选**（语义同、名字仍带库味）：`choice.StarRating`←Rating、
-   `choice.ValueSlider`←Slider、`datetime.TimePicker`←TimeInput、
-   `choice.Segments`←Segmented。动谁的名字以"锚点跟原生"为准，换名走批量纪律。
+1. ~~换名候选~~ → 已实现双命名：`choice.Segmented`、`choice.Slider`、`choice.Rating`、
+   `datetime.TimeInput` 作为原生名薄门面，委托库名引擎、type alias Options。
+   用户可选任一名；未来 mygo 新增或改签名时按门面委托模式跟进。
 2. **缺口件**：双向滚动设计件（对应 `ui.ScrollBoth`）；`PopoverMenuButton`、
    `PrimaryButton`/`PrimarySplitButton` 具名门面；`ui.Form`/`ui.Field` 的
    一一对应件（现由 form 族分承担）。
