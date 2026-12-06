@@ -102,8 +102,24 @@ func TestInlineEdit(t *testing.T) {
 	tt.Key(ui.Cmd, ui.KeyA)
 	tt.Type("New title")
 	tt.Key(0, ui.KeyEnter)
-	if value != "New title" || changed != 1 || !appended(before, sound.Success) {
+	if value != "New title" || changed != 1 || !appended(before, sound.Open, sound.Success) {
 		t.Errorf("value %q, changed %d", value, changed)
+	}
+}
+
+// Escape folds the field back without saving, so it sounds like leaving.
+func TestInlineEditEscape(t *testing.T) {
+	value := "Draft"
+	tt := ui.NewTester(func(c *ui.Context) { EditableText(c, &value, EditableTextOptions{}) }, 400, 200)
+	before := baseline()
+	if err := tt.Click("Edit text"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Type("x")
+	tt.Key(0, ui.KeyEscape)
+	tt.Frame()
+	if value != "Draft" || !appended(before, sound.Open, sound.Close) {
+		t.Errorf("value %q, cues %v", value, sound.Recent())
 	}
 }
 

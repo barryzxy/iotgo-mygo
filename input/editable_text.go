@@ -35,7 +35,9 @@ func inlineEdit(c *ui.Context, value *string, size float32, bold bool, placehold
 					e.Bold()
 				}
 			})
-			if button.Clicked() {
+			// The field opening is heard, matching every other surface that
+			// appears on a tap.
+			if kit.Clicked(button, sound.Open) {
 				*draft = *value
 				*editing = true
 			}
@@ -53,6 +55,8 @@ func inlineEdit(c *ui.Context, value *string, size float32, bold bool, placehold
 			case ui.KeyEscape:
 				*draft = *value
 				*editing = false
+				// Back to the read view without a save: Close, not Success.
+				sound.Play(sound.Close)
 				return true
 			default:
 				return false
