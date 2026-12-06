@@ -5,7 +5,6 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/motion"
-	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -37,7 +36,6 @@ func TabBarBadges(c *ui.Context, label string, names []string, counts []int, act
 	panel.Label(label)
 	if picked {
 		root.SetChanged()
-		sound.Play(sound.Select)
 		kit.Log("TabBarBadges", "picked", "index", *active)
 	}
 	return root

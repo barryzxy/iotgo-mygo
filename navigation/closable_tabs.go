@@ -50,7 +50,6 @@ func ClosableTabs(c *ui.Context, label string, names *[]string, active *int, o C
 		kit.Log("ClosableTabs", "added", "tabs", len(*names))
 	case picked:
 		root.SetChanged()
-		sound.Play(sound.Select)
 		kit.Log("ClosableTabs", "picked", "index", *active)
 	}
 	return root

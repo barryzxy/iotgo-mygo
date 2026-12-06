@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -207,6 +208,12 @@ func drawTabs(c *ui.Context, selected *int, items []tabItem, cfg tabsConfig) tab
 		if cfg.beforeLeave == nil || cfg.beforeLeave(before, s.shadow) {
 			*selected = s.shadow
 			res.changed = true
+			// One cue per switch taken, played where the switch is taken.
+			// A click on a tab, an arrow key through TabsBase and a pick
+			// out of the overflow menu all land in this one branch, so the
+			// bars built on the engine need not each remember to add it -
+			// and a host calling TabBar directly is not left silent.
+			sound.Play(sound.Select)
 		} else if before >= 0 {
 			// Return focus when a switch is rejected.
 			tabs[before].Focus()

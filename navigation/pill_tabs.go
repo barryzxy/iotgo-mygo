@@ -2,7 +2,6 @@ package navigation
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
-	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,7 +28,6 @@ func PillTabs(c *ui.Context, label string, names []string, active *int, o PillTa
 	panel.Label(label)
 	if picked {
 		root.SetChanged()
-		sound.Play(sound.Select)
 		kit.Log("PillTabs", "picked", "index", *active)
 	}
 	return root

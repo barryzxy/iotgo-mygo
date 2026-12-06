@@ -3,6 +3,7 @@ package navigation
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -73,9 +74,43 @@ func TestTabBarBeforeLeave(t *testing.T) {
 	}
 }
 
-// The spreads the bar face names all reach the engine, the two that spend room
-// at the edges included: a host asking for a pair of tabs to sit evenly in the
-// row cannot tell an unfilled face from the row being too narrow for it.
+// The cue rides the switch, not the facade: a host drawing the bar through
+// TabBar itself hears the same pick the named bars do, and a switch vetoed
+// before it lands stays quiet, so a refusal is not dressed as a success.
+func TestTabBarSwitchCue(t *testing.T) {
+	selected := 0
+	tt := ui.NewTester(func(c *ui.Context) {
+		TabBar(c, &selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
+			Overflow: TabOverflowNone,
+		})
+	}, 400, 100)
+	before := baseline()
+	click(t, tt, "Two")
+	if selected != 1 {
+		t.Fatalf("active %d, want the click to land", selected)
+	}
+	settles(t, tt, "switched")
+	cues(t, before, sound.Select)
+
+	vetoed := 0
+	tt = ui.NewTester(func(c *ui.Context) {
+		TabBar(c, &vetoed, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
+			Overflow: TabOverflowNone, BeforeLeave: func(from, to int) bool { return from == to },
+		})
+	}, 400, 100)
+	before = baseline()
+	click(t, tt, "Two")
+	settles(t, tt, "vetoed")
+	if vetoed != 0 {
+		t.Fatalf("active %d, want the veto to hold", vetoed)
+	}
+	cues(t, before)
+}
+
+// The spreads the bar face names all reach the engine, the two that
+// spend room at the edges included: a host asking for a pair of tabs to
+// sit evenly in the row cannot tell an unfilled face from the row being
+// too narrow for it.
 func TestTabBarJustifyMaps(t *testing.T) {
 	for j, want := range []tabJust{justifyStart, justifyCenter, justifyEnd, justifyBetween,
 		justifyAround, justifyEvenly, justifyFill} {

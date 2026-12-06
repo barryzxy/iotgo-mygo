@@ -2,7 +2,6 @@ package navigation
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
-	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +20,7 @@ type UnderlineTabsOptions struct {
 func UnderlineTabs(c *ui.Context, label string, names []string, active *int, o UnderlineTabsOptions) ui.Element {
 	tabs("UnderlineTabs", label, names, active)
 	var picked bool
-	// TabBar 只把切换汇报给回调，音效与变更记录等收尾在这里补。
+	// TabBar 只把切换汇报给回调，变更记录一类的收尾在这里补；音效由引擎播。
 	root, panel := TabBar(c, active, tabItems(names), TabBarOptions{
 		Overflow: TabOverflowNone, NoSlide: o.NoSlide, Prefix: o.Prefix, Suffix: o.Suffix,
 		Leading: o.Leading, Trailing: o.Trailing, Placement: o.Placement, Justify: o.Justify,
@@ -30,7 +29,6 @@ func UnderlineTabs(c *ui.Context, label string, names []string, active *int, o U
 	panel.Label(label)
 	if picked {
 		root.SetChanged()
-		sound.Play(sound.Select)
 		kit.Log("UnderlineTabs", "picked", "index", *active)
 	}
 	return root

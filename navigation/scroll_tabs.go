@@ -49,7 +49,6 @@ func ScrollTabs(c *ui.Context, label string, names []string, active *int, o Scro
 	})
 	if picked {
 		root.SetChanged()
-		sound.Play(sound.Select)
 		kit.Log("ScrollTabs", "picked", "index", *active)
 	}
 	used := []float32{st.X, st.MaxX}
