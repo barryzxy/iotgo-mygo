@@ -23,28 +23,43 @@ func ChooseFixed[T comparable](c *ui.Context, key, label string, width float32, 
 }
 
 // ChooseSearch 面向长列表，弹层顶部带过滤框。
-func ChooseSearch[T comparable](c *ui.Context, key, label string, selected *T, values []T, text func(T) string) bool {
-	return chooseBox(c, key, label, 0, true, selected, values, text)
+func ChooseSearch[T comparable](c *ui.Context, key, label string, selected *T, values []T, text func(T) string, words ...ChooseWords) bool {
+	return chooseBox(c, key, label, 0, true, selected, values, text, words...)
 }
 
 // ChooseSearchFixed 是带过滤框又钉住宽度的那一版，工具条上的端口列表用它。
-func ChooseSearchFixed[T comparable](c *ui.Context, key, label string, width float32, selected *T, values []T, text func(T) string) bool {
-	return chooseBox(c, key, label, width, true, selected, values, text)
+func ChooseSearchFixed[T comparable](c *ui.Context, key, label string, width float32, selected *T, values []T, text func(T) string, words ...ChooseWords) bool {
+	return chooseBox(c, key, label, width, true, selected, values, text, words...)
+}
+
+// ChooseWords 是过滤弹层里那两句可以换掉的话：Placeholder 做过滤框的提示与
+// 无障碍名，Empty 是没有候选时的说明。库不认识翻译，宿主按自己的语言传；
+// 留空就用 choice.Select 的内置值（“Search”/“No results”）。
+// 只有带过滤框的那两个门面需要它，普通 Choose 不画这两行。
+type ChooseWords struct {
+	Placeholder string
+	Empty       string
 }
 
 // chooseBox 是四个门面共用的底座，样式一律走 choice.Select。
 //
 // 宽度为 0 时交还给 Select 的自适应；过滤、占位与空态文案都由 Select 处理，
 // 宿主层不再自己画一套 popup，避免出现两种下拉外观。
-func chooseBox[T comparable](c *ui.Context, key, label string, width float32, search bool, selected *T, values []T, text func(T) string) bool {
+func chooseBox[T comparable](c *ui.Context, key, label string, width float32, search bool, selected *T, values []T, text func(T) string, words ...ChooseWords) bool {
+	var w ChooseWords
+	if len(words) > 0 {
+		w = words[0]
+	}
 	changed := false
 	choice.Select(c.Key(key), label, choice.SelectOptions[T]{
-		Items:    values,
-		Text:     text,
-		Selected: selected,
-		Width:    width,
-		Search:   search,
-		Changed:  func(T) { changed = true },
+		Items:       values,
+		Text:        text,
+		Selected:    selected,
+		Width:       width,
+		Search:      search,
+		Placeholder: w.Placeholder,
+		Empty:       w.Empty,
+		Changed:     func(T) { changed = true },
 	})
 	return changed
 }
