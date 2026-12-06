@@ -59,6 +59,17 @@ func TestConfirmAndDangerDialogs(t *testing.T) {
 		t.Errorf("cancel: open %v, confirmed %d, changed %d", open, yes, changed)
 	}
 	cues(t, before, sound.Open, sound.Tap)
+	// The dim press and the key are the dismissal no button sounds for:
+	// the base says the panel came down without choosing anything.
+	open = true
+	tt.Frame()
+	before = baseline()
+	tt.Key(0, ui.KeyEscape)
+	tt.Frame()
+	if open {
+		t.Fatal("Escape left the dialog up")
+	}
+	cues(t, before, sound.Close)
 
 	open, yes = false, 0
 	td := ui.NewTester(func(c *ui.Context) {

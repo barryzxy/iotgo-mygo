@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/feedback"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
@@ -30,7 +31,7 @@ func moved(root ui.Element, open bool, component string) (opened, closed bool) {
 // apart - the key puts a dialog away, the click need not.
 func dialog(c *ui.Context, open *bool, width float32, name string, dimmed *bool, body func()) ui.Element {
 	t := c.Theme()
-	return ui.DialogBase(c, open, func(backdrop, panel ui.Element) {
+	base := ui.DialogBase(c, open, func(backdrop, panel ui.Element) {
 		if dimmed != nil && backdrop.Clicked() {
 			*dimmed = true
 		}
@@ -42,6 +43,13 @@ func dialog(c *ui.Context, open *bool, width float32, name string, dimmed *bool,
 		kit.Arrive(panel, ui.Pose{Scale: 0.95, Fade: 1}, 0)
 		ui.Column(c).FillWidth().Gap(t.Space(3)).Children(body)
 	})
+	// The dim press and the key are the dismissal no button sound covers: the
+	// panel came down without choosing anything, so it says so here. A caller
+	// holding dimmed judges that press itself, and sounds its own going away.
+	if base.Dismissed() && dimmed == nil {
+		sound.Play(sound.Close)
+	}
+	return base
 }
 
 // heading is a title row with a close button.
