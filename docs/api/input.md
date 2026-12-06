@@ -346,7 +346,7 @@ VerifyField has a send button with a countdown.
 
 ### `type TemplateFieldOptions { Placeholder, Insert string (Placeholder and Insert are caller copy.) }`
 
-### `type TextAreaOptions { MinLines, MaxLines int (MinLines and MaxLines bound height; zero is 3-8.); Placeholder string }`
+### `type TextAreaOptions { MinLines, MaxLines int (MinLines and MaxLines bound height; zero is 3-8.); Placeholder string; Buffer *ui.TextBuffer (Buffer edits lines in place of value.) }`
 
 ### `type TextFieldOptions { Placeholder, Help, Error string (Placeholder, Help and Error are caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name inside the field.); Buffer *ui.TextBuffer (Buffer edits indexed text in place of value.); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.) }`
 

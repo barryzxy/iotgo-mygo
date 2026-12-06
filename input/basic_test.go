@@ -54,6 +54,45 @@ func TestTextArea(t *testing.T) {
 	}
 }
 
+func TestTextAreaBuffer(t *testing.T) {
+	buf, height, changed := ui.NewTextBuffer(""), float32(0), 0
+	var bounds ui.Rect
+	tt := ui.NewTester(func(c *ui.Context) {
+		b := TextArea(c, nil, TextAreaOptions{Buffer: buf, Placeholder: "Notes"})
+		if b.Changed() {
+			changed++
+		}
+		height = b.LayoutBounds().H
+		bounds = b.LayoutBounds()
+	}, 400, 300)
+	tt.Frame()
+	initial := height
+	before := baseline()
+	tt.ClickAt(bounds.X+bounds.W/2, bounds.Y+bounds.H/2)
+	tt.Type("one\ntwo\nthree\nfour\nfive")
+	tt.Frame()
+	settles(t, tt, "TextAreaBuffer height")
+	if buf.String() != "one\ntwo\nthree\nfour\nfive" {
+		t.Fatalf("buffer holds %q", buf.String())
+	}
+	if changed == 0 || !appended(before, sound.Tick) {
+		t.Errorf("changed %d, cues %v", changed, sound.Recent())
+	}
+	if height <= initial {
+		t.Errorf("height %v, initial %v", height, initial)
+	}
+}
+
+func TestTextAreaTakesOneBinding(t *testing.T) {
+	panics(t, "TextArea both bindings", func() {
+		s, buf := "", ui.NewTextBuffer("")
+		ui.Render(func(c *ui.Context) { TextArea(c, &s, TextAreaOptions{Buffer: buf}) }, 10, 10, 1)
+	})
+	panics(t, "TextArea no binding", func() {
+		ui.Render(func(c *ui.Context) { TextArea(c, nil, TextAreaOptions{}) }, 10, 10, 1)
+	})
+}
+
 func TestPasswordField(t *testing.T) {
 	value, changed := "", 0
 	tt := ui.NewTester(func(c *ui.Context) {
