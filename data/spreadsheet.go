@@ -39,6 +39,8 @@ func Spreadsheet(c *ui.Context, label string, cells [][]string, at *[2]int) ui.E
 		*editing, *draft = true, cells[at[0]][at[1]]
 		field.Focus(c)
 		root.SetChanged()
+		// One cue for the editor appearing, however it was opened.
+		sound.Play(sound.Open)
 		kit.Log("Spreadsheet", "editing")
 	}
 	if !*editing {
@@ -93,6 +95,8 @@ func Spreadsheet(c *ui.Context, label string, cells [][]string, at *[2]int) ui.E
 								*editing = false
 								sheet.Focus(c)
 								root.SetChanged()
+								// Leaving without a save is heard as leaving.
+								sound.Play(sound.Close)
 							}
 							return
 						}

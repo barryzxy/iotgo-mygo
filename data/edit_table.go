@@ -55,6 +55,8 @@ func EditTable(c *ui.Context, label string, cols []Column, rows [][]string, at *
 					case in.Shortcut(0, ui.KeyEscape):
 						*at = [2]int{-1, -1}
 						root.SetChanged()
+						// The editor leaves with the change discarded.
+						sound.Play(sound.Close)
 						kit.Log("EditTable", "cancelled")
 					}
 					return
@@ -67,7 +69,7 @@ func EditTable(c *ui.Context, label string, cols []Column, rows [][]string, at *
 				b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
 					ui.Text(c, rows[i][col]).SingleLine()
 				})
-				if b.Clicked() {
+				if kit.Clicked(b, sound.Open) {
 					*at, *draft, *drafted = [2]int{i, col}, rows[i][col], [2]int{i, col}
 					root.SetChanged()
 					kit.Log("EditTable", "editing", "row", i, "column", col)

@@ -157,7 +157,8 @@ func TestEditTable(t *testing.T) {
 	if rows[0][0] != "Grace" || at != [2]int{-1, -1} {
 		t.Fatalf("save: %q, at %v", rows[0][0], at)
 	}
-	cues(t, before, sound.Success)
+	cues(t, before, sound.Open, sound.Success)
+	before = baseline()
 	click(t, tt, "Edit Age, row 1")
 	tt.Type("9")
 	tt.Key(0, ui.KeyEscape)
@@ -165,6 +166,8 @@ func TestEditTable(t *testing.T) {
 	if rows[0][1] != "36" || at != [2]int{-1, -1} || changed != 4 {
 		t.Errorf("cancel: %q, at %v, changed %d", rows[0][1], at, changed)
 	}
+	// Discarding is heard as leaving, never as saving.
+	cues(t, before, sound.Open, sound.Close)
 	panics(t, "ragged", func() {
 		render(func(c *ui.Context) {
 			a := [2]int{-1, -1}
@@ -292,7 +295,7 @@ func TestSpreadsheet(t *testing.T) {
 	if at != [2]int{1, 0} {
 		t.Errorf("focus did not return to the sheet: at %v", at)
 	}
-	cues(t, before, sound.Tick, sound.Tick, sound.Tick, sound.Tick)
+	cues(t, before, sound.Tick, sound.Tick, sound.Open, sound.Tick, sound.Tick)
 	if changed != 5 {
 		t.Errorf("changed %d, want 5", changed)
 	}
