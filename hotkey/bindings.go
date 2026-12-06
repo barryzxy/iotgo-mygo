@@ -176,13 +176,5 @@ func (b *Bindings) Tip(id string) string {
 	if !ok {
 		return ""
 	}
-	shown := Plain(b.KeysOf(id), Auto)
-	switch {
-	case shown == "":
-		return a.Label
-	case a.Label == "":
-		return shown
-	default:
-		return a.Label + " (" + shown + ")"
-	}
+	return Tip(a.Label, b.KeysOf(id), Auto)
 }

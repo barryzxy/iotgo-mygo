@@ -27,3 +27,25 @@ func Revealed(c *ui.Context) bool {
 	}
 	return c.Modifiers()&revealMods != 0 && !c.FocusTakesText()
 }
+
+// Float 把组合键键帽浮到 anchor 下方，仅在揭示态出现。走 ui.Overlay 而不参与
+// 布局：按住揭示键时整排工具条不会一起抖一下。
+//
+// anchor 只在当前绘制轮里有效，所以必须与控件同帧调用，不要存到下一帧。
+func Float(c *ui.Context, anchor ui.Element, keys string, p Options) {
+	if !Revealed(c) || Kind(keys) != ShapeChord || anchor == (ui.Element{}) {
+		return
+	}
+	t := c.Theme()
+	bg, fg := t.Inverse, t.InverseText
+	if bg == (ui.Color{}) {
+		bg, fg = t.Text, t.Background
+	}
+	if p.Color == (ui.Color{}) {
+		p.Color = fg
+	}
+	ui.Overlay(c, func() {
+		Caps(c, keys, p).AttachTo(anchor, ui.AnchorBottom, ui.AnchorTop).Margin(t.Space(1)).
+			PaddingY(2).Radius(t.Radius).Background(bg).TextColor(fg)
+	})
+}

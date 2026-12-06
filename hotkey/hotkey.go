@@ -46,6 +46,9 @@ type Options struct {
 	Compact bool
 	// Platform 决定键名风格；Auto 读取当前 OS。
 	Platform Platform
+	// Color 是键帽文字色，零值沿用主题的次要色。画在实心按钮脸上时
+	// 传按钮自己的前景色，否则键帽会沉在底色里看不见。
+	Color ui.Color
 }
 
 // isApple 缓存当前设备是否为 Apple 平台，sync.OnceValue 保证只检测一次。
@@ -66,7 +69,7 @@ func Caps(c *ui.Context, keys string, p Options) ui.Element {
 	root := ui.Row(c).Gap(gap).AlignItems(ui.Center).Shrink(0)
 	root.Children(func() {
 		if joined {
-			capOf(c, t, p.Variant).Gap(4).Children(func() {
+			capOf(c, t, p).Gap(4).Children(func() {
 				for i, k := range parts {
 					keyOf(c, i, k, apple)
 				}
@@ -74,15 +77,20 @@ func Caps(c *ui.Context, keys string, p Options) ui.Element {
 			return
 		}
 		for i, k := range parts {
-			capOf(c, t, p.Variant).Children(func() { keyOf(c, i, k, apple) })
+			capOf(c, t, p).Children(func() { keyOf(c, i, k, apple) })
 		}
 	})
 	return root
 }
 
 // capOf 绘制单个键帽容器，使用主题颜色和圆角。
-func capOf(c *ui.Context, t *ui.Theme, v Variant) ui.Element {
+// 文字色设在容器上，里面的 keyOf 靠继承变色，不要逐段再设一次。
+func capOf(c *ui.Context, t *ui.Theme, p Options) ui.Element {
 	const fontSize = float32(12)
+	ink := p.Color
+	if ink == (ui.Color{}) {
+		ink = t.TextMuted
+	}
 	e := ui.Row(c).
 		AlignItems(ui.Center).
 		Justify(ui.Center).
@@ -92,15 +100,15 @@ func capOf(c *ui.Context, t *ui.Theme, v Variant) ui.Element {
 		Radius(max(2, t.Radius-2)).
 		FontSize(fontSize).
 		LineHeight(1.1).
-		TextColor(t.TextMuted).
+		TextColor(ink).
 		Shrink(0)
-	switch v {
+	switch p.Variant {
 	case Outlined:
 		e.Border(1, t.Border)
 	case Borderless:
 		e.PaddingX(2)
 	default: // Filled
-		e.Background(t.Text.Alpha(0.07))
+		e.Background(ink.Alpha(0.07))
 	}
 	return e
 }

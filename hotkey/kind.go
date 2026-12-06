@@ -63,6 +63,20 @@ func Plain(keys string, platform Platform) string {
 	return strings.Join(out, "+")
 }
 
+// Tip 把动作名与键串拼成一行 tooltip（「保存 (Ctrl+S)」）。没录键时只给动作名：
+// 控件自己拼一遍就会与 Bindings 的清单各说一套，改键时总有一处落后。
+func Tip(label, keys string, platform Platform) string {
+	shown := Plain(keys, platform)
+	switch {
+	case shown == "":
+		return label
+	case label == "":
+		return shown
+	default:
+		return label + " (" + shown + ")"
+	}
+}
+
 // partRank 是修饰符在该平台书写次序里的位次；普通键一律排到最后。
 // Other 上 mod 就是 Ctrl，与 ctrl 同格；cmd 才是排在末端的 Meta。
 func partRank(name string, apple bool) int {
