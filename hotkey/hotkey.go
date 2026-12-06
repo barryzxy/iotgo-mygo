@@ -180,6 +180,7 @@ var plainNames = map[string]string{
 	"enter":     "↵",
 	"backspace": "⌫",
 	"delete":    "Del",
+	"insert":    "Ins",
 	"tab":       "⇥",
 	"escape":    "Esc",
 	"esc":       "Esc",
@@ -190,18 +191,25 @@ var plainNames = map[string]string{
 	"pagedown":  "PgDn",
 }
 
-// unicodeSymbols 是方向键的 Unicode 表示，跨平台通用。
+// unicodeSymbols 是跨平台画法一致的键：方向键的箭头，与键帽上就印着这个字符的
+// 标点。这里漏一个不会报错，只会退回去把键名按首字母大写拼出来，画成
+// 「Bracketleft」这样的怪词。
 var unicodeSymbols = map[string]string{
-	"up":        "↑",
-	"down":      "↓",
-	"left":      "←",
-	"right":     "→",
-	"comma":     ",",
-	"period":    ".",
-	"slash":     "/",
-	"semicolon": ";",
-	"minus":     "-",
-	"equal":     "+",
+	"up":           "↑",
+	"down":         "↓",
+	"left":         "←",
+	"right":        "→",
+	"comma":        ",",
+	"period":       ".",
+	"slash":        "/",
+	"semicolon":    ";",
+	"minus":        "-",
+	"equal":        "+",
+	"quote":        "'",
+	"backquote":    "`",
+	"bracketleft":  "[",
+	"bracketright": "]",
+	"backslash":    `\`,
 }
 
 // splitKeys 把 "mod+shift+k" 拆成 ["mod","shift","k"]。
@@ -269,7 +277,11 @@ var namedKeys = map[string]ui.Key{
 	"minus": ui.KeyMinus, "equal": ui.KeyEqual,
 	"comma": ui.KeyComma, "period": ui.KeyPeriod,
 	"slash": ui.KeySlash, "semicolon": ui.KeySemicolon,
-	"f1": ui.KeyF1, "f2": ui.KeyF2, "f3": ui.KeyF3, "f4": ui.KeyF4,
+	"insert": ui.KeyInsert,
+	"quote":  ui.KeyQuote, "backquote": ui.KeyBackquote,
+	"bracketleft": ui.KeyBracketLeft, "bracketright": ui.KeyBracketRight,
+	"backslash": ui.KeyBackslash,
+	"f1":        ui.KeyF1, "f2": ui.KeyF2, "f3": ui.KeyF3, "f4": ui.KeyF4,
 	"f5": ui.KeyF5, "f6": ui.KeyF6, "f7": ui.KeyF7, "f8": ui.KeyF8,
 	"f9": ui.KeyF9, "f10": ui.KeyF10, "f11": ui.KeyF11, "f12": ui.KeyF12,
 }

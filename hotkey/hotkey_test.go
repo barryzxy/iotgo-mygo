@@ -12,3 +12,31 @@ func TestSplitKeysPlusIsAKey(t *testing.T) {
 		t.Errorf("splitKeys 去空白后应得 3 段，实得 %v", got)
 	}
 }
+
+// 键名表少一个名字，宿主把动作绑到那个键上就静默失灵：Binding 解析不出来，派发
+// 不听、键帽也不画，界面上看不出任何原因。insert 与这几个标点是快捷键录制器会给的，
+// 一并认得，名字也拼得回来。
+func TestBindingKnowsThePunctuationKeys(t *testing.T) {
+	for _, one := range []struct{ keys, shown string }{
+		{"insert", "Ins"},
+		{"mod+quote", "Ctrl+'"},
+		{"mod+backquote", "Ctrl+`"},
+		{"mod+bracketleft", "Ctrl+["},
+		{"mod+bracketright", "Ctrl+]"},
+		{"mod+backslash", `Ctrl+\`},
+	} {
+		mods, key, ok := Binding(one.keys, Other)
+		if !ok || key == 0 {
+			t.Errorf("%q 解析不出键", one.keys)
+			continue
+		}
+		if got := Plain(one.keys, Other); got != one.shown {
+			t.Errorf("%q 画成 %q，想要 %q", one.keys, got, one.shown)
+		}
+		// 录制器记下按下的键时走的是 Format，两个方向得说同一个名字。
+		back, ok := Format(mods, key, Other)
+		if !ok || back != one.keys {
+			t.Errorf("Format 该拼回 %q，实得 %q (%t)", one.keys, back, ok)
+		}
+	}
+}
