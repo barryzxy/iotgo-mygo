@@ -80,6 +80,47 @@ func ReactanceRing(x float64) (Arc, bool) {
 	}, true
 }
 
+// QCircle is the arc of places whose quality factor is q - the reactance
+// measured against the resistance it comes with, |X| / R. Solving that for
+// the chart's own plane puts every one of them on a circle centred off the
+// axis above or below the matched centre, and reaching just far enough to run
+// through the short circuit and the open one, which is where a reactance of
+// that size is either nothing or everything. The arc handed back is the half
+// above the axis, where the reactance is inductive; the capacitance of the
+// same quality is its mirror. A quality of nothing at all is the axis itself,
+// and of more than the chart can hold it is no arc either.
+func QCircle(q float64) (Arc, bool) {
+	if !(q > 0) || math.IsInf(q, 1) {
+		return Arc{}, false
+	}
+	cy := -1 / q
+	// Both ends are on the axis, one at each edge of the disk, so the arc
+	// between them is the shorter way about and runs over the top.
+	return Arc{
+		CX:   0,
+		CY:   cy,
+		R:    math.Hypot(1, cy),
+		From: math.Atan2(-cy, -1),
+		To:   math.Atan2(-cy, 1),
+	}, true
+}
+
+// QLabel is where a quality's arc is numbered: its own top, where the arc
+// crosses the imaginary axis, which is the one place it is nowhere near
+// another arc of the same family.
+func QLabel(q float64) Gamma {
+	if !(q > 0) || math.IsInf(q, 1) {
+		return Gamma{}
+	}
+	cy := -1 / q
+	return Gamma{Im: cy + math.Hypot(1, cy)}
+}
+
+// DefaultQ is the set of qualities a chart asked for none draws: the ones a
+// printed chart carries its Q scale with, from a circuit barely reactive to
+// one that is nearly all reactance and nothing else.
+func DefaultQ() []float64 { return []float64{0.5, 1, 2, 3, 5, 10} }
+
 // VSWRCircle is the ring of points standing that much of a reflection off the
 // matched centre: |Γ| = (v − 1) / (v + 1). A ratio of one is the centre
 // itself and asks for no ring, and below one there is nothing to ring.
@@ -193,6 +234,60 @@ func RimDegrees(step, label float64) []RimMark {
 		out = append(out, m)
 	}
 	return out
+}
+
+// Density is how thickly a family of rings is laid out, for a caller that
+// wants the ladder a chart is drawn with rather than a list of its own. The
+// zero value is the one a chart has always carried, so a Density left alone
+// says nothing about the rings it is asked for.
+type Density int
+
+const (
+	// DensityStandard is what a printed chart names: the rings a reading is
+	// worked between, and few enough to number.
+	DensityStandard Density = iota
+	// DensityCoarse keeps only the rings a hand can point at - the matched
+	// load and a couple either side of it - for a chart drawn small, or one
+	// with a sweep over it that the grid would otherwise fight.
+	DensityCoarse
+	// DensityFine is the ladder a measurement is read off, named as well as
+	// drawn: the same values the dense net under the grid carries, so that a
+	// chart can be asked to write them out instead of leaving them plain.
+	DensityFine
+	// DensityOff draws none of the family at all. It is a ladder rather than
+	// an empty list so that switching a chart's grid off is one choice and
+	// not a slice the caller has to keep apart from a missing one.
+	DensityOff
+)
+
+// Resistance is the ladder of resistances a density names: the standard
+// rings, the three a coarse chart keeps, the whole printed ladder, or none.
+func (d Density) Resistance() []float64 {
+	switch d {
+	case DensityCoarse:
+		return []float64{0.5, 1, 2}
+	case DensityFine:
+		return FineResistance()
+	case DensityOff:
+		return []float64{}
+	}
+	return DefaultResistance()
+}
+
+// Reactance is the ladder of reactances a density names. The coarse chart
+// keeps the arcs either side of the matched load, which are the two it can
+// point at, and the fine one runs out where an arc would be mistaken for the
+// edge of the disk.
+func (d Density) Reactance() []float64 {
+	switch d {
+	case DensityCoarse:
+		return []float64{-2, -1, 1, 2}
+	case DensityFine:
+		return FineReactance()
+	case DensityOff:
+		return []float64{}
+	}
+	return DefaultReactance()
 }
 
 // DefaultResistance and DefaultReactance are the rings a chart whose caller

@@ -32,6 +32,18 @@ func (d disk) turned(rot float64) disk {
 	return d
 }
 
+// zoomed is this disk given that share of the room it was measured in. Only
+// its radius changes: the centre stays where the box puts it, so a zoomed
+// chart grows out of the middle of its own box and the pointer, which is read
+// against the same disk, picks up the place the chart paints at whatever size
+// it was asked for.
+func (d disk) zoomed(k float32) disk {
+	if k > 0 && k != 1 {
+		d.R *= k
+	}
+	return d
+}
+
 // diskFor is the largest disk that fits the box once each side has given up
 // margin to the numbers written outside its edge. A box with no room in it
 // holds a disk of no radius at all, which paints nothing and reads nothing.

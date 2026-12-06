@@ -29,6 +29,15 @@ type Palette struct {
 	Mark    ui.Color
 	Readout ui.Color
 	VSWR    ui.Color
+	// Admittance is the second net's line: the conductance and susceptance
+	// rings drawn over the impedance ones, which a printed chart carries in
+	// a colour of its own so the two can be told where they cross.
+	Admittance ui.Color
+	// Quality is the arcs of equal Q, and Wave the standing wave laid along
+	// the axis. Both are read against the grid rather than for its sake, so
+	// neither is as strong as the line a measurement is drawn with.
+	Quality ui.Color
+	Wave    ui.Color
 
 	// Measures, in DIPs.
 	RingWidth  float32
@@ -57,6 +66,11 @@ type Palette struct {
 	// upright and pass the short circuit all along one line.
 	RimReach float32
 	RimGap   float32
+	// WaveReach is how far the standing wave reaches off the axis, as a share
+	// of the disk's radius, at its tallest crest. The envelope is the whole
+	// of a line's voltage between its node and its antinode, so this is the
+	// room it is given rather than a size it has to fit.
+	WaveReach float32
 }
 
 // DefaultPalette takes the theme's colors and adds what a theme has no word
@@ -86,6 +100,16 @@ func DefaultPalette(t *ui.Theme) Palette {
 		Mark:    t.Accent,
 		Readout: t.Text,
 		VSWR:    t.Accent.Mix(t.Warning, 0.45),
+		// The second net is kept off the accent so a chart that shows both
+		// has two colours to tell apart rather than one in two strengths.
+		Admittance: t.Success.Mix(t.Surface, 0.35),
+		Quality:    t.Warning.Mix(t.Border, 0.4),
+		// The standing wave is the reflection's own doing rather than the grid's,
+		// so it is kept off the amber of the Q arcs and off the accent a sweep is
+		// drawn with: the danger colour turned a little toward the accent is the
+		// rose a printed chart's voltage shading is read as, and it stays a rose
+		// in either appearance instead of going gray under the dark face.
+		Wave: t.Danger.Mix(t.Accent, 0.22),
 
 		RingWidth:    1,
 		EdgeWidth:    1.5,
@@ -100,6 +124,7 @@ func DefaultPalette(t *ui.Theme) Palette {
 		RimTickMajor: 6,
 		RimReach:     1.3,
 		RimGap:       0.7,
+		WaveReach:    0.3,
 	}
 }
 
@@ -122,6 +147,7 @@ func (p Palette) filled(d Palette) Palette {
 	p.RimTickMajor = orDefault(p.RimTickMajor, d.RimTickMajor)
 	p.RimReach = orDefault(p.RimReach, d.RimReach)
 	p.RimGap = orDefault(p.RimGap, d.RimGap)
+	p.WaveReach = orDefault(p.WaveReach, d.WaveReach)
 	return p
 }
 

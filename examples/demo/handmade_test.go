@@ -34,6 +34,7 @@ func resetHand() {
 	handCat, handStatic, handCues = "conn", false, true
 	handSmithView = smithchart.View{}
 	handSmithZ, handSmithTurn = smithchart.Z{R: 1.92, X: -0.34}, 0
+	handSmithFine, handSmithWave, handSmithQuality = false, false, false
 }
 
 // TestHandmadeDemos 逐条跑手写示例。渲染本身不崩是最低要求（签名一改，画进 Tester
@@ -201,6 +202,10 @@ func checkHandSettings(t *testing.T, tt *ui.Tester) {
 // OnPick 把阻抗送回宿主、切「导纳读法」只转画法。最后那步是真判据：转半圈后在圆心
 // 对称的那一点上，读回来的必须还是同一个阻抗——漏改 out 或 gammaAt 中的任意一处，
 // 指针就会拾到图上根本没有的位置。
+//
+// 另外三个开关（细致网格、Q 值圆、驻波）只往 Grid/Labels 里写值，没有别的宿主状态
+// 可断，所以这里只确认它们吃得到点击、且画面仍画得出来：把值写错到 Props 里是
+// smithchart 包自己的测试负责的，不是这段示例。
 func checkHandSmith(t *testing.T, tt *ui.Tester) {
 	r, ok := tt.Find("Smith Chart")
 	if !ok {
@@ -232,5 +237,33 @@ func checkHandSmith(t *testing.T, tt *ui.Tester) {
 	tt.Frame()
 	if got := handSmithView.Picked; math.Abs(got.R-first.R) > 1e-6 || math.Abs(got.X-first.X) > 1e-6 {
 		t.Errorf("转半圈后对称点读回 %+v，想要 %+v", got, first)
+	}
+	// 三层读数各开一次再关掉：按钮吃不到点击或图在某个档位画不出来，都会在这里红。
+	for _, name := range []string{"细致网格", "Q 值圆", "驻波"} {
+		if err := tt.Click(name); err != nil {
+			t.Fatalf("点不到%s: %v", name, err)
+		}
+		tt.Frame()
+		switch name {
+		case "细致网格":
+			if !handSmithFine {
+				t.Errorf("按了细致网格而 handSmithFine 没翻")
+			}
+		case "Q 值圆":
+			if !handSmithQuality {
+				t.Errorf("按了 Q 值圆而 handSmithQuality 没翻")
+			}
+		case "驻波":
+			if !handSmithWave {
+				t.Errorf("按了驻波而 handSmithWave 没翻")
+			}
+		}
+		if err := tt.Click(name); err != nil {
+			t.Fatalf("关不掉%s: %v", name, err)
+		}
+		tt.Frame()
+	}
+	if handSmithFine || handSmithQuality || handSmithWave {
+		t.Errorf("再按一次没关掉：fine=%v quality=%v wave=%v", handSmithFine, handSmithQuality, handSmithWave)
 	}
 }

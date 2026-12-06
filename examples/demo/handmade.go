@@ -169,36 +169,49 @@ func handSettings(c *ui.Context) {
 // handSmithZ 是最后一次在盘面上取到的阻抗：OnPick 送来的值得宿主自己养着，
 // 库只在 View 里记读数与盘面。「导纳读法」那档只转画法，所以它单独存一个量。
 var (
-	handSmithView smithchart.View
-	handSmithZ    = smithchart.Z{R: 1.92, X: -0.34}
-	handSmithTurn float64
+	handSmithView    smithchart.View
+	handSmithZ       = smithchart.Z{R: 1.92, X: -0.34}
+	handSmithTurn    float64
+	handSmithFine    bool // 细致网格：把印刷图那整条梯子摆出来，档位是 Grid.Density
+	handSmithWave    bool // 驻波：沿实轴铺电压包络，开关在 Labels.StandingWave
+	handSmithQuality bool // Q 值圆：一族过短路点与开路点的弧，开关在 Labels.Quality
 )
 
 // handSmith 演示圆图交给宿主的两个跨帧量：View 记读数与盘面尺寸，OnPick 在松手
 // 或回车那一刻把阻抗送回来。三列外圈刻度与分档细网格都开着，就是印刷图那张的
 // 样子；因为三列刻度各要一条半径上的位置，盘子太扁就只剩下半张，所以这段舞台
 // 比别的几段高一档。库内不调 T()，Label 直接给英文字面量，宿主有 i18n 时在这里
-// 换成自己的翻译。转半圈是导纳图的读法：盘面、刻度、读数一个都没变，只是图倒过来拿。
+// 换成自己的翻译。转半圈是导纳图的读法：盘面、刻度、读数一个都没变，只是图倒
+// 过来拿。另外三个开关是同一张图能加的三层读数：网格换档、Q 值圆、驻波包络，
+// 它们都只是往 Labels 与 Grid 里写值，页面不需要为它们另画任何东西。
 func handSmith(c *ui.Context) {
 	t := c.Theme()
 	ui.Column(c).FillWidth().Grow(1).MinHeight(0).Children(func() {
 		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			variant := button.ButtonQuiet
-			if handSmithTurn != 0 {
-				variant = button.ButtonSolid
-			}
-			if button.Button(c, "导纳读法", button.ButtonOptions{Variant: variant, Dense: true}).Clicked() {
+			handToggle(c, "导纳读法", handSmithTurn != 0, func() {
 				if handSmithTurn == 0 {
 					handSmithTurn = 180
 				} else {
 					handSmithTurn = 0
 				}
-				c.Invalidate()
-			}
+			})
+			handToggle(c, "细致网格", handSmithFine, func() { handSmithFine = !handSmithFine })
+			handToggle(c, "Q 值圆", handSmithQuality, func() { handSmithQuality = !handSmithQuality })
+			handToggle(c, "驻波", handSmithWave, func() { handSmithWave = !handSmithWave })
 			typography.Caption(c, "读数 "+smithchart.FormatZ(handSmithZ)).TextColor(t.TextMuted)
 		})
+		// AllLabels 是印刷图那一套，Q 值圆与驻波不在里面：它们是在盘上算出来的
+		// 读数，不是盘面自带的数字，所以只由这三个开关说了算。
+		labels := smithchart.AllLabels()
+		labels.Quality = handSmithQuality
+		labels.StandingWave = handSmithWave
+		grid := smithchart.Grid{}
+		if handSmithFine {
+			grid.Density = smithchart.DensityFine
+		}
 		smithchart.Chart(c, smithchart.Props{
-			Labels: smithchart.AllLabels(),
+			Labels: labels,
+			Grid:   grid,
 			View:   &handSmithView,
 			Rotate: handSmithTurn,
 			Label:  "Smith Chart",
@@ -209,4 +222,17 @@ func handSmith(c *ui.Context) {
 			},
 		}).FillWidth().Grow(1).MinHeight(0)
 	})
+}
+
+// handToggle 是圆图工具条上的一个开关档：亮的那档用 Solid，其余用 Quiet，
+// 于是「按下去了没有」是看得见的。四档都长同一个形状，就不必各写一遍。
+func handToggle(c *ui.Context, label string, on bool, flip func()) {
+	variant := button.ButtonQuiet
+	if on {
+		variant = button.ButtonSolid
+	}
+	if button.Button(c, label, button.ButtonOptions{Variant: variant, Dense: true}).Clicked() {
+		flip()
+		c.Invalidate()
+	}
 }

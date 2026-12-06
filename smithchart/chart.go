@@ -14,11 +14,25 @@ const keyStep = 0.02
 
 // Grid is which rings the chart's net is made of.
 type Grid struct {
+	// Density picks the ladder each family is drawn with, for a caller that
+	// wants a chart busier or plainer rather than a list of rings. An
+	// explicit Resistance or Reactance below wins over it, and a Density left
+	// at zero says nothing either way.
+	Density Density
 	// Resistance and Reactance are the values each family is drawn for, in
 	// the system's own units. Left out, they are the rings a printed chart
 	// carries; an empty slice asks for none of that family at all.
 	Resistance []float64
 	Reactance  []float64
+	// Admittance draws the conductance and susceptance net over the
+	// impedance one, half a turn round the same disk: the same chart read the
+	// other way, which is what a parallel equivalent is. Its own Density picks
+	// how thickly it is laid, since two nets at their fullest would be one
+	// shading. The rings it draws are the impedance ones turned over, so a
+	// chart that says its readings as conductance turns the whole disk as
+	// well - see Props.Rotate.
+	Admittance        bool
+	AdmittanceDensity Density
 }
 
 // Labels says which of the chart's own markings are drawn. What they say is
@@ -37,14 +51,43 @@ type Labels struct {
 	// Reactance each arc where its own curve runs out to the edge.
 	Resistance bool
 	Reactance  bool
+	// Conductance and Susceptance number the second net's rings and arcs, in
+	// its own colour. They say nothing at all while Grid.Admittance is not
+	// drawn, since a figure naming a curve that is not there is worse than no
+	// figure.
+	Conductance bool
+	Susceptance bool
 	// FineGrid is the one thing in here that writes no figure: the dense net
 	// of rings a printed chart lays under the ones it names, for reading a
 	// measurement between two of them.
 	FineGrid bool
+	// Axis is the line of no reactance, drawn from the short circuit to the
+	// open one. A chart's grid crosses it and is numbered along it, so a chart
+	// without it is a chart whose figures float; it is said here rather than
+	// left to the grid because a caller that wants only its sweep on the disk
+	// wants no lines at all.
+	Axis bool
+	// Coordinates squares the disk with the other coordinate line: the places
+	// whose reflection coefficient is purely imaginary, at right angles to the
+	// axis through the matched centre. A printed chart carries it so a reading
+	// can be squared against the axis it is off.
+	Coordinates bool
+	// Quality rings the disk with the arcs of equal Q, each through the short
+	// circuit and the open one, numbered at its own top. They are the chart's
+	// way of saying how reactive a circuit is for the resistance it brings
+	// with it, which neither family of rings says on its own.
+	Quality bool
+	// StandingWave lays the voltage of the standing wave along the axis, the
+	// measurement the chart is holding said as a line rather than as a point.
+	// It needs a reading to be said at all: see its own comment in standing.go.
+	StandingWave bool
 }
 
 // AllLabels is the chart with everything it can write written, which is what
-// a picture of a chart for a document, or a hand-drawn example, wants.
+// a picture of a chart for a document, or a hand-drawn example, wants. The
+// axis is of them because every chart has always had it; the coordinate line,
+// the Q arcs and the standing wave are not, because they are readings worked
+// out on the disk rather than figures the disk itself carries.
 func AllLabels() Labels {
 	return Labels{
 		Rings:      true,
@@ -53,6 +96,7 @@ func AllLabels() Labels {
 		FineGrid:   true,
 		Resistance: true,
 		Reactance:  true,
+		Axis:       true,
 	}
 }
 
@@ -103,6 +147,14 @@ type Props struct {
 	// changes but the way it is held. A quarter turn hangs a chart that is
 	// read from the top off the wall.
 	Rotate float64
+	// Scale is how much of the box the disk is given: one, or nothing said,
+	// is the largest chart the box holds with room for its figures. Past it
+	// the chart is zoomed in and its edge runs off what the box shows, which
+	// is what a measurement crowded near one part of the disk asks for; below
+	// it the whole chart shrinks, which is what a figure too small to read
+	// asks for. The pointer, the keys and the rim all follow the disk it is
+	// said to, so a reading taken on a zoomed chart is the same reading.
+	Scale float64
 	// OnPick is called with the impedance the pointer let go of, or the one
 	// an arrow key settled on. With none, the chart takes no pointer and no
 	// keys at all: it is then a picture of a measurement, and a fine one.
@@ -205,7 +257,7 @@ func (ch *chart) build(c *ui.Context) ui.Element {
 		// turned chart picks up the place it paints rather than the one a
 		// straight chart would have put there.
 		ch.view.disk = diskFor(ui.Rect{W: r.W, H: r.H}, ch.margin(pal)).
-			turned(ch.props.Rotate * math.Pi / 180)
+			turned(ch.props.Rotate * math.Pi / 180).zoomed(ch.zoom())
 		ch.paint(p, pal, ch.view.disk.offset(r.X, r.Y), r)
 	})
 	root = root.Label(ch.props.Label).Description(ch.readout())
@@ -214,6 +266,17 @@ func (ch *chart) build(c *ui.Context) ui.Element {
 		ch.bindKeys(c)
 	}
 	return root
+}
+
+// zoom is the share of the box the disk is given. Nothing said is all of it,
+// which is the chart a caller gets for asking nothing; anything else is
+// worked out of the box it stands in, so a chart asked to fill twice the room
+// it has is drawn twice as large rather than clipped to the same radius.
+func (ch *chart) zoom() float32 {
+	if ch.props.Scale <= 0 {
+		return 1
+	}
+	return float32(ch.props.Scale)
 }
 
 // margin is how much each side of the box gives up to the figures written
@@ -245,19 +308,32 @@ func rimRoom(pal Palette, l Labels) float32 {
 	return columns[len(columns)-1].at + wide/2 + 2
 }
 
-// resistance and reactance are the rings the grid is drawn for.
+// resistance and reactance are the rings the grid is drawn for: what the
+// caller listed when it listed any, and what its density asks for otherwise.
 func (ch *chart) resistance() []float64 {
-	if ch.props.Grid.Resistance == nil {
-		return DefaultResistance()
+	if ch.props.Grid.Resistance != nil {
+		return ch.props.Grid.Resistance
 	}
-	return ch.props.Grid.Resistance
+	return ch.props.Grid.Density.Resistance()
 }
 
 func (ch *chart) reactance() []float64 {
-	if ch.props.Grid.Reactance == nil {
-		return DefaultReactance()
+	if ch.props.Grid.Reactance != nil {
+		return ch.props.Grid.Reactance
 	}
-	return ch.props.Grid.Reactance
+	return ch.props.Grid.Density.Reactance()
+}
+
+// admittanceResistance and admittanceReactance are the same two families of
+// the second net, which is the first turned over: a conductance ring is a
+// resistance ring held the other way, so the values it is drawn for are read
+// off the same ladders.
+func (ch *chart) admittanceResistance() []float64 {
+	return ch.props.Grid.AdmittanceDensity.Resistance()
+}
+
+func (ch *chart) admittanceReactance() []float64 {
+	return ch.props.Grid.AdmittanceDensity.Reactance()
 }
 
 // pointer is the chart's own take on the mouse and the finger: the place it

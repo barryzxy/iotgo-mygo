@@ -244,6 +244,151 @@ func TestRingsAreNumberedWhereTheyAreRead(t *testing.T) {
 	}
 }
 
+// A density is a ladder rather than a list, which is what lets a caller plain
+// or busy a chart with one choice. The zero value says nothing rather than
+// fewest, so a chart drawn by an app that never thought about it keeps the
+// rings it has always kept.
+func TestDensityLaddersGetPlainerAndBusier(t *testing.T) {
+	if got := DensityStandard.Resistance(); !sameLadder(got, DefaultResistance()) {
+		t.Errorf("the standard resistance ladder is %v, want what a chart has always carried", got)
+	}
+	if got := DensityStandard.Reactance(); !sameLadder(got, DefaultReactance()) {
+		t.Errorf("the standard reactance ladder is %v, want what a chart has always carried", got)
+	}
+	// The coarse chart keeps what a hand can point at: the matched load and a
+	// couple of rings and arcs either side of it.
+	if got := DensityCoarse.Resistance(); !sameLadder(got, []float64{0.5, 1, 2}) {
+		t.Errorf("a coarse chart draws %v of its resistance rings", got)
+	}
+	if got := DensityCoarse.Reactance(); !sameLadder(got, []float64{-2, -1, 1, 2}) {
+		t.Errorf("a coarse chart draws %v of its reactance arcs", got)
+	}
+	// The fine one is the ladder the dense net under the grid is drawn with,
+	// so that a chart can be asked to write out its own finest lines.
+	if got := DensityFine.Resistance(); !sameLadder(got, FineResistance()) {
+		t.Errorf("a fine chart draws %v, want the ladder its dense net carries", got)
+	}
+	if got := DensityFine.Reactance(); !sameLadder(got, FineReactance()) {
+		t.Errorf("a fine chart draws %v of its arcs, want the ladder its dense net carries", got)
+	}
+	// Off draws none of the family, and says so with an empty ladder rather
+	// than a missing one: a nil here would be read as "the caller named none"
+	// and fall back to the standard rings.
+	if got := DensityOff.Resistance(); got == nil || len(got) != 0 {
+		t.Errorf("a grid switched off returns %v, want a list that is empty rather than none", got)
+	}
+	if got := DensityOff.Reactance(); got == nil || len(got) != 0 {
+		t.Errorf("a grid switched off returns %v of its arcs, want a list that is empty", got)
+	}
+	for _, d := range []Density{DensityStandard, DensityCoarse, DensityFine, DensityOff} {
+		for _, v := range d.Resistance() {
+			if _, ok := ResistanceRing(v); !ok {
+				t.Errorf("density %v asks for a resistance of %v, which has no ring", d, v)
+			}
+		}
+		for _, v := range d.Reactance() {
+			if _, ok := ReactanceRing(v); !ok {
+				t.Errorf("density %v asks for a reactance of %v, which has no arc", d, v)
+			}
+		}
+	}
+}
+
+// sameLadder says two ladders name the same values in the same order, which is
+// what a chart drawn from either looks like.
+func sameLadder(a, b []float64) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}
+
+// A quality is the reactance read against the resistance that comes with it,
+// so its arc is only worth drawing if every place on it gives that ratio back
+// - and it ends at the short circuit and the open one, which are the two
+// places a line is known to be nothing but reactance or nothing but loss.
+func TestQArcsReadBackTheirQuality(t *testing.T) {
+	for _, q := range DefaultQ() {
+		a, ok := QCircle(q)
+		if !ok {
+			t.Fatalf("no arc for a quality of %v", q)
+		}
+		for i := range 19 {
+			g := a.At(float64(i+1) / 20)
+			if !g.Inside() {
+				t.Errorf("quality %v: %v is off the disk", q, g)
+				continue
+			}
+			if z := g.Z(); math.Abs(math.Abs(z.X)/z.R-q) > 1e-9*q {
+				t.Errorf("quality %v's arc reads %v of a quality at %v", q, math.Abs(z.X)/z.R, g)
+			}
+		}
+		// Its ends stand on the axis, one at each edge of the disk, and the
+		// arc is the shorter way about between them - over the top, where the
+		// reactance is inductive.
+		if end := a.At(0); !nearly(end.Re, -1) || !nearly(end.Im, 0) {
+			t.Errorf("quality %v's arc begins at %v, not the short circuit", q, end)
+		}
+		if end := a.At(1); !nearly(end.Re, 1) || !nearly(end.Im, 0) {
+			t.Errorf("quality %v's arc ends at %v, not the open circuit", q, end)
+		}
+		if top := a.At(0.5); top.Im <= 0 {
+			t.Errorf("quality %v's arc runs under the axis it is drawn above", q)
+		}
+		// The capacitance of the same quality is the arc's own mirror, so the
+		// chart needs no second family of curves for it.
+		if z := a.At(0.5).Z(); math.Abs(math.Abs(z.X)/z.R-q) > 1e-9*q || z.X < 0 {
+			t.Errorf("quality %v's arc runs the wrong way about its axis", q)
+		}
+		mirror := Arc{CX: a.CX, CY: -a.CY, R: a.R, From: -a.To, To: -a.From}
+		if z := mirror.At(0.5).Z(); math.Abs(math.Abs(z.X)/z.R-q) > 1e-9*q || z.X > 0 {
+			t.Errorf("quality %v's mirrored arc reads %v of a capacitive quality", q, z)
+		}
+		// It is numbered at the arc's own top, which is where it crosses the
+		// imaginary axis and nowhere near another arc of the family.
+		label := QLabel(q)
+		if !nearly(label.Re, 0) || label.Im <= 0 || !label.Inside() {
+			t.Errorf("quality %v is numbered at %v, off the top of its own arc", q, label)
+		}
+		if z := label.Z(); math.Abs(math.Abs(z.X)/z.R-q) > 1e-9*q {
+			t.Errorf("quality %v is numbered %v away from its own reading", q, math.Abs(z.X)/z.R)
+		}
+		// A thicker arc sits closer to the edge, so the family cannot overlap
+		// the numbers it is written beside.
+		if q != DefaultQ()[0] && QLabel(q).Im <= QLabel(prevQ(q)).Im {
+			t.Errorf("quality %v is numbered no further out than the one below it", q)
+		}
+	}
+	// A quality of none at all is the axis rather than an arc, and one beyond
+	// number is nothing the chart can hold.
+	if _, ok := QCircle(0); ok {
+		t.Error("no quality is an arc rather than the axis")
+	}
+	if _, ok := QCircle(math.Inf(1)); ok {
+		t.Error("an endless quality is an arc")
+	}
+	if g := QLabel(math.Inf(1)); g != (Gamma{}) {
+		t.Errorf("an endless quality is numbered at %v", g)
+	}
+}
+
+// prevQ is the quality a printed chart lays just inside the one asked for,
+// which is the order DefaultQ names its ladder in.
+func prevQ(q float64) float64 {
+	set := DefaultQ()
+	for i, v := range set {
+		if v == q && i > 0 {
+			return set[i-1]
+		}
+	}
+	return q
+}
+
 // cubicAt is the curve a, b, c, d comes to at that share of its own run.
 func cubicAt(p0, c1, c2, p3 Gamma, t float64) Gamma {
 	u := 1 - t

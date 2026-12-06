@@ -33,6 +33,14 @@ func flatPalette() Palette {
 		Mark:    ui.Hex("#ff8000"),
 		Readout: ui.Hex("#00ff80"),
 		VSWR:    ui.Hex("#0000ff"),
+		// The second net, the Q arcs and the standing wave are each a color of
+		// their own so a test can tell which of them painted a pixel. They are
+		// colors no partial coverage of the ones above can come to, since a line
+		// drawn half over paints a third of its own shade, and a test that read
+		// that as the third feature would pass while nothing drew it.
+		Admittance: ui.Hex("#0080ff"),
+		Quality:    ui.Hex("#ff0080"),
+		Wave:       ui.Hex("#ff60a0"),
 
 		RingWidth:  2,
 		EdgeWidth:  4,
