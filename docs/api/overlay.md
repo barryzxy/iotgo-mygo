@@ -8,6 +8,10 @@
 
 ActionSheet is a bottom list of actions with Cancel.
 
+### `AlertDialog(c *ui.Context, title string; message string; open *bool; o AlertDialogOptions)`
+
+AlertDialog shows a title and message over action buttons, like
+
 ### `AnchorMenu(c *ui.Context, trigger ui.Element; label string; list []MenuItem; chosen *int; open *bool)`
 
 AnchorMenu opens a menu list under a trigger the caller built.
@@ -197,6 +201,8 @@ WhatsNew pages through new features in a modal.
 ## 类型
 
 ### `type ActionSheetOptions { Cancel string }`
+
+### `type AlertDialogOptions { Buttons []string (Buttons lists the actions, left to right; "OK" when empty.); Destructive bool (Destructive marks the last button in the danger color.); OnChosen func(index int) (OnChosen receives the index tapped, 0-based.) }`
 
 ### `type BottomSheetOptions { Heights []float32 (Heights are snap heights, rising; nil gives two.) }`
 

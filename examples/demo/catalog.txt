@@ -100,6 +100,7 @@ C	button	IconLabel	label string; iconName string	IconLabel pairs an icon and tex
 C	button	LikeButton	liked *bool; count *int; o LikeButtonOptions	LikeButton fills and bursts a heart as its count rolls.	*bool
 C	button	LoadingButton	label string; busy bool; o LoadingButtonOptions	LoadingButton shows a spinner and disables while busy.	string
 C	button	MagneticButton	label string	MagneticButton leans toward the pointer and springs back.	string
+C	button	MenuButton	label string; build func(m *ui.Menu)	MenuButton is a labeled button that opens the menu build writes.	string
 C	button	MoreButton	label string; targets []string; selected *int	MoreButton shows three dots and opens a menu.	string
 C	button	Outline	label string	Outline is a bordered button with animated border color.	string
 C	button	Pill	label string	Pill is a fully rounded solid button.	string
@@ -121,7 +122,7 @@ C	button	StarButton	on *bool; o StarButtonOptions	StarButton fills and spins a s
 C	button	SubmitButton	label string; state SubmitState	SubmitButton morphs through idle, loading, success and error.	string
 C	button	TextButton	label string	TextButton is an inline text action with animated color.	string
 C	button	ThemeToggle	dark *bool; o ThemeToggleOptions	ThemeToggle swaps sun and moon with a turn.	*bool
-C	button	ToggleButton	label string; on *bool	ToggleButton stays pressed with an animated tint.	string
+C	button	Toggle	label string; on *bool	Toggle stays pressed with an animated tint.	string
 C	button	UndoButton	label string; o UndoButtonOptions	UndoButton drains a ring before committing or undoing.	string
 C	button	UploadButton	label string; path *string; progress float64	UploadButton accepts a dropped path and shows progress.	string
 C	button	VoiceButton	recording *bool; o VoiceButtonOptions	VoiceButton toggles recording and pulses rings while on.	*bool
@@ -238,7 +239,7 @@ C	chat	VoiceMessage	label string; levels []float64; length time.Duration; playin
 C	choice	Cascade	label string; items []TreeItem; path *[]string	Cascade is sliding columns that drill down a tree.	string
 C	choice	Check	label string; checked *bool	Check is a check box whose mark draws in.	string
 C	choice	CheckCard	title string; body string; checked *bool	CheckCard is a selectable card with animated border and check.	string
-C	choice	CheckGroup	labels []string; selected *[]string; o CheckGroupOptions	CheckGroup is checks under a parent that goes mixed.	[]string
+C	choice	CheckboxGroup	labels []string; selected *[]string; o CheckboxGroupOptions	CheckboxGroup is checks under a parent that goes mixed.	[]string
 C	choice	ChipChoice	label string; options []string; selected *string	ChipChoice is one choice among pill chips.	string
 C	choice	ChoiceMatrix	rows []string; columns []string; selected *[]int	ChoiceMatrix is radio rows across shared columns; -1 unanswered.	[]string
 C	choice	ColorChoice	label string; swatches []Swatch; selected *int	ColorChoice is swatch radios; the chosen one rings.	string
@@ -258,7 +259,6 @@ C	choice	LockToggle	label string; unlocked *bool	LockToggle is a lock whose shac
 C	choice	MultiDropdown	label string; options []string; selected *[]string	MultiDropdown is a select of checks with a count.	string
 C	choice	MuteToggle	label string; muted *bool	MuteToggle is a speaker that mutes and unmutes.	string
 C	choice	NPS	label string; score *int; o NPSOptions	NPS is a 0 to 10 scale; -1 is unanswered.	string
-C	choice	NumberStepper	label string; value *float64; lo float64; hi float64; step float64; o NumberStepperOptions	NumberStepper is minus and plus around a rolling value.	string
 C	choice	Option	label string; value string; selected *string	Option is a radio whose dot scales in.	string
 C	choice	OptionCard	title string; body string; value string; selected *string	OptionCard is a radio card with an animated border.	string
 C	choice	OptionTiles	label string; tiles []Tile; selected *[]string	OptionTiles is icon tiles choosing several; checks pop in.	string
@@ -272,10 +272,11 @@ C	choice	Segments	label string; labels []string; selected *int	Segments is a seg
 C	choice	SizeChoice	label string; sizes []string; unavailable []string; selected *string	SizeChoice is size boxes; unavailable ones are struck through.	string
 C	choice	SlotPicker	label string; slots []string; taken []string; selected *string	SlotPicker is time slot chips; taken ones dim.	string
 C	choice	StarRating	label string; value *int; o StarRatingOptions	StarRating is previewing stars; the chosen star bounces.	string
+C	choice	StepSlider	label string; value *float64; lo float64; hi float64; step float64; o StepSliderOptions	StepSlider is a stepped slider with tick marks and labels.	string
+C	choice	Stepper	label string; value *float64; lo float64; hi float64; step float64; o StepperOptions	Stepper is minus and plus around a rolling value.	string
+C	choice	Switch	label string; on *bool	Switch is a pill toggle whose knob springs.	string
 C	choice	SwitchOnly	label string; on *bool	SwitchOnly is a bare switch track with an accessibility label but no visible	string
 C	choice	Thumbs	label string; value *int; o ThumbsOptions	Thumbs is votes of -1, 0 or 1; thumbs bounce.	string
-C	choice	TickSlider	label string; value *float64; lo float64; hi float64; step float64; o TickSliderOptions	TickSlider is a stepped slider with tick marks and labels.	string
-C	choice	Toggle	label string; on *bool	Toggle is a switch whose knob springs.	string
 C	choice	ToggleRow	title string; description string; on *bool	ToggleRow is a setting row with title, description and switch.	string
 C	choice	ToggleSet	label string; items []string; selected *[]string	ToggleSet is joined toggles choosing several.	string
 C	choice	Transfer	left *[]string; right *[]string; o TransferOptions	Transfer is two lists whose items fly across when clicked.	*[]string
@@ -331,6 +332,8 @@ C	color	AlphaSlider	label string; value *ui.Color	AlphaSlider sets a color's opa
 C	color	BeforeAfter	before ui.Color; after ui.Color; o BeforeAfterOptions	BeforeAfter sets two swatches apart with an arrow.	ui.Color
 C	color	ColorBlind	colors []ui.Color; o ColorBlindOptions	ColorBlind shows colors as color-blind eyes see them.	[]ui.Color
 C	color	ColorName	value ui.Color; names []NamedColor	ColorName shows the nearest of names for value; it cross-fades.	ui.Color
+C	color	ColorPicker	label string; value *ui.Color	ColorPicker is a color field opening MyGo's picker.	string
+C	color	ColorWell	label string; value *ui.Color	ColorWell is a swatch button that opens MyGo's picker.	string
 C	color	Contrast	fg ui.Color; bg ui.Color; o ContrastOptions	Contrast shows fg on bg, its ratio and marks.	ui.Color
 C	color	Eyedropper	label string; colors []ui.Color; value *ui.Color	Eyedropper picks a color from a strip under the pointer.	string
 C	color	GradientEditor	label string; stops *[]ui.GradientStop; o GradientEditorOptions	GradientEditor drags stops along a bar; a click adds one.	string
@@ -340,13 +343,11 @@ C	color	HexField	label string; value *ui.Color; o HexFieldOptions	HexField edits
 C	color	HueRing	label string; hue *float64	HueRing sets a hue by dragging round a ring.	string
 C	color	OklchFields	label string; value *ui.Color; o OklchFieldsOptions	OklchFields edits lightness, chroma and hue, noting sRGB's edge.	string
 C	color	Palette	base ui.Color; o PaletteOptions	Palette shows shades of base's hue; they grow in.	ui.Color
-C	color	Picker	label string; value *ui.Color	Picker is a color field opening MyGo's picker.	string
 C	color	RGBFields	label string; value *ui.Color; o RGBFieldsOptions	RGBFields edits red, green and blue; the swatch follows.	string
 C	color	RecentColors	label string; colors []ui.Color; value *ui.Color; o RecentColorsOptions	RecentColors shows colors newest first; a new one slides in.	string
 C	color	ShadePad	label string; value *ui.Color	ShadePad sets saturation across and value up.	string
 C	color	SwatchGrid	label string; colors []ui.Color; value *ui.Color; o SwatchGridOptions	SwatchGrid picks one of its colors; the chosen one rings.	string
 C	color	ThemePreview	label string; th *ui.Theme	ThemePreview draws a small window in th; colors animate.	string
-C	color	Well	label string; value *ui.Color	Well is a swatch button that opens MyGo's picker.	string
 C	components	HoldDanger	key string; label string; armedLabel string; armedAt *time.Time; disabled bool; busy bool; tip string	HoldDanger 是需要两段式确认的高危按钮，确认那一次返回 true。	string
 C	components	Hotkey	keys string; p HotkeyOptions	Hotkey 将以 "+" 连接的快捷键字符串（如 "mod+shift+k"）渲染成键帽行。	string
 C	components	HotkeyInput	value *string; p HotkeyInputOptions	HotkeyInput 录制键盘快捷键并写入 *value，格式与 Hotkey 一致（如 "mod+shift+k"）。	*string
@@ -375,6 +376,7 @@ C	content	Footnotes	notes []string; back *int; o FootnotesOptions	Footnotes list
 C	content	Glossary	terms []Term; o GlossaryOptions	Glossary lists terms under their first letter.	[]Term
 C	content	LinkCard	title string; text string; link string; o LinkCardOptions	LinkCard is a titled link with a description; cue Tap.	string
 C	content	Markdown	src string; o MarkdownOptions	Markdown is a styled view of Markdown text.	string
+C	content	MarkdownStream	src string; o MarkdownStreamOptions	MarkdownStream shows Markdown still being written, revealing it block by	string
 C	content	PrevNext	pages []string; current *int; o PrevNextOptions	PrevNext steps to a neighboring page; cue Tap.	[]string
 C	content	PrintBar	link string; o PrintBarOptions	PrintBar offers print and copy-link actions; cue Tap.	string
 C	content	PropTable	props []Prop; o PropTableOptions	PropTable lists props with types and defaults.	[]Prop
@@ -429,7 +431,6 @@ C	data	ColumnMapper	label string; sources []string; fields []string; mapping *[]
 C	data	ColumnPicker	label string; order *[]string; hidden *ui.Selection[string]	ColumnPicker shows, hides and reorders columns.	string
 C	data	CompareTable	label string; plans []string; features []Feature; o CompareTableOptions	CompareTable shows features across plans; checks draw in.	string
 C	data	DataCards	label string; entries []Entry; chosen *int	DataCards lays records out as cards in a grid.	string
-C	data	DataTable	label string; cols []Column; n int; sort *ui.SortOrder; cell func(row col int); o DataTableOptions	DataTable sorts on header clicks; caller orders rows.	string
 C	data	DensitySwitch	label string; d *Density; o DensitySwitchOptions	DensitySwitch picks compact, default or roomy rows.	string
 C	data	DiffList	label string; items []DiffItem; o DiffListOptions	DiffList marks added, removed and changed items.	string
 C	data	DiffTable	label string; cols []Column; rows []DiffRow; o DiffTableOptions	DiffTable tints rows by change, striking old values.	string
@@ -466,6 +467,7 @@ C	data	SelectTable	label string; cols []Column; n int; chosen *ui.Selection[int]
 C	data	Spreadsheet	label string; cells [][]string; at *[2]int	Spreadsheet is a grid of cells; Enter edits.	string
 C	data	StatList	label string; stats []Stat	StatList shows label and value rows; values roll.	string
 C	data	SwipeList	label string; items *[]string; archived *[]string	SwipeList rows swipe right to archive, left to delete.	string
+C	data	Table	label string; cols []Column; n int; sort *ui.SortOrder; cell func(row col int); o TableOptions	Table sorts on header clicks; caller orders rows.	string
 C	data	TableFooter	total int; page *int; size *int; o TableFooterOptions	TableFooter picks page size and pages from 0.	int
 C	data	TableToolbar	label string; query *string; d *Density; o TableToolbarOptions	TableToolbar holds search, filters, columns and density.	string
 C	data	TagCloud	label string; tags []Tag; chosen *int	TagCloud sizes words by weight.	string
@@ -480,12 +482,13 @@ C	datetime	AlarmRow	label string; at time.Time; days *[7]bool; on *bool; o Alarm
 C	datetime	AnalogClock	o AnalogClockOptions	AnalogClock shows the time with sweeping hands.	AnalogClockOptions
 C	datetime	BirthdayPicker	label string; date *time.Time; o BirthdayPickerOptions	BirthdayPicker is day, month and year selects.	string
 C	datetime	BusinessHours	label string; week *[7]Hours; o BusinessHoursOptions	BusinessHours sets open and close times for each weekday.	string
+C	datetime	Calendar	date *time.Time; o CalendarOptions	Calendar picks a day; months slide as they change.	*time.Time
 C	datetime	CalendarHeat	label string; from time.Time; counts []int; o CalendarHeatOptions	CalendarHeat shades day cells by count, one column per week.	string
 C	datetime	Countdown	total time.Duration; o CountdownOptions	Countdown runs a ring down to zero, then cues Warning.	time.Duration
 C	datetime	CronField	label string; fields *[5]string; o CronFieldOptions	CronField edits five cron fields and summarizes them.	string
 C	datetime	DateBadge	day time.Time	DateBadge shows month over day on a leaf that flips.	time.Time
+C	datetime	DateInput	label string; date *time.Time	DateInput is a field opening MyGo's calendar; it rises in.	string
 C	datetime	DateNav	day *time.Time; o DateNavOptions	DateNav steps a date back, to today, or forward.	*time.Time
-C	datetime	DatePicker	label string; date *time.Time	DatePicker is a field opening MyGo's calendar; it rises in.	string
 C	datetime	DatePill	day time.Time	DatePill shows a weekday and day; changes cross-fade.	time.Time
 C	datetime	DateRangePicker	label string; start *time.Time; end *time.Time; o DateRangePickerOptions	DateRangePicker is a field opening a range calendar popover.	string
 C	datetime	DateTimePicker	label string; at *time.Time; o DateTimePickerOptions	DateTimePicker edits one moment's date and time; it rises in.	string
@@ -498,7 +501,6 @@ C	datetime	DurationPicker	label string; d *time.Duration; o DurationPickerOption
 C	datetime	FiscalYear	label string; start time.Time; o FiscalYearOptions	FiscalYear fills four quarter bars by the time elapsed.	string
 C	datetime	HolidayList	label string; holidays []Holiday; o HolidayListOptions	HolidayList lists dated rows; today's row is marked.	string
 C	datetime	MiniCalendar	date *time.Time; marks []time.Time; o MiniCalendarOptions	MiniCalendar is a compact month; marked days carry a dot.	*time.Time
-C	datetime	MonthCalendar	date *time.Time; o MonthCalendarOptions	MonthCalendar picks a day; months slide as they change.	*time.Time
 C	datetime	MonthPicker	date *time.Time; o MonthPickerOptions	MonthPicker picks a month from a year's twelve.	*time.Time
 C	datetime	MoonPhase	day time.Time; o MoonPhaseOptions	MoonPhase draws the moon as lit on day.	time.Time
 C	datetime	MultiMonth	date *time.Time; o MultiMonthOptions	MultiMonth picks a day from two months side by side.	*time.Time
@@ -665,13 +667,14 @@ C	feedback	LevelMeter	label string; level float64	LevelMeter is audio-style leve
 C	feedback	LiveDot	o LiveDotOptions	LiveDot is a pulsing red dot beside "LIVE".	LiveDotOptions
 C	feedback	LoadingVeil	loading bool; o LoadingVeilOptions; content func()	LoadingVeil dims its content under a spinner while loading.	bool
 C	feedback	Maintenance	o MaintenanceOptions	Maintenance is a rocking tools icon and a message.	MaintenanceOptions
+C	feedback	Meter	label string; value float64; lo float64; hi float64; o MeterOptions	Meter is a level bar for a reading within lo..hi, coloured by thresholds: it is	string
 C	feedback	MorphLoader	label string	MorphLoader is a solid tile that turns while its corners round from a square	string
 C	feedback	NotFound	o NotFoundOptions	NotFound is a code, message and home action rising in.	NotFoundOptions
 C	feedback	Notice	glyph string; title string; body string	Notice is a centered message that scales in.	string
 C	feedback	OfflineState	o OfflineStateOptions	OfflineState is a pulsing offline icon, message and Retry.	OfflineStateOptions
 C	feedback	OrbitLoader	label string	OrbitLoader is a dot orbiting a ring.	string
 C	feedback	PixelLoader	label string	PixelLoader is a disc of tiny pixels rippling outward from the centre.	string
-C	feedback	ProgressBar	label string; value float64	ProgressBar is a bar whose fill eases to the value.	string
+C	feedback	Progress	label string; value float64	Progress is a bar whose fill eases to the value.	string
 C	feedback	ProgressRing	label string; value float64; o ProgressRingOptions	ProgressRing is a circle whose arc draws to the value.	string
 C	feedback	PulseLoader	label string	PulseLoader is a circle sending rings outward.	string
 C	feedback	QuotaBar	label string; used float64; limit float64; o QuotaBarOptions	QuotaBar is used of a limit; Warning past 80%.	string
@@ -685,7 +688,7 @@ C	feedback	SkeletonCard		SkeletonCard is a sheen image block, title and lines.
 C	feedback	SkeletonList	rows int	SkeletonList is rows of a sheen avatar and two lines.	int
 C	feedback	SkeletonText	lines int	SkeletonText is n sheen lines, the last one shorter.	int
 C	feedback	Snackbar	message string; action string; open *bool	Snackbar is a dark action bar that slides up.	string
-C	feedback	Spin	label string; o SpinOptions	Spin is an arc turning around a faint ring.	string
+C	feedback	Spinner	label string; o SpinnerOptions	Spinner is an arc turning around a faint ring.	string
 C	feedback	StepCount	step int; total int; o StepCountOptions	StepCount is "Step 2 of 5" over a filling bar.	int
 C	feedback	StorageBar	label string; parts []StoragePart; total float64; o StorageBarOptions	StorageBar is a usage bar of growing parts, with legend.	string
 C	feedback	Strength	label string; score int; o StrengthOptions	Strength is password strength 0 to 4: bars, word.	string
@@ -962,22 +965,23 @@ C	input	AutosizeInput	value *string; o AutosizeInputOptions	AutosizeInput follow
 C	input	CVCField	value *string; o CVCFieldOptions	CVCField is three or four masked digits.	*string
 C	input	CardNumberField	value *string; o CardNumberFieldOptions	CardNumberField groups card digits and swaps its brand icon.	*string
 C	input	ClearableField	label string; value *string; o ClearableFieldOptions	ClearableField shows a clear button while text is present.	string
-C	input	ComboField	label string; selected *string; options []string	ComboField is a styled combobox with a scaling popup.	string
+C	input	Combobox	label string; selected *string; options []string	Combobox is a styled combobox with a scaling popup.	string
 C	input	CommandInput	label string; value *string; commands []string	CommandInput opens / commands and inserts a choice.	string
 C	input	ConfirmPassword	password *string; confirm *string; o ConfirmPasswordOptions	ConfirmPassword compares two masked fields and draws a match mark.	*string
 C	input	CountedField	label string; value *string; o CountedFieldOptions	CountedField counts characters and warns near the limit.	string
 C	input	CurrencyField	label string; value *float64; o CurrencyFieldOptions	CurrencyField prefixes currency and rounds to cents on blur.	string
 C	input	DebouncedSearch	label string; query *string; reported *string; o DebouncedSearchOptions	DebouncedSearch reports a query after a pause.	string
+C	input	EditableText	value *string; o EditableTextOptions	EditableText turns text into an input and saves with Enter.	*string
 C	input	EditableTitle	value *string; o EditableTitleOptions	EditableTitle is a heading-sized inline edit.	*string
 C	input	EmailField	label string; value *string; o EmailFieldOptions	EmailField validates its address when focus leaves.	string
 C	input	ExpiryField	value *string; o ExpiryFieldOptions	ExpiryField formats MM/YY and validates its month.	*string
 C	input	FileNameField	label string; name *string; extension string; o FileNameFieldOptions	FileNameField edits a name while its extension stays fixed.	string
 C	input	FilledField	label string; value *string; o FilledFieldOptions	FilledField is a filled field whose color animates.	string
 C	input	FilterSearch	query *string; filters []string; selected *[]string; o FilterSearchOptions	FilterSearch has a search field with toggleable filter chips.	*string
+C	input	FindBar	open *bool; query *string; matches int; current *int; o FindBarOptions	FindBar is the styled sibling of ui.FindBar: while open is true it draws a query	*bool
 C	input	FloatingLabel	label string; value *string; o FloatingLabelOptions	FloatingLabel floats its label on focus or value.	string
 C	input	IBANField	value *string; o IBANFieldOptions	IBANField groups by four and validates the checksum.	*string
 C	input	IPField	value *string; o IPFieldOptions	IPField edits four octets and validates their range.	*string
-C	input	InlineEdit	value *string; o InlineEditOptions	InlineEdit turns text into an input and saves with Enter.	*string
 C	input	InputGroup	labels []string; values []*string; actionLabel string	InputGroup joins inputs and one action with shared borders.	[]string
 C	input	IntegerField	label string; value *int; o IntegerFieldOptions	IntegerField types a whole number and nudges it by step.	string
 C	input	JSONField	value *string; o JSONFieldOptions	JSONField edits JSON and fades in validation errors.	*string
@@ -999,15 +1003,15 @@ C	input	PortField	label string; value *int; o PortFieldOptions	PortField edits a
 C	input	QuantityInput	label string; value *int; o QuantityInputOptions	QuantityInput is minus, a rolling value and plus.	string
 C	input	RegexField	pattern *string; sample string; o RegexFieldOptions	RegexField shows a match count for a pattern and sample.	*string
 C	input	RichEditor	doc *richtext.Document	RichEditor is a rich text editor with a styled toolbar.	*richtext.Document
+C	input	SearchField	value *string; o SearchFieldOptions	SearchField has a search icon, clear button and Escape clearing.	*string
 C	input	SearchHistory	query *string; history *[]string; o SearchHistoryOptions	SearchHistory keeps recent searches below its input.	*string
-C	input	SearchInput	value *string; o SearchInputOptions	SearchInput has a search icon, clear button and Escape clearing.	*string
 C	input	SignaturePad	o SignaturePadOptions	SignaturePad draws pointer strokes and clears them.	SignaturePadOptions
 C	input	SlugField	title string; slug *string; locked *bool; o SlugFieldOptions	SlugField derives a slug from a title until locked.	string
-C	input	TagInput	tags *[]string; draft *string; o TagInputOptions	TagInput adds chips with Enter or comma.	*[]string
 C	input	TemplateField	label string; value *string; variables []string; o TemplateFieldOptions	TemplateField inserts variable tokens from a menu.	string
 C	input	TextArea	value *string; o TextAreaOptions	TextArea grows with its lines and transitions height.	*string
 C	input	TextField	label string; value *string; o TextFieldOptions	TextField is a labeled input with a shaking error.	string
 C	input	TextInput	value *string; o TextInputOptions	TextInput is a bordered input with nothing wrapped around it. The element it	*string
+C	input	TokenField	tags *[]string; draft *string; o TokenFieldOptions	TokenField adds chips with Enter or comma.	*[]string
 C	input	URLField	label string; value *string; o URLFieldOptions	URLField keeps a scheme and validates hosts on blur.	string
 C	input	UnderlineField	label string; value *string; o UnderlineFieldOptions	UnderlineField grows an underline from its center on focus.	string
 C	input	UnitField	label string; value *float64; unit *string; units []string; o UnitFieldOptions	UnitField pairs a number with a unit select.	string
@@ -1020,17 +1024,21 @@ C	kit	Numeric	s string	Numeric returns text whose digits roll on change.	string
 C	kit	Settle	e ui.Element; used []float32; read func() []float32	Settle rebuilds when e's laid-out read differs from used.	ui.Element
 C	kit	Slide	key int; content func()	Slide keys content, sliding in toward the side moved to.	int
 C	kit	Stagger	list ui.Element; row ui.Element; i int	Stagger arrives a row, staggered while its list is young.	ui.Element
+C	layout	Accordion	fn func()	Accordion stacks AccordionItems inside one bordered shell.	func()
+C	layout	AccordionItem	title string; open *bool; fn func()	AccordionItem is a section of an Accordion: a header that folds	string
 C	layout	AppFrame	top func(); content func(); status func()	AppFrame stacks top bar, content, status bar; bars slide.	func()
 C	layout	AspectBox	ratio float32; content func()	AspectBox holds width over height at ratio; it resizes smoothly.	float32
 C	layout	AutoGrid	minWidth float32; items []func()	AutoGrid fits as many columns as minWidth allows.	float32
 C	layout	Bar	start func(); center func(); end func()	Bar rows start, center and end slots; nil stays empty.	func()
 C	layout	Bento	columns int; tiles []BentoTile	Bento is a grid of spanning tiles; tiles lift.	int
+C	layout	BlockStack	content func()	BlockStack 竖排一组页面块（标题、页签条、工具条、表格），块与块的缝取	func()
 C	layout	Board	columns []func()	Board scrolls fixed-width columns sideways; columns slide in.	[]func()
 C	layout	Breakpoint	compact func(); regular func(); wide func()	Breakpoint shows compact under 40 rem, regular under 64.	func()
 C	layout	Card	content func()	Card is the shared card surface; it lifts on hover.	func()
 C	layout	Centered	content func()	Centered centers content in its room; the content scales in.	func()
 C	layout	Cluster	align ui.Align; items []func()	Cluster wraps items aligned Start, Center or End; items glide.	ui.Align
 C	layout	Collapse	open bool; content func()	Collapse shows content while open; its height springs.	bool
+C	layout	Collapsible	title string; open *bool; content func()	Collapsible folds content under a title; chevron turns.	string
 C	layout	Columns	items []func()	Columns gives each item an equal column; widths animate.	[]func()
 C	layout	Container	o ContainerOptions; content func()	Container is a centered, padded page column; its width animates.	ContainerOptions
 C	layout	ControlStack	content func()	ControlStack 竖排一组控件，间距取 theme 的统一控件档（ControlGap）——两个	func()
@@ -1050,7 +1058,6 @@ C	layout	Layers	layers []func()	Layers stacks layers on one box; each fades in t
 C	layout	Masonry	columns int; items []func()	Masonry puts each item in the shortest of n columns.	int
 C	layout	PageFooter	content func()	PageFooter is a muted footer row; it fades in.	func()
 C	layout	PageHeader	title string; o PageHeaderOptions	PageHeader shows a title, subtitle and actions; title slides in.	string
-C	layout	Pane	title string; open *bool; content func()	Pane folds content under a title; chevron turns.	string
 C	layout	Panel	content func()	Panel is a bordered surface box; its size animates.	func()
 C	layout	Rail	items []RailItem; active *int	Rail is an icon column; the indicator slides.	[]RailItem
 C	layout	Ratio	weights []float32; items []func()	Ratio splits a row's width by weights; weights spring.	[]float32
@@ -1072,6 +1079,7 @@ C	layout	Stack	gap float32; content func()	Stack is a column gapped in theme uni
 C	layout	Stage	w float32; h float32; content func()	Stage scales fixed-size content to fit, letterboxed; scale springs.	float32
 C	layout	StickyHeader	header func(); content func()	StickyHeader tops a scroll; its shadow fades in once scrolled.	func()
 C	layout	Tiles	size float32; items []func()	Tiles lays square tiles in a wrapping grid; tiles lift.	float32
+C	layout	Toolbar	fn func()	Toolbar is the design system's action row for the controls fn builds, the styled	func()
 C	layout	VDivider		VDivider is a vertical hairline growing from center.	
 C	layout	Well	content func()	Well is a sunken box; its content fades in.	func()
 C	learn	Certificate	a Award; o CertificateOptions	Certificate shows a completion certificate with a seal.	Award
@@ -1283,10 +1291,10 @@ C	navigation	AnchorNav	label string; sections []string; section func(i int)	Anch
 C	navigation	AppSwitcher	label string; apps []NavItem; picked *int; open *bool	AppSwitcher opens a grid of apps from an icon button.	string
 C	navigation	BackLink	label string	BackLink is an arrow and label; hover nudges it.	string
 C	navigation	BottomTabs	label string; list []NavItem; active *int	BottomTabs are mobile tabs; the active icon bounces.	string
+C	navigation	Breadcrumbs	label string; path []string; chosen *int; o BreadcrumbsOptions	Breadcrumbs is a path; its middle folds away.	string
 C	navigation	ClosableTabs	label string; names *[]string; active *int; o ClosableTabsOptions	ClosableTabs are card tabs that close and add.	string
 C	navigation	CollapsibleNav	label string; list []NavItem; active *int; open *bool; o CollapsibleNavOptions	CollapsibleNav folds a side nav to icons.	string
 C	navigation	Commander	label string; commands []string; chosen *int; o CommanderOptions	Commander is a searchable command list; the highlight slides.	string
-C	navigation	Crumbs	label string; path []string; chosen *int; o CrumbsOptions	Crumbs is a path; its middle folds away.	string
 C	navigation	DockBar	label string; apps []NavItem; opened *int	DockBar is a bottom dock whose icons magnify by pointer.	string
 C	navigation	Drilldown	label string; list []Node; chosen *string; trail *[]string; o DrilldownOptions	Drilldown slides into submenus; a back row leads out.	string
 C	navigation	FileNav	label string; list []Node; chosen *string; open map[string]bool	FileNav is a folder tree with icons by file kind.	string
@@ -1335,6 +1343,7 @@ C	navigation	WizardNav	label string; step *int; n int; o WizardNavOptions	Wizard
 C	navigation	WorkspaceSwitcher	label string; spaces []string; picked *int; open *bool	WorkspaceSwitcher picks a workspace from a list with avatars.	string
 C	navigation	ZoomControl	label string; zoom *float64; o ZoomControlOptions	ZoomControl is minus, a rolling percent, plus and fit.	string
 C	overlay	ActionSheet	title string; actions []MenuItem; chosen *int; open *bool; o ActionSheetOptions	ActionSheet is a bottom list of actions with Cancel.	string
+C	overlay	AlertDialog	title string; message string; open *bool; o AlertDialogOptions	AlertDialog shows a title and message over action buttons, like	string
 C	overlay	AnchorMenu	trigger ui.Element; label string; list []MenuItem; chosen *int; open *bool	AnchorMenu opens a menu list under a trigger the caller built.	ui.Element
 C	overlay	BottomSheet	title string; open *bool; snap *int; o BottomSheetOptions; content func()	BottomSheet is dragged between snap heights, or down to close.	string
 C	overlay	BusyVeil	busy bool; message string; content func()	BusyVeil covers content with a spinner and message while busy.	bool
@@ -1492,6 +1501,7 @@ C	shop	Tracking	events []TrackEvent; o TrackingOptions	Tracking shows carrier ev
 C	shop	Upsell	label string; products []Product; currency string; added *[]bool; o UpsellOptions	Upsell is a row of related products; cue Pop.	string
 C	shop	Variants	colors []VariantStock; sizes []VariantStock; color *int; size *int; o VariantsOptions	Variants picks a swatch and size, sold-out struck; cue Select.	[]VariantStock
 C	shop	Wishlist	p Product; currency string; saved *bool; o WishlistOptions	Wishlist is a product row with a heart; cue Toggle.	Product
+C	smithchart	Chart	props Props	Chart shows a Smith chart as a native component: one call in the app's own	Props
 C	social	Bookmark	saved *bool; o BookmarkOptions	Bookmark toggles saved state; cue Toggle.	*bool
 C	social	CommentThread	comments []Comment; draft *string; o CommentThreadOptions	CommentThread shows nested comments and sends replies; cue Send.	[]Comment
 C	social	Community	community CommunityData; joined *bool; o CommunityOptions	Community joins a community card; cue Toggle.	CommunityData
@@ -1528,6 +1538,7 @@ C	social	Verified	label string; o VerifiedOptions	Verified shows a check badge w
 C	social	VoteArrows	score *int; vote *int; o VoteArrowsOptions	VoteArrows changes scores; cue Tick.	*int
 C	social	WhoToFollow	users []User; following *map[string]bool; o WhoToFollowOptions	WhoToFollow follows suggested people; cue Toggle.	[]User
 C	theme	Apply	o Options	Apply 就地把 For 的结果装到 Context 上。装同一份主题是空操作，	Options
+C	theme	BlockGap		BlockGap 返回页面块与块竖排时应当留的间距（DIP，已按密度缩放）。	
 C	theme	ControlGap		ControlGap 返回竖排控件之间应当留的间距（DIP）。列里堆两个按钮时把它交给	
 C	theme	ControlMinHeight		ControlMinHeight 返回控件的最小高度（DIP）：即便内容为空，按钮与输入框	
 C	theme	ControlPadX		ControlPadX 返回控件的横向内衬（DIP，已按密度缩放）。	
@@ -1604,7 +1615,11 @@ F	flow	AutoLayout	dir LayoutDir; boxes []LayoutBox; edges [][2]string; rankGap f
 F	flow	Bezier	from Pt; to Pt; → Pt, Pt	Bezier returns control points for a horizontal cubic edge.	Pt, Pt
 F	flow	CubicAt	p0 Pt; c1 Pt; c2 Pt; p1 Pt; t float64; → Pt	CubicAt evaluates a cubic curve at t within [0,1].	Pt
 F	flow	Default	→ Camera	Default returns a camera at natural scale.	Camera
+F	flow	DefaultPalette	→ []NodeTemplate	DefaultPalette returns the ready-made templates a node editor can offer.	[]NodeTemplate
 F	flow	InRect	p Pt; min Pt; max Pt; → bool	InRect reports whether p lies inside the box bounds.	bool
+F	flow	LoadJSON	data []byte; → *FlowGraph, error	LoadJSON decodes a document saved by SaveJSON into a fresh editable graph.	*FlowGraph, error
+F	flow	PresetDataPipeline	→ *FlowGraph	PresetDataPipeline returns an extract-transform-load line whose edges carry	*FlowGraph
+F	flow	PresetDatabaseSchema	→ *FlowGraph	PresetDatabaseSchema returns a foreign-key graph: two fact tables and the	*FlowGraph
 F	flow	Route	kind EdgeKind; from Pt; to Pt; steps int; → []Pt	Route returns the polyline for one edge of a kind.	[]Pt
 F	flow	SampleCubic	p0 Pt; c1 Pt; c2 Pt; p1 Pt; n int; → []Pt	SampleCubic flattens a cubic curve into n plus one points.	[]Pt
 F	formula	Eval	expr string; s Sheet; → float64, error	Eval computes an expression body, without the =.	float64, error
@@ -1639,6 +1654,26 @@ F	series	SMA	vs []float64; period int; → []float64	SMA returns the simple movi
 F	shell	Gutter	→ float32	Gutter is the shell's one left inset: the room a page leaves between itself	float32
 F	shell	NewSidebar	o SidebarOptions; → *Frame	NewSidebar opens a window with the given sidebar and installs the page.	*Frame
 F	shell	NewWindow	o WindowOptions; → *Frame	NewWindow opens a plain window. It hides the standard title bar, keeps the	*Frame
+F	smithchart	AllLabels	→ Labels	AllLabels is the chart with everything it can write written, which is what	Labels
+F	smithchart	At	angle float64; magnitude float64; → Gamma	At is the place on the chart a reflection coefficient of that size at that	Gamma
+F	smithchart	DefaultPalette	t *ui.Theme; → Palette	DefaultPalette takes the theme's colors and adds what a theme has no word	Palette
+F	smithchart	DefaultReactance	→ []float64		[]float64
+F	smithchart	DefaultResistance	→ []float64	DefaultResistance and DefaultReactance are the rings a chart whose caller	[]float64
+F	smithchart	FineReactance	→ []float64	FineReactance is the same ladder for the arcs, one for each side of the axis.	[]float64
+F	smithchart	FineResistance	→ []float64	FineResistance is the resistance ladder the dense net is drawn for: hundredths	[]float64
+F	smithchart	FormatGamma	g Gamma; → string	FormatGamma writes a reflection coefficient as the second line of a	string
+F	smithchart	FormatZ	z Z; → string	FormatZ writes an impedance as a chart's figure has it, with the	string
+F	smithchart	FromZ	z Z; → Gamma	FromZ is the reflection coefficient of an impedance: (z − 1) / (z + 1).	Gamma
+F	smithchart	ReactanceLabel	x float64; → Gamma	ReactanceLabel is where a reactance arc is numbered: at the end of it away	Gamma
+F	smithchart	ReactanceRing	x float64; → Arc, bool	ReactanceRing is the arc of points whose impedance has that imaginary	Arc, bool
+F	smithchart	ResistanceLabel	r float64; → Gamma	ResistanceLabel is where a resistance ring is numbered: where it crosses	Gamma
+F	smithchart	ResistanceRing	r float64; → Circle, bool	ResistanceRing is the circle of points whose impedance has that real part:	Circle, bool
+F	smithchart	RimDegrees	step float64; label float64; → []RimMark	RimDegrees is the angle of the reflection coefficient, round the edge: a	[]RimMark
+F	smithchart	RimTicks	step float64; label float64; → []RimMark	RimTicks are the marks of the wavelengths-toward-generator scale: a half	[]RimMark
+F	smithchart	RimTicksLoad	step float64; label float64; → []RimMark	RimTicksLoad is the same scale read the other way about, toward the load:	[]RimMark
+F	smithchart	VSWRCircle	v float64; → Circle, bool	VSWRCircle is the ring of points standing that much of a reflection off the	Circle, bool
+F	smithchart	WavelengthsToGenerator	g Gamma; → float64	WavelengthsToGenerator is what the chart's outer scale reads at that place:	float64
+F	smithchart	WavelengthsToLoad	g Gamma; → float64	WavelengthsToLoad is the same ring of numbers read the other way about,	float64
 F	sound	Cues	→ []Cue	Cues lists every cue in order.	[]Cue
 F	sound	Enabled	→ bool	Enabled reports whether cues play.	bool
 F	sound	Pieces	→ []Piece	Pieces lists every drum piece in order.	[]Piece
@@ -2375,7 +2410,7 @@ T	chat	StickerOptions	Size float32 (Size of the square side; zero gives the defa
 T	chat	ThreadOptions	One, Many string (One and Many word the count, "%d" taking it.)		
 T	chat	TranslateOptions	Show, Hide string		
 T	chat	VoiceMessageOptions	Play, Pause, Waveform string		
-T	choice	CheckGroupOptions	AllLabel string (AllLabel names the parent check; "Select all" when empty.)		
+T	choice	CheckboxGroupOptions	AllLabel string (AllLabel names the parent check; "Select all" when empty.)		
 T	choice	DayTogglesOptions	Letters, Names [7]string (Letters show and Names name the days, Sunday first.)		
 T	choice	DropdownGroup	Title string; Options []string		
 T	choice	EmojiRatingOptions	Labels [5]string (Labels name the faces; Terrible to Great when zero.)		
@@ -2384,7 +2419,6 @@ T	choice	KnobOptions	Step float64 (Step is one detent; a hundredth of the range.
 T	choice	LabeledSwitchOptions	On, Off string (On and Off show inside the track; "On", "Off".)		
 T	choice	LikertOptions	Labels []string (Labels run disagree to agree; five English steps.)		
 T	choice	NPSOptions	Low, High string (Low and High caption the ends; "Not likely", "Very likely".)		
-T	choice	NumberStepperOptions	Format string (Format writes the value; "%.0f" when empty.); Decrease, Increase string (Decrease and Increase format the button names; "Decrease %s".)		
 T	choice	PickNOptions	Refused func() (Refused runs when a choice past n is refused.)		
 T	choice	Plan	Name, Price, Period, Note string		
 T	choice	RadioGroupOptions	Row bool (Row lays the options out side by side.)		
@@ -2393,9 +2427,10 @@ T	choice	SearchDropdownOptions	Placeholder string (Placeholder fills the empty f
 T	choice	SegmentItem	Label, Icon string		
 T	choice	SelectOptions	Items []T (Items are the choices, never repeated.); Text func( T) string (Text names an item; needed beyond strings.); Selected *T (Selected holds the choice.); Width float32 (Width pins the trigger in a growing row.); Search bool (Search filters options as you type.); Placeholder string (Placeholder fills the empty filter; "Search" when empty.); Empty string (Empty shows when nothing matches; "No results" when empty.); Changed func( T) (Changed runs after a new choice.)		
 T	choice	StarRatingOptions	Max int (Max is the number of stars; 5 when zero.)		
+T	choice	StepSliderOptions	Labels []string (Labels name each tick; the values when empty.)		
+T	choice	StepperOptions	Format string (Format writes the value; "%.0f" when empty.); Decrease, Increase string (Decrease and Increase format the button names; "Decrease %s".)		
 T	choice	Swatch	Name string; Color ui.Color		
 T	choice	ThumbsOptions	Up, Down string (Up and Down name the buttons; "Helpful", "Not helpful".)		
-T	choice	TickSliderOptions	Labels []string (Labels name each tick; the values when empty.)		
 T	choice	Tile	Label, Icon string		
 T	choice	TransferOptions	LeftTitle, RightTitle string (LeftTitle and RightTitle head the lists.)		
 T	choice	TreeDropdownOptions	Expand, Collapse string (Expand and Collapse format the branch button name.)		
@@ -2505,7 +2540,8 @@ T	content	GlossaryOptions	Title string
 T	content	Heading	Title string; Depth int		
 T	content	Helpful	int		
 T	content	LinkCardOptions	Icon, Host string		
-T	content	MarkdownOptions	Title string		
+T	content	MarkdownOptions	Title string; Theme *markdown.Theme (Theme replaces the renderer look; nil follows the window theme.); Extensions parser.Extensions (Extensions picks the syntax read beyond CommonMark.); Frontmatter bool (Frontmatter shows a leading YAML block as a foldable box.); OnLink func(url string) (OnLink handles clicks on a link; nil opens as ui.Link does.); LinkMenu func(m *ui.Menu, url string) (LinkMenu builds the context menu of a link to url.); LinkIcon func(dest string, size float32) (markdown.InlineObject, bool) (LinkIcon draws an object at the start of a link's text.); LinkColor func(dest string) (markdown.Color, bool) (LinkColor colors a link to dest in place of the theme's link color.); LoadImage func(url string) (ui.ImageSource, error) (LoadImage resolves image urls; markdown.FileImages loads files.); OnTask func(line int, checked bool) (OnTask makes task boxes live: source line and state asked for.); CodeBlock func(c *ui.Context, b *markdown.CodeBlockView) (CodeBlock builds fences in place of the default one.); Code map[string]func(c *ui.Context, b *markdown.CodeBlockView) (Code builds fences of the languages it lists, as "mermaid".); WrapCode bool (WrapCode wraps code lines rather than scrolling them sideways.); Math func(c *ui.Context, tex string) (Math builds display-math blocks from their TeX.); HTML func(c *ui.Context, html string) (HTML builds HTML blocks from their source.); Anchor string (Anchor scrolls to the heading of this slug on first show.); Reveal *markdown.Reveal (Reveal tunes the fade cadence of MarkdownStream only.)		
+T	content	MarkdownStreamOptions	MarkdownOptions		
 T	content	PrevNextOptions	Prev, Next string		
 T	content	PrintBarOptions	Print, Share, Copied string		
 T	content	Prop	Name, Type, Default, Text string; Required bool		
@@ -2580,7 +2616,6 @@ T	data	Change	uint8
 T	data	Column	Title string; Width float32; End bool (End aligns cells to the end.)		
 T	data	ColumnMapperOptions	Skip string (Skip names leaving a column unmapped.); Map string (Map names a column's menu; it takes the column.)		
 T	data	CompareTableOptions	Yes, No string (Yes and No name the marks.)		
-T	data	DataTableOptions	Empty string (Empty shows while there are no rows.); Height float32 (Height scrolls the rows within it; zero shows them all.); State *ui.ListState (State keeps the choice and the offset outside the frame, e.g. across); Fill bool (Fill virtualizes rows into the room the table is given. Height wins.); Picked func(row int) (Picked reports the row chosen in this frame.); Submitted func(row int) (Submitted reports Enter or a double click on the chosen row.)		
 T	data	Density	uint8		
 T	data	DensitySwitchOptions	Names [3]string (Names label compact, default and roomy.)		
 T	data	DiffItem	Change Change; Text string		
@@ -2632,6 +2667,7 @@ T	data	SelectTableOptions	All, Row string (All names the header check; Row takes
 T	data	Stat	Label string; Value int64; Unit string		
 T	data	Stock	SKU, Name string; Count, Max int		
 T	data	TableFooterOptions	Sizes []int (Sizes offered; nil gives 10, 25, 50.); Rows, Range, Prev, Next string (Range takes first, last and total rows.)		
+T	data	TableOptions	Empty string (Empty shows while there are no rows.); Height float32 (Height scrolls the rows within it; zero shows them all.); State *ui.ListState (State keeps the choice and the offset outside the frame, e.g. across); Fill bool (Fill virtualizes rows into the room the table is given. Height wins.); Picked func(row int) (Picked reports the row chosen in this frame.); Submitted func(row int) (Submitted reports Enter or a double click on the chosen row.)		
 T	data	TableToolbarOptions	Search, Filters, Columns, Density string; Densities [3]string (Densities label compact, default and roomy.)		
 T	data	Tag	Text string; Weight float64		
 T	data	Tile	Label, Icon string		
@@ -2640,7 +2676,7 @@ T	data	TreeRow	Cells []string; Children []TreeRow
 T	data	TreeTableOptions	Expand string (Expand takes the row's first cell.); Height float32 (Height scrolls the rows within it; zero shows them all.)		
 T	data	Version	Name, When, Note string		
 T	data	VersionListOptions	Restore, Current string (Restore names the button; Current marks the live one.)		
-T	data	VirtualListOptions	Height float32 (Height of the list; zero gives the default.); State *ui.ListState (State keeps the list's own scroll, row identity and selection in the); RowPadding theme.Inset (RowPadding overrides the per-row inset (default theme.InsetRow).)		
+T	data	VirtualListOptions	Height float32 (Height of the list; zero gives the default.); State *ui.ListState (State keeps the list's own scroll, row identity and selection in the); RowPadding theme.Inset (RowPadding overrides the per-row inset (default theme.InsetRow).); KeepAccent bool (KeepAccent paints the chosen row in the accent whatever holds the)		
 T	datetime	AgeOptions	Unit string (Unit follows the number; "years" when empty.)		
 T	datetime	AgendaOptions	Empty string (Empty shows when there are no events.)		
 T	datetime	AlarmRowOptions	Days choice.DayTogglesOptions (Days names the day toggles.)		
@@ -2648,6 +2684,7 @@ T	datetime	AnalogClockOptions	Location *time.Location (Location is the zone show
 T	datetime	BirthdayPickerOptions	Years int (Years counts back from this year; 120 when zero.); Day, Month, Year string (Day, Month and Year name the three selects.)		
 T	datetime	BusinessHoursOptions	Closed, From, To string (Closed shows on closed days; From and To name inputs.)		
 T	datetime	CalendarHeatOptions	Caption string (Caption formats a hovered day's count and date.)		
+T	datetime	CalendarOptions	Previous, Next string (Previous and Next name the month buttons.)		
 T	datetime	CountdownOptions	Start, Pause, Reset string (Start, Pause and Reset are button copy.)		
 T	datetime	CronFieldOptions	Names [5]string (Names label the five fields, minute first.); Every, Invalid string (Every summarizes all stars; Invalid formats a bad field.)		
 T	datetime	DateNavOptions	Unit Unit (Unit is one step's size; a day when zero.); Previous, Next, Today string (Previous, Next and Today are button copy.)		
@@ -2665,7 +2702,6 @@ T	datetime	Holiday	Name string; Date time.Time
 T	datetime	HolidayListOptions	Today string (Today marks the row dated today.)		
 T	datetime	Hours	Open bool; From, To time.Duration		
 T	datetime	MiniCalendarOptions	Previous, Next string (Previous and Next name the month buttons.)		
-T	datetime	MonthCalendarOptions	Previous, Next string (Previous and Next name the month buttons.)		
 T	datetime	MonthPickerOptions	Previous, Next string (Previous and Next name the year buttons.)		
 T	datetime	MoonPhaseOptions	Names [8]string (Names name the eight phases from new moon.)		
 T	datetime	MultiMonthOptions	Previous, Next string (Previous and Next name the month buttons.)		
@@ -2829,6 +2865,7 @@ T	feedback	GaugeOptions	Format string (Format writes the value; "%.0f" when empt
 T	feedback	LiveDotOptions	Text string (Text follows the dot; "LIVE" when empty.)		
 T	feedback	LoadingVeilOptions	Label string (Label names the spinner; "Loading" when empty.); Lines int (Lines shows this many sheen lines instead of a spinner.); Avatar bool (Avatar leads each skeleton row with a round block.)		
 T	feedback	MaintenanceOptions	Title, Text string		
+T	feedback	MeterOptions	Warning float64 (Warning is the value from which the bar reads caution; zero leaves it unused.); Critical float64 (Critical is the value from which the bar reads danger; zero leaves it unused.)		
 T	feedback	NotFoundOptions	Code, Title, Text, Home string (Code, Title, Text and Home default to English 404 copy.)		
 T	feedback	OfflineStateOptions	Title, Text, Retry string		
 T	feedback	ProgressRingOptions	Format string (Format writes the percent; "%.0f%%" when empty.)		
@@ -2838,8 +2875,8 @@ T	feedback	SaveStatusOptions	Saving, Saved string
 T	feedback	Service	Name string; State ServiceState; Uptime float64		
 T	feedback	ServiceState	uint8		
 T	feedback	ServiceStatusOptions	States [3]string (States name the three states; English when zero.); Uptime string (Uptime writes the uptime percent; "%.2f%%" when empty.)		
-T	feedback	SpinOptions	Size SpinSize (Size picks small, medium or large; medium when zero.)		
 T	feedback	SpinSize	uint8		
+T	feedback	SpinnerOptions	Size SpinSize (Size picks small, medium or large; medium when zero.)		
 T	feedback	StepCountOptions	Format string (Format writes step and total; "Step %d of %d".)		
 T	feedback	StorageBarOptions	Format string (Format writes each part's size; "%.0f GB" when empty.)		
 T	feedback	StoragePart	Name string; Size float64; Color ui.Color		
@@ -2968,6 +3005,7 @@ T	flow	LayoutDir	int
 T	flow	NodeEditorOptions	Height float32 (Height caps the view; zero lets it fill the parent.); EdgeKind EdgeKind (EdgeKind routes the links; straight by default.); Background ui.Color (Background is the canvas color; zero uses the surface.); Grid GridKind (Grid paints a lattice under the nodes; GridNone leaves it plain.); Change func() (Change runs on the UI thread after an edit lands.); Controls func(c *ui.Context, st *EditorState) (Controls builds floating panels over the canvas, as React Flow's)		
 T	flow	NodeField	Label string; Value string		
 T	flow	NodeSearchOptions	Graph *FlowGraph (Graph supplies the nodes the query filters.); Show *bool (Show gates the palette; the × button and a pick clear it.); Limit int (Limit caps the result rows; zero means eight.); Change func() (Change runs after a node is picked.)		
+T	flow	NodeTemplate	Kind string (Kind is the stable id behind the spawned node's prefix.); Title string (Title is the box label and palette row text.); Subtitle string (Subtitle is the dimmer second line.); Badge string (Badge is a short tag drawn at the row's right edge.); Accent ui.Color (Accent tints both the palette bar and the node fill.); Status theme.Status (Status seeds the node's live indicator.); Variant NodeVariant (Variant sets the node's visual role.); In, Out bool (In and Out give the spawned node legacy handles when Ports is empty.); Ports []Port (Ports, when set, replaces the handles with named sockets.); Fields []NodeField (Fields are starter label/value rows packed under the label.)		
 T	flow	NodeToolbarOptions	Graph *FlowGraph (Graph locates the node the editor currently selects.); Gap float32 (Gap is the DIPs between node top and toolbar bottom edge.)		
 T	flow	NodeVariant	int		
 T	flow	Port	ID string (ID is unique within the node and referenced by FlowEdge ends.); Kind PortKind (Kind marks the socket as an input or an output.); Side PortSide (Side is the node edge the socket sits on.)		
@@ -3186,16 +3224,17 @@ T	input	ConfirmPasswordOptions	Password, Confirm, Error string (Password, Confir
 T	input	CountedFieldOptions	Placeholder string (Placeholder is caller copy; Max is the character limit.); Max int		
 T	input	CurrencyFieldOptions	Currency string (Currency is the visible symbol or code.)		
 T	input	DebouncedSearchOptions	Placeholder, Searching string (Placeholder and Searching are copy; Delay defaults to 300 ms.); Delay time.Duration		
+T	input	EditableTextOptions	Placeholder string (Placeholder shows while the value is empty.)		
 T	input	EditableTitleOptions	Placeholder string (Placeholder shows while the title is empty.)		
 T	input	EmailFieldOptions	Placeholder, Error string (Placeholder and Error are caller copy.)		
 T	input	ExpiryFieldOptions	Label, Error string (Label and Error are caller copy.)		
 T	input	FileNameFieldOptions	Placeholder string (Placeholder is caller copy.)		
 T	input	FilledFieldOptions	Placeholder string (Placeholder is caller copy.)		
 T	input	FilterSearchOptions	Placeholder string (Placeholder is caller copy.)		
+T	input	FindBarOptions	Placeholder string (Placeholder is the query field's empty text (caller copy).); Prev, Next, Done string (Prev, Next and Done label the steppers and the close button.); Of string (Of joins position and total in the counter, as "3 of 12".); NoMatches string (NoMatches shows when a non-empty query finds nothing (caller copy).)		
 T	input	FloatingLabelOptions	Placeholder string (Placeholder is used while the value is empty.)		
 T	input	IBANFieldOptions	Label, Error string (Label and Error are caller copy.)		
 T	input	IPFieldOptions	Label, Placeholder, Error string (Label, Placeholder and Error are caller copy.)		
-T	input	InlineEditOptions	Placeholder string (Placeholder shows while the value is empty.)		
 T	input	IntegerFieldOptions	Min, Max int (Min and Max bound the value.); Step int (Step is what an arrow moves by; 1 when empty.); Help, Error string (Help and Error are caller copy.)		
 T	input	JSONFieldOptions	Label, Placeholder, Error string (Label, Placeholder and Error are caller copy.)		
 T	input	KeyValueFieldOptions	Add, Key, Value string (Add, Key and Value are caller copy.)		
@@ -3212,15 +3251,15 @@ T	input	PinInputOptions	Label string (Label names the hidden input.)
 T	input	PortFieldOptions	Label, Error string (Label and Error are caller copy.)		
 T	input	QuantityInputOptions	Min, Max int (Min and Max bound the quantity.)		
 T	input	RegexFieldOptions	Label, Error, Matches string (Label, Error and Matches are caller copy.)		
+T	input	SearchFieldOptions	Placeholder string (Placeholder is caller copy.)		
 T	input	SearchHistoryOptions	Placeholder, Empty string (Placeholder and Empty are caller copy.)		
-T	input	SearchInputOptions	Placeholder string (Placeholder is caller copy.)		
 T	input	SignaturePadOptions	Width, Height float32 (Width and Height size the pad; Clear labels its action.); Clear string		
 T	input	SlugFieldOptions	Label string (Label is caller copy.)		
-T	input	TagInputOptions	Placeholder string (Placeholder is caller copy.)		
 T	input	TemplateFieldOptions	Placeholder, Insert string (Placeholder and Insert are caller copy.)		
 T	input	TextAreaOptions	MinLines, MaxLines int (MinLines and MaxLines bound height; zero is 3-8.); Placeholder string		
 T	input	TextFieldOptions	Placeholder, Help, Error string (Placeholder, Help and Error are caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name inside the field.); Buffer *ui.TextBuffer (Buffer edits indexed text in place of value.); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.)		
 T	input	TextInputOptions	Placeholder string (Placeholder is what an empty field shows; caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name painted inside the field. It is); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.)		
+T	input	TokenFieldOptions	Placeholder string (Placeholder is caller copy.)		
 T	input	URLFieldOptions	Scheme, Placeholder, Error string (Scheme, Placeholder and Error are caller copy.)		
 T	input	UnderlineFieldOptions	Placeholder string (Placeholder is caller copy.)		
 T	input	UnitFieldOptions	Min, Max, Step float64 (Min, Max and Step bound the number.)		
@@ -3487,10 +3526,10 @@ T	motion	TransitionPanelOptions	Duration time.Duration (Duration is how long a p
 T	motion	TypewriterOptions	Every time.Duration (Every is the time per letter; 50 ms.)		
 T	motion	VerticalMarqueeOptions	Height float32 (Height is the window shown; t.Space(40) when zero.); Speed float32 (Speed is DIPs per second; t.Space(6) when zero.)		
 T	motion	WordRotateOptions	Every time.Duration (Every is how long each word shows; 2 s.); FontSize float32 (FontSize is the word size; the theme root size when zero.); FontWeight int (FontWeight is the word weight; 500 when zero.); Color ui.Color (Color is the word tone; the theme text token when zero.)		
+T	navigation	BreadcrumbsOptions	Max int (Max shows at most this many crumbs; 4 when zero.); More string (More names the menu holding the hidden crumbs.)		
 T	navigation	ClosableTabsOptions	Add, Close, Untitled string (Add names the add button; Close and Untitled format names.)		
 T	navigation	CollapsibleNavOptions	Collapse, Expand string (Collapse and Expand name the toggle button.)		
 T	navigation	CommanderOptions	Empty string (Empty shows when no command matches.)		
-T	navigation	CrumbsOptions	Max int (Max shows at most this many crumbs; 4 when zero.); More string (More names the menu holding the hidden crumbs.)		
 T	navigation	DrilldownOptions	Back string (Back names the row leading up.)		
 T	navigation	FilterBarOptions	Clear string (Clear names the clear-all button.)		
 T	navigation	FloatingNavOptions	After float32 (After is how far down the pill appears.)		
@@ -3527,6 +3566,7 @@ T	navigation	ViewSwitchOptions	List, Grid, Board string
 T	navigation	WizardNavOptions	Back, Next, Finish string		
 T	navigation	ZoomControlOptions	Min, Max, Step, FitTo float64; Out, In, Fit string		
 T	overlay	ActionSheetOptions	Cancel string		
+T	overlay	AlertDialogOptions	Buttons []string (Buttons lists the actions, left to right; "OK" when empty.); Destructive bool (Destructive marks the last button in the danger color.); OnChosen func(index int) (OnChosen receives the index tapped, 0-based.)		
 T	overlay	BottomSheetOptions	Heights []float32 (Heights are snap heights, rising; nil gives two.)		
 T	overlay	CoachmarkOptions	GotIt string (GotIt names the dismiss button.)		
 T	overlay	CommandPaletteOptions	Empty string (Empty shows when no command matches.)		
@@ -3735,6 +3775,18 @@ T	shop	UpsellOptions	Add, Added string
 T	shop	VariantStock	Name string; Stock int; Swatch ui.Color		
 T	shop	VariantsOptions	Color, Size, Stock string		
 T	shop	WishlistOptions	Save, Saved string		
+T	smithchart	Arc	CX, CY, R float64; From, To float64		
+T	smithchart	Circle	CX, CY, R float64		
+T	smithchart	Gamma	Re, Im float64		
+T	smithchart	Grid	Resistance []float64 (Resistance and Reactance are the values each family is drawn for, in); Reactance []float64		
+T	smithchart	Labels	Rings bool (Rings writes the wavelengths toward the generator round the edge, and); RimLoad bool (RimLoad adds the second column of the same scale, the wavelengths); RimDegrees bool; Resistance bool (Resistance numbers each ring where it crosses the axis, and); Reactance bool; FineGrid bool (FineGrid is the one thing in here that writes no figure: the dense net)		
+T	smithchart	Palette	Disk ui.Color (Disk is the face of the chart and Edge the rim it stops at.); Edge ui.Color; Ring ui.Color (Ring is the grid's own line and Axis the real axis drawn over it,); Axis ui.Color; Fine ui.Color (Fine is the dense net drawn under the named grid, paler than it so); Tick ui.Color (Tick is the rim's scale and Text the figures that name the rings.); Text ui.Color; Small ui.Color; Trace ui.Color (Trace is a measurement's line and Mark the point on it. Readout is); Mark ui.Color; Readout ui.Color; VSWR ui.Color; RingWidth float32 (Measures, in DIPs.); EdgeWidth float32; TraceWidth float32; MarkWidth float32; TickWidth float32; FineWidth float32; TextSize float32 (TextSize numbers the rings and Small the rim's scale, whose figures); SmallSize float32; Dot float32 (Dot is how large a point's mark is across.); RimTick float32 (RimTick and RimTickMajor are how far the rim's marks reach past the); RimTickMajor float32; RimReach float32 (RimReach is how far the first column of the rim's numbers is written); RimGap float32		
+T	smithchart	Point	Z Z; Name string (Name is what the caller calls it, written beside it: the chart knows); Color ui.Color (Color is the dot's own, where the caller has one to keep; left out,); VSWR bool (VSWR rings the chart through the point, which is what makes a standing)		
+T	smithchart	Props	Grid Grid; Labels Labels; Points []Point; Traces []Trace; View *View (View is the app's own memory of the chart: the reading the pointer is); Palette *Palette (Palette is the chart's look; left out, it follows the window's theme.); Label string (Label names the chart to assistive technology, in the app's language,); Rotate float64 (Rotate turns the whole chart about its centre, in degrees, clockwise as); OnPick func( Z) (OnPick is called with the impedance the pointer let go of, or the one)		
+T	smithchart	RimMark	Angle float64; Label string		
+T	smithchart	Trace	Name string; Points []Z; Color ui.Color		
+T	smithchart	View	Picked Z (Picked is where the pointer or the keys last put the reading, and); Shown bool; gamma Gamma; held bool; disk disk; keys ui.Handle		
+T	smithchart	Z	R, X float64		
 T	social	Badge	ID, Name, Icon, Detail string		
 T	social	BookmarkOptions	Save, Saved string		
 T	social	Comment	ID, Text, Time string; Author User; Replies []Comment		

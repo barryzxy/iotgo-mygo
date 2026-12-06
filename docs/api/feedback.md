@@ -104,6 +104,10 @@ LoadingVeil dims its content under a spinner while loading.
 
 Maintenance is a rocking tools icon and a message.
 
+### `Meter(c *ui.Context, label string; value float64; lo float64; hi float64; o MeterOptions)`
+
+Meter is a level bar for a reading within lo..hi, coloured by thresholds: it is
+
 ### `MorphLoader(c *ui.Context, label string)`
 
 MorphLoader is a solid tile that turns while its corners round from a square
@@ -128,9 +132,9 @@ OrbitLoader is a dot orbiting a ring.
 
 PixelLoader is a disc of tiny pixels rippling outward from the centre.
 
-### `ProgressBar(c *ui.Context, label string; value float64)`
+### `Progress(c *ui.Context, label string; value float64)`
 
-ProgressBar is a bar whose fill eases to the value.
+Progress is a bar whose fill eases to the value.
 
 ### `ProgressRing(c *ui.Context, label string; value float64; o ProgressRingOptions)`
 
@@ -184,9 +188,9 @@ SkeletonText is n sheen lines, the last one shorter.
 
 Snackbar is a dark action bar that slides up.
 
-### `Spin(c *ui.Context, label string; o SpinOptions)`
+### `Spinner(c *ui.Context, label string; o SpinnerOptions)`
 
-Spin is an arc turning around a faint ring.
+Spinner is an arc turning around a faint ring.
 
 ### `StepCount(c *ui.Context, step int; total int; o StepCountOptions)`
 
@@ -262,6 +266,8 @@ UploadProgress is file rows with bars that come and go.
 
 ### `type MaintenanceOptions { Title, Text string }`
 
+### `type MeterOptions { Warning float64 (Warning is the value from which the bar reads caution; zero leaves it unused.); Critical float64 (Critical is the value from which the bar reads danger; zero leaves it unused.) }`
+
 ### `type NotFoundOptions { Code, Title, Text, Home string (Code, Title, Text and Home default to English 404 copy.) }`
 
 ### `type OfflineStateOptions { Title, Text, Retry string }`
@@ -280,9 +286,9 @@ UploadProgress is file rows with bars that come and go.
 
 ### `type ServiceStatusOptions { States [3]string (States name the three states; English when zero.); Uptime string (Uptime writes the uptime percent; "%.2f%%" when empty.) }`
 
-### `type SpinOptions { Size SpinSize (Size picks small, medium or large; medium when zero.) }`
-
 ### `type SpinSize { uint8 }`
+
+### `type SpinnerOptions { Size SpinSize (Size picks small, medium or large; medium when zero.) }`
 
 ### `type StepCountOptions { Format string (Format writes step and total; "Step %d of %d".) }`
 

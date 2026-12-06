@@ -16,9 +16,9 @@ Check is a check box whose mark draws in.
 
 CheckCard is a selectable card with animated border and check.
 
-### `CheckGroup(c *ui.Context, labels []string; selected *[]string; o CheckGroupOptions)`
+### `CheckboxGroup(c *ui.Context, labels []string; selected *[]string; o CheckboxGroupOptions)`
 
-CheckGroup is checks under a parent that goes mixed.
+CheckboxGroup is checks under a parent that goes mixed.
 
 ### `ChipChoice(c *ui.Context, label string; options []string; selected *string)`
 
@@ -96,10 +96,6 @@ MuteToggle is a speaker that mutes and unmutes.
 
 NPS is a 0 to 10 scale; -1 is unanswered.
 
-### `NumberStepper(c *ui.Context, label string; value *float64; lo float64; hi float64; step float64; o NumberStepperOptions)`
-
-NumberStepper is minus and plus around a rolling value.
-
 ### `Option(c *ui.Context, label string; value string; selected *string)`
 
 Option is a radio whose dot scales in.
@@ -152,6 +148,18 @@ SlotPicker is time slot chips; taken ones dim.
 
 StarRating is previewing stars; the chosen star bounces.
 
+### `StepSlider(c *ui.Context, label string; value *float64; lo float64; hi float64; step float64; o StepSliderOptions)`
+
+StepSlider is a stepped slider with tick marks and labels.
+
+### `Stepper(c *ui.Context, label string; value *float64; lo float64; hi float64; step float64; o StepperOptions)`
+
+Stepper is minus and plus around a rolling value.
+
+### `Switch(c *ui.Context, label string; on *bool)`
+
+Switch is a pill toggle whose knob springs.
+
 ### `SwitchOnly(c *ui.Context, label string; on *bool)`
 
 SwitchOnly is a bare switch track with an accessibility label but no visible
@@ -159,14 +167,6 @@ SwitchOnly is a bare switch track with an accessibility label but no visible
 ### `Thumbs(c *ui.Context, label string; value *int; o ThumbsOptions)`
 
 Thumbs is votes of -1, 0 or 1; thumbs bounce.
-
-### `TickSlider(c *ui.Context, label string; value *float64; lo float64; hi float64; step float64; o TickSliderOptions)`
-
-TickSlider is a stepped slider with tick marks and labels.
-
-### `Toggle(c *ui.Context, label string; on *bool)`
-
-Toggle is a switch whose knob springs.
 
 ### `ToggleRow(c *ui.Context, title string; description string; on *bool)`
 
@@ -210,7 +210,7 @@ YesNo is joined buttons; -1 unanswered, 0 no, 1 yes.
 
 ## 类型
 
-### `type CheckGroupOptions { AllLabel string (AllLabel names the parent check; "Select all" when empty.) }`
+### `type CheckboxGroupOptions { AllLabel string (AllLabel names the parent check; "Select all" when empty.) }`
 
 ### `type DayTogglesOptions { Letters, Names [7]string (Letters show and Names name the days, Sunday first.) }`
 
@@ -228,8 +228,6 @@ YesNo is joined buttons; -1 unanswered, 0 no, 1 yes.
 
 ### `type NPSOptions { Low, High string (Low and High caption the ends; "Not likely", "Very likely".) }`
 
-### `type NumberStepperOptions { Format string (Format writes the value; "%.0f" when empty.); Decrease, Increase string (Decrease and Increase format the button names; "Decrease %s".) }`
-
 ### `type PickNOptions { Refused func() (Refused runs when a choice past n is refused.) }`
 
 ### `type Plan { Name, Price, Period, Note string }`
@@ -246,11 +244,13 @@ YesNo is joined buttons; -1 unanswered, 0 no, 1 yes.
 
 ### `type StarRatingOptions { Max int (Max is the number of stars; 5 when zero.) }`
 
+### `type StepSliderOptions { Labels []string (Labels name each tick; the values when empty.) }`
+
+### `type StepperOptions { Format string (Format writes the value; "%.0f" when empty.); Decrease, Increase string (Decrease and Increase format the button names; "Decrease %s".) }`
+
 ### `type Swatch { Name string; Color ui.Color }`
 
 ### `type ThumbsOptions { Up, Down string (Up and Down name the buttons; "Helpful", "Not helpful".) }`
-
-### `type TickSliderOptions { Labels []string (Labels name each tick; the values when empty.) }`
 
 ### `type Tile { Label, Icon string }`
 

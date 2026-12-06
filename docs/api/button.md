@@ -100,6 +100,10 @@ LoadingButton shows a spinner and disables while busy.
 
 MagneticButton leans toward the pointer and springs back.
 
+### `MenuButton(c *ui.Context, label string; build func(m *ui.Menu))`
+
+MenuButton is a labeled button that opens the menu build writes.
+
 ### `MoreButton(c *ui.Context, label string; targets []string; selected *int)`
 
 MoreButton shows three dots and opens a menu.
@@ -184,9 +188,9 @@ TextButton is an inline text action with animated color.
 
 ThemeToggle swaps sun and moon with a turn.
 
-### `ToggleButton(c *ui.Context, label string; on *bool)`
+### `Toggle(c *ui.Context, label string; on *bool)`
 
-ToggleButton stays pressed with an animated tint.
+Toggle stays pressed with an animated tint.
 
 ### `UndoButton(c *ui.Context, label string; o UndoButtonOptions)`
 

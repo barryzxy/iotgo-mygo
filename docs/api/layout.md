@@ -4,6 +4,14 @@
 
 ## 组件
 
+### `Accordion(c *ui.Context, fn func())`
+
+Accordion stacks AccordionItems inside one bordered shell.
+
+### `AccordionItem(c *ui.Context, title string; open *bool; fn func())`
+
+AccordionItem is a section of an Accordion: a header that folds
+
 ### `AppFrame(c *ui.Context, top func(); content func(); status func())`
 
 AppFrame stacks top bar, content, status bar; bars slide.
@@ -23,6 +31,10 @@ Bar rows start, center and end slots; nil stays empty.
 ### `Bento(c *ui.Context, columns int; tiles []BentoTile)`
 
 Bento is a grid of spanning tiles; tiles lift.
+
+### `BlockStack(c *ui.Context, content func())`
+
+BlockStack 竖排一组页面块（标题、页签条、工具条、表格），块与块的缝取
 
 ### `Board(c *ui.Context, columns []func())`
 
@@ -47,6 +59,10 @@ Cluster wraps items aligned Start, Center or End; items glide.
 ### `Collapse(c *ui.Context, open bool; content func())`
 
 Collapse shows content while open; its height springs.
+
+### `Collapsible(c *ui.Context, title string; open *bool; content func())`
+
+Collapsible folds content under a title; chevron turns.
 
 ### `Columns(c *ui.Context, items []func())`
 
@@ -123,10 +139,6 @@ PageFooter is a muted footer row; it fades in.
 ### `PageHeader(c *ui.Context, title string; o PageHeaderOptions)`
 
 PageHeader shows a title, subtitle and actions; title slides in.
-
-### `Pane(c *ui.Context, title string; open *bool; content func())`
-
-Pane folds content under a title; chevron turns.
 
 ### `Panel(c *ui.Context, content func())`
 
@@ -220,6 +232,10 @@ StickyHeader tops a scroll; its shadow fades in once scrolled.
 ### `Tiles(c *ui.Context, size float32; items []func())`
 
 Tiles lays square tiles in a wrapping grid; tiles lift.
+
+### `Toolbar(c *ui.Context, fn func())`
+
+Toolbar is the design system's action row for the controls fn builds, the styled
 
 ### `VDivider(c *ui.Context, )`
 

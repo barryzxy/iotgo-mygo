@@ -28,6 +28,10 @@ BackLink is an arrow and label; hover nudges it.
 
 BottomTabs are mobile tabs; the active icon bounces.
 
+### `Breadcrumbs(c *ui.Context, label string; path []string; chosen *int; o BreadcrumbsOptions)`
+
+Breadcrumbs is a path; its middle folds away.
+
 ### `ClosableTabs(c *ui.Context, label string; names *[]string; active *int; o ClosableTabsOptions)`
 
 ClosableTabs are card tabs that close and add.
@@ -39,10 +43,6 @@ CollapsibleNav folds a side nav to icons.
 ### `Commander(c *ui.Context, label string; commands []string; chosen *int; o CommanderOptions)`
 
 Commander is a searchable command list; the highlight slides.
-
-### `Crumbs(c *ui.Context, label string; path []string; chosen *int; o CrumbsOptions)`
-
-Crumbs is a path; its middle folds away.
 
 ### `DockBar(c *ui.Context, label string; apps []NavItem; opened *int)`
 
@@ -234,13 +234,13 @@ ZoomControl is minus, a rolling percent, plus and fit.
 
 ## 类型
 
+### `type BreadcrumbsOptions { Max int (Max shows at most this many crumbs; 4 when zero.); More string (More names the menu holding the hidden crumbs.) }`
+
 ### `type ClosableTabsOptions { Add, Close, Untitled string (Add names the add button; Close and Untitled format names.) }`
 
 ### `type CollapsibleNavOptions { Collapse, Expand string (Collapse and Expand name the toggle button.) }`
 
 ### `type CommanderOptions { Empty string (Empty shows when no command matches.) }`
-
-### `type CrumbsOptions { Max int (Max shows at most this many crumbs; 4 when zero.); More string (More names the menu holding the hidden crumbs.) }`
 
 ### `type DrilldownOptions { Back string (Back names the row leading up.) }`
 

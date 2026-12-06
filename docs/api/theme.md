@@ -8,6 +8,10 @@
 
 Apply 就地把 For 的结果装到 Context 上。装同一份主题是空操作，
 
+### `BlockGap(c *ui.Context, )`
+
+BlockGap 返回页面块与块竖排时应当留的间距（DIP，已按密度缩放）。
+
 ### `ControlGap(c *ui.Context, )`
 
 ControlGap 返回竖排控件之间应当留的间距（DIP）。列里堆两个按钮时把它交给

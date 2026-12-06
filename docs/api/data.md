@@ -44,10 +44,6 @@ CompareTable shows features across plans; checks draw in.
 
 DataCards lays records out as cards in a grid.
 
-### `DataTable(c *ui.Context, label string; cols []Column; n int; sort *ui.SortOrder; cell func(row col int); o DataTableOptions)`
-
-DataTable sorts on header clicks; caller orders rows.
-
 ### `DensitySwitch(c *ui.Context, label string; d *Density; o DensitySwitchOptions)`
 
 DensitySwitch picks compact, default or roomy rows.
@@ -192,6 +188,10 @@ StatList shows label and value rows; values roll.
 
 SwipeList rows swipe right to archive, left to delete.
 
+### `Table(c *ui.Context, label string; cols []Column; n int; sort *ui.SortOrder; cell func(row col int); o TableOptions)`
+
+Table sorts on header clicks; caller orders rows.
+
 ### `TableFooter(c *ui.Context, total int; page *int; size *int; o TableFooterOptions)`
 
 TableFooter picks page size and pages from 0.
@@ -245,8 +245,6 @@ VirtualList builds rows in view; chosen may be nil.
 ### `type ColumnMapperOptions { Skip string (Skip names leaving a column unmapped.); Map string (Map names a column's menu; it takes the column.) }`
 
 ### `type CompareTableOptions { Yes, No string (Yes and No name the marks.) }`
-
-### `type DataTableOptions { Empty string (Empty shows while there are no rows.); Height float32 (Height scrolls the rows within it; zero shows them all.); State *ui.ListState (State keeps the choice and the offset outside the frame, e.g. across); Fill bool (Fill virtualizes rows into the room the table is given. Height wins.); Picked func(row int) (Picked reports the row chosen in this frame.); Submitted func(row int) (Submitted reports Enter or a double click on the chosen row.) }`
 
 ### `type Density { uint8 }`
 
@@ -350,6 +348,8 @@ VirtualList builds rows in view; chosen may be nil.
 
 ### `type TableFooterOptions { Sizes []int (Sizes offered; nil gives 10, 25, 50.); Rows, Range, Prev, Next string (Range takes first, last and total rows.) }`
 
+### `type TableOptions { Empty string (Empty shows while there are no rows.); Height float32 (Height scrolls the rows within it; zero shows them all.); State *ui.ListState (State keeps the choice and the offset outside the frame, e.g. across); Fill bool (Fill virtualizes rows into the room the table is given. Height wins.); Picked func(row int) (Picked reports the row chosen in this frame.); Submitted func(row int) (Submitted reports Enter or a double click on the chosen row.) }`
+
 ### `type TableToolbarOptions { Search, Filters, Columns, Density string; Densities [3]string (Densities label compact, default and roomy.) }`
 
 ### `type Tag { Text string; Weight float64 }`
@@ -366,7 +366,7 @@ VirtualList builds rows in view; chosen may be nil.
 
 ### `type VersionListOptions { Restore, Current string (Restore names the button; Current marks the live one.) }`
 
-### `type VirtualListOptions { Height float32 (Height of the list; zero gives the default.); State *ui.ListState (State keeps the list's own scroll, row identity and selection in the); RowPadding theme.Inset (RowPadding overrides the per-row inset (default theme.InsetRow).) }`
+### `type VirtualListOptions { Height float32 (Height of the list; zero gives the default.); State *ui.ListState (State keeps the list's own scroll, row identity and selection in the); RowPadding theme.Inset (RowPadding overrides the per-row inset (default theme.InsetRow).); KeepAccent bool (KeepAccent paints the chosen row in the accent whatever holds the) }`
 
 ## 常量
 

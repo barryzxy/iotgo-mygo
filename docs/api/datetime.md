@@ -28,6 +28,10 @@ BirthdayPicker is day, month and year selects.
 
 BusinessHours sets open and close times for each weekday.
 
+### `Calendar(c *ui.Context, date *time.Time; o CalendarOptions)`
+
+Calendar picks a day; months slide as they change.
+
 ### `CalendarHeat(c *ui.Context, label string; from time.Time; counts []int; o CalendarHeatOptions)`
 
 CalendarHeat shades day cells by count, one column per week.
@@ -44,13 +48,13 @@ CronField edits five cron fields and summarizes them.
 
 DateBadge shows month over day on a leaf that flips.
 
+### `DateInput(c *ui.Context, label string; date *time.Time)`
+
+DateInput is a field opening MyGo's calendar; it rises in.
+
 ### `DateNav(c *ui.Context, day *time.Time; o DateNavOptions)`
 
 DateNav steps a date back, to today, or forward.
-
-### `DatePicker(c *ui.Context, label string; date *time.Time)`
-
-DatePicker is a field opening MyGo's calendar; it rises in.
 
 ### `DatePill(c *ui.Context, day time.Time)`
 
@@ -99,10 +103,6 @@ HolidayList lists dated rows; today's row is marked.
 ### `MiniCalendar(c *ui.Context, date *time.Time; marks []time.Time; o MiniCalendarOptions)`
 
 MiniCalendar is a compact month; marked days carry a dot.
-
-### `MonthCalendar(c *ui.Context, date *time.Time; o MonthCalendarOptions)`
-
-MonthCalendar picks a day; months slide as they change.
 
 ### `MonthPicker(c *ui.Context, date *time.Time; o MonthPickerOptions)`
 
@@ -200,6 +200,8 @@ ZoneSelect picks a time zone from a filtered list.
 
 ### `type CalendarHeatOptions { Caption string (Caption formats a hovered day's count and date.) }`
 
+### `type CalendarOptions { Previous, Next string (Previous and Next name the month buttons.) }`
+
 ### `type CountdownOptions { Start, Pause, Reset string (Start, Pause and Reset are button copy.) }`
 
 ### `type CronFieldOptions { Names [5]string (Names label the five fields, minute first.); Every, Invalid string (Every summarizes all stars; Invalid formats a bad field.) }`
@@ -233,8 +235,6 @@ ZoneSelect picks a time zone from a filtered list.
 ### `type Hours { Open bool; From, To time.Duration }`
 
 ### `type MiniCalendarOptions { Previous, Next string (Previous and Next name the month buttons.) }`
-
-### `type MonthCalendarOptions { Previous, Next string (Previous and Next name the month buttons.) }`
 
 ### `type MonthPickerOptions { Previous, Next string (Previous and Next name the year buttons.) }`
 

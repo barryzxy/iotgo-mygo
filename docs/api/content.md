@@ -68,6 +68,10 @@ LinkCard is a titled link with a description; cue Tap.
 
 Markdown is a styled view of Markdown text.
 
+### `MarkdownStream(c *ui.Context, src string; o MarkdownStreamOptions)`
+
+MarkdownStream shows Markdown still being written, revealing it block by
+
 ### `PrevNext(c *ui.Context, pages []string; current *int; o PrevNextOptions)`
 
 PrevNext steps to a neighboring page; cue Tap.
@@ -148,7 +152,9 @@ WasHelpful asks yes or no about a page; cue Pop.
 
 ### `type LinkCardOptions { Icon, Host string }`
 
-### `type MarkdownOptions { Title string }`
+### `type MarkdownOptions { Title string; Theme *markdown.Theme (Theme replaces the renderer look; nil follows the window theme.); Extensions parser.Extensions (Extensions picks the syntax read beyond CommonMark.); Frontmatter bool (Frontmatter shows a leading YAML block as a foldable box.); OnLink func(url string) (OnLink handles clicks on a link; nil opens as ui.Link does.); LinkMenu func(m *ui.Menu, url string) (LinkMenu builds the context menu of a link to url.); LinkIcon func(dest string, size float32) (markdown.InlineObject, bool) (LinkIcon draws an object at the start of a link's text.); LinkColor func(dest string) (markdown.Color, bool) (LinkColor colors a link to dest in place of the theme's link color.); LoadImage func(url string) (ui.ImageSource, error) (LoadImage resolves image urls; markdown.FileImages loads files.); OnTask func(line int, checked bool) (OnTask makes task boxes live: source line and state asked for.); CodeBlock func(c *ui.Context, b *markdown.CodeBlockView) (CodeBlock builds fences in place of the default one.); Code map[string]func(c *ui.Context, b *markdown.CodeBlockView) (Code builds fences of the languages it lists, as "mermaid".); WrapCode bool (WrapCode wraps code lines rather than scrolling them sideways.); Math func(c *ui.Context, tex string) (Math builds display-math blocks from their TeX.); HTML func(c *ui.Context, html string) (HTML builds HTML blocks from their source.); Anchor string (Anchor scrolls to the heading of this slug on first show.); Reveal *markdown.Reveal (Reveal tunes the fade cadence of MarkdownStream only.) }`
+
+### `type MarkdownStreamOptions { MarkdownOptions }`
 
 ### `type PrevNextOptions { Prev, Next string }`
 

@@ -32,9 +32,9 @@ CardNumberField groups card digits and swaps its brand icon.
 
 ClearableField shows a clear button while text is present.
 
-### `ComboField(c *ui.Context, label string; selected *string; options []string)`
+### `Combobox(c *ui.Context, label string; selected *string; options []string)`
 
-ComboField is a styled combobox with a scaling popup.
+Combobox is a styled combobox with a scaling popup.
 
 ### `CommandInput(c *ui.Context, label string; value *string; commands []string)`
 
@@ -55,6 +55,10 @@ CurrencyField prefixes currency and rounds to cents on blur.
 ### `DebouncedSearch(c *ui.Context, label string; query *string; reported *string; o DebouncedSearchOptions)`
 
 DebouncedSearch reports a query after a pause.
+
+### `EditableText(c *ui.Context, value *string; o EditableTextOptions)`
+
+EditableText turns text into an input and saves with Enter.
 
 ### `EditableTitle(c *ui.Context, value *string; o EditableTitleOptions)`
 
@@ -80,6 +84,10 @@ FilledField is a filled field whose color animates.
 
 FilterSearch has a search field with toggleable filter chips.
 
+### `FindBar(c *ui.Context, open *bool; query *string; matches int; current *int; o FindBarOptions)`
+
+FindBar is the styled sibling of ui.FindBar: while open is true it draws a query
+
 ### `FloatingLabel(c *ui.Context, label string; value *string; o FloatingLabelOptions)`
 
 FloatingLabel floats its label on focus or value.
@@ -91,10 +99,6 @@ IBANField groups by four and validates the checksum.
 ### `IPField(c *ui.Context, value *string; o IPFieldOptions)`
 
 IPField edits four octets and validates their range.
-
-### `InlineEdit(c *ui.Context, value *string; o InlineEditOptions)`
-
-InlineEdit turns text into an input and saves with Enter.
 
 ### `InputGroup(c *ui.Context, labels []string; values []*string; actionLabel string)`
 
@@ -180,13 +184,13 @@ RegexField shows a match count for a pattern and sample.
 
 RichEditor is a rich text editor with a styled toolbar.
 
+### `SearchField(c *ui.Context, value *string; o SearchFieldOptions)`
+
+SearchField has a search icon, clear button and Escape clearing.
+
 ### `SearchHistory(c *ui.Context, query *string; history *[]string; o SearchHistoryOptions)`
 
 SearchHistory keeps recent searches below its input.
-
-### `SearchInput(c *ui.Context, value *string; o SearchInputOptions)`
-
-SearchInput has a search icon, clear button and Escape clearing.
 
 ### `SignaturePad(c *ui.Context, o SignaturePadOptions)`
 
@@ -195,10 +199,6 @@ SignaturePad draws pointer strokes and clears them.
 ### `SlugField(c *ui.Context, title string; slug *string; locked *bool; o SlugFieldOptions)`
 
 SlugField derives a slug from a title until locked.
-
-### `TagInput(c *ui.Context, tags *[]string; draft *string; o TagInputOptions)`
-
-TagInput adds chips with Enter or comma.
 
 ### `TemplateField(c *ui.Context, label string; value *string; variables []string; o TemplateFieldOptions)`
 
@@ -222,6 +222,10 @@ if field.Submitted() {
 	a.connect()
 }
 ```
+
+### `TokenField(c *ui.Context, tags *[]string; draft *string; o TokenFieldOptions)`
+
+TokenField adds chips with Enter or comma.
 
 ### `URLField(c *ui.Context, label string; value *string; o URLFieldOptions)`
 
@@ -263,6 +267,8 @@ VerifyField has a send button with a countdown.
 
 ### `type DebouncedSearchOptions { Placeholder, Searching string (Placeholder and Searching are copy; Delay defaults to 300 ms.); Delay time.Duration }`
 
+### `type EditableTextOptions { Placeholder string (Placeholder shows while the value is empty.) }`
+
 ### `type EditableTitleOptions { Placeholder string (Placeholder shows while the title is empty.) }`
 
 ### `type EmailFieldOptions { Placeholder, Error string (Placeholder and Error are caller copy.) }`
@@ -275,13 +281,13 @@ VerifyField has a send button with a countdown.
 
 ### `type FilterSearchOptions { Placeholder string (Placeholder is caller copy.) }`
 
+### `type FindBarOptions { Placeholder string (Placeholder is the query field's empty text (caller copy).); Prev, Next, Done string (Prev, Next and Done label the steppers and the close button.); Of string (Of joins position and total in the counter, as "3 of 12".); NoMatches string (NoMatches shows when a non-empty query finds nothing (caller copy).) }`
+
 ### `type FloatingLabelOptions { Placeholder string (Placeholder is used while the value is empty.) }`
 
 ### `type IBANFieldOptions { Label, Error string (Label and Error are caller copy.) }`
 
 ### `type IPFieldOptions { Label, Placeholder, Error string (Label, Placeholder and Error are caller copy.) }`
-
-### `type InlineEditOptions { Placeholder string (Placeholder shows while the value is empty.) }`
 
 ### `type IntegerFieldOptions { Min, Max int (Min and Max bound the value.); Step int (Step is what an arrow moves by; 1 when empty.); Help, Error string (Help and Error are caller copy.) }`
 
@@ -315,15 +321,13 @@ VerifyField has a send button with a countdown.
 
 ### `type RegexFieldOptions { Label, Error, Matches string (Label, Error and Matches are caller copy.) }`
 
-### `type SearchHistoryOptions { Placeholder, Empty string (Placeholder and Empty are caller copy.) }`
+### `type SearchFieldOptions { Placeholder string (Placeholder is caller copy.) }`
 
-### `type SearchInputOptions { Placeholder string (Placeholder is caller copy.) }`
+### `type SearchHistoryOptions { Placeholder, Empty string (Placeholder and Empty are caller copy.) }`
 
 ### `type SignaturePadOptions { Width, Height float32 (Width and Height size the pad; Clear labels its action.); Clear string }`
 
 ### `type SlugFieldOptions { Label string (Label is caller copy.) }`
-
-### `type TagInputOptions { Placeholder string (Placeholder is caller copy.) }`
 
 ### `type TemplateFieldOptions { Placeholder, Insert string (Placeholder and Insert are caller copy.) }`
 
@@ -332,6 +336,8 @@ VerifyField has a send button with a countdown.
 ### `type TextFieldOptions { Placeholder, Help, Error string (Placeholder, Help and Error are caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name inside the field.); Buffer *ui.TextBuffer (Buffer edits indexed text in place of value.); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.) }`
 
 ### `type TextInputOptions { Placeholder string (Placeholder is what an empty field shows; caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name painted inside the field. It is); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.) }`
+
+### `type TokenFieldOptions { Placeholder string (Placeholder is caller copy.) }`
 
 ### `type URLFieldOptions { Scheme, Placeholder, Error string (Scheme, Placeholder and Error are caller copy.) }`
 

@@ -20,6 +20,14 @@ ColorBlind shows colors as color-blind eyes see them.
 
 ColorName shows the nearest of names for value; it cross-fades.
 
+### `ColorPicker(c *ui.Context, label string; value *ui.Color)`
+
+ColorPicker is a color field opening MyGo's picker.
+
+### `ColorWell(c *ui.Context, label string; value *ui.Color)`
+
+ColorWell is a swatch button that opens MyGo's picker.
+
 ### `Contrast(c *ui.Context, fg ui.Color; bg ui.Color; o ContrastOptions)`
 
 Contrast shows fg on bg, its ratio and marks.
@@ -56,10 +64,6 @@ OklchFields edits lightness, chroma and hue, noting sRGB's edge.
 
 Palette shows shades of base's hue; they grow in.
 
-### `Picker(c *ui.Context, label string; value *ui.Color)`
-
-Picker is a color field opening MyGo's picker.
-
 ### `RGBFields(c *ui.Context, label string; value *ui.Color; o RGBFieldsOptions)`
 
 RGBFields edits red, green and blue; the swatch follows.
@@ -79,10 +83,6 @@ SwatchGrid picks one of its colors; the chosen one rings.
 ### `ThemePreview(c *ui.Context, label string; th *ui.Theme)`
 
 ThemePreview draws a small window in th; colors animate.
-
-### `Well(c *ui.Context, label string; value *ui.Color)`
-
-Well is a swatch button that opens MyGo's picker.
 
 ## 类型
 
