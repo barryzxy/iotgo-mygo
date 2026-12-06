@@ -1,6 +1,10 @@
 package hotkey
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/egoist/mygo/ui"
+)
 
 // Shape 是键形，决定一个快捷键画在哪里：单键进控件脸，组合键走悬浮。
 // 全库的分档判定只有这一处，组件不得自己数加号。
@@ -31,6 +35,24 @@ func Kind(keys string) Shape {
 
 // IsBare 报告键串是否为无修饰单键。裸键的派发要额外的文本焦点守卫，见 Bindings。
 func IsBare(keys string) bool { return Kind(keys) == ShapeBare }
+
+// EditsField 报告一个裸键落在「正在打字」的焦点上时，会不会动到那个字段。
+//
+// Context.FocusTakesText 是 Web 那条「单键快捷键要让路」的闸，可它只看焦点吃不吃
+// 得下文本，不看按下的是哪个键：F1 既写不进内容也挪不动光标，却照样被让掉——为了一
+// 台输入框把整个窗口的功能键关掉，界面上还看不出原因。所以派发前先问这一句。
+//
+// 只有功能键与 Insert 是让路的例外：它们只发命令。其余一律让，宁可动作不触发——
+// 字母数字标点会写进内容，方向键与 Home/End 会挪光标，回车会提交，空格会被当字打，
+// Escape 与退格删除可能正被输入法或字段自己用着。拿不准的键按会让路处理：误触一次
+// 动作比丢一个字符好查。
+func EditsField(key ui.Key) bool {
+	switch {
+	case key >= ui.KeyF1 && key <= ui.KeyF12, key == ui.KeyInsert:
+		return false
+	}
+	return true
+}
 
 // Plain 把键串渲染成一行纯文本（Other 上 "Ctrl+Shift+K"，Apple 上 "⇧⌘K"），
 // 给 tooltip、无障碍名与日志用。键帽渲染走 Caps，两者读同一份名字表。

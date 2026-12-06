@@ -105,6 +105,34 @@ func TestBindingsBareKeyYieldsToText(t *testing.T) {
 	}
 }
 
+// 让路只针对会动到字段的键：焦点在输入框里时 F1 仍该应答，否则左栏一排输入框
+// 能让整个窗口的功能键失灵，而界面上看不出任何原因。
+func TestBindingsFunctionKeysAnswerWhileTyping(t *testing.T) {
+	hits, letters := 0, 0
+	b := NewBindings(
+		Action{ID: "help", Default: "f1", Run: func() { hits++ }},
+		Action{ID: "new", Default: "n", Run: func() { letters++ }},
+	)
+	text := ""
+	tt := ui.NewTester(func(c *ui.Context) {
+		ui.Column(c).Children(func() {
+			ui.TextInput(c, &text).AutoFocus()
+			b.Dispatch(c)
+		})
+	}, 300, 200)
+	tt.Frame()
+	tt.Key(0, ui.KeyF1)
+	tt.Frame()
+	if hits != 1 {
+		t.Fatalf("焦点在输入框时 F1 跑了 %d 次，功能键不该让路", hits)
+	}
+	tt.TypeKey(0, ui.KeyN, "n")
+	tt.Frame()
+	if letters != 0 || text != "n" {
+		t.Fatalf("打字母该进框而不是触发裸键，跑了 %d 次、框里是 %q", letters, text)
+	}
+}
+
 // Enabled 为假时动作既不听键，也不该在清单里显示成可用——这里只守住前者。
 func TestBindingsDispatchSkipsDisabled(t *testing.T) {
 	runs, on := 0, false

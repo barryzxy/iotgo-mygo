@@ -140,7 +140,8 @@ func (b *Bindings) Conflicts(id, keys string) []string {
 //
 // 三道守卫按 MyGo 的口径来：模态在后面时 Context.Shortcut 本就不应答，
 // 所以根视图的派发会被对话框天然挡住；裸键在焦点吃文本时让路，否则输入
-// 框里打 n 就成「新建」了；未开 Repeat 的动作不吃自动重复，按住不会抖。
+// 框里打 n 就成「新建」了，但功能键不在此列，见 EditsField；未开 Repeat 的
+// 动作不吃自动重复，按住不会抖。
 func (b *Bindings) Dispatch(c *ui.Context) string {
 	fired := ""
 	for _, a := range b.order {
@@ -149,7 +150,7 @@ func (b *Bindings) Dispatch(c *ui.Context) string {
 		if !ok || !a.Available() || a.Run == nil {
 			continue
 		}
-		if mods == 0 && c.FocusTakesText() {
+		if mods == 0 && c.FocusTakesText() && EditsField(key) {
 			continue
 		}
 		if c.Shortcut(mods, key) {
