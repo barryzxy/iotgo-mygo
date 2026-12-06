@@ -1,6 +1,8 @@
 package components
 
 import (
+	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
@@ -121,6 +123,7 @@ func HotkeyInput(c *ui.Context, value *string, p HotkeyInputOptions) ui.Element 
 				// Esc 取消当前录制，不写入。
 				if ev.Key == ui.KeyEscape && ev.Mods == 0 {
 					rec.invalid, rec.conflict = false, false
+					sound.Play(sound.Close)
 					return true
 				}
 				keys, ok := FormatHotkey(ev.Mods, ev.Key, p.Platform)
@@ -132,14 +135,17 @@ func HotkeyInput(c *ui.Context, value *string, p HotkeyInputOptions) ui.Element 
 				switch {
 				case rec.invalid:
 					// 单独修饰键，不写入，显示提示。
+					// 组合还没录完，此时不出声。
 				case slices.Contains(p.Conflicts, keys) && keys != p.ResetValue:
 					rec.conflict = true
+					sound.Play(sound.Error)
 					if p.OnConflict != nil {
 						p.OnConflict(keys)
 					}
 				default:
 					*value = keys
 					rec.invalid, rec.conflict = false, false
+					sound.Play(sound.Select)
 				}
 				return true
 			})
@@ -161,29 +167,30 @@ func HotkeyInput(c *ui.Context, value *string, p HotkeyInputOptions) ui.Element 
 			ui.Row(c).Gap(2).MarginEnd(-4).Shrink(0).AlignItems(ui.Center).Children(func() {
 				if p.ResetValue != "" && *value != p.ResetValue {
 					// 恢复默认按钮：小图标文字按钮，使用 ButtonBase 保持键盘可访问性。
-					btn := ui.ButtonBase(c.Key("reset")).
+					btn := kit.Press(ui.ButtonBase(c.Key("reset")).
 						Label(w.Reset).Tooltip(w.Reset).
 						Padding(2, 6).Radius(max(2, t.Radius-2)).
-						FontSize(12).TextColor(t.TextMuted).Cursor(ui.CursorPointer)
+						FontSize(12).TextColor(t.TextMuted).Cursor(ui.CursorPointer))
 					if btn.Hovered() {
 						btn.Background(t.Text.Alpha(0.07))
 					}
 					btn.Children(func() { ui.Icon(c, lucide.RotateCcw()).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
-					if btn.Clicked() {
+					if kit.Clicked(btn, sound.Select) {
 						*value = p.ResetValue
 						rec.invalid, rec.conflict = false, false
 					}
 				}
 				if p.AllowClear {
-					btn := ui.ButtonBase(c.Key("clear")).
+					btn := kit.Press(ui.ButtonBase(c.Key("clear")).
 						Label(w.Clear).Tooltip(w.Clear).
 						Padding(2, 6).Radius(max(2, t.Radius-2)).
-						FontSize(12).TextColor(t.TextMuted).Cursor(ui.CursorPointer)
+						FontSize(12).TextColor(t.TextMuted).Cursor(ui.CursorPointer))
 					if btn.Hovered() {
 						btn.Background(t.Text.Alpha(0.07))
 					}
 					btn.Children(func() { ui.Icon(c, lucide.X()).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
-					if btn.Clicked() {
+					// 清空走 Close，与 search_field 的清除键同一个说法。
+					if kit.Clicked(btn, sound.Close) {
 						*value = ""
 						rec.invalid, rec.conflict = false, false
 					}
