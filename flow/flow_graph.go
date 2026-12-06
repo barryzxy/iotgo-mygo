@@ -23,7 +23,7 @@ type FlowNode struct {
 	Busy bool
 	// Ports, when set, replaces the In/Out handles with named sockets on
 	// chosen sides; empty keeps the legacy left-in, right-out behaviour.
-	Ports []Port
+	Ports []Socket
 	// Variant sets the node's visual role; Base is the ordinary box.
 	Variant NodeVariant
 	// Subtitle is a dimmer second line drawn under the label.
@@ -34,16 +34,12 @@ type FlowNode struct {
 	Fields []NodeField
 }
 
-// PortSide names the node edge a socket sits on.
-type PortSide int
-
-// The four edges a socket can attach to.
-const (
-	SideLeft PortSide = iota
-	SideRight
-	SideTop
-	SideBottom
-)
+// PortSide names the node edge a socket sits on. It is the screen's Side:
+// a socket and a link's end attach to
+// an edge the same way, and both enums
+// were written in the same order, so one name serves the pair. The screen
+// adds SideCenter, which a socket never uses.
+type PortSide = Side
 
 // PortKind is a socket's direction.
 type PortKind int
@@ -55,7 +51,7 @@ const (
 )
 
 // Port is one connection socket on a node edge; edges name it by ID.
-type Port struct {
+type Socket struct {
 	// ID is unique within the node and referenced by FlowEdge ends.
 	ID string
 	// Kind marks the socket as an input or an output.
@@ -129,7 +125,7 @@ func (g *FlowGraph) apply(s flowSnapshot) {
 func copyNodes(src []FlowNode) []FlowNode {
 	out := make([]FlowNode, len(src))
 	for i, n := range src {
-		n.Ports = append([]Port(nil), n.Ports...)
+		n.Ports = append([]Socket(nil), n.Ports...)
 		n.Fields = append([]NodeField(nil), n.Fields...)
 		out[i] = n
 	}

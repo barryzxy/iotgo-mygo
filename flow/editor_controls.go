@@ -63,10 +63,18 @@ func EditorControls(c *ui.Context, st *EditorState, o EditorControlsOptions) (ro
 }
 
 // controlBtn draws one square button that only edits shared state.
+//
+// The glyph is what the eye gets and the
+// tip is what the screen reader and a
+// test get, since a node's Label names it for assistive technology and paints
+// nothing: a button that only sets Label is an empty square.
 func controlBtn(c *ui.Context, glyph, tip string, run func()) {
 	t := c.Theme()
-	btn := ui.ButtonBase(c).Size(24, 24).Radius(t.Radius * 0.6).Center().Label(glyph).
+	btn := ui.ButtonBase(c).Size(24, 24).Radius(t.Radius * 0.6).Center().Label(tip).
 		Tooltip(tip).Cursor(ui.CursorPointer)
+	btn.Children(func() {
+		ui.Text(c, glyph).TextColor(t.Text)
+	})
 	if btn.Hovered() {
 		btn.Background(t.SurfaceHover)
 	}

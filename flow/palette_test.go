@@ -6,7 +6,7 @@ import "testing"
 // 否则 SpawnFromTemplate 的前缀会撞。
 func TestDefaultPaletteKindsUnique(t *testing.T) {
 	seen := map[string]bool{}
-	for _, tpl := range DefaultPalette() {
+	for _, tpl := range NodeTemplates() {
 		if tpl.Kind == "" || seen[tpl.Kind] {
 			t.Fatalf("Kind 空或重复：%q", tpl.Kind)
 		}

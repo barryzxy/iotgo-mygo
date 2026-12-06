@@ -15,7 +15,7 @@ func TestSaveLoadJSONRoundTrip(t *testing.T) {
 		ID: "a", Label: "Alpha", X: 10, Y: 20, W: 120, H: 60,
 		In: true, Out: true, Status: theme.StatusSuccess, Busy: true,
 		Variant: NodeGroup, Subtitle: "sub", Accent: ui.Color{R: 13, G: 148, B: 136, A: 255},
-		Ports:  []Port{{ID: "in", Kind: PortInput, Side: SideTop}, {ID: "out", Kind: PortOutput, Side: SideBottom}},
+		Ports:  []Socket{{ID: "in", Kind: PortInput, Side: SideTop}, {ID: "out", Kind: PortOutput, Side: SideBottom}},
 		Fields: []NodeField{{Label: "rows", Value: "12"}},
 	})
 	g.AddNode(FlowNode{ID: "b", Label: "Beta"})

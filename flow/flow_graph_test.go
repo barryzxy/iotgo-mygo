@@ -100,12 +100,12 @@ func TestFlowGraphHitPort(t *testing.T) {
 // multiNode returns a graph whose nodes declare named sockets on several sides.
 func multiNode() *FlowGraph {
 	return &FlowGraph{Nodes: []FlowNode{
-		{ID: "a", X: 0, Y: 0, W: 100, H: 40, Ports: []Port{
+		{ID: "a", X: 0, Y: 0, W: 100, H: 40, Ports: []Socket{
 			{ID: "in", Kind: PortInput, Side: SideLeft},
 			{ID: "outT", Kind: PortOutput, Side: SideTop},
 			{ID: "outB", Kind: PortOutput, Side: SideBottom},
 		}},
-		{ID: "b", X: 0, Y: 200, W: 100, H: 40, Ports: []Port{
+		{ID: "b", X: 0, Y: 200, W: 100, H: 40, Ports: []Socket{
 			{ID: "in", Kind: PortInput, Side: SideTop},
 		}},
 	}}
@@ -151,7 +151,7 @@ func TestFlowGraphFieldsUndoable(t *testing.T) {
 func TestFlowGraphPortsUndoable(t *testing.T) {
 	g := multiNode()
 	g.Reset(10)
-	g.Nodes[0].Ports = append(g.Nodes[0].Ports, Port{ID: "x", Kind: PortOutput, Side: SideRight})
+	g.Nodes[0].Ports = append(g.Nodes[0].Ports, Socket{ID: "x", Kind: PortOutput, Side: SideRight})
 	g.Commit()
 	if len(g.Nodes[0].Ports) != 4 {
 		t.Fatalf("after add ports = %d, want 4", len(g.Nodes[0].Ports))

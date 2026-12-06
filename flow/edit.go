@@ -52,7 +52,7 @@ func (g *FlowGraph) DuplicateNodes(ids []string, dx, dy float64) []string {
 		n.ID = nid
 		n.X += dx
 		n.Y += dy
-		n.Ports = append([]Port(nil), src.Ports...)
+		n.Ports = append([]Socket(nil), src.Ports...)
 		n.Fields = append([]NodeField(nil), src.Fields...)
 		added = append(added, n)
 		fresh[id] = nid

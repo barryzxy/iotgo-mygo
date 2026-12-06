@@ -23,10 +23,10 @@ func newFlowDemoGraph() *flow.FlowGraph {
 			{ID: "grp", Label: "处理阶段", Variant: flow.NodeGroup, X: 20, Y: 116, W: 420, H: 124},
 			// 数据源只有一个输出，摆在右边；Success 状态点表已完成。
 			{ID: "src", Label: "数据源", X: 32, Y: 24, W: 156, H: 56, Status: theme.StatusSuccess,
-				Ports: []flow.Port{{ID: "out", Kind: flow.PortOutput, Side: flow.SideRight}}},
+				Ports: []flow.Socket{{ID: "out", Kind: flow.PortOutput, Side: flow.SideRight}}},
 			// parse 正在跑：左入右出，Info+Busy 让描边取状态色、角点带脉冲环。
 			{ID: "parse", Label: "解析", X: 32, Y: 128, W: 156, H: 56, Status: theme.StatusInfo, Busy: true,
-				Ports: []flow.Port{
+				Ports: []flow.Socket{
 					{ID: "in", Kind: flow.PortInput, Side: flow.SideLeft},
 					{ID: "out", Kind: flow.PortOutput, Side: flow.SideRight},
 				}},
@@ -34,14 +34,14 @@ func newFlowDemoGraph() *flow.FlowGraph {
 			{ID: "store", Label: "入库", Subtitle: "postgres", Accent: ui.RGB(13, 148, 136),
 				X: 268, Y: 128, W: 156, H: 104,
 				Fields: []flow.NodeField{{Label: "rows", Value: "1280"}, {Label: "size", Value: "24 MB"}},
-				Ports: []flow.Port{
+				Ports: []flow.Socket{
 					{ID: "in", Kind: flow.PortInput, Side: flow.SideLeft},
 					{ID: "outR", Kind: flow.PortOutput, Side: flow.SideRight},
 					{ID: "outB", Kind: flow.PortOutput, Side: flow.SideBottom},
 				}},
 			// view 从顶端接收，示范非左右侧的端口位置。
 			{ID: "view", Label: "展示", X: 268, Y: 24, W: 156, H: 56,
-				Ports: []flow.Port{{ID: "in", Kind: flow.PortInput, Side: flow.SideTop}}},
+				Ports: []flow.Socket{{ID: "in", Kind: flow.PortInput, Side: flow.SideTop}}},
 			// note 是无框无端口的批注，示范 NodeAnnotation 变体。
 			{ID: "note", Label: "解析失败回落到数据源", Variant: flow.NodeAnnotation, X: 20, Y: 252, W: 260, H: 40},
 		},

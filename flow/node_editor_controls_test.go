@@ -37,10 +37,10 @@ func TestEditorControlsZoomAndUndo(t *testing.T) {
 	})
 	tt.Frame()
 	before := st.Zoom()
-	if _, ok := tt.Find("+"); !ok {
+	if _, ok := tt.Find("zoom in"); !ok {
 		t.Fatalf("no zoom button in %q", tt.Texts())
 	} else {
-		tt.Click("+")
+		tt.Click("zoom in")
 	}
 	tt.Frame()
 	if st.Zoom() <= before {
@@ -50,8 +50,8 @@ func TestEditorControlsZoomAndUndo(t *testing.T) {
 	tt.Move(60, 60)
 	tt.Release(60, 60)
 	tt.Frame()
-	if _, ok := tt.Find("↩"); ok {
-		tt.Click("↩")
+	if _, ok := tt.Find("undo"); ok {
+		tt.Click("undo")
 		tt.Frame()
 		if len(g.Nodes) != 2 {
 			t.Errorf("undo left %d nodes, want 2", len(g.Nodes))

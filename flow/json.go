@@ -134,7 +134,7 @@ func (n nodeJSON) node() FlowNode {
 		Variant: NodeVariant(n.Variant), Accent: n.Accent.color(),
 	}
 	for _, p := range n.Ports {
-		out.Ports = append(out.Ports, Port{ID: p.ID, Kind: PortKind(p.Kind), Side: PortSide(p.Side)})
+		out.Ports = append(out.Ports, Socket{ID: p.ID, Kind: PortKind(p.Kind), Side: PortSide(p.Side)})
 	}
 	for _, f := range n.Fields {
 		out.Fields = append(out.Fields, NodeField{Label: f.Label, Value: f.Value})

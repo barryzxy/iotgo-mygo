@@ -25,22 +25,22 @@ type NodeTemplate struct {
 	// In and Out give the spawned node legacy handles when Ports is empty.
 	In, Out bool
 	// Ports, when set, replaces the handles with named sockets.
-	Ports []Port
+	Ports []Socket
 	// Fields are starter label/value rows packed under the label.
 	Fields []NodeField
 }
 
-// DefaultPalette returns the ready-made templates a node editor can offer.
-func DefaultPalette() []NodeTemplate {
+// NodeTemplates returns the ready-made templates a node editor can offer.
+func NodeTemplates() []NodeTemplate {
 	return []NodeTemplate{
 		{Kind: "source", Title: "Data Source", Subtitle: "where rows come from", Badge: "io",
 			Accent: ui.RGB(13, 148, 136), Status: theme.StatusSuccess, In: false, Out: true},
 		{Kind: "transform", Title: "Transform", Subtitle: "map, filter, join", Badge: "step",
 			Accent: ui.RGB(59, 130, 246), Status: theme.StatusInfo,
-			Ports: []Port{{ID: "in", Kind: PortInput, Side: SideLeft}, {ID: "out", Kind: PortOutput, Side: SideRight}}},
+			Ports: []Socket{{ID: "in", Kind: PortInput, Side: SideLeft}, {ID: "out", Kind: PortOutput, Side: SideRight}}},
 		{Kind: "store", Title: "Store", Subtitle: "table or bucket", Badge: "db",
 			Accent: ui.RGB(99, 102, 241), Status: theme.StatusNeutral,
-			Ports: []Port{{ID: "in", Kind: PortInput, Side: SideLeft}, {ID: "out", Kind: PortOutput, Side: SideRight}}},
+			Ports: []Socket{{ID: "in", Kind: PortInput, Side: SideLeft}, {ID: "out", Kind: PortOutput, Side: SideRight}}},
 		{Kind: "view", Title: "View", Subtitle: "what a human reads", Badge: "ui",
 			Accent: ui.RGB(217, 119, 6), Status: theme.StatusWarning, In: true, Out: false},
 		{Kind: "note", Title: "Annotation", Subtitle: "borderless remark", Badge: "note",
@@ -61,7 +61,7 @@ func (g *FlowGraph) SpawnFromTemplate(t NodeTemplate) string {
 		W: edNodeW, H: edNodeH,
 		X: 40 + step*edNodeW*0.6, Y: 40 + step*edNodeH*1.4,
 		In: t.In, Out: t.Out, Status: t.Status, Variant: t.Variant, Accent: t.Accent,
-		Ports:  append([]Port(nil), t.Ports...),
+		Ports:  append([]Socket(nil), t.Ports...),
 		Fields: append([]NodeField(nil), t.Fields...),
 	}
 	if !g.AddNode(n) {
