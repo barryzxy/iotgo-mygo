@@ -68,7 +68,7 @@ func TestBirthdayPickerClamps(t *testing.T) {
 	if !date.Equal(time.Date(2000, 2, 29, 8, 0, 0, 0, time.Local)) || changed != 1 {
 		t.Errorf("date %v, changed %d", date, changed)
 	}
-	cues(t, before, sound.Select)
+	cues(t, before, sound.Open, sound.Select, sound.Close)
 	if tt.HasText("31") {
 		t.Error("February still offers day 31")
 	}
@@ -118,7 +118,7 @@ func TestRecurrence(t *testing.T) {
 	if !tt.HasText("Every 2 weeks on Mon") {
 		t.Errorf("summary %q", tt.Texts())
 	}
-	cues(t, before, sound.Tick, sound.Select, sound.Toggle)
+	cues(t, before, sound.Tick, sound.Open, sound.Select, sound.Close, sound.Toggle)
 	panics(t, "zero interval", func() {
 		render(func(c *ui.Context) { Recurrence(c, "x", &Rule{Unit: UnitDay}, RecurrenceOptions{}) })
 	})

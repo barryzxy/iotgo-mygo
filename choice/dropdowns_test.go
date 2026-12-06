@@ -23,7 +23,7 @@ func TestDropdown(t *testing.T) {
 	if plan != "Team" || changes != 1 || tt.HasText("Pro") {
 		t.Fatalf("plan %q changes %d texts %q", plan, changes, tt.Texts())
 	}
-	cues(t, before, sound.Select)
+	cues(t, before, sound.Select, sound.Close)
 	tt.Key(0, ui.KeyDown)
 	tt.Key(0, ui.KeyUp)
 	tt.Key(0, ui.KeyEnter)
@@ -102,7 +102,7 @@ func TestGroupedDropdown(t *testing.T) {
 	if city != "Tokyo" {
 		t.Fatalf("city %q", city)
 	}
-	cues(t, before, sound.Select)
+	cues(t, before, sound.Select, sound.Close)
 	panics(t, "repeated option", func() {
 		ui.Render(func(c *ui.Context) {
 			GroupedDropdown(c, "x", []DropdownGroup{{"A", []string{"P"}}, {"B", []string{"P"}}}, &city)
@@ -125,7 +125,7 @@ func TestSearchDropdown(t *testing.T) {
 	if lang != "Rust" || changes != 1 {
 		t.Fatalf("lang %q changes %d", lang, changes)
 	}
-	cues(t, before, sound.Select)
+	cues(t, before, sound.Select, sound.Close)
 	click(t, tt, "Language")
 	tt.Type("zz")
 	find(t, tt, "Nothing")
@@ -148,7 +148,7 @@ func TestTreeDropdown(t *testing.T) {
 	if item != "API" {
 		t.Fatalf("item %q", item)
 	}
-	cues(t, before, sound.Tick, sound.Select)
+	cues(t, before, sound.Tick, sound.Select, sound.Close)
 }
 
 func TestCascade(t *testing.T) {

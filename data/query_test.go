@@ -137,7 +137,7 @@ func TestTableFooter(t *testing.T) {
 	if size != 25 || page != 0 {
 		t.Errorf("size: %d, page %d", size, page)
 	}
-	cues(t, before, sound.Tap, sound.Tap, sound.Tap, sound.Tap, sound.Select)
+	cues(t, before, sound.Tap, sound.Tap, sound.Tap, sound.Tap, sound.Open, sound.Select, sound.Close)
 	panics(t, "page", func() {
 		render(func(c *ui.Context) { p, s := 5, 10; TableFooter(c, 42, &p, &s, TableFooterOptions{}) })
 	})

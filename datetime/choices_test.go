@@ -44,7 +44,7 @@ func TestZoneSelect(t *testing.T) {
 	if zone != "Asia/Tokyo" {
 		t.Errorf("zone %q", zone)
 	}
-	cues(t, before, sound.Select)
+	cues(t, before, sound.Open, sound.Select, sound.Close)
 }
 
 func TestRelativeDate(t *testing.T) {

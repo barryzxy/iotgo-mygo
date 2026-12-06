@@ -29,7 +29,7 @@ func TestSelectValue(t *testing.T) {
 	if picked.n != 2 || len(seen) != 1 || seen[0].n != 2 {
 		t.Fatalf("picked %+v seen %+v", picked, seen)
 	}
-	cues(t, before, sound.Select)
+	cues(t, before, sound.Open, sound.Select, sound.Close)
 }
 
 func TestSelectSearchValues(t *testing.T) {

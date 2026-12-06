@@ -5,11 +5,17 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
 
 var quick = ui.Animation{Duration: 120 * time.Millisecond}
+
+// popupCue keys the face's own last state. It is a type rather than a
+// string: SelectBase keeps an "opened" local on the very element styled
+// here, so a string key would ride the kernel's own flag.
+type popupCue struct{}
 
 // trigger styles a button that opens a popup below it. width is the face's
 // own width when the caller pins one: MyGo keeps the larger minimum, so a
@@ -17,6 +23,17 @@ var quick = ui.Animation{Duration: 120 * time.Millisecond}
 // measured for clips the box away. 0 leaves the box to size itself.
 func trigger(c *ui.Context, b ui.Element, open bool, width float32, content func()) ui.Element {
 	t := c.Theme()
+	// Every popup of this package passes this face, and open already
+	// tells whether it is up, so the family is heard opening and leaving.
+	was := ui.Local(b, popupCue{}, func() bool { return false })
+	if *was != open {
+		*was = open
+		if open {
+			sound.Play(sound.Open)
+		} else {
+			sound.Play(sound.Close)
+		}
+	}
 	face := t.Surface
 	switch {
 	case b.Pressed():

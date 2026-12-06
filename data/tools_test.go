@@ -51,7 +51,7 @@ func TestColumnMapper(t *testing.T) {
 	if !slices.Equal(mapping, []string{"Name", "Email"}) {
 		t.Fatalf("mapping %q", mapping)
 	}
-	cues(t, before, sound.Select)
+	cues(t, before, sound.Select, sound.Close)
 	panics(t, "unknown field", func() {
 		render(func(c *ui.Context) {
 			m := []string{"Phone"}
