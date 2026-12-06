@@ -88,6 +88,11 @@ func FineReactance() []float64 {
 // named ones would be erased rather than trimmed. vue gets away with it
 // because its masks are hand-picked per group, which is the part of its thin
 // layer that does not carry over.
+//
+// A chart asked to thin its ladders is the rule that carries over instead, and
+// is applied here rather than by picking groups by hand: the dense net is where
+// the crowding at the two ends of the axis is worst, being tabled in hundredths
+// toward them.
 func (ch *chart) paintFine(p *ui.Painter, pal Palette, d disk) {
 	if !ch.props.Labels.FineGrid {
 		return
@@ -95,13 +100,18 @@ func (ch *chart) paintFine(p *ui.Painter, pal Palette, d disk) {
 	face := &ui.Path{}
 	circle(face, d, Circle{R: 1})
 	p.ClipPath(face, func() {
+		rungs, arcs := FineResistance(), FineReactance()
+		if ch.props.Grid.Thin {
+			gap := figureGap(pal)
+			rungs, arcs = thinResistance(rungs, d.R, gap), thinReactance(arcs, d.R, gap)
+		}
 		path := &ui.Path{}
-		for _, v := range FineResistance() {
+		for _, v := range rungs {
 			if c, ok := ResistanceRing(v); ok {
 				circle(path, d, c)
 			}
 		}
-		for _, v := range FineReactance() {
+		for _, v := range arcs {
 			if a, ok := ReactanceRing(v); ok {
 				arc(path, d, a)
 			}

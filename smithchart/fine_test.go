@@ -61,6 +61,7 @@ func TestFineLaddersTableRealRings(t *testing.T) {
 	}
 }
 
+// has says whether a ladder carries a value.
 func has(set []float64, v float64) bool {
 	for _, got := range set {
 		if got == v {
@@ -88,5 +89,24 @@ func TestFineGridIsDrawnUnderTheChartAndNotPastIt(t *testing.T) {
 		if n := painted(img, c[0], c[1], c[2], c[3], pal.Fine); n > 0 {
 			t.Errorf("%d pixels of the dense net were painted in the corner at %v", n, c)
 		}
+	}
+}
+
+// The switch reaches the painter rather than staying a note in the props: the
+// dense net a chart is drawn with is the thinned ladder, and the middle of it is
+// still a net and not an empty disk.
+func TestThinningCutsLinesOutOfThePaintedNet(t *testing.T) {
+	props := Props{Labels: Labels{FineGrid: true}}
+	full, pal, _ := chartTester(320, 320, props)
+	thin, _, _ := chartTester(320, 320, Props{
+		Labels: props.Labels,
+		Grid:   Grid{Thin: true},
+	})
+	before, after := painted(full.Image(), 0, 0, 320, 320, pal.Fine), painted(thin.Image(), 0, 0, 320, 320, pal.Fine)
+	if after >= before {
+		t.Errorf("thinning left %d pixels of the dense net against %d, so it cut no line", after, before)
+	}
+	if n := painted(thin.Image(), 120, 120, 80, 80, pal.Fine); n == 0 {
+		t.Error("a thinned dense net painted nothing about the centre, which is not crowded")
 	}
 }

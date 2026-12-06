@@ -33,6 +33,15 @@ type Grid struct {
 	// well - see Props.Rotate.
 	Admittance        bool
 	AdmittanceDensity Density
+	// Thin cuts the crowded ends out of every ladder the chart draws, the named
+	// one and the dense net under it. Each family of curves converges on the open
+	// circuit and, past the matched point, back on the short one, so a long ladder
+	// is a wall of ink at the two ends of the axis where no line can be pointed
+	// at. With this said, a rung is drawn only where it stands that far from the
+	// rung kept before it, measured out from the matched centre: the middle of the
+	// chart keeps its whole ladder and only the tails thin out, and the figures go
+	// with the curves they name.
+	Thin bool
 }
 
 // Labels says which of the chart's own markings are drawn. What they say is
@@ -315,32 +324,52 @@ func rimRoom(pal Palette, l Labels) float32 {
 	return rimBezel(columns, pal) + 2
 }
 
-// resistance and reactance are the rings the grid is drawn for: what the
-// caller listed when it listed any, and what its density asks for otherwise.
-func (ch *chart) resistance() []float64 {
-	if ch.props.Grid.Resistance != nil {
-		return ch.props.Grid.Resistance
+// resistance and reactance are the rings the grid is drawn for: what the caller
+// listed when it listed any, and what its density asks for otherwise, cut back at
+// the two ends of the axis when the chart is asked to thin them. The room a rung
+// has to stand in is measured on the disk it is drawn on, so a chart zoomed past
+// its own edge or shrunk into a corner thins itself for the size it is shown at.
+func (ch *chart) resistance(pal Palette, d disk) []float64 {
+	vals := ch.props.Grid.Resistance
+	if vals == nil {
+		vals = ch.props.Grid.Density.Resistance()
 	}
-	return ch.props.Grid.Density.Resistance()
+	if ch.props.Grid.Thin {
+		vals = thinResistance(vals, d.R, figureGap(pal))
+	}
+	return vals
 }
 
-func (ch *chart) reactance() []float64 {
-	if ch.props.Grid.Reactance != nil {
-		return ch.props.Grid.Reactance
+func (ch *chart) reactance(pal Palette, d disk) []float64 {
+	vals := ch.props.Grid.Reactance
+	if vals == nil {
+		vals = ch.props.Grid.Density.Reactance()
 	}
-	return ch.props.Grid.Density.Reactance()
+	if ch.props.Grid.Thin {
+		vals = thinReactance(vals, d.R, figureGap(pal))
+	}
+	return vals
 }
 
 // admittanceResistance and admittanceReactance are the same two families of
 // the second net, which is the first turned over: a conductance ring is a
 // resistance ring held the other way, so the values it is drawn for are read
-// off the same ladders.
-func (ch *chart) admittanceResistance() []float64 {
-	return ch.props.Grid.AdmittanceDensity.Resistance()
+// off the same ladders. The second net is thinned by the same rule, the crowding
+// being a property of the curves rather than of which way round they are held.
+func (ch *chart) admittanceResistance(pal Palette, d disk) []float64 {
+	vals := ch.props.Grid.AdmittanceDensity.Resistance()
+	if ch.props.Grid.Thin {
+		vals = thinResistance(vals, d.R, figureGap(pal))
+	}
+	return vals
 }
 
-func (ch *chart) admittanceReactance() []float64 {
-	return ch.props.Grid.AdmittanceDensity.Reactance()
+func (ch *chart) admittanceReactance(pal Palette, d disk) []float64 {
+	vals := ch.props.Grid.AdmittanceDensity.Reactance()
+	if ch.props.Grid.Thin {
+		vals = thinReactance(vals, d.R, figureGap(pal))
+	}
+	return vals
 }
 
 // pointer is the chart's own take on the mouse and the finger: the place it

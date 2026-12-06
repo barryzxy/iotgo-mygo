@@ -87,13 +87,13 @@ func (ch *chart) paint(p *ui.Painter, pal Palette, d disk, r ui.Rect) {
 // stroke: a grid is a hundred curves, and each of them asking for a paint of
 // its own would say the same thing at a cost.
 func (ch *chart) paintGrid(p *ui.Painter, pal Palette, d disk) {
-	ch.paintNet(p, pal, d, ch.resistance(), ch.reactance(), pal.Ring)
+	ch.paintNet(p, pal, d, ch.resistance(pal, d), ch.reactance(pal, d), pal.Ring)
 	if ch.props.Grid.Admittance {
 		// The second net is the first held the other way, which is a half turn
 		// of the same disk rather than a second set of curves to work out: a
 		// conductance is a resistance read from the short circuit end.
-		ch.paintNet(p, pal, ch.admittanceDisk(d), ch.admittanceResistance(),
-			ch.admittanceReactance(), pal.Admittance)
+		ch.paintNet(p, pal, ch.admittanceDisk(d), ch.admittanceResistance(pal, d),
+			ch.admittanceReactance(pal, d), pal.Admittance)
 	}
 	if ch.props.Labels.Quality {
 		ch.paintQuality(p, pal, d)
@@ -171,14 +171,14 @@ func (ch *chart) admittanceDisk(d disk) disk { return d.turned(d.rot + math.Pi) 
 // room the reading already took and the figures laid before it, since a fine
 // ladder numbers far more rings than the axis has room for.
 func (ch *chart) paintLabels(p *ui.Painter, pal Palette, d disk, laid *[]slot) {
-	ch.paintNetLabels(p, pal, d, laid, ch.resistance(), ch.reactance(),
+	ch.paintNetLabels(p, pal, d, laid, ch.resistance(pal, d), ch.reactance(pal, d),
 		ch.props.Labels.Resistance, ch.props.Labels.Reactance, pal.Text)
 	if ch.props.Grid.Admittance && (ch.props.Labels.Conductance || ch.props.Labels.Susceptance) {
 		// The second net's figures are in its own colour, because the two nets
 		// cross one another and a number read off the wrong one is a wrong
 		// number said confidently.
-		ch.paintNetLabels(p, pal, ch.admittanceDisk(d), laid, ch.admittanceResistance(),
-			ch.admittanceReactance(), ch.props.Labels.Conductance,
+		ch.paintNetLabels(p, pal, ch.admittanceDisk(d), laid, ch.admittanceResistance(pal, d),
+			ch.admittanceReactance(pal, d), ch.props.Labels.Conductance,
 			ch.props.Labels.Susceptance, pal.Admittance)
 	}
 	if ch.props.Labels.Quality {

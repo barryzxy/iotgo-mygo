@@ -114,7 +114,7 @@ WavelengthsToLoad is the same ring of numbers read the other way about,
 
 ### `type Gamma { Re, Im float64 }`
 
-### `type Grid { Density Density (Density picks the ladder each family is drawn with, for a caller that); Resistance []float64 (Resistance and Reactance are the values each family is drawn for, in); Reactance []float64; Admittance bool (Admittance draws the conductance and susceptance net over the); AdmittanceDensity Density }`
+### `type Grid { Density Density (Density picks the ladder each family is drawn with, for a caller that); Resistance []float64 (Resistance and Reactance are the values each family is drawn for, in); Reactance []float64; Admittance bool (Admittance draws the conductance and susceptance net over the); AdmittanceDensity Density; Thin bool (Thin cuts the crowded ends out of every ladder the chart draws, the named) }`
 
 ### `type Labels { Rings bool (Rings writes the wavelengths toward the generator round the edge, and); RimLoad bool (RimLoad adds the second column of the same scale, the wavelengths); RimDegrees bool; Resistance bool (Resistance numbers each ring where it crosses the axis, and); Reactance bool; Conductance bool (Conductance and Susceptance number the second net's rings and arcs, in); Susceptance bool; FineGrid bool (FineGrid is the one thing in here that writes no figure: the dense net); Axis bool (Axis is the line of no reactance, drawn from the short circuit to the); Coordinates bool (Coordinates squares the disk with the other coordinate line: the places); Quality bool (Quality rings the disk with the arcs of equal Q, each through the short); StandingWave bool (StandingWave lays the voltage of the standing wave along the axis, the) }`
 

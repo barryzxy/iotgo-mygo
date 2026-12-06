@@ -1,6 +1,9 @@
 package smithchart
 
-import "math"
+import (
+	"math"
+	"sort"
+)
 
 // Circle is one of the grid's whole rings, on the chart's own plane: its
 // centre and its radius in units of the disk's radius, with the axes
@@ -297,4 +300,86 @@ func DefaultResistance() []float64 { return []float64{0.2, 0.5, 1, 2, 5} }
 
 func DefaultReactance() []float64 {
 	return []float64{-5, -2, -1, -0.5, -0.2, 0.2, 0.5, 1, 2, 5}
+}
+
+// thinEnds is the share of each half of the axis within which a ladder is kept
+// whole, measured from the matched centre outwards. Inside it the rings of a
+// printed chart are as far apart as they ever are, and a reading is taken off
+// them by eye; the crowding the switch is for is the tails, where every curve of
+// a family is converging on one of the two ends.
+const thinEnds = 0.7
+
+// thinLadder cuts a family's crowded ends out of its ladder. Every ring of a
+// family runs through the open circuit, and the ones beyond the matched point
+// close back on the short circuit, so a ladder denser than the handful a printed
+// chart names is a wall of ink at the two ends of the axis: rungs whose widest
+// separation is less than the room the chart leaves between two of its own
+// numbers can be neither pointed at nor read. (cross) is where a rung meets the
+// real axis, as a signed share of the disk's radius - the widest it ever stands
+// from the rung beside it, and the place it is numbered - and (group) is which
+// crowd it belongs to, which is the end of the axis it runs out at and, for the
+// arcs, which side of the axis it is drawn on: a curve and its mirror meet the
+// axis at the very same place without lying on one another. The ladder is walked
+// outwards from the matched centre, so the further rung of a crowded pair is the
+// one given up. What is kept stays in the order it was listed, being the order
+// the curves are drawn and numbered in.
+func thinLadder(vals []float64, reach, gap float32, cross func(float64) float64, group func(float64) int) []float64 {
+	at := make([]float64, len(vals))
+	order := make([]int, len(vals))
+	for i, v := range vals {
+		at[i] = cross(v) * float64(reach)
+		order[i] = i
+	}
+	sort.SliceStable(order, func(i, j int) bool {
+		return math.Abs(at[order[i]]) < math.Abs(at[order[j]])
+	})
+	zone := float64(reach) * thinEnds
+	keep := make([]bool, len(vals))
+	last := map[int]float64{}
+	for _, i := range order {
+		g := group(vals[i])
+		if prev, ok := last[g]; ok && math.Abs(at[i]) >= zone && math.Abs(at[i]-prev) < float64(gap) {
+			continue
+		}
+		keep[i], last[g] = true, at[i]
+	}
+	out := make([]float64, 0, len(vals))
+	for i, v := range vals {
+		if keep[i] {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+// thinResistance is the ladder cut back at both ends, measured where a ring of r
+// crosses the axis at (r−1)/(r+1).
+func thinResistance(vals []float64, reach, gap float32) []float64 {
+	return thinLadder(vals, reach, gap, func(r float64) float64 {
+		return (r - 1) / (r + 1)
+	}, func(r float64) int {
+		if r < 1 {
+			return -1
+		}
+		return 1
+	})
+}
+
+// thinReactance is the same for the arcs, whose circle meets the axis away from
+// the open circuit at (x²−1)/(x²+1), which is again where the arc runs out and
+// where it is numbered. An inductance and the capacitance of the same size are
+// thinned each for itself, being drawn on opposite sides of the axis.
+func thinReactance(vals []float64, reach, gap float32) []float64 {
+	return thinLadder(vals, reach, gap, func(x float64) float64 {
+		return (x*x - 1) / (x*x + 1)
+	}, func(x float64) int {
+		g := 0
+		if x < 0 {
+			g++
+		}
+		if math.Abs(x) > 1 {
+			g += 2
+		}
+		return g
+	})
 }
