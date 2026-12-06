@@ -9,6 +9,11 @@ import (
 type EditorControlsOptions struct {
 	// Graph lets undo, redo, and fit roll this graph; nil hides them.
 	Graph *FlowGraph
+	// Labels are the words the squares name themselves with, for a screen
+	// reader and for tests. Left alone they speak English, as the screen's own
+	// toolbar does; an app that translates hands over the same set it gives a
+	// Diagram, so one bar is not half in two languages.
+	Labels Labels
 	// ZoomStep scales one click, as React Flow's default 1.2.
 	ZoomStep float64
 	// Change runs after any button lands its camera move.
@@ -25,33 +30,34 @@ func EditorControls(c *ui.Context, st *EditorState, o EditorControlsOptions) (ro
 	if step <= 1 {
 		step = 1.2
 	}
+	l := withDefaults(o.Labels)
 	root = ui.Box(c).Gap(t.Space(1)).AlignItems(ui.Center).
 		Background(t.Surface).Border(1, t.Border).Radius(t.Radius).
 		Padding(t.Space(1), t.Space(1.5)).
 		Shadow(0, 4, 12, 0, ui.RGB(0, 0, 0).Alpha(0.18))
 	root.Children(func() {
-		controlBtn(c, "\u2212", "zoom out", func() {
+		controlBtn(c, "\u2212", l.ZoomOut, func() {
 			st.zoomBy(1 / step)
 			poke(c, o.Change)
 		})
-		controlBtn(c, "+", "zoom in", func() {
+		controlBtn(c, "+", l.ZoomIn, func() {
 			st.zoomBy(step)
 			poke(c, o.Change)
 		})
 		if o.Graph != nil {
-			controlBtn(c, "\u229a", "fit view", func() {
+			controlBtn(c, "\u229a", l.Fit, func() {
 				st.fit(o.Graph)
 				poke(c, o.Change)
 			})
 		}
 		if o.Graph != nil && o.Graph.hist != nil {
-			controlBtn(c, "\u21a9", "undo", func() {
+			controlBtn(c, "\u21a9", l.Undo, func() {
 				if o.Graph.Undo() {
 					st.note("undo", "", "from controls")
 					poke(c, o.Change)
 				}
 			})
-			controlBtn(c, "\u21aa", "redo", func() {
+			controlBtn(c, "\u21aa", l.Redo, func() {
 				if o.Graph.Redo() {
 					st.note("redo", "", "from controls")
 					poke(c, o.Change)

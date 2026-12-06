@@ -294,6 +294,11 @@ type Doc struct {
 
 	Nodes []Node `json:"nodes,omitempty"`
 	Links []Link `json:"links,omitempty"`
+
+	// hist remembers the states an editor passed through on the way here. It
+	// is no part of a screen's file: a save writes the screen, not the road
+	// taken to it.
+	hist *History[[]byte]
 }
 
 // NodeByID returns the node with that ID, or nil.

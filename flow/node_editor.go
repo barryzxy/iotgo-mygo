@@ -52,7 +52,7 @@ func NodeEditor(c *ui.Context, label string, g *FlowGraph, o NodeEditorOptions) 
 		o.Background = t.Surface
 	}
 	if g.hist == nil {
-		g.Reset(64)
+		g.Reset(DefaultHistory)
 	}
 	root := ui.Column(c).FillWidth()
 	if o.Height > 0 {

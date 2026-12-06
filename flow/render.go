@@ -82,7 +82,7 @@ func (s *screen) build(c *ui.Context) ui.Element {
 		}
 		s.links = planLinks(s.doc, pal, data)
 		canvas.Children(func() { s.buildCanvas(c, pal, data) })
-		if o.EnableZoom || o.ShowFitButton {
+		if o.EnableZoom || o.ShowFitButton || o.EnableHistory {
 			s.buildToolbar(c, pal, o)
 		}
 	})
@@ -265,10 +265,11 @@ func (s *screen) nodeAt(at Point) bool {
 
 // bindKeys is the keyboard's share of what the toolbar's buttons do, for an
 // operator with a hand on the keys: plus and minus make the screen larger
-// or smaller, nought brings the whole of it back. Tab and Enter are bound
-// by no one: the nodes take the focus one after another and answer Enter as
-// they answer a press, and the arrows go to the scroll container the screen
-// sits in, which pans it as it does for a wheel.
+// or smaller, nought brings the whole of it back, and control-Z steps one
+// state back with control-shift-Z, or control-Y, putting it again. Tab and
+// Enter are bound by no one: the nodes take the focus one after another and
+// answer Enter as they answer a press, and the arrows go to the scroll
+// container the screen sits in, which pans it as it does for a wheel.
 //
 // They are bound under the screen's own handle rather than the window's, so
 // a key typed into a field elsewhere stays in that field and the screen is
@@ -283,11 +284,30 @@ func (s *screen) bindKeys(c *ui.Context, o ViewOptions) {
 	s.view.keys.OnShortcut(c, ui.Shift, ui.KeyEqual, func() { zoom(1) })
 	s.view.keys.OnShortcut(c, 0, ui.KeyMinus, func() { zoom(-1) })
 	s.view.keys.OnShortcut(c, 0, ui.Key0, s.view.Fit)
+	if o.EnableHistory {
+		s.view.keys.OnShortcut(c, ui.Cmd, ui.KeyZ, func() { s.roll(true) })
+		s.view.keys.OnShortcut(c, ui.Cmd|ui.Shift, ui.KeyZ, func() { s.roll(false) })
+		s.view.keys.OnShortcut(c, ui.Cmd, ui.KeyY, func() { s.roll(false) })
+	}
 }
 
-// buildToolbar floats the ways to make the screen larger or smaller over the
-// canvas, for an operator with no keyboard to hand. It draws its own squares
-// rather than borrow a button: the screen sits below the widget layer.
+// roll steps the screen one state back or forward and tells the app it did.
+// A screen with nothing to roll says so by not moving: the key is taken
+// either way, which is what a person pressing it came to check.
+func (s *screen) roll(back bool) {
+	moved := s.doc.Undo()
+	if !back {
+		moved = s.doc.Redo()
+	}
+	if moved && s.props.Change != nil {
+		s.props.Change()
+	}
+}
+
+// buildToolbar floats the ways to make the screen larger or smaller, and the
+// two that step through what was changed on it, over the canvas for an
+// operator with no keyboard to hand. It draws its own squares rather than
+// borrow a button: the screen sits below the widget layer.
 func (s *screen) buildToolbar(c *ui.Context, pal Palette, o ViewOptions) {
 	ui.Row(c.Key("diagram-toolbar")).Absolute().Right(10).Bottom(10).Gap(4).
 		AlignItems(ui.Center).Children(func() {
@@ -297,6 +317,10 @@ func (s *screen) buildToolbar(c *ui.Context, pal Palette, o ViewOptions) {
 		}
 		if o.ShowFitButton {
 			controlBtn(c, "\u229a", s.labels.Fit, func() { s.view.Fit() })
+		}
+		if o.EnableHistory {
+			controlBtn(c, "\u21a9", s.labels.Undo, func() { s.roll(true) })
+			controlBtn(c, "\u21aa", s.labels.Redo, func() { s.roll(false) })
 		}
 	})
 }

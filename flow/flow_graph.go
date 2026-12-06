@@ -141,7 +141,7 @@ func (g *FlowGraph) Reset(limit int) {
 // Commit records the current graph as an undoable state.
 func (g *FlowGraph) Commit() {
 	if g.hist == nil {
-		g.Reset(64)
+		g.Reset(DefaultHistory)
 		return
 	}
 	if g.hist.Current().equal(g.clone()) {

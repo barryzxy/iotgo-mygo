@@ -39,6 +39,12 @@ type ViewOptions struct {
 	EnablePan bool
 	// ShowFitButton adds the button that draws the whole screen at once.
 	ShowFitButton bool
+	// EnableHistory adds the two ways to roll the screen back and forth, the
+	// buttons and the keys. It promises nothing on its own: only a screen
+	// that has been through ResetHistory, or committed a change, has a state
+	// to roll to. A wall screen is not being laid out, and an operator has
+	// nothing there to undo.
+	EnableHistory bool
 	// MinZoom and MaxZoom bound the zoom, and ZoomStep is how much a press
 	// of a button takes, as a factor of what it is. Left alone they are
 	// 0.2, 4 and 1.4.
@@ -113,6 +119,11 @@ type DiagramProps struct {
 	// marks and the toolbar. Its zero value speaks English, so an app that
 	// translates everything else may leave this out entirely.
 	Labels Labels
+	// Change runs after the screen moved of its own accord, which today
+	// means an undo or a redo: the document belongs to the app, so the app
+	// refreshes what it shows beside the canvas. Without it the screen still
+	// redraws, and only a panel is left out of date.
+	Change func()
 }
 
 // Diagram shows a screen as a native component: one call in the app's own
