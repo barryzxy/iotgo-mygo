@@ -23,12 +23,22 @@ func moved(root ui.Element, open bool, component string) (opened, closed bool) {
 	return opened, closed
 }
 
-// dialog shows a styled panel over a dim while open.
-func dialog(c *ui.Context, open *bool, width float32, body func()) ui.Element {
+// dialog shows a styled panel over a dim while open, under the name assistive
+// technology reads it by. dimmed, when given, is told whether the panel went
+// away under a press on the dim: the kernel folds that press and the Escape
+// key into one dismissal, and a dialog holding a half-typed form tells the two
+// apart - the key puts a dialog away, the click need not.
+func dialog(c *ui.Context, open *bool, width float32, name string, dimmed *bool, body func()) ui.Element {
 	t := c.Theme()
 	return ui.DialogBase(c, open, func(backdrop, panel ui.Element) {
+		if dimmed != nil && backdrop.Clicked() {
+			*dimmed = true
+		}
 		kit.Arrive(backdrop.Background(kit.Shade(0.4)), ui.Pose{Fade: 1}, 0)
 		panel.FillWidth().MaxWidth(width).Padding(theme.InsetSection.Pad(c)).Radius(t.Radius*1.5).Background(t.Background).Shadow(0, 12, 32, 0, kit.Shade(0.24))
+		if name != "" {
+			panel.Label(name)
+		}
 		kit.Arrive(panel, ui.Pose{Scale: 0.95, Fade: 1}, 0)
 		ui.Column(c).FillWidth().Gap(t.Space(3)).Children(body)
 	})

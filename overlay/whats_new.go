@@ -42,7 +42,7 @@ func WhatsNew(c *ui.Context, title string, features []Feature, page *int, open *
 		sound.Play(sound.Swipe)
 		kit.Log("WhatsNew", "page", "index", to)
 	}
-	if dialog(c, open, t.Space(110), func() {
+	if dialog(c, open, t.Space(110), title, nil, func() {
 		kit.Muted(c, title).Bold().FontSize(t.Rem(0.8))
 		kit.Slide(c, shown, func() {
 			f := features[shown]

@@ -25,7 +25,7 @@ func DangerDialog(c *ui.Context, title, text string, open *bool, o DangerDialogO
 	def(&o.Confirm, "Delete")
 	t := c.Theme()
 	root = ui.Box(c)
-	if dialog(c, open, t.Space(100), func() {
+	if dialog(c, open, t.Space(100), title, nil, func() {
 		ui.Row(c).Gap(t.Space(3)).AlignItems(ui.Start).Children(func() {
 			badge := ui.Box(c).Size(t.Space(10), t.Space(10)).Shrink(0).Center().Radius(999).Background(t.Danger.Alpha(0.12))
 			kit.Arrive(badge, ui.Pose{Scale: 0.6, Fade: 1}, 0).Children(func() {

@@ -30,7 +30,7 @@ func AlertDialog(c *ui.Context, title, message string, open *bool, o AlertDialog
 	}
 	t := c.Theme()
 	root := ui.Box(c)
-	if dialog(c, open, t.Space(100), func() {
+	if dialog(c, open, t.Space(100), title, nil, func() {
 		ui.Text(c, title).Bold().FontSize(t.Rem(1.1))
 		kit.Muted(c, message)
 		ui.Row(c).FillWidth().Gap(t.Space(2)).Justify(ui.End).Children(func() {

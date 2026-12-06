@@ -23,7 +23,7 @@ func ConfirmDialog(c *ui.Context, title, text string, open *bool, o ConfirmDialo
 	def(&o.Confirm, "Confirm")
 	t := c.Theme()
 	root = ui.Box(c)
-	if dialog(c, open, t.Space(100), func() {
+	if dialog(c, open, t.Space(100), title, nil, func() {
 		ui.Text(c, title).Bold().FontSize(t.Rem(1.1))
 		kit.Muted(c, text)
 		ui.Row(c).FillWidth().Gap(t.Space(2)).Justify(ui.End).Children(func() {

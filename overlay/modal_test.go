@@ -95,14 +95,20 @@ func TestModalKeepOpen(t *testing.T) {
 	open = true
 	tt.Frame()
 	settles(t, tt, "Modal")
-	tt.Key(0, ui.KeyEscape)
+	if _, ok := tt.AccessByRole(ui.RoleDialog, "Draft"); !ok {
+		t.Fatal("the panel is a dialog that assistive technology cannot name")
+	}
+	// A press on the dim asks nothing: the half-typed form stays up.
+	tt.ClickAt(10, 10)
 	tt.Frame()
 	if !open || !tt.HasText("Body") || changed != 0 {
-		t.Fatalf("Escape put a kept dialog away: open %v, changed %d", open, changed)
+		t.Fatalf("a press on the dim put a kept dialog away: open %v, changed %d", open, changed)
 	}
-	click(t, tt, "Close")
+	// The key does answer for someone: even a kept dialog goes away on Escape.
+	tt.Key(0, ui.KeyEscape)
+	tt.Frame()
 	if open || changed != 1 {
-		t.Errorf("close button: open %v, changed %d", open, changed)
+		t.Fatalf("Escape: open %v, changed %d", open, changed)
 	}
 	// One open, one close: holding the dialog up is not a second of either.
 	cues(t, before, sound.Open, sound.Close)

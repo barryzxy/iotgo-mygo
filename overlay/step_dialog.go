@@ -38,7 +38,7 @@ func StepDialog(c *ui.Context, title string, steps []string, step *int, open *bo
 		sound.Play(sound.Tick)
 		kit.Log("StepDialog", "step", "index", to)
 	}
-	if dialog(c, open, t.Space(110), func() {
+	if dialog(c, open, t.Space(110), title, nil, func() {
 		ui.Text(c, title).Bold().FontSize(t.Rem(1.1))
 		ui.Row(c).FillWidth().Gap(t.Space(1)).Children(func() {
 			for i := range steps {

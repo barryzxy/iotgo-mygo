@@ -28,7 +28,7 @@ func ask(c *ui.Context, a asking, value *string, open *bool) (root, send ui.Elem
 		*draft = *value
 	}
 	*was = *open
-	if dialog(c, open, t.Space(100), func() {
+	if dialog(c, open, t.Space(100), a.title, nil, func() {
 		ui.Text(c, a.title).Bold().FontSize(t.Rem(1.1))
 		field := ui.TextInput(c, draft).Label(a.label).FillWidth().AutoFocus()
 		if opening && a.rename {

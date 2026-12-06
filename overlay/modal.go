@@ -21,10 +21,11 @@ type ModalOptions struct {
 	Confirmed func()
 	// Footer replaces the default button row.
 	Footer func()
-	// KeepOpen holds the dialog up when a click outside or Escape would put it
-	// away, as a form whose answers are still being typed wants. The close
-	// button and the confirm row still work. Options are built every frame, so
-	// a dialog that may be put away once it is clean says that here.
+	// KeepOpen holds the dialog up when a click on the dim would put it
+	// away, as a form whose answers are still being typed wants. The Escape
+	// key, the close button and the confirm row still work. Options are
+	// built every frame, so a dialog that may be put away once it is clean
+	// says that here.
 	KeepOpen bool
 }
 
@@ -40,7 +41,8 @@ func Modal(c *ui.Context, title string, open *bool, o ModalOptions, content func
 		width = t.Space(110)
 	}
 	root := ui.Box(c)
-	if dialog(c, open, width, func() {
+	var dimmed bool
+	if dialog(c, open, width, title, &dimmed, func() {
 		if heading(c, title, o.Close).Clicked() {
 			*open = false
 			root.SetChanged()
@@ -70,10 +72,11 @@ func Modal(c *ui.Context, title string, open *bool, o ModalOptions, content func
 			})
 		}
 	}).Dismissed() {
-		if o.KeepOpen {
-			// The kernel took the click as a close; putting *open back is how it
-			// says to keep one. Nothing is reported and no cue plays, because as
-			// far as this frame goes the dialog never went away.
+		if o.KeepOpen && dimmed {
+			// The kernel took the press on the dim as a close; putting *open back is
+			// how this frame says to keep one. Nothing is reported and no cue plays,
+			// because as far as this frame goes the dialog never went away. The
+			// Escape key is not that press, so it still puts the dialog away.
 			*open = true
 		} else {
 			root.SetChanged()

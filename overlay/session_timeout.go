@@ -46,7 +46,7 @@ func SessionTimeout(c *ui.Context, deadline time.Time, open *bool, o SessionTime
 		sound.Play(sound.Tap)
 		kit.Log("SessionTimeout", why)
 	}
-	if dialog(c, open, t.Space(90), func() {
+	if dialog(c, open, t.Space(90), o.Title, nil, func() {
 		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
 			clock := ui.Icon(c, icon.Must("timer")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Warning)
 			clock.Rotate(12 * (clock.Loop("tick", time.Second, ui.Bounce(ui.EaseInOut)) - 0.5))

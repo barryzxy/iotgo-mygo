@@ -38,7 +38,7 @@ func SpotlightSearch(c *ui.Context, label string, groups []ResultGroup, chosen *
 	t := c.Theme()
 	root := ui.Box(c)
 	query := searchText(root, *open)
-	if dialog(c, open, t.Space(150), func() {
+	if dialog(c, open, t.Space(150), label, nil, func() {
 		field := ui.SearchField(c, query).Label(label).FillWidth().FontSize(t.Rem(1.3))
 		results(c, root, field, *query, len(flat), func(i int) string { return groups[flat[i][0]].Results[flat[i][1]] },
 			func(i int) string { return groups[flat[i][0]].Title }, nil, func(i int) {

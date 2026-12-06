@@ -46,7 +46,7 @@ func ShortcutSheet(c *ui.Context, title string, groups []ShortcutGroup, open *bo
 	def(&o.Close, "Close")
 	t := c.Theme()
 	root := ui.Box(c)
-	if dialog(c, open, t.Space(150), func() {
+	if dialog(c, open, t.Space(150), title, nil, func() {
 		if heading(c, title, o.Close).Clicked() {
 			*open = false
 			root.SetChanged()
