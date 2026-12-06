@@ -146,7 +146,7 @@ func (b *Bindings) Dispatch(c *ui.Context) string {
 	for _, a := range b.order {
 		keys := b.KeysOf(a.ID)
 		mods, key, ok := Binding(keys, Auto)
-		if !ok || !a.on() || a.Run == nil {
+		if !ok || !a.Available() || a.Run == nil {
 			continue
 		}
 		if mods == 0 && c.FocusTakesText() {

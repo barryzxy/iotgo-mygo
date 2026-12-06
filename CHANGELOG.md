@@ -67,6 +67,13 @@
 - **`button.ButtonOptions.Keys` / `IconButtonOptions.Keys`**：按钮直接挂键串，画法归上面
   那套分档——裸单键进左上角角标（看见就能按），组合键退到 tooltip 并在按住揭示键
   时浮出。图标方格的脸归图标，任何键形都不挤进去，只走 tooltip 加悬浮。
+- **`components.ActionButton`**：表驱动的动作按钮，标签、键串、禁用态、点击要做的
+  事四样一律从 `hotkey.Bindings` 里那条 `Action` 取。宿主原先要拼四处：标签抄一遍、
+  `ButtonOptions.Keys` 抄一遍、`btn.Disabled` 再判一遍、点击回调里又跑一遍动作——用户
+  改键后总有落后，「脸上灰着但处理器照跑」也由此漏出。现在点击跑的就是 `Dispatch`
+  跑的同一个 `Run`，一个动作只有一处实现。本件不听键，派发仍只归 `Bindings.Dispatch`。
+- **`hotkey.Action.Available()`**：把「此刻能不能做」由包内私有的 `on()` 提成公开面，
+  派发端决定听不听键、`ActionButton` 决定灰不灰都读它，两边不会分叉。
 
 ### 优化
 
@@ -110,3 +117,6 @@
   提交值（钉住 `Submitted` 不是 `Changed`）、禁用项不得响应、滚动要真改 `ScrollState.Y`、
   切分类要写回 `*string`。`form.SettingsPage` 里的开关那一路不在这里测：`Find(标题)` 命中的
   是标题文字块，靠像素偏移去够开关只会把布局钉死，改由 `choice`/`form` 包自己的测试兜住。
+- `components/action_button_test.go` 守住表驱动的四条承诺：点击跑 `Run`、按键与点击跑
+  同一个 `Run`（一屏只有一处动作实现）、`Enabled` 为假时按钮真的点不动、改键后按钮念出的
+  键位跟着换；未注册的 ID 当场 panic，而不是让界面上凭空少一个按钮。

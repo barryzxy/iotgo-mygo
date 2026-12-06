@@ -17,8 +17,9 @@ type Action struct {
 	Hint string
 	// Default 是出厂键串（"mod+s"、"f1"），空表示默认不绑键。
 	Default string
-	// Enabled 报告此刻该不该听这个键。nil 视为一直可用；页面态、
-	// 连接态、选中行是否存在都在这个闭包里算，每帧重读一次。
+	// Enabled 报告此刻该不该做这个动作：派发端拿它决定听不听键，ActionButton
+	// 拿它决定按钮灰不灰。nil 视为一直可用；页面态、连接态、选中行是否存在都在
+	// 这个闭包里算，每帧重读一次。
 	Enabled func() bool
 	// Run 是动作本体。它改宿主状态即可，重绘由按键所在的那一帧带走。
 	Run func()
@@ -27,8 +28,9 @@ type Action struct {
 	Repeat bool
 }
 
-// on 报告动作此刻是否该听键。
-func (a Action) on() bool { return a.Enabled == nil || a.Enabled() }
+// Available 报告动作此刻能不能做。派发端拿它决定听不听键，显示端拿它决定按钮
+// 灰不灰——两边读同一个闭包，才不会脸上已经灰了、键却偷偷把动作跑了一遍。
+func (a Action) Available() bool { return a.Enabled == nil || a.Enabled() }
 
 // sameChord 报告两个键串是否按同一组键（写法差异不算差异）。
 // 解析不出键的串只与自身相等，免得两条坏值互相顶掉。
