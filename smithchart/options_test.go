@@ -70,6 +70,38 @@ func TestAdmittanceNetIsTheImpedanceOneTurnedOver(t *testing.T) {
 	}
 }
 
+// The second net is drawable one family at a time, the way the impedance one
+// already is, because a panel that offers rings and arcs separately has to be
+// able to ask for one of them. The three are counted on three charts: the two
+// families cross, and where they do the pixel is the colour of whichever was
+// stroked last, so a single picture cannot tell them apart.
+func TestAdmittanceFamiliesAreDrawnOneAtATime(t *testing.T) {
+	asked := func(empty string) int {
+		g := Grid{Density: DensityOff, Admittance: true, AdmittanceDensity: DensityCoarse}
+		switch empty {
+		case "arcs":
+			g.Susceptance = []float64{}
+		case "rings":
+			g.Conductance = []float64{}
+		}
+		ch, pal, _ := chartTester(320, 320, Props{Grid: g})
+		return painted(ch.Image(), 0, 0, 320, 320, pal.Admittance)
+	}
+	whole, rings, arcs := asked(""), asked("arcs"), asked("rings")
+	if rings >= whole {
+		t.Errorf("emptying the arcs left the net whole: %d of %d pixels", rings, whole)
+	}
+	if arcs >= whole {
+		t.Errorf("emptying the rings left the net whole: %d of %d pixels", arcs, whole)
+	}
+	// Each half still has to be a family rather than a stray: a list that was
+	// mistaken for "no ladder at all" would leave a bare disk and pass the two
+	// checks above.
+	if rings < whole/5 || arcs < whole/5 {
+		t.Errorf("one family is a sliver of the net: rings %d, arcs %d, whole %d", rings, arcs, whole)
+	}
+}
+
 // The Q arcs are a family of their own: each is the places whose reactance is
 // that many times the resistance it comes with, so every one of them runs
 // through both the short circuit and the open one, and the family stands on

@@ -28,11 +28,22 @@ type Grid struct {
 	// impedance one, half a turn round the same disk: the same chart read the
 	// other way, which is what a parallel equivalent is. Its own Density picks
 	// how thickly it is laid, since two nets at their fullest would be one
-	// shading. The rings it draws are the impedance ones turned over, so a
+	// shading, and the pair below picks which of its two families that is at
+	// all. The rings it draws are the impedance ones turned over, so a
 	// chart that says its readings as conductance turns the whole disk as
 	// well - see Props.Rotate.
 	Admittance        bool
 	AdmittanceDensity Density
+	// Conductance and Susceptance are the values the second net's two families are
+	// drawn for, said the same way as the impedance pair above: left out, the net
+	// keeps the whole ladder its density asks for, and an empty slice asks for none
+	// of that family. A net is therefore drawable one family at a time, which is
+	// what lets a chart show the conductance rings without the susceptance arcs
+	// rather than the pair or nothing. Both emptied leaves the net asked for and
+	// drawn as none of it - the switch is the caller's, and a chart that invented a
+	// curve to satisfy it would be drawing what it was told not to.
+	Conductance []float64
+	Susceptance []float64
 	// Thin cuts the crowded ends out of every ladder the chart draws, the named
 	// one and the dense net under it. Each family of curves converges on the open
 	// circuit and, past the matched point, back on the short one, so a long ladder
@@ -63,8 +74,9 @@ type Labels struct {
 	Reactance  bool
 	// Conductance and Susceptance number the second net's rings and arcs, in
 	// its own colour. They say nothing at all while Grid.Admittance is not
-	// drawn, since a figure naming a curve that is not there is worse than no
-	// figure.
+	// drawn, nor while the family they name was emptied out of it, since a
+	// figure naming a curve that is not there is worse than no figure. Neither
+	// one draws anything: the curves are the grid's to draw.
 	Conductance bool
 	Susceptance bool
 	// FineGrid is the one thing in here that writes no figure: the dense net
@@ -334,54 +346,6 @@ func rimRoom(pal Palette, l Labels) float32 {
 		return 0
 	}
 	return rimBezel(columns, pal) + 2
-}
-
-// resistance and reactance are the rings the grid is drawn for: what the caller
-// listed when it listed any, and what its density asks for otherwise, cut back at
-// the two ends of the axis when the chart is asked to thin them. The room a rung
-// has to stand in is measured on the disk it is drawn on, so a chart zoomed past
-// its own edge or shrunk into a corner thins itself for the size it is shown at.
-func (ch *chart) resistance(pal Palette, d disk) []float64 {
-	vals := ch.props.Grid.Resistance
-	if vals == nil {
-		vals = ch.props.Grid.Density.Resistance()
-	}
-	if ch.props.Grid.Thin {
-		vals = thinResistance(vals, d.R, figureGap(pal))
-	}
-	return vals
-}
-
-func (ch *chart) reactance(pal Palette, d disk) []float64 {
-	vals := ch.props.Grid.Reactance
-	if vals == nil {
-		vals = ch.props.Grid.Density.Reactance()
-	}
-	if ch.props.Grid.Thin {
-		vals = thinReactance(vals, d.R, figureGap(pal))
-	}
-	return vals
-}
-
-// admittanceResistance and admittanceReactance are the same two families of
-// the second net, which is the first turned over: a conductance ring is a
-// resistance ring held the other way, so the values it is drawn for are read
-// off the same ladders. The second net is thinned by the same rule, the crowding
-// being a property of the curves rather than of which way round they are held.
-func (ch *chart) admittanceResistance(pal Palette, d disk) []float64 {
-	vals := ch.props.Grid.AdmittanceDensity.Resistance()
-	if ch.props.Grid.Thin {
-		vals = thinResistance(vals, d.R, figureGap(pal))
-	}
-	return vals
-}
-
-func (ch *chart) admittanceReactance(pal Palette, d disk) []float64 {
-	vals := ch.props.Grid.AdmittanceDensity.Reactance()
-	if ch.props.Grid.Thin {
-		vals = thinReactance(vals, d.R, figureGap(pal))
-	}
-	return vals
 }
 
 // pointer is the chart's own take on the mouse and the finger: the place it
