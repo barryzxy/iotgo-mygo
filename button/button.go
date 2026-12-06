@@ -1,6 +1,7 @@
 package button
 
 import (
+	"github.com/barryzxy/iotgo-mygo/hotkey"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -42,6 +43,13 @@ type ButtonOptions struct {
 	Full bool
 	// Dense trims the padding for toolbars.
 	Dense bool
+	// Keys 是动作的键串（"mod+s"、"f1"）。裸单键画进脸里，看见就能按；组合键
+	// 只并进 tooltip，按住揭示键时浮到脸外。
+	//
+	// 本件只听鼠标，不轮询键盘：c.Shortcut 是消费式的，控件各自听同一个键时
+	// 后画的永远拿不到。听键要么集中在 hotkey.Bindings.Dispatch，要么留给宿主
+	// 的 OnWindowShortcut，不能两处各听一半。
+	Keys string
 }
 
 // Button is the text button every variant delegates to.
@@ -74,6 +82,12 @@ func Button(c *ui.Context, label string, o ButtonOptions) ui.Element {
 		b.Transition(ui.ElementTransition{Size: true, Animation: &spring})
 	}
 	b.Disabled(o.Disabled || o.Busy)
+	// 一个裸键帽约二十 DIP，进得了脸；三五个组合键帽近一百 DIP，会把工具条的
+	// 等高契约撑破，所以只说在 tooltip 里。Busy 时脸上归 spinner，键帽让位。
+	onFace := hotkey.Kind(o.Keys) == hotkey.ShapeBare && !o.Busy
+	if o.Keys != "" && !onFace {
+		b.Tooltip(hotkey.Tip(label, o.Keys, hotkey.Auto))
+	}
 	switch o.Variant {
 	case ButtonGhost:
 		b.TextColor(t.Text).Background(b.AnimateColor("bg", fill(b, t.Background.Alpha(0), t.SurfaceHover, t.SurfacePressed), ui.Snappy))
@@ -98,11 +112,16 @@ func Button(c *ui.Context, label string, o ButtonOptions) ui.Element {
 			ui.Icon(c, icon.Must(o.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 		}
 		ui.Text(c, label).SingleLine()
+		if onFace {
+			hotkey.Caps(c, o.Keys, hotkey.Options{Variant: hotkey.Borderless, Color: capInk(t, o.Variant)})
+		}
 	})
 	cue := sound.Tap
 	if o.Variant == ButtonDestructive {
 		cue = sound.Delete
 	}
 	kit.Clicked(b, cue)
+	// 组合键的提醒只在按住揭示键时出现，且不占布局：不按时什么也不画。
+	hotkey.Float(c, b, o.Keys, hotkey.Options{Variant: hotkey.Outlined})
 	return b
 }

@@ -157,3 +157,62 @@ func TestIconButtonActive(t *testing.T) {
 		t.Error("active changed nothing")
 	}
 }
+
+// TestButtonKeysKeepsTheBareKeyOnTheFace checks a key without modifiers is drawn
+// inside the button's own box: that is what makes it pressable at a glance rather
+// than something you have to hunt for along the row.
+func TestButtonKeysKeepsTheBareKeyOnTheFace(t *testing.T) {
+	tt := ui.NewTester(func(c *ui.Context) {
+		Button(c, "Save", ButtonOptions{Keys: "f1"})
+	}, 300, 200)
+	tt.Frame()
+	caps, ok := tt.Find("F1")
+	if !ok {
+		t.Fatalf("the bare key never showed, only %v", tt.Texts())
+	}
+	btn := find(t, tt, "Save")
+	if caps.X < btn.X || caps.X+caps.W > btn.X+btn.W || caps.Y < btn.Y || caps.Y+caps.H > btn.Y+btn.H {
+		t.Errorf("caps at %v sit outside the button at %v", caps, btn)
+	}
+}
+
+// TestButtonKeysMoveAChordOffTheFace: 组合键撑不进按钮的脸，未揭示时框内没有它，
+// 按住揭示键才浮到按钮下方。
+func TestButtonKeysMoveAChordOffTheFace(t *testing.T) {
+	tt := ui.NewTester(func(c *ui.Context) {
+		Button(c, "Save", ButtonOptions{Keys: "mod+shift+o"})
+	}, 300, 200)
+	tt.Frame()
+	if _, ok := tt.Find("Ctrl"); ok {
+		t.Fatal("a chord crowded the button's face")
+	}
+	btn := find(t, tt, "Save")
+	tt.HoldModifiers(ui.Alt)
+	tt.Frame()
+	caps, ok := tt.Find("Ctrl")
+	if !ok {
+		t.Fatalf("holding the reveal key drew nothing: %v", tt.Texts())
+	}
+	if caps.Y < btn.Y+btn.H {
+		t.Errorf("the float landed at %v, on top of the button at %v", caps, btn)
+	}
+}
+
+// TestBusyButtonDropsItsKeycap keeps the spinner alone on the face: the keycap
+// would push the button wider mid-load, which is the one moment its size must not
+// change on its own.
+func TestBusyButtonDropsItsKeycap(t *testing.T) {
+	busy := false
+	tt := ui.NewTester(func(c *ui.Context) {
+		Button(c, "Save", ButtonOptions{Keys: "f1", Busy: busy})
+	}, 300, 200)
+	tt.Frame()
+	if _, ok := tt.Find("F1"); !ok {
+		t.Fatal("the idle button lost its keycap")
+	}
+	busy = true
+	tt.Frame()
+	if _, ok := tt.Find("F1"); ok {
+		t.Fatal("the spinner and the keycap both claim the face")
+	}
+}
