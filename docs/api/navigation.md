@@ -314,6 +314,8 @@ ZoomControl is minus, a rolling percent, plus and fit.
 
 ## 常量
 
+### `TabJustifyAround `
+
 ### `TabJustifyAuto TabJustify`
 
 TabJustifyAuto keeps each bar's own spread.
@@ -323,6 +325,8 @@ TabJustifyAuto keeps each bar's own spread.
 ### `TabJustifyCenter `
 
 ### `TabJustifyEnd `
+
+### `TabJustifyEvenly `
 
 ### `TabJustifyFill `
 

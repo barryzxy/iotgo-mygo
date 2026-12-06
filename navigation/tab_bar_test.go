@@ -72,3 +72,48 @@ func TestTabBarBeforeLeave(t *testing.T) {
 		t.Errorf("vetoed switch: selected %d, changed %d", selected, picked)
 	}
 }
+
+// The spreads the bar face names all reach the engine, the two that spend room
+// at the edges included: a host asking for a pair of tabs to sit evenly in the
+// row cannot tell an unfilled face from the row being too narrow for it.
+func TestTabBarJustifyMaps(t *testing.T) {
+	for j, want := range []tabJust{justifyStart, justifyCenter, justifyEnd, justifyBetween,
+		justifyAround, justifyEvenly, justifyFill} {
+		if got := barJustify(TabJustify(j+1), justifyStart); got != want {
+			t.Errorf("TabJustify %d maps to %d, want %d", j+1, got, want)
+		}
+	}
+	spread := func(t *testing.T, j TabJustify) (left, middle, right float32) {
+		t.Helper()
+		selected := 0
+		tt := ui.NewTester(func(c *ui.Context) {
+			TabBar(c, &selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
+				Justify: j, Overflow: TabOverflowNone,
+			})
+		}, 400, 80)
+		tt.Frame()
+		a, ok := tt.AccessByRole(ui.RoleTab, "One")
+		if !ok {
+			t.Fatal("no tab named One")
+		}
+		b, ok := tt.AccessByRole(ui.RoleTab, "Two")
+		if !ok {
+			t.Fatal("no tab named Two")
+		}
+		return a.Bounds.X, b.Bounds.X - a.Bounds.X - a.Bounds.W, 400 - b.Bounds.X - b.Bounds.W
+	}
+	if left, _, right := spread(t, TabJustifyBetween); left > 1 || right > 1 {
+		t.Errorf("Between left the edges alone: left %g, right %g", left, right)
+	}
+	left, middle, right := spread(t, TabJustifyEvenly)
+	if left <= 1 || right <= 1 || abs(left-right) > 1 || middle <= left {
+		t.Errorf("Evenly did not spend the room evenly: left %g, middle %g, right %g", left, middle, right)
+	}
+}
+
+func abs(v float32) float32 {
+	if v < 0 {
+		return -v
+	}
+	return v
+}

@@ -35,6 +35,8 @@ const (
 	TabJustifyCenter
 	TabJustifyEnd
 	TabJustifyBetween
+	TabJustifyAround
+	TabJustifyEvenly
 	TabJustifyFill
 )
 
@@ -65,6 +67,10 @@ func barJustify(j TabJustify, fallback tabJust) tabJust {
 		return justifyEnd
 	case TabJustifyBetween:
 		return justifyBetween
+	case TabJustifyAround:
+		return justifyAround
+	case TabJustifyEvenly:
+		return justifyEvenly
 	case TabJustifyFill:
 		return justifyFill
 	default:
