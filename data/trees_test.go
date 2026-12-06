@@ -65,6 +65,111 @@ func TestDirTree(t *testing.T) {
 	})
 }
 
+// TestTree checks the column a note browser draws: folders and their notes in
+// one list, a shut folder hiding its rows.
+func TestTree(t *testing.T) {
+	hits := 0
+	items := []Item{
+		{Key: "f1", Name: "Ports", Folder: true, Count: 2, ShowCount: true, Children: []Item{
+			{Key: "n1", Name: "502"},
+			{Key: "n2", Name: "5060", Trailing: func(c *ui.Context) {
+				cell := ui.Row(c).Label("Jump to line 3").Gap(3).Padding(1, 5).Radius(7).Cursor(ui.CursorPointer)
+				cell.Children(func() { ui.Text(c, "Line 3").FontSize(10) })
+				if cell.Clicked() {
+					hits++
+				}
+			}},
+		}},
+		{Key: "f2", Name: "Sites", Folder: true, Count: 0, ShowCount: true},
+	}
+	var open ui.Selection[string]
+	chosen := ""
+	tt := ui.NewTester(func(c *ui.Context) { Tree(c, "Notes", items, &open, &chosen, TreeOptions{}) }, 400, 400)
+	if tt.HasText("502") || !tt.HasText("Sites") {
+		t.Fatalf("shut folder %q", tt.Texts())
+	}
+	before := baseline()
+	click(t, tt, "Expand Ports")
+	if !open.Has("f1") || !tt.HasText("502") {
+		t.Fatalf("open: %q", tt.Texts())
+	}
+	// The arrow opens a folder and nothing else: a click that meant to look
+	// inside must not also answer "which one did you pick".
+	if chosen != "" {
+		t.Errorf("the arrow chose %q", chosen)
+	}
+	settles(t, tt, "opened")
+	click(t, tt, "5060")
+	if chosen != "n2" {
+		t.Fatalf("chose %q", chosen)
+	}
+	// A row's own button is the row's business: the hit badge jumps the editor
+	// and leaves the choice where it was.
+	click(t, tt, "Jump to line 3")
+	if hits != 1 || chosen != "n2" {
+		t.Errorf("trailing tap: hits %d, chose %q", hits, chosen)
+	}
+	// A folder row opens what it holds, so the click that lands on a directory
+	// shows it instead of only naming it.
+	click(t, tt, "Sites")
+	if chosen != "f2" || open.Has("f2") {
+		t.Errorf("leaf folder: chose %q, open %v", chosen, open.Has("f2"))
+	}
+	cues(t, before, sound.Toggle, sound.Select, sound.Select)
+	panics(t, "twin keys", func() {
+		render(func(c *ui.Context) {
+			var o ui.Selection[string]
+			s := ""
+			Tree(c, "x", []Item{{Key: "a", Name: "1"}, {Key: "a", Name: "2"}}, &o, &s, TreeOptions{})
+		})
+	})
+	panics(t, "no rows", func() {
+		render(func(c *ui.Context) {
+			var o ui.Selection[string]
+			s := ""
+			Tree(c, "x", nil, &o, &s, TreeOptions{})
+		})
+	})
+}
+
+// TestTreeStale checks the cursor when the chosen row is not on screen: the
+// note was deleted, the folder shut, the filter moved on.
+func TestTreeStale(t *testing.T) {
+	items := []Item{{Key: "f1", Name: "Ports", Folder: true, Children: []Item{{Key: "n1", Name: "502"}}}}
+	var open ui.Selection[string]
+	// A choice that no longer has a row must sit the cursor on none. Leaving
+	// it at zero makes the first row already selected, so the first click on
+	// it changes nothing and answers nobody.
+	chosen := "gone"
+	tapped := ""
+	tt := ui.NewTester(func(c *ui.Context) {
+		Tree(c, "Notes", items, &open, &chosen, TreeOptions{Tap: func(key string) { tapped = key }})
+	}, 400, 400)
+	click(t, tt, "Ports")
+	if tapped != "f1" || chosen != "f1" {
+		t.Fatalf("stale choice: tapped %q, chose %q", tapped, chosen)
+	}
+	// Tap takes the fold over: the tree leaves it alone so the host can open
+	// the folder and note where the next note lands, in one gesture or neither.
+	if open.Has("f1") {
+		t.Error("Tap was given but the tree folded the folder too")
+	}
+}
+
+// TestTreeEmpty checks a column with nothing in it still says something.
+func TestTreeEmpty(t *testing.T) {
+	var open ui.Selection[string]
+	chosen := ""
+	tt := ui.NewTester(func(c *ui.Context) {
+		Tree(c, "Notes", nil, &open, &chosen, TreeOptions{Empty: func(c *ui.Context) {
+			ui.Text(c, "Nothing Found")
+		}})
+	}, 400, 400)
+	if !tt.HasText("Nothing Found") {
+		t.Fatalf("empty %q", tt.Texts())
+	}
+}
+
 func TestJSONTree(t *testing.T) {
 	var v any
 	if err := json.Unmarshal([]byte(`{"name":"Ada","age":36,"tags":["x"],"ok":true,"none":null}`), &v); err != nil {

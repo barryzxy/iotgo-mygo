@@ -2,11 +2,7 @@ package data
 
 import (
 	"fmt"
-	"github.com/barryzxy/iotgo-mygo/theme"
 
-	"github.com/barryzxy/iotgo-mygo/icon"
-	"github.com/barryzxy/iotgo-mygo/kit"
-	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,56 +19,44 @@ type DirTreeOptions struct {
 	Expand string
 }
 
-// DirTree is a folder tree; paths join with "/".
+// DirTree is a folder tree; paths join with "/". It is a Tree whose rows
+// are all folders, named apart because asking "which folder" is one
+// question and asking "which entry" another. The paths it hands back are
+// built from the names it was given.
 func DirTree(c *ui.Context, label string, dirs []Dir, open *ui.Selection[string], chosen *string, o DirTreeOptions) ui.Element {
 	if label == "" || len(dirs) == 0 || open == nil || chosen == nil {
 		panic(fmt.Sprintf("data: DirTree %q needs folders, open folders and a choice", label))
 	}
 	def(&o.Expand, "Expand %s")
-	t := c.Theme()
-	root := ui.Column(c).FillWidth().Role(ui.RoleTree).Label(label)
-	shown := *chosen
-	var level func(ds []Dir, at string, depth int)
-	level = func(ds []Dir, at string, depth int) {
-		var names []string
-		for _, d := range ds {
-			if d.Count < 0 {
-				panic(fmt.Sprintf("data: DirTree %q counts must not be negative", label))
-			}
-			names = append(names, d.Name)
+	// KeepAccent because a chosen folder is the answer to the question this
+	// control exists for: a dialog that loses the keys to a name field must
+	// still show which folder was picked.
+	return Tree(c, label, dirItems(dirs, "", label), open, chosen, TreeOptions{Expand: o.Expand, KeepAccent: true})
+}
+
+// dirItems turns one level of folders into Tree rows, naming each by the
+// path it stands at. A Tree takes its keys from the host and builds none.
+// So the path is assembled here: it is what DirTree has always handed back.
+func dirItems(dirs []Dir, at, label string) []Item {
+	var names []string
+	for _, d := range dirs {
+		if d.Count < 0 {
+			panic(fmt.Sprintf("data: DirTree %q counts must not be negative", label))
 		}
-		named("DirTree", label, names)
-		for _, d := range ds {
-			path := at + d.Name
-			c.Key(d.Name)
-			ui.Column(c).FillWidth().Children(func() {
-				branch(c, root, "DirTree", fmt.Sprintf(o.Expand, d.Name), path, depth, len(d.Children) > 0, open, func() {
-					b := ui.ButtonBase(c).Label(d.Name).Grow(1).Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2)).
-						Radius(t.Radius).Checked(path == shown)
-					bg := t.SurfaceHover.Alpha(unit(b.Hovered()))
-					if path == shown {
-						bg = t.Accent.Alpha(0.12)
-					}
-					b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
-						glyph := "folder"
-						if open.Has(path) {
-							glyph = "folder-open"
-						}
-						ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent).ContentTransition(ui.ContentTransition{})
-						ui.Text(c, d.Name).Grow(1).SingleLine()
-						kit.Numeric(c, fmt.Sprint(d.Count)).FontSize(t.Rem(0.75)).TextColor(t.TextMuted)
-					})
-					if b.Clicked() {
-						*chosen = path
-						root.SetChanged()
-						sound.Play(sound.Select)
-						kit.Log("DirTree", "chose", "depth", depth)
-					}
-				})
-				kids(c, open.Has(path), func() { level(d.Children, path+"/", depth+1) })
-			})
-		}
+		names = append(names, d.Name)
 	}
-	root.Children(func() { level(dirs, "", 0) })
-	return root
+	named("DirTree", label, names)
+	items := make([]Item, 0, len(dirs))
+	for _, d := range dirs {
+		path := at + d.Name
+		items = append(items, Item{
+			Key:       path,
+			Name:      d.Name,
+			Folder:    true,
+			Count:     d.Count,
+			ShowCount: true,
+			Children:  dirItems(d.Children, path+"/", label),
+		})
+	}
+	return items
 }

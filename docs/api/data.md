@@ -58,7 +58,7 @@ DiffTable tints rows by change, striking old values.
 
 ### `DirTree(c *ui.Context, label string; dirs []Dir; open *ui.Selection[string]; chosen *string; o DirTreeOptions)`
 
-DirTree is a folder tree; paths join with "/".
+DirTree is a folder tree; paths join with "/". It is a Tree whose rows
 
 ### `EditTable(c *ui.Context, label string; cols []Column; rows [][]string; at *[2]int; o EditTableOptions)`
 
@@ -216,6 +216,10 @@ TimelineList lays dated rows on a line; they stagger in.
 
 TotalsRow is a footer of column sums; digits roll.
 
+### `Tree(c *ui.Context, label string; items []Item; open *ui.Selection[string]; chosen *string; o TreeOptions)`
+
+Tree is a folder tree that scrolls: rows flatten depth-first, a folder's
+
 ### `TreeTable(c *ui.Context, label string; cols []Column; rows []TreeRow; open *ui.Selection[string]; o TreeTableOptions)`
 
 TreeTable is an outline table; paths join with "/".
@@ -296,6 +300,8 @@ VirtualList builds rows in view; chosen may be nil.
 
 ### `type InventoryOptions { Low float64 (Low turns bars red; zero gives 0.2.); Of string (Of takes the count and capacity.) }`
 
+### `type Item { Key string (Key names the row to the host. Open and chosen hold keys, so it has); Name string (Name is the row text. Unlike Key it may hold anything, slashes and); Folder bool (Folder marks a row that can open. A leaf spares the arrow's slot so); Count int (Count is the small number after the name: items held, entries found.); ShowCount bool (ShowCount prints it. Folders usually do; leaves say nothing.); Icon string (Icon is a kebab name. Empty picks folder, or file, by kind.); Trailing func(c *ui.Context) (Trailing draws what the host wants after the name: a badge, a time, a); Children []Item (Children are the rows one level down, in whatever order the host) }`
+
 ### `type JSONTreeOptions { Expand string (Expand names an arrow; it takes the key.) }`
 
 ### `type KVTableOptions { Copy string (Copy takes the key.) }`
@@ -363,6 +369,8 @@ VirtualList builds rows in view; chosen may be nil.
 ### `type Tile { Label, Icon string }`
 
 ### `type TotalsRowOptions { Total string (Total heads the first column.) }`
+
+### `type TreeOptions { Expand string (Expand names the arrow; it takes the name.); Tap func(key string) (Tap hands a folder row's click to the host. A browser wants that); RowPadding theme.Inset (RowPadding is the row's inset. A tree is denser than a list, so the); RowHeight float32 (RowHeight pins a row; zero lets the content decide.); Height float32 (Height of the whole tree; zero gives the default.); State *ui.ListState (State keeps the scroll, the row identity and the cursor in the host,); KeepAccent bool (KeepAccent paints the chosen row in the accent whatever holds the); Empty func(c *ui.Context) (Empty draws the column when there is no row at all. Saying why is the) }`
 
 ### `type TreeRow { Cells []string; Children []TreeRow }`
 

@@ -1,0 +1,187 @@
+package data
+
+import (
+	"fmt"
+
+	"github.com/barryzxy/iotgo-mygo/icon"
+	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/egoist/mygo/ui"
+)
+
+// Item is one row of a Tree: a folder, or a leaf standing inside one.
+// Folders and leaves share the shape because a browser shows them in one
+// column, and a chooser that lists only folders is the same column with the
+// leaves left out (that is what DirTree does).
+type Item struct {
+	// Key names the row to the host. Open and chosen hold keys, so it has
+	// to be unique across the whole tree, not just among the siblings.
+	// An id is the usual choice; a path works too.
+	Key string
+	// Name is the row text. Unlike Key it may hold anything, slashes and
+	// twins included, so a filter can leave two rows reading the same.
+	Name string
+	// Folder marks a row that can open. A leaf spares the arrow's slot so
+	// both rows start their text on the same line.
+	Folder bool
+	// Count is the small number after the name: items held, entries found.
+	Count int
+	// ShowCount prints it. Folders usually do; leaves say nothing.
+	ShowCount bool
+	// Icon is a kebab name. Empty picks folder, or file, by kind.
+	Icon string
+	// Trailing draws what the host wants after the name: a badge, a time, a
+	// hit. It runs inside the row's pass, so it may read Clicked for its own
+	// taps and needs the frame's context to draw anything at all.
+	Trailing func(c *ui.Context)
+	// Children are the rows one level down, in whatever order the host
+	// wants them. Filtering and sorting stay the host's business.
+	Children []Item
+}
+
+// TreeOptions tune a Tree.
+type TreeOptions struct {
+	// Expand names the arrow; it takes the name.
+	Expand string
+	// Tap hands a folder row's click to the host. A browser wants that
+	// click to open the folder and note where the next item lands, which
+	// is more than choosing it; a chooser wants the choice alone and leaves
+	// this nil, and the tree then opens and shuts the folder itself.
+	Tap func(key string)
+	// RowPadding is the row's inset. A tree is denser than a list, so the
+	// default is theme.InsetBar and not InsetRow.
+	RowPadding theme.Inset
+	// RowHeight pins a row; zero lets the content decide.
+	RowHeight float32
+	// Height of the whole tree; zero gives the default.
+	Height float32
+	// State keeps the scroll, the row identity and the cursor in the host,
+	// so a tree rebuilt for another filter still stands on the same row.
+	State *ui.ListState
+	// KeepAccent paints the chosen row in the accent whatever holds the
+	// keyboard — what a tree beside an editor needs, since the editor
+	// keeps the keys and the row would otherwise fall back to grey.
+	KeepAccent bool
+	// Empty draws the column when there is no row at all. Saying why is the
+	// host's business: nothing found and nothing ever written are two
+	// different news.
+	Empty func(c *ui.Context)
+}
+
+// treeRow is a flattened row and how deep it stands.
+type treeRow struct {
+	item  Item
+	depth int
+}
+
+// Tree is a folder tree that scrolls: rows flatten depth-first, a folder's
+// children show only while it is open, and one row at a time is chosen.
+func Tree(c *ui.Context, label string, items []Item, open *ui.Selection[string], chosen *string, o TreeOptions) ui.Element {
+	if label == "" || open == nil || chosen == nil {
+		panic(fmt.Sprintf("data: Tree %q needs rows, open keys and a choice", label))
+	}
+	if len(items) == 0 && o.Empty == nil {
+		panic(fmt.Sprintf("data: Tree %q has no rows and no empty state", label))
+	}
+	def(&o.Expand, "Expand %s")
+	if o.RowPadding == 0 {
+		o.RowPadding = theme.InsetBar
+	}
+	t := c.Theme()
+	root := ui.Column(c).FillWidth().Role(ui.RoleTree).Label(label)
+	var rows []treeRow
+	seen := map[string]bool{}
+	// walk drops the folds as it goes: a shut folder's children are not rows
+	// this frame, so they cost nothing and the list never scrolls past them.
+	var walk func(is []Item, depth int)
+	walk = func(is []Item, depth int) {
+		for _, it := range is {
+			if it.Key == "" || seen[it.Key] {
+				panic(fmt.Sprintf("data: Tree %q keys need text and no twins", label))
+			}
+			if it.Count < 0 {
+				panic(fmt.Sprintf("data: Tree %q counts must not be negative", label))
+			}
+			seen[it.Key] = true
+			rows = append(rows, treeRow{it, depth})
+			if it.Folder && open.Has(it.Key) {
+				walk(it.Children, depth+1)
+			}
+		}
+	}
+	walk(items, 0)
+	root.Children(func() {
+		if len(rows) == 0 {
+			// No list when there is nothing to list: it grows into the box and
+			// pushes the empty state's sentence to the bottom of it.
+			o.Empty(c)
+			return
+		}
+		// The cursor follows the choice, and a choice that fell out of the rows —
+		// the note got deleted, the folder shut, the filter moved on — lands on
+		// none. Zero would sit the cursor on the first row instead, so the first
+		// click there changes nothing and the row answers nobody.
+		at := -1
+		for i, r := range rows {
+			if r.item.Key == *chosen {
+				at = i
+				break
+			}
+		}
+		// A row borrows its indent and arrow from the helper every tree here
+		// uses; everything after the arrow belongs to the row itself.
+		list := VirtualList(c.Key(label), label, len(rows), &at, func(i int) {
+			it := rows[i].item
+			glyph := it.Icon
+			if glyph == "" {
+				if it.Folder {
+					glyph = "folder"
+				} else {
+					glyph = "file"
+				}
+			}
+			branch(c, root, "Tree", fmt.Sprintf(o.Expand, it.Name), it.Key, rows[i].depth, len(it.Children) > 0, open, func() {
+				text := ui.Row(c).Grow(1).MinWidth(0).Gap(t.Space(2)).AlignItems(ui.Center)
+				if o.RowHeight > 0 {
+					text.Height(o.RowHeight)
+				}
+				text.Children(func() {
+					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent).Shrink(0)
+					ui.Text(c, it.Name).Grow(1).MinWidth(0).SingleLine()
+					if it.ShowCount {
+						kit.Numeric(c, fmt.Sprint(it.Count)).FontSize(t.Rem(0.75)).TextColor(t.TextMuted).Shrink(0)
+					}
+					if it.Trailing != nil {
+						it.Trailing(c)
+					}
+				})
+			})
+		}, VirtualListOptions{
+			Height:     o.Height,
+			State:      o.State,
+			RowPadding: o.RowPadding,
+			KeepAccent: o.KeepAccent,
+		})
+		list.Grow(1).MinHeight(0)
+		// The list reports the cursor; the key is what the host keeps. Reading
+		// Changed here costs nothing — it is a non-consuming read, and the
+		// arrow's own tap was handled inside the row.
+		if list.Changed() && valid(at, len(rows)) {
+			it := rows[at].item
+			*chosen = it.Key
+			// The arrow springs a fold; a row's click answers another question.
+			// A browser opens the folder it lands on, and only a host that
+			// knows what a folder means to it can say so — hence Tap.
+			if it.Folder {
+				if o.Tap != nil {
+					o.Tap(it.Key)
+				} else if len(it.Children) > 0 {
+					toggle(open, it.Key)
+				}
+				root.SetChanged()
+			}
+			kit.Log("Tree", "chose", "key", it.Key, "depth", rows[at].depth)
+		}
+	})
+	return root
+}
