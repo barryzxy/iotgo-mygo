@@ -82,6 +82,12 @@ func Palette(c *ui.Context) Colors {
 	if t == nil {
 		t = ui.LightTheme()
 	}
+	return PaletteOf(t)
+}
+
+// PaletteOf 是 Palette 的无上下文版：宿主把主题接在手里而非在一帧构建里
+// （导出颜色、在测试里算一个地面墨色、为尚未建窗的主题预算对比度）时用它。
+func PaletteOf(t *ui.Theme) Colors {
 	fx := Effects()
 	ink := t.Text
 	// 浮层要干净：浅色下用页面底色（比控件面更亮），深色下把控件面抬高一点。
