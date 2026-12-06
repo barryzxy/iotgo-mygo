@@ -56,7 +56,7 @@ var isApple = sync.OnceValue(func() bool {
 // Caps 将以 "+" 连接的快捷键字符串渲染成键帽行，供组件与示例直接绘制。
 func Caps(c *ui.Context, keys string, p Options) ui.Element {
 	apple := p.Platform == Apple || p.Platform == Auto && isApple()
-	parts := splitKeys(keys)
+	parts := orderParts(splitKeys(keys), apple)
 	joined := p.Compact || p.Variant == Borderless
 	t := c.Theme()
 	gap := float32(2)
