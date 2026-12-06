@@ -52,10 +52,9 @@ func MorphingDialog(c *ui.Context, open *bool, triggerCard func(), body func(), 
 			triggerCard()
 		}
 	})
-	// Only a card that was folded says so: re-tapping an open one is silent.
+	// Only a card that was folded opens: re-tapping an open one does nothing.
 	if trigger.Clicked() && !*state {
 		*state = true
-		sound.Play(sound.Open)
 	}
 
 	ui.DialogBase(c, state, func(backdrop, panel ui.Element) {
@@ -93,11 +92,21 @@ func MorphingDialog(c *ui.Context, open *bool, triggerCard func(), body func(), 
 					})
 					if closeBtn.Clicked() {
 						*state = false
-						sound.Play(sound.Close)
 					}
 				})
 			})
 	})
+	// The card tap, the glyph, a backdrop press and the host all move this one
+	// flag, so the chime rides the edge instead of any single way of moving it.
+	was := ui.Local(trigger, "crychic.mdlg.was", func() bool { return false })
+	if *was != *state {
+		*was = *state
+		if *state {
+			sound.Play(sound.Open)
+		} else {
+			sound.Play(sound.Close)
+		}
+	}
 	if open != nil {
 		*open = *state
 	}

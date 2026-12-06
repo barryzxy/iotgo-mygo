@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -36,6 +37,31 @@ func TestMorphingPopoverToggle(t *testing.T) {
 	if !tt.HasText("panel-body") {
 		t.Errorf("panel body missing after open: %q", tt.Texts())
 	}
+}
+
+// TestMorphingPopoverCues checks the panel is heard arriving and leaving, once
+// per edge rather than once per way of moving the flag.
+func TestMorphingPopoverCues(t *testing.T) {
+	open := false
+	tt := ui.NewTester(func(c *ui.Context) {
+		MorphingPopover(c, &open, "Add", func() {
+			ui.Text(c, "panel-body").FontSize(12)
+		}, MorphingPopoverOptions{})
+	}, 320, 240)
+	tt.Frame()
+	before := baseline()
+	click(t, tt, "Add")
+	tt.Frame()
+	cues(t, before, sound.Open)
+	before = baseline()
+	click(t, tt, "Add")
+	tt.Frame()
+	cues(t, before, sound.Close)
+	// Already folded, a stray escape must not sound a second leaving.
+	before = baseline()
+	tt.Key(0, ui.KeyEscape)
+	tt.Frame()
+	cues(t, before)
 }
 
 // TestMorphingPopoverNilOpen checks a nil host still renders the trigger.

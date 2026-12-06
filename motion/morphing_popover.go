@@ -1,6 +1,7 @@
 package motion
 
 import (
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -76,6 +77,17 @@ func MorphingPopover(c *ui.Context, open *bool, triggerLabel string, content fun
 				}
 			})
 	})
+	// The tap, the host and a dismissal all land on this one flag, so the
+	// chime rides the edge instead of any single way of moving it.
+	was := ui.Local(trigger, "crychic.mpop.was", func() bool { return false })
+	if *was != *state {
+		*was = *state
+		if *state {
+			sound.Play(sound.Open)
+		} else {
+			sound.Play(sound.Close)
+		}
+	}
 	if open != nil {
 		*open = *state
 	}

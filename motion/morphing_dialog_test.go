@@ -52,6 +52,47 @@ func TestMorphingDialogOpenClose(t *testing.T) {
 	cues(t, before, sound.Close)
 }
 
+// TestMorphingDialogDismissed checks the ways out that never touch the glyph
+// still sound a leaving, since the chime rides the flag and not the button.
+func TestMorphingDialogDismissed(t *testing.T) {
+	open := false
+	tt := ui.NewTester(func(c *ui.Context) {
+		MorphingDialog(c, &open,
+			func() { ui.Text(c, "Preview").FontSize(13) },
+			func() { ui.Text(c, "Detail-body").FontSize(13) },
+			MorphingDialogOptions{},
+		)
+	}, 480, 360)
+	tt.Frame()
+	before := baseline()
+	click(t, tt, "Preview")
+	tt.Frame()
+	cues(t, before, sound.Open)
+	before = baseline()
+	tt.Key(0, ui.KeyEscape)
+	tt.Frame()
+	if open {
+		t.Error("escape did not dismiss the modal")
+	}
+	cues(t, before, sound.Close)
+	// The host opening it is a transition, as is a press on the scrim.
+	before = baseline()
+	open = true
+	tt.Frame()
+	cues(t, before, sound.Open)
+	before = baseline()
+	tt.ClickAt(5, 5)
+	tt.Frame()
+	if open {
+		t.Error("a press on the backdrop left the modal up")
+	}
+	cues(t, before, sound.Close)
+	// A host closing a card that is already folded is not a transition.
+	before = baseline()
+	tt.Frame()
+	cues(t, before)
+}
+
 // TestMorphingDialogNilOpen checks a nil host still renders the card trigger.
 func TestMorphingDialogNilOpen(t *testing.T) {
 	tt := ui.NewTester(func(c *ui.Context) {
