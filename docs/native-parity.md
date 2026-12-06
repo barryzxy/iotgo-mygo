@@ -99,6 +99,7 @@ mygo 模块 `docs/ui/<kebab>.md` 与 `ui/` 包源码 doc comment；库内每件�
 | `Breadcrumbs(items, chosen *int)` | `navigation.Breadcrumbs` | code.Breadcrumb 是编辑器域扩展 |
 | `Tabs` / `TabsBase` | `components.Tabs` | navigation 下closable/pill 等是变体扩展 |
 | `Table(cols, rows, o)` | `data.Table` | EditTable/Spreadsheet 等扩展 |
+| `Table(c, s, cols, n, cell)` | `data.GridTable` | 内核表格套库的框、空态与声响；`data.Table` 是手绘轻表，不吃 ui.TableColumn |
 | `GridView(...)` | `data.GridView` | |
 | `List(s *ListState, n, row...)` | `data.VirtualList` | 内核 ui.ListState |
 | `Tree` / `TreeItem` / `TreeBase` | `data.DirTree` / `CheckTree` / `NavTree` | 内核直用 ui.TreeBase |

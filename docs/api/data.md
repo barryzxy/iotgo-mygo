@@ -88,6 +88,10 @@ Feed shows cards newest first; new ones slide in.
 
 FilterBuilder edits rules; rows enter and leave.
 
+### `GridTable(c *ui.Context, label string; state *ui.ListState; cols []ui.TableColumn; n int; cell func(row col int); o GridTableOptions)`
+
+GridTable is the data grid: the kernel's ui.Table in the library's frame.
+
 ### `GridView(c *ui.Context, label string; tiles []Tile; chosen *int; o GridViewOptions)`
 
 GridView is a ui.GridView of chosen tiles.
@@ -279,6 +283,8 @@ VirtualList builds rows in view; chosen may be nil.
 ### `type Feature { Name string; Has []bool }`
 
 ### `type FilterBuilderOptions { Add string; Field, Op, Value, Remove string (Rule part names; each takes the rule number.) }`
+
+### `type GridTableOptions { Empty string (Empty shows under the header while there are no rows.); Fill bool (Fill takes the room the table is offered rather than the height its); Picked func(row int) (Picked reports the row chosen in this frame.); Sorted func() (Sorted reports the header the rows now follow.); Submitted func(row int) (Submitted reports Enter or a double click on the chosen row.) }`
 
 ### `type GridViewOptions { Height float32 (Height of the list; zero gives the default.) }`
 
