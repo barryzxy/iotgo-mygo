@@ -52,7 +52,7 @@ func BusinessHours(c *ui.Context, label string, week *[7]Hours, o BusinessHoursO
 			c.Key(d)
 			ui.Row(c).FillWidth().MinHeight(t.Space(10)).Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
 				ui.Box(c).Width(t.Space(36)).Shrink(0).Children(func() {
-					if choice.Toggle(c, names[d], &h.Open).Changed() {
+					if choice.Switch(c, names[d], &h.Open).Changed() {
 						edit(d, "open")
 					}
 				})

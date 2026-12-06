@@ -15,7 +15,7 @@ func TestDecimalTopReachable(t *testing.T) {
 		top  bool
 	}{
 		{"ValueSlider", func(c *ui.Context, v *float64) { ValueSlider(c, "Level", v, 0, 0.3, ValueSliderOptions{Step: 0.1}) }, false},
-		{"TickSlider", func(c *ui.Context, v *float64) { TickSlider(c, "Level", v, 0, 0.3, 0.1, TickSliderOptions{}) }, false},
+		{"StepSlider", func(c *ui.Context, v *float64) { StepSlider(c, "Level", v, 0, 0.3, 0.1, StepSliderOptions{}) }, false},
 		{"VerticalSlider", func(c *ui.Context, v *float64) {
 			VerticalSlider(c, "Level", v, 0, 0.3, VerticalSliderOptions{Step: 0.1})
 		}, true},

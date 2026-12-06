@@ -49,7 +49,7 @@ func LoadingVeil(c *ui.Context, loading bool, o LoadingVeilOptions, content func
 		c.Key("veil")
 		veil := ui.Box(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Center().Background(t.Background.Alpha(0.7))
 		kit.Arrive(veil, ui.Pose{Fade: 1}, 0).Transition(fade).Children(func() {
-			Spin(c, o.Label, SpinOptions{})
+			Spinner(c, o.Label, SpinnerOptions{})
 		})
 	})
 }

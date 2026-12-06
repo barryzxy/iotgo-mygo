@@ -20,7 +20,7 @@ type SettingsItem struct {
 	ID, Title, Description string
 	Build                  func(c *ui.Context)
 	// Toggle 绑一个布尔字段，非 nil 时 SettingsPage 自动画裸开关（choice.SwitchOnly），
-	// 无需写 Build；避免开发者误用 choice.Toggle 导致标题与控件文字重复。
+	// 无需写 Build；避免开发者误用 choice.Switch 导致标题与控件文字重复。
 	Toggle *bool
 	// Stacked puts the control under the text across the row's width. A wide
 	// control (a path, a text box, a swatch row) squeezed beside a sentence gets
@@ -100,7 +100,7 @@ func SettingsPage(c *ui.Context, category *string, cats []SettingsCategory, o Se
 			if o.Title != "" {
 				ui.Text(c, o.Title).Bold().FontSize(t.Rem(1.15))
 			}
-			field := input.SearchInput(c, query, input.SearchInputOptions{Placeholder: o.SearchPlaceholder})
+			field := input.SearchField(c, query, input.SearchFieldOptions{Placeholder: o.SearchPlaceholder})
 			field.Label(o.SearchLabel)
 			if field.Changed() {
 				root.SetChanged()

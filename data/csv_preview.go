@@ -36,7 +36,7 @@ func CSVPreview(c *ui.Context, label, text string, header *bool, o CSVPreviewOpt
 	}
 	fade := ui.ElementTransition{Animation: &ui.Snappy, Enter: &ui.Motion{}, Exit: &ui.Motion{}}
 	return root.Children(func() {
-		if choice.Toggle(c, o.Header, header).Changed() {
+		if choice.Switch(c, o.Header, header).Changed() {
 			root.SetChanged()
 			kit.Log("CSVPreview", "header", "on", *header)
 		}

@@ -20,7 +20,7 @@ func retype(tt *ui.Tester, s string) {
 func TestPickerCuesOnClose(t *testing.T) {
 	value, changed := ui.RGB(200, 40, 40), 0
 	tt := ui.NewTester(func(c *ui.Context) {
-		if Picker(c, "Brand", &value).Changed() {
+		if ColorPicker(c, "Brand", &value).Changed() {
 			changed++
 		}
 	}, 500, 600)
@@ -45,12 +45,12 @@ func TestPickerCuesOnClose(t *testing.T) {
 
 func TestWellOpens(t *testing.T) {
 	value := ui.RGB(10, 120, 200)
-	tt := ui.NewTester(func(c *ui.Context) { Well(c, "Accent", &value) }, 500, 600)
+	tt := ui.NewTester(func(c *ui.Context) { ColorWell(c, "Accent", &value) }, 500, 600)
 	before := baseline()
 	click(t, tt, "Accent")
 	find(t, tt, "Hex")
 	cues(t, before, sound.Open)
-	settles(t, tt, "Well")
+	settles(t, tt, "ColorWell")
 }
 
 func TestHexField(t *testing.T) {

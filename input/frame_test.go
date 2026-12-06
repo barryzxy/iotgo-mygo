@@ -26,7 +26,7 @@ func TestFieldsDrawOneFrame(t *testing.T) {
 	var f float64
 	var locked bool
 	fields := map[string]func(c *ui.Context){
-		"SearchInput":     func(c *ui.Context) { SearchInput(c, &s, SearchInputOptions{}) },
+		"SearchField":     func(c *ui.Context) { SearchField(c, &s, SearchFieldOptions{}) },
 		"ClearableField":  func(c *ui.Context) { ClearableField(c, "Name", &s, ClearableFieldOptions{}) },
 		"CardNumberField": func(c *ui.Context) { CardNumberField(c, &s, CardNumberFieldOptions{}) },
 		"AdornedField":    func(c *ui.Context) { AdornedField(c, "Price", &s, nil, nil, AdornedFieldOptions{}) },

@@ -8,16 +8,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TagInputOptions tune a TagInput.
-type TagInputOptions struct {
+// TokenFieldOptions tune a TokenField.
+type TokenFieldOptions struct {
 	// Placeholder is caller copy.
 	Placeholder string
 }
 
-// TagInput adds chips with Enter or comma.
-func TagInput(c *ui.Context, tags *[]string, draft *string, o TagInputOptions) ui.Element {
+// TokenField adds chips with Enter or comma.
+func TokenField(c *ui.Context, tags *[]string, draft *string, o TokenFieldOptions) ui.Element {
 	if tags == nil || draft == nil {
-		panic("input: TagInput needs tags and draft")
+		panic("input: TokenField needs tags and draft")
 	}
 	if o.Placeholder == "" {
 		o.Placeholder = "Add tag"
@@ -35,7 +35,7 @@ func TagInput(c *ui.Context, tags *[]string, draft *string, o TagInputOptions) u
 		*draft = ""
 		root.SetChanged()
 		sound.Play(sound.Pop)
-		kit.Log("TagInput", "added", "count", len(*tags))
+		kit.Log("TokenField", "added", "count", len(*tags))
 	}
 	remove := func() {
 		if len(*tags) == 0 {
@@ -44,7 +44,7 @@ func TagInput(c *ui.Context, tags *[]string, draft *string, o TagInputOptions) u
 		*tags = (*tags)[:len(*tags)-1]
 		root.SetChanged()
 		sound.Play(sound.Delete)
-		kit.Log("TagInput", "removed", "count", len(*tags))
+		kit.Log("TokenField", "removed", "count", len(*tags))
 	}
 	return root.Children(func() {
 		if len(*tags) > 0 {

@@ -97,7 +97,7 @@ func TestTickSlider(t *testing.T) {
 	changes := 0
 	tt := ui.NewTester(func(c *ui.Context) {
 		ui.Column(c).Padding(20).Children(func() {
-			if TickSlider(c, "Size", &v, 0, 4, 1, TickSliderOptions{Labels: []string{"XS", "S", "M", "L", "XL"}}).Changed() {
+			if StepSlider(c, "Size", &v, 0, 4, 1, StepSliderOptions{Labels: []string{"XS", "S", "M", "L", "XL"}}).Changed() {
 				changes++
 			}
 		})
@@ -116,12 +116,12 @@ func TestTickSlider(t *testing.T) {
 		t.Errorf("arrow gave %v, want 3", v)
 	}
 	cues(t, before, sound.Tick, sound.Tick)
-	settles(t, tt, "TickSlider label")
+	settles(t, tt, "StepSlider label")
 	panics(t, "infinite step", func() {
-		ui.Render(func(c *ui.Context) { TickSlider(c, "x", &v, 0, 1, math.Inf(1), TickSliderOptions{}) }, 100, 100, 1)
+		ui.Render(func(c *ui.Context) { StepSlider(c, "x", &v, 0, 1, math.Inf(1), StepSliderOptions{}) }, 100, 100, 1)
 	})
 	panics(t, "uneven step", func() {
-		ui.Render(func(c *ui.Context) { TickSlider(c, "x", &v, 0, 1, 0.3, TickSliderOptions{}) }, 100, 100, 1)
+		ui.Render(func(c *ui.Context) { StepSlider(c, "x", &v, 0, 1, 0.3, StepSliderOptions{}) }, 100, 100, 1)
 	})
 }
 

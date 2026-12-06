@@ -31,7 +31,7 @@ const keepNotes = 4
 type App struct {
 	nav   int    // 侧栏下标，0 是「全部」
 	tab   int    // 0 示例、1 目录、2 主题
-	query string // 搜索词，指针绑给 input.SearchInput
+	query string // 搜索词，指针绑给 input.SearchField
 
 	notes  []string // kit.Log 捕获到的组件事件
 	mirror bool     // 事件同时写终端

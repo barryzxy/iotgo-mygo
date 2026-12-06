@@ -66,7 +66,7 @@ func Recurrence(c *ui.Context, label string, rule *Rule, o RecurrenceOptions) ui
 	return kit.Arrive(root, ui.Pose{Y: 4, Fade: 1}, 0).Children(func() {
 		every, unit, changed := float64(rule.Every), o.Units[rule.Unit], false
 		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			if choice.NumberStepper(c, o.Interval, &every, 1, 99, 1, choice.NumberStepperOptions{}).Changed() {
+			if choice.Stepper(c, o.Interval, &every, 1, 99, 1, choice.StepperOptions{}).Changed() {
 				rule.Every, changed = int(every), true
 			}
 			if choice.Dropdown(c, o.Unit, o.Units[:], &unit).Changed() {

@@ -136,9 +136,9 @@ func (a *App) controlPanel(c *ui.Context) {
 			})
 			ui.Row(c).FillWidth().Gap(t.Space(6)).AlignItems(ui.Center).Children(func() {
 				c.Key("theme/thin")
-				choice.Toggle(c, "细滚动条", &a.thin)
+				choice.Switch(c, "细滚动条", &a.thin)
 				c.Key("theme/cues")
-				choice.Toggle(c, "组件音效", &a.cues)
+				choice.Switch(c, "组件音效", &a.cues)
 				ui.Column(c).Gap(0).Grow(1).MinWidth(0).Children(func() {
 					kit.Muted(c, fmt.Sprintf("音量 %.0f%%", a.volume*100)).FontSize(t.Rem(0.8))
 					c.Key("theme/volume")

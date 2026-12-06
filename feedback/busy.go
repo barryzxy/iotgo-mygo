@@ -21,7 +21,7 @@ func Busy(c *ui.Context, busy bool, working, done string) ui.Element {
 		ui.Box(c).Size(t.Space(4), t.Space(4)).Center().Children(func() {
 			if busy {
 				c.Key("spin")
-				Spin(c, working, SpinOptions{Size: SpinSmall}).Transition(fade)
+				Spinner(c, working, SpinnerOptions{Size: SpinSmall}).Transition(fade)
 				return
 			}
 			c.Key("done")

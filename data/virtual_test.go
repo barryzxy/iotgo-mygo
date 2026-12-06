@@ -7,12 +7,12 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// A tall DataTable builds only the rows in view.
+// A tall Table builds only the rows in view.
 func TestDataTableVirtual(t *testing.T) {
 	cols := []Column{{Title: "Name"}}
 	tt := ui.NewTester(func(c *ui.Context) {
 		cell := func(r, _ int) { ui.Text(c, fmt.Sprintf("Row %d", r)) }
-		DataTable(c, "Rows", cols, 5000, nil, cell, DataTableOptions{Height: 240})
+		Table(c, "Rows", cols, 5000, nil, cell, TableOptions{Height: 240})
 	}, 360, 320)
 	tt.Frame()
 	if !tt.HasText("Row 0") || tt.HasText("Row 4999") {

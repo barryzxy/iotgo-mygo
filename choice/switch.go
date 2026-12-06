@@ -6,10 +6,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Toggle is a switch whose knob springs.
-func Toggle(c *ui.Context, label string, on *bool) ui.Element {
+// Switch is a pill toggle whose knob springs.
+func Switch(c *ui.Context, label string, on *bool) ui.Element {
 	if on == nil || label == "" {
-		panic("choice: " + who("Toggle", label) + " needs a label and state")
+		panic("choice: " + who("Switch", label) + " needs a label and state")
 	}
 	t := c.Theme()
 	root := ui.SwitchBase(c, on).Label(label).Gap(t.Space(2))
@@ -19,7 +19,7 @@ func Toggle(c *ui.Context, label string, on *bool) ui.Element {
 		ui.Text(c, label)
 	})
 	if kit.Changed(root, sound.Toggle) {
-		kit.Log("Toggle", "toggled", "on", *on)
+		kit.Log("Switch", "toggled", "on", *on)
 	}
 	return root
 }

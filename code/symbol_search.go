@@ -38,7 +38,7 @@ func SymbolSearch(c *ui.Context, label string, symbols []Symbol, query *string, 
 	root = kit.Card(c).FillWidth().Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
 		ui.Row(c).FillWidth().Padding(t.Space(2)).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			field = input.SearchInput(c, query, input.SearchInputOptions{Placeholder: o.Placeholder}).Grow(1)
+			field = input.SearchField(c, query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Grow(1)
 		})
 		if field.Changed() {
 			root.SetChanged()

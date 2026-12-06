@@ -8,10 +8,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Pane folds content under a title; chevron turns.
-func Pane(c *ui.Context, title string, open *bool, content func()) ui.Element {
+// Collapsible folds content under a title; chevron turns.
+func Collapsible(c *ui.Context, title string, open *bool, content func()) ui.Element {
 	if open == nil {
-		panic("layout: Pane needs open")
+		panic("layout: Collapsible needs open")
 	}
 	t := c.Theme()
 	root := ui.Column(c).FillWidth().Border(1, t.Border).Radius(t.Radius).Clip().
@@ -31,7 +31,7 @@ func Pane(c *ui.Context, title string, open *bool, content func()) ui.Element {
 		if kit.Clicked(head, sound.Toggle) {
 			*open = !*open
 			root.SetChanged()
-			kit.Log("Pane", "toggled", "open", *open)
+			kit.Log("Collapsible", "toggled", "open", *open)
 		}
 		Collapse(c, *open, func() {
 			ui.Divider(c)

@@ -18,7 +18,7 @@
 // components    本库独有件：qrcode、hotkey、hotkey_input。
 // icon          按 kebab 名字取内嵌 SVG（icon.Must/Filled/Names），随组件包内置。
 // kit           跨包共用的小件（Muted、IndexFold、Marked、Log 等）。
-// layout        骨架与容器：AppFrame/Bar/ScrollArea/PageHeader/Card/Section/Pane/
+// layout        骨架与容器：AppFrame/Bar/ScrollArea/PageHeader/Card/Section/Collapsible/
 // Tiles/AutoGrid。
 // typography    文字族：Display/Heading/Title/Subtitle/Caption 及正文、代码、引用。
 // button input choice form overlay feedback display data chart 等功能族各自成包，

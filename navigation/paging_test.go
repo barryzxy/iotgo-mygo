@@ -13,7 +13,7 @@ import (
 func TestCrumbsFold(t *testing.T) {
 	path := []string{"Home", "Work", "Projects", "Crychic", "Docs", "Readme"}
 	chosen := -1
-	tt := ui.NewTester(func(c *ui.Context) { Crumbs(c, "Path", path, &chosen, CrumbsOptions{}) }, 700, 100)
+	tt := ui.NewTester(func(c *ui.Context) { Breadcrumbs(c, "Path", path, &chosen, BreadcrumbsOptions{}) }, 700, 100)
 	if tt.HasText("Projects") || !tt.HasText("Docs") || !tt.HasText("Readme") {
 		t.Fatalf("shown %q", tt.Texts())
 	}

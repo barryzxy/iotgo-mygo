@@ -26,6 +26,6 @@ func StepCount(c *ui.Context, step, total int, o StepCountOptions) ui.Element {
 	root := ui.Column(c).FillWidth().Gap(t.Space(1.5))
 	return root.Children(func() {
 		kit.Numeric(c, text).TextColor(t.TextMuted).FontSize(t.Rem(0.85))
-		ProgressBar(c, text, float64(step)/float64(total))
+		Progress(c, text, float64(step)/float64(total))
 	})
 }

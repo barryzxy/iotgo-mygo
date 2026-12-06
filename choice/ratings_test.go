@@ -136,7 +136,7 @@ func TestThumbs(t *testing.T) {
 func TestNumberStepper(t *testing.T) {
 	v := 0.8
 	tt := ui.NewTester(func(c *ui.Context) {
-		NumberStepper(c, "Opacity", &v, 0, 1, 0.1, NumberStepperOptions{Format: "%.1f"})
+		Stepper(c, "Opacity", &v, 0, 1, 0.1, StepperOptions{Format: "%.1f"})
 	}, 240, 80)
 	before := baseline()
 	click(t, tt, "Increase Opacity")
@@ -149,7 +149,7 @@ func TestNumberStepper(t *testing.T) {
 		t.Errorf("value %v, want 0.9", v)
 	}
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick)
-	settles(t, tt, "NumberStepper digits")
+	settles(t, tt, "Stepper digits")
 	find(t, tt, "0.9")
 }
 

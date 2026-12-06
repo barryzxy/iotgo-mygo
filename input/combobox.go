@@ -9,10 +9,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ComboField is a styled combobox with a scaling popup.
-func ComboField(c *ui.Context, label string, selected *string, options []string) ui.Element {
+// Combobox is a styled combobox with a scaling popup.
+func Combobox(c *ui.Context, label string, selected *string, options []string) ui.Element {
 	if selected == nil || !slices.Contains(options, *selected) {
-		panic("input: ComboField needs a selected option")
+		panic("input: Combobox needs a selected option")
 	}
 	t := c.Theme()
 	root := ui.Box(c).FillWidth()
@@ -45,7 +45,7 @@ func ComboField(c *ui.Context, label string, selected *string, options []string)
 			*text = chosen
 			root.SetChanged()
 			sound.Play(sound.Select)
-			kit.Log("ComboField", "selected", "index", slices.Index(options, chosen))
+			kit.Log("Combobox", "selected", "index", slices.Index(options, chosen))
 		}
 	})
 }

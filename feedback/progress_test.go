@@ -11,11 +11,11 @@ import (
 func TestProgressBar(t *testing.T) {
 	v := 0.25
 	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Width(400).Children(func() { ProgressBar(c, "Upload", v) })
+		ui.Column(c).Width(400).Children(func() { Progress(c, "Upload", v) })
 	}, 400, 100)
 	v = 0.75
 	tt.Frame()
-	settles(t, tt, "ProgressBar fill")
+	settles(t, tt, "Progress fill")
 	th := ui.LightTheme()
 	img := tt.Image()
 	at := func(x int) bool {
@@ -26,7 +26,7 @@ func TestProgressBar(t *testing.T) {
 		t.Errorf("fill does not end at 75%%: 290=%v 310=%v", at(290), at(310))
 	}
 	for _, bad := range []float64{-0.1, 1.5, math.NaN()} {
-		panics(t, "bad value", func() { render(func(c *ui.Context) { ProgressBar(c, "x", bad) }) })
+		panics(t, "bad value", func() { render(func(c *ui.Context) { Progress(c, "x", bad) }) })
 	}
 }
 
@@ -94,8 +94,8 @@ func TestLoaders(t *testing.T) {
 	tt := ui.NewTester(func(c *ui.Context) {
 		ui.Row(c).Gap(8).Children(func() {
 			IndeterminateBar(c, "Connecting").Width(80)
-			Spin(c, "Small", SpinOptions{Size: SpinSmall})
-			Spin(c, "Large", SpinOptions{Size: SpinLarge})
+			Spinner(c, "Small", SpinnerOptions{Size: SpinSmall})
+			Spinner(c, "Large", SpinnerOptions{Size: SpinLarge})
 			DotsLoader(c, "Dots")
 			PulseLoader(c, "Pulse")
 			BarsLoader(c, "Bars")
@@ -115,7 +115,7 @@ func TestLoaders(t *testing.T) {
 	if s, ok := tt.Find("Large"); !ok || s.W != ui.LightTheme().Space(10) {
 		t.Errorf("large spin %v", s)
 	}
-	panics(t, "unknown size", func() { render(func(c *ui.Context) { Spin(c, "x", SpinOptions{Size: 7}) }) })
+	panics(t, "unknown size", func() { render(func(c *ui.Context) { Spinner(c, "x", SpinnerOptions{Size: 7}) }) })
 	panics(t, "no label", func() { render(func(c *ui.Context) { DotsLoader(c, "") }) })
 }
 

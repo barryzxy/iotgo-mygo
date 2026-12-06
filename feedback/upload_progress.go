@@ -45,7 +45,7 @@ func UploadProgress(c *ui.Context, uploads []Upload) ui.Element {
 						ui.Text(c, u.Name).Grow(1).MaxLines(1)
 						kit.Numeric(c, fmt.Sprintf("%.0f%%", u.Progress*100)).TextColor(t.TextMuted).FontSize(t.Rem(0.85))
 					})
-					ProgressBar(c, u.Name, u.Progress)
+					Progress(c, u.Name, u.Progress)
 				})
 			})
 		}

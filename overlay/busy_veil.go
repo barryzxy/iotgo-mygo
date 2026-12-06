@@ -16,7 +16,7 @@ func BusyVeil(c *ui.Context, busy bool, message string, content func()) ui.Eleme
 	cover(c, root, busy, 0, content, func() {
 		ui.Column(c).FillWidth().FillHeight().Center().Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius).
 			Background(t.Background.Alpha(0.85)).Role(ui.RoleStatus).Label(message).Children(func() {
-			feedback.Spin(c, message, feedback.SpinOptions{})
+			feedback.Spinner(c, message, feedback.SpinnerOptions{})
 			ui.Text(c, message).TextColor(t.TextMuted)
 		})
 	})

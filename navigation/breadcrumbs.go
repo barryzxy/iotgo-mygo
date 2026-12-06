@@ -10,21 +10,21 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CrumbsOptions tune Crumbs.
-type CrumbsOptions struct {
+// BreadcrumbsOptions tune Breadcrumbs.
+type BreadcrumbsOptions struct {
 	// Max shows at most this many crumbs; 4 when zero.
 	Max int
 	// More names the menu holding the hidden crumbs.
 	More string
 }
 
-// Crumbs is a path; its middle folds away.
-func Crumbs(c *ui.Context, label string, path []string, chosen *int, o CrumbsOptions) ui.Element {
+// Breadcrumbs is a path; its middle folds away.
+func Breadcrumbs(c *ui.Context, label string, path []string, chosen *int, o BreadcrumbsOptions) ui.Element {
 	if o.Max == 0 {
 		o.Max = 4
 	}
 	if label == "" || len(path) == 0 || chosen == nil || *chosen < -1 || *chosen >= len(path) || o.Max < 3 {
-		panic(fmt.Sprintf("navigation: Crumbs %q needs a path, a chosen index or -1, and Max >= 3", label))
+		panic(fmt.Sprintf("navigation: Breadcrumbs %q needs a path, a chosen index or -1, and Max >= 3", label))
 	}
 	def(&o.More, "More")
 	t := c.Theme()
@@ -33,7 +33,7 @@ func Crumbs(c *ui.Context, label string, path []string, chosen *int, o CrumbsOpt
 		*chosen = i
 		root.SetChanged()
 		sound.Play(sound.Tap)
-		kit.Log("Crumbs", "picked", "index", i)
+		kit.Log("Breadcrumbs", "picked", "index", i)
 	}
 	shown := make([]int, 0, len(path))
 	for i := range path {

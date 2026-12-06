@@ -28,7 +28,7 @@ func TestButtonGroup(t *testing.T) {
 func TestToggleButton(t *testing.T) {
 	on, changed := false, 0
 	tt := ui.NewTester(func(c *ui.Context) {
-		if ToggleButton(c, "Bold", &on).Changed() {
+		if Toggle(c, "Bold", &on).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -45,7 +45,7 @@ func TestToggleButton(t *testing.T) {
 	if on || changed != 2 || !appended(taps, sound.Toggle, sound.Toggle) {
 		t.Errorf("off %v, changed %d", on, changed)
 	}
-	panics(t, "ToggleButton state", func() { ui.Render(func(c *ui.Context) { ToggleButton(c, "Bold", nil) }, 10, 10, 1) })
+	panics(t, "Toggle state", func() { ui.Render(func(c *ui.Context) { Toggle(c, "Bold", nil) }, 10, 10, 1) })
 }
 
 func TestLoadingButton(t *testing.T) {

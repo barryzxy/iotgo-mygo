@@ -27,7 +27,7 @@ func NowPlaying(c *ui.Context, track Track, pos time.Duration, o NowPlayingOptio
 		ui.Column(c).Grow(1).Gap(t.Space(1)).Children(func() {
 			ui.Text(c, track.Title).SingleLine().Bold().FontSize(t.Rem(1.1)).ContentTransition(ui.ContentTransition{})
 			kit.Muted(c, track.Artist).SingleLine().ContentTransition(ui.ContentTransition{})
-			feedback.ProgressBar(c, track.Title, pos.Seconds()/track.Length.Seconds()).Margin(t.Space(1), 0, 0, 0)
+			feedback.Progress(c, track.Title, pos.Seconds()/track.Length.Seconds()).Margin(t.Space(1), 0, 0, 0)
 			ui.Row(c).FillWidth().Justify(ui.SpaceBetween).Children(func() {
 				kit.Numeric(c, clock(pos)).FontSize(t.Rem(0.75)).TextColor(t.TextMuted)
 				kit.Numeric(c, clock(track.Length)).FontSize(t.Rem(0.75)).TextColor(t.TextMuted)

@@ -79,7 +79,7 @@ func TestPasswordField(t *testing.T) {
 func TestSearchInput(t *testing.T) {
 	value, changed := "", 0
 	tt := ui.NewTester(func(c *ui.Context) {
-		root := SearchInput(c, &value, SearchInputOptions{})
+		root := SearchField(c, &value, SearchFieldOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -90,7 +90,7 @@ func TestSearchInput(t *testing.T) {
 	if value != "query" || changed == 0 {
 		t.Fatal("search did not change")
 	}
-	settles(t, tt, "SearchInput clear")
+	settles(t, tt, "SearchField clear")
 	if err := tt.Click("Clear search"); err != nil {
 		t.Fatal(err)
 	}

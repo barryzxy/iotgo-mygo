@@ -37,7 +37,7 @@ func InfiniteList(c *ui.Context, label string, count int, loading bool, item fun
 			if loading {
 				c.Key("loading")
 				ui.Row(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(2)).AlignItems(ui.Center).Transition(kit.Enter).Children(func() {
-					feedback.Spin(c, o.Loading, feedback.SpinOptions{})
+					feedback.Spinner(c, o.Loading, feedback.SpinnerOptions{})
 					kit.Muted(c, o.Loading)
 				})
 			}

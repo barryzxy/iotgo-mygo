@@ -8,16 +8,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// SearchInputOptions tune a SearchInput.
-type SearchInputOptions struct {
+// SearchFieldOptions tune a SearchField.
+type SearchFieldOptions struct {
 	// Placeholder is caller copy.
 	Placeholder string
 }
 
-// SearchInput has a search icon, clear button and Escape clearing.
-func SearchInput(c *ui.Context, value *string, o SearchInputOptions) ui.Element {
+// SearchField has a search icon, clear button and Escape clearing.
+func SearchField(c *ui.Context, value *string, o SearchFieldOptions) ui.Element {
 	if value == nil {
-		panic("input: SearchInput needs a value")
+		panic("input: SearchField needs a value")
 	}
 	if o.Placeholder == "" {
 		o.Placeholder = "Search"
@@ -41,7 +41,7 @@ func SearchInput(c *ui.Context, value *string, o SearchInputOptions) ui.Element 
 			*cleared = false
 			root.SetChanged()
 			sound.Play(sound.Close)
-			kit.Log("SearchInput", "cleared")
+			kit.Log("SearchField", "cleared")
 		}
 		changed(root, in)
 		if *value != "" {
@@ -52,7 +52,7 @@ func SearchInput(c *ui.Context, value *string, o SearchInputOptions) ui.Element 
 			if kit.Clicked(clear, sound.Close) {
 				*value = ""
 				root.SetChanged()
-				kit.Log("SearchInput", "cleared")
+				kit.Log("SearchField", "cleared")
 			}
 		}
 	})

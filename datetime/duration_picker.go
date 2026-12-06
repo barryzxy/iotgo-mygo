@@ -38,9 +38,9 @@ func DurationPicker(c *ui.Context, label string, d *time.Duration, o DurationPic
 	h, m := float64(*d/time.Hour), float64(*d%time.Hour/time.Minute)
 	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(3)).Label(label)
 	return root.Children(func() {
-		a := choice.NumberStepper(c, o.Hours, &h, 0, float64(o.MaxHours), 1, choice.NumberStepperOptions{Format: o.HourFormat}).Changed()
-		b := choice.NumberStepper(c, o.Minutes, &m, 0, float64(60-o.Step), float64(o.Step),
-			choice.NumberStepperOptions{Format: o.MinuteFormat}).Changed()
+		a := choice.Stepper(c, o.Hours, &h, 0, float64(o.MaxHours), 1, choice.StepperOptions{Format: o.HourFormat}).Changed()
+		b := choice.Stepper(c, o.Minutes, &m, 0, float64(60-o.Step), float64(o.Step),
+			choice.StepperOptions{Format: o.MinuteFormat}).Changed()
 		if a || b {
 			*d = time.Duration(h)*time.Hour + time.Duration(m)*time.Minute
 			root.SetChanged()

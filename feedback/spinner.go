@@ -2,26 +2,26 @@ package feedback
 
 import "github.com/egoist/mygo/ui"
 
-// SpinSize is a Spin's size step.
+// SpinSize is a Spinner's size step.
 type SpinSize uint8
 
-// The three Spin sizes.
+// The three Spinner sizes.
 const (
 	SpinMedium SpinSize = iota
 	SpinSmall
 	SpinLarge
 )
 
-// SpinOptions tune a Spin.
-type SpinOptions struct {
+// SpinnerOptions tune a Spinner.
+type SpinnerOptions struct {
 	// Size picks small, medium or large; medium when zero.
 	Size SpinSize
 }
 
-// Spin is an arc turning around a faint ring.
-func Spin(c *ui.Context, label string, o SpinOptions) ui.Element {
+// Spinner is an arc turning around a faint ring.
+func Spinner(c *ui.Context, label string, o SpinnerOptions) ui.Element {
 	if label == "" {
-		panic("feedback: Spin needs a label")
+		panic("feedback: Spinner needs a label")
 	}
 	t := c.Theme()
 	var size float32

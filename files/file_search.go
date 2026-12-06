@@ -44,7 +44,7 @@ func FileSearch(c *ui.Context, label string, list []FileItem, query, kind *strin
 	root := kit.Card(c).FillWidth().Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
 		ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(2)).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			if input.SearchInput(c, query, input.SearchInputOptions{Placeholder: o.Placeholder}).FillWidth().Changed() {
+			if input.SearchField(c, query, input.SearchFieldOptions{Placeholder: o.Placeholder}).FillWidth().Changed() {
 				root.SetChanged()
 			}
 			ui.Row(c).FillWidth().Wrap().Gap(t.Space(1.5)).Children(func() {

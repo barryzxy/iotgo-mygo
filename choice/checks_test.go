@@ -42,7 +42,7 @@ func TestCheckGroup(t *testing.T) {
 	sel := []string{"Mail"}
 	changes := 0
 	tt := ui.NewTester(func(c *ui.Context) {
-		if CheckGroup(c, []string{"Mail", "Calendar", "Messages"}, &sel, CheckGroupOptions{AllLabel: "Everything"}).Changed() {
+		if CheckboxGroup(c, []string{"Mail", "Calendar", "Messages"}, &sel, CheckboxGroupOptions{AllLabel: "Everything"}).Changed() {
 			changes++
 		}
 	}, 300, 200)
@@ -60,26 +60,26 @@ func TestCheckGroup(t *testing.T) {
 		t.Errorf("mixed parent did not select all: %v", sel)
 	}
 	cues(t, before, sound.Toggle, sound.Toggle, sound.Toggle)
-	settles(t, tt, "CheckGroup marks")
+	settles(t, tt, "CheckboxGroup marks")
 	panics(t, "unknown selection", func() {
 		bad := []string{"Nope"}
-		ui.Render(func(c *ui.Context) { CheckGroup(c, []string{"A"}, &bad, CheckGroupOptions{}) }, 50, 50, 1)
+		ui.Render(func(c *ui.Context) { CheckboxGroup(c, []string{"A"}, &bad, CheckboxGroupOptions{}) }, 50, 50, 1)
 	})
 	panics(t, "duplicate labels", func() {
-		ui.Render(func(c *ui.Context) { CheckGroup(c, []string{"A", "A"}, &sel, CheckGroupOptions{}) }, 50, 50, 1)
+		ui.Render(func(c *ui.Context) { CheckboxGroup(c, []string{"A", "A"}, &sel, CheckboxGroupOptions{}) }, 50, 50, 1)
 	})
 }
 
 func TestToggle(t *testing.T) {
 	on := false
-	tt := ui.NewTester(func(c *ui.Context) { Toggle(c, "Wi-Fi", &on) }, 200, 80)
+	tt := ui.NewTester(func(c *ui.Context) { Switch(c, "Wi-Fi", &on) }, 200, 80)
 	before := baseline()
 	click(t, tt, "Wi-Fi")
 	if !on {
 		t.Fatal("switch did not turn on")
 	}
 	cues(t, before, sound.Toggle)
-	settles(t, tt, "Toggle knob")
+	settles(t, tt, "Switch knob")
 }
 
 func TestToggleRow(t *testing.T) {

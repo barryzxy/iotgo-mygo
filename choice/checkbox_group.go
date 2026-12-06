@@ -8,16 +8,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// CheckGroupOptions tune a CheckGroup.
-type CheckGroupOptions struct {
+// CheckboxGroupOptions tune a CheckboxGroup.
+type CheckboxGroupOptions struct {
 	// AllLabel names the parent check; "Select all" when empty.
 	AllLabel string
 }
 
-// CheckGroup is checks under a parent that goes mixed.
-func CheckGroup(c *ui.Context, labels []string, selected *[]string, o CheckGroupOptions) ui.Element {
-	distinct("CheckGroup", labels)
-	subset("CheckGroup", labels, selected)
+// CheckboxGroup is checks under a parent that goes mixed.
+func CheckboxGroup(c *ui.Context, labels []string, selected *[]string, o CheckboxGroupOptions) ui.Element {
+	distinct("CheckboxGroup", labels)
+	subset("CheckboxGroup", labels, selected)
 	if o.AllLabel == "" {
 		o.AllLabel = "Select all"
 	}
@@ -41,7 +41,7 @@ func CheckGroup(c *ui.Context, labels []string, selected *[]string, o CheckGroup
 				*selected = slices.Clone(labels)
 			}
 			root.SetChanged()
-			kit.Log("CheckGroup", "all", "count", len(*selected))
+			kit.Log("CheckboxGroup", "all", "count", len(*selected))
 		}
 		ui.Column(c).PaddingStart(t.Space(6)).Gap(t.Space(2)).Children(func() {
 			for _, label := range labels {
@@ -50,7 +50,7 @@ func CheckGroup(c *ui.Context, labels []string, selected *[]string, o CheckGroup
 				if Check(c, label, &on).Changed() {
 					*selected = flip(*selected, label)
 					root.SetChanged()
-					kit.Log("CheckGroup", "toggled", "count", len(*selected))
+					kit.Log("CheckboxGroup", "toggled", "count", len(*selected))
 				}
 			}
 		})

@@ -37,7 +37,7 @@ func FiscalYear(c *ui.Context, label string, start time.Time, o FiscalYearOption
 				f := min(max(float64(now.Sub(from))/float64(to.Sub(from)), 0), 1)
 				c.Key(q)
 				ui.Column(c).Grow(1).Basis(0).Gap(t.Space(1)).Children(func() {
-					feedback.ProgressBar(c, name, f)
+					feedback.Progress(c, name, f)
 					kit.Muted(c, name).FontSize(t.Rem(0.75))
 				})
 			}

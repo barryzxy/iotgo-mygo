@@ -86,7 +86,7 @@ func (a *App) topBar(c *ui.Context) {
 		display.Badge(c, a.pkgLabel(), display.BadgeOptions{Variant: display.BadgeAccent})
 	}, func() {
 		c.Key("demo/search")
-		input.SearchInput(c, &a.query, input.SearchInputOptions{Placeholder: "搜索包名、组件名或说明"}).
+		input.SearchField(c, &a.query, input.SearchFieldOptions{Placeholder: "搜索包名、组件名或说明"}).
 			Grow(1).MaxWidth(t.Space(56))
 	}, func() {
 		c.Key("demo/tabs")

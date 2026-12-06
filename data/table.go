@@ -16,8 +16,8 @@ type Column struct {
 	End bool
 }
 
-// DataTableOptions tune a DataTable.
-type DataTableOptions struct {
+// TableOptions tune a Table.
+type TableOptions struct {
 	// Empty shows while there are no rows.
 	Empty string
 	// Height scrolls the rows within it; zero shows them all.
@@ -33,11 +33,11 @@ type DataTableOptions struct {
 	Submitted func(row int)
 }
 
-// DataTable sorts on header clicks; caller orders rows.
-func DataTable(c *ui.Context, label string, cols []Column, n int, sort *ui.SortOrder, cell func(row, col int), o DataTableOptions) ui.Element {
-	columns("DataTable", label, cols)
+// Table sorts on header clicks; caller orders rows.
+func Table(c *ui.Context, label string, cols []Column, n int, sort *ui.SortOrder, cell func(row, col int), o TableOptions) ui.Element {
+	columns("Table", label, cols)
 	if n < 0 || cell == nil {
-		panic(fmt.Sprintf("data: DataTable %q needs a row count and cells", label))
+		panic(fmt.Sprintf("data: Table %q needs a row count and cells", label))
 	}
 	def(&o.Empty, "No rows")
 	t := c.Theme()
@@ -55,7 +55,7 @@ func DataTable(c *ui.Context, label string, cols []Column, n int, sort *ui.SortO
 		root.Grow(1).MinHeight(0)
 	}
 	root.Children(func() {
-		head(c, root, "DataTable", cols, sort, nil)
+		head(c, root, "Table", cols, sort, nil)
 		var rows ui.Element
 		if o.Fill && o.Height == 0 {
 			// The rows come and go as the box scrolls, rather than every one of
@@ -74,14 +74,14 @@ func DataTable(c *ui.Context, label string, cols []Column, n int, sort *ui.SortO
 
 // picks turns the list's notices into the options' callbacks. A table that
 // shows every row has no list to ask, so it reports nothing.
-func picks(rows, root ui.Element, list *ui.ListState, o DataTableOptions) {
+func picks(rows, root ui.Element, list *ui.ListState, o TableOptions) {
 	if o.Picked == nil && o.Submitted == nil || list.Selected == nil {
 		return
 	}
 	if rows.Changed() {
 		root.SetChanged()
 		sound.Play(sound.Select)
-		kit.Log("DataTable", "chose", "index", *list.Selected)
+		kit.Log("Table", "chose", "index", *list.Selected)
 		if o.Picked != nil {
 			o.Picked(*list.Selected)
 		}

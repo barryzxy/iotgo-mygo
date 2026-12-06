@@ -131,7 +131,7 @@ func TestLayoutValidation(t *testing.T) {
 		"Stage NaN":           func(c *ui.Context) { Stage(c, 10, nan, none) },
 		"Float NaN":           func(c *ui.Context) { Float(c, nan, 0, none) },
 		"Float Inf":           func(c *ui.Context) { Float(c, 0, inf, none) },
-		"Pane nil":            func(c *ui.Context) { Pane(c, "Pane", nil, none) },
+		"Collapsible nil":     func(c *ui.Context) { Collapsible(c, "Collapsible", nil, none) },
 		"Rail empty":          func(c *ui.Context) { Rail(c, nil, new(int)) },
 		"Rail nil":            func(c *ui.Context) { Rail(c, items, nil) },
 		"Rail out of range":   func(c *ui.Context) { i := 1; Rail(c, items, &i) },

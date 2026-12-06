@@ -27,7 +27,7 @@ func ChatSearch(c *ui.Context, label string, list []Message, query *string, jump
 	t := c.Theme()
 	root = ui.Column(c).FillWidth().Gap(t.Space(2)).Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
-		field = input.SearchInput(c, query, input.SearchInputOptions{Placeholder: o.Placeholder})
+		field = input.SearchField(c, query, input.SearchFieldOptions{Placeholder: o.Placeholder})
 		q := strings.ToLower(strings.TrimSpace(*query))
 		if q == "" {
 			return

@@ -2,12 +2,12 @@ package feedback
 
 import "github.com/egoist/mygo/ui"
 
-// ProgressBar is a bar whose fill eases to the value.
-func ProgressBar(c *ui.Context, label string, value float64) ui.Element {
+// Progress is a bar whose fill eases to the value.
+func Progress(c *ui.Context, label string, value float64) ui.Element {
 	if label == "" {
-		panic("feedback: ProgressBar needs a label")
+		panic("feedback: Progress needs a label")
 	}
-	v := fraction("ProgressBar", value)
+	v := fraction("Progress", value)
 	t := c.Theme()
 	rad := t.Space(0.75)
 	root := ui.Box(c).FillWidth().Height(t.Space(1.5)).Radius(rad).Background(t.Border).Clip().

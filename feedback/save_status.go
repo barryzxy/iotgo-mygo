@@ -30,7 +30,7 @@ func SaveStatus(c *ui.Context, saving bool, o SaveStatusOptions) ui.Element {
 		ui.Box(c).Size(theme.IconSizePx, theme.IconSizePx).Center().Children(func() {
 			if saving {
 				c.Key("spin")
-				Spin(c, o.Saving, SpinOptions{Size: SpinSmall}).Transition(fade)
+				Spinner(c, o.Saving, SpinnerOptions{Size: SpinSmall}).Transition(fade)
 				return
 			}
 			c.Key("saved")

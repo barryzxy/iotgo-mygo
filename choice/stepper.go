@@ -10,19 +10,19 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// NumberStepperOptions tune a NumberStepper.
-type NumberStepperOptions struct {
+// StepperOptions tune a Stepper.
+type StepperOptions struct {
 	// Format writes the value; "%.0f" when empty.
 	Format string
 	// Decrease and Increase format the button names; "Decrease %s".
 	Decrease, Increase string
 }
 
-// NumberStepper is minus and plus around a rolling value.
-func NumberStepper(c *ui.Context, label string, value *float64, lo, hi, step float64, o NumberStepperOptions) ui.Element {
-	sliderArgs("NumberStepper", label, value, lo, hi, step)
+// Stepper is minus and plus around a rolling value.
+func Stepper(c *ui.Context, label string, value *float64, lo, hi, step float64, o StepperOptions) ui.Element {
+	sliderArgs("Stepper", label, value, lo, hi, step)
 	if step == 0 {
-		panic("choice: NumberStepper needs a step")
+		panic("choice: Stepper needs a step")
 	}
 	if o.Format == "" {
 		o.Format = "%.0f"
@@ -47,7 +47,7 @@ func NumberStepper(c *ui.Context, label string, value *float64, lo, hi, step flo
 			*value = v
 			root.SetChanged()
 			sound.Play(sound.Tick)
-			kit.Log("NumberStepper", "changed", "value", v)
+			kit.Log("Stepper", "changed", "value", v)
 		}
 	}
 	button := func(name, glyph string, off bool) ui.Element {

@@ -9,7 +9,7 @@ import (
 // MorphLoader is a solid tile that turns while its corners round from a square
 // into a circle and back. The rotation reads only while the shape is angular
 // and vanishes at the circle, so the eye sees a breathing spin rather than a
-// flat arc. It is a distinct motion from Spin's fixed circular arc.
+// flat arc. It is a distinct motion from Spinner's fixed circular arc.
 func MorphLoader(c *ui.Context, label string) ui.Element {
 	if label == "" {
 		panic("feedback: MorphLoader needs a label")

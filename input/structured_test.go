@@ -47,7 +47,7 @@ func textCount(tt *ui.Tester, want string) int {
 func TestTagInput(t *testing.T) {
 	tags := []string{}
 	draft := ""
-	tt := ui.NewTester(func(c *ui.Context) { TagInput(c, &tags, &draft, TagInputOptions{}) }, 400, 240)
+	tt := ui.NewTester(func(c *ui.Context) { TokenField(c, &tags, &draft, TokenFieldOptions{}) }, 400, 240)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	tt.Type("design,")
@@ -91,7 +91,7 @@ func TestCommandInput(t *testing.T) {
 func TestInlineEdit(t *testing.T) {
 	value, changed := "Draft", 0
 	tt := ui.NewTester(func(c *ui.Context) {
-		if InlineEdit(c, &value, InlineEditOptions{}).Changed() {
+		if EditableText(c, &value, EditableTextOptions{}).Changed() {
 			changed++
 		}
 	}, 400, 200)
@@ -142,7 +142,7 @@ func TestAutocomplete(t *testing.T) {
 func TestComboField(t *testing.T) {
 	selected, changed := "One", 0
 	tt := ui.NewTester(func(c *ui.Context) {
-		if ComboField(c, "Choice", &selected, []string{"One", "Two"}).Changed() {
+		if Combobox(c, "Choice", &selected, []string{"One", "Two"}).Changed() {
 			changed++
 		}
 	}, 400, 240)
@@ -150,7 +150,7 @@ func TestComboField(t *testing.T) {
 	if err := tt.Click("Choice"); err != nil {
 		t.Fatal(err)
 	}
-	settles(t, tt, "ComboField popup")
+	settles(t, tt, "Combobox popup")
 	if changed != 0 || selected != "One" {
 		t.Fatalf("opening chose %q", selected)
 	}

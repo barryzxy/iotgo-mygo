@@ -32,7 +32,7 @@ func InviteForm(c *ui.Context, emails *[]string, role *string, roles []string, o
 	root.Children(func() {
 		bad := slices.ContainsFunc(*emails, func(e string) bool { return !emailPattern.MatchString(e) })
 		FieldGroup(c, o.Emails, FieldGroupOptions{Error: when(bad, o.EmailError)}, func() {
-			edited(root, input.TagInput(c, emails, draft, input.TagInputOptions{Placeholder: o.Placeholder}))
+			edited(root, input.TokenField(c, emails, draft, input.TokenFieldOptions{Placeholder: o.Placeholder}))
 		})
 		FieldGroup(c, o.Role, FieldGroupOptions{}, func() { edited(root, choice.Dropdown(c, o.Role, roles, role)) })
 		send = primary(c, o.Send).Disabled(len(*emails) == 0 || bad)

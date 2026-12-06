@@ -21,7 +21,7 @@ func inlineEdit(c *ui.Context, value *string, size float32, bold bool, placehold
 			*saved = false
 			root.SetChanged()
 			sound.Play(sound.Success)
-			kit.Log("InlineEdit", "saved", "count", len([]rune(*value)))
+			kit.Log("EditableText", "saved", "count", len([]rune(*value)))
 		}
 		if !*editing {
 			text := *value
@@ -61,14 +61,14 @@ func inlineEdit(c *ui.Context, value *string, size float32, bold bool, placehold
 	})
 }
 
-// InlineEditOptions tune an InlineEdit.
-type InlineEditOptions struct {
+// EditableTextOptions tune an EditableText.
+type EditableTextOptions struct {
 	// Placeholder shows while the value is empty.
 	Placeholder string
 }
 
-// InlineEdit turns text into an input and saves with Enter.
-func InlineEdit(c *ui.Context, value *string, o InlineEditOptions) ui.Element {
+// EditableText turns text into an input and saves with Enter.
+func EditableText(c *ui.Context, value *string, o EditableTextOptions) ui.Element {
 	if o.Placeholder == "" {
 		o.Placeholder = "Empty text"
 	}

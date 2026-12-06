@@ -13,7 +13,7 @@ func TestMonthCalendar(t *testing.T) {
 	changed := 0
 	before := baseline()
 	tt := ui.NewTester(func(c *ui.Context) {
-		if MonthCalendar(c, &date, MonthCalendarOptions{}).Changed() {
+		if Calendar(c, &date, CalendarOptions{}).Changed() {
 			changed++
 		}
 	}, 400, 400)
@@ -23,14 +23,14 @@ func TestMonthCalendar(t *testing.T) {
 		t.Fatalf("date %v, changed %d", date, changed)
 	}
 	click(t, tt, "Next month")
-	settles(t, tt, "MonthCalendar slide")
+	settles(t, tt, "Calendar slide")
 	if !tt.HasText("April 2026") || tt.HasText("March 2026") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 	click(t, tt, "April 30, 2026")
 	tt.Key(0, ui.KeyPageDown)
 	tt.Frame()
-	settles(t, tt, "MonthCalendar page")
+	settles(t, tt, "Calendar page")
 	find(t, tt, "May 2026")
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()

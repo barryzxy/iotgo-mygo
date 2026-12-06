@@ -9,19 +9,19 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TickSliderOptions tune a TickSlider.
-type TickSliderOptions struct {
+// StepSliderOptions tune a StepSlider.
+type StepSliderOptions struct {
 	// Labels name each tick; the values when empty.
 	Labels []string
 }
 
-// TickSlider is a stepped slider with tick marks and labels.
-func TickSlider(c *ui.Context, label string, value *float64, lo, hi, step float64, o TickSliderOptions) ui.Element {
-	sliderArgs("TickSlider", label, value, lo, hi, step)
+// StepSlider is a stepped slider with tick marks and labels.
+func StepSlider(c *ui.Context, label string, value *float64, lo, hi, step float64, o StepSliderOptions) ui.Element {
+	sliderArgs("StepSlider", label, value, lo, hi, step)
 	steps := (hi - lo) / step
 	n := int(math.Round(steps)) + 1
 	if !(step > 0) || math.IsInf(step, 0) || math.Abs(steps-math.Round(steps)) > 1e-9 || n < 2 || n > 21 {
-		panic("choice: " + who("TickSlider", label) + " needs a step dividing the range into at most 20")
+		panic("choice: " + who("StepSlider", label) + " needs a step dividing the range into at most 20")
 	}
 	if len(o.Labels) == 0 {
 		for i := range n {
@@ -29,7 +29,7 @@ func TickSlider(c *ui.Context, label string, value *float64, lo, hi, step float6
 		}
 	}
 	if len(o.Labels) != n {
-		panic("choice: " + who("TickSlider", label) + " needs one label per tick")
+		panic("choice: " + who("StepSlider", label) + " needs one label per tick")
 	}
 	t := c.Theme()
 	root := ui.Column(c).FillWidth().Gap(t.Space(1))
@@ -38,7 +38,7 @@ func TickSlider(c *ui.Context, label string, value *float64, lo, hi, step float6
 		rail(c, s, fraction(*value, lo, hi), false, nil)
 		if kit.Changed(s, sound.Tick) {
 			root.SetChanged()
-			kit.Log("TickSlider", "changed", "value", *value)
+			kit.Log("StepSlider", "changed", "value", *value)
 		}
 		at := int(math.Round((*value - lo) / step))
 		ui.Box(c).FillWidth().Height(t.Space(7)).PaddingX(t.Space(2.5)).Children(func() {

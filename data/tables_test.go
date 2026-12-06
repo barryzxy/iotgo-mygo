@@ -25,7 +25,7 @@ func TestDataTable(t *testing.T) {
 			}
 			return 0
 		})
-		if DataTable(c, "People", cols, len(rows), &sort, func(r, col int) { ui.Text(c, rows[r][col]) }, DataTableOptions{}).Changed() {
+		if Table(c, "People", cols, len(rows), &sort, func(r, col int) { ui.Text(c, rows[r][col]) }, TableOptions{}).Changed() {
 			changed++
 		}
 	}, 500, 300)
@@ -44,13 +44,13 @@ func TestDataTable(t *testing.T) {
 	}
 	cues(t, before, sound.Tick, sound.Tick)
 	empty := ui.NewTester(func(c *ui.Context) {
-		DataTable(c, "People", cols, 0, nil, func(int, int) {}, DataTableOptions{})
+		Table(c, "People", cols, 0, nil, func(int, int) {}, TableOptions{})
 	}, 400, 200)
 	if !empty.HasText("No rows") {
 		t.Errorf("empty %q", empty.Texts())
 	}
 	panics(t, "no columns", func() {
-		render(func(c *ui.Context) { DataTable(c, "x", nil, 0, nil, func(int, int) {}, DataTableOptions{}) })
+		render(func(c *ui.Context) { Table(c, "x", nil, 0, nil, func(int, int) {}, TableOptions{}) })
 	})
 }
 
@@ -63,8 +63,8 @@ func TestDataTableSelection(t *testing.T) {
 	tt := ui.NewTester(func(c *ui.Context) {
 		list.Label = func(i int) string { return people[i][0] }
 		ui.Column(c).Fill().Children(func() {
-			DataTable(c, "People", cols, len(people), nil, func(r, col int) { ui.Text(c, people[r][col]) },
-				DataTableOptions{Fill: true, State: &list, Picked: func(int) { picked++ }}).Grow(1).MinHeight(0)
+			Table(c, "People", cols, len(people), nil, func(r, col int) { ui.Text(c, people[r][col]) },
+				TableOptions{Fill: true, State: &list, Picked: func(int) { picked++ }}).Grow(1).MinHeight(0)
 		})
 	}, 500, 300)
 	settles(t, tt, "rows")

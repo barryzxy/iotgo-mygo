@@ -40,7 +40,7 @@ func Payees(c *ui.Context, payees []Payee, query *string, selected *int, o Payee
 	root.Children(func() {
 		kit.CardHead(c, "users", o.Title, func() { kit.Chip(c, strconv.Itoa(len(payees)), t.TextMuted) })
 		ui.Row(c).FillWidth().Padding(t.Space(2), t.Space(2), 0, t.Space(2)).Children(func() {
-			if input.SearchInput(c, query, input.SearchInputOptions{Placeholder: o.Placeholder}).Grow(1).Changed() {
+			if input.SearchField(c, query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Grow(1).Changed() {
 				root.SetChanged()
 				kit.Log("Payees", "query", "runes", utf8.RuneCountInString(*query))
 			}

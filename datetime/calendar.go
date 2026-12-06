@@ -9,16 +9,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// MonthCalendarOptions tune a MonthCalendar.
-type MonthCalendarOptions struct {
+// CalendarOptions tune a Calendar.
+type CalendarOptions struct {
 	// Previous and Next name the month buttons.
 	Previous, Next string
 }
 
-// MonthCalendar picks a day; months slide as they change.
-func MonthCalendar(c *ui.Context, date *time.Time, o MonthCalendarOptions) ui.Element {
+// Calendar picks a day; months slide as they change.
+func Calendar(c *ui.Context, date *time.Time, o CalendarOptions) ui.Element {
 	if date == nil {
-		panic("datetime: MonthCalendar needs a date")
+		panic("datetime: Calendar needs a date")
 	}
 	def(&o.Previous, "Previous month")
 	def(&o.Next, "Next month")
@@ -40,7 +40,7 @@ func MonthCalendar(c *ui.Context, date *time.Time, o MonthCalendarOptions) ui.El
 			*date = onDay(day, *date)
 			root.SetChanged()
 			sound.Play(sound.Select)
-			kit.Log("MonthCalendar", "picked", "day", day.Day())
+			kit.Log("Calendar", "picked", "day", day.Day())
 		}
 	})
 }

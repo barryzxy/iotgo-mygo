@@ -6,10 +6,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// ToggleButton stays pressed with an animated tint.
-func ToggleButton(c *ui.Context, label string, on *bool) ui.Element {
+// Toggle stays pressed with an animated tint.
+func Toggle(c *ui.Context, label string, on *bool) ui.Element {
 	if on == nil {
-		panic("button: ToggleButton needs state")
+		panic("button: Toggle needs state")
 	}
 	t := c.Theme()
 	b := textBase(c, label).Checked(*on).Border(1, t.Border)
@@ -26,7 +26,7 @@ func ToggleButton(c *ui.Context, label string, on *bool) ui.Element {
 	if kit.Clicked(b, sound.Toggle) {
 		*on = !*on
 		b.SetChanged()
-		kit.Log("ToggleButton", "toggled", "on", *on)
+		kit.Log("Toggle", "toggled", "on", *on)
 	}
 	return b
 }

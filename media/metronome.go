@@ -69,7 +69,7 @@ func Metronome(c *ui.Context, label string, bpm *float64, playing *bool, o Metro
 				kit.Log("Metronome", "toggled", "playing", *playing)
 				count()
 			}
-			if choice.NumberStepper(c, o.Tempo, bpm, o.Min, o.Max, 1, choice.NumberStepperOptions{Format: o.Format}).Changed() {
+			if choice.Stepper(c, o.Tempo, bpm, o.Min, o.Max, 1, choice.StepperOptions{Format: o.Format}).Changed() {
 				root.SetChanged()
 				count()
 			}

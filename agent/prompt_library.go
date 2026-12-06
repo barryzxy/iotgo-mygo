@@ -41,7 +41,7 @@ func PromptLibrary(c *ui.Context, label string, prompts []SavedPrompt, query *st
 	root = ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(2)).Radius(t.Radius).Background(t.Background).
 		Border(1, t.Border).Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
-		field = input.SearchInput(c, query, input.SearchInputOptions{Placeholder: o.Placeholder})
+		field = input.SearchField(c, query, input.SearchFieldOptions{Placeholder: o.Placeholder})
 		q := strings.ToLower(strings.TrimSpace(*query))
 		var hits []int
 		for i, p := range prompts {

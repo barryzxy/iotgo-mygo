@@ -15,7 +15,7 @@ func ConditionalField(c *ui.Context, label string, on *bool, content func()) ui.
 	root := ui.Column(c).FillWidth().Gap(t.Space(3))
 	spring := ui.Bouncy
 	return root.Children(func() {
-		if choice.Toggle(c, label, on).Changed() {
+		if choice.Switch(c, label, on).Changed() {
 			root.SetChanged()
 			kit.Log("ConditionalField", "toggled", "on", *on)
 		}

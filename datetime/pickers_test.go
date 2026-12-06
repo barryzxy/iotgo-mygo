@@ -13,17 +13,17 @@ func TestDatePicker(t *testing.T) {
 	changed := 0
 	before := baseline()
 	tt := ui.NewTester(func(c *ui.Context) {
-		if DatePicker(c, "Due", &date).Changed() {
+		if DateInput(c, "Due", &date).Changed() {
 			changed++
 		}
 	}, 400, 500)
 	if !tt.FramePending() {
-		t.Error("DatePicker did not rise in")
+		t.Error("DateInput did not rise in")
 	}
-	settles(t, tt, "DatePicker")
+	settles(t, tt, "DateInput")
 	click(t, tt, "Due")
 	tt.Key(0, ui.KeySpace)
-	settles(t, tt, "DatePicker open")
+	settles(t, tt, "DateInput open")
 	click(t, tt, "March 20, 2026")
 	if date != time.Date(2026, 3, 20, 14, 30, 0, 0, time.UTC) || changed != 1 {
 		t.Errorf("date %v, changed %d", date, changed)

@@ -143,7 +143,7 @@ func TestPane(t *testing.T) {
 	open, changed := true, 0
 	height := float32(0)
 	tt := ui.NewTester(func(c *ui.Context) {
-		root := Pane(c, "Properties", &open, func() { ui.Box(c).Label("Width").Size(100, 100) })
+		root := Collapsible(c, "Properties", &open, func() { ui.Box(c).Label("Width").Size(100, 100) })
 		height = root.LayoutBounds().H
 		if root.Changed() {
 			changed++
@@ -161,7 +161,7 @@ func TestPane(t *testing.T) {
 	if height <= closedHeight || height >= openHeight {
 		t.Errorf("closing pane height jumped to %v, want %v to %v", height, closedHeight, openHeight)
 	}
-	settles(t, tt, "Pane close")
+	settles(t, tt, "Collapsible close")
 	if open || changed != 1 || count(sound.Toggle) != taps+1 || tt.HasText("Width") {
 		t.Errorf("open %v, changed %d, cues %d", open, changed, count(sound.Toggle)-taps)
 	}
@@ -172,7 +172,7 @@ func TestPane(t *testing.T) {
 	if height <= closedHeight || height >= openHeight {
 		t.Errorf("opening pane height jumped to %v, want %v to %v", height, closedHeight, openHeight)
 	}
-	settles(t, tt, "Pane open")
+	settles(t, tt, "Collapsible open")
 	if !open || changed != 2 || count(sound.Toggle) != taps+2 {
 		t.Errorf("reopen: open %v, changed %d", open, changed)
 	}

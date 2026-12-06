@@ -6,10 +6,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Well is a swatch button that opens MyGo's picker.
-func Well(c *ui.Context, label string, value *ui.Color) ui.Element {
+// ColorWell is a swatch button that opens MyGo's picker.
+func ColorWell(c *ui.Context, label string, value *ui.Color) ui.Element {
 	if label == "" || value == nil {
-		panic("color: Well needs a label and a color")
+		panic("color: ColorWell needs a label and a color")
 	}
 	t := c.Theme()
 	b := kit.Press(ui.ButtonBase(c).Label(label).Tooltip(label).Size(t.Space(10), t.Space(10)).Shrink(0).Padding(t.Space(1)).
@@ -25,7 +25,7 @@ func Well(c *ui.Context, label string, value *ui.Color) ui.Element {
 	if b.Clicked() {
 		if *open = !*open; *open {
 			sound.Play(sound.Open)
-			kit.Log("Well", "open")
+			kit.Log("ColorWell", "open")
 		}
 	}
 	if popover(c, b, open, value) {

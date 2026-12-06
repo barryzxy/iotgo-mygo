@@ -8,10 +8,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Picker is a color field opening MyGo's picker.
-func Picker(c *ui.Context, label string, value *ui.Color) ui.Element {
+// ColorPicker is a color field opening MyGo's picker.
+func ColorPicker(c *ui.Context, label string, value *ui.Color) ui.Element {
 	if label == "" || value == nil {
-		panic("color: Picker needs a label and a color")
+		panic("color: ColorPicker needs a label and a color")
 	}
 	t := c.Theme()
 	b := kit.Press(ui.ButtonBase(c).Label(label).AlignSelf(ui.Start).Gap(t.Space(2)).Padding(t.Space(1.5), t.Space(2.5)).
@@ -39,7 +39,7 @@ func Picker(c *ui.Context, label string, value *ui.Color) ui.Element {
 	}
 	if opened && !*open && *value != *from {
 		sound.Play(sound.Select)
-		kit.Log("Picker", "picked")
+		kit.Log("ColorPicker", "picked")
 	}
 	return b
 }
