@@ -320,7 +320,7 @@ VerifyField has a send button with a countdown.
 
 ### `type NumberFieldOptions { Min, Max, Step float64 (Min, Max and Step bound keyboard changes.) }`
 
-### `type NumberInputOptions { Min, Max, Step float64 (Min, Max and Step bound what is typed and what an arrow moves by.); NoStepper bool (NoStepper drops the arrows, for a cell with no room for them.); Placeholder string (Placeholder is what an empty field shows; caller copy.); Suffix string (Suffix is a unit painted inside the box after the number. The ms of a) }`
+### `type NumberInputOptions { Min, Max, Step float64 (Min, Max and Step bound what is typed and what an arrow moves by.); NoStepper bool (NoStepper drops the arrows, for a cell with no room for them.); Placeholder string (Placeholder is what an empty field shows; caller copy.); Suffix string (Suffix is a unit painted inside the box, after the number.) }`
 
 ### `type OTPInputOptions { Label string (Label names the hidden input.) }`
 

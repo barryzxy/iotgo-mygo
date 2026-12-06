@@ -20,11 +20,11 @@ type NumberInputOptions struct {
 	NoStepper bool
 	// Placeholder is what an empty field shows; caller copy.
 	Placeholder string
-	// Suffix is a unit painted inside the box after the number. The ms of a
-	// wait or the percent of a share is what it is for. It is caller copy and
-	// names nothing of its own: the value stays the number alone, so what is
-	// typed, stepped and written back is not the unit's business. An empty
-	// suffix draws nothing.
+	// Suffix is a unit painted inside the box, after the number.
+	// The ms of a wait, the percent of a share. It is caller copy
+	// and names nothing of its own: the value stays the number alone, so
+	// what is typed, stepped and written back is not the unit's business.
+	// An empty suffix draws nothing.
 	Suffix string
 }
 
