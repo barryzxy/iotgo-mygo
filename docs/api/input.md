@@ -148,6 +148,19 @@ NoteInput is a borderless text area with a fading placeholder.
 
 NumberField has arrows, keys and rolling digits.
 
+### `NumberInput(c *ui.Context, label string; value *float64; o NumberInputOptions)`
+
+NumberInput types a number, and steps it by arrow or key.
+
+```go
+box := input.NumberInput(c, "Slave ID", &s.slave, input.NumberInputOptions{
+	Min: 1, Max: 247, Step: 1,
+}).Width(110)
+if box.Changed() {
+	s.dirty = true
+}
+```
+
 ### `OTPInput(c *ui.Context, value *string; length int; o OTPInputOptions)`
 
 OTPInput is n digit boxes with paste and completion cues.
@@ -306,6 +319,8 @@ VerifyField has a send button with a countdown.
 ### `type NameFieldOptions { Given, Family string (Given and Family are placeholder copy.) }`
 
 ### `type NumberFieldOptions { Min, Max, Step float64 (Min, Max and Step bound keyboard changes.) }`
+
+### `type NumberInputOptions { Min, Max, Step float64 (Min, Max and Step bound what is typed and what an arrow moves by.); NoStepper bool (NoStepper drops the arrows, for a cell with no room for them.); Placeholder string (Placeholder is what an empty field shows; caller copy.) }`
 
 ### `type OTPInputOptions { Label string (Label names the hidden input.) }`
 
