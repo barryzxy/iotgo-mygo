@@ -175,6 +175,8 @@ var (
 	handSmithFine    bool // 细致网格：把印刷图那整条梯子摆出来，档位是 Grid.Density
 	handSmithWave    bool // 驻波：沿实轴铺电压包络，开关在 Labels.StandingWave
 	handSmithQuality bool // Q 值圆：一族过短路点与开路点的弧，开关在 Labels.Quality
+	handSmithThin    bool // 两端降密：轴两头挤成墨墙的圆与弧不再画，开关在 Grid.Thin
+	handSmithPrint   bool // 印刷配色：阻抗网画棕、导纳网画蓝，两张网同粗细
 )
 
 // handSmith 演示圆图交给宿主的两个跨帧量：View 记读数与盘面尺寸，OnPick 在松手
@@ -182,8 +184,11 @@ var (
 // 样子；因为三列刻度各要一条半径上的位置，盘子太扁就只剩下半张，所以这段舞台
 // 比别的几段高一档。库内不调 T()，Label 直接给英文字面量，宿主有 i18n 时在这里
 // 换成自己的翻译。转半圈是导纳图的读法：盘面、刻度、读数一个都没变，只是图倒
-// 过来拿。另外三个开关是同一张图能加的三层读数：网格换档、Q 值圆、驻波包络，
-// 它们都只是往 Labels 与 Grid 里写值，页面不需要为它们另画任何东西。
+// 过来拿。其余几个开关是同一张图能加的几层读数：网格换档、Q 值圆、驻波包络，
+// 它们都只是往 Labels 与 Grid 里写值，页面不需要为它们另画任何东西。其中两档是
+// 同一件事的两侧：Grid.Thin 管轴两头那圈挤成墨墙的线，Palette 管两条网的墨色
+// ——调色板可以只说它想改的那几个颜色，剩下的仍跟随主题，所以「印刷配色」只需
+// 递进 Ring 与 Admittance 两个值，盘面与刻度不必抄一份。
 func handSmith(c *ui.Context) {
 	t := c.Theme()
 	ui.Column(c).FillWidth().Grow(1).MinHeight(0).Children(func() {
@@ -196,6 +201,8 @@ func handSmith(c *ui.Context) {
 				}
 			})
 			handToggle(c, "细致网格", handSmithFine, func() { handSmithFine = !handSmithFine })
+			handToggle(c, "两端降密", handSmithThin, func() { handSmithThin = !handSmithThin })
+			handToggle(c, "印刷配色", handSmithPrint, func() { handSmithPrint = !handSmithPrint })
 			handToggle(c, "Q 值圆", handSmithQuality, func() { handSmithQuality = !handSmithQuality })
 			handToggle(c, "驻波", handSmithWave, func() { handSmithWave = !handSmithWave })
 			typography.Caption(c, "读数 "+smithchart.FormatZ(handSmithZ)).TextColor(t.TextMuted)
@@ -205,17 +212,26 @@ func handSmith(c *ui.Context) {
 		labels := smithchart.AllLabels()
 		labels.Quality = handSmithQuality
 		labels.StandingWave = handSmithWave
-		grid := smithchart.Grid{}
+		grid := smithchart.Grid{Thin: handSmithThin}
 		if handSmithFine {
 			grid.Density = smithchart.DensityFine
 		}
+		// 印刷机的两张网是两色一线：电阻与电抗一色，电导与电纳另一色，粗细同一条。
+		// 第二张网要看得见才谈得上配色，所以这一档顺手把它铺上。
+		var pal *smithchart.Palette
+		if handSmithPrint {
+			grid.Admittance = true
+			given := smithchart.Palette{Ring: ui.Hex("#a85a2a"), Admittance: ui.Hex("#2f6fb3")}
+			pal = &given
+		}
 		smithchart.Chart(c, smithchart.Props{
-			Labels: labels,
-			Grid:   grid,
-			View:   &handSmithView,
-			Rotate: handSmithTurn,
-			Label:  "Smith Chart",
-			Points: []smithchart.Point{{Z: handSmithZ, Name: "Input", VSWR: true}},
+			Labels:  labels,
+			Grid:    grid,
+			View:    &handSmithView,
+			Rotate:  handSmithTurn,
+			Label:   "Smith Chart",
+			Palette: pal,
+			Points:  []smithchart.Point{{Z: handSmithZ, Name: "Input", VSWR: true}},
 			OnPick: func(z smithchart.Z) {
 				handSmithZ = z
 				c.Invalidate()
@@ -225,7 +241,7 @@ func handSmith(c *ui.Context) {
 }
 
 // handToggle 是圆图工具条上的一个开关档：亮的那档用 Solid，其余用 Quiet，
-// 于是「按下去了没有」是看得见的。四档都长同一个形状，就不必各写一遍。
+// 于是「按下去了没有」是看得见的。几档都长同一个形状，就不必各写一遍。
 func handToggle(c *ui.Context, label string, on bool, flip func()) {
 	variant := button.ButtonQuiet
 	if on {

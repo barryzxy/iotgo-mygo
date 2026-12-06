@@ -8,6 +8,11 @@ import (
 // follow the window's theme, so a chart reads in either appearance; a caller
 // that wants the look of a printed chart, or of an instrument's screen, passes
 // its own.
+//
+// A palette may name as little as one thing. A colour left at none - which is
+// how a zero ui.Color reads, its alpha being zero - is said as the theme's, so
+// that handing a chart {Ring: red} colours its grid rather than blanking the
+// face it is drawn on.
 type Palette struct {
 	// Disk is the face of the chart and Edge the rim it stops at.
 	Disk ui.Color
@@ -31,7 +36,10 @@ type Palette struct {
 	VSWR    ui.Color
 	// Admittance is the second net's line: the conductance and susceptance
 	// rings drawn over the impedance ones, which a printed chart carries in
-	// a colour of its own so the two can be told where they cross.
+	// a colour of its own so the two can be told where they cross. It is the
+	// only thing that tells the two nets apart - both families are stroked at
+	// RingWidth, since a chart whose second net were bolder would read as the
+	// one the caller meant to show.
 	Admittance ui.Color
 	// Quality is the arcs of equal Q, and Wave the standing wave laid along
 	// the axis. Both are read against the grid rather than for its sake, so
@@ -128,11 +136,13 @@ func DefaultPalette(t *ui.Theme) Palette {
 	}
 }
 
-// filled is this palette with the measures it says nothing about taken from
-// d. A caller that brought a look of its own still expects the rim to be
-// graduated and the dense net to be drawn: a measure left at zero would say
-// so quietly, by painting nothing at all, which is why an unset one is said
-// as the default instead.
+// filled is this palette with what it says nothing about taken from d: the
+// measures at zero, and the colours with no alpha in them. A caller that
+// brought a look of its own still expects the rim to be graduated and the
+// dense net to be drawn, and a chart drawn onto an invisible face is a chart
+// nobody can read - which is why an unset measure or colour is said as the
+// default's. A colour painted on purpose is never at zero alpha, so a caller
+// that wants a faint line keeps the one it asked for.
 func (p Palette) filled(d Palette) Palette {
 	p.RingWidth = orDefault(p.RingWidth, d.RingWidth)
 	p.EdgeWidth = orDefault(p.EdgeWidth, d.EdgeWidth)
@@ -148,11 +158,36 @@ func (p Palette) filled(d Palette) Palette {
 	p.RimReach = orDefault(p.RimReach, d.RimReach)
 	p.RimGap = orDefault(p.RimGap, d.RimGap)
 	p.WaveReach = orDefault(p.WaveReach, d.WaveReach)
+	p.Disk = orColor(p.Disk, d.Disk)
+	p.Edge = orColor(p.Edge, d.Edge)
+	p.Ring = orColor(p.Ring, d.Ring)
+	p.Axis = orColor(p.Axis, d.Axis)
+	p.Fine = orColor(p.Fine, d.Fine)
+	p.Tick = orColor(p.Tick, d.Tick)
+	p.Text = orColor(p.Text, d.Text)
+	p.Small = orColor(p.Small, d.Small)
+	p.Trace = orColor(p.Trace, d.Trace)
+	p.Mark = orColor(p.Mark, d.Mark)
+	p.Readout = orColor(p.Readout, d.Readout)
+	p.VSWR = orColor(p.VSWR, d.VSWR)
+	p.Admittance = orColor(p.Admittance, d.Admittance)
+	p.Quality = orColor(p.Quality, d.Quality)
+	p.Wave = orColor(p.Wave, d.Wave)
 	return p
 }
 
 func orDefault(v, d float32) float32 {
 	if v == 0 {
+		return d
+	}
+	return v
+}
+
+// orColor is a colour nobody said, told as the default's. Having no alpha at all
+// is how a ui.Color reads before anyone writes it, and the only ink a chart is
+// ever asked to lay has some, so the two are not confused.
+func orColor(v, d ui.Color) ui.Color {
+	if v.A == 0 {
 		return d
 	}
 	return v
