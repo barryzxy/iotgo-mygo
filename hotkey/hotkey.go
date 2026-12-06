@@ -52,6 +52,9 @@ type Options struct {
 	// FontSize 是键帽字号，零值用 12。角标要贴在控件的角上、不跟标签抢地方，
 	// 得比正文小一档；正文 14 时配 10，读得清又不压过名字。
 	FontSize float32
+	// Tight 去掉键帽自己的内衬与最小宽度，让文字贴住键帽的左上角。
+	// 角标已经落在控件的角上，这一圈内衬会把字往标签那边推出去。
+	Tight bool
 }
 
 // isApple 缓存当前设备是否为 Apple 平台，sync.OnceValue 保证只检测一次。
@@ -119,6 +122,9 @@ func capOf(c *ui.Context, t *ui.Theme, p Options) ui.Element {
 		e.Border(1, line)
 	case Borderless:
 		e.PaddingX(2)
+		if p.Tight {
+			e.PaddingX(0).MinWidth(0).Justify(ui.Start)
+		}
 	default: // Filled
 		e.Background(ink.Alpha(0.07))
 	}

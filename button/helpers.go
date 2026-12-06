@@ -45,3 +45,16 @@ func spin(c *ui.Context) {
 	s := ui.Icon(c, icon.Must("loader-circle")).Size(theme.IconSizePx, theme.IconSizePx)
 	s.Rotate(s.Loop("spin", time.Second, ui.Linear) * 360)
 }
+
+// faceInk is the keycap ink for the badge sitting inside the button's face.
+// A filled face takes the face's own foreground, because the theme's muted
+// ink would sink into it; a light or transparent face keeps the muted default.
+func faceInk(t *ui.Theme, v ButtonVariant) ui.Color {
+	switch v {
+	case ButtonSolid, ButtonDestructive:
+		return t.AccentText.Alpha(0.78)
+	case ButtonSoft:
+		return t.Accent.Alpha(0.78)
+	}
+	return ui.Color{}
+}

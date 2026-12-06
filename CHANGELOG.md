@@ -58,10 +58,12 @@
 - **组合键悬浮揭示**（`hotkey.Float`）：按住揭示键（默认 Alt，`SetRevealMods` 可换、
   设 0 关掉）时把键帽用 `ui.Overlay` 浮到控件下方，不参与布局，所以不按时什么都不画、
   按住时整排工具条也不抖。`hotkey.Options.Color` 让键帽跟随控件前景色取色。
-- **裸键角标**（`hotkey.Badge`）：裸单键贴在控件左上角，圆心对框角、骑在框上，
+- **裸键角标**（`hotkey.Badge`）：裸单键整颗落在控件脸内的左上角，角对角落位、
   一律不带外框（框会让它比标签更抢眼）。走 `ui.Overlay` 不参与布局，所以标签一个字
   不挪、控件宽高不因录了键而变。`hotkey.Options.FontSize`（零值 12）让角标用 10 号
-  小字；`Caps` 的 `Outlined` 边框改为跟随 `Options.Color`，实心脸上不再画出暗边。
+  小字，`hotkey.Options.Tight` 去掉键帽自身的内衬与最小宽度——角标已经贴到角上，
+  那一圈留白只会把字推向标签。`Caps` 的 `Outlined` 边框改为跟随 `Options.Color`，
+  实心脸上不再画出暗边。
 - **`button.ButtonOptions.Keys` / `IconButtonOptions.Keys`**：按钮直接挂键串，画法归上面
   那套分档——裸单键进左上角角标（看见就能按），组合键退到 tooltip 并在按住揭示键
   时浮出。图标方格的脸归图标，任何键形都不挤进去，只走 tooltip 加悬浮。

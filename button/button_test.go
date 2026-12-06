@@ -162,7 +162,7 @@ func TestIconButtonActive(t *testing.T) {
 // button's top-left corner without touching the word: recording a key must not move
 // the label, and the badge must not write over it.
 func TestButtonKeysKeepsTheBareKeyOnTheFace(t *testing.T) {
-	// 留出上沿的余地：贴在窗口 (0,0) 上的角标会被布局翻到对面去，那不是这里要问的。
+	// 留出上沿的余地：出框的浮动元素会被布局翻到对面去，那不是这里要问的。
 	shoot := func(keys string) (word, caps ui.Rect) {
 		tt := ui.NewTester(func(c *ui.Context) {
 			ui.Column(c).Padding(30, 30).Children(func() {
@@ -182,10 +182,12 @@ func TestButtonKeysKeepsTheBareKeyOnTheFace(t *testing.T) {
 	if btn != plainBtn {
 		t.Errorf("recording the key changed the button's box from %v to %v, which moves the label", plainBtn, btn)
 	}
-	// 角标的圆心正落在按钮的左上角上：它骑在框角上，所以框内的标签一个字也不动。
-	cx, cy := caps.X+caps.W/2, caps.Y+caps.H/2
-	if dx, dy := cx-btn.X, cy-btn.Y; dx < -1.5 || dx > 1.5 || dy < -1.5 || dy > 1.5 {
-		t.Errorf("the badge centers %.1f, %.1f DIP off the button's top-left corner", dx, dy)
+	// 角标整颗在脸里，角对角落在左上：它出不了框，标签也就不会被它压住。
+	if caps.X < btn.X || caps.Y < btn.Y {
+		t.Errorf("the badge at %v sticks out of the button at %v", caps, btn)
+	}
+	if dx, dy := caps.X-btn.X, caps.Y-btn.Y; dx > 6 || dy > 6 {
+		t.Errorf("the badge sits %.1f, %.1f DIP inside the corner instead of on it", dx, dy)
 	}
 	// 脸上的键帽是画给眼睛的。按钮在无障碍树里是一个叶子，键帽不成节点，所以按钮
 	// 自己得把它说出去，否则读屏的人只听到「Save」，不知道这个键本来就能按。

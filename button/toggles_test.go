@@ -224,8 +224,11 @@ func TestShortcutButtonBareKey(t *testing.T) {
 		t.Fatalf("the bare key never showed: %v", tt.Texts())
 	}
 	btn := find(t, tt, "Reset")
-	if dx, dy := caps.X+caps.W/2-btn.X, caps.Y+caps.H/2-btn.Y; dx < -1.5 || dx > 1.5 || dy < -1.5 || dy > 1.5 {
-		t.Errorf("the badge centers %.1f, %.1f DIP off the button's top-left corner", dx, dy)
+	if caps.X < btn.X || caps.Y < btn.Y {
+		t.Errorf("the badge at %v sticks out of the button at %v", caps, btn)
+	}
+	if dx, dy := caps.X-btn.X, caps.Y-btn.Y; dx > 6 || dy > 6 {
+		t.Errorf("the badge sits %.1f, %.1f DIP inside the corner instead of on it", dx, dy)
 	}
 	before := baseline()
 	tt.Key(0, ui.KeyF5)

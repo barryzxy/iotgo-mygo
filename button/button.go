@@ -121,11 +121,11 @@ func Button(c *ui.Context, label string, o ButtonOptions) ui.Element {
 		cue = sound.Delete
 	}
 	kit.Clicked(b, cue)
-	// 裸键贴在左上角，组合键只在按住揭示键时浮到脸下：两者都不占标签那一行。
-	// 墨色交给库的默认次要色：角标有一半骑在框外的页面底色上，跟按钮的前景色走
-	// 就那一半读不出。
+	// 裸键整颗落在脸的左上角，组合键只在按住揭示键时浮到脸下：两者都不占标签那一行。
+	// 角标既然进了脸，墨色就得跟脸的前景走——实心那几档的底色深，主题的次要色
+	// 沉在里面读不出；没底的那几档仍用次要色，它本来就在页面底色上。
 	if onFace {
-		hotkey.Badge(c, b, o.Keys, hotkey.Options{})
+		hotkey.Badge(c, b, o.Keys, hotkey.Options{Color: faceInk(t, o.Variant)})
 	}
 	hotkey.Float(c, b, o.Keys, hotkey.Options{Variant: hotkey.Outlined})
 	return b
