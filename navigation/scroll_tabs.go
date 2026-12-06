@@ -36,11 +36,13 @@ func ScrollTabs(c *ui.Context, label string, names []string, active *int, o Scro
 			st.ScrollTo(max(0, st.X-step), 0, ui.Smooth)
 			kit.Log("ScrollTabs", "scrolled", "dir", -1)
 		}
-		_, panel := TabBar(c.Key("bar"), active, tabItems(names), TabBarOptions{
-			Overflow: TabOverflowScroll, ScrollState: st, Changed: func(int) { picked = true },
-			Layout: func(bar ui.Element) { bar.Grow(1).MinWidth(0) },
+		// 引擎的 root 是内层那条栏，宿主拿到的是外面这只 Row，所以只有这个门面
+		// 还得自己把变更标到 root 上。
+		TabBar(c.Key("bar"), active, tabItems(names), TabBarOptions{
+			Label: label, Overflow: TabOverflowScroll, ScrollState: st,
+			Changed: func(int) { picked = true },
+			Layout:  func(bar ui.Element) { bar.Grow(1).MinWidth(0) },
 		})
-		panel.Label(label)
 		forth = arrow(o.Forth, "chevron-right", st.X >= st.MaxX)
 		if kit.Clicked(forth, sound.Tap) {
 			st.ScrollTo(min(st.MaxX, st.X+step), 0, ui.Smooth)

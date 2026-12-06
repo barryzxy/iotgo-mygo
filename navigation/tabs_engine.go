@@ -75,11 +75,13 @@ type tabWords struct{ Close, Add, More string }
 
 // tabsConfig holds data and builders, never elements.
 type tabsConfig struct {
-	look        tabLook
-	axis        tabAxis
-	just        tabJust
-	flow        tabFlow
-	size        tabSize
+	look tabLook
+	axis tabAxis
+	just tabJust
+	flow tabFlow
+	size tabSize
+	// label names the tablist; blank leaves it unnamed.
+	label       string
 	gap         *float32
 	scroll      *ui.ScrollState
 	keepBars    bool
@@ -150,6 +152,12 @@ func drawTabs(c *ui.Context, selected *int, items []tabItem, cfg tabsConfig) tab
 		view.Children(func() {
 			parts := ui.TabsBase(c.Key("list"), &s.shadow, len(items))
 			res.list = parts.List
+			// The bar names itself here, not in each facade: a host drawing
+			// TabBar directly gets the same accessible tablist as the named
+			// bars, and a blank label leaves the list unnamed.
+			if cfg.label != "" {
+				res.list.Label(cfg.label)
+			}
 			tabConfigureList(c, parts.List, view.LayoutBounds(), cfg)
 			parts.List.Children(func() {
 				for i, item := range items {
@@ -232,6 +240,11 @@ func drawTabs(c *ui.Context, selected *int, items []tabItem, cfg tabsConfig) tab
 		tabPaintEdge(c, res.list, tabs[*selected], cfg)
 	}
 	tabUpdateViewport(c, s, view, res.list, tabs, *selected, cfg)
+	// One changed mark for whatever the user did to the bar, so a host
+	// polling the root reads the same events the callbacks report.
+	if res.changed || res.closed >= 0 || res.added {
+		root.SetChanged()
+	}
 	return res
 }
 

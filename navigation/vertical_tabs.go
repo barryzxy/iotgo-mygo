@@ -24,14 +24,12 @@ func VerticalTabs(c *ui.Context, label string, names []string, active *int, o Ve
 		placement = TabPlacementLeft
 	}
 	var picked bool
-	root, panel := TabBar(c, active, tabItems(names), TabBarOptions{
-		Look: TabLookHighlight, Placement: placement, Justify: o.Justify, Overflow: TabOverflowNone,
-		NoSlide: o.NoSlide, Prefix: o.Prefix, Suffix: o.Suffix, Leading: o.Leading,
-		Trailing: o.Trailing, Changed: func(int) { picked = true },
+	root, _ := TabBar(c, active, tabItems(names), TabBarOptions{
+		Label: label, Look: TabLookHighlight, Placement: placement, Justify: o.Justify,
+		Overflow: TabOverflowNone, NoSlide: o.NoSlide, Prefix: o.Prefix, Suffix: o.Suffix,
+		Leading: o.Leading, Trailing: o.Trailing, Changed: func(int) { picked = true },
 	})
-	panel.Label(label)
 	if picked {
-		root.SetChanged()
 		kit.Log("VerticalTabs", "picked", "index", *active)
 	}
 	return root

@@ -21,8 +21,8 @@ func TabBarBadges(c *ui.Context, label string, names []string, counts []int, act
 	}
 	t := c.Theme()
 	var picked bool
-	root, panel := TabBar(c, active, tabItems(names), TabBarOptions{
-		Overflow: TabOverflowNone, Changed: func(int) { picked = true },
+	root, _ := TabBar(c, active, tabItems(names), TabBarOptions{
+		Label: label, Overflow: TabOverflowNone, Changed: func(int) { picked = true },
 		Trailing: func(c *ui.Context, i int, _ float32) {
 			badge := ui.Row(c).Padding(0, t.Space(1.5)).Radius(999).FontSize(t.Rem(0.75))
 			bg, fg := t.Surface, t.TextMuted
@@ -33,9 +33,7 @@ func TabBarBadges(c *ui.Context, label string, names []string, counts []int, act
 				Children(func() { motion.RollingDigits(c, int64(counts[i])).FontSize(t.Rem(0.75)) })
 		},
 	})
-	panel.Label(label)
 	if picked {
-		root.SetChanged()
 		kit.Log("TabBarBadges", "picked", "index", *active)
 	}
 	return root

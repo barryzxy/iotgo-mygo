@@ -20,14 +20,12 @@ type PillTabsOptions struct {
 func PillTabs(c *ui.Context, label string, names []string, active *int, o PillTabsOptions) ui.Element {
 	tabs("PillTabs", label, names, active)
 	var picked bool
-	root, panel := TabBar(c, active, tabItems(names), TabBarOptions{
-		Look: TabLookSegment, Overflow: TabOverflowNone, NoSlide: o.NoSlide, Prefix: o.Prefix,
-		Suffix: o.Suffix, Leading: o.Leading, Trailing: o.Trailing,
+	root, _ := TabBar(c, active, tabItems(names), TabBarOptions{
+		Label: label, Look: TabLookSegment, Overflow: TabOverflowNone, NoSlide: o.NoSlide,
+		Prefix: o.Prefix, Suffix: o.Suffix, Leading: o.Leading, Trailing: o.Trailing,
 		Placement: o.Placement, Justify: o.Justify, Changed: func(int) { picked = true },
 	})
-	panel.Label(label)
 	if picked {
-		root.SetChanged()
 		kit.Log("PillTabs", "picked", "index", *active)
 	}
 	return root

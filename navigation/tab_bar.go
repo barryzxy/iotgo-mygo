@@ -58,6 +58,8 @@ type TabItem struct {
 
 // TabBarOptions tune a TabBar; zero values are the plain bar.
 type TabBarOptions struct {
+	// Label is the tablist's accessible name; blank leaves it unnamed.
+	Label string
 	// Look chooses how the chosen tab is marked.
 	Look TabLook
 	// Placement is the edge the bar runs along.
@@ -137,7 +139,8 @@ func barItems(items []TabItem) []tabItem {
 // barConfig maps the exported face onto the engine's own words.
 func barConfig(o TabBarOptions) tabsConfig {
 	return tabsConfig{
-		look: tabLook(o.Look), axis: barAxis(o.Placement, axisTop), just: barJustify(o.Justify, justifyStart),
+		label: o.Label, look: tabLook(o.Look), axis: barAxis(o.Placement, axisTop),
+		just: barJustify(o.Justify, justifyStart),
 		flow: tabFlow(o.Overflow), size: tabSize(o.Size), gap: o.Gap, scroll: o.ScrollState,
 		keepBars: o.KeepScrollbars, closable: o.Closable, addable: o.Addable, addDisabled: o.AddDisabled,
 		noSlide: o.NoSlide, tabStyle: o.TabStyle, layout: o.Layout, tabLayout: o.TabLayout,

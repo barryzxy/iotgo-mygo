@@ -107,6 +107,28 @@ func TestTabBarSwitchCue(t *testing.T) {
 	cues(t, before)
 }
 
+// The bar names and marks itself: a host drawing TabBar gets the same
+// accessible tablist and the same changed root the named facades do.
+func TestTabBarNamesAndMarksItself(t *testing.T) {
+	selected, marks := 0, 0
+	tt := ui.NewTester(func(c *ui.Context) {
+		root, _ := TabBar(c, &selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
+			Label: "Connection modes", Overflow: TabOverflowNone,
+		})
+		if root.Changed() {
+			marks++
+		}
+	}, 400, 100)
+	if _, ok := tt.Access("Connection modes"); !ok {
+		t.Error("the bare bar carries no accessible name")
+	}
+	click(t, tt, "Two")
+	settles(t, tt, "named bar")
+	if marks == 0 {
+		t.Error("the root never reported the switch")
+	}
+}
+
 // The spreads the bar face names all reach the engine, the two that
 // spend room at the edges included: a host asking for a pair of tabs to
 // sit evenly in the row cannot tell an unfilled face from the row being
