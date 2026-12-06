@@ -23,6 +23,9 @@
   （`input.MultiCombo`、`navigation.AccordionNav`、`layout.Scroller`、
   `layout.ScrollArea`、`data.PropertyGrid` 与各 `input.*_field`）一律不改。
   旧名不留别名也不留委托，`Options` 类型名随件名同改，宿主需跟着改调用点。
+- **`button.ShortcutButtonOptions.Variant` 移除**：本件改为委托 `button.Button` 绘制，
+  键帽样式由键形决定（裸键无边框进脸、组合键不占脸），调用方不再选档。`Disabled`/
+  `Platform` 不变，点击与听键的行为也不变。
 
 ### 新增
 
@@ -44,6 +47,20 @@
   抽成 `go` 代码围栏。示例住在源码注释里，`go doc` 与生成页看到的是同一段，不再养副本；
   已给 `button.Button`/`input.TextInput`/`overlay.AnchorMenu`/`layout.ScrollArea`/
   `form.SettingsPage` 五件补上（它们是宿主 `ui_kit.go` 的底座）。
+- **键形分档**（`hotkey/kind.go`）：`Kind`/`IsBare` 把键串判成 `ShapeNone`/`ShapeBare`/
+  `ShapeChord`，全库只有这一处数加号；`Plain` 渲染成一行文本（Other 上 `Ctrl+Shift+K`、
+  Apple 上 `⇧⌘K`），`Tip` 拼出「保存 (Ctrl+S)」给 tooltip 与无障碍名。
+- **快捷键动作表**（`hotkey/action.go`、`hotkey/bindings.go`）：`Action`/`Bindings` 收下
+  一个动作的键串、标题与回调，`Dispatch` 集中派发（裸键自带文本焦点守卫），另有
+  `Conflicts` 查重、`Overrides`/`ApplyOverrides` 存取改动、按键串给某个动作取键帽
+  （`Caps`）与取 tooltip（`Tip`）。控件不再各自轮询 `c.Shortcut`——它是消费式的，
+  两处各听一半必有一处永远收不到。
+- **组合键悬浮揭示**（`hotkey.Float`）：按住揭示键（默认 Alt，`SetRevealMods` 可换、
+  设 0 关掉）时把键帽用 `ui.Overlay` 浮到控件下方，不参与布局，所以不按时什么都不画、
+  按住时整排工具条也不抖。`hotkey.Options.Color` 让键帽跟随控件前景色取色。
+- **`button.ButtonOptions.Keys` / `IconButtonOptions.Keys`**：按钮直接挂键串，画法归上面
+  那套分档——裸单键画成无边框键帽进脸（看见就能按），组合键退到 tooltip 并在按住揭示键
+  时浮出。图标方格的脸归图标，任何键形都不挤进去，只走 tooltip 加悬浮。
 
 ### 优化
 

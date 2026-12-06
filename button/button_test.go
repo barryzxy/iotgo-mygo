@@ -216,3 +216,42 @@ func TestBusyButtonDropsItsKeycap(t *testing.T) {
 		t.Fatal("the spinner and the keycap both claim the face")
 	}
 }
+
+// TestIconButtonKeysKeepTheSquare is the icon button half of the split: its face
+// belongs to the glyph, so no key shape may widen the 32 DIP square a toolbar row
+// of them is measured against. A chord still has to be findable, so it floats out
+// while the reveal key is held.
+func TestIconButtonKeysKeepTheSquare(t *testing.T) {
+	keys := ""
+	tt := ui.NewTester(func(c *ui.Context) {
+		IconButton(c, "Save", "save", IconButtonOptions{Keys: keys})
+	}, 200, 160)
+	tt.Frame()
+	plain := find(t, tt, "Save")
+	for _, give := range []string{"mod+k", "f1"} {
+		keys = give
+		tt.Frame()
+		said := find(t, tt, "Save")
+		if said.W != plain.W || said.H != plain.H {
+			t.Errorf("%s changed the square from %v to %v", give, plain, said)
+		}
+		if _, ok := tt.Find("Ctrl"); ok {
+			t.Errorf("%s drew modifier caps inside the square", give)
+		}
+		if _, ok := tt.Find("F1"); ok {
+			t.Errorf("%s drew a bare cap inside the square", give)
+		}
+	}
+	keys = "mod+k"
+	tt.Frame()
+	square := find(t, tt, "Save")
+	tt.HoldModifiers(ui.Alt)
+	tt.Frame()
+	caps, ok := tt.Find("Ctrl")
+	if !ok {
+		t.Fatalf("holding the reveal key drew nothing: %v", tt.Texts())
+	}
+	if caps.Y < square.Y+square.H {
+		t.Errorf("the float landed at %v, on top of the square at %v", caps, square)
+	}
+}

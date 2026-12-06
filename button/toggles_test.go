@@ -207,6 +207,31 @@ func TestShortcutButtonDisabled(t *testing.T) {
 	}
 }
 
+// TestShortcutButtonBareKey 守住委托后的两件事：画交给 Button 了，裸键的键帽得照样
+// 进脸；而本件独有的那一半——听键——不能因为换了画法就丢掉。
+func TestShortcutButtonBareKey(t *testing.T) {
+	changed := 0
+	tt := ui.NewTester(func(c *ui.Context) {
+		if ShortcutButton(c, "Reset", "f5", ShortcutButtonOptions{}).Changed() {
+			changed++
+		}
+	}, 300, 200)
+	tt.Frame()
+	caps, ok := tt.Find("F5")
+	if !ok {
+		t.Fatalf("the bare key never reached the face: %v", tt.Texts())
+	}
+	btn := find(t, tt, "Reset")
+	if caps.X < btn.X || caps.X+caps.W > btn.X+btn.W {
+		t.Errorf("caps at %v sit outside the button at %v", caps, btn)
+	}
+	before := baseline()
+	tt.Key(0, ui.KeyF5)
+	if changed != 1 || !appended(before, sound.Tap) {
+		t.Errorf("the key did not fire: changed %d, cues %v", changed, sound.Recent())
+	}
+}
+
 func TestSlideConfirm(t *testing.T) {
 	t.Run("short drag", func(t *testing.T) {
 		changed := 0
