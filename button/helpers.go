@@ -21,19 +21,6 @@ func textBase(c *ui.Context, label string) ui.Element {
 		Radius(t.Radius).Border(1, ui.Transparent))
 }
 
-// capInk 是脸上键帽的文字色，跟着该变体的前景色走。把它留给主题的
-// 次要色，键帽在实心按钮上就会沉进底色、等于没画。
-func capInk(t *ui.Theme, v ButtonVariant) ui.Color {
-	switch v {
-	case ButtonGhost, ButtonOutline, ButtonQuiet:
-		return t.Text
-	case ButtonText, ButtonSoft:
-		return t.Accent
-	default: // ButtonSolid, ButtonDestructive
-		return t.AccentText
-	}
-}
-
 // unit converts a boolean to an animation target.
 func unit(on bool) float32 {
 	if on {

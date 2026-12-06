@@ -43,8 +43,8 @@ type ButtonOptions struct {
 	Full bool
 	// Dense trims the padding for toolbars.
 	Dense bool
-	// Keys 是动作的键串（"mod+s"、"f1"）。裸单键画进脸里，看见就能按；组合键
-	// 只并进 tooltip，按住揭示键时浮到脸外。
+	// Keys 是动作的键串（"mod+s"、"f1"）。裸单键贴在脸左上角，看见就能按；
+	// 组合键只并进 tooltip，按住揭示键时浮到脸外。
 	//
 	// 本件只听鼠标，不轮询键盘：c.Shortcut 是消费式的，控件各自听同一个键时
 	// 后画的永远拿不到。听键要么集中在 hotkey.Bindings.Dispatch，要么留给宿主
@@ -82,8 +82,8 @@ func Button(c *ui.Context, label string, o ButtonOptions) ui.Element {
 		b.Transition(ui.ElementTransition{Size: true, Animation: &spring})
 	}
 	b.Disabled(o.Disabled || o.Busy)
-	// 一个裸键帽约二十 DIP，进得了脸；三五个组合键帽近一百 DIP，会把工具条的
-	// 等高契约撑破，所以只说在 tooltip 里。Busy 时脸上归 spinner，键帽让位。
+	// 一个裸键才十来 DIP，贴在角上不碍事；三五个组合键帽近一百 DIP，会把工具条
+	// 的等高契约撑破，所以只说在 tooltip 里。Busy 时脸上归 spinner，角标让位。
 	onFace := hotkey.Kind(o.Keys) == hotkey.ShapeBare && !o.Busy
 	// 键串不分键形都要并进 tooltip。按钮在无障碍树里是一个叶子，脸上的键帽不会
 	// 被单独读出来（MyGo 把 tooltip 落到 Description 上，读名字之后念）；少了这一句，
@@ -115,16 +115,18 @@ func Button(c *ui.Context, label string, o ButtonOptions) ui.Element {
 			ui.Icon(c, icon.Must(o.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 		}
 		ui.Text(c, label).SingleLine()
-		if onFace {
-			hotkey.Caps(c, o.Keys, hotkey.Options{Variant: hotkey.Borderless, Color: capInk(t, o.Variant)})
-		}
 	})
 	cue := sound.Tap
 	if o.Variant == ButtonDestructive {
 		cue = sound.Delete
 	}
 	kit.Clicked(b, cue)
-	// 组合键的提醒只在按住揭示键时出现，且不占布局：不按时什么也不画。
+	// 裸键贴在左上角，组合键只在按住揭示键时浮到脸下：两者都不占标签那一行。
+	// 墨色交给库的默认次要色：角标有一半骑在框外的页面底色上，跟按钮的前景色走
+	// 就那一半读不出。
+	if onFace {
+		hotkey.Badge(c, b, o.Keys, hotkey.Options{})
+	}
 	hotkey.Float(c, b, o.Keys, hotkey.Options{Variant: hotkey.Outlined})
 	return b
 }

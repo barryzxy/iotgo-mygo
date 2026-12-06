@@ -49,6 +49,9 @@ type Options struct {
 	// Color 是键帽文字色，零值沿用主题的次要色。画在实心按钮脸上时
 	// 传按钮自己的前景色，否则键帽会沉在底色里看不见。
 	Color ui.Color
+	// FontSize 是键帽字号，零值用 12。角标要贴在控件的角上、不跟标签抢地方，
+	// 得比正文小一档；正文 14 时配 10，读得清又不压过名字。
+	FontSize float32
 }
 
 // isApple 缓存当前设备是否为 Apple 平台，sync.OnceValue 保证只检测一次。
@@ -86,7 +89,10 @@ func Caps(c *ui.Context, keys string, p Options) ui.Element {
 // capOf 绘制单个键帽容器，使用主题颜色和圆角。
 // 文字色设在容器上，里面的 keyOf 靠继承变色，不要逐段再设一次。
 func capOf(c *ui.Context, t *ui.Theme, p Options) ui.Element {
-	const fontSize = float32(12)
+	fontSize := p.FontSize
+	if fontSize == 0 {
+		fontSize = 12
+	}
 	ink := p.Color
 	if ink == (ui.Color{}) {
 		ink = t.TextMuted
@@ -104,7 +110,13 @@ func capOf(c *ui.Context, t *ui.Theme, p Options) ui.Element {
 		Shrink(0)
 	switch p.Variant {
 	case Outlined:
-		e.Border(1, t.Border)
+		// 边框跟着墨色走：控件把 Color 设成自己的前景色时（如实心按钮上的白），
+		// 再取主题的 Border 就会在深色脸上画出一条暗边。
+		line := p.Color
+		if line == (ui.Color{}) {
+			line = t.Border
+		}
+		e.Border(1, line)
 	case Borderless:
 		e.PaddingX(2)
 	default: // Filled

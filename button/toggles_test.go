@@ -207,23 +207,25 @@ func TestShortcutButtonDisabled(t *testing.T) {
 	}
 }
 
-// TestShortcutButtonBareKey 守住委托后的两件事：画交给 Button 了，裸键的键帽得照样
-// 进脸；而本件独有的那一半——听键——不能因为换了画法就丢掉。
+// TestShortcutButtonBareKey 守住委托后的两件事：画交给 Button 了，裸键的角标得照样
+// 贴在左上角；而本件独有的那一半——听键——不能因为换了画法就丢掉。
 func TestShortcutButtonBareKey(t *testing.T) {
 	changed := 0
 	tt := ui.NewTester(func(c *ui.Context) {
-		if ShortcutButton(c, "Reset", "f5", ShortcutButtonOptions{}).Changed() {
-			changed++
-		}
+		ui.Column(c).Padding(30, 30).Children(func() {
+			if ShortcutButton(c, "Reset", "f5", ShortcutButtonOptions{}).Changed() {
+				changed++
+			}
+		})
 	}, 300, 200)
 	tt.Frame()
 	caps, ok := tt.Find("F5")
 	if !ok {
-		t.Fatalf("the bare key never reached the face: %v", tt.Texts())
+		t.Fatalf("the bare key never showed: %v", tt.Texts())
 	}
 	btn := find(t, tt, "Reset")
-	if caps.X < btn.X || caps.X+caps.W > btn.X+btn.W {
-		t.Errorf("caps at %v sit outside the button at %v", caps, btn)
+	if dx, dy := caps.X+caps.W/2-btn.X, caps.Y+caps.H/2-btn.Y; dx < -1.5 || dx > 1.5 || dy < -1.5 || dy > 1.5 {
+		t.Errorf("the badge centers %.1f, %.1f DIP off the button's top-left corner", dx, dy)
 	}
 	before := baseline()
 	tt.Key(0, ui.KeyF5)

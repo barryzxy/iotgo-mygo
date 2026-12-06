@@ -158,24 +158,41 @@ func TestIconButtonActive(t *testing.T) {
 	}
 }
 
-// TestButtonKeysKeepsTheBareKeyOnTheFace checks a key without modifiers is drawn
-// inside the button's own box: that is what makes it pressable at a glance rather
-// than something you have to hunt for along the row.
+// TestButtonKeysKeepsTheBareKeyOnTheFace checks a key without modifiers rides the
+// button's top-left corner without touching the word: recording a key must not move
+// the label, and the badge must not write over it.
 func TestButtonKeysKeepsTheBareKeyOnTheFace(t *testing.T) {
+	// 留出上沿的余地：贴在窗口 (0,0) 上的角标会被布局翻到对面去，那不是这里要问的。
+	shoot := func(keys string) (word, caps ui.Rect) {
+		tt := ui.NewTester(func(c *ui.Context) {
+			ui.Column(c).Padding(30, 30).Children(func() {
+				Button(c, "Save", ButtonOptions{Keys: keys})
+			})
+		}, 300, 200)
+		tt.Frame()
+		word, _ = tt.Find("Save")
+		caps, _ = tt.Find("F1")
+		return
+	}
+	plainBtn, _ := shoot("")
+	btn, caps := shoot("f1")
+	if caps == (ui.Rect{}) {
+		t.Fatal("the bare key never showed")
+	}
+	if btn != plainBtn {
+		t.Errorf("recording the key changed the button's box from %v to %v, which moves the label", plainBtn, btn)
+	}
+	// 角标的圆心正落在按钮的左上角上：它骑在框角上，所以框内的标签一个字也不动。
+	cx, cy := caps.X+caps.W/2, caps.Y+caps.H/2
+	if dx, dy := cx-btn.X, cy-btn.Y; dx < -1.5 || dx > 1.5 || dy < -1.5 || dy > 1.5 {
+		t.Errorf("the badge centers %.1f, %.1f DIP off the button's top-left corner", dx, dy)
+	}
+	// 脸上的键帽是画给眼睛的。按钮在无障碍树里是一个叶子，键帽不成节点，所以按钮
+	// 自己得把它说出去，否则读屏的人只听到「Save」，不知道这个键本来就能按。
 	tt := ui.NewTester(func(c *ui.Context) {
 		Button(c, "Save", ButtonOptions{Keys: "f1"})
 	}, 300, 200)
 	tt.Frame()
-	caps, ok := tt.Find("F1")
-	if !ok {
-		t.Fatalf("the bare key never showed, only %v", tt.Texts())
-	}
-	btn := find(t, tt, "Save")
-	if caps.X < btn.X || caps.X+caps.W > btn.X+btn.W || caps.Y < btn.Y || caps.Y+caps.H > btn.Y+btn.H {
-		t.Errorf("caps at %v sit outside the button at %v", caps, btn)
-	}
-	// 脸上的键帽是画给眼睛的。按钮在无障碍树里是一个叶子，键帽不成节点，所以按钮
-	// 自己得把它说出去，否则读屏的人只听到「Save」，不知道这个键本来就能按。
 	info, ok := tt.Access("Save")
 	if !ok {
 		t.Fatalf("the button lost its accessible name: %v", tt.Texts())
@@ -226,10 +243,10 @@ func TestBusyButtonDropsItsKeycap(t *testing.T) {
 	}
 }
 
-// TestIconButtonKeysKeepTheSquare is the icon button half of the split: its face
-// belongs to the glyph, so no key shape may widen the 32 DIP square a toolbar row
-// of them is measured against. A chord still has to be findable, so it floats out
-// while the reveal key is held.
+// TestIconButtonKeysKeepTheSquare is the icon button half of the split:
+// its face belongs to the glyph, so no key shape may widen the square
+// a toolbar row of them is measured against (32 DIP). A chord still has
+// to be findable, so it floats out while the reveal key is held.
 func TestIconButtonKeysKeepTheSquare(t *testing.T) {
 	keys := ""
 	tt := ui.NewTester(func(c *ui.Context) {
