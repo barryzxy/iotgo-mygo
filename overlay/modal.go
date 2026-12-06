@@ -21,6 +21,11 @@ type ModalOptions struct {
 	Confirmed func()
 	// Footer replaces the default button row.
 	Footer func()
+	// KeepOpen holds the dialog up when a click outside or Escape would put it
+	// away, as a form whose answers are still being typed wants. The close
+	// button and the confirm row still work. Options are built every frame, so
+	// a dialog that may be put away once it is clean says that here.
+	KeepOpen bool
 }
 
 // Modal is a titled dialog scaling in over a dim.
@@ -65,7 +70,14 @@ func Modal(c *ui.Context, title string, open *bool, o ModalOptions, content func
 			})
 		}
 	}).Dismissed() {
-		root.SetChanged()
+		if o.KeepOpen {
+			// The kernel took the click as a close; putting *open back is how it
+			// says to keep one. Nothing is reported and no cue plays, because as
+			// far as this frame goes the dialog never went away.
+			*open = true
+		} else {
+			root.SetChanged()
+		}
 	}
 	switch opened, closed := moved(root, *open, "Modal"); {
 	case opened:

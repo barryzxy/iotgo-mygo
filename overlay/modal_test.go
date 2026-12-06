@@ -81,3 +81,29 @@ func TestModalFooter(t *testing.T) {
 		t.Errorf("footer kept the default row: %q", tt.Texts())
 	}
 }
+
+// A form whose answers are still being typed is not thrown away by a click
+// outside it: KeepOpen holds it up, and the close button stays the way out.
+func TestModalKeepOpen(t *testing.T) {
+	open, changed := false, 0
+	tt := ui.NewTester(func(c *ui.Context) {
+		if Modal(c, "Draft", &open, ModalOptions{KeepOpen: true}, func() { ui.Text(c, "Body") }).Changed() {
+			changed++
+		}
+	}, 600, 400)
+	before := baseline()
+	open = true
+	tt.Frame()
+	settles(t, tt, "Modal")
+	tt.Key(0, ui.KeyEscape)
+	tt.Frame()
+	if !open || !tt.HasText("Body") || changed != 0 {
+		t.Fatalf("Escape put a kept dialog away: open %v, changed %d", open, changed)
+	}
+	click(t, tt, "Close")
+	if open || changed != 1 {
+		t.Errorf("close button: open %v, changed %d", open, changed)
+	}
+	// One open, one close: holding the dialog up is not a second of either.
+	cues(t, before, sound.Open, sound.Close)
+}
