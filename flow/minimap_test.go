@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -101,6 +102,33 @@ func TestMinimapDragScrolls(t *testing.T) {
 	if view.Scroll.X != held {
 		t.Errorf("passing over the map moved the canvas from %v to %v", held, view.Scroll.X)
 	}
+}
+
+// Grabbing the overview moves the whole canvas, so it is heard once on the
+// grab: the steps of the drag and letting go add no further clicks.
+func TestMinimapGrabSoundsOnce(t *testing.T) {
+	var view View
+	view.Zoom = 2
+	tt := ui.NewTester(func(c *ui.Context) {
+		Diagram(c, DiagramProps{
+			Doc:     boardDoc(),
+			View:    &view,
+			Options: ViewOptions{EnableMinimap: true},
+		})
+	}, 400, 200)
+	tt.Frame()
+	r, ok := tt.Find("Overview")
+	if !ok {
+		t.Fatal("a screen asked for an overview drew none")
+	}
+	before := baseline()
+	tt.Press(r.X+4, r.Y+r.H/2)
+	tt.Frame()
+	tt.Move(r.X+r.W-4, r.Y+r.H/2)
+	tt.Frame()
+	tt.Release(r.X+r.W-4, r.Y+r.H/2)
+	tt.Frame()
+	cues(t, before, sound.Swipe)
 }
 
 // A screen nobody asked for one keeps its corner to itself: a wall board

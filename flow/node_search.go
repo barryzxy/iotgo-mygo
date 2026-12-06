@@ -61,8 +61,8 @@ func searchHead(c *ui.Context, st *EditorState, o NodeSearchOptions, box ui.Elem
 					Placeholder("Search nodes…").Padding(0, t.Space(2)).
 					Radius(t.Radius*0.6).Background(t.Surface).Border(1, t.Border).
 					TextColor(t.Text)
-				x := ui.ButtonBase(c).Size(22, 22).Center().Label("×").Tooltip("close").
-					Radius(t.Radius * 0.6).Cursor(ui.CursorPointer)
+				x := pressFace(ui.ButtonBase(c).Size(22, 22).Center().Label("×").Tooltip("close").
+					Radius(t.Radius * 0.6).Cursor(ui.CursorPointer))
 				if x.Hovered() {
 					x.Background(t.SurfaceHover)
 				}
@@ -94,9 +94,9 @@ func searchRows(c *ui.Context, st *EditorState, o NodeSearchOptions) {
 				// The id chip doubles as the row's unique accessible name,
 				// so hosts and tests can Find it without colliding with the
 				// node labels the canvas painter draws.
-				row := ui.ButtonBase(c).WidthPercent(100).Padding(t.Space(1.5), t.Space(2)).
+				row := pressFace(ui.ButtonBase(c).WidthPercent(100).Padding(t.Space(1.5), t.Space(2)).
 					Radius(t.Radius * 0.6).AlignItems(ui.Center).Justify(ui.SpaceBetween).
-					Label(nodeTitle(n)).FontSize(12).TextColor(t.Text).Cursor(ui.CursorPointer)
+					Label(nodeTitle(n)).FontSize(12).TextColor(t.Text).Cursor(ui.CursorPointer))
 				row.Children(func() {
 					ui.Text(c, "id · "+id).FontSize(10).TextColor(t.TextMuted)
 				})

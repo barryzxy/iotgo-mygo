@@ -76,8 +76,8 @@ func EditorControls(c *ui.Context, st *EditorState, o EditorControlsOptions) (ro
 // nothing: a button that only sets Label is an empty square.
 func controlBtn(c *ui.Context, glyph, tip string, run func()) {
 	t := c.Theme()
-	btn := ui.ButtonBase(c).Size(24, 24).Radius(t.Radius * 0.6).Center().Label(tip).
-		Tooltip(tip).Cursor(ui.CursorPointer)
+	btn := pressFace(ui.ButtonBase(c).Size(24, 24).Radius(t.Radius * 0.6).Center().Label(tip).
+		Tooltip(tip).Cursor(ui.CursorPointer))
 	btn.Children(func() {
 		ui.Text(c, glyph).TextColor(t.Text)
 	})

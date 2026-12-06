@@ -50,9 +50,9 @@ func ZoomSelect(c *ui.Context, st *EditorState, o ZoomSelectOptions) (root ui.El
 	root.Children(func() {
 		for _, lv := range zoomLevels() {
 			item := lv
-			row := ui.ButtonBase(c).WidthPercent(100).Height(24).Padding(0, t.Space(2)).
+			row := pressFace(ui.ButtonBase(c).WidthPercent(100).Height(24).Padding(0, t.Space(2)).
 				Radius(t.Radius * 0.6).AlignItems(ui.Center).Label(item.label).
-				FontSize(11.5).TextColor(t.Text).Cursor(ui.CursorPointer)
+				FontSize(11.5).TextColor(t.Text).Cursor(ui.CursorPointer))
 			if row.Hovered() {
 				row.Background(t.SurfaceHover)
 			}

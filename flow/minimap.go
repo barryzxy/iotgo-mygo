@@ -1,6 +1,9 @@
 package flow
 
-import "github.com/egoist/mygo/ui"
+import (
+	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/ui"
+)
 
 // The overview floated beside a screen: how wide and how tall it may grow,
 // how far it stands from the canvas's edge, and how thick the box of what
@@ -103,6 +106,9 @@ func (s *screen) overview(scale float32, avail ui.Rect, ev ui.InputEvent) bool {
 	switch {
 	case ev.Kind == ui.InputPointerDown && ev.Button == 0:
 		s.view.look = true
+		// Grabbing the overview moves the whole canvas, so the grab is heard
+		// once, on the press rather than on every step of the drag.
+		sound.Play(sound.Swipe)
 	case ev.Kind == ui.InputPointerUp && s.view.look:
 		s.view.look = false
 	case ev.Kind == ui.InputPointerMove && s.view.look:

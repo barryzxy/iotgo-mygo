@@ -22,3 +22,14 @@ func poke(c *ui.Context, change func()) {
 	}
 	c.Invalidate()
 }
+
+// pressFace shrinks a control while it is held, the way kit.Press does.
+// flow sits in kit's own tier, so the layering check forbids the import;
+// the pose is copied here rather than the feedback left out.
+func pressFace(e ui.Element) ui.Element {
+	p := ui.Pose{}
+	if e.Pressed() {
+		p.Scale = 0.97
+	}
+	return e.AnimatePose(p, ui.Snappy)
+}

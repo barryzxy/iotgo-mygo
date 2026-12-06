@@ -62,8 +62,8 @@ func devHead(c *ui.Context, st *EditorState, o DevToolsPanelOptions) {
 	t := c.Theme()
 	ui.Row(c).WidthPercent(100).AlignItems(ui.Center).Justify(ui.SpaceBetween).Children(func() {
 		ui.Text(c, "FLOW DEVTOOLS").FontSize(10).FontWeight(700).TextColor(t.TextMuted)
-		x := ui.ButtonBase(c).Size(20, 20).Center().Label("\u00d7").Tooltip("close devtools").
-			Radius(t.Radius * 0.6).Cursor(ui.CursorPointer)
+		x := pressFace(ui.ButtonBase(c).Size(20, 20).Center().Label("\u00d7").Tooltip("close devtools").
+			Radius(t.Radius * 0.6).Cursor(ui.CursorPointer))
 		if x.Hovered() {
 			x.Background(t.SurfaceHover)
 		}
