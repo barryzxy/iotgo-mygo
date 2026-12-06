@@ -170,6 +170,34 @@ func TestTreeEmpty(t *testing.T) {
 	}
 }
 
+// TestTreeKids checks a host that lists a shut folder without what is
+// inside it. The arrow is where that fold gets opened, so it has to stand
+// there even when this frame carries no children at all.
+func TestTreeKids(t *testing.T) {
+	var st ui.ListState
+	items := []Item{{Key: "f1", Name: "Ports", Folder: true, Kids: true}, {Key: "n9", Name: "502"}}
+	var open ui.Selection[string]
+	chosen := ""
+	tt := ui.NewTester(func(c *ui.Context) {
+		Tree(c, "Notes", items, &open, &chosen, TreeOptions{State: &st})
+	}, 400, 400)
+	if _, ok := tt.Access("Expand 502"); ok {
+		t.Fatal("a note row was given an arrow to open")
+	}
+	click(t, tt, "Expand Ports")
+	if !open.Has("f1") || chosen != "" {
+		t.Fatalf("kids fold: open %v, chose %q", open.Has("f1"), chosen)
+	}
+	// The list counts rows while the host names them, so the identity the
+	// host gave has to come back out of the state it lent.
+	if key, ok := st.Key(0).(string); !ok || key != "f1" {
+		t.Errorf("row identity is %v, want the item key", st.Key(0))
+	}
+	if st.Label(0) != "Ports" {
+		t.Errorf("row label = %q, want the row's name", st.Label(0))
+	}
+}
+
 func TestJSONTree(t *testing.T) {
 	var v any
 	if err := json.Unmarshal([]byte(`{"name":"Ada","age":36,"tags":["x"],"ok":true,"none":null}`), &v); err != nil {

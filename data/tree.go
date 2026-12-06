@@ -24,6 +24,10 @@ type Item struct {
 	// Folder marks a row that can open. A leaf spares the arrow's slot so
 	// both rows start their text on the same line.
 	Folder bool
+	// Kids says the folder holds rows the host left out of this frame. A
+	// tree listing a shut folder without its children keeps its arrow only
+	// through this, and the arrow is where a fold gets opened.
+	Kids bool
 	// Count is the small number after the name: items held, entries found.
 	Count int
 	// ShowCount prints it. Folders usually do; leaves say nothing.
@@ -74,6 +78,10 @@ type treeRow struct {
 	depth int
 }
 
+// foldable reports a row that can be opened: the tree carries what is
+// inside it, or the host says there is more than it brought this frame.
+func (it Item) foldable() bool { return it.Kids || len(it.Children) > 0 }
+
 // Tree is a folder tree that scrolls: rows flatten depth-first, a folder's
 // children show only while it is open, and one row at a time is chosen.
 func Tree(c *ui.Context, label string, items []Item, open *ui.Selection[string], chosen *string, o TreeOptions) ui.Element {
@@ -110,6 +118,13 @@ func Tree(c *ui.Context, label string, items []Item, open *ui.Selection[string],
 		}
 	}
 	walk(items, 0)
+	// Rows are keys to the tree and indices to the list, so the identity
+	// moves across here: a column rebuilt for another filter must still
+	// stand the cursor on the row it was standing on.
+	if o.State != nil {
+		o.State.Key = func(i int) any { return rows[i].item.Key }
+		o.State.Label = func(i int) string { return rows[i].item.Name }
+	}
 	root.Children(func() {
 		if len(rows) == 0 {
 			// No list when there is nothing to list: it grows into the box and
@@ -140,22 +155,25 @@ func Tree(c *ui.Context, label string, items []Item, open *ui.Selection[string],
 					glyph = "file"
 				}
 			}
-			branch(c, root, "Tree", fmt.Sprintf(o.Expand, it.Name), it.Key, rows[i].depth, len(it.Children) > 0, open, func() {
-				text := ui.Row(c).Grow(1).MinWidth(0).Gap(t.Space(2)).AlignItems(ui.Center)
-				if o.RowHeight > 0 {
-					text.Height(o.RowHeight)
-				}
-				text.Children(func() {
-					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent).Shrink(0)
-					ui.Text(c, it.Name).Grow(1).MinWidth(0).SingleLine()
-					if it.ShowCount {
-						kit.Numeric(c, fmt.Sprint(it.Count)).FontSize(t.Rem(0.75)).TextColor(t.TextMuted).Shrink(0)
+			// Kids counts as well: a shut folder whose children the host did
+			// not carry this frame still has to say it can be opened.
+			branch(c, root, "Tree", fmt.Sprintf(o.Expand, it.Name), it.Key, rows[i].depth,
+				it.foldable(), open, func() {
+					text := ui.Row(c).Grow(1).MinWidth(0).Gap(t.Space(2)).AlignItems(ui.Center)
+					if o.RowHeight > 0 {
+						text.Height(o.RowHeight)
 					}
-					if it.Trailing != nil {
-						it.Trailing(c)
-					}
+					text.Children(func() {
+						ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent).Shrink(0)
+						ui.Text(c, it.Name).Grow(1).MinWidth(0).SingleLine()
+						if it.ShowCount {
+							kit.Numeric(c, fmt.Sprint(it.Count)).FontSize(t.Rem(0.75)).TextColor(t.TextMuted).Shrink(0)
+						}
+						if it.Trailing != nil {
+							it.Trailing(c)
+						}
+					})
 				})
-			})
 		}, VirtualListOptions{
 			Height:     o.Height,
 			State:      o.State,
@@ -175,7 +193,7 @@ func Tree(c *ui.Context, label string, items []Item, open *ui.Selection[string],
 			if it.Folder {
 				if o.Tap != nil {
 					o.Tap(it.Key)
-				} else if len(it.Children) > 0 {
+				} else if it.foldable() {
 					toggle(open, it.Key)
 				}
 				root.SetChanged()

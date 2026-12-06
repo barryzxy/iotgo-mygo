@@ -300,7 +300,7 @@ VirtualList builds rows in view; chosen may be nil.
 
 ### `type InventoryOptions { Low float64 (Low turns bars red; zero gives 0.2.); Of string (Of takes the count and capacity.) }`
 
-### `type Item { Key string (Key names the row to the host. Open and chosen hold keys, so it has); Name string (Name is the row text. Unlike Key it may hold anything, slashes and); Folder bool (Folder marks a row that can open. A leaf spares the arrow's slot so); Count int (Count is the small number after the name: items held, entries found.); ShowCount bool (ShowCount prints it. Folders usually do; leaves say nothing.); Icon string (Icon is a kebab name. Empty picks folder, or file, by kind.); Trailing func(c *ui.Context) (Trailing draws what the host wants after the name: a badge, a time, a); Children []Item (Children are the rows one level down, in whatever order the host) }`
+### `type Item { Key string (Key names the row to the host. Open and chosen hold keys, so it has); Name string (Name is the row text. Unlike Key it may hold anything, slashes and); Folder bool (Folder marks a row that can open. A leaf spares the arrow's slot so); Kids bool (Kids says the folder holds rows the host left out of this frame. A); Count int (Count is the small number after the name: items held, entries found.); ShowCount bool (ShowCount prints it. Folders usually do; leaves say nothing.); Icon string (Icon is a kebab name. Empty picks folder, or file, by kind.); Trailing func(c *ui.Context) (Trailing draws what the host wants after the name: a badge, a time, a); Children []Item (Children are the rows one level down, in whatever order the host) }`
 
 ### `type JSONTreeOptions { Expand string (Expand names an arrow; it takes the key.) }`
 
