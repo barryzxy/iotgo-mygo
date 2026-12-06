@@ -174,6 +174,15 @@ func TestButtonKeysKeepsTheBareKeyOnTheFace(t *testing.T) {
 	if caps.X < btn.X || caps.X+caps.W > btn.X+btn.W || caps.Y < btn.Y || caps.Y+caps.H > btn.Y+btn.H {
 		t.Errorf("caps at %v sit outside the button at %v", caps, btn)
 	}
+	// 脸上的键帽是画给眼睛的。按钮在无障碍树里是一个叶子，键帽不成节点，所以按钮
+	// 自己得把它说出去，否则读屏的人只听到「Save」，不知道这个键本来就能按。
+	info, ok := tt.Access("Save")
+	if !ok {
+		t.Fatalf("the button lost its accessible name: %v", tt.Texts())
+	}
+	if info.Description != "Save (F1)" {
+		t.Errorf("the button describes itself as %q, which does not carry the key", info.Description)
+	}
 }
 
 // TestButtonKeysMoveAChordOffTheFace: 组合键撑不进按钮的脸，未揭示时框内没有它，

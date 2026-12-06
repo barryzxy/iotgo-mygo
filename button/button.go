@@ -85,7 +85,10 @@ func Button(c *ui.Context, label string, o ButtonOptions) ui.Element {
 	// 一个裸键帽约二十 DIP，进得了脸；三五个组合键帽近一百 DIP，会把工具条的
 	// 等高契约撑破，所以只说在 tooltip 里。Busy 时脸上归 spinner，键帽让位。
 	onFace := hotkey.Kind(o.Keys) == hotkey.ShapeBare && !o.Busy
-	if o.Keys != "" && !onFace {
+	// 键串不分键形都要并进 tooltip。按钮在无障碍树里是一个叶子，脸上的键帽不会
+	// 被单独读出来（MyGo 把 tooltip 落到 Description 上，读名字之后念）；少了这一句，
+	// 靠读屏的人只听到一个「保存」，不知道这个键本来就能按。
+	if o.Keys != "" {
 		b.Tooltip(hotkey.Tip(label, o.Keys, hotkey.Auto))
 	}
 	switch o.Variant {
