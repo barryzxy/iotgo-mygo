@@ -187,6 +187,56 @@ func TestScaleShrinksTheDiskAndNotTheReading(t *testing.T) {
 	}
 }
 
+// A chart zoomed past the room it was given is cut to that room. The box is
+// the promise the chart makes the app it stands in - what runs off the edge is
+// the middle of the disk drawn larger, not the rim's figures landing on a
+// neighbour's title - and the box's own Clip says nothing about what a Draw
+// callback paints, so the chart has to say it itself.
+func TestZoomedChartKeepsItsPaintInsideItsBox(t *testing.T) {
+	pal := flatPalette()
+	// No rim is asked for so that the margin stays small and the face is the
+	// chart's own colour for most of the box: what is looked for below is a
+	// colour, and an edge is the white a Tester leaves un-painted, which every
+	// empty band would answer with.
+	tt := ui.NewTester(func(c *ui.Context) {
+		ui.Column(c).Padding(50).Children(func() {
+			Chart(c, Props{
+				Scale:   2,
+				Labels:  Labels{Resistance: true, Reactance: true},
+				Palette: &pal,
+				Label:   "Feeder",
+			}).Size(200, 200)
+		})
+	}, 300, 300)
+	tt.Frame()
+	img := tt.Image()
+	if n := painted(img, 50, 50, 200, 200, pal.Disk); n < 30000 {
+		t.Fatalf("the zoomed chart painted only %d pixels of its own face in the box", n)
+	}
+	for _, band := range []struct {
+		name       string
+		x, y, w, h int
+	}{
+		{"above", 0, 0, 300, 50},
+		{"below", 0, 250, 300, 50},
+		{"left", 0, 50, 50, 200},
+		{"right", 250, 50, 50, 200},
+	} {
+		for _, what := range []struct {
+			say string
+			c   ui.Color
+		}{
+			{"the disk's face", pal.Disk},
+			{"a ring", pal.Ring},
+			{"a ring's figure", pal.Text},
+		} {
+			if n := painted(img, band.x, band.y, band.w, band.h, what.c); n != 0 {
+				t.Errorf("%d pixels of %s were painted %s the chart's box", n, what.say, band.name)
+			}
+		}
+	}
+}
+
 // A picture of the whole shelf of options, for a person to look at: the second
 // net under a colour of its own, the Q arcs, the two coordinate lines, the
 // standing wave laid along the axis and the chart zoomed past the edge of its

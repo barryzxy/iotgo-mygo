@@ -258,7 +258,14 @@ func (ch *chart) build(c *ui.Context) ui.Element {
 		// straight chart would have put there.
 		ch.view.disk = diskFor(ui.Rect{W: r.W, H: r.H}, ch.margin(pal)).
 			turned(ch.props.Rotate * math.Pi / 180).zoomed(ch.zoom())
-		ch.paint(p, pal, ch.view.disk.offset(r.X, r.Y), r)
+		// The box is what the chart promised the app around it, and a zoom past
+		// one's own edge keeps the middle of the disk rather than the rim: what
+		// no longer fits is cut here, because the box's Clip says nothing about
+		// what a Draw callback paints and an uncut rim figure lands on a
+		// neighbour's title.
+		p.Clip(r, 0, func() {
+			ch.paint(p, pal, ch.view.disk.offset(r.X, r.Y), r)
+		})
 	})
 	root = root.Label(ch.props.Label).Description(ch.readout())
 	if ch.props.OnPick != nil {
