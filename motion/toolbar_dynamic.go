@@ -1,6 +1,7 @@
 package motion
 
 import (
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
@@ -60,7 +61,16 @@ func ToolbarDynamic(c *ui.Context, query *string, o ToolbarDynamicOptions) ui.El
 	if o.Open != nil {
 		isOpen = *o.Open
 	}
+	// One latch for every path, so the bar chimes only when it really changes
+	// width: the glyph, the back glyph and Escape all sound the same way.
 	setOpen := func(v bool) {
+		if v != isOpen {
+			if v {
+				sound.Play(sound.Open)
+			} else {
+				sound.Play(sound.Close)
+			}
+		}
 		local.open = v
 		if o.Open != nil {
 			*o.Open = v

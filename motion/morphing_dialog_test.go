@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,6 +23,7 @@ func TestMorphingDialogOpenClose(t *testing.T) {
 	if tt.HasText("Detail-body") {
 		t.Fatal("modal body shown before open")
 	}
+	before := baseline()
 	if err := tt.Click("Preview"); err != nil {
 		t.Fatalf("card tap failed: %v", err)
 	}
@@ -38,6 +40,8 @@ func TestMorphingDialogOpenClose(t *testing.T) {
 	if _, ok := tt.Find("close"); !ok {
 		t.Errorf("close glyph missing while open: %q", tt.Texts())
 	}
+	cues(t, before, sound.Open)
+	before = baseline()
 	if err := tt.Click("close"); err != nil {
 		t.Fatalf("close tap failed: %v", err)
 	}
@@ -45,6 +49,7 @@ func TestMorphingDialogOpenClose(t *testing.T) {
 	if open {
 		t.Error("close tap did not clear the open flag")
 	}
+	cues(t, before, sound.Close)
 }
 
 // TestMorphingDialogNilOpen checks a nil host still renders the card trigger.

@@ -1,6 +1,7 @@
 package motion
 
 import (
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -51,8 +52,10 @@ func MorphingDialog(c *ui.Context, open *bool, triggerCard func(), body func(), 
 			triggerCard()
 		}
 	})
-	if trigger.Clicked() {
+	// Only a card that was folded says so: re-tapping an open one is silent.
+	if trigger.Clicked() && !*state {
 		*state = true
+		sound.Play(sound.Open)
 	}
 
 	ui.DialogBase(c, state, func(backdrop, panel ui.Element) {
@@ -90,6 +93,7 @@ func MorphingDialog(c *ui.Context, open *bool, triggerCard func(), body func(), 
 					})
 					if closeBtn.Clicked() {
 						*state = false
+						sound.Play(sound.Close)
 					}
 				})
 			})

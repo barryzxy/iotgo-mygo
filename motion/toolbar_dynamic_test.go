@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,6 +21,7 @@ func TestToolbarDynamicExpand(t *testing.T) {
 	if _, ok := tt.Find("back"); ok {
 		t.Error("back button shown before expanding")
 	}
+	before := baseline()
 	if err := tt.Click("search"); err != nil {
 		t.Fatalf("search tap failed: %v", err)
 	}
@@ -30,6 +32,8 @@ func TestToolbarDynamicExpand(t *testing.T) {
 	if _, ok := tt.Find("back"); !ok {
 		t.Errorf("expanded pill lacks back: %q", tt.Texts())
 	}
+	cues(t, before, sound.Open)
+	before = baseline()
 	if err := tt.Click("back"); err != nil {
 		t.Fatalf("back tap failed: %v", err)
 	}
@@ -37,6 +41,7 @@ func TestToolbarDynamicExpand(t *testing.T) {
 	if _, ok := tt.Find("search"); !ok {
 		t.Errorf("pill did not collapse back: %q", tt.Texts())
 	}
+	cues(t, before, sound.Close)
 }
 
 // TestToolbarDynamicControlledOpen checks a host-owned Open drives the state.
