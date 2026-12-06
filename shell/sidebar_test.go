@@ -5,6 +5,7 @@ import (
 	"runtime"
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -190,10 +191,13 @@ func TestFrameToggle(t *testing.T) {
 	shown, _ := fixture(SidebarOptions{ShowToggle: true, ToggleLabel: "Fold"})
 	tt := ui.NewTester(shown.view, 820, 600)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
+	before := baseline()
 	click(t, tt, "Fold")
 	if shown.SideExpanded() {
 		t.Fatal("the toggle left the sidebar open")
 	}
+	// Folding the panel is a flip of one button, so it sounds like a flip.
+	cues(t, before, sound.Toggle)
 	hidden, _ := fixture(SidebarOptions{ToggleLabel: "Fold"})
 	tt = ui.NewTester(hidden.view, 820, 600)
 	if has(tt, "Fold") {
@@ -207,9 +211,12 @@ func TestFrameCaptionButtons(t *testing.T) {
 	}
 	f, w := fixture(SidebarOptions{})
 	tt := ui.NewTester(f.view, 820, 600)
+	before := baseline()
 	click(t, tt, "Minimize")
 	click(t, tt, "Maximize")
 	click(t, tt, "Close")
+	// Each key sounds once: a plain press, a flip, and the window going away.
+	cues(t, before, sound.Tap, sound.Toggle, sound.Close)
 	if w.minimized != 1 || w.toggles != 1 || w.closed != 1 {
 		t.Fatalf("caption calls %d/%d/%d", w.minimized, w.toggles, w.closed)
 	}

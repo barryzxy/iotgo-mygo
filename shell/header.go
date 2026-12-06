@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -109,7 +110,8 @@ func (f *Frame) sideHead(c *ui.Context, room float32) {
 			if label == "" {
 				label = "Toggle sidebar"
 			}
-			if f.toggleButton(c, label, f.open).Clicked() {
+			// One button holds the panel both ways, so it sounds like a flip.
+			if kit.Clicked(f.toggleButton(c, label, f.open), sound.Toggle) {
 				f.SetSideExpanded(!f.open)
 			}
 		}

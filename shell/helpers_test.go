@@ -1,9 +1,11 @@
 package shell
 
 import (
+	"slices"
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -62,4 +64,29 @@ func click(t *testing.T, tt *ui.Tester, s string) {
 func has(tt *ui.Tester, s string) bool {
 	_, ok := tt.Find(s)
 	return ok
+}
+
+// baseline fills Recent with Swipe, which the shell never plays.
+func baseline() []sound.Cue {
+	for range 32 {
+		sound.Play(sound.Swipe)
+	}
+	return sound.Recent()
+}
+
+// cues checks what the shell played since baseline, oldest first.
+func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
+	t.Helper()
+	after := sound.Recent()
+	var got []sound.Cue
+	if len(before) == 32 && !slices.Equal(before, after) {
+		i := 0
+		for i < len(after) && after[i] == sound.Swipe {
+			i++
+		}
+		got = after[i:]
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("cues %v, want %v", got, want)
+	}
 }

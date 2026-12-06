@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -33,14 +34,16 @@ func (f *Frame) captionButtons(c *ui.Context, height, inset float32) {
 	ui.Row(c.Key("caption")).Absolute().Top(0).Right(0).Height(height).AlignItems(ui.Center).
 		Gap(4).Padding(6, max(8, inset), 6, 0).Children(func() {
 		down := f.captionButton(c, "Minimize", "minus", glyph).Padding(t.Rem(0.25), 0, 0, 0)
-		if down.Clicked() && f.host != nil {
+		if kit.Clicked(down, sound.Tap) && f.host != nil {
 			f.host.Minimize()
 		}
 		name, label := "square", "Maximize"
 		if f.host != nil && f.host.IsMaximized() {
 			name, label = "copy", "Restore"
 		}
-		if f.captionButton(c, label, name, glyph).MaximizeButton().Clicked() && f.host != nil {
+		// The one button serves two states, so it sounds like a flip and not a tap.
+		toggle := f.captionButton(c, label, name, glyph).MaximizeButton()
+		if kit.Clicked(toggle, sound.Toggle) && f.host != nil {
 			f.host.ToggleMaximize()
 		}
 		quit := f.captionButton(c, "Close", "x", glyph)
@@ -56,7 +59,7 @@ func (f *Frame) captionButtons(c *ui.Context, height, inset float32) {
 				p.Fill(r, ui.RGB(232, 17, 35), t.Radius)
 			}
 		})
-		if quit.Clicked() && f.host != nil {
+		if kit.Clicked(quit, sound.Close) && f.host != nil {
 			f.host.Close()
 		}
 	})
