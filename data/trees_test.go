@@ -355,4 +355,12 @@ func TestTreeDragRows(t *testing.T) {
 	if chosen != "p2" {
 		t.Errorf("click after the drags: chose %q", chosen)
 	}
+	// And so does a row that has something to drag: the source is the list's
+	// own row, so a press that never moved is a click, not a short drag.
+	// A draggable tree that stopped answering clicks would be a dead
+	// sidebar.
+	click(t, tt, "Note")
+	if chosen != "n1" {
+		t.Errorf("clicking a draggable row: chose %q, want %q", chosen, "n1")
+	}
 }

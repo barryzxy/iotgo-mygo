@@ -43,6 +43,32 @@ func TestVirtualList(t *testing.T) {
 	})
 }
 
+// KeepAccent is the list's promise, not the host's: with the
+// option the chosen row stays in the accent while the keyboard
+// focus sits elsewhere, and without it the list keeps AppKit's
+// quiet gray. A host painting a chosen row over this cannot tell
+// which look won, so the knob has to come from here.
+func TestVirtualListKeepAccent(t *testing.T) {
+	chosen := 1
+	look := func(o VirtualListOptions) (emphasized, focused bool) {
+		var st ui.ListState
+		o.State = &st
+		tt := ui.NewTester(func(c *ui.Context) {
+			VirtualList(c, "Rows", 4, &chosen, func(i int) { ui.Text(c, fmt.Sprint("Row ", i)) }, o)
+			// Read in the same pass: a ListState only knows the list it built this frame.
+			emphasized, focused = st.Emphasized(c), st.Focused(c)
+		}, 300, 200)
+		tt.Frame()
+		return emphasized, focused
+	}
+	if e, f := look(VirtualListOptions{}); e || f {
+		t.Fatalf("a plain list with the keys elsewhere: emphasized %v, focused %v", e, f)
+	}
+	if e, _ := look(VirtualListOptions{KeepAccent: true}); !e {
+		t.Error("KeepAccent did not reach the list: the chosen row still goes gray without the focus")
+	}
+}
+
 func TestGroupedList(t *testing.T) {
 	groups := []Group{{"Fruit", []string{"Apple", "Pear"}}, {"Greens", []string{"Kale"}}}
 	chosen := [2]int{-1, -1}

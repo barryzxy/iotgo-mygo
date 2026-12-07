@@ -21,6 +21,20 @@ type VirtualListOptions struct {
 	// Dense trees and file lists use theme.InsetBar or theme.InsetChip to
 	// tighten vertical space.
 	RowPadding theme.Inset
+	// KeepAccent paints the chosen row in the accent whatever holds the
+	// keyboard focus. Without it the list follows AppKit: the accent marks
+	// the list the arrows move, so a chosen row falls back to the theme's
+	// pressed surface as soon as the focus leaves, and stops answering the
+	// pointer too. Set it for a list whose keys another control takes, as a
+	// file tree beside an editor or the results under a search field; the
+	// row then keeps one look for one meaning, focus or not.
+	KeepAccent bool
+	// DragRows lets a row be dragged out of the list, as Element.Drag
+	// drags a value: it hands the list's own row the value to carry, so
+	// the row keeps answering clicks and keys while it can also be dragged
+	// (a source set on an element inside the row takes the press, and the
+	// row stops choosing). Return nil for rows that stay put.
+	DragRows func(rows []int) any
 }
 
 // VirtualList builds rows in view; chosen may be nil.
@@ -35,6 +49,16 @@ func VirtualList(c *ui.Context, label string, n int, chosen *int, row func(i int
 		list = ui.Local(root, "list", func() ui.ListState { return ui.ListState{} })
 	}
 	list.Selected, list.RoundRows = chosen, true
+	// The knob belongs to the list, not to whatever wraps it:
+	// a host that paints a chosen row itself, on top of what
+	// the list paints, gives the choice two looks, and the
+	// focus picks which one shows. Set it here so State stays
+	// an escape hatch rather than the main road.
+	list.KeepAccent = o.KeepAccent
+	// Same reason as KeepAccent: the row's drag is the list's business, so
+	// a host passing its own State cannot lose the option by accident, and
+	// a list built without one must not keep a value maker from before.
+	list.DragRows = o.DragRows
 	root.Children(func() {
 		l := ui.List(c, list, n, func(i int) {
 			pad := o.RowPadding

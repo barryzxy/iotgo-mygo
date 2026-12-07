@@ -55,7 +55,8 @@ type TreeOptions struct {
 	Tap func(key string)
 	// Drag names the value a row carries when the pointer drags it out;
 	// nil leaves that row where it stands. The host chooses what that
-	// value is, and gets it back at Drop.
+	// value is, and gets it back at Drop. It goes on the list's own row,
+	// so a draggable row still answers a click like any other.
 	Drag func(key string) any
 	// Takes says whether a row accepts a value: it gates both the row's
 	// highlight and the drop itself, so a row that refuses never answers.
@@ -155,22 +156,17 @@ func Tree(c *ui.Context, label string, items []Item, open *ui.Selection[string],
 				break
 			}
 		}
-		// A row is a source and a target at once. The kernel gives a dragged
-		// value to the innermost element that asked for its type, so both
-		// DragOver and Drop are read every frame, hover or no hover.
+		// A row is a target: the kernel gives a dragged value to the
+		// innermost element that asked for its type, so both DragOver and
+		// Drop are read every frame, hover or no hover. The source is not
+		// here: it goes on the list's own row through DragRows, because a
+		// draggable element inside a row takes the press and the row then
+		// stops choosing what it is clicked on.
 		decorate := func(it Item) func(ui.Element) {
-			if o.Drag == nil && o.Drop == nil {
+			if o.Drop == nil {
 				return nil
 			}
 			return func(row ui.Element) {
-				if o.Drag != nil {
-					if v := o.Drag(it.Key); v != nil {
-						row.Drag(v)
-					}
-				}
-				if o.Drop == nil {
-					return
-				}
 				over, held := ui.DragOver[any](row)
 				wants := func(v any) bool { return o.Takes == nil || o.Takes(it.Key, v) }
 				if held && wants(over) {
@@ -184,6 +180,18 @@ func Tree(c *ui.Context, label string, items []Item, open *ui.Selection[string],
 					root.SetChanged()
 					sound.Play(sound.Drop)
 				}
+			}
+		}
+		// Dragged rows come by index into the flattened list, which is this
+		// frame's; the guard is for the input handled after a rebuild moved
+		// rows out from under it.
+		var dragRows func([]int) any
+		if o.Drag != nil {
+			dragRows = func(rs []int) any {
+				if len(rs) == 0 || rs[0] < 0 || rs[0] >= len(rows) {
+					return nil
+				}
+				return o.Drag(rows[rs[0]].item.Key)
 			}
 		}
 		list := VirtualList(c.Key(label), label, len(rows), &at, func(i int) {
@@ -222,6 +230,7 @@ func Tree(c *ui.Context, label string, items []Item, open *ui.Selection[string],
 			State:      o.State,
 			RowPadding: o.RowPadding,
 			KeepAccent: o.KeepAccent,
+			DragRows:   dragRows,
 		})
 		list.Grow(1).MinHeight(0)
 		// The list reports the cursor; the key is what the host keeps. Reading
