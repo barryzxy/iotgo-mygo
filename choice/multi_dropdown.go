@@ -20,46 +20,43 @@ func MultiDropdown(label string, options []string, selected *[]string) ui.Elemen
 	}
 	t := c.Theme()
 	root := ui.ButtonBase().Label(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	open := ui.Local(root, "open", func() bool { return false })
-	// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	open := ui.NewSignal(false)
+	rev := ui.NewSignal(0)
 	root.OnClick(func() {
-		*open = !*open
+		open.Set(!open.Get())
 	})
-	n := len(*selected)
-	trigger(root, *open, 0, func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	trigger(root, open, 0, func() {
 		ui.Row().Style(s.Gap(t.Space(2))).Children(func() {
 			ui.Text(label).Style(s.SingleLine(true))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			count := kit.Numeric(strconv.Itoa(n)).Style(s.FontSize(t.Rem(0.85)), s.Padding(0, t.Space(1.5)), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText))
-			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			k := count.AnimateTo("shown", unit(n > 0), ui.Bouncy)
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			count.Style(s.ScaleX(k), s.ScaleY(k)).Style(ui.LiveOpacity(min(max(k, 0), 1)))
+			count := kit.Numeric(func() string { rev.Get(); return strconv.Itoa(len(*selected)) }).Style(s.FontSize(t.Rem(0.85)), s.Padding(0, t.Space(1.5)), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText))
+			k := ui.AnimateTo(func() float32 { rev.Get(); return unit(len(*selected) > 0) }, ui.Bouncy)
+			count.Style(s.ScaleX(func() float32 { return k.Get() }), s.ScaleY(func() float32 { return k.Get() }), ui.LiveOpacity(func() float32 { return min(max(k.Get(), 0), 1) }))
 		})
 	})
-	w := root.LayoutBounds().W
-	kit.Settle(root, []float32{w}, func() []float32 { return []float32{root.LayoutBounds().W} })
+	width := ui.NewSignal(root.LayoutBounds().W)
+	kit.Settle(root, []float32{width.Get()}, func() []float32 {
+		width.Set(root.LayoutBounds().W)
+		return []float32{width.Get()}
+	})
 	ui.PopoverBase(root, open, func(p ui.Element) {
-		// TODO(mygo 1.0): .MinWidth(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		panel(p).Style(s.MinWidth(w))
+		panel(p).Style(s.MinWidth(func() float32 { return width.Get() }), s.Width(func() float32 { return width.Get() }))
 		optionList(func() {
 			for _, option := range options {
-				on := slices.Contains(*selected, option)
-				row := ui.CheckboxBase(&on).Label(option).Style(s.Gap(t.Space(2)), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius)).Key(option)
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Surface.Alpha(unit(row.Hovered())) }, quick).Get))
-				shown := on
+				opt := option
+				state := ui.NewSignal(slices.Contains(*selected, opt))
+				row := ui.CheckboxBase(state).Label(opt).Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius)).Key(opt)
+				rowHot := wireHover(row)
+				row.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					return s.Palette.Surface.Alpha(unit(rowHot.Get()))
+				}, quick).Get))
 				row.Children(func() {
-					box(row, shown, false)
-					ui.Text(option).Style(s.SingleLine(true))
+					box(state.Get, func() bool { return false })
+					ui.Text(opt).Style(s.SingleLine(true))
 				})
 				kit.Change(row, sound.Toggle, func() {
-					*selected = flip(*selected, option)
+					*selected = flip(*selected, opt)
+					state.Set(slices.Contains(*selected, opt))
+					rev.Set(rev.Get() + 1)
 					root.SetChanged()
 					kit.Log("MultiDropdown", "toggled", "count", len(*selected))
 				})

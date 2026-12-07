@@ -26,11 +26,12 @@ func segmentControl(component, label string, items []SegmentItem, selected *int,
 	}
 	distinct(who(component, label), labels)
 	t := c.Theme()
-	parts := ui.SegmentedBase(selected)
+	state := ptrInt(selected)
+	parts := ui.SegmentedBase(state)
 	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Radius(t.Radius) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := parts.Track.Label(label).Style(s.AlignSelf(s.Start), s.Gap(t.Space(0.5)), s.Padding(t.Space(0.5)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+	root := parts.Group.Label(label).Style(s.AlignSelf(s.Start), s.Gap(t.Space(0.5)), s.Padding(t.Space(0.5)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 	id, r := root.ID(), t.Radius-t.Space(0.5)
 	root.Children(func() {
 		for i, item := range items {
@@ -41,12 +42,10 @@ func segmentControl(component, label string, items []SegmentItem, selected *int,
 			// One cell stacks the thumb under the label.
 			seg.Children(func() {
 				ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1)))).Children(func() {
-					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-					if i == *selected {
-						// TODO(mygo 1.0): .Radius(r) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .Transition(ui.ElementTransition{Animation: &ui.Snappy, Match: thumbMatch{id}}) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Transition(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					idx := i
+					ui.Show(func() bool { return idx == state.Get() }, func() {
 						ui.Box().Key("thumb").Style(s.ColumnStart(1), s.RowStart(1), s.Radius(r), s.Background(s.Palette.Background), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 2, Spread: 0, Color: kit.Shade(0.12)}), ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true, Size: true, Colors: true, Shadow: true, Match: thumbMatch{id}}))
-					}
+					})
 					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					face := ui.Row().Key("face").Style(s.ColumnStart(1), s.RowStart(1), s.Gap(t.Space(1.5)), s.Padding(t.Space(1), t.Space(3)), s.Align(s.Center))

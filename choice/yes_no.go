@@ -9,7 +9,6 @@ import (
 
 // YesNoOptions tune a YesNo.
 type YesNoOptions struct {
-	// Yes and No label the buttons; "Yes", "No".
 	Yes, No string
 }
 
@@ -26,36 +25,33 @@ func YesNo(label string, value *int, o YesNoOptions) ui.Element {
 		o.No = "No"
 	}
 	t := c.Theme()
-	changed := false
-	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.RadioGroup(func() {
+	sel := ptrInt(value)
+	var group ui.Element
+	group = ui.RadioGroup(func() {
 		for _, v := range []int{1, 0} {
+			v := v
 			name, tint := o.Yes, s.Palette.Success
 			if v == 0 {
 				name, tint = o.No, s.Palette.Danger
 			}
-			b := ui.RadioBase(value, v).Label(name).Style(s.Padding(t.Space(1.5), t.Space(5)), s.Radius(t.Radius-t.Space(0.5))).Key(v)
-			bg, fg := s.Color{}, s.Palette.Text
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			if *value == v {
-				bg, fg = tint.Alpha(0.16), tint
-			} else if b.Hovered() {
-				bg = s.Palette.SurfaceHover
-			}
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, quick).Get))
+			b := ui.RadioBase(sel, v).Label(name).Style(s.Padding(t.Space(1.5), t.Space(5)), s.Radius(t.Radius-t.Space(0.5))).Key(v)
+			b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+				if sel.Get() == v {
+					return tint.Alpha(0.16)
+				}
+				return s.Color{}
+			}, quick).Get), s.TextColor(ui.AnimateColorTo(func() s.Color {
+				if sel.Get() == v {
+					return tint
+				}
+				return s.Palette.Text
+			}, quick).Get), s.Hover(s.Background(s.Palette.SurfaceHover)), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))
 			kit.Press(b).Children(func() { ui.Text(name).Style(s.FontWeight(s.Bold)) })
-			changed = kit.Changed(b, sound.Select) || changed
+			kit.Change(b, sound.Select, func() {
+				group.SetChanged()
+				kit.Log("YesNo", "answered", "value", sel.Get())
+			})
 		}
-	}).Label(label).Style(s.Direction(s.Horizontal), s.AlignSelf(s.Start), s.Gap(t.Space(0.5)), s.Padding(t.Space(0.5)), s.Radius(t.Radius), s.Background(s.Palette.
-		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
-		Border))
-	if changed {
-		root.SetChanged()
-		kit.Log("YesNo", "answered", "value", *value)
-	}
-	return root
+	})
+	return group.Label(label).Style(s.Direction(s.Horizontal), s.AlignSelf(s.Start), s.Gap(t.Space(0.5)), s.Padding(t.Space(0.5)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 }

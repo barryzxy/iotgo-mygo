@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
-	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -18,20 +17,26 @@ func rail(s ui.Element, frac float32, vertical bool, extra func(knob ui.Element)
 	kw, kh, h, side := t.Space(5), t.Space(4), t.Space(1.5), t.Space(5)
 	if vertical {
 		kw, kh = kh, kw
-		s.Width(side).Style(style.PaddingY(kh / 2))
+		s.Style(style.Width(side), style.PaddingY(kh/2))
 	} else {
-		s.Height(side).Style(style.MinWidth(t.Space(20))).Style(style.PaddingX(kw / 2))
+		s.Style(style.Height(side), style.MinWidth(t.Space(20)), style.PaddingX(kw/2))
 	}
-	_, _, held := s.Dragged()
+	held := wirePointerHeld(s)
+	knobScale := ui.AnimateTo(func() float32 {
+		if held.Get() {
+			return 1.2
+		}
+		return 1
+	}, ui.Snappy)
 	rtl := c.Direction() == ui.RightToLeft
 	return s.Children(func() {
-		ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
+		ui.Box().PassThrough(true).Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
 			// TODO(mygo 1.0): .Radius(h / 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			tr := ui.Box().Style(style.Position(style.Absolute), style.Radius(h/2), style.Background(style.Palette.Border))
+			tr := ui.Box().PassThrough(true).Style(style.Position(style.Absolute), style.Radius(h/2), style.Background(style.Palette.Border))
 			// TODO(mygo 1.0): .Radius(h / 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			fill := ui.Box().Style(style.Position(style.Absolute), style.Radius(h/2), style.Background(style.Palette.Accent))
+			fill := ui.Box().PassThrough(true).Style(style.Position(style.Absolute), style.Radius(h/2), style.Background(style.Palette.Accent))
 			// TODO(mygo 1.0): .Radius(min(kw, kh) / 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			knob := ui.Box().Style(style.Position(style.Absolute), style.Radius(min(kw, kh)/2), style.Background(style.Palette.AccentText), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Shadow(style.BoxShadow{X: 0, Y: 1.5, Blur: 7, Spread: 0, Color: kit.Shade(0.1)})).Style(style.Width(kw), style.Height(kh))
+			knob := ui.Box().PassThrough(true).Style(style.Position(style.Absolute), style.Radius(min(kw, kh)/2), style.Background(style.Palette.AccentText), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Shadow(style.BoxShadow{X: 0, Y: 1.5, Blur: 7, Spread: 0, Color: kit.Shade(0.1)})).Style(style.Width(kw), style.Height(kh))
 
 			if vertical {
 				x := (side - h) / 2
@@ -69,11 +74,7 @@ func rail(s ui.Element, frac float32, vertical bool, extra func(knob ui.Element)
 				// TODO(mygo 1.0): .StartPercent is an attribute now: put s.StartPercent(…) in the element's Style, given a signal or a function of the state
 				knob.Style(style.InsetStart(style.Percent(frac * 100))).Style(style.Top((side - kh) / 2)).Style(style.Translate(dx, 0))
 			}
-			pose := style.Transform{}
-			if held {
-				pose.Scale = 1.2
-			}
-			knob.AnimatePose(pose, ui.Snappy)
+			knob.Style(style.Pose(style.Transform{Scale: knobScale.Get()}), ui.Animate(&ui.Transition{Pose: true, Animation: ui.Snappy}))
 			if extra != nil {
 				knob.Children(func() { extra(knob) })
 			}
@@ -99,15 +100,8 @@ func fraction(v, lo, hi float64) float32 {
 }
 
 // released plays Tick after a drag or key move.
-func released(s ui.Element, component string, value float64) {
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	moved := ui.Local(s, "moved", func() bool { return false })
-	*moved = *moved || s.Changed()
-	if _, _, held := s.Dragged(); *moved && !held {
-		*moved = false
-		sound.Play(sound.Tick)
-		kit.Log(component, "changed", "value", value)
-	}
+func released(s ui.Element, state *ui.Signal[float64], component string) {
+	wireSliderRelease(s, state, component)
 }
 
 // sliderArgs panics on a bad slider range or step.

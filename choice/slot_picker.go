@@ -22,38 +22,40 @@ func SlotPicker(label string, slots, taken []string, selected *string) ui.Elemen
 		panic("choice: SlotPicker needs a label and an empty or free selection")
 	}
 	t := c.Theme()
-	changed := false
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.RadioGroup(func() {
-		for _, s := range slots {
-			busy := slices.Contains(taken, s)
-			b := ui.RadioBase(selected, s).Label(s).Disabled(busy).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius)).Key(s)
-			bg, edge, fg := style.Palette.Background, style.Palette.Border, style.Palette.Text
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			switch {
-			case *selected == s:
-				bg, edge, fg = style.Palette.Accent, style.Palette.Accent, style.Palette.AccentText
-			case !busy && b.Hovered():
-				bg = style.Palette.SurfaceHover
-			}
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return bg }, quick).Get)).Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return edge }, quick).Get)).Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return fg }, quick).Get))
+	sel := ptrString(selected)
+	var group ui.Element
+	group = ui.RadioGroup(func() {
+		for _, slot := range slots {
+			slot := slot
+			busy := slices.Contains(taken, slot)
+			b := ui.RadioBase(sel, slot).Label(slot).Disabled(busy).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius)).Key(slot)
+			b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+				if sel.Get() == slot {
+					return style.Palette.Accent
+				}
+				return style.Palette.Background
+			}, quick).Get), style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color {
+				if sel.Get() == slot {
+					return style.Palette.Accent
+				}
+				return style.Palette.Border
+			}, quick).Get), style.TextColor(ui.AnimateColorTo(func() style.Color {
+				if sel.Get() == slot {
+					return style.Palette.AccentText
+				}
+				return style.Palette.Text
+			}, quick).Get), style.Hover(style.Background(style.Palette.SurfaceHover)), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))
 			kit.Press(b).Children(func() {
-				text := ui.Text(s).Style(style.FontFeatures("tnum"))
+				text := ui.Text(slot).Style(style.FontFeatures("tnum"))
 				if busy {
-					// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
-					text.Strikethrough()
+					text.Style(style.Strikethrough(true))
 				}
 			})
-			changed = kit.Changed(b, sound.Select) || changed
+			kit.Change(b, sound.Select, func() {
+				group.SetChanged()
+				kit.Log("SlotPicker", "selected", "index", slices.Index(slots, sel.Get()))
+			})
 		}
-	}).Label(label).Style(style.Direction(style.Horizontal), style.Wrap(true), style.Gap(t.Space(2)))
-	if changed {
-		root.SetChanged()
-		kit.Log("SlotPicker", "selected", "index", slices.Index(slots, *selected))
-	}
-	return root
+	})
+	return group.Label(label).Style(style.Direction(style.Horizontal), style.Wrap(true), style.Gap(t.Space(2)))
 }

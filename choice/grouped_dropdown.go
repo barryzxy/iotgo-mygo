@@ -31,9 +31,10 @@ func GroupedDropdown(label string, groups []DropdownGroup, selected *string) ui.
 		panic("choice: " + who("GroupedDropdown", label) + " needs a label and a valid selection")
 	}
 	t := c.Theme()
-	sel := ui.SelectBase(selected)
-	shown := *selected
-	root := trigger(sel.Trigger.Label(label), sel.Open(), 0, func() { ui.Text(shown).Style(s.SingleLine(true)) })
+	state := ptrString(selected)
+	open := ui.NewSignal(false)
+	sel := ui.SelectBaseOpen(state, open)
+	root := trigger(sel.Trigger.Label(label), open, 0, func() { ui.Text(state.Get()).Style(s.SingleLine(true)) })
 	sel.Popup(func(p ui.Element) {
 		panel(p)
 		optionList(func() {
@@ -49,8 +50,10 @@ func GroupedDropdown(label string, groups []DropdownGroup, selected *string) ui.
 						head.Style(s.BorderWidth(1, 0, 0, 0)).Style(s.BorderColor(s.Palette.Border)).Style(s.Margin(t.Space(1), 0, 0, 0))
 					}
 					for _, option := range g.Options {
+						opt := option
 						item := sel.Item(option).Key(option)
-						entry(item, option, option == *selected, item.Highlighted())
+						hot := wireHover(item)
+						entry(item, option, func() bool { return opt == state.Get() }, hot.Get)
 					}
 				}).Key(g.Title)
 			}

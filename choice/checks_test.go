@@ -13,9 +13,7 @@ func TestCheck(t *testing.T) {
 	on, changes := false, 0
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Check("Sync", &on).Changed() {
-			changes++
-		}
+		Check("Sync", &on).OnChange(func() { changes++ })
 	}, 200, 80)
 	before := baseline()
 	click(t, tt, "Sync")
@@ -45,9 +43,7 @@ func TestCheckGroup(t *testing.T) {
 	changes := 0
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if CheckboxGroup([]string{"Mail", "Calendar", "Messages"}, &sel, CheckboxGroupOptions{AllLabel: "Everything"}).Changed() {
-			changes++
-		}
+		CheckboxGroup([]string{"Mail", "Calendar", "Messages"}, &sel, CheckboxGroupOptions{AllLabel: "Everything"}).OnChange(func() { changes++ })
 	}, 300, 200)
 	before := baseline()
 	click(t, tt, "Everything")
@@ -89,9 +85,7 @@ func TestToggleRow(t *testing.T) {
 	on, changes := true, 0
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if ToggleRow("Sounds", "Play cues on actions.", &on).Changed() {
-			changes++
-		}
+		ToggleRow("Sounds", "Play cues on actions.", &on).OnChange(func() { changes++ })
 	}, 360, 100)
 	before := baseline()
 	click(t, tt, "Play cues on actions.")
@@ -107,9 +101,7 @@ func TestOptions(t *testing.T) {
 	tt := ui.NewTester(func() {
 		ui.Column().Style(s.Gap(8)).Children(func() {
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if RadioGroup("Plan", []string{"Free", "Pro"}, &plan, RadioGroupOptions{Row: true}).Changed() {
-				changes++
-			}
+			RadioGroup("Plan", []string{"Free", "Pro"}, &plan, RadioGroupOptions{Row: true}).OnChange(func() { changes++ })
 			OptionCard("Team", "For five or more.", "Team", &seats)
 		})
 	}, 400, 200)

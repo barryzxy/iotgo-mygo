@@ -17,43 +17,36 @@ func Listbox(label string, options []string, selected *string) ui.Element {
 		panic("choice: " + who("Listbox", label) + " needs a label and a valid selection")
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	sel := ptrString(selected)
 	root := ui.Box().Style(s.Padding(t.Space(1)), s.Radius(t.Radius+2), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-	slide := ui.ElementTransition{Animation: &ui.Snappy, Match: thumbMatch{root.ID()}}
+	id := root.ID()
 	return root.Children(func() {
-		changed := false
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.RadioGroup(func() {
+		group := ui.RadioGroup(func() {
 			for _, option := range options {
-				row := ui.RadioBase(selected, option).Label(option).Style(s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius)).Key(option)
-				on := option == *selected
-				fg := s.Palette.Text
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				if on {
-					fg = s.Palette.Accent
-				} else if row.Hovered() {
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					row.Style(s.Background(s.Palette.SurfaceHover))
-				}
-				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				row.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, quick).Get)).Children(func() {
-					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-					if on {
-						// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-						ui.Box().Key("highlight").Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Bottom(0), s.Radius(t.Radius), s.Background(s.Palette.
-							Accent.Alpha(0.12))).Transition(slide)
+				opt := option
+				row := ui.RadioBase(sel, opt).Label(opt).Style(s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius)).Key(opt)
+				row.Style(s.Dynamic(func() s.Attr {
+					if sel.Get() == opt {
+						return s.Of(s.TextColor(s.Palette.Accent))
 					}
-					ui.Text(option).Style(s.SingleLine(true))
+					return s.Of(s.TextColor(s.Palette.Text), s.Hover(s.Background(s.Palette.SurfaceHover)))
+				}), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))
+				row.Children(func() {
+					ui.Show(func() bool { return sel.Get() == opt }, func() {
+						ui.Box().Key("highlight").Style(
+							s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Bottom(0), s.Radius(t.Radius),
+							s.Background(s.Palette.Accent.Alpha(0.12)),
+							ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true, Size: true, Colors: true, Match: thumbMatch{id}}),
+						)
+					})
+					ui.Text(opt).Style(s.SingleLine(true))
 				})
-				changed = kit.Changed(row, sound.Select) || changed
+				kit.Change(row, sound.Select, func() {
+					root.SetChanged()
+					kit.Log("Listbox", "selected", "index", slices.Index(options, sel.Get()))
+				})
 			}
-		}).Label(label).Style(s.Gap(t.Space(0.5)))
-		if changed {
-			root.SetChanged()
-			kit.Log("Listbox", "selected", "index", slices.Index(options, *selected))
-		}
+		})
+		group.Label(label).Style(s.Gap(t.Space(0.5)))
 	})
 }

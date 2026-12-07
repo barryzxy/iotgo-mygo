@@ -25,32 +25,27 @@ func ColorChoice(label string, swatches []Swatch, selected *int) ui.Element {
 		panic("choice: ColorChoice needs a label and a valid selection")
 	}
 	t := c.Theme()
-	changed := false
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.RadioGroup(func() {
-		for i, s := range swatches {
-			b := ui.RadioBase(selected, i).Label(s.Name).Tooltip(s.Name).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).
-				Style(style.Padding(t.Space(0.75)), style.Radius(999)).Key(s.Name)
-			ring := style.Palette.Accent.Alpha(0)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			if *selected == i {
-				ring = style.Palette.Accent
-			} else if b.Hovered() {
-				ring = style.Palette.Border
-			}
-			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(style.BorderWidth(2), style.BorderColor(ui.AnimateColorTo(func() style.Color { return ring }, quick).Get))
+	sel := ptrInt(selected)
+	var group ui.Element
+	group = ui.RadioGroup(func() {
+		for i, sw := range swatches {
+			idx, color := i, sw.Color
+			b := ui.RadioBase(sel, idx).Label(sw.Name).Tooltip(sw.Name).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).
+				Style(style.Padding(t.Space(0.75)), style.Radius(999)).Key(sw.Name)
+			b.Style(style.BorderWidth(2), style.BorderColor(ui.AnimateColorTo(func() style.Color {
+				if sel.Get() == idx {
+					return style.Palette.Accent
+				}
+				return style.Palette.Accent.Alpha(0)
+			}, quick).Get), style.Hover(style.BorderColor(style.Palette.Border)), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))
 			kit.Press(b).Children(func() {
-				// TODO(mygo 1.0): .Background(s.Color) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Radius(999), style.Background(s.Color), style.BorderWidth(1), style.BorderColor(kit.Shade(0.1)))
+				ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Radius(999), style.Background(color), style.BorderWidth(1), style.BorderColor(kit.Shade(0.1)))
 			})
-			changed = kit.Changed(b, sound.Select) || changed
+			kit.Change(b, sound.Select, func() {
+				group.SetChanged()
+				kit.Log("ColorChoice", "selected", "index", sel.Get())
+			})
 		}
-	}).Label(label).Style(style.Direction(style.Horizontal), style.Wrap(true), style.Gap(t.Space(2)))
-	if changed {
-		root.SetChanged()
-		kit.Log("ColorChoice", "selected", "index", *selected)
-	}
-	return root
+	})
+	return group.Label(label).Style(style.Direction(style.Horizontal), style.Wrap(true), style.Gap(t.Space(2)))
 }

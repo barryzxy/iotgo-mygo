@@ -11,51 +11,58 @@ import (
 
 // CheckboxGroupOptions tune a CheckboxGroup.
 type CheckboxGroupOptions struct {
-	// AllLabel names the parent check; "Select all" when empty.
 	AllLabel string
 }
 
 // CheckboxGroup is checks under a parent that goes mixed.
 func CheckboxGroup(labels []string, selected *[]string, o CheckboxGroupOptions) ui.Element {
-	c := ui.Current()
 	distinct("CheckboxGroup", labels)
 	subset("CheckboxGroup", labels, selected)
 	if o.AllLabel == "" {
 		o.AllLabel = "Select all"
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
-	return root.Children(func() {
+	t := ui.Current().Theme()
+	allSig := ui.NewSignal(ui.CheckOff)
+	ui.Effect(func() {
 		n := len(*selected)
-		all := n == len(labels)
-		parent := ui.CheckboxBase(&all).Label(o.AllLabel).Style(s.Gap(t.Space(2))).Key("all")
-		if n > 0 && !all {
-			// TODO(mygo 1.0): Mixed is .AccessMixed(v); a check box of three states is ui.CheckboxState(sig, label) with ui.CheckMixed
-			parent.Mixed()
+		switch {
+		case n == 0:
+			allSig.Set(ui.CheckOff)
+		case n == len(labels):
+			allSig.Set(ui.CheckOn)
+		default:
+			allSig.Set(ui.CheckMixed)
 		}
-		parent.Children(func() {
-			box(parent, n == len(labels), n > 0 && n < len(labels))
-			ui.Text(o.AllLabel).Style(s.FontWeight(s.Bold))
-		})
-		kit.Change(parent, sound.Toggle, func() {
-			*selected = nil
-			if all {
+	})
+	var root ui.Element
+	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
+	return root.Children(func() {
+		ui.CheckboxState(allSig, o.AllLabel).Style(s.Gap(t.Space(2))).Key("all").OnChange(func() {
+			if len(*selected) == len(labels) {
+				*selected = nil
+			} else {
 				*selected = slices.Clone(labels)
 			}
 			root.SetChanged()
+			sound.Play(sound.Toggle)
 			kit.Log("CheckboxGroup", "all", "count", len(*selected))
 		})
-		// TODO(mygo 1.0): .PaddingStart(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingStart(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.PaddingStart(t.Space(6)), s.Gap(t.Space(2))).Children(func() {
 			for _, label := range labels {
-				on := slices.Contains(*selected, label)
-				c.Key(label)
-				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				Check(label, &on).OnChange(func() {
-					*selected = flip(*selected, label)
+				lbl := label
+				member := ui.NewSignal(slices.Contains(*selected, lbl))
+				ui.Effect(func() {
+					member.Set(slices.Contains(*selected, lbl))
+				})
+				chk := ui.CheckboxBase(member).Label(lbl).Style(s.Gap(t.Space(2))).Key(lbl)
+				chk.Children(func() {
+					box(member.Get, func() bool { return false })
+					ui.Text(lbl)
+				})
+				chk.OnChange(func() {
+					*selected = flip(*selected, lbl)
 					root.SetChanged()
+					sound.Play(sound.Toggle)
 					kit.Log("CheckboxGroup", "toggled", "count", len(*selected))
 				})
 			}

@@ -37,7 +37,6 @@ type TreeDropdownOptions struct {
 
 // TreeDropdown is a select of nested items that expand.
 func TreeDropdown(label string, items []TreeItem, selected *string, o TreeDropdownOptions) ui.Element {
-	c := ui.Current()
 	labels := treeLabels(items)
 	distinct(who("TreeDropdown", label), labels)
 	if label == "" || selected == nil || !slices.Contains(labels, *selected) {
@@ -49,47 +48,70 @@ func TreeDropdown(label string, items []TreeItem, selected *string, o TreeDropdo
 	if o.Collapse == "" {
 		o.Collapse = "Collapse %s"
 	}
-	t := c.Theme()
-	sel := ui.SelectBase(selected)
-	shown := *selected
-	root := trigger(sel.Trigger.Label(label), sel.Open(), 0, func() { ui.Text(shown).Style(s.SingleLine(true)) })
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	expanded := ui.Local(root, "expanded", func() map[string]bool { return map[string]bool{} })
-	var level func(items []TreeItem, depth int)
-	level = func(items []TreeItem, depth int) {
-		for _, it := range items {
-			ui.Row().Style(s.PaddingStart(t.Space(5) * float32(depth))).Transition(kit.Enter).Children(func() {
-				if len(it.Children) == 0 {
+	t := ui.Current().Theme()
+	state := ptrString(selected)
+	open := ui.NewSignal(false)
+	sel := ui.SelectBaseOpen(state, open)
+	root := trigger(sel.Trigger.Label(label), open, 0, func() {
+		ui.Text(state.Get()).Style(s.SingleLine(true))
+	})
+	expanded := map[string]bool{}
+	touch := ui.NewSignal(0)
+	isOpen := func(name string) bool {
+		touch.Get()
+		return expanded[name]
+	}
+	toggle := func(name string) {
+		expanded[name] = !expanded[name]
+		touch.Set(touch.Get() + 1)
+	}
+	var level func(branch []TreeItem, depth int)
+	level = func(branch []TreeItem, depth int) {
+		for _, it := range branch {
+			item := it
+			ui.Row().Style(s.PaddingStart(t.Space(5)*float32(depth)), kit.Enter).Children(func() {
+				if len(item.Children) == 0 {
 					ui.Box().Style(s.Width(t.Space(6)), s.Height(t.Space(6)))
 				} else {
-					name := o.Expand
-					if (*expanded)[it.Label] {
-						name = o.Collapse
+					lbl := item.Label
+					expandName := func() string {
+						touch.Get()
+						if isOpen(lbl) {
+							return fmt.Sprintf(o.Collapse, lbl)
+						}
+						return fmt.Sprintf(o.Expand, lbl)
 					}
-					expand := ui.ButtonBase().Label(fmt.Sprintf(name, it.Label)).Expanded((*expanded)[it.Label]).Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.Radius(t.Radius), s.TextColor(s.Palette.TextMuted))
+					expand := ui.ButtonBase().Label(expandName).Expanded(func() bool {
+						touch.Get()
+						return isOpen(lbl)
+					}).Style(s.Width(t.Space(6)), s.Height(t.Space(6)), s.Radius(t.Radius), s.TextColor(s.Palette.TextMuted))
 					kit.Press(expand).Children(func() {
 						chevron := ui.Icon(icon.Must("chevron-right")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
-						// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-						// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-						chevron.Style(s.Rotate(ui.AnimateTo(func() float32 { return 90 * unit((*expanded)[it.Label]) }, ui.Snappy).Get))
+						chevron.Style(s.Rotate(ui.AnimateTo(func() float32 { return 90 * unit(isOpen(item.Label)) }, ui.Snappy).Get))
 					})
 					kit.Click(expand, sound.Tick, func() {
-						(*expanded)[it.Label] = !(*expanded)[it.Label]
-						kit.Log("TreeDropdown", "expanded", "open", (*expanded)[it.Label])
+						toggle(item.Label)
+						kit.Log("TreeDropdown", "expanded", "open", isOpen(item.Label))
 					})
 				}
-				// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
-				item := sel.Item(it.Label).Style(s.Grow(1))
-				entry(item, it.Label, it.Label == *selected, item.Highlighted())
-			}).Key(it.Label)
-			if (*expanded)[it.Label] {
-				level(it.Children, depth+1)
+				row := sel.Item(item.Label).Style(s.Grow(1))
+				rowHot := wireHover(row)
+				lbl := item.Label
+				entry(row, item.Label, func() bool { return lbl == state.Get() }, rowHot.Get)
+			}).Key(item.Label)
+			if isOpen(item.Label) {
+				level(item.Children, depth+1)
 			}
 		}
 	}
 	sel.Popup(func(p ui.Element) {
 		panel(p)
-		optionList(func() { level(items, 0) })
+		optionList(func() {
+			ui.Dynamic(func() {
+				touch.Get()
+				level(items, 0)
+			})
+		})
 	})
 	kit.Change(root, sound.Select, func() {
 		kit.Log("TreeDropdown", "selected")

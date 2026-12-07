@@ -32,14 +32,14 @@ func RangeSlider(label string, low, high *float64, lo, hi, step float64, o Range
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
+	loSig, hiSig := ptrFloat64(low), ptrFloat64(high)
 	return root.Children(func() {
 		ui.Row().Children(func() {
-			kit.Numeric(fmt.Sprintf(o.Format, *low)).Style(s.TextColor(s.Palette.TextMuted))
+			kit.Numeric(func() string { return fmt.Sprintf(o.Format, loSig.Get()) }).Style(s.TextColor(s.Palette.TextMuted), ui.Animate(&ui.Transition{Animation: quick}))
 			ui.Spacer()
-			kit.Numeric(fmt.Sprintf(o.Format, *high)).Style(s.TextColor(s.Palette.TextMuted))
+			kit.Numeric(func() string { return fmt.Sprintf(o.Format, hiSig.Get()) }).Style(s.TextColor(s.Palette.TextMuted), ui.Animate(&ui.Transition{Animation: quick}))
 		})
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		kit.Change(ui.RangeSlider(low, high, lo, reach(lo, hi, step), step).Label(label).Style(s.Width(s.Fill)), sound.Tick, func() {
+		kit.Change(ui.RangeSlider(loSig, hiSig, lo, reach(lo, hi, step), step).Label(label).Style(s.Width(s.Fill)), sound.Tick, func() {
 			root.SetChanged()
 			kit.Log("RangeSlider", "changed", "low", *low, "high", *high)
 		})

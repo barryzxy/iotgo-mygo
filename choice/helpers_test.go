@@ -25,13 +25,33 @@ func click(t *testing.T, tt *ui.Tester, s string) {
 	}
 }
 
+func pressAt(tt *ui.Tester, x, y float32) {
+	tt.Press(ui.Point{X: x, Y: y}, 0)
+}
+
+func releaseAt(tt *ui.Tester, x, y float32) {
+	tt.Release(ui.Point{X: x, Y: y})
+}
+
+func moveAt(tt *ui.Tester, x, y float32) {
+	tt.MoveTo(ui.Point{X: x, Y: y})
+}
+
+func clickAt(tt *ui.Tester, x, y float32) {
+	tt.ClickAt(ui.Point{X: x, Y: y})
+}
+
+func scrollAt(tt *ui.Tester, x, y, dx, dy float32) {
+	tt.Scroll(ui.Point{X: x, Y: y}, dx, dy)
+}
+
 func settles(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
-	if !tt.FramePending() {
+	if !tt.FrameRequested() && !tt.Animating() {
 		t.Errorf("%s: no animation", what)
 	}
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	if tt.FrameRequested() || tt.Animating() {
 		t.Errorf("%s: animation never settled", what)
 	}
 }

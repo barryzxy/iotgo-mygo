@@ -24,7 +24,6 @@ func ChoiceMatrix(rows, columns []string, selected *[]int) ui.Element {
 	cell := t.Space(22)
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(1)).Dividers(s.Rule{Width: 1, Color: s.Palette.Border})
 	return root.Children(func() {
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Padding(t.Space(2), 0)).Children(func() {
 			ui.Spacer()
 			for _, col := range columns {
@@ -32,27 +31,25 @@ func ChoiceMatrix(rows, columns []string, selected *[]int) ui.Element {
 			}
 		})
 		for r, name := range rows {
+			r, name := r, name
+			rowSel := ui.NewSignal((*selected)[r])
+			ui.Effect(func() {
+				rowSel.Set((*selected)[r])
+			})
 			ui.Row().Style(s.Padding(t.Space(1), 0)).Children(func() {
 				ui.Text(name).Style(s.Grow(1))
-				v := (*selected)[r]
-				changed := false
 				ui.RadioGroup(func() {
 					for i, col := range columns {
-						b := ui.RadioBase(&v, i).Label(col).Style(s.Width(cell), s.Height(t.Space(8)), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)).Key(col)
-						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						if b.Hovered() {
-							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-							b.Style(s.Background(s.Palette.SurfaceHover))
-						}
-						b.Children(func() { dot(b, v == i) })
-						changed = kit.Changed(b, sound.Select) || changed
+						i, col := i, col
+						b := ui.RadioBase(rowSel, i).Label(col).Style(s.Width(cell), s.Height(t.Space(8)), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Hover(s.Background(s.Palette.SurfaceHover))).Key(col)
+						b.Children(func() { dot(func() bool { return rowSel.Get() == i }) })
+						b.OnChange(func() {
+							(*selected)[r] = rowSel.Get()
+							sound.Play(sound.Select)
+							kit.Log("ChoiceMatrix", "answered", "row", r, "column", rowSel.Get())
+						})
 					}
 				}).Label(name).Style(s.Direction(s.Horizontal))
-				if changed {
-					(*selected)[r] = v
-					root.SetChanged()
-					kit.Log("ChoiceMatrix", "answered", "row", r, "column", v)
-				}
 			}).Key(name)
 		}
 	})

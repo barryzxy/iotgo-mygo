@@ -19,81 +19,69 @@ func Wheel(label string, items []string, selected *int) ui.Element {
 	t := c.Theme()
 	row, n := t.Space(8), len(items)
 	at := func(y float32) int { return min(n-1, max(0, int(math.Round(float64(-y/row))))) }
-	// TODO(mygo 1.0): .Height(row * 5) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .MinWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Box().Style(s.Height(row*5), s.MinWidth(t.Space(30)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip)).Focusable().Label(label).Role(ui.RoleSlider)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	off := ui.Local(root, "off", func() ui.Point { return ui.Point{Y: -float32(*selected) * row} })
-	last := ui.Local(root, "last", func() int { return *selected })
-	tick := ui.NewSignal[int](*selected)
-	user := ui.Local(root, "user", func() bool { return false })
-	spin := ui.Local(root, "spin", func() float32 { return 0 })
-	// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
-	root.HandleInput(func(ev ui.InputEvent) bool {
-		// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
-		if ev.Kind != ui.InputScroll {
-			return false
+	off := ui.NewSignal(ui.Point{Y: -float32(*selected) * row})
+	tick := ui.NewSignal(*selected)
+	user := ui.NewSignal(false)
+	spin := ui.NewSignal(float32(0))
+	dragging := ui.NewSignal(false)
+	key := func(step int) {
+		if v := min(n-1, max(0, *selected+step)); v != *selected {
+			*selected = v
+			off.Set(ui.Point{Y: -float32(v) * row})
+			user.Set(true)
+			root.SetChanged()
+			kit.Log("Wheel", "keyed", "index", v)
 		}
-		*spin += ev.DY
+	}
+	root.OnScroll(func(ev ui.ScrollEvent) bool {
+		spin.Set(spin.Get() + ev.DY)
+		st := int(spin.Get() / row)
+		spin.Set(spin.Get() - float32(st)*row)
+		if st != 0 {
+			key(st)
+		}
 		return true
 	})
-	step := int(*spin / row)
-	*spin -= float32(step) * row
-	// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
-	switch {
-	case root.Shortcut(0, ui.KeyDown):
-		step = 1
-	case root.Shortcut(0, ui.KeyUp):
-		step = -1
-	}
-	if v := min(n-1, max(0, *selected+step)); v != *selected {
-		*selected, *user = v, true
-		root.SetChanged()
-		kit.Log("Wheel", "keyed", "index", v)
-	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if was := ui.Local(root, "row", func() float32 { return row }); *selected != *last || *was != row {
-		*off, *last, *was = ui.Point{Y: -float32(*selected) * row}, *selected, row
-	}
+	root.OnShortcut(0, ui.KeyDown, func() { key(1) })
+	root.OnShortcut(0, ui.KeyUp, func() { key(-1) })
 	root.Range(0, float64(n-1), float64(*selected)).Step(1)
 	return root.Children(func() {
-		// TODO(mygo 1.0): .Top(row * 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Left(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Right(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Height(row) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(s.Position(s.Absolute), s.Top(row*2), s.Left(t.Space(1)), s.Right(t.Space(1)), s.Height(row), s.Radius(t.Radius), s.Background(s.Palette.Surface))
-		// TODO(mygo 1.0): .Top(row * 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		shown := ui.NewSignal(off.Get())
 		col := ui.Column().Style(s.Position(s.Absolute), s.Top(row*2), s.Left(0), s.Right(0), s.Cursor(s.CursorGrab))
 		col.Draggable(off, ui.DraggableOptions{
-			Axis:      ui.Vertical,
+			Axis:      s.Vertical,
 			Bounds:    &ui.Rect{Y: -float32(n-1) * row, H: float32(n-1) * row},
 			Snap:      func(p ui.Point) ui.Point { return ui.Point{Y: -float32(at(p.Y)) * row} },
 			Animation: ui.Snappy,
+			Dragging:  dragging,
+			Shown:     shown,
+			OnSettle: func(p ui.Point) {
+				if i := at(p.Y); i != *selected {
+					*selected = i
+					root.SetChanged()
+					kit.Log("Wheel", "dragged", "index", i)
+				}
+				user.Set(false)
+			},
 		})
-		// TODO(mygo 1.0): DragOffset is gone: .Draggable(offset, options) writes the offset, a *ui.Signal[ui.Point]
-		shown := col.DragOffset().Y
-		// TODO(mygo 1.0): Dragging() is gone: use .OnDragging(func(bool) { … })
-		*user = *user || col.Dragging()
-		if i := at(shown); i != tick.Peek() {
-			tick.Set(i)
-			if *user {
-				sound.Play(sound.Tick)
+		shownY := func() float32 { return shown.Get().Y }
+		ui.Watch(shown.Get, func(_, _ ui.Point) {
+			if dragging.Get() {
+				user.Set(true)
 			}
-		}
-		// TODO(mygo 1.0): Dragging() is gone: use .OnDragging(func(bool) { … })
-		if !col.Dragging() && shown == off.Y {
-			*user = false
-		}
-		// TODO(mygo 1.0): Dragging() is gone: use .OnDragging(func(bool) { … })
-		if i := at(off.Y); !col.Dragging() && i != *selected {
-			*selected, *last = i, i
-			root.SetChanged()
-			kit.Log("Wheel", "dragged", "index", i)
-		}
+			if i := at(shownY()); i != tick.Peek() {
+				tick.Set(i)
+				if user.Get() {
+					sound.Play(sound.Tick)
+				}
+			}
+		})
 		col.Children(func() {
 			for i, item := range items {
-				d := float32(math.Abs(float64(float32(i)*row+shown))) / row
-				ui.Text(item).Style(s.SingleLine(true), s.Height(row), s.TextAlign(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Opacity(max(0.25, 1-0.3*d))).Style(s.ScaleX(max(0.8, 1-0.06*d)), s.ScaleY(max(0.8, 1-0.06*d))).Key(i)
+				d := float32(math.Abs(float64(float32(i)*row+shownY()))) / row
+				ui.Text(item).Style(s.SingleLine(true), s.Height(row), s.TextAlign(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Opacity(func() float32 { return max(0.25, 1-0.3*d) }), s.ScaleX(func() float32 { return max(0.8, 1-0.06*d) }), s.ScaleY(func() float32 { return max(0.8, 1-0.06*d) })).Key(i)
 			}
 		})
 	})

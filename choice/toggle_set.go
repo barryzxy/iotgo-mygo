@@ -22,30 +22,29 @@ func ToggleSet(label string, items []string, selected *[]string) ui.Element {
 	if t.Dark {
 		raised = s.Palette.SurfacePressed
 	}
-	changed := false
-	root := ui.ToggleGroup(func() {
+	var root ui.Element
+	root = ui.ToggleGroup(func() {
 		for _, item := range items {
-			on := slices.Contains(*selected, item)
-			b := ui.ToggleBase(&on).Label(item).Style(s.Padding(t.Space(1), t.Space(3)), s.Radius(t.Radius-t.Space(0.5))).Key(item)
-			face := raised.Alpha(0)
-			if on {
-				face = raised
-				// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
-				b.Style(s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 2, Spread: 0, Color: kit.Shade(0.12)}))
-			}
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return face }, quick).Get))
-			kit.Press(b).Children(func() { ui.Text(item).Style(s.SingleLine(true)) })
-			if kit.Changed(b, sound.Toggle) {
-				*selected = flip(*selected, item)
-				changed = true
-			}
+			opt := item
+			state := ui.NewSignal(slices.Contains(*selected, opt))
+			b := ui.ToggleBase(state).Label(opt).Style(s.Padding(t.Space(1), t.Space(3)), s.Radius(t.Radius-t.Space(0.5))).Key(opt)
+			b.Style(s.Dynamic(func() s.Attr {
+				face := raised.Alpha(0)
+				if state.Get() {
+					return s.Of(
+						s.Background(raised),
+						s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 2, Spread: 0, Color: kit.Shade(0.12)}),
+					)
+				}
+				return s.Of(s.Background(ui.AnimateColorTo(func() s.Color { return face }, quick).Get))
+			}), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))
+			kit.Press(b).Children(func() { ui.Text(opt).Style(s.SingleLine(true)) })
+			kit.Change(b, sound.Toggle, func() {
+				*selected = flip(*selected, opt)
+				root.SetChanged()
+				kit.Log("ToggleSet", "toggled", "count", len(*selected))
+			})
 		}
 	}).Label(label).Style(s.AlignSelf(s.Start))
-	if changed {
-		root.SetChanged()
-		kit.Log("ToggleSet", "toggled", "count", len(*selected))
-	}
 	return root
 }

@@ -30,50 +30,47 @@ func PlanChoice(label string, plans []Plan, selected *string) ui.Element {
 		panic("choice: PlanChoice needs a label and a valid selection")
 	}
 	t := c.Theme()
-	changed := false
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.RadioGroup(func() {
+	sel := ptrString(selected)
+	var group ui.Element
+	group = ui.RadioGroup(func() {
 		for _, p := range plans {
-			b := ui.RadioBase(selected, p.Name).Label(p.Name).Style(s.Direction(s.Vertical), s.Grow(1), s.Basis(0), s.MinWidth(t.Space(40)), s.Align(s.Stretch), s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad()), s.Radius(t.Radius+2)).Key(p.Name)
-			on := *selected == p.Name
-			edge, fill := s.Palette.Border, s.Palette.Background
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			if on {
-				edge, fill = s.Palette.Accent, s.Palette.Accent.Alpha(0.05)
-			} else if b.Hovered() {
-				edge = t.Border.Mix(t.Text, 0.25)
-			}
-			// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return fill }, ui.Snappy).Get)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return edge }, ui.Snappy).Get)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)}))
+			plan := p
+			b := ui.RadioBase(sel, plan.Name).Label(plan.Name).Style(s.Direction(s.Vertical), s.Grow(1), s.Basis(0), s.MinWidth(t.Space(40)), s.Align(s.Stretch), s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad()), s.Radius(t.Radius+2)).Key(plan.Name)
+			bHot := wireHover(b)
+			on := func() bool { return sel.Get() == plan.Name }
+			b.Style(s.Dynamic(func() s.Attr {
+				edge, fill := s.Palette.Border, s.Palette.Background
+				if on() {
+					edge, fill = s.Palette.Accent, s.Palette.Accent.Alpha(0.05)
+				} else if bHot.Get() {
+					edge = t.Border.Mix(t.Text, 0.25)
+				}
+				return s.Of(
+					s.Background(ui.AnimateColorTo(func() s.Color { return fill }, ui.Snappy).Get),
+					s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return edge }, ui.Snappy).Get),
+					s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)}),
+				)
+			}), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
 			kit.Lift(b).Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(2))).Children(func() {
-					dot(b, on)
-					ui.Text(p.Name).Style(s.FontWeight(s.Bold))
+					dot(on)
+					ui.Text(plan.Name).Style(s.FontWeight(s.Bold))
 				})
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.End)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(1.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Text(p.Price).Style(s.FontSize(t.Rem(1.8)), s.FontWeight(s.Bold))
-					if p.Period != "" {
-						// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						kit.Muted(p.Period).Style(s.Padding(0, 0, t.Space(1), 0))
+					ui.Text(plan.Price).Style(s.FontSize(t.Rem(1.8)), s.FontWeight(s.Bold))
+					if plan.Period != "" {
+						kit.Muted(plan.Period).Style(s.Padding(0, 0, t.Space(1), 0))
 					}
 				})
-				if p.Note != "" {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					kit.Muted(p.Note).Style(s.FontSize(t.Rem(0.85)))
+				if plan.Note != "" {
+					kit.Muted(plan.Note).Style(s.FontSize(t.Rem(0.85)))
 				}
 			})
-			changed = kit.Changed(b, sound.Select) || changed
+			kit.Change(b, sound.Select, func() {
+				group.SetChanged()
+				kit.Log("PlanChoice", "selected", "index", slices.Index(names, sel.Get()))
+			})
 		}
 	}).Label(label).Style(s.Direction(s.Horizontal), s.Wrap(true), s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Stretch))
-	if changed {
-		root.SetChanged()
-		kit.Log("PlanChoice", "selected", "index", slices.Index(names, *selected))
-	}
-	return root
+	return group
 }

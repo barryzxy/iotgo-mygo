@@ -27,23 +27,27 @@ func DayToggles(label string, days *[7]bool, o DayTogglesOptions) ui.Element {
 	}
 	distinct("DayToggles", o.Names[:])
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	states := make([]*ui.Signal[bool], 7)
+	for i := range states {
+		states[i] = ptrBool(&days[i])
+	}
 	root := ui.Row().Style(s.Gap(t.Space(1.5)), s.AlignSelf(s.Start)).Label(label).FocusGroup(ui.Horizontal)
 	return root.Children(func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i := range days {
-			b := ui.ToggleBase(&days[i]).Label(o.Names[i]).Tooltip(o.Names[i]).Style(s.Width(t.Space(9)), s.Height(t.Space(9))).Style(s.Radius(999)).Key(i)
-			bg, fg := s.Palette.Surface, s.Palette.Text
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			if days[i] {
-				bg, fg = s.Palette.Accent, s.Palette.AccentText
-			} else if b.Hovered() {
-				bg = s.Palette.SurfaceHover
-			}
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, quick).Get))
+			i := i
+			state := states[i]
+			b := ui.ToggleBase(state).Label(o.Names[i]).Tooltip(o.Names[i]).Style(s.Width(t.Space(9)), s.Height(t.Space(9))).Style(s.Radius(999)).Key(i)
+			b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+				if state.Get() {
+					return s.Palette.Accent
+				}
+				return s.Palette.Surface
+			}, quick).Get), s.TextColor(ui.AnimateColorTo(func() s.Color {
+				if state.Get() {
+					return s.Palette.AccentText
+				}
+				return s.Palette.Text
+			}, quick).Get), s.Hover(s.Background(s.Palette.SurfaceHover)), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))
 			kit.Press(b).Children(func() { ui.Text(o.Letters[i]).Style(s.FontWeight(s.Bold)) })
 			kit.Change(b, sound.Toggle, func() {
 				n := 0

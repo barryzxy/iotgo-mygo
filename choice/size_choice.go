@@ -22,38 +22,41 @@ func SizeChoice(label string, sizes, unavailable []string, selected *string) ui.
 		panic("choice: SizeChoice needs a label and an empty or available selection")
 	}
 	t := c.Theme()
-	changed := false
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.RadioGroup(func() {
-		for _, s := range sizes {
-			out := slices.Contains(unavailable, s)
-			b := ui.RadioBase(selected, s).Label(s).Disabled(out).Style(style.MinWidth(t.Space(11)), style.Height(t.Space(9)), style.Padding(0, t.Space(2)), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius)).Key(s)
-			bg, edge, fg := style.Palette.Background, style.Palette.Border, style.Palette.Text
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			switch {
-			case *selected == s:
-				bg, edge, fg = style.Palette.Accent.Alpha(0.1), style.Palette.Accent, style.Palette.Accent
-			case !out && b.Hovered():
-				edge = t.Border.Mix(t.Text, 0.3)
-			}
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return bg }, quick).Get)).Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return edge }, quick).Get)).Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return fg }, quick).Get))
+	sel := ptrString(selected)
+	var group ui.Element
+	group = ui.RadioGroup(func() {
+		for _, size := range sizes {
+			size := size
+			out := slices.Contains(unavailable, size)
+			b := ui.RadioBase(sel, size).Label(size).Disabled(out).Style(style.MinWidth(t.Space(11)), style.Height(t.Space(9)), style.Padding(0, t.Space(2)), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius)).Key(size)
+			b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+				if sel.Get() == size {
+					return style.Palette.Accent.Alpha(0.1)
+				}
+				return style.Palette.Background
+			}, quick).Get), style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color {
+				if sel.Get() == size {
+					return style.Palette.Accent
+				}
+				return style.Palette.Border
+			}, quick).Get), style.TextColor(ui.AnimateColorTo(func() style.Color {
+				if sel.Get() == size {
+					return style.Palette.Accent
+				}
+				return style.Palette.Text
+			}, quick).Get), style.Hover(style.BorderColor(t.Border.Mix(t.Text, 0.3))), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))
 			if out {
 				b.DrawOver(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 					var strike ui.Path
 					p.StrokePath(strike.MoveTo(r.X, r.Y+r.H).LineTo(r.X+r.W, r.Y), 1, style.Palette.Border)
 				}))
 			}
-			kit.Press(b).Children(func() { ui.Text(s).Style(style.FontWeight(style.Bold)) })
-			changed = kit.Changed(b, sound.Select) || changed
+			kit.Press(b).Children(func() { ui.Text(size).Style(style.FontWeight(style.Bold)) })
+			kit.Change(b, sound.Select, func() {
+				group.SetChanged()
+				kit.Log("SizeChoice", "selected", "index", slices.Index(sizes, sel.Get()))
+			})
 		}
-	}).Label(label).Style(style.Direction(style.Horizontal), style.Wrap(true), style.Gap(t.Space(2)))
-	if changed {
-		root.SetChanged()
-		kit.Log("SizeChoice", "selected", "index", slices.Index(sizes, *selected))
-	}
-	return root
+	})
+	return group.Label(label).Style(style.Direction(style.Horizontal), style.Wrap(true), style.Gap(t.Space(2)))
 }

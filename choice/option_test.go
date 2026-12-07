@@ -12,13 +12,13 @@ import (
 func TestOption(t *testing.T) {
 	plan, changes := "free", 0
 	tt := ui.NewTester(func() {
-		ui.Column().Children(func() {
+		sel := ptrString(&plan)
+		ui.RadioGroup(func() {
 			for _, v := range []string{"free", "pro"} {
+				v := v
 				label := map[string]string{"free": "Free plan", "pro": "Pro plan"}[v]
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if Option(label, v, &plan).Changed() {
-					changes++
-				}
+				Option(label, v, sel).OnChange(func() { changes++ })
 			}
 		})
 	}, 300, 200)
@@ -43,5 +43,9 @@ func TestOption(t *testing.T) {
 		}()
 		ui.Render(func() { Option("Free plan", "free", nil) }, 100, 100, 1)
 	}()
-	panics(t, "blank label", func() { ui.Render(func() { Option("", "free", &plan) }, 100, 100, 1) })
+	panics(t, "blank label", func() {
+		ui.Render(func() {
+			Option("", "free", ptrString(&plan))
+		}, 100, 100, 1)
+	})
 }

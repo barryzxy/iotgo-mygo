@@ -13,18 +13,18 @@ import (
 
 func TestValueSliderTicksOnRelease(t *testing.T) {
 	v := 20.0
-	var r ui.Rect
 	tt := ui.NewTester(func() {
 		ui.Column().Style(style.Padding(40)).Children(func() {
-			r = ValueSlider("Volume", &v, 0, 100, ValueSliderOptions{}).Style(style.Width(220)).LayoutBounds()
+			ValueSlider("Volume", &v, 0, 100, ValueSliderOptions{}).Style(style.Width(220))
 		})
 	}, 320, 140)
 	tt.Frame()
+	r := find(t, tt, "Volume")
 	before := baseline()
 	y := r.Y + r.H/2
-	tt.Press(r.X+r.W*0.2, y)
-	tt.Move(r.X+r.W*0.5, y)
-	tt.Move(r.X+r.W*0.8, y)
+	pressAt(tt, r.X+r.W*0.2, y)
+	moveAt(tt, r.X+r.W*0.5, y)
+	moveAt(tt, r.X+r.W*0.8, y)
 	if v < 70 || v > 90 {
 		t.Fatalf("value %v after drag", v)
 	}
@@ -32,14 +32,14 @@ func TestValueSliderTicksOnRelease(t *testing.T) {
 		t.Errorf("bubble lacks the value: %q", tt.Texts())
 	}
 	cues(t, before)
-	tt.Move(r.X+r.W+60, y+50)
-	tt.Move(r.X+r.W*0.8, y)
-	tt.Move(r.X+r.W+60, y+50)
+	moveAt(tt, r.X+r.W+60, y+50)
+	moveAt(tt, r.X+r.W*0.8, y)
+	moveAt(tt, r.X+r.W+60, y+50)
 	if v != 100 {
 		t.Errorf("drag past the end gave %v", v)
 	}
 	cues(t, before)
-	tt.Release(r.X+r.W+60, y+50)
+	releaseAt(tt, r.X+r.W+60, y+50)
 	cues(t, before, sound.Tick)
 	tt.Key(0, ui.KeyLeft)
 	cues(t, before, sound.Tick, sound.Tick)
@@ -51,7 +51,7 @@ func TestSliderArgs(t *testing.T) {
 	seven, four := 0.7, 0.4
 	near := seven - four
 	inf := math.Inf(1)
-	for name, fn := range map[string]func(c *ui.Context){
+	for name, fn := range map[string]func(){
 		"ValueSlider step":    func() { ValueSlider("x", &v, 0, 1, ValueSliderOptions{Step: inf}) },
 		"ValueSlider bounds":  func() { ValueSlider("x", &v, -inf, 1, ValueSliderOptions{}) },
 		"VerticalSlider step": func() { VerticalSlider("x", &v, 0, 1, VerticalSliderOptions{Step: math.NaN()}) },
@@ -61,19 +61,19 @@ func TestSliderArgs(t *testing.T) {
 		"RangeSlider grid":    func() { RangeSlider("x", &v, &half, 0, 1, 0.3, RangeSliderOptions{}) },
 		"RangeSlider float":   func() { RangeSlider("x", &fifth, &near, 0, 1, 0.1, RangeSliderOptions{}) },
 	} {
-		panics(t, name, func() { ui.Render(fn, 100, 100, 1) })
+		panics(t, name, func() { ui.Render(fn, 100, 100, 1.0) })
 	}
 }
 
 func TestVerticalSlider(t *testing.T) {
 	v := 0.0
-	var r ui.Rect
 	tt := ui.NewTester(func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
-			r = VerticalSlider("Level", &v, 0, 10, VerticalSliderOptions{Step: 1}).LayoutBounds()
+			VerticalSlider("Level", &v, 0, 10, VerticalSliderOptions{Step: 1})
 		})
 	}, 200, 240)
 	tt.Frame()
+	r := find(t, tt, "Level")
 	if r.H != 160 {
 		t.Fatalf("height %v, want 160", r.H)
 	}
@@ -83,9 +83,9 @@ func TestVerticalSlider(t *testing.T) {
 		t.Errorf("roomy height %v, want 200", h)
 	}
 	before := baseline()
-	tt.Press(r.X+r.W/2, r.Y+r.H-10)
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
-	tt.Release(r.X+r.W/2, r.Y+r.H/2)
+	pressAt(tt, r.X+r.W/2, r.Y+r.H-10)
+	moveAt(tt, r.X+r.W/2, r.Y+r.H/2)
+	releaseAt(tt, r.X+r.W/2, r.Y+r.H/2)
 	if v != 5 {
 		t.Errorf("value %v, want 5 at the middle", v)
 	}
@@ -99,9 +99,7 @@ func TestTickSlider(t *testing.T) {
 	tt := ui.NewTester(func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if StepSlider("Size", &v, 0, 4, 1, StepSliderOptions{Labels: []string{"XS", "S", "M", "L", "XL"}}).Changed() {
-				changes++
-			}
+			StepSlider("Size", &v, 0, 4, 1, StepSliderOptions{Labels: []string{"XS", "S", "M", "L", "XL"}}).OnChange(func() { changes++ })
 		})
 	}, 360, 160)
 	for _, s := range []string{"XS", "S", "M", "L", "XL"} {
@@ -109,7 +107,7 @@ func TestTickSlider(t *testing.T) {
 	}
 	before := baseline()
 	m := find(t, tt, "M")
-	tt.ClickAt(m.X+m.W/2, m.Y-22)
+	clickAt(tt, m.X+m.W/2, m.Y-22)
 	if v != 2 || changes != 1 {
 		t.Fatalf("value %v changes %d, want 2 and 1", v, changes)
 	}
@@ -133,9 +131,7 @@ func TestRangeSlider(t *testing.T) {
 	tt := ui.NewTester(func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if RangeSlider("Price", &low, &high, 0, 100, 10, RangeSliderOptions{Format: "$%.0f"}).Changed() {
-				changes++
-			}
+			RangeSlider("Price", &low, &high, 0, 100, 10, RangeSliderOptions{Format: "$%.0f"}).OnChange(func() { changes++ })
 		})
 	}, 360, 120)
 	find(t, tt, "$20")
@@ -156,16 +152,19 @@ func TestRangeSlider(t *testing.T) {
 }
 
 func heightWith(th *ui.Theme) float32 {
-	v, h := 0.0, float32(0)
+	v := 0.0
 	tt := ui.NewTester(func() {
 		c := ui.Current()
 		c.SetTheme(th)
 		ui.Column().Children(func() {
-			h = VerticalSlider("Level", &v, 0, 1, VerticalSliderOptions{}).LayoutBounds().H
+			VerticalSlider("Level", &v, 0, 1, VerticalSliderOptions{})
 		})
 	}, 200, 400)
 	tt.Frame()
-	return h
+	if r, ok := tt.Find("Level"); ok {
+		return r.H
+	}
+	return 0
 }
 
 func TestRangeSliderKnobsMeet(t *testing.T) {

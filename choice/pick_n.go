@@ -31,49 +31,54 @@ func PickN(label string, options []string, n int, selected *[]string, o PickNOpt
 		panic("choice: PickN needs a label and 1 <= n <= options, selection within n")
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Wrap(true), s.Gap(t.Space(2))).Label(label).FocusGroup(ui.Horizontal)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	runs := ui.Local(root, "runs", func() map[string]uint64 { return map[string]uint64{} })
 	return root.Children(func() {
 		for _, option := range options {
-			on := slices.Contains(*selected, option)
-			shown := on
-			chip := ui.ToggleBase(&on).Label(option).Style(s.Padding(theme.InsetChip.Pad()), s.Radius(999)).Key(option)
-			bg, fg := s.Palette.Surface, s.Palette.Text
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			if shown {
-				bg, fg = s.Palette.Accent, s.Palette.AccentText
-			} else if chip.Hovered() {
-				bg = s.Palette.SurfaceHover
-			}
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			chip.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, quick).Get))
-			if r := (*runs)[option]; r > 0 {
-				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-				chip.Style(s.Translate(chip.Keyframes("shake", shake, ui.KeyframeOptions{Run: r}), 0))
-			}
-			kit.Press(chip).Children(func() { ui.Text(option).Style(s.SingleLine(true)) })
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if !chip.Changed() {
-				continue
-			}
-			if !shown && len(*selected) >= n {
-				(*runs)[option]++
-				sound.Play(sound.Error)
-				kit.Log("PickN", "refused", "limit", n)
-				if o.Refused != nil {
-					o.Refused()
+			opt := option
+			state := ui.NewSignal(slices.Contains(*selected, opt))
+			chip := ui.ToggleBase(state).Label(opt).Style(s.Padding(theme.InsetChip.Pad()), s.Radius(999)).Key(opt)
+			chipHot := wireHover(chip)
+			shakeAnim := ui.Keyframes(shake)
+			shakeRun := ui.NewSignal(uint64(0))
+			chip.Style(s.Dynamic(func() s.Attr {
+				bg, fg := s.Palette.Surface, s.Palette.Text
+				if state.Get() {
+					bg, fg = s.Palette.Accent, s.Palette.AccentText
+				} else if chipHot.Get() {
+					bg = s.Palette.SurfaceHover
 				}
-				continue
-			}
-			*selected = flip(*selected, option)
-			root.SetChanged()
-			sound.Play(sound.Toggle)
-			kit.Log("PickN", "toggled", "count", len(*selected))
+				attr := s.Of(
+					s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get),
+					s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, quick).Get),
+				)
+				if shakeRun.Get() > 0 {
+					attr = s.Of(attr, s.Translate(shakeAnim.Get(), 0))
+				}
+				return attr
+			}), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))
+			kit.Press(chip).Children(func() { ui.Text(opt).Style(s.SingleLine(true)) })
+			chip.OnChange(func() {
+				if state.Get() {
+					if len(*selected) >= n {
+						state.Set(false)
+						shakeRun.Set(shakeRun.Get() + 1)
+						shakeAnim.Play(shake)
+						sound.Play(sound.Error)
+						kit.Log("PickN", "refused", "limit", n)
+						if o.Refused != nil {
+							o.Refused()
+						}
+						return
+					}
+					sound.Play(sound.Toggle)
+					*selected = append(slices.Clone(*selected), opt)
+				} else {
+					sound.Play(sound.Toggle)
+					*selected = slices.DeleteFunc(slices.Clone(*selected), func(s string) bool { return s == opt })
+				}
+				root.SetChanged()
+				kit.Log("PickN", "toggled", "count", len(*selected))
+			})
 		}
 	})
 }

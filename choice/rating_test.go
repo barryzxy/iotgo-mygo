@@ -9,15 +9,18 @@ import (
 
 func TestRatingDelegatesToStarRating(t *testing.T) {
 	v := 0
-	var r ui.Rect
 	tt := ui.NewTester(func() {
 		ui.Column().Style(s.Padding(20)).Children(func() {
-			r = Rating("Quality", &v, RatingOptions{}).LayoutBounds()
+			Rating("Quality", &v, RatingOptions{})
 		})
 	}, 300, 120)
 	tt.Frame()
+	r, ok := tt.Find("Quality")
+	if !ok {
+		t.Fatal("rating missing")
+	}
 	star := r.W / 5
-	tt.ClickAt(r.X+star*3.5, r.Y+r.H/2)
+	clickAt(tt, r.X+star*3.5, r.Y+r.H/2)
 	if v != 4 {
 		t.Fatalf("click on the fourth star gave %d", v)
 	}

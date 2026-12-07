@@ -28,15 +28,16 @@ func StarRating(label string, value *int, o StarRatingOptions) ui.Element {
 		panic("choice: StarRating needs a label and a value from 0 to Max")
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Gap(t.Space(0.5)), s.AlignSelf(s.Start)).Focusable().Label(label).Role(ui.RoleSlider)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	runs := ui.Local(root, "runs", func() uint64 { return 0 })
+	runs := ui.NewSignal(uint64(0))
+	hover := ui.NewSignal(-1)
+	bounceAnim := ui.Keyframes(bounce)
 	set := func(v int) {
 		v = min(o.Max, max(0, v))
 		if v != *value {
 			*value = v
-			*runs++
+			runs.Set(runs.Get() + 1)
+			bounceAnim.Play(bounce)
 			root.SetChanged()
 			sound.Play(sound.Select)
 			kit.Log("StarRating", "rated", "value", v)
@@ -46,44 +47,42 @@ func StarRating(label string, value *int, o StarRatingOptions) ui.Element {
 	if c.Direction() == ui.RightToLeft {
 		forth, back = back, forth
 	}
-	// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
-	switch {
-	case root.Shortcut(0, forth), root.Shortcut(0, ui.KeyUp):
-		set(*value + 1)
-	case root.Shortcut(0, back), root.Shortcut(0, ui.KeyDown):
-		set(*value - 1)
-	case root.Shortcut(0, ui.KeyHome):
-		set(0)
-	case root.Shortcut(0, ui.KeyEnd):
-		set(o.Max)
-	}
+	root.OnShortcut(0, forth, func() { set(*value + 1) })
+	root.OnShortcut(0, ui.KeyUp, func() { set(*value + 1) })
+	root.OnShortcut(0, back, func() { set(*value - 1) })
+	root.OnShortcut(0, ui.KeyDown, func() { set(*value - 1) })
+	root.OnShortcut(0, ui.KeyHome, func() { set(0) })
+	root.OnShortcut(0, ui.KeyEnd, func() { set(o.Max) })
 	root.Range(0, float64(o.Max), float64(*value)).Step(1)
-	hover := -1
 	return root.Children(func() {
 		for i := range o.Max {
-			star := ui.Box().Style(s.Width(t.Rem(1.5)), s.Height(t.Rem(1.5))).Style(s.Cursor(s.CursorPointer)).Key(i)
-			star.OnClick(func() {
-				if *value == i+1 {
+			idx := i
+			star := ui.Box().Style(s.Width(t.Rem(1.5)), s.Height(t.Rem(1.5)), s.Cursor(s.CursorPointer)).Key(i)
+			star.OnHover(func(in bool) {
+				if in {
+					hover.Set(idx)
+				} else if hover.Get() == idx {
+					hover.Set(-1)
+				}
+			})
+			star.OnPointer(func(ev ui.PointerEvent) {
+				if ev.Kind != ui.PointerPress || ev.Button != 0 {
+					return
+				}
+				if *value == idx+1 {
 					set(0)
 				} else {
-					set(i + 1)
+					set(idx + 1)
 				}
 				root.Focus()
 			})
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			if star.Hovered() {
-				hover = i
-			}
-			if i == *value-1 && *runs > 0 {
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-				k := star.Keyframes("bounce", bounce, ui.KeyframeOptions{Run: *runs})
-				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				star.Style(s.ScaleX(k), s.ScaleY(k))
-			}
+			ui.Show(func() bool { return idx == *value-1 && runs.Get() > 0 }, func() {
+				star.Style(s.ScaleX(func() float32 { return bounceAnim.Get() }), s.ScaleY(func() float32 { return bounceAnim.Get() }), ui.Animate(&ui.Transition{Pose: true, Animation: ui.Snappy}))
+			})
 			star.Draw(func(p *ui.Painter, r ui.Rect) {
-				filled, col := i < *value, s.Palette.Warning
-				if hover >= 0 {
-					filled, col = i <= hover, s.Palette.Warning.Alpha(0.6)
+				filled, col := idx < *value, s.Palette.Warning
+				if h := hover.Get(); h >= 0 {
+					filled, col = idx <= h, s.Palette.Warning.Alpha(0.6)
 				}
 				if filled {
 					p.FillPath(starPath(r), col)

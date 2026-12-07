@@ -11,26 +11,21 @@ import (
 
 func TestKnob(t *testing.T) {
 	v, changes := 50.0, 0
-	var r ui.Rect
 	tt := ui.NewTester(func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
-			k := Knob("Gain", &v, 0, 100, KnobOptions{Step: 5})
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if k.Changed() {
-				changes++
-			}
-			r = k.LayoutBounds()
+			Knob("Gain", &v, 0, 100, KnobOptions{Step: 5}).OnChange(func() { changes++ })
 		})
 	}, 200, 200)
 	tt.Frame()
+	r := find(t, tt, "Gain")
 	find(t, tt, "50")
 	before := baseline()
-	tt.Press(r.X+r.W/2, r.Y+r.H/2)
-	tt.Move(r.X+r.W/2, r.Y+r.H/2-r.W/2)
+	pressAt(tt, r.X+r.W/2, r.Y+r.H/2)
+	moveAt(tt, r.X+r.W/2, r.Y+r.H/2-r.W/2)
 	if v != 75 {
 		t.Fatalf("drag up half a size gave %v, want 75", v)
 	}
-	tt.Release(r.X+r.W/2, r.Y+r.H/2-r.W/2)
+	releaseAt(tt, r.X+r.W/2, r.Y+r.H/2-r.W/2)
 	tt.Key(0, ui.KeyEnd)
 	tt.Key(0, ui.KeyDown)
 	if v != 95 {
@@ -50,22 +45,22 @@ func TestKnob(t *testing.T) {
 
 func TestStarRating(t *testing.T) {
 	v := 0
-	var r ui.Rect
 	tt := ui.NewTester(func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
-			r = StarRating("Rating", &v, StarRatingOptions{}).LayoutBounds()
+			StarRating("Rating", &v, StarRatingOptions{})
 		})
 	}, 300, 120)
 	tt.Frame()
+	r := find(t, tt, "Rating")
 	star := r.W / 5
 	before := baseline()
-	tt.ClickAt(r.X+star*3.5, r.Y+r.H/2)
+	clickAt(tt, r.X+star*3.5, r.Y+r.H/2)
 	if v != 4 {
 		t.Fatalf("click on the fourth star gave %d", v)
 	}
 	settles(t, tt, "StarRating bounce")
 	tt.Key(0, ui.KeyLeft)
-	tt.ClickAt(r.X+star*2.5, r.Y+r.H/2)
+	clickAt(tt, r.X+star*2.5, r.Y+r.H/2)
 	if v != 0 {
 		t.Errorf("click on the set star gave %d, want 0", v)
 	}
@@ -159,32 +154,27 @@ func TestWheel(t *testing.T) {
 	sel, changes := 0, 0
 	spacing := float32(4)
 	months := []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun"}
-	var r ui.Rect
 	tt := ui.NewTester(func() {
 		c := ui.Current()
 		th := *c.Theme()
 		th.Spacing = spacing
 		c.SetTheme(&th)
 		ui.Column().Style(style.Padding(20)).Children(func() {
-			w := Wheel("Month", months, &sel)
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if w.Changed() {
-				changes++
-			}
-			r = w.LayoutBounds()
+			Wheel("Month", months, &sel).OnChange(func() { changes++ })
 		})
 	}, 300, 300)
 	tt.Frame()
+	r := find(t, tt, "Month")
 	before := baseline()
 	row := r.H / 5
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	pressAt(tt, x, y)
 	for i := 1; i <= 6; i++ {
-		tt.Move(x, y-row*float32(i)/2)
+		moveAt(tt, x, y-row*float32(i)/2)
 		tt.Advance(16 * time.Millisecond)
 	}
 	tt.Advance(300 * time.Millisecond)
-	tt.Release(x, y-row*3)
+	releaseAt(tt, x, y-row*3)
 	tt.Advance(2 * time.Second)
 	if sel != 3 || changes != 1 {
 		t.Fatalf("drag three rows gave %d, changes %d", sel, changes)
@@ -196,7 +186,7 @@ func TestWheel(t *testing.T) {
 		t.Errorf("Down gave %d", sel)
 	}
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick, sound.Tick)
-	tt.Scroll(x, y, 0, row*2)
+	scrollAt(tt, x, y, 0, row*2)
 	tt.Advance(2 * time.Second)
 	if sel != 5 {
 		t.Errorf("scrolling two rows from 4 gave %d, want 5 at the end", sel)

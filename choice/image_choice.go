@@ -28,38 +28,33 @@ func ImageChoice(label string, items []ImageItem, selected *int) ui.Element {
 		panic("choice: ImageChoice needs a label and a valid selection")
 	}
 	t := c.Theme()
-	changed := false
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.RadioGroup(func() {
+	sel := ptrInt(selected)
+	var group ui.Element
+	group = ui.RadioGroup(func() {
 		for i, it := range items {
-			b := ui.RadioBase(selected, i).Label(it.Label).Style(s.Direction(s.Vertical), s.Gap(t.Space(1.5)), s.Align(s.Center)).Key(it.Label)
-			ring := s.Palette.Accent.Alpha(0)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			if *selected == i {
-				ring = s.Palette.Accent
-			} else if b.Hovered() {
-				ring = s.Palette.Border
-			}
+			idx, img := i, it.Image
+			b := ui.RadioBase(sel, idx).Label(it.Label).Style(s.Direction(s.Vertical), s.Gap(t.Space(1.5)), s.Align(s.Center)).Key(it.Label)
 			kit.Press(b).Children(func() {
-				// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Radius(t.Radius + t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				frame := ui.Box().Style(s.Padding(t.Space(0.5)), s.Radius(t.Radius+t.Space(1)))
-				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				frame.Style(s.BorderWidth(2), s.BorderColor(ui.AnimateColorTo(func() s.Color { return ring }, quick).Get)).Children(func() {
-					ui.Box().Style(s.Width(t.Space(24)), s.Height(t.Space(16))).Style(s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface)).Children(func() {
-						ui.Image(it.Image).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
+				frame.Style(s.Dynamic(func() s.Attr {
+					ring := s.Palette.Accent.Alpha(0)
+					if sel.Get() == idx {
+						ring = s.Palette.Accent
+					}
+					return s.Of(s.BorderWidth(2), s.BorderColor(ring))
+				}), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))
+				frame.Children(func() {
+					ui.Box().Style(s.Width(t.Space(24)), s.Height(t.Space(16)), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface)).Children(func() {
+						ui.Image(func() ui.ImageSource { return img }).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 					})
 				})
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(it.Label).Style(s.FontSize(t.Rem(0.85)))
 			})
-			changed = kit.Changed(b, sound.Select) || changed
+			kit.Change(b, sound.Select, func() {
+				group.SetChanged()
+				kit.Log("ImageChoice", "selected", "index", sel.Get())
+			})
 		}
-	}).Label(label).Style(s.Direction(s.Horizontal), s.Wrap(true), s.Gap(t.Space(3)))
-	if changed {
-		root.SetChanged()
-		kit.Log("ImageChoice", "selected", "index", *selected)
-	}
-	return root
+	})
+	return group.Label(label).Style(s.Direction(s.Horizontal), s.Wrap(true), s.Gap(t.Space(3)))
 }
