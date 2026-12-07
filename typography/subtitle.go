@@ -6,6 +6,8 @@ import (
 )
 
 // Subtitle is muted text whose changes cross-fade.
-func Subtitle(text string) ui.Element {
+//
+// 同 Title：收 ui.StringValue，文案才跟得上信号。
+func Subtitle[V ui.StringValue](text V) ui.Element {
 	return kit.Muted(text).ContentTransition(ui.ContentTransition{})
 }

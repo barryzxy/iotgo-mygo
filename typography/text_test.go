@@ -2,28 +2,31 @@ package typography
 
 import (
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 )
 
 func TestTextTransitions(t *testing.T) {
+	// 每个件都要拿到「同一条信号」而不是一个字符串：1.0 的视图只装配一轮，
+	// 传死字符串的话改 text 变量根本到不了元素，交叉淡入也就没东西可淡。
 	cases := []struct {
 		name  string
 		want  string
-		build func(*ui.Context, string) ui.Element
+		build func(*ui.Signal[string]) ui.Element
 	}{
-		{"Title", "second", Title},
-		{"Subtitle", "second", Subtitle},
-		{"Paragraph", "second", Paragraph},
-		{"Caption", "second", Caption},
-		{"Overline", "SECOND", Overline},
-		{"InlineCode", "second", InlineCode},
+		{"Title", "second", func(t *ui.Signal[string]) ui.Element { return Title(t) }},
+		{"Subtitle", "second", func(t *ui.Signal[string]) ui.Element { return Subtitle(t) }},
+		{"Paragraph", "second", func(t *ui.Signal[string]) ui.Element { return Paragraph(t) }},
+		{"Caption", "second", func(t *ui.Signal[string]) ui.Element { return Caption(t) }},
+		{"Overline", "SECOND", func(t *ui.Signal[string]) ui.Element { return Overline(t) }},
+		{"InlineCode", "second", func(t *ui.Signal[string]) ui.Element { return InlineCode(t) }},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			text := "first"
+			text := ui.NewSignal("first")
 			tt := ui.NewTester(func() { tc.build(text) }, 300, 200)
-			text = "second"
+			text.Set("second")
 			tt.Frame()
 			settles(t, tt, tc.name)
 			if !tt.HasText(tc.want) || tt.HasText("first") || tt.HasText("FIRST") {
@@ -34,13 +37,13 @@ func TestTextTransitions(t *testing.T) {
 }
 
 func TestHeading(t *testing.T) {
-	tt := ui.NewTester(func() {
+	tt := appears(func() {
 		ui.Column().Children(func() {
 			Heading("Highest", 1)
 			Heading("Lowest", 6)
 		})
 	}, 300, 200)
-	settles(t, tt, "Heading")
+	tt.Advance(300 * time.Millisecond)
 	if find(t, tt, "Highest").H <= find(t, tt, "Lowest").H {
 		t.Error("heading levels did not change size")
 	}
@@ -52,7 +55,7 @@ func TestHeading(t *testing.T) {
 func TestTextArrivals(t *testing.T) {
 	cases := []struct {
 		name  string
-		build func(*ui.Context, string) ui.Element
+		build func(string) ui.Element
 	}{
 		{"Display", Display},
 		{"Lead", Lead},
@@ -60,7 +63,8 @@ func TestTextArrivals(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			tt := ui.NewTester(func() { tc.build("Words") }, 300, 200)
+			// 这三件都是 kit.Arrive 的入场件，1.0 只在件「出现」时播，所以要 appears。
+			tt := appears(func() { tc.build("Words") }, 300, 200)
 			settles(t, tt, tc.name)
 			find(t, tt, "Words")
 		})
@@ -68,15 +72,15 @@ func TestTextArrivals(t *testing.T) {
 }
 
 func TestLabel(t *testing.T) {
-	text := "Email"
-	tt := ui.NewTester(func() {
+	text := ui.NewSignal("Email")
+	tt := appears(func() {
 		Label(text, LabelOptions{Required: true})
 	}, 300, 200)
-	settles(t, tt, "Label mark")
+	tt.Advance(300 * time.Millisecond)
 	if !tt.HasText("*") {
 		t.Error("required mark missing")
 	}
-	text = "Account"
+	text.Set("Account")
 	tt.Frame()
 	settles(t, tt, "Label text")
 	find(t, tt, "Account")

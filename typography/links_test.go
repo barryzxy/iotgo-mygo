@@ -9,23 +9,19 @@ import (
 )
 
 func TestTextLink(t *testing.T) {
-	clicks := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		TextLink("Documentation", "https://example.com/docs").OnClick(func() {
-			clicks++
-		})
+		TextLink("Documentation", "https://example.com/docs")
 	}, 400, 200)
 	r := find(t, tt, "Documentation")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	settles(t, tt, "TextLink underline")
 	taps := count(sound.Tap)
 	if err := tt.Click("Documentation"); err != nil {
 		t.Fatal(err)
 	}
 	opened := tt.OpenedURLs()
-	if clicks != 1 || count(sound.Tap) != taps+1 || len(opened) != 1 || opened[0] != "https://example.com/docs" {
-		t.Errorf("clicks %d, cues %d, opened %q", clicks, count(sound.Tap)-taps, opened)
+	if count(sound.Tap) != taps+1 || len(opened) != 1 || opened[0] != "https://example.com/docs" {
+		t.Errorf("cues %d, opened %q", count(sound.Tap)-taps, opened)
 	}
 }
 
@@ -34,7 +30,7 @@ func TestExternalLink(t *testing.T) {
 		ExternalLink("Repository", "https://example.com/repo")
 	}, 400, 200)
 	r := find(t, tt, "Repository")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	settles(t, tt, "ExternalLink hover")
 	taps := count(sound.Tap)
 	if err := tt.Click("Repository"); err != nil {
@@ -47,53 +43,48 @@ func TestExternalLink(t *testing.T) {
 }
 
 func TestAnchorHeading(t *testing.T) {
-	clicks := 0
+	// 不在测试里再挂一次 OnClick：OnClick 是一个字段而不是列表，挂上去会把组件自己
+	// 那份写剪贴板的处理器顶掉。剪贴板与音效本身就证明那一下走到了。
 	tt := ui.NewTester(func() {
-		_, copyAnchor := AnchorHeading("Introduction", "intro")
-		if copyAnchor.Clicked() {
-			clicks++
-		}
+		AnchorHeading("Introduction", "intro")
 	}, 400, 200)
-	settles(t, tt, "AnchorHeading")
 	r := find(t, tt, "Introduction")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	settles(t, tt, "AnchorHeading hash")
 	pops := count(sound.Pop)
 	if err := tt.Click("Copy anchor"); err != nil {
 		t.Fatal(err)
 	}
-	if clicks != 1 || tt.Clipboard() != "#intro" || count(sound.Pop) != pops+1 {
-		t.Errorf("clicks %d, clipboard %q, cues %d", clicks, tt.Clipboard(), count(sound.Pop)-pops)
+	if tt.Clipboard() != "#intro" || count(sound.Pop) != pops+1 {
+		t.Errorf("clipboard %q, cues %d", tt.Clipboard(), count(sound.Pop)-pops)
 	}
 	panics(t, "AnchorHeading anchor", func() { ui.Render(func() { AnchorHeading("Title", "") }, 10, 10, 1) })
 }
 
 func TestFootnote(t *testing.T) {
-	open, changed := false, 0
+	open := ui.NewSignal(false)
+	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Footnote(1, "A supporting note", &open).Changed() {
-			changed++
-		}
+		Footnote(1, "A supporting note", open).OnChange(func() { changed++ })
 	}, 400, 200)
 	opens := count(sound.Open)
 	if err := tt.Click("Footnote 1"); err != nil {
 		t.Fatal(err)
 	}
 	tt.Advance(2 * time.Second)
-	if !open || changed != 1 || count(sound.Open) != opens+1 || !tt.HasText("A supporting note") {
-		t.Errorf("open %v, changed %d, cues %d", open, changed, count(sound.Open)-opens)
+	if !open.Peek() || changed != 1 || count(sound.Open) != opens+1 || !tt.HasText("A supporting note") {
+		t.Errorf("open %v, changed %d, cues %d", open.Peek(), changed, count(sound.Open)-opens)
 	}
-	tt.ClickAt(390, 190)
+	tt.ClickAt(ui.Point{X: 390, Y: 190})
 	tt.Advance(2 * time.Second)
-	if open || changed != 2 || tt.HasText("A supporting note") {
-		t.Errorf("dismissed %v, changed %d, texts %q", open, changed, tt.Texts())
+	if open.Peek() || changed != 2 || tt.HasText("A supporting note") {
+		t.Errorf("dismissed %v, changed %d, texts %q", open.Peek(), changed, tt.Texts())
 	}
 }
 
 func TestLinkValidation(t *testing.T) {
 	panics(t, "TextLink label", func() { ui.Render(func() { TextLink("", "https://example.com") }, 10, 10, 1) })
 	panics(t, "TextLink URL", func() { ui.Render(func() { TextLink("Link", "") }, 10, 10, 1) })
-	panics(t, "Footnote number", func() { ui.Render(func() { Footnote(0, "Note", new(bool)) }, 10, 10, 1) })
+	panics(t, "Footnote number", func() { ui.Render(func() { Footnote(0, "Note", ui.NewSignal(false)) }, 10, 10, 1) })
 	panics(t, "Footnote open", func() { ui.Render(func() { Footnote(1, "Note", nil) }, 10, 10, 1) })
 }

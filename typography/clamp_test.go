@@ -10,16 +10,16 @@ import (
 )
 
 func TestClamp(t *testing.T) {
-	open, changed := false, 0
+	open := ui.NewSignal(false)
+	changed := 0
 	height := float32(0)
 	text := strings.Repeat("many wrapping words ", 20)
 	tt := ui.NewTester(func() {
-		root := Clamp(text, 2, &open, ClampOptions{})
-		height = root.LayoutBounds().H
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if root.Changed() {
-			changed++
-		}
+		root := Clamp(text, 2, open, ClampOptions{})
+		// 视图只装配一轮，LayoutBounds 在那里读一次就定格了；要逐帧看高度怎么弹，
+		// 得把读数挂进绘制回调——它每帧都跑，拿到的是当前盒子。
+		root.DrawOver(func(_ *ui.Painter, r ui.Rect) { height = r.H })
+		root.OnChange(func() { changed++ })
 	}, 240, 500)
 	tt.Frame()
 	closed := height
@@ -35,8 +35,8 @@ func TestClamp(t *testing.T) {
 		t.Errorf("opening height stayed %v", height)
 	}
 	settles(t, tt, "Clamp open")
-	if !open || changed != 1 || count(sound.Toggle) != taps+1 || !tt.HasText("Less") {
-		t.Errorf("open %v, changed %d, cues %d", open, changed, count(sound.Toggle)-taps)
+	if !open.Peek() || changed != 1 || count(sound.Toggle) != taps+1 || !tt.HasText("Less") {
+		t.Errorf("open %v, changed %d, cues %d", open.Peek(), changed, count(sound.Toggle)-taps)
 	}
 	tt.Frame()
 	opened := height
@@ -51,12 +51,14 @@ func TestClamp(t *testing.T) {
 		t.Errorf("closing height %v, want %v to %v", height, closed, opened)
 	}
 	settles(t, tt, "Clamp close")
-	if open || changed != 2 || count(sound.Toggle) != taps+2 || !tt.HasText("More") {
-		t.Errorf("closed %v, changed %d", open, changed)
+	if open.Peek() || changed != 2 || count(sound.Toggle) != taps+2 || !tt.HasText("More") {
+		t.Errorf("closed %v, changed %d", open.Peek(), changed)
 	}
 }
 
 func TestClampValidation(t *testing.T) {
-	panics(t, "Clamp lines", func() { ui.Render(func() { Clamp("Text", 0, new(bool), ClampOptions{}) }, 10, 10, 1) })
+	panics(t, "Clamp lines", func() {
+		ui.Render(func() { Clamp("Text", 0, ui.NewSignal(false), ClampOptions{}) }, 10, 10, 1)
+	})
 	panics(t, "Clamp open", func() { ui.Render(func() { Clamp("Text", 2, nil, ClampOptions{}) }, 10, 10, 1) })
 }

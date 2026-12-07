@@ -10,8 +10,8 @@ import (
 // Mark fades in a search-match highlight.
 func Mark(text string) ui.Element {
 	e := ui.Text(text)
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-	p := e.Keyframes("mark", []ui.Keyframe{{Value: 0}, {At: 160 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
-	// TODO(mygo 1.0): .TextBackground is an attribute now: put s.TextBackground(…) in the element's Style, given a signal or a function of the state
-	return e.Style(s.TextBackground(s.Palette.Warning.Alpha(0.35 * p)))
+	// 淡入的关键帧做一次，值绑进属性：s.TextBackground 收 func() Color，元素自己逐帧跟随，
+	// 直到停在末值 1。旧写法每帧重跑视图去读元素上的关键帧，1.0 已经没有这条路。
+	in := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 160 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+	return e.Style(s.TextBackground(func() s.Color { return s.Palette.Warning.Alpha(0.35 * in.Get()) }))
 }

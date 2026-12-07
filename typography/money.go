@@ -7,10 +7,17 @@ import (
 )
 
 // Money shows a currency code and two decimals.
-func Money(amount float64, currency string) ui.Element {
-	if !finiteNumber(amount) || currency == "" {
+//
+// 同 Number：收 ui.FloatValue，金额跟着信号走，格式化放在取值函数里。币种是调用方
+// 定的标签，不随行情变，仍收字面量。
+func Money[V ui.FloatValue](amount V, currency string) ui.Element {
+	read := kit.ReadNum(amount)
+	if !finiteNumber(read()) || currency == "" {
 		panic("typography: Money needs a finite amount and currency")
 	}
-	text := i18n.FormatNumber(formatLocale(), amount, i18n.NumberOptions{MinFractionDigits: 2, MaxFractionDigits: 2})
-	return kit.Numeric(currency + " " + text)
+	locale := formatLocale()
+	return kit.Numeric(func() string {
+		text := i18n.FormatNumber(locale, read(), i18n.NumberOptions{MinFractionDigits: 2, MaxFractionDigits: 2})
+		return currency + " " + text
+	})
 }

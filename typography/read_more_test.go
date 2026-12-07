@@ -10,16 +10,15 @@ import (
 )
 
 func TestReadMore(t *testing.T) {
-	open, changed := false, 0
+	open := ui.NewSignal(false)
+	changed := 0
 	height := float32(0)
 	text := strings.Repeat("many wrapping words ", 20)
 	tt := ui.NewTester(func() {
-		root := ReadMore(text, 2, &open, ReadMoreOptions{})
-		height = root.LayoutBounds().H
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if root.Changed() {
-			changed++
-		}
+		root := ReadMore(text, 2, open, ReadMoreOptions{})
+		// 同 Clamp：装配一轮读不到展开途中的高度，改在绘制回调里逐帧取。
+		root.DrawOver(func(_ *ui.Painter, r ui.Rect) { height = r.H })
+		root.OnChange(func() { changed++ })
 	}, 240, 500)
 	tt.Frame()
 	closed := height
@@ -32,8 +31,8 @@ func TestReadMore(t *testing.T) {
 		t.Errorf("opening height stayed %v", height)
 	}
 	settles(t, tt, "ReadMore")
-	if !open || changed != 1 || count(sound.Tap) != taps+1 || tt.HasText("Read more") {
-		t.Errorf("open %v, changed %d, cues %d, texts %q", open, changed, count(sound.Tap)-taps, tt.Texts())
+	if !open.Peek() || changed != 1 || count(sound.Tap) != taps+1 || tt.HasText("Read more") {
+		t.Errorf("open %v, changed %d, cues %d, texts %q", open.Peek(), changed, count(sound.Tap)-taps, tt.Texts())
 	}
 	tt.Frame()
 	if height <= closed {
@@ -43,7 +42,7 @@ func TestReadMore(t *testing.T) {
 
 func TestReadMoreValidation(t *testing.T) {
 	panics(t, "ReadMore lines", func() {
-		ui.Render(func() { ReadMore("Text", 0, new(bool), ReadMoreOptions{}) }, 10, 10, 1)
+		ui.Render(func() { ReadMore("Text", 0, ui.NewSignal(false), ReadMoreOptions{}) }, 10, 10, 1)
 	})
 	panics(t, "ReadMore open", func() {
 		ui.Render(func() { ReadMore("Text", 2, nil, ReadMoreOptions{}) }, 10, 10, 1)

@@ -9,18 +9,23 @@ import (
 )
 
 // Duration is a human duration with rolling digits.
-func Duration(d time.Duration) ui.Element {
-	if d < 0 {
+//
+// 同 Number，走 kit.SpanValue：时长是 time.Duration，ui 没给它做并集约束，而进度、
+// 运行时长这些恰恰是每帧都在涨的信号。
+func Duration[V kit.SpanValue](d V) ui.Element {
+	read := kit.ReadSpan(d)
+	if read() < 0 {
 		panic("typography: Duration must be non-negative")
 	}
-	var text string
-	switch {
-	case d >= time.Hour:
-		text = fmt.Sprintf("%dh %dm", d/time.Hour, (d%time.Hour)/time.Minute)
-	case d >= time.Minute:
-		text = fmt.Sprintf("%dm %ds", d/time.Minute, (d%time.Minute)/time.Second)
-	default:
-		text = fmt.Sprintf("%ds", d/time.Second)
-	}
-	return kit.Numeric(text)
+	return kit.Numeric(func() string {
+		d := read()
+		switch {
+		case d >= time.Hour:
+			return fmt.Sprintf("%dh %dm", d/time.Hour, (d%time.Hour)/time.Minute)
+		case d >= time.Minute:
+			return fmt.Sprintf("%dm %ds", d/time.Minute, (d%time.Minute)/time.Second)
+		default:
+			return fmt.Sprintf("%ds", d/time.Second)
+		}
+	})
 }

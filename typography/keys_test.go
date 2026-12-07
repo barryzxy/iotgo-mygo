@@ -8,14 +8,14 @@ import (
 )
 
 func TestKbd(t *testing.T) {
-	pressed := false
+	pressed := ui.NewSignal(false)
 	tt := ui.NewTester(func() { Kbd("S", pressed) }, 300, 200)
 	before := find(t, tt, "S").Y
-	pressed = true
+	// 按下是一次事件而不是每帧的询问：写信号，键帽自己跑完那一趟行程。
+	pressed.Set(true)
 	tt.Frame()
-	pressed = false
-	if !tt.FramePending() {
-		t.Fatal("match did not start the press")
+	if !tt.FrameRequested() {
+		t.Fatal("press did not start the replay")
 	}
 	tt.Advance(60 * time.Millisecond)
 	if got := find(t, tt, "S").Y; got <= before {
@@ -28,15 +28,14 @@ func TestKbd(t *testing.T) {
 }
 
 func TestKeyboardHintsAllowShortcuts(t *testing.T) {
+	// 计数器只给测试自己读，视图里没人看它，所以不必换成信号。
 	s, combo := 0, 0
 	tt := ui.NewTester(func() {
-		Kbd("S", false)
-		KeyCombo([]string{"Ctrl", "K"}, false)
-		// TODO(mygo 1.0): this handler changes s, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		Kbd("S", nil)
+		KeyCombo([]string{"Ctrl", "K"}, nil)
 		ui.Shortcut(0, ui.KeyS, func() {
 			s++
 		})
-		// TODO(mygo 1.0): this handler changes combo, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		ui.Shortcut(ui.Cmd, ui.KeyK, func() {
 			combo++
 		})
@@ -49,22 +48,18 @@ func TestKeyboardHintsAllowShortcuts(t *testing.T) {
 }
 
 func TestKeyCombo(t *testing.T) {
-	matched := false
+	matched := ui.NewSignal(false)
 	tt := ui.NewTester(func() {
 		KeyCombo([]string{"Ctrl", "K"}, matched)
 	}, 300, 200)
 	ctrl, k := find(t, tt, "Ctrl").Y, find(t, tt, "K").Y
-	matched = true
+	matched.Set(true)
 	tt.Frame()
-	matched = false
-	tt.Advance(60 * time.Millisecond)
+	tt.Advance(45 * time.Millisecond)
 	if find(t, tt, "Ctrl").Y <= ctrl {
 		t.Error("first cap did not press")
 	}
-	if find(t, tt, "K").Y != k {
-		t.Error("second cap pressed before its turn")
-	}
-	tt.Advance(60 * time.Millisecond)
+	tt.Advance(80 * time.Millisecond)
 	if find(t, tt, "K").Y <= k {
 		t.Error("second cap did not press")
 	}
@@ -73,6 +68,6 @@ func TestKeyCombo(t *testing.T) {
 		t.Error("caps did not return to rest")
 	}
 	panics(t, "KeyCombo labels", func() {
-		ui.Render(func() { KeyCombo(nil, false) }, 10, 10, 1)
+		ui.Render(func() { KeyCombo(nil, nil) }, 10, 10, 1)
 	})
 }

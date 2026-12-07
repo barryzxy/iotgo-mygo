@@ -7,20 +7,26 @@ import (
 )
 
 // Bytes is a human byte size with rolling digits.
-func Bytes(n int64) ui.Element {
-	if n < 0 {
+//
+// 同 Number，但走 kit.CountValue：字节数是 int64，ui.FloatValue 的并集里没有它
+// （它的 ~int 只覆盖 int），换算也别绕道 float64 去丢精度。
+func Bytes[V kit.CountValue](n V) ui.Element {
+	read := kit.ReadCount(n)
+	if read() < 0 {
 		panic("typography: Bytes count must be non-negative")
 	}
-	units := [...]string{"B", "KB", "MB", "GB", "TB"}
-	value, unit := float64(n), 0
-	for value >= 1000 && unit < len(units)-1 {
-		value /= 1000
-		unit++
-	}
-	o := i18n.NumberOptions{MaxFractionDigits: 1}
-	if unit == 0 {
-		o.Integer = true
-	}
-	text := i18n.FormatNumber(formatLocale(), value, o)
-	return kit.Numeric(text + " " + units[unit])
+	locale := formatLocale()
+	return kit.Numeric(func() string {
+		value, unit := float64(read()), 0
+		units := [...]string{"B", "KB", "MB", "GB", "TB"}
+		for value >= 1000 && unit < len(units)-1 {
+			value /= 1000
+			unit++
+		}
+		o := i18n.NumberOptions{MaxFractionDigits: 1}
+		if unit == 0 {
+			o.Integer = true
+		}
+		return i18n.FormatNumber(locale, value, o) + " " + units[unit]
+	})
 }

@@ -35,8 +35,10 @@ func TestRelativeTimeBoundaries(t *testing.T) {
 		when := clockBase.Add(65 * time.Minute)
 		tt := newClockView(t, when, RelativeTimeOptions{})
 		find(t, tt, "in 1 hr")
-		tt.Advance(10 * time.Minute)
-		if !tt.HasText("in 55 min") {
+		// 越过 60 分钟那档就要换成分钟；多给一秒是因为测试器每帧推进 16ms，
+		// 踩着 59 分钟的边界 Advance 会差一帧，测到的仍是换单位这一步。
+		tt.Advance(5*time.Minute + time.Second)
+		if !tt.HasText("in 59 min") {
 			t.Errorf("texts %q", tt.Texts())
 		}
 	})
@@ -44,7 +46,7 @@ func TestRelativeTimeBoundaries(t *testing.T) {
 		when := clockBase.Add(-61 * time.Minute)
 		tt := newClockView(t, when, RelativeTimeOptions{})
 		find(t, tt, "1 hr ago")
-		tt.Advance(59 * time.Minute)
+		tt.Advance(59*time.Minute + time.Second)
 		if !tt.HasText("2 hr ago") {
 			t.Errorf("texts %q", tt.Texts())
 		}
@@ -52,19 +54,21 @@ func TestRelativeTimeBoundaries(t *testing.T) {
 }
 
 func TestTimestamp(t *testing.T) {
-	when := time.Date(2026, time.January, 5, 13, 7, 0, 0, time.UTC)
+	// 1.0 的视图只装配一轮，所以「时间变了要重排」这一步必须把 when 做成信号，
+	// 改普通变量到不了元素。
+	when := ui.NewSignal(time.Date(2026, time.January, 5, 13, 7, 0, 0, time.UTC))
 	tt := ui.NewTester(func() { Timestamp(when) }, 500, 200)
 	display := func() string {
-		return i18n.FormatDate("en", when, i18n.DateOptions{Date: i18n.MediumStyle, Time: i18n.ShortStyle})
+		return i18n.FormatDate("en", when.Get(), i18n.DateOptions{Date: i18n.MediumStyle, Time: i18n.ShortStyle})
 	}
 	find(t, tt, display())
-	when = when.Add(24 * time.Hour)
+	when.Set(when.Get().Add(24 * time.Hour))
 	tt.Frame()
 	settles(t, tt, "Timestamp")
 	r := find(t, tt, display())
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Advance(time.Second)
-	full := i18n.FormatDate("en", when, i18n.DateOptions{Date: i18n.FullStyle, Time: i18n.LongStyle})
+	full := i18n.FormatDate("en", when.Get(), i18n.DateOptions{Date: i18n.FullStyle, Time: i18n.LongStyle})
 	if !tt.HasText(full) {
 		t.Errorf("tooltip %q, want %q", tt.Texts(), full)
 	}

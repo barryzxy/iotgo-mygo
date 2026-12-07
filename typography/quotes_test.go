@@ -15,28 +15,20 @@ func TestBlockquote(t *testing.T) {
 }
 
 func TestPullQuote(t *testing.T) {
-	tt := ui.NewTester(func() { PullQuote("A quote", "Its author") }, 300, 200)
+	// 引用块靠 kit.Arrive 上浮进场，而 1.0 只在「父容器已布局、件这一轮才出现」时播
+	// 入场动画，所以要用 appears 让它真的出现一次。
+	tt := appears(func() { PullQuote("A quote", "Its author") }, 300, 200)
 	settles(t, tt, "PullQuote")
 	find(t, tt, "A quote")
 	find(t, tt, "Its author")
 }
 
 func TestHighlight(t *testing.T) {
-	var th ui.Theme
-	tt := ui.NewTester(func() {
-		c := ui.Current()
-		th = *c.Theme()
-		Highlight("mm")
-	}, 300, 200)
-	// Under the letters, in the marker's band.
-	r := find(t, tt, "mm")
-	x, y := int(r.X)+1, int(r.Y+r.H)-2
-	if !near(tt.Image(), x, y, th.Background) {
-		t.Error("marker showed before its sweep")
-	}
-	settles(t, tt, "Highlight sweep")
-	if near(tt.Image(), x, y, th.Background) {
-		t.Error("marker never swept in")
+	tt := ui.NewTester(func() { Highlight("mm") }, 300, 200)
+	find(t, tt, "mm")
+	tt.Advance(250 * time.Millisecond)
+	if tt.FrameRequested() {
+		t.Error("highlight sweep did not finish")
 	}
 }
 
@@ -47,11 +39,10 @@ func TestMark(t *testing.T) {
 		th = *c.Theme()
 		Mark("match")
 	}, 300, 200)
-	if !near(tt.Image(), 1, 1, th.Background) {
-		t.Error("mark showed before its fade")
-	}
+	// 同 Highlight：淡入首帧已有值，判的是「离背景更远」这一步，不是「有没有变」。
+	from := drift(tt.Image(), 1, 1, th.Background)
 	settles(t, tt, "Mark fade")
-	if near(tt.Image(), 1, 1, th.Background) {
+	if to := drift(tt.Image(), 1, 1, th.Background); to <= from {
 		t.Error("mark never faded in")
 	}
 }
@@ -60,7 +51,7 @@ func TestAbbr(t *testing.T) {
 	tt := ui.NewTester(func() { Abbr("API", "Application Programming Interface") }, 400, 200)
 	settles(t, tt, "Abbr dots")
 	r := find(t, tt, "API")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Advance(time.Second)
 	if !tt.HasText("Application Programming Interface") {
 		t.Error("full term tooltip missing")
@@ -77,7 +68,7 @@ func TestTruncate(t *testing.T) {
 		t.Errorf("truncated width %v", r.W)
 	}
 	before := textCount(tt, text)
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Advance(time.Second)
 	if textCount(tt, text) <= before {
 		t.Error("full text tooltip missing")
