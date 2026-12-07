@@ -313,3 +313,46 @@ func TestPropertyGrid(t *testing.T) {
 		render(func(c *ui.Context) { v := 5; PropertyGrid(c, "x", []Property{{Name: "n", Value: &v}}) })
 	})
 }
+
+// TestTreeDragRows checks a row dragged onto another: the value that lands is
+// the one the host handed Drag, only the rows that said they take it answer,
+// and the press that dragged a row is not also a click on it.
+func TestTreeDragRows(t *testing.T) {
+	items := []Item{
+		{Key: "p1", Name: "Alpha"},
+		{Key: "p2", Name: "Beta"},
+		{Key: "n1", Name: "Note"},
+	}
+	var dropped []string
+	var open ui.Selection[string]
+	chosen := ""
+	tt := ui.NewTester(func(c *ui.Context) {
+		Tree(c, "Notes", items, &open, &chosen, TreeOptions{
+			Drag: func(key string) any {
+				if key == "n1" {
+					return "carry"
+				}
+				return nil
+			},
+			Takes: func(key string, v any) bool { return key == "p1" },
+			Drop:  func(key string, v any) { dropped = append(dropped, key+":"+v.(string)) },
+		})
+	}, 400, 400)
+	// Beta takes nothing, so the row must stay silent rather than guess.
+	drag(tt, find(t, tt, "Note"), find(t, tt, "Beta"), 0)
+	if len(dropped) != 0 {
+		t.Fatalf("dropped on a row that takes nothing: %v", dropped)
+	}
+	drag(tt, find(t, tt, "Note"), find(t, tt, "Alpha"), 0)
+	if len(dropped) != 1 || dropped[0] != "p1:carry" {
+		t.Fatalf("dropped %v, want the value on the row that took it", dropped)
+	}
+	if chosen != "" {
+		t.Errorf("the drag also chose %q", chosen)
+	}
+	// A row with nothing to drag still answers the click it always did.
+	click(t, tt, "Beta")
+	if chosen != "p2" {
+		t.Errorf("click after the drags: chose %q", chosen)
+	}
+}

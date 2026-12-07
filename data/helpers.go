@@ -96,10 +96,17 @@ func head(c *ui.Context, root ui.Element, component string, cols []Column, sort 
 	})
 }
 
-// branch is a tree row: indent, arrow, content.
-func branch(c *ui.Context, root ui.Element, component, expand, path string, depth int, kids bool, open *ui.Selection[string], content func()) {
+// branch is a tree row: indent, arrow, content. decorate gets the row
+// itself before its content is built, to mark it as a drag source or a
+// drop target; nil leaves the row as it is.
+func branch(c *ui.Context, root ui.Element, component, expand, path string, depth int, kids bool, open *ui.Selection[string],
+	decorate func(ui.Element), content func()) {
 	t := c.Theme()
-	ui.Row(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Padding(0, t.Space(1), 0, t.Space(1)+t.Space(4)*float32(depth)).Children(func() {
+	row := ui.Row(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Padding(0, t.Space(1), 0, t.Space(1)+t.Space(4)*float32(depth))
+	if decorate != nil {
+		decorate(row)
+	}
+	row.Children(func() {
 		if !kids {
 			ui.Box(c).Size(t.Space(6), t.Space(6)).Shrink(0)
 		} else {

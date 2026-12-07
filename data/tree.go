@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/ui"
 )
@@ -52,6 +53,17 @@ type TreeOptions struct {
 	// is more than choosing it; a chooser wants the choice alone and leaves
 	// this nil, and the tree then opens and shuts the folder itself.
 	Tap func(key string)
+	// Drag names the value a row carries when the pointer drags it out;
+	// nil leaves that row where it stands. The host chooses what that
+	// value is, and gets it back at Drop.
+	Drag func(key string) any
+	// Takes says whether a row accepts a value: it gates both the row's
+	// highlight and the drop itself, so a row that refuses never answers.
+	// nil takes whatever Drag handed out.
+	Takes func(key string, v any) bool
+	// Drop hands the host a value let go over one of its rows. The row
+	// already said it takes that value, so the host need not re-check.
+	Drop func(key string, v any)
 	// RowPadding is the row's inset. A tree is denser than a list, so the
 	// default is theme.InsetBar and not InsetRow.
 	RowPadding theme.Inset
@@ -143,8 +155,37 @@ func Tree(c *ui.Context, label string, items []Item, open *ui.Selection[string],
 				break
 			}
 		}
-		// A row borrows its indent and arrow from the helper every tree here
-		// uses; everything after the arrow belongs to the row itself.
+		// A row is a source and a target at once. The kernel gives a dragged
+		// value to the innermost element that asked for its type, so both
+		// DragOver and Drop are read every frame, hover or no hover.
+		decorate := func(it Item) func(ui.Element) {
+			if o.Drag == nil && o.Drop == nil {
+				return nil
+			}
+			return func(row ui.Element) {
+				if o.Drag != nil {
+					if v := o.Drag(it.Key); v != nil {
+						row.Drag(v)
+					}
+				}
+				if o.Drop == nil {
+					return
+				}
+				over, held := ui.DragOver[any](row)
+				wants := func(v any) bool { return o.Takes == nil || o.Takes(it.Key, v) }
+				if held && wants(over) {
+					row.Border(1, t.Accent).Radius(t.Radius)
+				}
+				// The kernel hands a value to the innermost row asking for
+				// its type, so a row's own refusal is checked here: the drag
+				// ends as the miss it was instead of landing on it.
+				if v, ok := ui.Drop[any](row); ok && wants(v) {
+					o.Drop(it.Key, v)
+					root.SetChanged()
+					sound.Play(sound.Drop)
+				}
+			}
+		}
 		list := VirtualList(c.Key(label), label, len(rows), &at, func(i int) {
 			it := rows[i].item
 			glyph := it.Icon
@@ -156,9 +197,11 @@ func Tree(c *ui.Context, label string, items []Item, open *ui.Selection[string],
 				}
 			}
 			// Kids counts as well: a shut folder whose children the host did
-			// not carry this frame still has to say it can be opened.
+			// not carry this frame still has to say it can be opened. A row
+			// borrows its indent and arrow from the helper every tree here
+			// uses; everything after the arrow belongs to the row itself.
 			branch(c, root, "Tree", fmt.Sprintf(o.Expand, it.Name), it.Key, rows[i].depth,
-				it.foldable(), open, func() {
+				it.foldable(), open, decorate(it), func() {
 					text := ui.Row(c).Grow(1).MinWidth(0).Gap(t.Space(2)).AlignItems(ui.Center)
 					if o.RowHeight > 0 {
 						text.Height(o.RowHeight)
