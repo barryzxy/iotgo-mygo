@@ -49,6 +49,7 @@ func TestDiffText(t *testing.T) {
 	if !tt.HasText("gone") || !tt.HasText("added") || tt.HasText("remove me") || tt.HasText("add me") {
 		t.Errorf("texts %q", tt.Texts())
 	}
+	quiet(t, tt)
 }
 
 func TestDiffTextAppearance(t *testing.T) {
@@ -61,6 +62,7 @@ func TestDiffTextAppearance(t *testing.T) {
 	}
 	tt.Advance(2 * time.Second)
 	find(t, tt, "new")
+	quiet(t, tt)
 }
 
 func TestMonogram(t *testing.T) {
@@ -79,6 +81,7 @@ func TestRuby(t *testing.T) {
 	if find(t, tt, "reading").Y >= find(t, tt, "base").Y {
 		t.Error("annotation is not above the base")
 	}
+	quiet(t, tt)
 }
 
 func TestLoadingDots(t *testing.T) {
@@ -91,4 +94,5 @@ func TestLoadingDots(t *testing.T) {
 	if !tt.FrameRequested() {
 		t.Error("dots stopped their loop")
 	}
+	quiet(t, tt)
 }

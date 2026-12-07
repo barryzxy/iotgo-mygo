@@ -25,6 +25,7 @@ func TestKbd(t *testing.T) {
 	if got := find(t, tt, "S").Y; got != before {
 		t.Errorf("cap rests at %v, want %v", got, before)
 	}
+	quiet(t, tt)
 }
 
 func TestKeyboardHintsAllowShortcuts(t *testing.T) {
@@ -45,6 +46,7 @@ func TestKeyboardHintsAllowShortcuts(t *testing.T) {
 	if s != 1 || combo != 1 {
 		t.Errorf("application actions: S %d, combo %d", s, combo)
 	}
+	quiet(t, tt)
 }
 
 func TestKeyCombo(t *testing.T) {
@@ -70,4 +72,5 @@ func TestKeyCombo(t *testing.T) {
 	panics(t, "KeyCombo labels", func() {
 		ui.Render(func() { KeyCombo(nil, nil) }, 10, 10, 1)
 	})
+	quiet(t, tt)
 }

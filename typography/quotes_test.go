@@ -12,6 +12,7 @@ func TestBlockquote(t *testing.T) {
 	tt := ui.NewTester(func() { Blockquote("Quoted words") }, 300, 200)
 	settles(t, tt, "Blockquote bar")
 	find(t, tt, "Quoted words")
+	quiet(t, tt)
 }
 
 func TestPullQuote(t *testing.T) {
@@ -30,6 +31,7 @@ func TestHighlight(t *testing.T) {
 	if tt.FrameRequested() {
 		t.Error("highlight sweep did not finish")
 	}
+	quiet(t, tt)
 }
 
 func TestMark(t *testing.T) {
@@ -45,6 +47,7 @@ func TestMark(t *testing.T) {
 	if to := drift(tt.Image(), 1, 1, th.Background); to <= from {
 		t.Error("mark never faded in")
 	}
+	quiet(t, tt)
 }
 
 func TestAbbr(t *testing.T) {
@@ -56,6 +59,7 @@ func TestAbbr(t *testing.T) {
 	if !tt.HasText("Application Programming Interface") {
 		t.Error("full term tooltip missing")
 	}
+	quiet(t, tt)
 }
 
 func TestTruncate(t *testing.T) {
@@ -73,4 +77,5 @@ func TestTruncate(t *testing.T) {
 	if textCount(tt, text) <= before {
 		t.Error("full text tooltip missing")
 	}
+	quiet(t, tt)
 }

@@ -22,6 +22,7 @@ func TestNumber(t *testing.T) {
 	for _, bad := range []float64{math.NaN(), math.Inf(1)} {
 		panics(t, "Number", func() { ui.Render(func() { Number(bad) }, 10, 10, 1) })
 	}
+	quiet(t, tt)
 }
 
 func TestMoney(t *testing.T) {
@@ -34,6 +35,7 @@ func TestMoney(t *testing.T) {
 	find(t, tt, "USD 5.00")
 	panics(t, "Money currency", func() { ui.Render(func() { Money(1, "") }, 10, 10, 1) })
 	panics(t, "Money NaN", func() { ui.Render(func() { Money(math.NaN(), "USD") }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestPercent(t *testing.T) {
@@ -45,6 +47,7 @@ func TestPercent(t *testing.T) {
 	settles(t, tt, "Percent")
 	find(t, tt, "-50%")
 	panics(t, "Percent NaN", func() { ui.Render(func() { Percent(math.NaN()) }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestBytes(t *testing.T) {
@@ -56,6 +59,7 @@ func TestBytes(t *testing.T) {
 	settles(t, tt, "Bytes")
 	find(t, tt, "2 MB")
 	panics(t, "Bytes negative", func() { ui.Render(func() { Bytes(int64(-1)) }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestDuration(t *testing.T) {
@@ -67,4 +71,5 @@ func TestDuration(t *testing.T) {
 	settles(t, tt, "Duration")
 	find(t, tt, "1m 30s")
 	panics(t, "Duration negative", func() { ui.Render(func() { Duration(-time.Second) }, 10, 10, 1) })
+	quiet(t, tt)
 }

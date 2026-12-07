@@ -27,7 +27,7 @@ func finiteNumber(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 // i18n 的写法显示出来——看得见总比崩了强。
 func Number[V ui.FloatValue](value V) ui.Element {
 	read := kit.ReadNum(value)
-	if !finiteNumber(read()) {
+	if !finiteNumber(once(value, read)) {
 		panic("typography: Number value must be finite")
 	}
 	locale := formatLocale()

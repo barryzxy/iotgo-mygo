@@ -12,7 +12,7 @@ import (
 // （它的 ~int 只覆盖 int），换算也别绕道 float64 去丢精度。
 func Bytes[V kit.CountValue](n V) ui.Element {
 	read := kit.ReadCount(n)
-	if read() < 0 {
+	if once(n, read) < 0 {
 		panic("typography: Bytes count must be non-negative")
 	}
 	locale := formatLocale()

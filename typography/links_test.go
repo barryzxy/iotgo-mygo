@@ -15,7 +15,7 @@ func TestTextLink(t *testing.T) {
 	r := find(t, tt, "Documentation")
 	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	settles(t, tt, "TextLink underline")
-	taps := count(sound.Tap)
+	taps := fresh(sound.Tap)
 	if err := tt.Click("Documentation"); err != nil {
 		t.Fatal(err)
 	}
@@ -23,6 +23,7 @@ func TestTextLink(t *testing.T) {
 	if count(sound.Tap) != taps+1 || len(opened) != 1 || opened[0] != "https://example.com/docs" {
 		t.Errorf("cues %d, opened %q", count(sound.Tap)-taps, opened)
 	}
+	quiet(t, tt)
 }
 
 func TestExternalLink(t *testing.T) {
@@ -32,7 +33,7 @@ func TestExternalLink(t *testing.T) {
 	r := find(t, tt, "Repository")
 	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	settles(t, tt, "ExternalLink hover")
-	taps := count(sound.Tap)
+	taps := fresh(sound.Tap)
 	if err := tt.Click("Repository"); err != nil {
 		t.Fatal(err)
 	}
@@ -40,6 +41,7 @@ func TestExternalLink(t *testing.T) {
 	if count(sound.Tap) != taps+1 || len(opened) != 1 || opened[0] != "https://example.com/repo" {
 		t.Errorf("cues %d, opened %q", count(sound.Tap)-taps, opened)
 	}
+	quiet(t, tt)
 }
 
 func TestAnchorHeading(t *testing.T) {
@@ -51,7 +53,7 @@ func TestAnchorHeading(t *testing.T) {
 	r := find(t, tt, "Introduction")
 	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	settles(t, tt, "AnchorHeading hash")
-	pops := count(sound.Pop)
+	pops := fresh(sound.Pop)
 	if err := tt.Click("Copy anchor"); err != nil {
 		t.Fatal(err)
 	}
@@ -59,6 +61,7 @@ func TestAnchorHeading(t *testing.T) {
 		t.Errorf("clipboard %q, cues %d", tt.Clipboard(), count(sound.Pop)-pops)
 	}
 	panics(t, "AnchorHeading anchor", func() { ui.Render(func() { AnchorHeading("Title", "") }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestFootnote(t *testing.T) {
@@ -67,7 +70,7 @@ func TestFootnote(t *testing.T) {
 	tt := ui.NewTester(func() {
 		Footnote(1, "A supporting note", open).OnChange(func() { changed++ })
 	}, 400, 200)
-	opens := count(sound.Open)
+	opens := fresh(sound.Open)
 	if err := tt.Click("Footnote 1"); err != nil {
 		t.Fatal(err)
 	}
@@ -80,6 +83,7 @@ func TestFootnote(t *testing.T) {
 	if open.Peek() || changed != 2 || tt.HasText("A supporting note") {
 		t.Errorf("dismissed %v, changed %d, texts %q", open.Peek(), changed, tt.Texts())
 	}
+	quiet(t, tt)
 }
 
 func TestLinkValidation(t *testing.T) {

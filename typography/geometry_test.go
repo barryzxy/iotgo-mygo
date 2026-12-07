@@ -15,6 +15,7 @@ func TestInlineCodeHugsText(t *testing.T) {
 	if width >= 300 {
 		t.Errorf("code pill stretched to %v", width)
 	}
+	quiet(t, tt)
 }
 
 func TestHighlightHugsText(t *testing.T) {
@@ -26,6 +27,7 @@ func TestHighlightHugsText(t *testing.T) {
 	if width >= 300 {
 		t.Errorf("highlight stretched to %v", width)
 	}
+	quiet(t, tt)
 }
 
 func TestAbbrHugsText(t *testing.T) {
@@ -37,4 +39,5 @@ func TestAbbrHugsText(t *testing.T) {
 	if width >= 300 {
 		t.Errorf("abbreviation stretched to %v", width)
 	}
+	quiet(t, tt)
 }

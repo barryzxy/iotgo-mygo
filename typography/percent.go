@@ -13,7 +13,7 @@ import (
 // 重跑，所以它也得做成绑定——否则数字滚到新档位，颜色还停在第一次那一档。
 func Percent[V ui.FloatValue](value V) ui.Element {
 	read := kit.ReadNum(value)
-	if !finiteNumber(read()) {
+	if !finiteNumber(once(value, read)) {
 		panic("typography: Percent value must be finite")
 	}
 	locale := formatLocale()

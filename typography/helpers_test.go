@@ -78,6 +78,28 @@ func count(cue sound.Cue) int {
 	return n
 }
 
+// fresh 在空记录上取基线：只保留最近 32 条，历史满了以后新按下的一条会把
+// 最旧的一条挤掉，差值看起来就成了 0，像是根本没响。
+func fresh(cue sound.Cue) int {
+	sound.ResetRecent()
+	return count(cue)
+}
+
+// quiet 是 1.0 UI 测试的常设关卡：没有 watcher 的读、再也跑不到第二次的
+// effect、写不属于自己信号，都要在这里拦下。
+func quiet(t *testing.T, tt *ui.Tester) {
+	t.Helper()
+	if got := tt.Untracked(); len(got) != 0 {
+		t.Errorf("untracked reads: %v", got)
+	}
+	if got := tt.StaticEffects(); len(got) != 0 {
+		t.Errorf("effects that never run again: %v", got)
+	}
+	if got := tt.OwnedWrites(); len(got) != 0 {
+		t.Errorf("writes to signals not owned: %v", got)
+	}
+}
+
 func panics(t *testing.T, what string, fn func()) {
 	t.Helper()
 	defer func() {

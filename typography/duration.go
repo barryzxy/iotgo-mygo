@@ -14,7 +14,7 @@ import (
 // 运行时长这些恰恰是每帧都在涨的信号。
 func Duration[V kit.SpanValue](d V) ui.Element {
 	read := kit.ReadSpan(d)
-	if read() < 0 {
+	if once(d, read) < 0 {
 		panic("typography: Duration must be non-negative")
 	}
 	return kit.Numeric(func() string {

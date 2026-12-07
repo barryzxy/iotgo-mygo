@@ -12,7 +12,7 @@ import (
 // 定的标签，不随行情变，仍收字面量。
 func Money[V ui.FloatValue](amount V, currency string) ui.Element {
 	read := kit.ReadNum(amount)
-	if !finiteNumber(read()) || currency == "" {
+	if !finiteNumber(once(amount, read)) || currency == "" {
 		panic("typography: Money needs a finite amount and currency")
 	}
 	locale := formatLocale()

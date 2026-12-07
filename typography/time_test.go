@@ -72,4 +72,5 @@ func TestTimestamp(t *testing.T) {
 	if !tt.HasText(full) {
 		t.Errorf("tooltip %q, want %q", tt.Texts(), full)
 	}
+	quiet(t, tt)
 }

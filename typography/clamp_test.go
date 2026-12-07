@@ -26,7 +26,7 @@ func TestClamp(t *testing.T) {
 	if closed <= 0 {
 		t.Fatal("clamp has no closed height")
 	}
-	taps := count(sound.Toggle)
+	taps := fresh(sound.Toggle)
 	if err := tt.Click("More"); err != nil {
 		t.Fatal(err)
 	}
@@ -54,6 +54,7 @@ func TestClamp(t *testing.T) {
 	if open.Peek() || changed != 2 || count(sound.Toggle) != taps+2 || !tt.HasText("More") {
 		t.Errorf("closed %v, changed %d", open.Peek(), changed)
 	}
+	quiet(t, tt)
 }
 
 func TestClampValidation(t *testing.T) {

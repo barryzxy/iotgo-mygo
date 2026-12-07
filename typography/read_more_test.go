@@ -22,7 +22,7 @@ func TestReadMore(t *testing.T) {
 	}, 240, 500)
 	tt.Frame()
 	closed := height
-	taps := count(sound.Tap)
+	taps := fresh(sound.Tap)
 	if err := tt.Click("Read more"); err != nil {
 		t.Fatal(err)
 	}
@@ -38,6 +38,7 @@ func TestReadMore(t *testing.T) {
 	if height <= closed {
 		t.Errorf("opened height %v, closed %v", height, closed)
 	}
+	quiet(t, tt)
 }
 
 func TestReadMoreValidation(t *testing.T) {

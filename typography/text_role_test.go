@@ -29,6 +29,7 @@ func TestTextRoleScale(t *testing.T) {
 	if code <= small {
 		t.Errorf("code %v did not outsize the small role %v", code, small)
 	}
+	quiet(t, tt)
 }
 
 // TestTextLines checks Lines caps wrapped text while an uncapped run of the
@@ -80,4 +81,5 @@ func TestTextPlain(t *testing.T) {
 	if !tt.HasText("body") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
+	quiet(t, tt)
 }
