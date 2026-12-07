@@ -27,8 +27,13 @@ func Vignette(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	k := phase(root, 6*time.Second)
-	strength := 0.7 + 0.3*float32(math.Cos(2*math.Pi*float64(k)))
-	o := shader.Options{Radius: t.Radius, Uniforms: map[string]any{"Edge": kit.Shade(0.4), "Strength": strength}}
-	return root.Children(content).DrawOver(func(p *ui.Painter, r ui.Rect) { shade.Draw(p, r, o) })
+	start := mounted()
+	// Strength 是每帧的相位，Options 建在 DrawOver 回调里（docs/ui/shaders.md）；回调写成
+	// 一行体就取不到每帧的值，所以顺手拆开。
+	return root.Children(content).DrawOver(func(p *ui.Painter, r ui.Rect) {
+		k := phase(p, start, 6*time.Second)
+		strength := 0.7 + 0.3*float32(math.Cos(2*math.Pi*float64(k)))
+		o := shader.Options{Radius: t.Radius, Uniforms: map[string]any{"Edge": kit.Shade(0.4), "Strength": strength}}
+		shade.Draw(p, r, o)
+	})
 }

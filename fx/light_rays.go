@@ -14,9 +14,10 @@ func LightRays(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	k := float64(phase(root, 8*time.Second))
+	start := mounted()
 	const n = 7
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		k := float64(phase(p, start, 8*time.Second))
 		far := float32(math.Hypot(float64(r.W), float64(r.H)))
 		for i := range n {
 			mid := (10 + 70*float64(i)/(n-1) + 3*math.Sin(2*math.Pi*(k+float64(i)/n))) * math.Pi / 180

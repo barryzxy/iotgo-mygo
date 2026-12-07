@@ -13,10 +13,11 @@ func Meteors(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	k := phase(root, 4*time.Second)
+	start := mounted()
 	tail := t.Space(16)
 	const n, parts = 5, 6
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		k := phase(p, start, 4*time.Second)
 		run := r.W + r.H + tail
 		for i := range n {
 			d := fract(rnd(i, 1)+k) * run

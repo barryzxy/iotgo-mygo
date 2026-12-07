@@ -13,10 +13,11 @@ func Aurora(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	k := float64(phase(root, 12*time.Second))
+	start := mounted()
 	cols := palette(t)[:3]
 	amp, step := t.Space(5), t.Space(2)
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		k := float64(phase(p, start, 12*time.Second))
 		for i, col := range cols {
 			base := r.Y + r.H*(0.25+0.15*float32(i))
 			var band ui.Path

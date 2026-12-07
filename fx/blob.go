@@ -14,9 +14,10 @@ func Blob(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	k := 2 * math.Pi * float64(phase(root, 10*time.Second))
+	start := mounted()
 	const n = 48
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		k := 2 * math.Pi * float64(phase(p, start, 10*time.Second))
 		cx, cy, base := r.X+r.W/2, r.Y+r.H/2, min(r.W, r.H)*0.32
 		var blob ui.Path
 		for j := range n {

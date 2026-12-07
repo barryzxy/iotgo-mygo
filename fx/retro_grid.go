@@ -13,10 +13,11 @@ func RetroGrid(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	k := phase(root, 2*time.Second)
+	start := mounted()
 	gap := t.Space(12)
 	const rows = 10
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		k := phase(p, start, 2*time.Second)
 		horizon, cx := r.Y+r.H*0.4, r.X+r.W/2
 		depth := r.Y + r.H - horizon
 		for i := range rows {

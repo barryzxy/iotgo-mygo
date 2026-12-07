@@ -14,9 +14,10 @@ func Snowfall(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	k := phase(root, 12*time.Second)
+	start := mounted()
 	const n = 50
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		k := phase(p, start, 12*time.Second)
 		for i := range n {
 			fall := float32(1 + int(rnd(i, 1)*3))
 			y := fract(rnd(i, 2) + fall*k)

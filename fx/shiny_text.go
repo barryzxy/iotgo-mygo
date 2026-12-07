@@ -27,9 +27,12 @@ func ShinyText(text string) ui.Element {
 	s := headline(text)
 
 	e := filled(s)
-	at := -0.2 + 1.4*phase(e, 2500*time.Millisecond)
-	o := shader.Options{Uniforms: map[string]any{"Base": style.Palette.TextMuted, "Glint": style.Palette.Text, "At": at}}
+	start := mounted()
+	// uniform 每帧不同，所以 Options 建在 Draw 回调里（docs/ui/shaders.md）：在只运行一次的
+	// 组件体里建一次，会把这条 sheen 钉死在挂载的那一帧上。
 	return e.Draw(func(p *ui.Painter, r ui.Rect) {
+		at := -0.2 + 1.4*phase(p, start, 2500*time.Millisecond)
+		o := shader.Options{Uniforms: map[string]any{"Base": style.Palette.TextMuted, "Glint": style.Palette.Text, "At": at}}
 		shine.Fill(p, r, o, func() { p.RichText(r.X, r.Y, 0, s) })
 	})
 }

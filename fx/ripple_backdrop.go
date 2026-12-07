@@ -14,9 +14,10 @@ func RippleBackdrop(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	k := phase(root, 4*time.Second)
+	start := mounted()
 	const n = 4
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		k := phase(p, start, 4*time.Second)
 		far := float32(math.Hypot(float64(r.W), float64(r.H))) / 2
 		for i := range n {
 			f := fract(k + float32(i)/n)

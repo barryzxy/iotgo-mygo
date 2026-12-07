@@ -32,7 +32,11 @@ func Plasma(content func()) ui.Element {
 	root := scene(content)
 	t := c.Theme()
 	mute := func(col s.Color) s.Color { return col.Mix(t.Surface, 0.55) }
-	o := shader.Options{Radius: t.Radius, Uniforms: map[string]any{"A": mute(s.Palette.Accent), "B": mute(s.Palette.Success),
-		"C": mute(s.Palette.Warning), "T": phase(root, 10*time.Second), "Cell": t.Space(2)}}
-	return root.Draw(func(p *ui.Painter, r ui.Rect) { field.Draw(p, r, o) }).Children(content)
+	start := mounted()
+	// T 是每帧的相位，Options 因此建在 Draw 回调里（docs/ui/shaders.md）。
+	return root.Draw(func(p *ui.Painter, r ui.Rect) {
+		o := shader.Options{Radius: t.Radius, Uniforms: map[string]any{"A": mute(s.Palette.Accent), "B": mute(s.Palette.Success),
+			"C": mute(s.Palette.Warning), "T": phase(p, start, 10*time.Second), "Cell": t.Space(2)}}
+		field.Draw(p, r, o)
+	}).Children(content)
 }

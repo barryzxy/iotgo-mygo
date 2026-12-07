@@ -11,8 +11,12 @@ import (
 func Caret() ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Radius(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	e := ui.Box().Style(s.Width(t.Space(0.5)), s.Height(t.Rem(1.25))).Style(s.NoShrink(true), s.Radius(t.Space(0.25)), s.Background(s.Palette.Accent))
-	// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-	return e.Style(ui.LiveOpacity(unit(phase(e, 1060*time.Millisecond) < 0.55)))
+	// 1.0 的组件体只运行一次，读不到「当帧」的相位，闪烁改成一段无限循环的 keyframes。
+	// 末帧取「可见」：Reduce Motion 下 keyframes 停在最后一帧，光标若在那里消失比不闪更糟。
+	// 亮 583 毫秒、灭 477 毫秒，占空比仍是原来 phase<0.55 的那个数。
+	blink := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 477 * time.Millisecond, Value: 0},
+		{At: 478 * time.Millisecond, Value: 1}, {At: 1060 * time.Millisecond, Value: 1}},
+		ui.KeyframeOptions{Repeat: ui.RepeatForever})
+	return e.Style(ui.LiveOpacity(blink))
 }

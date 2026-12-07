@@ -14,9 +14,10 @@ func Bubbles(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	k := phase(root, 10*time.Second)
+	start := mounted()
 	const n = 24
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		k := phase(p, start, 10*time.Second)
 		for i := range n {
 			rise := float32(1 + int(rnd(i, 1)*2))
 			f := fract(rnd(i, 2) + rise*k)

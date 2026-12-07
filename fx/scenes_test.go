@@ -12,7 +12,7 @@ func TestScenesMove(t *testing.T) {
 	hi := func() func() { return func() { ui.Text("Hi") } }
 	scenes := []struct {
 		name string
-		view func(c *ui.Context) ui.Element
+		view func() ui.Element
 	}{
 		{"GridBackdrop", func() ui.Element { return GridBackdrop(hi()) }},
 		{"DotBackdrop", func() ui.Element { return DotBackdrop(hi()) }},
@@ -44,7 +44,7 @@ func TestScenesMove(t *testing.T) {
 }
 
 // checkScene checks the loop, the box and reduced motion.
-func checkScene(t *testing.T, name, box string, view func(c *ui.Context) ui.Element) {
+func checkScene(t *testing.T, name, box string, view func() ui.Element) {
 	t.Helper()
 	tt := ui.NewTester(func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {

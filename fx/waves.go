@@ -13,10 +13,11 @@ func Waves(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	k := float64(phase(root, 8*time.Second))
+	start := mounted()
 	cols := palette(t)[:3]
 	amp, step := t.Space(3), t.Space(2)
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		k := float64(phase(p, start, 8*time.Second))
 		n := max(1, int(math.Ceil(float64(r.W/step))))
 		for i, col := range cols {
 			base := r.Y + r.H*(0.35+0.15*float32(i))

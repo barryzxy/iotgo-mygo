@@ -13,8 +13,9 @@ func FlowingText(text string) ui.Element {
 	s := headline(text)
 
 	e := filled(s)
-	o := shader.Options{Uniforms: map[string]any{"A": style.Palette.Accent, "B": style.Palette.Success, "Shift": phase(e, 4*time.Second), "Flow": 1}}
+	start := mounted()
 	return e.Draw(func(p *ui.Painter, r ui.Rect) {
+		o := shader.Options{Uniforms: map[string]any{"A": style.Palette.Accent, "B": style.Palette.Success, "Shift": phase(p, start, 4*time.Second), "Flow": 1}}
 		paint.Fill(p, r, o, func() { p.RichText(r.X, r.Y, 0, s) })
 	})
 }

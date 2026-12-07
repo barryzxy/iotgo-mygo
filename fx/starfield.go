@@ -14,9 +14,10 @@ func Starfield(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	k := phase(root, 6*time.Second)
+	start := mounted()
 	const n = 60
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		k := phase(p, start, 6*time.Second)
 		far := float32(math.Hypot(float64(r.W), float64(r.H))) / 2
 		for i := range n {
 			a := 2 * math.Pi * float64(rnd(i, 1))

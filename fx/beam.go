@@ -20,8 +20,9 @@ func Beam(from, to ui.Point, content func()) ui.Element {
 	}
 	root := scene(content)
 	t := c.Theme()
-	head := 1.2 * phase(root, 2500*time.Millisecond)
+	start := mounted()
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		head := 1.2 * phase(p, start, 2500*time.Millisecond)
 		ax, ay, bx, by := r.X+from.X*r.W, r.Y+from.Y*r.H, r.X+to.X*r.W, r.Y+to.Y*r.H
 		lift := float32(math.Hypot(float64(bx-ax), float64(by-ay))) * 0.25
 		curve := func() *ui.Path {

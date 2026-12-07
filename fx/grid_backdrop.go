@@ -14,8 +14,9 @@ func GridBackdrop(content func()) ui.Element {
 	root := scene(content)
 	t := c.Theme()
 	cell := t.Space(6)
-	off := cell * phase(root, 8*time.Second)
+	start := mounted()
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		off := cell * phase(p, start, 8*time.Second)
 		for x := r.X - cell + off; x < r.X+r.W; x += cell {
 			p.Line(x, r.Y, x, r.Y+r.H, 1, s.Palette.Border)
 		}

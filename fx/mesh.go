@@ -31,13 +31,18 @@ func Mesh(content func()) ui.Element {
 	root := scene(content)
 	t := c.Theme()
 	cols := palette(t)
-	k := 4 * phase(root, 16*time.Second)
-	step, f := int(k), k-float32(math.Floor(float64(k)))
-	corner := func(i int) s.Color {
-		a, b := cols[(i+step)%4], cols[(i+step+1)%4]
-		return a.Mix(b, f).Mix(t.Surface, 0.5)
-	}
-	o := shader.Options{Radius: t.Radius, Uniforms: map[string]any{"TL": corner(0), "TR": corner(1),
-		"BR": corner(2), "BL": corner(3)}}
-	return root.Draw(func(p *ui.Painter, r ui.Rect) { corners.Draw(p, r, o) }).Children(content)
+	start := mounted()
+	// 四个角的颜色由相位插出来，所以整个 shader.Options 建在 Draw 回调里；放在只运行一次的
+	// 组件体里，网格式的背景就定格在挂载那一帧。
+	return root.Draw(func(p *ui.Painter, r ui.Rect) {
+		k := 4 * phase(p, start, 16*time.Second)
+		step, f := int(k), k-float32(math.Floor(float64(k)))
+		corner := func(i int) s.Color {
+			a, b := cols[(i+step)%4], cols[(i+step+1)%4]
+			return a.Mix(b, f).Mix(t.Surface, 0.5)
+		}
+		o := shader.Options{Radius: t.Radius, Uniforms: map[string]any{"TL": corner(0), "TR": corner(1),
+			"BR": corner(2), "BL": corner(3)}}
+		corners.Draw(p, r, o)
+	}).Children(content)
 }

@@ -14,9 +14,10 @@ func DotGlobe(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	turn := 2 * math.Pi * float64(phase(root, 20*time.Second))
+	start := mounted()
 	const n = 160
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		turn := 2 * math.Pi * float64(phase(p, start, 20*time.Second))
 		cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, min(r.W, r.H)*0.4
 		for i := range n {
 			// A Fibonacci lattice spreads points evenly.

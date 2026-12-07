@@ -13,10 +13,11 @@ func Rainfall(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	k := phase(root, 3*time.Second)
+	start := mounted()
 	long := t.Space(4)
 	const n, slant = 60, 0.25
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		k := phase(p, start, 3*time.Second)
 		for i := range n {
 			fall := float32(1 + int(rnd(i, 1)*2))
 			y := r.Y - long + fract(rnd(i, 2)+fall*k)*(r.H+long)

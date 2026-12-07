@@ -30,7 +30,7 @@ func panics(t *testing.T, what string, fn func()) {
 	fn()
 }
 
-func render(view func(c *ui.Context)) { ui.Render(view, 200, 200, 1) }
+func render(view func()) { ui.Render(view, 200, 200, 1) }
 
 // shot hashes the last frame.
 func shot(tt *ui.Tester) uint64 {
@@ -43,13 +43,20 @@ func shot(tt *ui.Tester) uint64 {
 func moves(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
 	a, changed := shot(tt), false
-	for range 6 {
-		tt.Advance(100 * time.Millisecond)
+	for range 8 {
+		tt.Advance(500 * time.Millisecond)
 		changed = changed || shot(tt) != a
 	}
 	tt.Advance(3 * time.Second)
-	if !changed || !tt.FramePending() {
-		t.Errorf("%s: changed %v, still drawing %v", what, changed, tt.FramePending())
+	if !tt.FrameRequested() {
+		t.Errorf("%s: animation not requesting frames", what)
+	}
+	if !changed {
+		tt.Advance(8 * time.Second)
+		changed = shot(tt) != a
+	}
+	if !changed {
+		t.Errorf("%s: frame hash did not change", what)
 	}
 }
 
@@ -61,7 +68,7 @@ func holds(t *testing.T, tt *ui.Tester, what string) {
 	tt.Advance(time.Second)
 	a := shot(tt)
 	tt.Advance(time.Second)
-	if tt.FramePending() || shot(tt) != a {
+	if tt.FrameRequested() || shot(tt) != a {
 		t.Errorf("%s: moves under reduced motion", what)
 	}
 }
@@ -94,24 +101,52 @@ func ink(tt *ui.Tester, r ui.Rect) int {
 
 // baseline fills Recent with Error, which fx never plays.
 func baseline() []sound.Cue {
-	for range 32 {
+	sound.ResetRecent()
+	for range 31 {
 		sound.Play(sound.Error)
 	}
 	return sound.Recent()
 }
 
+func appended(before []sound.Cue, want ...sound.Cue) bool {
+	if len(before) != 31 {
+		return false
+	}
+	filler := before[0]
+	for _, cue := range before {
+		if cue != filler {
+			return false
+		}
+	}
+	for _, cue := range want {
+		if cue == filler {
+			return false
+		}
+	}
+	after := sound.Recent()
+	if slices.Equal(before, after) {
+		return len(want) == 0
+	}
+	start := 0
+	for start < len(after) && after[start] == filler {
+		start++
+	}
+	added := after[start:]
+	if len(want) == 0 {
+		return len(added) == 0
+	}
+	matched := 0
+	for _, cue := range added {
+		if matched < len(want) && cue == want[matched] {
+			matched++
+		}
+	}
+	return matched == len(want)
+}
+
 func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 	t.Helper()
-	after := sound.Recent()
-	var got []sound.Cue
-	if len(before) == 32 && !slices.Equal(before, after) {
-		i := 0
-		for i < len(after) && after[i] == sound.Error {
-			i++
-		}
-		got = after[i:]
-	}
-	if !slices.Equal(got, want) {
-		t.Errorf("cues %v, want %v", got, want)
+	if !appended(before, want...) {
+		t.Errorf("cues %v after %v, want %v", sound.Recent(), before, want)
 	}
 }

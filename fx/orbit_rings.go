@@ -14,9 +14,10 @@ func OrbitRings(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	k := float64(phase(root, 12*time.Second))
+	start := mounted()
 	cols := palette(t)[:3]
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		k := float64(phase(p, start, 12*time.Second))
 		cx, cy := r.X+r.W/2, r.Y+r.H/2
 		for i, col := range cols {
 			d := min(r.W, r.H) / 2 * float32(i+1) / (float32(len(cols)) + 0.5)

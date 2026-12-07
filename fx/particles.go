@@ -13,9 +13,10 @@ func Particles(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	k := phase(root, 30*time.Second)
+	start := mounted()
 	const n = 40
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		k := phase(p, start, 30*time.Second)
 		for i := range n {
 			x := fract(rnd(i, 1) + laps(i, 3)*k)
 			y := fract(rnd(i, 2) + laps(i, 4)*k)

@@ -53,54 +53,64 @@ func GlowEffect(o GlowEffectOptions, content func()) ui.Element {
 		colors = palette(t)
 	}
 	host := ui.Box().Style(s.AlignSelf(s.Start))
-	// static 模式不算 phase：e.Loop 会持续要帧，静帧视图不该空转。
-	ph, wave := float32(0), float32(0)
+	// static 模式不建 loop：1.0 的 loop 只要组件活着就逐帧要帧，静帧光晕不该空转。
+	// 其余模式建一次动画值，交给下面的 s.Dynamic 逐帧跟随——组件体只运行一次，
+	// 在体里算不出「当帧」的相位。
+	var loop *ui.Animated
 	if o.Mode != GlowStatic {
-		ph = phase(host, o.Duration)
-		wave = float32(0.5 - 0.5*math.Cos(float64(ph)*2*math.Pi))
+		loop = spin(o.Duration)
+	}
+	// phase 读动画值，只该在绑定里调用；走到 nil 的只有 static，而它不读相位。
+	phase := func() float32 {
+		if loop == nil {
+			return 0
+		}
+		return loop.Get()
 	}
 	host.Children(func() {
-		// TODO(mygo 1.0): .Radius(o.Radius + 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		halo := ui.Box().Style(s.Position(s.Absolute), s.Top(-2), s.Right(-2), s.Bottom(-2), s.Left(-2), s.Radius(o.Radius+2)).Blur(o.Blur).PassThrough(true)
 		stops := glowStops(colors)
 		switch o.Mode {
 		case GlowPulse:
-			sc := lerp32(0.97, 1.06, wave) * o.Scale
-			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			// TODO(mygo 1.0): .ConicGradient is an attribute now: put s.ConicGradient(…) in the element's Style, given a signal or a function of the state
-			halo.Style(ui.GradientFill(ui.ConicGradient{Angle: 45, Stops: stops, Oklab: true})).Style(s.ScaleX(sc), s.ScaleY(sc)).Style(ui.LiveOpacity(lerp32(0.45, 1, wave) * o.Opacity))
+			halo.Style(ui.GradientFill(ui.ConicGradient{Angle: 45, Stops: stops, Oklab: true})).Style(s.Dynamic(func() s.Attr {
+				wave := float32(0.5 - 0.5*math.Cos(float64(phase())*2*math.Pi))
+				sc := lerp32(0.97, 1.06, wave) * o.Scale
+				return s.Of(s.ScaleX(sc), s.ScaleY(sc), s.Opacity(lerp32(0.45, 1, wave)*o.Opacity))
+			}))
 		case GlowBreathe:
-			sc := lerp32(0.98, 1.04, wave) * o.Scale
-			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
-			halo.Style(ui.GradientFill(ui.LinearGradient{Angle: 135, Stops: stops, Oklab: true})).Style(s.ScaleX(sc), s.ScaleY(sc)).Style(ui.LiveOpacity(lerp32(0.60, 1, wave) * o.Opacity))
+			halo.Style(ui.GradientFill(ui.LinearGradient{Angle: 135, Stops: stops, Oklab: true})).Style(s.Dynamic(func() s.Attr {
+				wave := float32(0.5 - 0.5*math.Cos(float64(phase())*2*math.Pi))
+				sc := lerp32(0.98, 1.04, wave) * o.Scale
+				return s.Of(s.ScaleX(sc), s.ScaleY(sc), s.Opacity(lerp32(0.60, 1, wave)*o.Opacity))
+			}))
 		case GlowShift:
-			n := len(colors)
-			i := int(ph*float32(n)) % n
-			local := fract(ph * float32(n))
-			a := colors[i].Mix(colors[(i+1)%n], local)
-			b := colors[(i+2)%n].Mix(colors[(i+3)%n], local)
-			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
-			halo.Style(ui.GradientFill(ui.LinearGradient{From: a, To: b, Angle: 120, Oklab: true})).Style(s.ScaleX(o.Scale), s.ScaleY(o.Scale)).Style(ui.LiveOpacity(o.Opacity))
+			halo.Style(s.Dynamic(func() s.Attr {
+				n := len(colors)
+				ph := phase()
+				i := int(ph*float32(n)) % n
+				local := fract(ph * float32(n))
+				a := colors[i].Mix(colors[(i+1)%n], local)
+				b := colors[(i+2)%n].Mix(colors[(i+3)%n], local)
+				return s.Of(ui.GradientFill(ui.LinearGradient{From: a, To: b, Angle: 120, Oklab: true}),
+					s.ScaleX(o.Scale), s.ScaleY(o.Scale), s.Opacity(o.Opacity))
+			}))
 		case GlowFlow:
-			shift := int(ph * float32(len(colors)))
-			flow := make([]ui.GradientStop, len(colors))
-			for i := range colors {
-				flow[i] = at(colors[(i+shift)%len(colors)], float32(i)/float32(max(len(colors)-1, 1)))
-			}
-			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
-			halo.Style(ui.GradientFill(ui.LinearGradient{Angle: 90, Stops: flow, Oklab: true})).Style(s.ScaleX(o.Scale), s.ScaleY(o.Scale)).Style(ui.LiveOpacity(o.Opacity))
+			halo.Style(s.Dynamic(func() s.Attr {
+				shift := int(phase() * float32(len(colors)))
+				flow := make([]ui.GradientStop, len(colors))
+				for i := range colors {
+					flow[i] = at(colors[(i+shift)%len(colors)], float32(i)/float32(max(len(colors)-1, 1)))
+				}
+				return s.Of(ui.GradientFill(ui.LinearGradient{Angle: 90, Stops: flow, Oklab: true}),
+					s.ScaleX(o.Scale), s.ScaleY(o.Scale), s.Opacity(o.Opacity))
+			}))
 		case GlowStatic:
-			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
-			halo.Style(ui.GradientFill(ui.LinearGradient{Angle: 125, Stops: stops, Oklab: true})).Style(s.ScaleX(o.Scale), s.ScaleY(o.Scale)).Style(ui.LiveOpacity(o.Opacity))
+			halo.Style(ui.GradientFill(ui.LinearGradient{Angle: 125, Stops: stops, Oklab: true})).Style(s.ScaleX(o.Scale), s.ScaleY(o.Scale), s.Opacity(o.Opacity))
 		default: // GlowRotate：转一整圈。
-			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .ConicGradient is an attribute now: put s.ConicGradient(…) in the element's Style, given a signal or a function of the state
-			halo.Style(ui.GradientFill(ui.ConicGradient{Angle: 360 * ph, Stops: stops, Oklab: true})).Style(s.ScaleX(o.Scale), s.ScaleY(o.Scale)).Style(ui.LiveOpacity(o.Opacity))
+			halo.Style(s.Dynamic(func() s.Attr {
+				return s.Of(ui.GradientFill(ui.ConicGradient{Angle: 360 * phase(), Stops: stops, Oklab: true}),
+					s.ScaleX(o.Scale), s.ScaleY(o.Scale), s.Opacity(o.Opacity))
+			}))
 		}
 		ui.Box().Style(s.ZIndex(1), s.Width(s.Percent(100))).Children(content)
 	})

@@ -15,12 +15,12 @@ func Sparkles(content func()) ui.Element {
 		panic("fx: Sparkles needs content")
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Box().Style(style.AlignSelf(style.Start), style.Padding(t.Space(4)))
-	k := float64(phase(root, 2400*time.Millisecond))
+	start := mounted()
 	big := t.Space(1.5)
 	const n = 8
 	return root.Children(content).DrawOver(func(p *ui.Painter, r ui.Rect) {
+		k := float64(phase(p, start, 2400*time.Millisecond))
 		for i := range n {
 			s := float32(math.Max(0, math.Sin(2*math.Pi*(float64(1+i%3)*k+float64(rnd(i, 1))))))
 			if s == 0 {

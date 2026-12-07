@@ -30,9 +30,10 @@ func Pattern(o PatternOptions, content func()) ui.Element {
 	}
 	root := scene(content)
 	t := c.Theme()
-	k := phase(root, 6*time.Second)
+	start := mounted()
 	col, size := s.Palette.Accent.Alpha(0.1), t.Space(4)
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		k := phase(p, start, 6*time.Second)
 		if o.Kind == Checks {
 			off := 2 * size * k
 			for j := -2; float32(j)*size < r.H; j++ {

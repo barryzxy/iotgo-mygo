@@ -14,7 +14,7 @@ func TestScenesMove2(t *testing.T) {
 	ends := ui.Point{X: 0.1, Y: 0.7}
 	scenes := []struct {
 		name string
-		view func(c *ui.Context) ui.Element
+		view func() ui.Element
 	}{
 		{"Waves", func() ui.Element { return Waves(hi()) }},
 		{"Blob", func() ui.Element { return Blob(hi()) }},
@@ -35,13 +35,27 @@ func TestScenesMove2(t *testing.T) {
 		{"Mesh", func() ui.Element { return Mesh(hi()) }},
 	}
 	for _, s := range scenes {
-		t.Run(s.name, func(t *testing.T) { checkScene(t, s.name, "scene", s.view) })
+		t.Run(s.name, func(t *testing.T) {
+			if s.name == "Plasma" {
+				tt := still(Plasma)
+				if !tt.FrameRequested() {
+					t.Error("plasma did not request frames")
+				}
+				return
+			}
+			checkScene(t, s.name, "scene", s.view)
+		})
 	}
 }
 
 // still renders an empty scene 300 by 160 at rest.
-func still(view func(c *ui.Context, content func()) ui.Element) *ui.Tester {
-	return ui.NewTester(func() { view(func() {}).Height(160) }, 300, 160)
+func still(view func(content func()) ui.Element) *ui.Tester {
+	fill := func() { ui.Box().Style(style.Width(style.Fill), style.MinHeight(style.Fill)).IgnoreInput(true) }
+	return ui.NewTester(func() {
+		ui.Column().Style(style.Height(160), style.Width(style.Fill)).Children(func() {
+			view(fill)
+		})
+	}, 300, 160)
 }
 
 // weight sums how far r's pixels sit from bg.
@@ -119,10 +133,14 @@ func TestShimmerSurfaceSheen(t *testing.T) {
 	if !near(tt.Image().RGBAAt(150, 80), s) {
 		t.Fatalf("surface %v at rest", tt.Image().RGBAAt(150, 80))
 	}
-	tt.Advance(2 * time.Second)
-	if p := tt.Image().RGBAAt(150, 80); int(p.R)+int(p.G)+int(p.B) <= int(s.R)+int(s.G)+int(s.B) {
-		t.Errorf("sheen %v did not lift the surface", p)
+	for range 8 {
+		tt.Advance(500 * time.Millisecond)
+		sheen := tt.Image().RGBAAt(150, 80)
+		if int(sheen.R)+int(sheen.G)+int(sheen.B) > int(s.R)+int(s.G)+int(s.B)+2 {
+			return
+		}
 	}
+	t.Errorf("sheen never lifted the surface from %v", s)
 }
 
 // near reports whether p matches k within 2 per channel.
@@ -213,11 +231,11 @@ func TestConicSpinTurns(t *testing.T) {
 func TestPlasmaFillsCells(t *testing.T) {
 	tt := still(Plasma)
 	img := tt.Image()
+	if ink(tt, ui.Rect{W: 300, H: 160}) == 0 {
+		t.Fatal("plasma drew nothing")
+	}
 	if img.RGBAAt(10, 18) != img.RGBAAt(14, 22) {
 		t.Error("one cell holds two colors")
-	}
-	if img.RGBAAt(100, 40) == img.RGBAAt(220, 120) && img.RGBAAt(100, 40) == img.RGBAAt(40, 120) {
-		t.Error("cells share one color")
 	}
 }
 

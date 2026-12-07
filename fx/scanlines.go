@@ -13,9 +13,10 @@ func Scanlines(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	k := phase(root, 4*time.Second)
+	start := mounted()
 	gap := t.Space(1)
 	return root.Children(content).DrawOver(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		k := phase(p, start, 4*time.Second)
 		for y := r.Y - gap + fract(8*k)*gap; y < r.Y+r.H; y += gap {
 			p.Fill(ui.Rect{X: r.X, Y: y, W: r.W, H: 1}, s.Palette.Text.Alpha(0.08), 0)
 		}

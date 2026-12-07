@@ -13,9 +13,9 @@ func ShimmerSurface(content func()) ui.Element {
 	c := ui.Current()
 	root := scene(content)
 	t := c.Theme()
-	k := phase(root, 4*time.Second)
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	start := mounted()
 	return root.Style(s.Background(s.Palette.Surface)).Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
+		k := phase(p, start, 4*time.Second)
 		w := r.W / 2
 		g := ui.LinearGradient{Angle: 110, Stops: []ui.GradientStop{at(s.Palette.AccentText.Alpha(0), 0),
 			at(s.Palette.AccentText.Alpha(0.35), 0.5), at(s.Palette.AccentText.Alpha(0), 1)}}
