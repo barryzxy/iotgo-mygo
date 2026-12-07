@@ -42,7 +42,7 @@ func MessageList(label string, list []Message, o MessageListOptions) ui.Element 
 			row := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(0.5), t.Space(3)), s.Gap(t.Space(1)))
 			if first {
 				// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-				row.Margin(t.Space(2), 0, 0, 0)
+				row.Style(s.Margin(t.Space(2), 0, 0, 0))
 			}
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if *ui.Local(row, "fresh", func() bool { return i >= from }) {
@@ -60,7 +60,7 @@ func MessageList(label string, list []Message, o MessageListOptions) ui.Element 
 					stamp := kit.Muted(when(m.At)).Style(s.FontSize(t.Rem(0.75)))
 					if m.Mine {
 						// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
-						stamp.AlignSelf(s.End)
+						stamp.Style(s.AlignSelf(s.End))
 					}
 				}
 			})

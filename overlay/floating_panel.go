@@ -53,7 +53,7 @@ func FloatingPanel(title string, at *ui.Point, o FloatingPanelOptions, content f
 		panel.Draggable(at, drag).Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-				ui.Icon(icon.Must("grip-horizontal")).Size(theme.IconSizePx, theme.IconSizePx).Style(style.TextColor(style.Palette.TextMuted))
+				ui.Icon(icon.Must("grip-horizontal")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.TextColor(style.Palette.TextMuted))
 				ui.Text(title).Style(style.FontWeight(style.Bold), style.SingleLine(true))
 			})
 			content()

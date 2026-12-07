@@ -33,28 +33,28 @@ func Dock(side DockSide, open bool, content func()) ui.Element {
 		// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-		root.Top(0).Bottom(0).Left(0).Width(w)
+		root.Style(s.Top(0)).Style(s.Bottom(0)).Style(s.Left(0)).Style(s.Width(w))
 		from.X = -w
 	case DockRight:
 		// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-		root.Top(0).Bottom(0).Right(0).Width(w)
+		root.Style(s.Top(0)).Style(s.Bottom(0)).Style(s.Right(0)).Style(s.Width(w))
 		from.X = w
 	case DockTop:
 		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-		root.Top(0).Left(0).Right(0).Height(h)
+		root.Style(s.Top(0)).Style(s.Left(0)).Style(s.Right(0)).Style(s.Height(h))
 		from.Y = -h
 	case DockBottom:
 		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
-		root.Bottom(0).Left(0).Right(0).Height(h)
+		root.Style(s.Bottom(0)).Style(s.Left(0)).Style(s.Right(0)).Style(s.Height(h))
 		from.Y = h
 	default:
 		panic("layout: Dock side out of range")
@@ -70,11 +70,11 @@ func Dock(side DockSide, open bool, content func()) ui.Element {
 		if from.X != 0 {
 			// TODO(mygo 1.0): .FillHeight is an attribute now: put s.FillHeight(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
-			panel.Width(w).FillHeight()
+			panel.Style(s.Width(w)).Style(s.Height(s.Fill))
 		} else {
 			// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
-			panel.Height(h).FillWidth()
+			panel.Style(s.Height(h)).Style(s.Width(s.Fill))
 		}
 		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 		// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)

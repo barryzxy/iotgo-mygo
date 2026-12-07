@@ -50,7 +50,7 @@ func Badge(text string, o BadgeOptions) ui.Element {
 	// TODO(mygo 1.0): .Padding(theme.InsetChip.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1)), s.Padding(theme.InsetChip.Pad()), s.Radius(999), s.Background(bg), s.TextColor(fg), s.BorderWidth(1), s.BorderColor(border)).Children(func() {
 		if o.Icon != "" {
-			ui.Icon(icon.Must(o.Icon)).Size(12, 12).Style(s.TextColor(fg), s.NoShrink(true))
+			ui.Icon(icon.Must(o.Icon)).Style(s.Width(12), s.Height(12)).Style(s.TextColor(fg), s.NoShrink(true))
 		}
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(text).Style(s.FontSize(t.Rem(0.85)))

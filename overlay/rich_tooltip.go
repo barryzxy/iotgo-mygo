@@ -27,14 +27,13 @@ func RichTooltip(anchor ui.Element, title, text string) ui.Element {
 	}
 	// TODO(mygo 1.0): ui.TooltipBase takes the tip's text in 1.0, which also names the anchor for assistive technology: ui.TooltipBase(anchor, text, fn)
 	return ui.TooltipBase(anchor, func(tip ui.Element) {
-		tip.Margin(0, 0, t.Space(1.5), 0).Padding(theme.InsetRow.Pad()).Radius(t.Radius).
-			Background(ink).TextColor(paper)
+		tip.Style(s.Margin(0, 0, t.Space(1.5), 0)).Style(s.Padding(theme.InsetRow.Pad())).Radius(t.Radius).Style(s.Background(ink)).Style(s.TextColor(paper))
 		if title == "" {
 			// One line takes the room its words need; a heading gets a column
 			// wide enough for the explanation to read as one.
-			tip.MaxWidth(t.Space(80))
+			tip.Style(s.MaxWidth(t.Space(80)))
 		} else {
-			tip.Width(t.Space(60))
+			tip.Style(s.Width(t.Space(60)))
 		}
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(tip, s.Transform{Y: t.Space(1)}, 0).Children(func() {

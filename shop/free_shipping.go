@@ -33,12 +33,14 @@ func FreeShipping(amount, threshold float64, currency string, o FreeShippingOpti
 	root.Children(func() {
 		// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		tile := ui.Box().Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(ink.Alpha(0.12)), s.TextColor(ink))
+		tile := ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(ink.Alpha(0.12)), s.TextColor(ink))
 		glyph := "truck"
 		if done {
 			glyph = "package-check"
 		}
-		tile.Children(func() { ui.Icon(icon.Must(glyph)).Size(18, 18).ContentTransition(ui.ContentTransition{}) })
+		tile.Children(func() {
+			ui.Icon(icon.Must(glyph)).Style(s.Width(18), s.Height(18)).ContentTransition(ui.ContentTransition{})
+		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(2))).Children(func() {
 			text := o.Free
@@ -50,7 +52,7 @@ func FreeShipping(amount, threshold float64, currency string, o FreeShippingOpti
 			if done {
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-				label.Bold().TextColor(ink)
+				label.Style(s.FontWeight(s.Bold)).Style(s.TextColor(ink))
 			}
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {

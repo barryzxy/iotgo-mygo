@@ -38,7 +38,7 @@ func DebugBar(running bool, o DebugBarOptions) (root, cont, over, into, out, sto
 	kit.Arrive(root, s.Transform{Y: -t.Space(2)}, 0)
 	root.Children(func() {
 		// TODO(mygo 1.0): .TextColor(s.Palette.TextMuted.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Icon(icon.Must("grip-vertical")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.TextColor(s.Palette.TextMuted.Alpha(0.6)))
+		ui.Icon(icon.Must("grip-vertical")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.TextColor(s.Palette.TextMuted.Alpha(0.6)))
 		status, ink := o.Paused, s.Palette.Warning
 		if running {
 			status, ink = o.Running, s.Palette.Success
@@ -49,9 +49,9 @@ func DebugBar(running bool, o DebugBarOptions) (root, cont, over, into, out, sto
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		pill.Background(pill.AnimateColor("bg", ink.Alpha(0.12), ui.Snappy)).TextColor(pill.AnimateColor("ink", ink, ui.Snappy))
+		pill.Style(s.Background(pill.AnimateColor("bg", ink.Alpha(0.12), ui.Snappy))).Style(s.TextColor(pill.AnimateColor("ink", ink, ui.Snappy)))
 		pill.Children(func() {
-			dot := ui.Box().Size(t.Space(2), t.Space(2)).Style(s.Radius(999), s.Background(ink))
+			dot := ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.Radius(999), s.Background(ink))
 			if running {
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 				ph := dot.Loop("pulse", 1200*time.Millisecond, ui.EaseInOut)
@@ -62,7 +62,7 @@ func DebugBar(running bool, o DebugBarOptions) (root, cont, over, into, out, sto
 			ui.Text(status).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
 		})
 		// TODO(mygo 1.0): .Margin(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Box().Size(1, t.Space(5)).Style(s.Margin(0, t.Space(1)), s.Background(s.Palette.Border))
+		ui.Box().Style(s.Width(1), s.Height(t.Space(5))).Style(s.Margin(0, t.Space(1)), s.Background(s.Palette.Border))
 		cont = round(o.Continue, "play").Disabled(running).Style(s.TextColor(s.Palette.Success))
 		over = round(o.Over, "redo-dot").Disabled(running)
 		into = round(o.Into, "arrow-down-to-dot").Disabled(running)

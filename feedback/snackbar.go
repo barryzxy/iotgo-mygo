@@ -27,11 +27,7 @@ func Snackbar(message, action string, open *bool) (root, act ui.Element) {
 		if !*open {
 			return
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("bar")
-		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		bar := ui.Row().Style(s.Gap(t.Space(4)), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius), s.Background(fill), s.TextColor(ink), s.Shadow(s.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: 0, Color: kit.Shade(0.2)})).Role(ui.RoleStatus).Label(message)
+		bar := ui.Row().Style(s.Gap(t.Space(4)), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius), s.Background(fill), s.TextColor(ink), s.Shadow(s.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: 0, Color: kit.Shade(0.2)})).Role(ui.RoleStatus).Label(message).Key("bar")
 		if once(bar) {
 			sound.Play(sound.Notify)
 			kit.Log("Snackbar", "shown")
@@ -52,7 +48,7 @@ func Snackbar(message, action string, open *bool) (root, act ui.Element) {
 			if act.Hovered() {
 				bg = ink.Alpha(0.12)
 			}
-			act.Background(act.AnimateColor("bg", bg, quick)).TextColor(t.Accent.Mix(ink, 0.35))
+			act.Style(s.Background(act.AnimateColor("bg", bg, quick))).Style(s.TextColor(t.Accent.Mix(ink, 0.35)))
 			kit.Press(act).Children(func() { ui.Text(action).Style(s.FontWeight(s.Bold)) })
 			if kit.Clicked(act, sound.Tap) {
 				*open = false

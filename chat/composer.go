@@ -53,10 +53,9 @@ func Composer(draft *string, onSend func(text string), o ComposerOptions) (root,
 		if in.Changed() {
 			root.SetChanged()
 		}
-		send = kit.Press(ui.ButtonBase().Label(o.Send).Tooltip(o.Send).Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).
+		send = kit.Press(ui.ButtonBase().Label(o.Send).Tooltip(o.Send).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).
 			Disabled(blank)
-		send.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy)).
-			TextColor(s.Palette.AccentText).Children(func() { ui.Icon(icon.Must("send")).Size(theme.IconSizePx, theme.IconSizePx) })
+		send.Style(s.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText)).Children(func() { ui.Icon(icon.Must("send")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 	})
 	if kit.Clicked(attach, sound.Tap) {
 		kit.Log("Composer", "attach")

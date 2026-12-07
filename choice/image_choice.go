@@ -32,10 +32,7 @@ func ImageChoice(label string, items []ImageItem, selected *int) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.RadioGroup(func() {
 		for i, it := range items {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(it.Label)
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			b := ui.RadioBase(selected, i).Label(it.Label).Style(s.Direction(s.Vertical), s.Gap(t.Space(1.5)), s.Align(s.Center))
+			b := ui.RadioBase(selected, i).Label(it.Label).Style(s.Direction(s.Vertical), s.Gap(t.Space(1.5)), s.Align(s.Center)).Key(it.Label)
 			ring := s.Palette.Accent.Alpha(0)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			if *selected == i {
@@ -49,8 +46,8 @@ func ImageChoice(label string, items []ImageItem, selected *int) ui.Element {
 				frame := ui.Box().Style(s.Padding(t.Space(0.5)), s.Radius(t.Radius+t.Space(1)))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				frame.Border(2, frame.AnimateColor("ring", ring, quick)).Children(func() {
-					ui.Box().Size(t.Space(24), t.Space(16)).Style(s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface)).Children(func() {
+				frame.Style(s.BorderWidth(2), s.BorderColor(frame.AnimateColor("ring", ring, quick))).Children(func() {
+					ui.Box().Style(s.Width(t.Space(24)), s.Height(t.Space(16))).Style(s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface)).Children(func() {
 						ui.Image(it.Image).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 					})
 				})

@@ -74,7 +74,7 @@ func GridTable(label string, state *ui.ListState, cols []ui.TableColumn, n int, 
 		if filled {
 			// TODO(mygo 1.0): .MinHeight is an attribute now: put s.MinHeight(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
-			list.Grow(1).MinHeight(0)
+			list.Style(style.Grow(1)).Style(style.MinHeight(0))
 		}
 		if n == 0 {
 			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -21,7 +21,7 @@ func mark(root ui.Element, at *int, i int, x, y mc.Span, ink style.Color, tip, c
 	if b.Hovered() {
 		ink = ink.Mix(t.Text, 0.15)
 	}
-	b.Background(b.AnimateColor("ink", ink, ui.Snappy))
+	b.Style(style.Background(b.AnimateColor("ink", ink, ui.Snappy)))
 	if b.Clicked() {
 		pick(root, at, i, comp)
 	}
@@ -35,9 +35,9 @@ func dot(root ui.Element, at *int, i int, x, y, d float32, ink style.Color, tip,
 		ink = ink.Alpha(0.35)
 	}
 	if b.Hovered() || *at == i {
-		b.Border(2, style.Palette.Text.Alpha(0.6))
+		b.Style(style.BorderWidth(2), style.BorderColor(style.Palette.Text.Alpha(0.6)))
 	}
-	b.Background(b.AnimateColor("ink", ink, ui.Snappy))
+	b.Style(style.Background(b.AnimateColor("ink", ink, ui.Snappy)))
 	if b.Clicked() {
 		pick(root, at, i, comp)
 	}
@@ -120,9 +120,9 @@ func dots(label string, points []Point, at *int, o LineOptions, sized bool, comp
 				}
 				b := mc.Point(x.At(pt.X), y.At(pt.Y), d*g, d*g).Radius(999).Focusable().Label(tip).Tooltip(tip).Transition(spring)
 				if b.Hovered() || *at == i {
-					b.Border(2, style.Palette.Text.Alpha(0.6))
+					b.Style(style.BorderWidth(2), style.BorderColor(style.Palette.Text.Alpha(0.6)))
 				}
-				b.Background(b.AnimateColor("ink", ink, ui.Snappy))
+				b.Style(style.Background(b.AnimateColor("ink", ink, ui.Snappy)))
 				if b.Clicked() {
 					pick(root, at, i, comp)
 				}
@@ -204,7 +204,7 @@ func spark(label string, vs []float64, o SparklineOptions, comp string, draw fun
 	if hi == lo {
 		hi = lo + 1
 	}
-	box := ui.Box().Size(o.Width, o.Height).Role(ui.RoleImage).Label(label)
+	box := ui.Box().Style(style.Width(o.Width), style.Height(o.Height)).Role(ui.RoleImage).Label(label)
 	hot := -1
 	// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
 	if x, _, over := box.PointerPosition(); over {

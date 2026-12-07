@@ -15,5 +15,5 @@ func Inset(content func()) ui.Element {
 	e := ui.Column().Style(s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad()), s.Radius(t.Radius))
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	return e.Background(e.AnimateColor("bg", s.Palette.Surface, ui.Smooth)).Children(content)
+	return e.Style(s.Background(e.AnimateColor("bg", s.Palette.Surface, ui.Smooth))).Children(content)
 }

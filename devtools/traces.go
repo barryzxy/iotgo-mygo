@@ -77,7 +77,7 @@ func Traces(spans []Span, selected *string, o TracesOptions) ui.Element {
 					tick := total/4*time.Duration(k) + total%4*time.Duration(k)/4
 					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Gap(t.Space(1)), style.Align(style.Center)).Children(func() {
-						ui.Box().Size(1, t.Space(2.5)).Style(style.NoShrink(true), style.Background(style.Palette.Border))
+						ui.Box().Style(style.Width(1), style.Height(t.Space(2.5))).Style(style.NoShrink(true), style.Background(style.Palette.Border))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Muted(took(tick)).Style(style.Font("monospace"), style.FontSize(t.Rem(0.65)), style.MinWidth(0), style.SingleLine(true))
 					})
@@ -95,14 +95,11 @@ func Traces(spans []Span, selected *string, o TracesOptions) ui.Element {
 				if s.Error {
 					ink = style.Palette.Danger
 				}
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(s.ID)
-				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				b := kit.Press(ui.ButtonBase().Label(s.Name).Style(style.Width(style.Fill), style.Padding(t.Space(1), t.Space(2)), style.Radius(t.Radius)).Checked(on))
+				b := kit.Press(ui.ButtonBase().Label(s.Name).Style(style.Width(style.Fill), style.Padding(t.Space(1), t.Space(2)), style.Radius(t.Radius)).Checked(on)).Key(s.ID)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.08), unit(on)), ui.Snappy))
+				b.Style(style.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.08), unit(on)), ui.Snappy)))
 				kit.Stagger(list, b, i).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
@@ -111,7 +108,7 @@ func Traces(spans []Span, selected *string, o TracesOptions) ui.Element {
 						// TODO(mygo 1.0): .Padding(t.Space(3) * float32(depth[s.ID])) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(style.Width(name), style.NoShrink(true), style.Gap(t.Space(1.5)), style.Align(style.Center), style.Padding(0, 0, 0, t.Space(3)*float32(depth[s.ID]))).Children(func() {
 							// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							ui.Box().Size(t.Space(2), t.Space(2)).Style(style.NoShrink(true), style.Radius(999), style.Background(ink))
+							ui.Box().Style(style.Width(t.Space(2)), style.Height(t.Space(2))).Style(style.NoShrink(true), style.Radius(999), style.Background(ink))
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(s.Name).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 						})

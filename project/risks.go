@@ -58,9 +58,6 @@ func Risks(risks []Risk, o RisksOptions) ui.Element {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Impact).Style(s.FontSize(t.Rem(0.65)), s.FontWeight(s.Bold))
 			for impact := 5; impact >= 1; impact-- {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(impact)
-				// TODO(mygo 1.0): .Gap(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(0.75))).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Width(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -82,13 +79,8 @@ func Risks(risks []Risk, o RisksOptions) ui.Element {
 								}
 							}
 							for _, risk := range here[:min(len(here), 2)] {
-								c.Key(risk.Title)
-								// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-								// TODO(mygo 1.0): .Padding(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-								// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-								// TODO(mygo 1.0): .Border(ink.Alpha(0.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								chip := ui.Text(risk.Title).Style(s.FontSize(t.Rem(0.6)), s.FontWeight(s.Bold), s.MinWidth(0), s.SingleLine(true), s.Padding(t.Space(0.25), t.Space(1)), s.Radius(999), s.Background(s.Palette.
-									Background), s.TextColor(ink), s.BorderWidth(1), s.BorderColor(ink.Alpha(0.4)))
+									Background), s.TextColor(ink), s.BorderWidth(1), s.BorderColor(ink.Alpha(0.4))).Key(risk.Title)
 								// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 								kit.Arrive(chip, s.Transform{Scale: 0.7}, 0)
 							}
@@ -98,18 +90,17 @@ func Risks(risks []Risk, o RisksOptions) ui.Element {
 							}
 						})
 					}
-				})
+				}).Key(impact)
 			}
 			// TODO(mygo 1.0): .Gap(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(0.75))).Children(func() {
 				// TODO(mygo 1.0): .Width(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Width(t.Space(4)), s.NoShrink(true))
 				for likelihood := 1; likelihood <= 5; likelihood++ {
-					c.Key(likelihood)
 					ui.Row().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Justify(s.Center)).Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Muted(fmt.Sprint(likelihood)).Style(s.FontSize(t.Rem(0.65)))
-					})
+					}).Key(likelihood)
 				}
 			})
 			ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(func() {
@@ -130,7 +121,7 @@ func Risks(risks []Risk, o RisksOptions) ui.Element {
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(1)))
 				kit.Stagger(list, row, i).Children(func() {
 					// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Box().Size(t.Space(2), t.Space(2)).Style(s.NoShrink(true), s.Radius(999), s.Background(ink))
+					ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.NoShrink(true), s.Radius(999), s.Background(ink))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(risk.Title).Style(s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

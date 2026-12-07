@@ -44,23 +44,16 @@ func Gift(gifts *[]GiftData, selected *int, o GiftOptions) ui.Element {
 		for i, gift := range *gifts {
 			ink := inks[i%len(inks)]
 			on := *selected == i
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(gift.ID)
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			b := kit.Press(ui.ButtonBase().Label(gift.Name).Style(s.Direction(s.Vertical), s.Gap(t.Space(1)), s.Align(s.Center), s.MinWidth(0), s.Padding(t.Space(3), t.Space(2)), s.Radius(t.Radius*1.5)).Checked(on).Disabled(gift.Count == math.MaxInt))
+			b := kit.Press(ui.ButtonBase().Label(gift.Name).Style(s.Direction(s.Vertical), s.Gap(t.Space(1)), s.Align(s.Center), s.MinWidth(0), s.Padding(t.Space(3), t.Space(2)), s.Radius(t.Radius*1.5)).Checked(on).Disabled(gift.Count == math.MaxInt)).Key(gift.ID)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			hover := unit(b.Hovered())
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Background(b.AnimateColor("bg", t.Background.Mix(ink.Alpha(0.08), max(hover, unit(on))), ui.Snappy))
+			b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(ink.Alpha(0.08), max(hover, unit(on))), ui.Snappy)))
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(on)), ui.Snappy))
+			b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", t.Border.Mix(ink, unit(on)), ui.Snappy)))
 			kit.Stagger(root, b, i).Children(func() {
-				c.Key(gift.Count)
-				// TODO(mygo 1.0): .Background(ink.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				tile := ui.Box().Size(t.Space(11), t.Space(11)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.14)), s.TextColor(ink))
+				tile := ui.Box().Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.14)), s.TextColor(ink)).Key(gift.Count)
 				kit.Arrive(tile, s.Transform{Scale: 1.35, Rotate: -12}, 0).Children(func() { glyph(gift.Icon, 22) })
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(gift.Name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true), s.TextAlign(s.Center))

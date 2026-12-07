@@ -48,15 +48,17 @@ func Converter(amount *string, rate float64, from, to string, o ConverterOptions
 			ui.Text(from).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.NoShrink(true))
 		})
 		ui.Row().Style(s.Width(s.Fill), s.Justify(s.Center)).Children(func() {
-			ui.Box().Size(t.Space(8), t.Space(8)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Background), s.TextColor(s.Palette.TextMuted)).
-				Children(func() { ui.Icon(icon.Must("arrow-down")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
+			ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Background), s.TextColor(s.Palette.TextMuted)).
+				Children(func() {
+					ui.Icon(icon.Must("arrow-down")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
+				})
 		})
 		value, err := strconv.ParseFloat(strings.TrimSpace(*amount), 64)
 		converted := value * rate
 		field().Children(func() {
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if err != nil || value < 0 || !finite(value) || !finite(converted) {
-				ui.Icon(icon.Must("triangle-alert")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.TextColor(s.Palette.Danger))
+				ui.Icon(icon.Must("triangle-alert")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.TextColor(s.Palette.Danger))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Invalid).Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.Danger), s.Grow(1), s.MinWidth(0))
 				return

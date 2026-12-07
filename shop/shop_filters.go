@@ -57,9 +57,7 @@ func ShopFilters(low, high *float64, brands []string, chosen *[]bool, rating *in
 	}
 	root.Children(func() {
 		kit.CardHead("sliders-horizontal", o.Title, func() {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("active")
-			kit.Chip(fmt.Sprint(active), s.Palette.Accent).Style(ui.LiveOpacity(unit(active > 0)))
+			kit.Chip(fmt.Sprint(active), s.Palette.Accent).Style(ui.LiveOpacity(unit(active > 0))).Key("active")
 		})
 		section(o.Price, false, func() {
 			slider := choice.RangeSlider(o.Price, low, high, o.Min, o.Max, o.Step, choice.RangeSliderOptions{})
@@ -86,7 +84,7 @@ func ShopFilters(low, high *float64, brands []string, chosen *[]bool, rating *in
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
+					b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)))
 					b.Children(func() {
 						checkbox(on)
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -111,7 +109,7 @@ func ShopFilters(low, high *float64, brands []string, chosen *[]bool, rating *in
 				b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Stars, n)).Style(s.Width(s.Fill), s.Direction(s.Horizontal), s.Gap(t.Space(2)), s.Align(s.Center), s.Justify(s.Start), s.Padding(t.Space(1), t.Space(1.5)), s.Radius(t.Radius)).Checked(on))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
+				b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy)))
 				b.Children(func() {
 					radio(on)
 					stars(float64(n), t.Space(3.5))

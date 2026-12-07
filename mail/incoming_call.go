@@ -30,7 +30,7 @@ func IncomingCall(caller string, accepted, declined *bool, o IncomingCallOptions
 	root := card().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(5), t.Space(4)))
 	root.Children(func() {
 		done := *accepted || *declined
-		rings := ui.Box().Size(t.Space(30), t.Space(30)).Style(s.Align(s.Center), s.Justify(s.Center))
+		rings := ui.Box().Style(s.Width(t.Space(30)), s.Height(t.Space(30))).Style(s.Align(s.Center), s.Justify(s.Center))
 		phase := float32(0)
 		if !done {
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)

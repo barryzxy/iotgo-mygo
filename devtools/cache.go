@@ -72,7 +72,7 @@ func Cache(s CacheStats, o CacheOptions) ui.Element {
 		ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(t.Space(3), t.Space(4), t.Space(4), t.Space(4))).Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(4)), style.Align(style.Center)).Children(func() {
-				gauge := ui.Box().Size(t.Space(26), t.Space(26)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
+				gauge := ui.Box().Style(style.Width(t.Space(26)), style.Height(t.Space(26))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 				sweep := gauge.Keyframes("sweep", []ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)

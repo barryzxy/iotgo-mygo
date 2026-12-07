@@ -127,9 +127,7 @@ func (a *App) controlPanel() {
 	layout.Section("外观", func() {
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3))).Children(func() {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("theme/mode")
-			choice.Segments("明暗", modeLabels, &a.mode)
+			choice.Segments("明暗", modeLabels, &a.mode).Key("theme/mode")
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Start)).Children(func() {
 				a.accentChip(-1)
@@ -139,23 +137,17 @@ func (a *App) controlPanel() {
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(6)), style.Align(style.Start)).Children(func() {
-				c.Key("theme/font")
-				choice.Segments("字号", fontLabels, &a.fontIdx)
-				c.Key("theme/radius")
-				choice.Segments("圆角", radiusLabels, &a.radiusIdx)
+				choice.Segments("字号", fontLabels, &a.fontIdx).Key("theme/font")
+				choice.Segments("圆角", radiusLabels, &a.radiusIdx).Key("theme/radius")
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(6)), style.Align(style.Center)).Children(func() {
-				c.Key("theme/thin")
-				choice.Switch("细滚动条", &a.thin)
-				c.Key("theme/cues")
-				choice.Switch("组件音效", &a.cues)
+				choice.Switch("细滚动条", &a.thin).Key("theme/thin")
+				choice.Switch("组件音效", &a.cues).Key("theme/cues")
 				ui.Column().Style(style.Gap(0), style.Grow(1), style.MinWidth(0)).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(fmt.Sprintf("音量 %.0f%%", a.volume*100)).Style(style.FontSize(t.Rem(0.8)))
-					c.Key("theme/volume")
-					// TODO(mygo 1.0): ui.Slider takes a signal in 1.0, not a pointer: keep a.volume in a *ui.Signal and pass it
-					ui.Slider(&a.volume, 0, 1).Style(style.Grow(1))
+					ui.Slider(&a.volume, 0, 1).Style(style.Grow(1)).Key("theme/volume")
 				})
 			})
 		})
@@ -178,7 +170,7 @@ func (a *App) accentChip(idx int) {
 	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	el := ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center), style.Padding(t.Space(1), t.Space(2)), style.Radius(theme.Radius(theme.RadiusFull)), style.BorderWidth(1), style.BorderColor(border), style.Background(bg), style.Cursor(style.CursorPointer)).Label(name + " 强调色").Children(func() {
-		ui.Box().Size(12, 12).Style(style.Radius(theme.Radius(theme.RadiusFull)), style.Background(color), style.BorderWidth(1), style.BorderColor(style.Palette.
+		ui.Box().Style(style.Width(12), style.Height(12)).Style(style.Radius(theme.Radius(theme.RadiusFull)), style.Background(color), style.BorderWidth(1), style.BorderColor(style.Palette.
 			Border))
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(name).Style(style.FontSize(t.Rem(0.85)), style.TextColor(style.Palette.Text), style.SingleLine(true))
@@ -302,18 +294,15 @@ func (a *App) previewPanel() {
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Start)).Children(func() {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key("theme/field")
 				input.TextField("设备名称", &a.holdName, input.TextFieldOptions{
 					Help: "跟着主题走：边框、聚焦环与提示文字",
-				}).Style(style.Grow(1), style.MinWidth(0))
+				}).Style(style.Grow(1), style.MinWidth(0)).Key("theme/field")
 				display.Stat("采集点", 128).Style(style.NoShrink(true))
 				display.StatCard("在线率", 92.5, 3.4).Style(style.NoShrink(true))
 			})
-			c.Key("theme/spark")
 			chart.Sparkline("近十次采样",
 				[]float64{38, 44, 51, 47, 58, 66, 61, 72, 69, 78}, chart.SparklineOptions{}).
-				Style(style.Width(style.Fill))
+				Style(style.Width(style.Fill)).Key("theme/spark")
 		})
 	})
 }

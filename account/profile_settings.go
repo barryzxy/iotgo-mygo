@@ -51,7 +51,7 @@ func ProfileSettings(profile *Profile, o ProfileSettingsOptions) (root, save ui.
 			face := strings.TrimSpace(profile.Name)
 			def(&face, "?")
 			// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			display.Avatar(face, nil).Size(t.Space(14), t.Space(14)).Style(s.FontSize(t.Rem(1.1)), s.NoShrink(true))
+			display.Avatar(face, nil).Style(s.Width(t.Space(14)), s.Height(t.Space(14))).Style(s.FontSize(t.Rem(1.1)), s.NoShrink(true))
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -73,7 +73,7 @@ func ProfileSettings(profile *Profile, o ProfileSettingsOptions) (root, save ui.
 				frame := ui.Column().Style(s.RowStart(2), s.ColumnStart(1), s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(1)), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				frame.Border(1, frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy))
+				frame.Style(s.BorderWidth(1), s.BorderColor(frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy)))
 				frame.Children(func() {
 					// TODO(mygo 1.0): ui.TextAreaBase takes a signal in 1.0, not a pointer: keep profile.Bio in a *ui.Signal and pass it
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -81,7 +81,7 @@ func ProfileSettings(profile *Profile, o ProfileSettingsOptions) (root, save ui.
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					count := kit.Numeric(fmt.Sprintf(o.Count, used, o.Limit)).Style(s.FontSize(t.Rem(0.72)), s.AlignSelf(s.End), s.NoShrink(true))
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-					count.TextColor(count.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(used > o.Limit)), ui.Snappy))
+					count.Style(s.TextColor(count.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(used > o.Limit)), ui.Snappy)))
 				})
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Bio).Style(s.RowStart(1), s.ColumnStart(1), s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.TextColor(s.Palette.TextMuted))
@@ -97,9 +97,7 @@ func ProfileSettings(profile *Profile, o ProfileSettingsOptions) (root, save ui.
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
 				if *saved {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key("saved")
-					note("circle-check", o.Saved, s.Palette.Success)
+					note("circle-check", o.Saved, s.Palette.Success).Key("saved")
 				}
 			})
 			save = primary(o.Save, "check").Disabled(!valid)

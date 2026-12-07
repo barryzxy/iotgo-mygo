@@ -30,10 +30,7 @@ func PinnedTable(label string, cols []Column, n int, cell func(row, col int)) ui
 			kit.Muted(cs[i].Title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.8)), s.SingleLine(true))
 		})
 		for r := range n {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(r)
-			// TODO(mygo 1.0): .Height(h) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			line(hovered(false).Style(s.Height(h)), cs, nil, func(i int) { cell(r, first+i) })
+			line(hovered(false).Style(s.Height(h)), cs, nil, func(i int) { cell(r, first+i) }).Key(r)
 		}
 	}
 	return root.Children(func() {

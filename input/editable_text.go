@@ -38,7 +38,7 @@ func inlineEdit(value *string, size float32, bold bool, placeholder string) ui.E
 				e := ui.Text(text).Style(s.FontSize(size))
 				if bold {
 					// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-					e.Bold()
+					e.Style(s.FontWeight(s.Bold))
 				}
 			})
 			// The field opening is heard, matching every other surface that

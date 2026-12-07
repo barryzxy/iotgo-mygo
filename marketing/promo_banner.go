@@ -37,13 +37,9 @@ func PromoBanner(text, code string, o PromoBannerOptions) (root, copy ui.Element
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(text).Style(s.FontSize(t.Rem(0.86)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0))
 		})
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("code")
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		copy = kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Copy, code)).Style(s.Direction(s.Horizontal), s.NoShrink(true), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999), s.BorderStyle(s.Dashed)))
+		copy = kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Copy, code)).Style(s.Direction(s.Horizontal), s.NoShrink(true), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999), s.BorderStyle(s.Dashed))).Key("code")
 		hover := copy.AnimateTo("hover", unit(copy.Hovered()), ui.Snappy)
-		copy.Background(s.Palette.AccentText.Alpha(0.12+0.12*hover)).Border(1, s.Palette.AccentText.Alpha(0.7))
+		copy.Style(s.Background(s.Palette.AccentText.Alpha(0.12+0.12*hover))).Style(s.BorderWidth(1), s.BorderColor(s.Palette.AccentText.Alpha(0.7)))
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		done := ui.Local(copy, "until", func() time.Time { return time.Time{} })
 		held := ui.Local(copy, "held", func() string { return "" })

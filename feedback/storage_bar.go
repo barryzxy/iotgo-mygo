@@ -69,17 +69,15 @@ func StorageBar(label string, parts []StoragePart, total float64, o StorageBarOp
 		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Wrap(true), s.Gap(t.Space(4))).Children(func() {
 			for _, p := range parts {
-				c.Key(p.Name)
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5))).Children(func() {
 					// TODO(mygo 1.0): .Radius(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Background(p.Color) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.Radius(t.Space(0.75)), s.Background(p.Color))
+					ui.Box().Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5))).Style(s.Radius(t.Space(0.75)), s.Background(p.Color))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(p.Name).Style(s.FontSize(t.Rem(0.85)))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Numeric(fmt.Sprintf(o.Format, p.Size)).Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.TextMuted))
-				})
+				}).Key(p.Name)
 			}
 		})
 	})

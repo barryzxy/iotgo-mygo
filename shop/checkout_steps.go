@@ -60,21 +60,21 @@ func CheckoutSteps(current *CheckoutStep, o CheckoutStepsOptions) ui.Element {
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered() && !on)), ui.Snappy))
+			b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered() && !on)), ui.Snappy)))
 			b.Children(func() {
-				dot := ui.Box().Size(t.Space(7), t.Space(7)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))
+				dot := ui.Box().Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				dot.Background(dot.AnimateColor("bg", t.Surface.Mix(t.Accent, unit(done || on)), ui.Snappy))
+				dot.Style(s.Background(dot.AnimateColor("bg", t.Surface.Mix(t.Accent, unit(done || on)), ui.Snappy)))
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				dot.TextColor(dot.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(done || on)), ui.Snappy))
+				dot.Style(s.TextColor(dot.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(done || on)), ui.Snappy)))
 				ring := dot.AnimateTo("ring", unit(on), ui.Snappy)
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				dot.Border(t.Space(0.75)*ring, s.Palette.Accent.Alpha(0.25))
+				dot.Style(s.BorderWidth(t.Space(0.75)*ring), s.BorderColor(s.Palette.Accent.Alpha(0.25)))
 				dot.Children(func() {
 					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 					if done {
-						ui.Icon(icon.Must("check")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx)
+						ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
 					} else {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(strconv.Itoa(i+1)).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold))
@@ -84,10 +84,10 @@ func CheckoutSteps(current *CheckoutStep, o CheckoutStepsOptions) ui.Element {
 				txt := ui.Text(name).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 				if on {
 					// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-					txt.Bold()
+					txt.Style(s.FontWeight(s.Bold))
 				} else {
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-					txt.TextColor(s.Palette.TextMuted)
+					txt.Style(s.TextColor(s.Palette.TextMuted))
 				}
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })

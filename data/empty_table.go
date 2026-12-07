@@ -35,7 +35,7 @@ func EmptyTable(label string, cols []Column, text, action string, o EmptyTableOp
 		box := ui.Column().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(3)), s.Padding(theme.InsetSection.Pad()))
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(box, s.Transform{Y: t.Space(2)}, 0).Children(func() {
-			ui.Icon(icon.Must(o.Icon)).Size(t.Space(6), t.Space(6)).Style(s.TextColor(s.Palette.TextMuted))
+			ui.Icon(icon.Must(o.Icon)).Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.TextColor(s.Palette.TextMuted))
 			kit.Muted(text)
 			act = button.Solid(action).Style(s.AlignSelf(s.Center))
 		})

@@ -46,7 +46,7 @@ func QRCode(text string, p QRCodeOptions) ui.Element {
 		light = s.RGB(255, 255, 255)
 	}
 	// TODO(mygo 1.0): .Background(light) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	box := ui.Box().Size(size, size).Style(s.Radius(t.Radius), s.Background(light), s.Overflow(s.Clip)).Label(alt)
+	box := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.Radius(t.Radius), s.Background(light), s.Overflow(s.Clip)).Label(alt)
 	if text == "" {
 		return box
 	}

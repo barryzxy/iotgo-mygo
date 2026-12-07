@@ -235,7 +235,7 @@ func (f *Frame) build(header float32) {
 	root := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Overflow(s.Clip))
 	if !vibrant {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		root.Background(s.Palette.Background.Alpha(1))
+		root.Style(s.Background(s.Palette.Background.Alpha(1)))
 	}
 	target := unit(f.open)
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
@@ -311,7 +311,7 @@ func (f *Frame) side(shown float32, t *ui.Theme) {
 	// TODO(mygo 1.0): c.Vibrancy() returns a ui.Reader[bool] in 1.0: read it with Get in a binding to follow it
 	if !c.Vibrancy() {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		column.Background(t.Surface.Alpha(1))
+		column.Style(s.Background(t.Surface.Alpha(1)))
 	}
 	column.Children(func() {
 		inner := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.NoShrink(true)).Disabled(shown <= 1)

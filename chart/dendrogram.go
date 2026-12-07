@@ -84,9 +84,7 @@ func Dendrogram(label string, leaves []string, joins []Join, at *int, o Dendrogr
 				}
 			}))
 			for i, name := range leaves {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				dot(root, at, i, xs[i], 0, t.Space(3)*g, tone(t, 0), name, "Dendrogram")
+				dot(root, at, i, xs[i], 0, t.Space(3)*g, tone(t, 0), name, "Dendrogram").Key(i)
 			}
 		})
 	})

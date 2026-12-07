@@ -29,7 +29,7 @@ func Signal(label string, strength int) ui.Element {
 			// TODO(mygo 1.0): .Background(s.Palette.Text.Alpha(0.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			bar := ui.Box().Style(s.Width(t.Space(1)), s.Radius(t.Space(0.25)), s.Background(s.Palette.Text.Alpha(0.15)))
 			// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
-			bar.Height(t.Space(1) * float32(i+1)).Children(func() {
+			bar.Style(s.Height(t.Space(1) * float32(i+1))).Children(func() {
 				// TODO(mygo 1.0): .Radius(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				lit := ui.Box().Style(s.Position(s.Absolute), s.InsetStart(0), s.InsetEnd(0), s.Bottom(0), s.Radius(t.Space(0.25)), s.Background(s.Palette.Text))
 				// TODO(mygo 1.0): .HeightPercent is an attribute now: put s.HeightPercent(…) in the element's Style, given a signal or a function of the state

@@ -35,7 +35,7 @@ func GradientEditor(label string, stops *[]ui.GradientStop, o GradientEditorOpti
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.AlignSelf(style.Start), style.Align(style.Center), style.Gap(t.Space(1))).Label(label)
 	return root.Children(func() {
-		bar := kit.Press(ui.ButtonBase().Label(label).Size(w, h).Style(style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)))
+		bar := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(w), style.Height(h)).Style(style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)))
 		// TODO(mygo 1.0): this handler changes *stops, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		bar.OnClick(func() {
 			at := float32(0.5)
@@ -53,7 +53,7 @@ func GradientEditor(label string, stops *[]ui.GradientStop, o GradientEditorOpti
 			checker(p, r, t)
 			p.FillGradient(r, g, 0)
 		}))
-		ui.Box().Size(w+hs, hs).Children(func() {
+		ui.Box().Style(style.Width(w+hs), style.Height(hs)).Children(func() {
 			for i := range *stops {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
@@ -67,7 +67,7 @@ func GradientEditor(label string, stops *[]ui.GradientStop, o GradientEditorOpti
 func handle(root ui.Element, stops *[]ui.GradientStop, i int, w, hs float32, name string) {
 	s := &(*stops)[i]
 	// TODO(mygo 1.0): .Left(s.At * w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	b := ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Left(s.At*w), style.Radius(999), style.BorderWidth(2), style.BorderColor(style.Palette.Text), style.Cursor(style.CursorGrab)).Size(hs, hs).
+	b := ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Left(s.At*w), style.Radius(999), style.BorderWidth(2), style.BorderColor(style.Palette.Text), style.Cursor(style.CursorGrab)).Style(style.Width(hs), style.Height(hs)).
 		Focusable().Role(ui.RoleSlider).Label(fmt.Sprintf(name, s.At*100)).Range(0, 1, float64(s.At))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	held := ui.Local(b, "held", func() bool { return false })
@@ -101,7 +101,7 @@ func handle(root ui.Element, stops *[]ui.GradientStop, i int, w, hs float32, nam
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Background(b.AnimateColor("col", s.Color, ui.Snappy)).Scale(k, k)
+	b.Style(style.Background(b.AnimateColor("col", s.Color, ui.Snappy))).Style(style.ScaleX(k), style.ScaleY(k))
 }
 
 // sorted copies stops in order along the bar.

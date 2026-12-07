@@ -186,7 +186,7 @@ func Tree(label string, items []Item, open *ui.Selection[string], chosen *string
 					over, held := ui.DragOver[any](row)
 					wants := func(v any) bool { return o.Takes == nil || o.Takes(it.Key, v) }
 					if held && wants(over) {
-						row.Border(1, s.Palette.Accent).Radius(t.Radius)
+						row.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Accent)).Radius(t.Radius)
 					}
 					// The kernel hands a value to the innermost row asking for
 					// its type, so a row's own refusal is checked here: the drag
@@ -238,10 +238,10 @@ func Tree(label string, items []Item, open *ui.Selection[string], chosen *string
 					text := ui.Row().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(2)), s.Align(s.Center))
 					if o.RowHeight > 0 {
 						// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
-						text.Height(o.RowHeight)
+						text.Style(s.Height(o.RowHeight))
 					}
 					text.Children(func() {
-						ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent), s.NoShrink(true))
+						ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent), s.NoShrink(true))
 						ui.Text(it.Name).Style(s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 						if it.ShowCount {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -261,7 +261,7 @@ func Tree(label string, items []Item, open *ui.Selection[string], chosen *string
 		})
 		// TODO(mygo 1.0): .MinHeight is an attribute now: put s.MinHeight(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
-		list.Grow(1).MinHeight(0)
+		list.Style(s.Grow(1)).Style(s.MinHeight(0))
 		// The list reports the cursor; the key is what the host keeps. Reading
 		// Changed here costs nothing — it is a non-consuming read, and the
 		// arrow's own tap was handled inside the row.

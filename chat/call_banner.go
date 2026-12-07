@@ -35,14 +35,14 @@ func CallBanner(title string, joined *bool, o CallBannerOptions) ui.Element {
 	var btn ui.Element
 	root.Children(func() {
 		// TODO(mygo 1.0): .Background(s.Palette.Success.Alpha(0.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		beacon := ui.Box().Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.
+		beacon := ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.
 			Success.Alpha(0.15)), s.TextColor(s.Palette.
 			Success))
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 		ph := float64(beacon.Loop("pulse", 1500*time.Millisecond, ui.Linear))
 		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 		beacon.Style(ui.LiveOpacity(0.6 + 0.4*float32(math.Sin(2*math.Pi*ph))))
-		beacon.Children(func() { ui.Icon(icon.Must("phone")).Size(theme.IconSizePx, theme.IconSizePx) })
+		beacon.Children(func() { ui.Icon(icon.Must("phone")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 		ui.Text(title).Style(s.FontWeight(s.Bold), s.Grow(1), s.SingleLine(true))
 		label := o.Join
 		if *joined {
@@ -54,7 +54,7 @@ func CallBanner(title string, joined *bool, o CallBannerOptions) ui.Element {
 		if *joined {
 			bg, fg = s.Palette.SurfaceHover, s.Palette.Text
 		}
-		btn.Background(btn.AnimateColor("bg", bg, ui.Snappy)).TextColor(btn.AnimateColor("fg", fg, ui.Snappy)).
+		btn.Style(s.Background(btn.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(btn.AnimateColor("fg", fg, ui.Snappy))).
 			Children(func() {
 				ui.Text(label).Style(s.FontWeight(s.Bold), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 			})

@@ -108,7 +108,7 @@ func (s *screen) buildCanvas(pal Palette, data *values, showPorts bool) {
 	before := s.view.Hovered
 	hovered := ""
 
-	surface := ui.Box().Key("diagram-surface").Size(s.doc.Width*s.zoom, s.doc.Height*s.zoom).Style(style.Overflow(style.Clip)).
+	surface := ui.Box().Key("diagram-surface").Style(style.Width(s.doc.Width*s.zoom), style.Height(s.doc.Height*s.zoom)).Style(style.Overflow(style.Clip)).
 		Draw(func(p *ui.Painter, r ui.Rect) { paintGrid(p, r, pal, s.zoom) })
 	surface.Children(func() {
 		pipes := ui.Box().Key("diagram-pipes").Style(style.Position(style.Absolute), style.Width(style.Fill), style.Height(style.Fill)).Draw(func(p *ui.Painter, r ui.Rect) {
@@ -120,7 +120,7 @@ func (s *screen) buildCanvas(pal Palette, data *values, showPorts bool) {
 			// The pointer says what it is over by turning into a hand only
 			// where a pipe is stroked and no part of the plant covers it.
 			// TODO(mygo 1.0): .Cursor is an attribute now: put s.Cursor(…) in the element's Style, given a signal or a function of the state
-			pipes = pipes.Cursor(style.CursorPointer).HitTest(func(x, y float32, r ui.Rect) bool {
+			pipes = pipes.Style(style.Cursor(style.CursorPointer)).HitTest(func(x, y float32, r ui.Rect) bool {
 				return s.pipeAt(Point{(x - r.X) / s.zoom, (y - r.Y) / s.zoom}) != nil
 			})
 		}

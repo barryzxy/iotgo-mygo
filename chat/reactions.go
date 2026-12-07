@@ -49,7 +49,7 @@ func Reactions(label string, items *[]Reaction) ui.Element {
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Border(1, b.AnimateColor("bd", bd, ui.Snappy))
+			b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("bd", bd, ui.Snappy)))
 			// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 			pops := ui.Local(b, "pops", func() int { return 0 })
 			// TODO(mygo 1.0): this handler changes r.Mine, r.Count, *pops, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
@@ -71,7 +71,7 @@ func Reactions(label string, items *[]Reaction) ui.Element {
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 					k := 1 + 0.4*e.Keyframes(fmt.Sprint("pop.", *pops), []ui.Keyframe{{Value: 1}, {At: 220 * time.Millisecond, Value: 0, Ease: ui.EaseOut}})
 					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-					e.Scale(k, k)
+					e.Style(s.ScaleX(k), s.ScaleY(k))
 				}
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Numeric(strconv.Itoa(r.Count)).Style(s.FontSize(t.Rem(0.85)))

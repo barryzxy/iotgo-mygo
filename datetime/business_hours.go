@@ -52,10 +52,6 @@ func BusinessHours(label string, week *[7]Hours, o BusinessHoursOptions) ui.Elem
 		for i := range 7 {
 			d := (first + i) % 7
 			h := &week[d]
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(d)
-			// TODO(mygo 1.0): .MinHeight(t.Space(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.MinHeight(t.Space(10)), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 				// TODO(mygo 1.0): .Width(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Width(t.Space(36)), s.NoShrink(true)).Children(func() {
@@ -87,7 +83,7 @@ func BusinessHours(label string, week *[7]Hours, o BusinessHoursOptions) ui.Elem
 						edit(d, "to")
 					}
 				})
-			})
+			}).Key(d)
 		}
 	})
 }

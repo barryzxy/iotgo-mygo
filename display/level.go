@@ -32,7 +32,7 @@ func Level(level int, progress float64, o LevelOptions) ui.Element {
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			shown := fill.AnimateTo("fill", float32(progress), ui.Snappy)
 			// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
-			fill.Grow(shown)
+			fill.Style(s.Grow(shown))
 			// TODO(mygo 1.0): .Grow(1 - shown) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Grow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(s.Basis(0), s.Grow(1-shown))
 		})

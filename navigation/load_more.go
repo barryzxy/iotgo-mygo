@@ -36,21 +36,15 @@ func LoadMore(label string, shown *int, total int, item func(i int), o LoadMoreO
 	return root.Children(func() {
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i := range *shown {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(ui.Column().Style(s.Width(s.Fill)), s.Transform{Y: 6}, time.Duration(min(max(i-*start, 0), 10))*40*time.Millisecond).
-				Children(func() { item(i) })
+				Children(func() { item(i) }).Key(i)
 		}
 		if *shown < total {
-			c.Key("more")
-			// TODO(mygo 1.0): this handler changes *start, *shown, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			button.Outline(o.More).Style(s.AlignSelf(s.Center)).Transition(kit.Enter).OnClick(func() {
 				*start, *shown = *shown, min(total, *shown+o.Step)
 				root.SetChanged()
 				kit.Log("LoadMore", "more", "shown", *shown)
-			})
+			}).Key("more")
 		}
 	})
 }

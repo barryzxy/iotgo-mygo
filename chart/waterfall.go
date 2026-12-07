@@ -50,8 +50,7 @@ func Waterfall(label string, labels []string, deltas []float64, at *int, o Water
 				tip := labels[i] + ": " + fmt.Sprintf(o.Format, d)
 				mark(root, at, i, x.Band(i), y.Span(from, from+d*g), ink, tip, "Waterfall")
 			}
-			c.Key("total")
-			mark(root, at, len(deltas), x.Band(len(deltas)), y.Span(0, run*g), s.Palette.Accent, fmt.Sprintf("%s: "+o.Format, o.Total, run), "Waterfall")
+			mark(root, at, len(deltas), x.Band(len(deltas)), y.Span(0, run*g), s.Palette.Accent, fmt.Sprintf("%s: "+o.Format, o.Total, run), "Waterfall").Key("total")
 		})
 	})
 }

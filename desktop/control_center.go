@@ -56,14 +56,14 @@ func ControlCenter(s *Controls, o ControlCenterOptions) ui.Element {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Background(b.AnimateColor("bg", t.Background.Mix(t.Border, 0.4*unit(b.Hovered())), ui.Snappy))
+				b.Style(style.Background(b.AnimateColor("bg", t.Background.Mix(t.Border, 0.4*unit(b.Hovered())), ui.Snappy)))
 				kit.Stagger(grid, b, i).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-						dot := ui.Box().Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999))
+						dot := ui.Box().Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999))
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						dot.Background(dot.AnimateColor("dot", t.SurfaceHover.Mix(t.Accent, unit(on)), ui.Snappy))
+						dot.Style(style.Background(dot.AnimateColor("dot", t.SurfaceHover.Mix(t.Accent, unit(on)), ui.Snappy)))
 						dot.Children(func() {
 							// TODO(mygo 1.0): .TextColor(dot.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(on)), ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							glyph(mark, 16).Style(style.TextColor(dot.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(on)), ui.Snappy)))
@@ -95,10 +95,6 @@ func ControlCenter(s *Controls, o ControlCenterOptions) ui.Element {
 			if i == 1 {
 				label, low, high = o.Brightness, "sun", "sun-medium"
 			}
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Padding(t.Space(2.5), t.Space(3)), style.Radius(t.Radius*1.5), style.Background(style.Palette.Background)).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(label).Style(style.FontSize(t.Rem(0.72)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
@@ -114,7 +110,7 @@ func ControlCenter(s *Controls, o ControlCenterOptions) ui.Element {
 					}
 					glyph(high, 14).Style(style.TextColor(style.Palette.TextMuted))
 				})
-			})
+			}).Key(i)
 		}
 	})
 	return root

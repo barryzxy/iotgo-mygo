@@ -19,7 +19,7 @@ func MagicCard(content func()) ui.Element {
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	root.Border(1, root.AnimateColor("edge", t.Border.Mix(t.Accent, unit(root.Hovered())*0.6), ui.Smooth))
+	root.Style(s.BorderWidth(1), s.BorderColor(root.AnimateColor("edge", t.Border.Mix(t.Accent, unit(root.Hovered())*0.6), ui.Smooth)))
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 		if a > 0 {
 			glow(p, r.X+x, r.Y+y, t.Space(24), s.Palette.Accent, 0.3*a)

@@ -115,9 +115,9 @@ func fileTile(f FileItem, side float32) ui.Element {
 	ink := kindInk(t, f)
 	// TODO(mygo 1.0): .Background(ink.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	tile := ui.Box().Size(side, side).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.14)), style.TextColor(ink))
+	tile := ui.Box().Style(style.Width(side), style.Height(side)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.14)), style.TextColor(ink))
 	return tile.Children(func() {
-		ui.Icon(icon.Must(itemGlyph(f))).Size(side/2, side/2).ContentTransition(ui.ContentTransition{})
+		ui.Icon(icon.Must(itemGlyph(f))).Style(style.Width(side/2), style.Height(side/2)).ContentTransition(ui.ContentTransition{})
 	})
 }
 

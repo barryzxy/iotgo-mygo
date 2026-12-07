@@ -21,7 +21,7 @@ func MarkdownMessage(m Message) ui.Element {
 	root := shell(false)
 	if m.Mine {
 		// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
-		root.AlignSelf(s.End)
+		root.Style(s.AlignSelf(s.End))
 	}
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	md := ui.Local(root, "md", func() *markdown.Options { return &markdown.Options{} })
@@ -55,7 +55,7 @@ func MarkdownMessage(m Message) ui.Element {
 	th := markdown.DefaultTheme(t)
 	(*md).CodeBlock = func(b *markdown.CodeBlockView) {
 		box := ui.Column().Style(s.AlignSelf(s.Stretch), s.Overflow(s.Clip), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-		box.Role(ui.RoleGroup).Label(b.Language).Direction(ui.LeftToRight).Children(func() {
+		box.Role(ui.RoleGroup).Label(b.Language).Style(s.Direction(ui.LeftToRight)).Children(func() {
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Align(s.Center), s.Padding(t.Space(1), t.Space(2))).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -85,7 +85,7 @@ func MarkdownMessage(m Message) ui.Element {
 			e := ui.Text(text).Style(s.FontSize(hs.Size*t.FontSize), s.FontWeight(s.Weight(hs.Weight)))
 			if hs.Color.A != 0 {
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				e.TextColor(hs.Color)
+				e.Style(s.TextColor(hs.Color))
 			}
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if hs.Rule {

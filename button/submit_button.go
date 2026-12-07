@@ -48,11 +48,11 @@ func SubmitButton(label string, state SubmitState) ui.Element {
 		case SubmitError:
 			name = "x"
 		}
-		glyph := ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+		glyph := ui.Icon(icon.Must(name)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 		if state == SubmitLoading {
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-			glyph.Rotate(glyph.Loop("spin", time.Second, ui.Linear) * 360)
+			glyph.Style(s.Rotate(glyph.Loop("spin", time.Second, ui.Linear) * 360))
 		}
 		ui.Text(label).Style(s.SingleLine(true))
 	})

@@ -72,23 +72,18 @@ func PlanCompare(plans []string, rows []CompareRow, o PlanCompareOptions) ui.Ele
 					}
 				})
 				for i, r := range rows {
-					c.Key(strconv.Quote(r.Feature))
-					// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					line := ui.Row().Style(s.Width(s.Fill), s.Gap(gap), s.Align(s.Center), s.Padding(t.Space(2), 0), s.Radius(t.Radius))
+					line := ui.Row().Style(s.Width(s.Fill), s.Gap(gap), s.Align(s.Center), s.Padding(t.Space(2), 0), s.Radius(t.Radius)).Key(strconv.Quote(r.Feature))
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					line.Background(line.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, 0.5*unit(i%2 == 0)+0.5*unit(line.Hovered())), ui.Snappy))
+					line.Style(s.Background(line.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, 0.5*unit(i%2 == 0)+0.5*unit(line.Hovered())), ui.Snappy)))
 					kit.Stagger(grid, line, i).Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .Width(name) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(r.Feature).Style(s.FontSize(t.Rem(0.8)), s.Width(name), s.NoShrink(true), s.Padding(0, t.Space(2)))
 						for j, x := range r.Cells {
-							c.Key(j)
-							// TODO(mygo 1.0): .MinWidth(cell) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							box := ui.Row().Style(s.Grow(1), s.Basis(0), s.MinWidth(cell), s.Justify(s.Center), s.Align(s.Center))
+							box := ui.Row().Style(s.Grow(1), s.Basis(0), s.MinWidth(cell), s.Justify(s.Center), s.Align(s.Center)).Key(j)
 							box.Children(func() {
 								switch {
 								case x.Text != "":

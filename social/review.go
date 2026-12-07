@@ -48,15 +48,11 @@ func Review(review ReviewData) ui.Element {
 		if len(review.Photos) == 0 {
 			return
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("photos")
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		strip := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)))
+		strip := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5))).Key("photos")
 		strip.Children(func() {
 			shown := min(len(review.Photos), 4)
 			for i, photo := range review.Photos[:shown] {
-				c.Key(i)
-				thumb := ui.Box().Size(t.Space(18), t.Space(18)).Style(s.NoShrink(true), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.SurfaceHover))
+				thumb := ui.Box().Style(s.Width(t.Space(18)), s.Height(t.Space(18))).Style(s.NoShrink(true), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.SurfaceHover)).Key(i)
 				kit.Stagger(strip, thumb, i).Children(func() {
 					ui.Image(photo).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 					if i == shown-1 && len(review.Photos) > shown {

@@ -39,14 +39,11 @@ func Collage(label string, images []*ui.Bitmap, o CollageOptions) ui.Element {
 		if len(images) == 1 {
 			return
 		}
-		c.Key("rest")
-		// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Gap(o.Gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.Basis(0), s.Height(o.Height), s.Gap(o.Gap)).Children(func() {
 			for i := 1; i < len(images); i++ {
 				c.Key(i)
 				tile(i).Style(s.Width(s.Fill), s.Grow(1), s.Basis(0))
 			}
-		})
+		}).Key("rest")
 	})
 }

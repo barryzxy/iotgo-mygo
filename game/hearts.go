@@ -34,9 +34,7 @@ func Hearts(lives, most int, o HeartsOptions) ui.Element {
 	root.Children(func() {
 		for i := range most {
 			alive := i < lives
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key([2]int{i, int(unit(alive))})
-			h := ui.Box().Size(size, size).Style(s.NoShrink(true))
+			h := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true)).Key([2]int{i, int(unit(alive))})
 			if alive {
 				if settled {
 					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)

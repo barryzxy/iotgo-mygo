@@ -32,6 +32,6 @@ func Sticker(label string, image *ui.Bitmap, o StickerOptions) ui.Element {
 	}
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 	return root.AnimatePose(p, ui.Bouncy).Children(func() {
-		ui.Image(image).Fit(ui.Contain).Size(o.Size, o.Size)
+		ui.Image(image).Fit(ui.Contain).Style(s.Width(o.Size), s.Height(o.Size))
 	})
 }

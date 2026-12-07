@@ -35,8 +35,8 @@ func SaleBadge(percent int, o SaleBadgeOptions) ui.Element {
 		{At: 420 * time.Millisecond, Value: 0, Ease: ui.EaseOut},
 	})
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-	return badge.Rotate(wobble).Children(func() {
-		ui.Icon(icon.Must("tag")).Size(12, 12)
+	return badge.Style(s.Rotate(wobble)).Children(func() {
+		ui.Icon(icon.Must("tag")).Style(s.Width(12), s.Height(12))
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(text).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 	})

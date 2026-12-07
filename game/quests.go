@@ -60,16 +60,12 @@ func Quests(quests []Quest, tracked *string, o QuestsOptions) ui.Element {
 				}
 				whole := done == len(q.Steps)
 				on := *tracked == q.Title
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(q.Title)
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				box := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Padding(t.Space(3)), style.Radius(t.Radius))
+				box := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Padding(t.Space(3)), style.Radius(t.Radius)).Key(q.Title)
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				box.Border(1, box.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
+				box.Style(style.BorderWidth(1), style.BorderColor(box.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy)))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				box.Background(box.AnimateColor("bg", t.Background.Mix(style.Palette.Accent.Alpha(0.05), unit(on)), ui.Snappy))
+				box.Style(style.Background(box.AnimateColor("bg", t.Background.Mix(style.Palette.Accent.Alpha(0.05), unit(on)), ui.Snappy)))
 				kit.Stagger(list, box, i).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center)).Children(func() {
@@ -89,10 +85,10 @@ func Quests(quests []Quest, tracked *string, o QuestsOptions) ui.Element {
 						if on {
 							label = fmt.Sprintf(o.Untrack, q.Title)
 						}
-						b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(8), t.Space(8)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.NoShrink(true)).Checked(on))
+						b := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.NoShrink(true)).Checked(on))
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.15), unit(on)), ui.Snappy))
+						b.Style(style.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.15), unit(on)), ui.Snappy)))
 						b.Children(func() {
 							g := glyph("map-pin", 16)
 							// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
@@ -130,7 +126,7 @@ func Quests(quests []Quest, tracked *string, o QuestsOptions) ui.Element {
 								text := ui.Text(s.Text).Style(style.FontSize(t.Rem(0.75)), style.Grow(1), style.MinWidth(0))
 								if s.Done {
 									// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-									text.TextColor(style.Palette.TextMuted)
+									text.Style(style.TextColor(style.Palette.TextMuted))
 								}
 							})
 						}

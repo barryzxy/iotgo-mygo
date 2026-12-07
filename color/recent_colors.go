@@ -50,16 +50,14 @@ func RecentColors(label string, colors []s.Color, value *s.Color, o RecentColors
 			return
 		}
 		for i, col := range shown {
-			c.Key(recentKey{col, i - slices.Index(shown, col)})
-			// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			b := kit.Press(ui.ButtonBase().Label(hexOf(col)).Tooltip(hexOf(col)).Size(size, size).Style(s.Padding(t.Space(0.5)), s.Radius(t.Radius)))
+			b := kit.Press(ui.ButtonBase().Label(hexOf(col)).Tooltip(hexOf(col)).Style(s.Width(size), s.Height(size)).Style(s.Padding(t.Space(0.5)), s.Radius(t.Radius))).Key(recentKey{col, i - slices.Index(shown, col)})
 			ring := s.Palette.Accent.Alpha(0)
 			if col == *value {
 				ring = s.Palette.Accent
 			}
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Border(2, b.AnimateColor("ring", ring, ui.Snappy)).Transition(slide).Children(func() {
+			b.Style(s.BorderWidth(2), s.BorderColor(b.AnimateColor("ring", ring, ui.Snappy))).Transition(slide).Children(func() {
 				swatch(col, size-t.Space(1)-4, size-t.Space(1)-4)
 			})
 			if kit.Clicked(b, sound.Select) {

@@ -65,7 +65,7 @@ func ComposeWindow(value *Compose, o ComposeWindowOptions) (root, send ui.Elemen
 		ui.Row().Style(s.Width(s.Fill), s.Justify(s.End), s.Padding(t.Space(2), t.Space(3)), s.BorderColor(s.Palette.Border), s.BorderWidth(1, 0, 0, 0)).Children(func() {
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			send = kit.Press(ui.ButtonBase().Label(o.Send).Style(s.Padding(t.Space(2), t.Space(4)), s.Radius(999), s.TextColor(s.Palette.AccentText)).Disabled(!valid))
-			send.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy))
+			send.Style(s.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy)))
 			send.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {

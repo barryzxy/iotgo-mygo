@@ -53,16 +53,13 @@ func Conversion(stages []FunnelStage, o ConversionOptions) ui.Element {
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(theme.InsetCard.Pad()))
 		list.Children(func() {
 			for i, stage := range stages {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(stage.Label)
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
+				row := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Key(stage.Label)
 				kit.Stagger(list, row, i).Children(func() {
 					if i > 0 {
 						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Align(s.Center), s.Justify(s.Center), s.TextColor(s.Palette.TextMuted)).
 							Children(func() {
-								ui.Icon(icon.Must("arrow-down")).Size(12, 12)
+								ui.Icon(icon.Must("arrow-down")).Style(s.Width(12), s.Height(12))
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								kit.Numeric(rate(stage.Count, stages[i-1].Count)).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.NoShrink(true))
 							})

@@ -18,11 +18,7 @@ func SegmentProgress(label string, n, done int) ui.Element {
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Role(ui.RoleProgress).Label(label).Range(0, float64(n), float64(done))
 	return root.Children(func() {
 		for i := range n {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Radius(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			seg := ui.Box().Style(s.Grow(1), s.Basis(0), s.Height(t.Space(1.5)), s.Radius(t.Space(0.75)), s.Background(s.Palette.Border), s.Overflow(s.Clip))
+			seg := ui.Box().Style(s.Grow(1), s.Basis(0), s.Height(t.Space(1.5)), s.Radius(t.Space(0.75)), s.Background(s.Palette.Border), s.Overflow(s.Clip)).Key(i)
 			seg.Children(func() {
 				a := ui.Smooth
 				a.Delay = time.Duration(i) * 60 * time.Millisecond

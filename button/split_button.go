@@ -22,7 +22,9 @@ func SplitButton(label string, targets []string, selected *int) (root, main ui.E
 		chevron := textBase(label+" menu").Style(s.Height(s.Fill), s.Background(s.Palette.
 			Accent), s.TextColor(s.Palette.
 			AccentText), s.Radius(0, t.Radius, t.Radius, 0))
-		chevron.Children(func() { ui.Icon(icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx) })
+		chevron.Children(func() {
+			ui.Icon(icon.Must("chevron-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
+		})
 		chevron.Menu(func(m *ui.Menu) {
 			chosen := false
 			for i, target := range targets {

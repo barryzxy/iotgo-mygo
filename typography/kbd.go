@@ -25,7 +25,7 @@ func keyCap(label string, run uint64, delay time.Duration) ui.Element {
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 		p := cap.Keyframes("press", keyPressFrames, ui.KeyframeOptions{Run: run, Delay: delay})
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		cap.Translate(0, 2*p)
+		cap.Style(s.Translate(0, 2*p))
 	}
 	return cap.Children(func() { ui.Text(label) })
 }

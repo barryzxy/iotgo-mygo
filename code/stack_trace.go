@@ -52,7 +52,7 @@ func StackTrace(message string, list []StackFrame, open *bool, o StackTraceOptio
 		// TODO(mygo 1.0): .Background(s.Palette.Danger.Alpha(0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(2.5), t.Space(3)), s.Background(s.Palette.Danger.Alpha(0.08)), s.BorderColor(s.Palette.
 			Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
-			ui.Icon(icon.Must("circle-x")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.NoShrink(true), s.TextColor(s.Palette.Danger))
+			ui.Icon(icon.Must("circle-x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.NoShrink(true), s.TextColor(s.Palette.Danger))
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(message).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Danger), s.Grow(1), s.MinWidth(0))
 		})
@@ -62,12 +62,7 @@ func StackTrace(message string, list []StackFrame, open *bool, o StackTraceOptio
 				if !*open && !closed(i) {
 					continue
 				}
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(3))).Transition(frameFold)
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(3))).Transition(frameFold).Key(i)
 				kit.Stagger(root, row, i).Children(func() { frameRow(f) })
 			}
 		})
@@ -79,13 +74,13 @@ func StackTrace(message string, list []StackFrame, open *bool, o StackTraceOptio
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			toggle = kit.Press(ui.ButtonBase().Label(label).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.5), t.Space(3)), s.BorderColor(s.Palette.
 				Border), s.BorderWidth(1, 0, 0, 0)))
-			toggle.Background(toggle.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(toggle.Hovered())), ui.Snappy)).Children(func() {
+			toggle.Style(s.Background(toggle.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(toggle.Hovered())), ui.Snappy))).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-					ch := ui.Icon(icon.Must("chevron-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.TextColor(s.Palette.TextMuted))
+					ch := ui.Icon(icon.Must("chevron-right")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.TextColor(s.Palette.TextMuted))
 					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-					ch.Rotate(90 * ch.AnimateTo("turn", unit(*open), ui.Snappy))
+					ch.Style(s.Rotate(90 * ch.AnimateTo("turn", unit(*open), ui.Snappy)))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(label).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 				})
@@ -109,7 +104,7 @@ func frameRow(f StackFrame) {
 	if f.App {
 		dot = s.Palette.Accent
 	}
-	ui.Box().Size(t.Space(1.5), t.Space(1.5)).Style(s.NoShrink(true), s.Radius(999), s.Background(dot))
+	ui.Box().Style(s.Width(t.Space(1.5)), s.Height(t.Space(1.5))).Style(s.NoShrink(true), s.Radius(999), s.Background(dot))
 	pkg, name := splitFunc(f.Func)
 	ui.Row().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -118,10 +113,10 @@ func frameRow(f StackFrame) {
 		fn := ui.Text(name).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 		if f.App {
 			// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-			fn.Bold()
+			fn.Style(s.FontWeight(s.Bold))
 		} else {
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			fn.TextColor(s.Palette.TextMuted)
+			fn.Style(s.TextColor(s.Palette.TextMuted))
 		}
 	})
 	// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

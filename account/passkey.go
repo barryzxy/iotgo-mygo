@@ -31,14 +31,11 @@ func Passkey(added *bool, o PasskeyOptions) ui.Element {
 		if *added {
 			ink = s.Palette.Success
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(*added)
-		// TODO(mygo 1.0): .Background(ink.Alpha(0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		halo := ui.Box().Size(t.Space(18), t.Space(18)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.08)))
+		halo := ui.Box().Style(s.Width(t.Space(18)), s.Height(t.Space(18))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.08))).Key(*added)
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(halo, s.Transform{Scale: 0.7}, 0).Children(func() {
 			// TODO(mygo 1.0): .Background(ink.Alpha(0.16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			disc := ui.Box().Size(t.Space(12), t.Space(12)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.16)), s.TextColor(ink))
+			disc := ui.Box().Style(s.Width(t.Space(12)), s.Height(t.Space(12))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.16)), s.TextColor(ink))
 			kit.Arrive(disc, s.Transform{Scale: 0.5}, 120*time.Millisecond).Children(func() {
 				mark := "fingerprint"
 				if *added {

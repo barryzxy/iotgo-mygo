@@ -58,16 +58,13 @@ func AuditLog(events []AuditEvent, o AuditLogOptions) ui.Element {
 			}
 			for i, e := range events {
 				look := looks[e.Kind]
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(e.ID)
-				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Stretch))
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Stretch)).Key(e.ID)
 				kit.Stagger(list, row, i).Children(func() {
 					// TODO(mygo 1.0): .Width(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Width(t.Space(8)), s.NoShrink(true), s.Align(s.Center)).Children(func() {
 						// TODO(mygo 1.0): .Background(look.ink.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .TextColor(look.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Box().Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(look.ink.Alpha(0.14)), s.TextColor(look.ink)).Children(func() { glyph(look.mark, 14) })
+						ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(look.ink.Alpha(0.14)), s.TextColor(look.ink)).Children(func() { glyph(look.mark, 14) })
 						if i < len(events)-1 {
 							// TODO(mygo 1.0): .MinHeight(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Box().Style(s.Width(1), s.Grow(1), s.MinHeight(t.Space(3)), s.Background(s.Palette.Border))

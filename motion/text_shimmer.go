@@ -70,10 +70,10 @@ func TextShimmer(text string, o TextShimmerOptions) ui.Element {
 		ui.Text(text).Style(s.NoWrap(true), s.TextColor(base))
 		// TODO(mygo 1.0): .Width(band) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Left(0), s.Width(band), s.Overflow(s.ClipX)).Translate(x, 0).Children(func() {
+		ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Left(0), s.Width(band), s.Overflow(s.ClipX)).Style(s.Translate(x, 0)).Children(func() {
 			// TODO(mygo 1.0): .Width(used[0]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .TextColor(peak) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Text(text).Style(s.NoWrap(true), s.Width(used[0]), s.NoShrink(true), s.TextColor(peak)).Translate(-x, 0).Role(ui.RoleNone)
+			ui.Text(text).Style(s.NoWrap(true), s.Width(used[0]), s.NoShrink(true), s.TextColor(peak)).Style(s.Translate(-x, 0)).Role(ui.RoleNone)
 		})
 	})
 }
@@ -113,9 +113,7 @@ func shimmerWave(text string, o TextShimmerOptions, base, peak s.Color) ui.Eleme
 			k := float32(math.Exp(-dist * dist * 1.6))
 			// TODO(mygo 1.0): .TextColor(base.Mix(peak, k)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			ui.Text(string(r)).Key(i).Style(s.NoWrap(true), s.TextColor(base.Mix(peak, k))).
-				Translate(0, -2.5*k).
-				Scale(1+0.12*k, 1+0.12*k)
+			ui.Text(string(r)).Key(i).Style(s.NoWrap(true), s.TextColor(base.Mix(peak, k))).Style(s.Translate(0, -2.5*k)).Style(s.ScaleX(1+0.12*k), s.ScaleY(1+0.12*k))
 		}
 	})
 }

@@ -17,7 +17,7 @@ func PixelLoader(label string) ui.Element {
 
 	const n, pitch, px = 13, 3.6, 2
 	size := float32(n) * pitch
-	return ui.Box().Size(size, size).Style(s.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
+	return ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
 		p.AnimationFrame()
 		now := float64(p.Now().UnixMilli()) / 1000
 		phase := math.Mod(now*1.1, 1)

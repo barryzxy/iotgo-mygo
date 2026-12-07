@@ -30,7 +30,7 @@ func SuccessState(title, text, action string) (root, act ui.Element) {
 		d := t.Space(12)
 		// TODO(mygo 1.0): .Background(s.Palette.Success.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Margin(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		mark := ui.Box().Size(d, d).Style(s.Radius(999), s.Background(s.Palette.Success.Alpha(0.12)), s.Margin(0, 0, t.Space(1), 0))
+		mark := ui.Box().Style(s.Width(d), s.Height(d)).Style(s.Radius(999), s.Background(s.Palette.Success.Alpha(0.12)), s.Margin(0, 0, t.Space(1), 0))
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 		drawn := mark.Keyframes("draw", grow, ui.KeyframeOptions{Delay: 120 * time.Millisecond})
 		mark.Draw(func(p *ui.Painter, r ui.Rect) {

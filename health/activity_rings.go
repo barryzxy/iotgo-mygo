@@ -38,7 +38,7 @@ func ActivityRings(rings [3]Ring, o ActivityRingsOptions) ui.Element {
 	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(5)), s.Align(s.Center), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
 		size := t.Space(32)
-		rings3 := ui.Box().Size(size, size).Style(s.NoShrink(true))
+		rings3 := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true))
 		var shares [3]float32
 		for i, r := range rings {
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
@@ -71,7 +71,7 @@ func ActivityRings(rings [3]Ring, o ActivityRingsOptions) ui.Element {
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
 				kit.Stagger(legend, row, i).Children(func() {
 					// TODO(mygo 1.0): .Background(inks[i]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.NoShrink(true), s.Radius(999), s.Background(inks[i]))
+					ui.Box().Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5))).Style(s.NoShrink(true), s.Radius(999), s.Background(inks[i]))
 					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -37,8 +37,10 @@ func FileHeader(filePath, lang string, o FileHeaderOptions) (root, copy ui.Eleme
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Box().Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12)), s.TextColor(s.Palette.
-			Accent)).Children(func() { ui.Icon(icon.Must(glyphFor(base))).Size(theme.IconSizePx, theme.IconSizePx) })
+		ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12)), s.TextColor(s.Palette.
+			Accent)).Children(func() {
+			ui.Icon(icon.Must(glyphFor(base))).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
+		})
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 			ui.Row().Style(s.Width(s.Fill)).Children(func() {

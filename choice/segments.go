@@ -34,11 +34,7 @@ func segmentControl(component, label string, items []SegmentItem, selected *int,
 	id, r := root.ID(), t.Radius-t.Space(0.5)
 	root.Children(func() {
 		for i, item := range items {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(item.Label)
-			// TODO(mygo 1.0): .Segment() takes no index in 1.0: the first call makes segment 0, the next segment 1, so call it in their order (it was i)
-			// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-			seg := parts.Segment().Label(item.Label).Radius(r)
+			seg := parts.Segment().Label(item.Label).Radius(r).Key(item.Label)
 			if iconOnly {
 				seg.Tooltip(item.Label)
 			}
@@ -56,11 +52,11 @@ func segmentControl(component, label string, items []SegmentItem, selected *int,
 					face := ui.Row().Key("face").Style(s.ColumnStart(1), s.RowStart(1), s.Gap(t.Space(1.5)), s.Padding(t.Space(1), t.Space(3)), s.Align(s.Center))
 					if iconOnly {
 						// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-						face.Padding(t.Space(1.5))
+						face.Style(s.Padding(t.Space(1.5)))
 					}
 					face.Children(func() {
 						if item.Icon != "" {
-							ui.Icon(icon.Must(item.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
+							ui.Icon(icon.Must(item.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 						}
 						if !iconOnly {
 							ui.Text(item.Label).Style(s.SingleLine(true))

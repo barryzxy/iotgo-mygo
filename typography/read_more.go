@@ -39,7 +39,7 @@ func ReadMore(text string, lines int, open *bool, o ReadMoreOptions) ui.Element 
 			e := ui.Text(text).Style(s.Width(s.Fill))
 			if !*open {
 				// TODO(mygo 1.0): .MaxLines is an attribute now: put s.MaxLines(…) in the element's Style, given a signal or a function of the state
-				e.MaxLines(lines)
+				e.Style(s.MaxLines(lines))
 			}
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

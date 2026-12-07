@@ -48,7 +48,7 @@ func Speaker(name string, tr Track, playing *bool, volume *float64, o SpeakerOpt
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			art := ui.Box().Size(t.Space(14), t.Space(14)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Accent.Alpha(0.12)), s.TextColor(s.Palette.
+			art := ui.Box().Style(s.Width(t.Space(14)), s.Height(t.Space(14))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Accent.Alpha(0.12)), s.TextColor(s.Palette.
 				Accent))
 			art.Children(func() {
 				if tr.Art != nil {
@@ -66,7 +66,7 @@ func Speaker(name string, tr Track, playing *bool, volume *float64, o SpeakerOpt
 					kit.Muted(tr.Artist).Style(s.FontSize(t.Rem(0.76)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				}
 			})
-			eq := ui.Box().Size(t.Space(5), t.Space(5)).Style(s.NoShrink(true))
+			eq := ui.Box().Style(s.Width(t.Space(5)), s.Height(t.Space(5))).Style(s.NoShrink(true))
 			var beat float32
 			if *playing {
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
@@ -107,8 +107,7 @@ func Speaker(name string, tr Track, playing *bool, volume *float64, o SpeakerOpt
 			}
 			c.Key(mark)
 			glyph(mark, 16).Style(s.TextColor(s.Palette.TextMuted))
-			c.Key("volume")
-			slider := ui.Slider(volume, 0, 1).Step(0.05).Label(o.Volume).Style(s.Grow(1), s.MinWidth(0))
+			slider := ui.Slider(volume, 0, 1).Step(0.05).Label(o.Volume).Style(s.Grow(1), s.MinWidth(0)).Key("volume")
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if slider.Changed() {
 				root.SetChanged()

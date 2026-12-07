@@ -59,13 +59,13 @@ func linesOf(code string) []string {
 func round(name, glyph string) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999)))
+	b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999)))
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
+	b.Style(style.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)))
 	return b.Children(func() {
-		ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+		ui.Icon(icon.Must(glyph)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 	})
 }
 
@@ -191,11 +191,11 @@ func pairSide(name, glyph string, on bool) ui.Element {
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(on || b.Hovered())), ui.Snappy))
+	b.Style(style.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(on || b.Hovered())), ui.Snappy)))
 	return b.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
-			ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(style.NoShrink(true))
+			ui.Icon(icon.Must(glyph)).Style(style.Width(theme.IconSizeSmallPx), style.Height(theme.IconSizeSmallPx)).Style(style.NoShrink(true))
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(name).Style(style.FontSize(t.Rem(0.8)), style.NoShrink(true))
 		})
@@ -213,17 +213,17 @@ func action(label, glyph string, primary bool) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy)).TextColor(style.Palette.AccentText)
+		b.Style(style.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy))).Style(style.TextColor(style.Palette.AccentText))
 	} else {
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy)).Border(1, style.Palette.Border)
+		b.Style(style.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 	}
 	return b.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
-			ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(style.NoShrink(true))
+			ui.Icon(icon.Must(glyph)).Style(style.Width(theme.IconSizeSmallPx), style.Height(theme.IconSizeSmallPx)).Style(style.NoShrink(true))
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(label).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.NoShrink(true))
 		})
@@ -275,7 +275,7 @@ func codeHeader(title, lang string, actions func()) {
 	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(3)), style.Background(style.Palette.
 		SurfaceHover), style.BorderColor(style.Palette.
 		Border), style.BorderWidth(0, 0, 1, 0)).Children(func() {
-		ui.Icon(icon.Must(glyphFor(title))).Size(theme.IconSizePx, theme.IconSizePx).Style(style.NoShrink(true), style.TextColor(style.Palette.TextMuted))
+		ui.Icon(icon.Must(glyphFor(title))).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.NoShrink(true), style.TextColor(style.Palette.TextMuted))
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(title).Style(style.Font("monospace"), style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 		if lang != "" && lang != title {
@@ -295,7 +295,7 @@ func langChip(lang string) {
 	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center), style.NoShrink(true)).Children(func() {
 		// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Box().Size(t.Space(2), t.Space(2)).Style(style.Radius(999), style.Background(ink))
+		ui.Box().Style(style.Width(t.Space(2)), style.Height(t.Space(2))).Style(style.Radius(999), style.Background(ink))
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(lang).Style(style.FontSize(t.Rem(0.75)), style.NoShrink(true))
 	})
@@ -341,7 +341,7 @@ func termChrome(title string, fg style.Color) {
 	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center), style.Padding(t.Space(2), t.Space(3)), style.BorderColor(fg.Alpha(0.12)), style.BorderWidth(0, 0, 1, 0)).Children(func() {
 		for _, ink := range []style.Color{style.Palette.Danger, style.Palette.Warning, style.Palette.Success} {
 			// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(style.NoShrink(true), style.Radius(999), style.Background(ink))
+			ui.Box().Style(style.Width(t.Space(2.5)), style.Height(t.Space(2.5))).Style(style.NoShrink(true), style.Radius(999), style.Background(ink))
 		}
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .TextColor(fg.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -397,8 +397,10 @@ func kindBadge(kind SymbolKind) ui.Element {
 	inks := [4]style.Color{style.Palette.Accent, style.Palette.Success, style.Palette.Warning, style.Palette.TextMuted}
 	// TODO(mygo 1.0): .Background(inks[kind].Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .TextColor(inks[kind]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	badge := ui.Box().Size(t.Space(5.5), t.Space(5.5)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(inks[kind].Alpha(0.14)), style.TextColor(inks[kind]))
-	return badge.Children(func() { ui.Icon(icon.Must(glyphs[kind])).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
+	badge := ui.Box().Style(style.Width(t.Space(5.5)), style.Height(t.Space(5.5))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(inks[kind].Alpha(0.14)), style.TextColor(inks[kind]))
+	return badge.Children(func() {
+		ui.Icon(icon.Must(glyphs[kind])).Style(style.Width(theme.IconSizeSmallPx), style.Height(theme.IconSizeSmallPx))
+	})
 }
 
 // copyButton copies text; it plays Pop.

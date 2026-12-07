@@ -42,7 +42,7 @@ func MorphingDialog(open *bool, triggerCard func(), body func(), o MorphingDialo
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if trigger.Hovered() {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		trigger.Background(s.Palette.SurfaceHover)
+		trigger.Style(s.Background(s.Palette.SurfaceHover))
 	}
 	// DialogBase reads and writes the open pointer, so always hand it a valid
 	// one: a nil host falls back to internal state kept on the trigger.
@@ -81,12 +81,10 @@ func MorphingDialog(open *bool, triggerCard func(), body func(), o MorphingDialo
 				Mass:      orFloat(o.Mass, 0.75),
 			}), 0, 1)
 		}
-		backdrop.Background(s.RGB(9, 9, 11).Alpha(0.56 * p))
-		panel.Width(o.ModalWidth).MaxWidthPercent(92).Radius(o.Radius+4).
-			Background(s.Palette.Surface).Border(1, s.Palette.Border).Clip().
+		backdrop.Style(s.Background(s.RGB(9, 9, 11).Alpha(0.56 * p)))
+		panel.Style(s.Width(o.ModalWidth)).MaxWidthPercent(92).Radius(o.Radius+4).Style(s.Background(s.Palette.Surface)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Overflow(s.Clip)).
 			Shadow(0, 24, 60, -12, shadowInk(t)).
-			Style(ui.LiveOpacity(p)).Scale(0.84+0.16*p, 0.84+0.16*p).
-			Translate(0, (1-p)*22).
+			Style(ui.LiveOpacity(p)).Style(s.ScaleX(0.84+0.16*p), s.ScaleY(0.84+0.16*p)).Style(s.Translate(0, (1-p)*22)).
 			Children(func() {
 				ui.Box().Style(s.Width(s.Percent(100))).Children(func() {
 					if body != nil {
@@ -94,7 +92,7 @@ func MorphingDialog(open *bool, triggerCard func(), body func(), o MorphingDialo
 					}
 					closeBtn := ui.Box().Style(s.Position(s.Absolute), s.Top(12), s.Right(12), s.Radius(999), s.Background(s.Palette.
 						SurfaceHover), s.BorderWidth(1), s.BorderColor(s.Palette.
-						Border), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer)).Size(28, 28).
+						Border), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer)).Style(s.Width(28), s.Height(28)).
 						Label("close")
 					closeBtn.Children(func() {
 						ui.Text("×").Style(s.FontSize(15), s.FontWeight(600), s.TextColor(s.Palette.Text), s.SingleLine(true))

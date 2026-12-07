@@ -31,10 +31,10 @@ func Contrast(fg, bg style.Color, o ContrastOptions) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(style.AlignSelf(style.Start), style.Gap(t.Space(3)), style.Align(style.Center))
 	return root.Children(func() {
-		card := ui.Box().Size(t.Space(20), t.Space(14)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
+		card := ui.Box().Style(style.Width(t.Space(20)), style.Height(t.Space(14))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		card.Background(card.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
+		card.Style(style.Background(card.AnimateColor("bg", bg, ui.Snappy))).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(1.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			s := ui.Text(o.Sample).Style(style.FontSize(t.Rem(1.75)), style.FontWeight(style.Bold))
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
@@ -67,8 +67,8 @@ func mark(name string, pass bool, o ContrastOptions) {
 		Role(ui.RoleText).Label(name + " " + word)
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	m.Background(m.AnimateColor("tint", tint, ui.Snappy)).Children(func() {
-		ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+	m.Style(style.Background(m.AnimateColor("tint", tint, ui.Snappy))).Children(func() {
+		ui.Icon(icon.Must(glyph)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(name).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold))
 	})

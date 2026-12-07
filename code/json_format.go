@@ -67,19 +67,15 @@ func JSONFormat(label string, text *string, o JSONFormatOptions) (root, format, 
 				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				ui.Row().Key("bad").Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.Danger.Alpha(0.08))).
 					Transition(kit.Enter).Children(func() {
-					ui.Icon(icon.Must("circle-x")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true), s.TextColor(s.Palette.Danger))
+					ui.Icon(icon.Must("circle-x")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.NoShrink(true), s.TextColor(s.Palette.Danger))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(*bad).Style(s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.Danger), s.Grow(1), s.MinWidth(0))
 				})
 			}
-			// Keyed: the error row appearing must not move the actions.
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("actions")
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(2))).Children(func() {
 				format = action(o.Format, "wand-sparkles", true)
 				minify = action(o.Minify, "fold-horizontal", false)
-			})
+			}).Key("actions")
 		})
 	})
 	reshape := func(pretty bool) {

@@ -1,6 +1,8 @@
 package choice
 
 import (
+	s "github.com/egoist/mygo/style"
+
 	"slices"
 
 	"github.com/egoist/mygo/ui"
@@ -35,7 +37,7 @@ func RadioGroup(label string, options []string, selected *string, o RadioGroupOp
 	if o.Row {
 		// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Row is an attribute now: put s.Row(…) in the element's Style, given a signal or a function of the state
-		root.Row().Gap(t.Space(4))
+		root.Style(s.Direction(s.Horizontal)).Style(s.Gap(t.Space(4)))
 	}
 	return root
 }

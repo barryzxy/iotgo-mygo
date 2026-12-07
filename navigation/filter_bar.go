@@ -35,15 +35,12 @@ func FilterBar(label string, options []string, selected *[]string, o FilterBarOp
 		if len(*selected) == 0 {
 			return
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("clear")
-		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 		ui.Box().Style(s.NoShrink(true)).Transition(kit.Enter).Children(func() {
 			if button.Ghost(o.Clear).Clicked() {
 				*selected = nil
 				root.SetChanged()
 				kit.Log("FilterBar", "cleared")
 			}
-		})
+		}).Key("clear")
 	})
 }

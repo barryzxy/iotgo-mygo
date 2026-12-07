@@ -41,16 +41,16 @@ func Reasoning(body string, open *bool, o ReasoningOptions) ui.Element {
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		head = kit.Press(ui.ButtonBase().Label(title).Style(s.Direction(s.Horizontal), s.AlignSelf(s.Start), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(2)), s.Radius(t.Radius)).Checked(*open))
-		head.Background(head.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(head.Hovered())), ui.Snappy))
-		head.TextColor(head.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(head.Hovered())), ui.Snappy))
+		head.Style(s.Background(head.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(head.Hovered())), ui.Snappy)))
+		head.Style(s.TextColor(head.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(head.Hovered())), ui.Snappy)))
 		head.Children(func() {
-			ui.Icon(icon.Must("brain")).Size(theme.IconSizePx, theme.IconSizePx)
+			ui.Icon(icon.Must("brain")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(title).Style(s.FontSize(t.Rem(0.9)), s.NoShrink(true))
-			ch := ui.Icon(icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
+			ch := ui.Icon(icon.Must("chevron-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			ch.Rotate(-90 + 90*ch.AnimateTo("turn", unit(*open), ui.Snappy))
+			ch.Style(s.Rotate(-90 + 90*ch.AnimateTo("turn", unit(*open), ui.Snappy)))
 		})
 		layout.Collapse(*open, func() {
 			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

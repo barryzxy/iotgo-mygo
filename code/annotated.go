@@ -39,7 +39,7 @@ func Annotated(lang, code string, notes []Note) ui.Element {
 	return root.Children(func() {
 		codeBody(lang, code, true, func(i int, row ui.Element) {
 			if byLine[i+1] > 0 {
-				row.Background(s.Palette.Accent.Alpha(0.07))
+				row.Style(s.Background(s.Palette.Accent.Alpha(0.07)))
 			}
 		}, func(i int) {
 			// TODO(mygo 1.0): .Width(t.Space(46)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -54,7 +54,7 @@ func Annotated(lang, code string, notes []Note) ui.Element {
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(margin, s.Transform{X: t.Space(2)}, time.Duration(m)*80*time.Millisecond).Role(ui.RoleGroup).Label(notes[m-1].Text)
 			margin.Children(func() {
-				ui.Box().Size(t.Space(5), t.Space(5)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText)).Children(func() {
+				ui.Box().Style(s.Width(t.Space(5)), s.Height(t.Space(5))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText)).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(strconv.Itoa(m)).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold))
 				})

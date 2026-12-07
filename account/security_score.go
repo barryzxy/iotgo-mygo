@@ -53,7 +53,7 @@ func SecurityScore(score int, steps []SecurityStep, o SecurityScoreOptions) ui.E
 		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(4)), style.Align(style.Center), style.Padding(t.Space(4))).Children(func() {
-			dial := ui.Box().Size(t.Space(22), t.Space(22)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
+			dial := ui.Box().Style(style.Width(t.Space(22)), style.Height(t.Space(22))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 			grow := dial.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
@@ -79,10 +79,7 @@ func SecurityScore(score int, steps []SecurityStep, o SecurityScoreOptions) ui.E
 			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(1))).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Label).Style(style.FontSize(t.Rem(0.95)), style.FontWeight(style.Bold), style.Width(style.Fill))
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(band)
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-				kit.Arrive(kit.Chip(band, ink).Style(style.AlignSelf(style.Start)), style.Transform{Scale: 0.7}, 0)
+				kit.Arrive(kit.Chip(band, ink).Style(style.AlignSelf(style.Start)), style.Transform{Scale: 0.7}, 0).Key(band)
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(fmt.Sprintf(o.Done, done, len(steps))).Style(style.FontSize(t.Rem(0.78)))
 			})
@@ -93,10 +90,7 @@ func SecurityScore(score int, steps []SecurityStep, o SecurityScoreOptions) ui.E
 			Border), style.BorderWidth(1, 0, 0, 0))
 		list.Children(func() {
 			for i, step := range steps {
-				c.Key(i)
-				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center), style.Padding(t.Space(2)), style.Radius(t.Radius))
+				row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center), style.Padding(t.Space(2)), style.Radius(t.Radius)).Key(i)
 				kit.Stagger(list, row, i).Children(func() {
 					c.Key(step.Done)
 					mark, tint := "circle", style.Palette.TextMuted
@@ -109,7 +103,7 @@ func SecurityScore(score int, steps []SecurityStep, o SecurityScoreOptions) ui.E
 					title := ui.Text(step.Title).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0))
 					if step.Done {
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						title.TextColor(style.Palette.TextMuted)
+						title.Style(style.TextColor(style.Palette.TextMuted))
 					}
 				})
 			}

@@ -40,9 +40,9 @@ func PrevNext(pages []string, current *int, o PrevNextOptions) ui.Element {
 			hover := unit(b.Hovered())
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, hover), ui.Snappy))
+			b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, hover), ui.Snappy)))
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, hover), ui.Snappy))
+			b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", t.Border.Mix(t.Accent, hover), ui.Snappy)))
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			shift := b.AnimateTo("nudge", hover, ui.Snappy)
 			b.Children(func() {

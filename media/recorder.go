@@ -52,14 +52,14 @@ func Recorder(label string, state *Take, level float64, o RecorderOptions) ui.El
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
-			dot = ui.Box().Size(t.Space(3), t.Space(3)).Style(s.Radius(999), s.Background(s.Palette.Danger))
+			dot = ui.Box().Style(s.Width(t.Space(3)), s.Height(t.Space(3))).Style(s.Radius(999), s.Background(s.Palette.Danger))
 			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			meter = ui.Row().Style(s.Grow(1), s.Align(s.Center), s.Gap(t.Space(3)))
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2))).Children(func() {
-			main = kit.Press(ui.ButtonBase().Size(t.Space(11), t.Space(11)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
-			stop = kit.Press(ui.ButtonBase().Label(o.Stop).Tooltip(o.Stop).Size(t.Space(11), t.Space(11)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.
+			main = kit.Press(ui.ButtonBase().Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+			stop = kit.Press(ui.ButtonBase().Label(o.Stop).Tooltip(o.Stop).Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.
 				Border)))
 		})
 	})
@@ -119,8 +119,8 @@ func Recorder(label string, state *Take, level float64, o RecorderOptions) ui.El
 	// TODO(mygo 1.0): .Background(main.AnimateColor("bg", bg, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	main.Label(name).Tooltip(name).Style(s.TextColor(main.AnimateColor("fg", fg, ui.Snappy)), s.Background(main.AnimateColor("bg", bg, ui.Snappy))).
 		Children(func() {
-			ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+			ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 		})
-	stop.Disabled(*state == Idle).Children(func() { ui.Icon(icon.Must("square")).Size(theme.IconSizePx, theme.IconSizePx) })
+	stop.Disabled(*state == Idle).Children(func() { ui.Icon(icon.Must("square")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 	return root
 }

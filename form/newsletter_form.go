@@ -40,7 +40,7 @@ func NewsletterForm(email *string, o NewsletterFormOptions) (root, subscribe ui.
 			row := ui.Row().Key("done").Style(s.Gap(t.Space(2)), s.Align(s.Center), s.TextColor(s.Palette.Success)).Transition(swap)
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(row, s.Transform{Y: t.Space(2)}, 0).Children(func() {
-				ui.Icon(icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx)
+				ui.Icon(icon.Must("circle-check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				ui.Text(o.Done).Style(s.FontWeight(500))
 			})
 			return

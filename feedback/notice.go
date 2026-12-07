@@ -24,7 +24,7 @@ func Notice(glyph, title, body string) ui.Element {
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Scale: 0.94}, 0)
 	return root.Children(func() {
-		ui.Icon(svg).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+		ui.Icon(svg).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 		ui.Text(title).Style(s.FontWeight(s.Bold), s.TextAlign(s.Center))
 		if body != "" {
 			kit.Muted(body).Style(s.TextAlign(s.Center))

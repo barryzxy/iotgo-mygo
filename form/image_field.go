@@ -30,19 +30,19 @@ func ImageField(label string, path *string, preview *ui.Bitmap, o ImageFieldOpti
 	root = ui.Row().Label(label).Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center))
 	take(root, path, root.DroppedFiles(), "ImageField")
 	root.Children(func() {
-		frame := ui.Box().Size(t.Space(20), t.Space(20)).Style(s.NoShrink(true), s.Radius(t.Radius), s.Overflow(s.Clip), s.Align(s.Center), s.Justify(s.Center), s.Background(s.Palette.Surface))
+		frame := ui.Box().Style(s.Width(t.Space(20)), s.Height(t.Space(20))).Style(s.NoShrink(true), s.Radius(t.Radius), s.Overflow(s.Clip), s.Align(s.Center), s.Justify(s.Center), s.Background(s.Palette.Surface))
 		border := s.Palette.Border
 		if root.FileDragOver() {
 			border = s.Palette.Accent
 		}
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		frame.Border(1, frame.AnimateColor("border", border, ui.Snappy)).Children(func() {
+		frame.Style(s.BorderWidth(1), s.BorderColor(frame.AnimateColor("border", border, ui.Snappy))).Children(func() {
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if preview != nil {
 				ui.Image(preview).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)).ContentTransition(ui.ContentTransition{})
 			} else {
-				ui.Icon(icon.Must("image")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+				ui.Icon(icon.Must("image")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 			}
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

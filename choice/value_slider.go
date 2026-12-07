@@ -39,7 +39,7 @@ func ValueSlider(label string, value *float64, lo, hi float64, o ValueSliderOpti
 		k := bubble.AnimateTo("shown", unit(show), ui.Snappy)
 		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		bubble.Scale(max(k, 0), max(k, 0)).Style(ui.LiveOpacity(min(max(k, 0), 1)))
+		bubble.Style(style.ScaleX(max(k, 0)), style.ScaleY(max(k, 0))).Style(ui.LiveOpacity(min(max(k, 0), 1)))
 	})
 	released(s, "ValueSlider", *value)
 	return s

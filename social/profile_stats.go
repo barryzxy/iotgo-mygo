@@ -28,15 +28,11 @@ func ProfileStats(posts, followers, following int, o ProfileStatsOptions) ui.Ele
 			value int
 		}{{o.Posts, posts}, {o.Followers, followers}, {o.Following, following}}
 		for i, stat := range stats {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			cell := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Align(s.Center), s.Gap(t.Space(0.5)), s.Padding(t.Space(3), t.Space(2)))
+			cell := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Align(s.Center), s.Gap(t.Space(0.5)), s.Padding(t.Space(3), t.Space(2))).Key(i)
 			if i > 0 {
 				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
-				cell.BorderWidth(0, 0, 0, 1).BorderColor(s.Palette.Border)
+				cell.Style(s.BorderWidth(0, 0, 0, 1)).Style(s.BorderColor(s.Palette.Border))
 			}
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(cell, s.Transform{Y: t.Space(1)}, time.Duration(i)*60*time.Millisecond).Children(func() {

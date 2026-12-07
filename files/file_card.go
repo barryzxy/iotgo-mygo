@@ -71,9 +71,9 @@ func FileCard(item FileItem, action *FileAction, o FileCardOptions) (root, menu 
 					kit.Muted(o.FormatDate(item.Modified)).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 				})
 			})
-			menu = kit.Press(ui.ButtonBase().Label(o.Menu).Tooltip(o.Menu).Size(t.Space(7), t.Space(7)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
-			menu.Background(menu.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(menu.Hovered())), ui.Snappy)).
-				Children(func() { ui.Icon(icon.Must("ellipsis")).Size(theme.IconSizePx, theme.IconSizePx) })
+			menu = kit.Press(ui.ButtonBase().Label(o.Menu).Tooltip(o.Menu).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+			menu.Style(s.Background(menu.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(menu.Hovered())), ui.Snappy))).
+				Children(func() { ui.Icon(icon.Must("ellipsis")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 			menu.Menu(func(m *ui.Menu) {
 				for _, it := range []struct {
 					name   string

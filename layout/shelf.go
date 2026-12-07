@@ -38,10 +38,10 @@ func Shelf(title string, o ShelfOptions, content func()) (root, seeAll ui.Elemen
 			// TODO(mygo 1.0): .TextColor(seeAll.AnimateColor("fg", fg, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Press(seeAll).Style(s.TextColor(seeAll.AnimateColor("fg", fg, ui.Snappy))).Children(func() {
 				ui.Text(o.Action)
-				arrow := ui.Icon(icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx)
+				arrow := ui.Icon(icon.Must("chevron-right")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				arrow.Translate(arrow.AnimateTo("nudge", 2*unit(seeAll.Hovered()), ui.Snappy), 0)
+				arrow.Style(s.Translate(arrow.AnimateTo("nudge", 2*unit(seeAll.Hovered()), ui.Snappy), 0))
 			})
 			if kit.Clicked(seeAll, sound.Tap) {
 				kit.Log("Shelf", "see all")

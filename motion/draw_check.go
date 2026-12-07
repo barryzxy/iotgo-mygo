@@ -19,7 +19,7 @@ func DrawCheck(label string, run uint64) ui.Element {
 	}
 	t := c.Theme()
 	d, w := t.Space(12), t.Space(1)
-	root := ui.Box().Size(d, d).Style(s.NoShrink(true)).Role(ui.RoleImage).Label(label)
+	root := ui.Box().Style(s.Width(d), s.Height(d)).Style(s.NoShrink(true)).Role(ui.RoleImage).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	played := ui.Local(root, "played", func() uint64 { return run })
 	if run != *played {

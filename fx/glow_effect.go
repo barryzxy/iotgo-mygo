@@ -69,14 +69,12 @@ func GlowEffect(o GlowEffectOptions, content func()) ui.Element {
 			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			// TODO(mygo 1.0): .ConicGradient is an attribute now: put s.ConicGradient(…) in the element's Style, given a signal or a function of the state
-			halo.ConicGradient(ui.ConicGradient{Angle: 45, Stops: stops, Oklab: true}).
-				Scale(sc, sc).Style(ui.LiveOpacity(lerp32(0.45, 1, wave) * o.Opacity))
+			halo.ConicGradient(ui.ConicGradient{Angle: 45, Stops: stops, Oklab: true}).Style(s.ScaleX(sc), s.ScaleY(sc)).Style(ui.LiveOpacity(lerp32(0.45, 1, wave) * o.Opacity))
 		case GlowBreathe:
 			sc := lerp32(0.98, 1.04, wave) * o.Scale
 			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
-			halo.LinearGradient(ui.LinearGradient{Angle: 135, Stops: stops, Oklab: true}).
-				Scale(sc, sc).Style(ui.LiveOpacity(lerp32(0.60, 1, wave) * o.Opacity))
+			halo.LinearGradient(ui.LinearGradient{Angle: 135, Stops: stops, Oklab: true}).Style(s.ScaleX(sc), s.ScaleY(sc)).Style(ui.LiveOpacity(lerp32(0.60, 1, wave) * o.Opacity))
 		case GlowShift:
 			n := len(colors)
 			i := int(ph*float32(n)) % n
@@ -85,8 +83,7 @@ func GlowEffect(o GlowEffectOptions, content func()) ui.Element {
 			b := colors[(i+2)%n].Mix(colors[(i+3)%n], local)
 			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
-			halo.LinearGradient(ui.LinearGradient{From: a, To: b, Angle: 120, Oklab: true}).
-				Scale(o.Scale, o.Scale).Style(ui.LiveOpacity(o.Opacity))
+			halo.LinearGradient(ui.LinearGradient{From: a, To: b, Angle: 120, Oklab: true}).Style(s.ScaleX(o.Scale), s.ScaleY(o.Scale)).Style(ui.LiveOpacity(o.Opacity))
 		case GlowFlow:
 			shift := int(ph * float32(len(colors)))
 			flow := make([]ui.GradientStop, len(colors))
@@ -95,18 +92,15 @@ func GlowEffect(o GlowEffectOptions, content func()) ui.Element {
 			}
 			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
-			halo.LinearGradient(ui.LinearGradient{Angle: 90, Stops: flow, Oklab: true}).
-				Scale(o.Scale, o.Scale).Style(ui.LiveOpacity(o.Opacity))
+			halo.LinearGradient(ui.LinearGradient{Angle: 90, Stops: flow, Oklab: true}).Style(s.ScaleX(o.Scale), s.ScaleY(o.Scale)).Style(ui.LiveOpacity(o.Opacity))
 		case GlowStatic:
 			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
-			halo.LinearGradient(ui.LinearGradient{Angle: 125, Stops: stops, Oklab: true}).
-				Scale(o.Scale, o.Scale).Style(ui.LiveOpacity(o.Opacity))
+			halo.LinearGradient(ui.LinearGradient{Angle: 125, Stops: stops, Oklab: true}).Style(s.ScaleX(o.Scale), s.ScaleY(o.Scale)).Style(ui.LiveOpacity(o.Opacity))
 		default: // GlowRotate：转一整圈。
 			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .ConicGradient is an attribute now: put s.ConicGradient(…) in the element's Style, given a signal or a function of the state
-			halo.ConicGradient(ui.ConicGradient{Angle: 360 * ph, Stops: stops, Oklab: true}).
-				Scale(o.Scale, o.Scale).Style(ui.LiveOpacity(o.Opacity))
+			halo.ConicGradient(ui.ConicGradient{Angle: 360 * ph, Stops: stops, Oklab: true}).Style(s.ScaleX(o.Scale), s.ScaleY(o.Scale)).Style(ui.LiveOpacity(o.Opacity))
 		}
 		ui.Box().Style(s.ZIndex(1), s.Width(s.Percent(100))).Children(content)
 	})

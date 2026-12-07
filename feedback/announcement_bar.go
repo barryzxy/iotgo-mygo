@@ -55,11 +55,6 @@ func AnnouncementBar(messages []string, o AnnouncementBarOptions) ui.Element {
 	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 	slide := ui.ElementTransition{Animation: &ui.Snappy, Enter: &ui.Motion{Y: h}, Exit: &ui.Motion{Y: -h}}
 	return root.Label(messages[i]).Children(func() {
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(n)
-		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-		ui.Text(messages[i]).Style(s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Left(0), s.Right(0), s.TextAlign(s.Center), s.Padding(t.Space(2.5), t.Space(4)), s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9))).Transition(slide)
+		ui.Text(messages[i]).Style(s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Left(0), s.Right(0), s.TextAlign(s.Center), s.Padding(t.Space(2.5), t.Space(4)), s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9))).Transition(slide).Key(n)
 	})
 }

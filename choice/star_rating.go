@@ -61,9 +61,7 @@ func StarRating(label string, value *int, o StarRatingOptions) ui.Element {
 	hover := -1
 	return root.Children(func() {
 		for i := range o.Max {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			star := ui.Box().Size(t.Rem(1.5), t.Rem(1.5)).Style(s.Cursor(s.CursorPointer))
+			star := ui.Box().Style(s.Width(t.Rem(1.5)), s.Height(t.Rem(1.5))).Style(s.Cursor(s.CursorPointer)).Key(i)
 			star.OnClick(func() {
 				if *value == i+1 {
 					set(0)
@@ -80,7 +78,7 @@ func StarRating(label string, value *int, o StarRatingOptions) ui.Element {
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 				k := star.Keyframes("bounce", bounce, ui.KeyframeOptions{Run: *runs})
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				star.Scale(k, k)
+				star.Style(s.ScaleX(k), s.ScaleY(k))
 			}
 			star.Draw(func(p *ui.Painter, r ui.Rect) {
 				filled, col := i < *value, s.Palette.Warning

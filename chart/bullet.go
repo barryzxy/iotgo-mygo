@@ -49,9 +49,8 @@ func Bullet(label string, value, target float64, o BulletOptions) ui.Element {
 				lo = b
 			}
 			tip := fmt.Sprintf("%s: "+o.Format+", %s "+o.Format, label, value, o.Target, target)
-			c.Key("bar")
 			mc.Rect(x.Span(0, value*g), mc.Span{Lo: 0.3, Hi: 0.7}).Radius(t.Radius / 2).Background(s.Palette.Accent).
-				Label(tip).Tooltip(tip).Transition(spring)
+				Label(tip).Tooltip(tip).Transition(spring).Key("bar")
 			c.Key("target")
 			mc.Rect(x.Span(target, target), mc.Span{Lo: 0.15, Hi: 0.85}).MinWidth(3).Background(s.Palette.Text).Transition(spring)
 		})

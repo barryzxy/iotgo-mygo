@@ -48,13 +48,10 @@ func StepDialog(title string, steps []string, step *int, open *bool, page func(i
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1))).Children(func() {
 			for i := range steps {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Height(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				bar := ui.Box().Style(style.Grow(1), style.Height(t.Space(1)), style.Radius(999))
+				bar := ui.Box().Style(style.Grow(1), style.Height(t.Space(1)), style.Radius(999)).Key(i)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				bar.Background(bar.AnimateColor("bg", t.Border.Mix(t.Accent, unit(i <= shown)), ui.Snappy))
+				bar.Style(style.Background(bar.AnimateColor("bg", t.Border.Mix(t.Accent, unit(i <= shown)), ui.Snappy)))
 			}
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

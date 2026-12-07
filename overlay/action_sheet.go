@@ -31,7 +31,7 @@ func ActionSheet(title string, actions []MenuItem, chosen *int, open *bool, o Ac
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		return b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
+		return b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)))
 	}
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if side(open, title, bottom(), s.Transform{Y: t.Space(60)}, func() {
@@ -45,7 +45,7 @@ func ActionSheet(title string, actions []MenuItem, chosen *int, open *bool, o Ac
 				b := row(a.Label)
 				b.Children(func() {
 					if a.Icon != "" {
-						ui.Icon(icon.Must(a.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
+						ui.Icon(icon.Must(a.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 					}
 					ui.Text(a.Label).Style(s.Grow(1), s.SingleLine(true))
 				})

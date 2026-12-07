@@ -43,14 +43,14 @@ func MiniCart(items []CartItem, currency string, open *bool, o MiniCartOptions) 
 	t := c.Theme()
 	root := ui.Box().Style(s.AlignSelf(s.Start))
 	root.Children(func() {
-		b := kit.Press(ui.ButtonBase().Label(o.Cart).Tooltip(o.Cart).Size(t.Space(11), t.Space(11)).Style(s.Radius(999)).Expanded(*open))
+		b := kit.Press(ui.ButtonBase().Label(o.Cart).Tooltip(o.Cart).Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Style(s.Radius(999)).Expanded(*open))
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Background(b.AnimateColor("bg", t.Surface.Mix(t.SurfaceHover, unit(b.Hovered() || *open)), ui.Snappy))
+		b.Style(s.Background(b.AnimateColor("bg", t.Surface.Mix(t.SurfaceHover, unit(b.Hovered() || *open)), ui.Snappy)))
 		b.Children(func() {
 			ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
-				ui.Icon(icon.Must("shopping-bag")).Size(18, 18).Style(s.ColumnStart(1), s.RowStart(1), s.AlignSelf(s.Center), s.JustifySelf(s.Center))
+				ui.Icon(icon.Must("shopping-bag")).Style(s.Width(18), s.Height(18)).Style(s.ColumnStart(1), s.RowStart(1), s.AlignSelf(s.Center), s.JustifySelf(s.Center))
 				if count.Sign() > 0 {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .MinWidth(t.Space(4.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -74,8 +74,7 @@ func MiniCart(items []CartItem, currency string, open *bool, o MiniCartOptions) 
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if ui.PopoverBase(b, open, func(panel ui.Element) {
-			panel.Margin(t.Space(1), 0, 0, 0).Width(t.Space(76)).Gap(t.Space(2)).Padding(t.Space(3)).Radius(t.Radius).
-				Background(s.Palette.Background).Border(1, s.Palette.Border).Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(0.5, 0)
+			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Width(t.Space(76))).Style(s.Gap(t.Space(2))).Style(s.Padding(t.Space(3))).Radius(t.Radius).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(0.5, 0)
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(panel, s.Transform{Scale: 0.95, Y: -t.Space(1)}, 0)
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -87,7 +86,7 @@ func MiniCart(items []CartItem, currency string, open *bool, o MiniCartOptions) 
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(4), 0), s.TextColor(s.Palette.TextMuted)).Children(func() {
-					ui.Icon(icon.Must("shopping-bag")).Size(24, 24)
+					ui.Icon(icon.Must("shopping-bag")).Style(s.Width(24), s.Height(24))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Empty).Style(s.FontSize(t.Rem(0.85)), s.NoShrink(true))
 				})
@@ -98,10 +97,7 @@ func MiniCart(items []CartItem, currency string, open *bool, o MiniCartOptions) 
 			list := ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(t.Space(72)), s.Gap(t.Space(2)))
 			list.Children(func() {
 				for i, item := range items {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(item.Product.Name)
-					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center))
+					row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Key(item.Product.Name)
 					kit.Stagger(list, row, i).Children(func() {
 						thumb(item.Product.Image, t.Space(10))
 						// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -36,14 +36,9 @@ func LaunchCountdown(launch time.Time, o LaunchCountdownOptions) ui.Element {
 		heading(o.Title, o.Text)
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if secs == 0 {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("live")
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Background(s.Palette.Success.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			live := ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(4)), s.Radius(999), s.Background(s.Palette.
 				Success.Alpha(0.14)), s.TextColor(s.Palette.
-				Success))
+				Success)).Key("live")
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(live, s.Transform{Scale: 0.6}, 0).Children(func() {
 				glyph("circle-check", 18)
@@ -54,8 +49,6 @@ func LaunchCountdown(launch time.Time, o LaunchCountdownOptions) ui.Element {
 			return
 		}
 		values := [4]string{number(secs / 86400), fmt.Sprintf("%02d", secs/3600%24), fmt.Sprintf("%02d", secs/60%60), fmt.Sprintf("%02d", secs%60)}
-		c.Key("tiles")
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, v := range values {
@@ -72,7 +65,7 @@ func LaunchCountdown(launch time.Time, o LaunchCountdownOptions) ui.Element {
 					kit.Muted(o.Units[i]).Style(s.FontSize(t.Rem(0.7)), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 				})
 			}
-		})
+		}).Key("tiles")
 	})
 	return root
 }

@@ -54,7 +54,7 @@ func Voicemail(messages []VoiceMessage, playing *int, o VoicemailOptions) ui.Ele
 				if i < len(messages)-1 {
 					// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
-					item.BorderWidth(0, 0, 1, 0).BorderColor(style.Palette.Border)
+					item.Style(style.BorderWidth(0, 0, 1, 0)).Style(style.BorderColor(style.Palette.Border))
 				}
 				kit.Stagger(list, item, i).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -63,16 +63,14 @@ func Voicemail(messages []VoiceMessage, playing *int, o VoicemailOptions) ui.Ele
 						if on {
 							label, mark = o.Pause, "pause"
 						}
-						b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(9), t.Space(9)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.TextColor(style.Palette.
+						b := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(t.Space(9)), style.Height(t.Space(9))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.TextColor(style.Palette.
 							AccentText)).Checked(on))
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy))
+						b.Style(style.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy)))
 						b.Children(func() {
-							c.Key(mark)
-							// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-							kit.Arrive(glyph(mark, 14), style.Transform{Scale: 0.5}, 0)
+							kit.Arrive(glyph(mark, 14), style.Transform{Scale: 0.5}, 0).Key(mark)
 						})
 						// TODO(mygo 1.0): this handler changes *playing, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 						b.OnClick(func() {

@@ -60,14 +60,9 @@ func Light(name string, on *bool, level *float64, tone *int, o LightOptions) ui.
 			if *on {
 				state = fmt.Sprintf(o.Level, int(math.Round(*level*100)))
 			}
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("state")
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .TextColor(t.TextMuted.Mix(t.Text, unit(*on))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Numeric(state).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.NoShrink(true), style.TextColor(t.TextMuted.Mix(t.Text, unit(*on)))).
-				ContentTransition(ui.ContentTransition{Numeric: true})
-			c.Key("switch")
-			sw := toggle(fmt.Sprintf(o.Switch, name), *on)
+				ContentTransition(ui.ContentTransition{Numeric: true}).Key("state")
+			sw := toggle(fmt.Sprintf(o.Switch, name), *on).Key("switch")
 			// TODO(mygo 1.0): this handler changes *on, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			sw.OnClick(func() {
 				*on = !*on
@@ -91,15 +86,15 @@ func Light(name string, on *bool, level *float64, tone *int, o LightOptions) ui.
 				b := kit.Press(ui.ButtonBase().Label(name).Checked(picked).Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Padding(t.Space(1.5), t.Space(2)), style.Radius(999)).Disabled(!*on))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				b.Border(1, b.AnimateColor("edge", t.Border.Mix(t.Accent, unit(picked)), ui.Snappy))
+				b.Style(style.BorderWidth(1), style.BorderColor(b.AnimateColor("edge", t.Border.Mix(t.Accent, unit(picked)), ui.Snappy)))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent, 0.08*unit(picked)), ui.Snappy))
+				b.Style(style.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent, 0.08*unit(picked)), ui.Snappy)))
 				b.Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
 						// TODO(mygo 1.0): .Background(inks[i]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(style.NoShrink(true), style.Radius(999), style.Background(inks[i]))
+						ui.Box().Style(style.Width(t.Space(2.5)), style.Height(t.Space(2.5))).Style(style.NoShrink(true), style.Radius(999), style.Background(inks[i]))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(name).Style(style.FontSize(t.Rem(0.74)), style.MinWidth(0), style.SingleLine(true))
 					})

@@ -26,10 +26,7 @@ func Listbox(label string, options []string, selected *string) ui.Element {
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.RadioGroup(func() {
 			for _, option := range options {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(option)
-				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.RadioBase(selected, option).Label(option).Style(s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius))
+				row := ui.RadioBase(selected, option).Label(option).Style(s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius)).Key(option)
 				on := option == *selected
 				fg := s.Palette.Text
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
@@ -37,11 +34,11 @@ func Listbox(label string, options []string, selected *string) ui.Element {
 					fg = s.Palette.Accent
 				} else if row.Hovered() {
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					row.Background(s.Palette.SurfaceHover)
+					row.Style(s.Background(s.Palette.SurfaceHover))
 				}
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				row.TextColor(row.AnimateColor("fg", fg, quick)).Children(func() {
+				row.Style(s.TextColor(row.AnimateColor("fg", fg, quick))).Children(func() {
 					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 					if on {
 						// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

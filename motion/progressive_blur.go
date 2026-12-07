@@ -78,7 +78,7 @@ func ProgressiveBlur(media func(), overlay func(), o ProgressiveBlurOptions) ui.
 				// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-				layer.Top(0).Left(0).Right(0).HeightPercent(span).
+				layer.Style(s.Top(0)).Style(s.Left(0)).Style(s.Right(0)).HeightPercent(span).
 					LinearGradient(ui.LinearGradient{Angle: 180, From: tint.Alpha(alpha), To: s.Transparent})
 			case BlurLeft:
 				// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
@@ -86,7 +86,7 @@ func ProgressiveBlur(media func(), overlay func(), o ProgressiveBlurOptions) ui.
 				// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-				layer.Top(0).Bottom(0).Left(0).WidthPercent(span).
+				layer.Style(s.Top(0)).Style(s.Bottom(0)).Style(s.Left(0)).WidthPercent(span).
 					LinearGradient(ui.LinearGradient{Angle: 90, From: tint.Alpha(alpha), To: s.Transparent})
 			case BlurRight:
 				// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
@@ -94,7 +94,7 @@ func ProgressiveBlur(media func(), overlay func(), o ProgressiveBlurOptions) ui.
 				// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-				layer.Top(0).Bottom(0).Right(0).WidthPercent(span).
+				layer.Style(s.Top(0)).Style(s.Bottom(0)).Style(s.Right(0)).WidthPercent(span).
 					LinearGradient(ui.LinearGradient{Angle: 270, From: tint.Alpha(alpha), To: s.Transparent})
 			default:
 				// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
@@ -102,7 +102,7 @@ func ProgressiveBlur(media func(), overlay func(), o ProgressiveBlurOptions) ui.
 				// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
-				layer.Bottom(0).Left(0).Right(0).HeightPercent(span).
+				layer.Style(s.Bottom(0)).Style(s.Left(0)).Style(s.Right(0)).HeightPercent(span).
 					LinearGradient(ui.LinearGradient{Angle: 0, From: tint.Alpha(alpha), To: s.Transparent})
 			}
 		}
@@ -113,10 +113,10 @@ func ProgressiveBlur(media func(), overlay func(), o ProgressiveBlurOptions) ui.
 		ov := ui.Box().Style(s.Position(s.Absolute), s.Left(0), s.Right(0), s.Padding(t.Space(3)))
 		if o.Direction == BlurTop {
 			// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-			ov.Top(0)
+			ov.Style(s.Top(0))
 		} else {
 			// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
-			ov.Bottom(0)
+			ov.Style(s.Bottom(0))
 		}
 		ov.Children(overlay)
 	})

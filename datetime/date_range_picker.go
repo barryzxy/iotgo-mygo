@@ -41,9 +41,9 @@ func DateRangePicker(label string, start, end *time.Time, o DateRangePickerOptio
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	field.Background(s.Palette.Background).Border(1, field.AnimateColor("border", border, ui.Snappy)).Expanded(*open).
+	field.Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(field.AnimateColor("border", border, ui.Snappy))).Expanded(*open).
 		Children(func() {
-			ui.Icon(icon.Must("calendar")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+			ui.Icon(icon.Must("calendar")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 			ui.Text(shown).ContentTransition(ui.ContentTransition{})
 		})
 	// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function

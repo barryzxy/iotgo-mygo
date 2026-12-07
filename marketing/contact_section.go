@@ -91,7 +91,7 @@ func ContactSection(info []ContactInfo, form *ContactForm, sent *bool, o Contact
 				frame := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(2.5), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				frame.Border(1, frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy))
+				frame.Style(s.BorderWidth(1), s.BorderColor(frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy)))
 				var text ui.Element
 				frame.Children(func() {
 					// TODO(mygo 1.0): ui.TextAreaBase takes a signal in 1.0, not a pointer: keep form.Text in a *ui.Signal and pass it
@@ -105,11 +105,9 @@ func ContactSection(info []ContactInfo, form *ContactForm, sent *bool, o Contact
 					kit.Log("ContactSection", "edited", "runes", utf8.RuneCountInString(form.Name+form.Email+form.Text))
 				}
 				ok := strings.TrimSpace(form.Name) != "" && validEmail(form.Email) && strings.TrimSpace(form.Text) != "" && !*sent
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key("send")
 				ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(func() {
 					send = action(o.Send, "send", true, room).Disabled(!ok)
-				})
+				}).Key("send")
 				// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 				if (send.Clicked() || name.Submitted() || email.Submitted()) && ok {
 					*sent = true
@@ -120,9 +118,7 @@ func ContactSection(info []ContactInfo, form *ContactForm, sent *bool, o Contact
 				ui.Column().Style(s.Width(s.Fill)).Children(func() {
 					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 					if *sent {
-						c.Key("sent")
-						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						note := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.TextColor(s.Palette.Success))
+						note := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.TextColor(s.Palette.Success)).Key("sent")
 						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 						kit.Arrive(note, s.Transform{Y: t.Space(1.5)}, 0).Children(func() {
 							glyph("circle-check", 16)

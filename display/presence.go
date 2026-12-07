@@ -23,10 +23,10 @@ func Presence(status PresenceStatus, label string) ui.Element {
 	}
 	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	return ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-		dot := ui.Box().Size(t.Space(2), t.Space(2)).Style(s.Radius(999))
+		dot := ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.Radius(999))
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		dot.Background(dot.AnimateColor("color", color, ui.Snappy))
+		dot.Style(s.Background(dot.AnimateColor("color", color, ui.Snappy)))
 		ui.Text(label).ContentTransition(ui.ContentTransition{})
 	})
 }

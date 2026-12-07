@@ -36,15 +36,11 @@ func KeyHints(label string, hints []KeyHint) ui.Element {
 		Border), s.Radius(t.Radius)).Label(label)
 	return root.Children(func() {
 		for i, h := range hints {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			hint := ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center))
+			hint := ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Key(i)
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(hint, s.Transform{Y: t.Space(1)}, time.Duration(i)*50*time.Millisecond).Children(func() {
 				for j, k := range h.Keys {
-					c.Key(j)
-					typography.Kbd(k, false)
+					typography.Kbd(k, false).Key(j)
 				}
 				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(h.Label).Style(s.Padding(0, 0, 0, t.Space(1)))

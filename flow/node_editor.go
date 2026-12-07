@@ -59,10 +59,10 @@ func NodeEditor(label string, g *FlowGraph, o NodeEditorOptions) ui.Element {
 	root := ui.Column().Style(s.Width(s.Fill))
 	if o.Height > 0 {
 		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
-		root.Height(o.Height)
+		root.Style(s.Height(o.Height))
 	} else {
 		// TODO(mygo 1.0): .Fill is an attribute now: put s.Fill(…) in the element's Style, given a signal or a function of the state
-		root.Fill()
+		root.Style(s.Width(s.Fill), s.Height(s.Fill))
 	}
 	return root.Children(func() {
 		// TODO(mygo 1.0): .Background(o.Background) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -73,7 +73,7 @@ func NodeEditor(label string, g *FlowGraph, o NodeEditorOptions) ui.Element {
 		// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
 		canvas.HandleInput(func(ev ui.InputEvent) bool { return navigate(st, g, o, ev) })
 		// TODO(mygo 1.0): .Cursor is an attribute now: put s.Cursor(…) in the element's Style, given a signal or a function of the state
-		canvas.Cursor(cursorOf(st))
+		canvas.Style(s.Cursor(cursorOf(st)))
 		canvas.Draw(func(p *ui.Painter, r ui.Rect) {
 			st.vw, st.vh = float64(r.W), float64(r.H)
 			paint(p, view{cam: st.cam, r: r, t: *t, col: theme.Palette(), kind: o.EdgeKind, grid: o.Grid}, g, st)

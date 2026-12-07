@@ -58,13 +58,12 @@ func Flashcard(front, back string, flipped *bool, o FlashcardOptions) ui.Element
 		ink = s.Palette.Success
 	}
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-	b.Scale(max(0.03, width), 1).Translate(0, -t.Space(1)*hover)
+	b.Style(s.ScaleX(max(0.03, width)), s.ScaleY(1)).Style(s.Translate(0, -t.Space(1)*hover))
 	// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Background(b.AnimateColor("bg", t.Background.Mix(ink.Alpha(0.06), unit(*shown)), ui.Snappy)).
-		Border(1, b.AnimateColor("line", t.Border.Mix(ink, 0.5*unit(*shown)+0.3*hover), ui.Snappy)).
+	b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(ink.Alpha(0.06), unit(*shown)), ui.Snappy))).Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", t.Border.Mix(ink, 0.5*unit(*shown)+0.3*hover), ui.Snappy))).
 		Shadow(0, 1+3*hover, 3+6*hover, 0, s.Palette.Text.Alpha(0.06+0.05*hover))
 	b.Children(func() {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For

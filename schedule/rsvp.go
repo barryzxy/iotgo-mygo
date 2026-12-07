@@ -45,9 +45,7 @@ func RSVP(response *RSVPResponse, o RSVPOptions) ui.Element {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
 			b := pill(item.name, on, item.ink, func() {
-				c.Key(on)
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-				kit.Arrive(glyph(item.glyph, 14), s.Transform{Scale: 0.5}, 0)
+				kit.Arrive(glyph(item.glyph, 14), s.Transform{Scale: 0.5}, 0).Key(on)
 				ui.Text(item.name).Style(s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })

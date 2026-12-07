@@ -62,7 +62,7 @@ func stars(rating float64, side float32) ui.Element {
 	}
 
 	gap := side * 0.15
-	box := ui.Box().Size(5*side+4*gap, side).Style(style.NoShrink(true))
+	box := ui.Box().Style(style.Width(5*side+4*gap), style.Height(side)).Style(style.NoShrink(true))
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	fill := box.AnimateTo("rating", float32(rating), ui.Smooth)
 	return box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
@@ -104,12 +104,14 @@ func stepper(qty, maxQty int, less, more string) (dec, inc ui.Element) {
 	t := c.Theme()
 	ui.Row().Style(style.NoShrink(true), style.Align(style.Center), style.Radius(999), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Children(func() {
 		side := func(name, glyph string, off bool) ui.Element {
-			b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(7), t.Space(7)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999))).Disabled(off)
+			b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(style.Width(t.Space(7)), style.Height(t.Space(7))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999))).Disabled(off)
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
-			return b.Children(func() { ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
+			b.Style(style.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)))
+			return b.Children(func() {
+				ui.Icon(icon.Must(glyph)).Style(style.Width(theme.IconSizeSmallPx), style.Height(theme.IconSizeSmallPx))
+			})
 		}
 		dec = side(less, "minus", qty <= 1)
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -152,23 +154,23 @@ func addButton(label string) ui.Element {
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	return b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy))
+	return b.Style(style.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy)))
 }
 
 // radio is a ring whose dot pops in when on.
 func radio(on bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	ring := ui.Box().Size(t.Space(4.5), t.Space(4.5)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999))
+	ring := ui.Box().Style(style.Width(t.Space(4.5)), style.Height(t.Space(4.5))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999))
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	ring.Border(1, ring.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
+	ring.Style(style.BorderWidth(1), style.BorderColor(ring.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy)))
 	return ring.Children(func() {
-		dot := ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(style.Radius(999), style.Background(style.Palette.Accent))
+		dot := ui.Box().Style(style.Width(t.Space(2.5)), style.Height(t.Space(2.5))).Style(style.Radius(999), style.Background(style.Palette.Accent))
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		s := max(0, dot.AnimateTo("dot", unit(on), ui.Bouncy))
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		dot.Scale(s, s)
+		dot.Style(style.ScaleX(s), style.ScaleY(s))
 	})
 }
 
@@ -178,10 +180,12 @@ func thumb(img *ui.Bitmap, side float32) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if img == nil {
-		return ui.Box().Size(side, side).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Surface), style.TextColor(style.Palette.TextMuted)).
-			Children(func() { ui.Icon(icon.Must("package")).Size(theme.IconSizePx, theme.IconSizePx) })
+		return ui.Box().Style(style.Width(side), style.Height(side)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Surface), style.TextColor(style.Palette.TextMuted)).
+			Children(func() {
+				ui.Icon(icon.Must("package")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx))
+			})
 	}
-	return ui.Image(img).Fit(ui.Cover).Size(side, side).Style(style.NoShrink(true), style.Radius(t.Radius))
+	return ui.Image(img).Fit(ui.Cover).Style(style.Width(side), style.Height(side)).Style(style.NoShrink(true), style.Radius(t.Radius))
 }
 
 // checkbox is a square that fills and pops a check.
@@ -189,16 +193,16 @@ func checkbox(on bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	box := ui.Box().Size(t.Space(4.5), t.Space(4.5)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Space(1)), style.TextColor(style.Palette.AccentText))
+	box := ui.Box().Style(style.Width(t.Space(4.5)), style.Height(t.Space(4.5))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Space(1)), style.TextColor(style.Palette.AccentText))
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	box.Background(box.AnimateColor("fill", style.Palette.Accent.Alpha(unit(on)), ui.Snappy))
+	box.Style(style.Background(box.AnimateColor("fill", style.Palette.Accent.Alpha(unit(on)), ui.Snappy)))
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-	box.Border(1, box.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
+	box.Style(style.BorderWidth(1), style.BorderColor(box.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy)))
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	s := max(0, box.AnimateTo("check", unit(on), ui.Bouncy))
 	return box.Children(func() {
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		ui.Icon(icon.Must("check")).Size(12, 12).Scale(s, s)
+		ui.Icon(icon.Must("check")).Style(style.Width(12), style.Height(12)).Style(style.ScaleX(s), style.ScaleY(s))
 	})
 }

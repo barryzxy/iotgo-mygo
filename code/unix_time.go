@@ -103,7 +103,7 @@ func UnixTime(label string, epoch *int64, o UnixTimeOptions) (root, now ui.Eleme
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				ui.Row().Key("bad").Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Transition(kit.Enter).Children(func() {
-					ui.Icon(icon.Must("circle-x")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(style.TextColor(style.Palette.Danger))
+					ui.Icon(icon.Must("circle-x")).Style(style.Width(theme.IconSizeSmallPx), style.Height(theme.IconSizeSmallPx)).Style(style.TextColor(style.Palette.Danger))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(*bad).Style(style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.Danger))
 				})
@@ -113,7 +113,7 @@ func UnixTime(label string, epoch *int64, o UnixTimeOptions) (root, now ui.Eleme
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.Surface)).Children(func() {
-				ui.Icon(icon.Must("calendar")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(style.NoShrink(true), style.TextColor(style.Palette.Accent))
+				ui.Icon(icon.Must("calendar")).Style(style.Width(theme.IconSizeSmallPx), style.Height(theme.IconSizeSmallPx)).Style(style.NoShrink(true), style.TextColor(style.Palette.Accent))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.FormatLong(at)).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0), style.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

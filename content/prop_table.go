@@ -48,11 +48,7 @@ func PropTable(props []Prop, o PropTableOptions) ui.Element {
 		list := ui.Column().Style(s.Width(s.Fill))
 		list.Children(func() {
 			for i, p := range props {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(strconv.Quote(p.Name))
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Padding(theme.InsetCard.Pad()), s.BorderColor(s.Palette.Border), s.BorderWidth(1, 0, 0, 0)).Role(ui.RoleRow)
+				row := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Padding(theme.InsetCard.Pad()), s.BorderColor(s.Palette.Border), s.BorderWidth(1, 0, 0, 0)).Role(ui.RoleRow).Key(strconv.Quote(p.Name))
 				kit.Stagger(list, row, i).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {

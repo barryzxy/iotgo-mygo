@@ -43,7 +43,7 @@ func ImageStack(label string, images []*ui.Bitmap, top *int, o ImageStackOptions
 				}
 				// TODO(mygo 1.0): .Shadow(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				card := ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.Radius(t.Radius), s.Overflow(s.Clip), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.
-					Surface), s.Shadow(s.BoxShadow{X: 0, Y: t.Space(1), Blur: t.Space(3), Spread: 0, Color: kit.Shade(0.12)})).Size(sz, sz*0.75)
+					Surface), s.Shadow(s.BoxShadow{X: 0, Y: t.Space(1), Blur: t.Space(3), Spread: 0, Color: kit.Shade(0.12)})).Style(s.Width(sz), s.Height(sz*0.75))
 
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 				card.AnimatePose(s.Transform{Rotate: side * fan * 6, X: side * fan * t.Space(5), Scale: 1 - float32(k)*0.04}, ui.Snappy).

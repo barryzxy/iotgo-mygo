@@ -42,16 +42,12 @@ func StandUp(people []StandUpPerson, o StandUpOptions) ui.Element {
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleGroup)
 	root.Children(func() {
 		for i, person := range people {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(person.Name)
-			// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			report := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Padding(t.Space(3)))
+			report := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Padding(t.Space(3))).Key(person.Name)
 			kit.Stagger(root, report, i).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					display.Avatar(person.Name, nil).Size(t.Space(8), t.Space(8)).Style(s.FontSize(t.Rem(0.65)))
+					display.Avatar(person.Name, nil).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.FontSize(t.Rem(0.65)))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(person.Name).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					if person.Blockers != "" {
@@ -66,7 +62,7 @@ func StandUp(people []StandUpPerson, o StandUpOptions) ui.Element {
 					row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Start), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius))
 					if alert {
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-						row.Background(s.Palette.Danger.Alpha(0.08))
+						row.Style(s.Background(s.Palette.Danger.Alpha(0.08)))
 					}
 					row.Children(func() {
 						glyph(mark, 14).Style(s.TextColor(ink))

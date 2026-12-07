@@ -40,7 +40,7 @@ func Spinner(label string, o SpinnerOptions) ui.Element {
 		panic("feedback: unknown SpinSize")
 	}
 	w := max(1.5, size/10)
-	return ui.Box().Size(size, size).Style(s.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
+	return ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
 		p.AnimationFrame()
 		cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/2-w
 		turn := float32(p.Now().UnixMilli()%800) / 800 * 360

@@ -49,9 +49,7 @@ func EditTable(label string, cols []Column, rows [][]string, at *[2]int, o EditT
 			line(hovered(false), cols, nil, func(col int) {
 				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if *at == [2]int{i, col} {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(*at)
-					in := ui.TextInput(draft).Label(cols[col].Title).Style(s.Width(s.Fill)).AutoFocus()
+					in := ui.TextInput(draft).Label(cols[col].Title).Style(s.Width(s.Fill)).AutoFocus().Key(*at)
 					// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 					// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 					switch {
@@ -78,7 +76,7 @@ func EditTable(label string, cols []Column, rows [][]string, at *[2]int, o EditT
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
+				b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))).Children(func() {
 					ui.Text(rows[i][col]).Style(s.SingleLine(true))
 				})
 				if kit.Clicked(b, sound.Open) {

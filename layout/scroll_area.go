@@ -63,13 +63,13 @@ func ScrollArea(o ScrollAreaOptions, content func()) ui.Element {
 			view.HandleInput(wheelSideways(st))
 		}
 		// TODO(mygo 1.0): .Fill is an attribute now: put s.Fill(…) in the element's Style, given a signal or a function of the state
-		view = view.Fill().TrackScroll(st)
+		view = view.Style(s.Width(s.Fill), s.Height(s.Fill)).TrackScroll(st)
 		if o.BarTop != 0 || o.BarBottom != 0 {
 			view = view.ScrollbarInsets(o.BarTop, 0, o.BarBottom, 0)
 		}
 		if o.Gap != 0 {
 			// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
-			view = view.Gap(o.Gap)
+			view = view.Style(s.Gap(o.Gap))
 		}
 		if o.KeepBars {
 			view = view.KeepScrollbars(true)

@@ -46,7 +46,7 @@ func rowBase(label string) ui.Element {
 	}
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	return b.Background(b.AnimateColor("bg", bg, ui.Snappy))
+	return b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy)))
 }
 
 // row is a rowBase showing label.
@@ -69,7 +69,7 @@ func pip(e ui.Element, on bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	k := e.AnimateTo("on", unit(on), ui.Snappy)
-	return e.Size(t.Space(2)+k*t.Space(4), t.Space(2)).Radius(999).Background(t.Border.Mix(t.Accent, k))
+	return e.Style(s.Width(t.Space(2)+k*t.Space(4)), s.Height(t.Space(2))).Radius(999).Style(s.Background(t.Border.Mix(t.Accent, k)))
 }
 
 func unit(on bool) float32 {
@@ -83,12 +83,12 @@ func unit(on bool) float32 {
 func arrowButton(name, glyph string, off bool, cue sound.Cue) bool {
 	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(8), t.Space(8)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).Disabled(off)
+	b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).Disabled(off)
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
-		ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
+	b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))).Children(func() {
+		ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 	})
 	return kit.Clicked(b, cue)
 }

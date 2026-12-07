@@ -27,7 +27,7 @@ func MagneticButton(label string) ui.Element {
 	mx := root.AnimateTo("mx", tx, ui.Snappy)
 	my := root.AnimateTo("my", ty, ui.Snappy)
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-	root.Translate(mx, my).Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
+	root.Style(s.Translate(mx, my)).Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 	root.OnClick(func() {
 		sound.Play(sound.Tap)
 	})

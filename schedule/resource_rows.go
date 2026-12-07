@@ -61,10 +61,7 @@ func ResourceRows(resources []Resource, o ResourceRowsOptions) ui.Element {
 					panic("schedule: ResourceRows room must not be empty")
 				}
 				validEvents("ResourceRows", resource.Events)
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Key(i)
 				kit.Stagger(list, row, i).Children(func() {
 					// TODO(mygo 1.0): .Width(t.Space(22)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -93,12 +90,7 @@ func ResourceRows(resources []Resource, o ResourceRowsOptions) ui.Element {
 							if hi <= lo {
 								continue
 							}
-							c.Key(e.ID)
-							// TODO(mygo 1.0): .Left(w*lo + 1) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							// TODO(mygo 1.0): .Width(max(w*(hi-lo)-2, 0)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							// TODO(mygo 1.0): .Top(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							// TODO(mygo 1.0): .Bottom(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Bottom(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							b := ui.Column().Style(s.Position(s.Absolute), s.Left(w*lo+1), s.Width(max(w*(hi-lo)-2, 0)), s.Top(t.Space(1)), s.Bottom(t.Space(1)))
+							b := ui.Column().Style(s.Position(s.Absolute), s.Left(w*lo+1), s.Width(max(w*(hi-lo)-2, 0)), s.Top(t.Space(1)), s.Bottom(t.Space(1))).Key(e.ID)
 							eventBox(e, e.Start.Location(), b, false)
 						}
 					})

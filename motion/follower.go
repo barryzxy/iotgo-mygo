@@ -33,9 +33,9 @@ func Follower(o FollowerOptions) ui.Element {
 	}
 	d := t.Space(4)
 	return root.Children(func() {
-		dot := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Radius(999), s.Background(s.Palette.Accent)).Size(d, d)
+		dot := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Radius(999), s.Background(s.Palette.Accent)).Style(s.Width(d), s.Height(d))
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		dot.Translate(dot.AnimateTo("x", x-d/2, lag), dot.AnimateTo("y", y-d/2, lag))
+		dot.Style(s.Translate(dot.AnimateTo("x", x-d/2, lag), dot.AnimateTo("y", y-d/2, lag)))
 	})
 }

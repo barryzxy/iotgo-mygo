@@ -29,11 +29,7 @@ func PagerDots(label string, page *int, n int, o PagerDotsOptions) ui.Element {
 	root := parts.List.Label(label).Style(s.AlignSelf(s.Start), s.Gap(t.Space(1)), s.Align(s.Center))
 	root.Children(func() {
 		for i := range n {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			// TODO(mygo 1.0): .Tab() takes no index in 1.0: the first call makes tab 0, the next tab 1, so call it in their order (it was i)
-			// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-			tab := parts.Tab().Label(fmt.Sprintf(o.Page, i+1)).Padding(t.Space(1))
+			tab := parts.Tab().Label(fmt.Sprintf(o.Page, i+1)).Style(s.Padding(t.Space(1))).Key(i)
 			tab.Children(func() { pip(ui.Box(), i == shown) })
 		}
 	})

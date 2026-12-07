@@ -47,18 +47,15 @@ func QuickEvent(title *string, created *bool, o QuickEventOptions) (root, create
 			})
 			// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			field.BorderColor(field.AnimateColor("line", t.Border.Mix(t.Accent, unit(in.Focused())), ui.Snappy))
+			field.Style(s.BorderColor(field.AnimateColor("line", t.Border.Mix(t.Accent, unit(in.Focused())), ui.Snappy)))
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if in.Changed() {
 				*created = false
 				root.SetChanged()
 			}
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("create")
-			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			create = kit.Press(ui.ButtonBase().Label(o.Create).Style(s.NoShrink(true), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.TextColor(s.Palette.
-				AccentText)).Disabled(empty))
-			create.Background(create.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(create.Hovered())), ui.Snappy))
+				AccentText)).Disabled(empty)).Key("create")
+			create.Style(s.Background(create.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(create.Hovered())), ui.Snappy)))
 			create.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
@@ -67,12 +64,10 @@ func QuickEvent(title *string, created *bool, o QuickEventOptions) (root, create
 				})
 			})
 		})
-		c.Key(*created)
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		line := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted))
+		line := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Key(*created)
 		if *created {
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			line.TextColor(s.Palette.Success)
+			line.Style(s.TextColor(s.Palette.Success))
 		}
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(line, s.Transform{Y: t.Space(1)}, 0).Children(func() {

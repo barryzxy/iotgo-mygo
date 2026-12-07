@@ -30,9 +30,9 @@ func ScreenShare(sharing *bool, o ScreenShareOptions) ui.Element {
 	shown := root.AnimateTo("sharing", unit(*sharing), ui.Snappy)
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 	// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-	root.Style(ui.LiveOpacity(shown)).Translate(0, t.Space(2)*(1-shown))
+	root.Style(ui.LiveOpacity(shown)).Style(s.Translate(0, t.Space(2)*(1-shown)))
 	root.Children(func() {
-		dot := ui.Box().Size(t.Space(2), t.Space(2)).Style(s.NoShrink(true), s.Radius(999))
+		dot := ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.NoShrink(true), s.Radius(999))
 		beat := float32(0)
 		if *sharing {
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
@@ -40,7 +40,7 @@ func ScreenShare(sharing *bool, o ScreenShareOptions) ui.Element {
 		}
 		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		dot.Background(t.Danger.Mix(t.AccentText, 0.2)).Style(ui.LiveOpacity(0.4 + 0.6*(1-beat)))
+		dot.Style(s.Background(t.Danger.Mix(t.AccentText, 0.2))).Style(ui.LiveOpacity(0.4 + 0.6*(1-beat)))
 		glyph("monitor-up", 16)
 		// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.25))).Children(func() {
@@ -58,7 +58,7 @@ func ScreenShare(sharing *bool, o ScreenShareOptions) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		stop.Background(stop.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(stop.Hovered())), ui.Snappy))
+		stop.Style(s.Background(stop.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(stop.Hovered())), ui.Snappy)))
 		stop.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {

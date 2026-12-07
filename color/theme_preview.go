@@ -13,12 +13,12 @@ func ThemePreview(label string, th *ui.Theme) ui.Element {
 	}
 	t := c.Theme()
 	tint := func(e ui.Element, key string, col s.Color) ui.Element {
-		return e.Background(e.AnimateColor(key, col, ui.Smooth))
+		return e.Style(s.Background(e.AnimateColor(key, col, ui.Smooth)))
 	}
 	bar := func(key string, w float32, col s.Color) {
-		tint(ui.Box().Size(w, t.Space(1.5)).Style(s.Radius(999)), key, col)
+		tint(ui.Box().Style(s.Width(w), s.Height(t.Space(1.5))).Style(s.Radius(999)), key, col)
 	}
-	root := ui.Column().Size(t.Space(64), t.Space(40)).Style(s.Radius(t.Radius), s.Overflow(s.Clip)).Role(ui.RoleImage).Label(label)
+	root := ui.Column().Style(s.Width(t.Space(64)), s.Height(t.Space(40))).Style(s.Radius(t.Radius), s.Overflow(s.Clip)).Role(ui.RoleImage).Label(label)
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	tint(root, "bg", th.Background).Border(1, root.AnimateColor("edge", th.Border, ui.Smooth))
 	return root.Children(func() {
@@ -31,7 +31,7 @@ func ThemePreview(label string, th *ui.Theme) ui.Element {
 			for i, col := range []s.Color{th.Danger, th.Warning, th.Success} {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				tint(ui.Box().Size(t.Space(2), t.Space(2)).Style(s.Radius(999)), "dot", col)
+				tint(ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.Radius(999)), "dot", col)
 			}
 		})
 		ui.Row().Style(s.Width(s.Fill), s.Grow(1)).Children(func() {
@@ -51,7 +51,7 @@ func ThemePreview(label string, th *ui.Theme) ui.Element {
 				bar("b1", t.Space(36), th.TextMuted)
 				bar("b2", t.Space(30), th.TextMuted)
 				// TODO(mygo 1.0): .Radius(th.Radius) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				btn := ui.Box().Size(t.Space(16), t.Space(5)).Style(s.Radius(th.Radius), s.Align(s.Center), s.Justify(s.Center))
+				btn := ui.Box().Style(s.Width(t.Space(16)), s.Height(t.Space(5))).Style(s.Radius(th.Radius), s.Align(s.Center), s.Justify(s.Center))
 				tint(btn, "btn", th.Accent).Children(func() { bar("label", t.Space(8), th.AccentText) })
 			})
 		})

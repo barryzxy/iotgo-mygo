@@ -118,19 +118,19 @@ func capOf(t *ui.Theme, p Options) ui.Element {
 			line = t.Border
 		}
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-		e.Border(1, line)
+		e.Style(style.BorderWidth(1), style.BorderColor(line))
 	case Borderless:
 		// TODO(mygo 1.0): .PaddingX is an attribute now: put s.PaddingX(…) in the element's Style, given a signal or a function of the state
-		e.PaddingX(2)
+		e.Style(style.PaddingX(2))
 		if p.Tight {
 			// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .MinWidth is an attribute now: put s.MinWidth(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .PaddingX is an attribute now: put s.PaddingX(…) in the element's Style, given a signal or a function of the state
-			e.PaddingX(0).MinWidth(0).Justify(style.Start)
+			e.Style(style.PaddingX(0)).Style(style.MinWidth(0)).Style(style.Justify(style.Start))
 		}
 	default: // Filled
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		e.Background(ink.Alpha(0.07))
+		e.Style(style.Background(ink.Alpha(0.07)))
 	}
 	return e
 }

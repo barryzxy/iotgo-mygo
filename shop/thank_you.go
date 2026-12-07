@@ -54,7 +54,7 @@ func ThankYou(number string, o ThankYouOptions) ui.Element {
 	}))
 	root.Children(func() {
 		// TODO(mygo 1.0): .Background(style.Palette.Success.Alpha(0.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		check := ui.Box().Size(side, side).Style(style.Radius(999), style.Background(style.Palette.Success.Alpha(0.15)))
+		check := ui.Box().Style(style.Width(side), style.Height(side)).Style(style.Radius(999), style.Background(style.Palette.Success.Alpha(0.15)))
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(check, style.Transform{Scale: 0.6}, 0)
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)

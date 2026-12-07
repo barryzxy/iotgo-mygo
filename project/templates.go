@@ -46,9 +46,9 @@ func Templates(templates []Template, selected *int) ui.Element {
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, 0.5*unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.08), unit(on)), ui.Snappy))
+			b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, 0.5*unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.08), unit(on)), ui.Snappy)))
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
+			b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy)))
 			kit.Stagger(root, b, i).Children(func() {
 				ui.Row().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {
 					tile(mark, s.Palette.Accent)
@@ -56,7 +56,7 @@ func Templates(templates []Template, selected *int) ui.Element {
 					c.Key(on)
 					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 					if on {
-						badge := ui.Box().Size(t.Space(5), t.Space(5)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText))
+						badge := ui.Box().Style(s.Width(t.Space(5)), s.Height(t.Space(5))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText))
 						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 						kit.Arrive(badge, s.Transform{Scale: 0.4}, 0).Children(func() {
 							glyph("check", 12)

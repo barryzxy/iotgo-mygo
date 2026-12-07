@@ -19,7 +19,6 @@ var collapse = ui.ElementTransition{Exit: &ui.Motion{Collapse: true}}
 
 // DismissibleAlert is a closable alert that collapses out.
 func DismissibleAlert(tone Tone, title, body string, open *bool, o DismissibleAlertOptions) ui.Element {
-	c := ui.Current()
 	if open == nil {
 		panic("feedback: DismissibleAlert needs open state")
 	}
@@ -31,15 +30,13 @@ func DismissibleAlert(tone Tone, title, body string, open *bool, o DismissibleAl
 		if !*open {
 			return
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("alert")
 		box := alertBox(tone, title, body, func() {
 			if kit.Clicked(closer(o.Close), sound.Close) {
 				*open = false
 				root.SetChanged()
 				kit.Log("DismissibleAlert", "closed")
 			}
-		})
+		}).Key("alert")
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 		kit.Arrive(box, s.Transform{Y: -6}, 0).Transition(collapse)

@@ -50,28 +50,26 @@ func PriceAlert(direction AlertDirection, target, current float64, currency stri
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	root.Background(root.AnimateColor("bg", t.Background.Mix(s.Palette.Warning.Alpha(0.1), unit(triggered)), ui.Snappy))
+	root.Style(s.Background(root.AnimateColor("bg", t.Background.Mix(s.Palette.Warning.Alpha(0.1), unit(triggered)), ui.Snappy)))
 	ink := root.AnimateColor("ink", t.Accent.Mix(t.Warning, unit(triggered)), ui.Snappy)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			// TODO(mygo 1.0): .Background(ink.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			bell := ui.Box().Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.14)), s.TextColor(ink))
+			bell := ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.14)), s.TextColor(ink))
 			bell.Children(func() {
 				glyph := "bell"
 				if triggered {
 					glyph = "bell-ring"
 				}
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(triggered)
-				ring := ui.Icon(icon.Must(glyph)).Size(18, 18)
+				ring := ui.Icon(icon.Must(glyph)).Style(s.Width(18), s.Height(18)).Key(triggered)
 				if triggered {
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 					swing := ring.Keyframes("crychic.ring", []ui.Keyframe{{Value: 0}, {At: 120 * time.Millisecond, Value: 18},
 						{At: 240 * time.Millisecond, Value: -14}, {At: 360 * time.Millisecond, Value: 8}, {At: 480 * time.Millisecond, Value: 0}})
 					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-					ring.Rotate(swing)
+					ring.Style(s.Rotate(swing))
 				}
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -86,12 +84,9 @@ func PriceAlert(direction AlertDirection, target, current float64, currency stri
 				kit.Muted(fmt.Sprintf(o.Now, moneyText(current, currency))).Style(s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.SingleLine(true))
 			})
 			if triggered {
-				c.Key("fired")
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-				kit.Arrive(kit.Chip(o.Triggered, s.Palette.Warning), s.Transform{Scale: 0.8}, 0)
+				kit.Arrive(kit.Chip(o.Triggered, s.Palette.Warning), s.Transform{Scale: 0.8}, 0).Key("fired")
 			} else {
-				c.Key("watching")
-				kit.Chip(o.Watching, s.Palette.TextMuted)
+				kit.Chip(o.Watching, s.Palette.TextMuted).Key("watching")
 			}
 		})
 		// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

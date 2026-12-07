@@ -114,7 +114,7 @@ func cell(day, m time.Time, w, h float32, lk look, atCursor, today bool) (clicke
 	c := ui.Current()
 	t := c.Theme()
 	loc := locale()
-	b := ui.Box().Size(w, h).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)).Role(ui.RoleButton).
+	b := ui.Box().Style(s.Width(w), s.Height(h)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)).Role(ui.RoleButton).
 		Label(i18n.FormatDate(loc, day, i18n.DateOptions{Skeleton: "yMMMMd"})).Checked(lk.chosen)
 	bg, fg := s.Palette.Accent.Alpha(0), s.Palette.Text
 	if day.Month() != m.Month() {
@@ -132,10 +132,10 @@ func cell(day, m time.Time, w, h float32, lk look, atCursor, today bool) (clicke
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy))
+	b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(b.AnimateColor("fg", fg, ui.Snappy)))
 	if today && !lk.chosen {
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-		b.Border(1, s.Palette.Accent)
+		b.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Accent))
 	}
 	b.Children(func() {
 		ui.Column().Style(s.Align(s.Center)).Children(func() {
@@ -145,7 +145,7 @@ func cell(day, m time.Time, w, h float32, lk look, atCursor, today bool) (clicke
 				if lk.chosen {
 					dot = s.Palette.AccentText
 				}
-				ui.Box().Size(t.Space(1), t.Space(1)).Style(s.Radius(999), s.Background(dot))
+				ui.Box().Style(s.Width(t.Space(1)), s.Height(t.Space(1))).Style(s.Radius(999), s.Background(dot))
 			}
 		})
 	})
@@ -212,7 +212,7 @@ func tile(label string, chosen, muted bool) ui.Element {
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	return b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy)).
+	return b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(b.AnimateColor("fg", fg, ui.Snappy))).
 		Children(func() { ui.Text(label) })
 }
 
@@ -256,7 +256,7 @@ func act(label string, solid bool) ui.Element {
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	return b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(fg).Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
+	return b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(fg)).Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 }
 
 // ring draws frac of a circle around content.
@@ -264,7 +264,7 @@ func ring(frac float32, col s.Color, content func()) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	size, w := t.Space(36), t.Space(2)
-	box := ui.Box().Size(size, size).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
+	box := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	shown := box.AnimateTo("frac", frac, ui.Smooth)
 	return box.Draw(func(p *ui.Painter, r ui.Rect) {

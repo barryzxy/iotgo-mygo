@@ -50,7 +50,7 @@ func TileMap(view *View, pins []MapPin, o TileMapOptions) ui.Element {
 	}
 	unique("TileMap", names)
 	t := c.Theme()
-	root := ui.Box().Size(o.Width, o.Height).Style(s.Radius(t.Radius), s.Overflow(s.Clip), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
+	root := ui.Box().Style(s.Width(o.Width), s.Height(o.Height)).Style(s.Radius(t.Radius), s.Overflow(s.Clip), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
 		Role(ui.RoleGroup).Label(o.Label)
 	cx, cy := tileproj.XY(view.Center.Lat, view.Center.Lng, o.Zoom)
 	cells := tileproj.Grid(view.Center.Lat, view.Center.Lng, o.Zoom, o.TileSize, int(o.Width), int(o.Height))
@@ -68,7 +68,7 @@ func TileMap(view *View, pins []MapPin, o TileMapOptions) ui.Element {
 			// TODO(mygo 1.0): .Top(py) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(s.Position(s.Absolute), s.Left(px), s.Top(py), s.Radius(999), s.Background(s.Palette.
 				Danger), s.BorderWidth(2), s.BorderColor(s.Palette.
-				Background)).Size(10, 10).
+				Background)).Style(s.Width(10), s.Height(10)).
 				Label(m.Name)
 		}
 	})

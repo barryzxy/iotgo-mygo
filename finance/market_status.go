@@ -57,7 +57,7 @@ func MarketStatus(open bool, next time.Time, o MarketStatusOptions) ui.Element {
 			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-					dot := ui.Box().Size(t.Space(4), t.Space(4)).Style(style.NoShrink(true))
+					dot := ui.Box().Style(style.Width(t.Space(4)), style.Height(t.Space(4))).Style(style.NoShrink(true))
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					core := dot.AnimateColor("ink", ink, ui.Snappy)
 					beat := float32(0)

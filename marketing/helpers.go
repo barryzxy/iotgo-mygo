@@ -31,7 +31,7 @@ func unit(v bool) float32 {
 
 // glyph is a Lucide icon size DIP square.
 func glyph(name string, size float32) ui.Element {
-	return ui.Icon(icon.Must(name)).Size(size, size).Style(style.NoShrink(true))
+	return ui.Icon(icon.Must(name)).Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 }
 
 // card is the shared arriving card surface.
@@ -54,7 +54,7 @@ func tile(mark string, ink style.Color, size float32) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	box := ui.Box().Size(size, size).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink))
+	box := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink))
 	return box.Children(func() { glyph(mark, size*0.5) })
 }
 
@@ -80,7 +80,7 @@ func avatar(name string, photo *ui.Bitmap, units float32) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	// TODO(mygo 1.0): .FontSize(t.Rem(units * 0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	return display.Avatar(name, photo).Size(t.Space(units), t.Space(units)).Style(style.FontSize(t.Rem(units*0.08)), style.NoShrink(true), style.AlignSelf(style.Center))
+	return display.Avatar(name, photo).Style(style.Width(t.Space(units)), style.Height(t.Space(units))).Style(style.FontSize(t.Rem(units*0.08)), style.NoShrink(true), style.AlignSelf(style.Center))
 }
 
 // action is a pill button; room caps its label.
@@ -95,11 +95,11 @@ func action(label, mark string, solid bool, room float32) ui.Element {
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		b.Background(b.AnimateColor("bg", t.Accent.Mix(t.Text, 0.12*hover), ui.Snappy)).TextColor(style.Palette.AccentText)
+		b.Style(style.Background(b.AnimateColor("bg", t.Accent.Mix(t.Text, 0.12*hover), ui.Snappy))).Style(style.TextColor(style.Palette.AccentText))
 	} else {
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, hover), ui.Snappy)).Border(1, style.Palette.Border)
+		b.Style(style.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, hover), ui.Snappy))).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 	}
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	shift := b.AnimateTo("nudge", hover, ui.Snappy)
@@ -133,8 +133,8 @@ func fieldIn(frame ui.Element, label, mark string, value *string) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	var in ui.Element
-	frame.Gap(t.Space(2)).AlignItems(style.Center).Padding(t.Space(2), t.Space(3)).Radius(999).Background(style.Palette.Background)
-	frame.Border(1, frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy))
+	frame.Style(style.Gap(t.Space(2))).Style(style.Align(style.Center)).Style(style.Padding(t.Space(2), t.Space(3))).Radius(999).Style(style.Background(style.Palette.Background))
+	frame.Style(style.BorderWidth(1), style.BorderColor(frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy)))
 	frame.Children(func() {
 		glyph(mark, 16).Style(style.TextColor(style.Palette.TextMuted))
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -218,7 +218,7 @@ func planCard(p Plan, yearly, current bool, w PlanWords) (root, button ui.Elemen
 	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = card().Style(style.Gap(t.Space(3)), style.Padding(t.Space(5)))
 	if p.Highlight {
-		root.Border(t.Space(0.5), style.Palette.Accent).Background(t.Background.Mix(t.Accent, 0.04))
+		root.Style(style.BorderWidth(t.Space(0.5)), style.BorderColor(style.Palette.Accent)).Style(style.Background(t.Background.Mix(t.Accent, 0.04)))
 	}
 	root.Children(func() {
 		if p.Badge != "" {
@@ -255,14 +255,11 @@ func planCard(p Plan, yearly, current bool, w PlanWords) (root, button ui.Elemen
 		if current {
 			label, shown = w.Current, w.Current
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("choose")
-		// TODO(mygo 1.0): .Padding(t.Space(2.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		button = kit.Press(ui.ButtonBase().Label(label).Style(style.Width(style.Fill), style.Padding(t.Space(2.25), t.Space(3)), style.Radius(999)).Disabled(current))
+		button = kit.Press(ui.ButtonBase().Label(label).Style(style.Width(style.Fill), style.Padding(t.Space(2.25), t.Space(3)), style.Radius(999)).Disabled(current)).Key("choose")
 		if p.Highlight {
-			button.Background(button.AnimateColor("bg", t.Accent.Mix(t.Text, 0.12*unit(button.Hovered())), ui.Snappy)).TextColor(style.Palette.AccentText)
+			button.Style(style.Background(button.AnimateColor("bg", t.Accent.Mix(t.Text, 0.12*unit(button.Hovered())), ui.Snappy))).Style(style.TextColor(style.Palette.AccentText))
 		} else {
-			button.Background(button.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(button.Hovered())), ui.Snappy)).Border(1, style.Palette.Border)
+			button.Style(style.Background(button.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(button.Hovered())), ui.Snappy))).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 		}
 		button.Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -290,11 +287,11 @@ func planCard(p Plan, yearly, current bool, w PlanWords) (root, button ui.Elemen
 func arrow(label, mark string) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(9), t.Space(9)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.BorderWidth(1), style.BorderColor(style.Palette.Border)))
+	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(t.Space(9)), style.Height(t.Space(9))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.BorderWidth(1), style.BorderColor(style.Palette.Border)))
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
+	b.Style(style.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy)))
 	return b.Children(func() { glyph(mark, 16) })
 }
 
@@ -336,7 +333,7 @@ func rating(score float64, size float32) {
 	ui.Row().Style(style.Gap(size*0.15), style.NoShrink(true)).Children(func() {
 		for i := range 5 {
 			fill := float32(max(0, min(1, score-float64(i))))
-			ui.Box().Size(size, size).Style(style.NoShrink(true)).Draw(func(p *ui.Painter, r ui.Rect) {
+			ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true)).Draw(func(p *ui.Painter, r ui.Rect) {
 				p.FillPath(star(r), style.Palette.TextMuted.Alpha(0.25))
 				if fill > 0 {
 					p.Clip(ui.Rect{X: r.X, Y: r.Y, W: r.W * fill, H: r.H}, 0, func() { p.FillPath(star(r), style.Palette.Warning) })
@@ -380,17 +377,17 @@ func dot() {
 	c := ui.Current()
 	t := c.Theme()
 	// TODO(mygo 1.0): .Background(style.Palette.TextMuted.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	ui.Box().Size(t.Space(0.75), t.Space(0.75)).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.TextMuted.Alpha(0.6)))
+	ui.Box().Style(style.Width(t.Space(0.75)), style.Height(t.Space(0.75))).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.TextMuted.Alpha(0.6)))
 }
 
 // track is a switch drawing with a sliding knob.
 func track(on, hover bool) {
 	c := ui.Current()
 	t := c.Theme()
-	b := ui.Box().Size(t.Space(9), t.Space(5)).Style(style.NoShrink(true), style.Radius(999))
+	b := ui.Box().Style(style.Width(t.Space(9)), style.Height(t.Space(5))).Style(style.NoShrink(true), style.Radius(999))
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Background(b.AnimateColor("track", t.SurfaceHover.Mix(t.Border, 0.6*unit(hover)).Mix(t.Accent, unit(on)), ui.Snappy))
+	b.Style(style.Background(b.AnimateColor("track", t.SurfaceHover.Mix(t.Border, 0.6*unit(hover)).Mix(t.Accent, unit(on)), ui.Snappy)))
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	x := b.AnimateTo("knob", unit(on), ui.Snappy)
 	pad := t.Space(0.5)

@@ -22,7 +22,7 @@ func ProviderButton(label, iconName string) ui.Element {
 	}
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	root.Background(root.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
+	root.Style(s.Background(root.AnimateColor("bg", bg, ui.Snappy))).Children(func() {
 		providerGlyph(iconName)
 		ui.Text(label).Style(s.SingleLine(true))
 	})
@@ -35,8 +35,8 @@ func ProviderButton(label, iconName string) ui.Element {
 // providerGlyph draws a brand logo, else a Lucide icon.
 func providerGlyph(name string) {
 	if svg := brand.Get(name); svg != nil {
-		ui.Icon(svg).Size(theme.IconSizePx, theme.IconSizePx)
+		ui.Icon(svg).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 		return
 	}
-	ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx)
+	ui.Icon(icon.Must(name)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 }

@@ -41,7 +41,7 @@ func Approval(tool, action, reason string, decision *Decision, o ApprovalOptions
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup).Label(o.Title)
-	root.Border(1, root.AnimateColor("ring", t.Warning.Mix(t.Border, unit(*decision != Undecided)), ui.Snappy))
+	root.Style(s.BorderWidth(1), s.BorderColor(root.AnimateColor("ring", t.Warning.Mix(t.Border, unit(*decision != Undecided)), ui.Snappy)))
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
@@ -72,7 +72,7 @@ func Approval(tool, action, reason string, decision *Decision, o ApprovalOptions
 				done := ui.Row().Key(*decision).Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(ink))
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(done, s.Transform{Y: t.Space(1)}, 0).Children(func() {
-					ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
+					ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 					ui.Text(text).Style(s.FontWeight(s.Bold))
 				})
 				return
@@ -81,12 +81,11 @@ func Approval(tool, action, reason string, decision *Decision, o ApprovalOptions
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Justify(s.End)).Children(func() {
 				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				deny = kit.Press(ui.ButtonBase().Label(o.Deny).Style(s.Padding(t.Space(1.5), t.Space(4)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)))
-				deny.Background(deny.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(deny.Hovered())), ui.Snappy)).
+				deny.Style(s.Background(deny.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(deny.Hovered())), ui.Snappy))).
 					Children(func() { ui.Text(o.Deny).Style(s.NoShrink(true)) })
 				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				allow = kit.Press(ui.ButtonBase().Label(o.Allow).Style(s.Padding(t.Space(1.5), t.Space(4)), s.Radius(t.Radius)))
-				allow.Background(allow.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(allow.Hovered())), ui.Snappy)).
-					TextColor(s.Palette.AccentText).Children(func() { ui.Text(o.Allow).Style(s.FontWeight(s.Bold), s.NoShrink(true)) })
+				allow.Style(s.Background(allow.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(allow.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText)).Children(func() { ui.Text(o.Allow).Style(s.FontWeight(s.Bold), s.NoShrink(true)) })
 			})
 		})
 	})

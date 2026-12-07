@@ -46,9 +46,7 @@ func Autocomplete(label string, value *string, suggestions []string) ui.Element 
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Gap(t.Space(1))).Children(func() {
 				for i, item := range matches {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(i)
-					row := ui.Button(item).Style(s.Width(s.Fill), s.Justify(s.Start))
+					row := ui.Button(item).Style(s.Width(s.Fill), s.Justify(s.Start)).Key(i)
 					if kit.Clicked(row, sound.Select) {
 						*value = item
 						*lastQuery = item

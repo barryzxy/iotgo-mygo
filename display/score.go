@@ -22,7 +22,7 @@ func Score(value float64, o ScoreOptions) ui.Element {
 		panic("display: Score value must fit Max")
 	}
 	t := c.Theme()
-	root := ui.Box().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Justify(s.Center)).Size(t.Space(16), t.Space(16))
+	root := ui.Box().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Justify(s.Center)).Style(s.Width(t.Space(16)), s.Height(t.Space(16)))
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	shown := root.AnimateTo("score", float32(value/o.Max), ui.Snappy)
 	root.Draw(func(p *ui.Painter, r ui.Rect) {

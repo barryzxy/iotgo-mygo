@@ -44,14 +44,11 @@ func Welcome(slides []Slide, page *int, o WelcomeOptions) ui.Element {
 			s := slides[*page]
 			mark, title, text, ink = s.Icon, s.Title, s.Text, style.Palette.Accent
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(*page)
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		face := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center))
+		face := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Key(*page)
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(face, style.Transform{X: t.Space(6)}, 0).Children(func() {
 			// TODO(mygo 1.0): .Background(ink.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			halo := ui.Box().Size(t.Space(18), t.Space(18)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.Background(ink.Alpha(0.1)), style.TextColor(ink))
+			halo := ui.Box().Style(style.Width(t.Space(18)), style.Height(t.Space(18))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.Background(ink.Alpha(0.1)), style.TextColor(ink))
 			kit.Arrive(halo, style.Transform{Scale: 0.6, Rotate: -10}, 80*time.Millisecond).Children(func() { glyph(mark, 32) })
 			// TODO(mygo 1.0): .FontSize(t.Rem(1.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(title).Style(style.FontSize(t.Rem(1.15)), style.FontWeight(style.Bold), style.TextAlign(style.Center))
@@ -59,25 +56,21 @@ func Welcome(slides []Slide, page *int, o WelcomeOptions) ui.Element {
 			// TODO(mygo 1.0): .MaxWidth(t.Space(80)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(text).Style(style.FontSize(t.Rem(0.85)), style.Wrap(true), style.TextAlign(style.Center), style.MaxWidth(t.Space(80)))
 		})
-		c.Key("dots")
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
 			for i := range slides {
 				// TODO(mygo 1.0): .Height(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				d := ui.Box().Style(style.Height(t.Space(2)), style.Radius(999))
 				// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				d.Width(d.AnimateTo("w", t.Space(2)+t.Space(4)*unit(i == *page), ui.Snappy))
+				d.Style(style.Width(d.AnimateTo("w", t.Space(2)+t.Space(4)*unit(i == *page), ui.Snappy)))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				d.Background(d.AnimateColor("ink", t.Border.Mix(t.Accent, unit(i <= *page)), ui.Snappy))
+				d.Style(style.Background(d.AnimateColor("ink", t.Border.Mix(t.Accent, unit(i <= *page)), ui.Snappy)))
 			}
-		})
+		}).Key("dots")
 		if *page == len(slides) {
 			return
 		}
-		c.Key("actions")
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 			last := *page == len(slides)-1
 			if !last {
@@ -93,8 +86,7 @@ func Welcome(slides []Slide, page *int, o WelcomeOptions) ui.Element {
 			if last {
 				label, arrow = o.Start, "rocket"
 			}
-			c.Key("next")
-			next := primary(label, arrow).Style(style.Grow(1))
+			next := primary(label, arrow).Style(style.Grow(1)).Key("next")
 			// TODO(mygo 1.0): this handler changes *page, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			next.OnClick(func() {
 				*page++
@@ -102,7 +94,7 @@ func Welcome(slides []Slide, page *int, o WelcomeOptions) ui.Element {
 				sound.Play(sound.Tap)
 				kit.Log("Welcome", "page", "index", *page)
 			})
-		})
+		}).Key("actions")
 	})
 	return root
 }

@@ -53,9 +53,7 @@ func Inbox(mails []Mail, selected *string, o InboxOptions) ui.Element {
 				})
 			}
 			for i, m := range mails {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(m.ID)
-				r := row(m.Subject, *selected == m.ID).Role(ui.RoleRow)
+				r := row(m.Subject, *selected == m.ID).Role(ui.RoleRow).Key(m.ID)
 				kit.Stagger(list, r, i).Children(func() { mailFace(m) })
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if r.Clicked() && *selected != m.ID {

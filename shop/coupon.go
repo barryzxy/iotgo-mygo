@@ -46,16 +46,16 @@ func Coupon(code *string, codes []string, applied *string, o CouponOptions) (roo
 		field := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(3)), s.Radius(t.Radius))
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		field.Border(1, field.AnimateColor("line", t.Border.Mix(t.Danger, unit(*bad)), ui.Snappy))
+		field.Style(s.BorderWidth(1), s.BorderColor(field.AnimateColor("line", t.Border.Mix(t.Danger, unit(*bad)), ui.Snappy)))
 		// A brief push sprung back by Bouncy makes the shake.
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		field.Translate(field.AnimateTo("shake", t.Space(3)*unit(kick), ui.Bouncy), 0).Children(func() {
-			ui.Icon(icon.Must("ticket-percent")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
+		field.Style(s.Translate(field.AnimateTo("shake", t.Space(3)*unit(kick), ui.Bouncy), 0)).Children(func() {
+			ui.Icon(icon.Must("ticket-percent")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
 			in = ui.TextInputBase(code).Placeholder(o.Placeholder).Label(o.Placeholder).Style(s.Grow(1))
 			// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			apply = kit.Press(ui.ButtonBase().Label(o.Apply).Style(s.Padding(t.Space(1.25), t.Space(3)), s.Radius(t.Radius))).Disabled(strings.TrimSpace(*code) == "")
-			apply.Background(apply.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(apply.Hovered())), ui.Snappy)).TextColor(s.Palette.AccentText).
+			apply.Style(s.Background(apply.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(apply.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText)).
 				Children(func() { ui.Text(o.Apply).Style(s.FontWeight(s.Bold), s.NoShrink(true)) })
 		})
 		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -64,14 +64,14 @@ func Coupon(code *string, codes []string, applied *string, o CouponOptions) (roo
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			ui.Row().Key("bad").Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Transition(kit.Enter).Children(func() {
-				ui.Icon(icon.Must("circle-x")).Size(12, 12).Style(s.TextColor(s.Palette.Danger))
+				ui.Icon(icon.Must("circle-x")).Style(s.Width(12), s.Height(12)).Style(s.TextColor(s.Palette.Danger))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Invalid).Style(s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.Danger))
 			})
 		case *applied != "":
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Key("applied").Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Transition(kit.Enter).Children(func() {
-				ui.Icon(icon.Must("circle-check")).Size(12, 12).Style(s.TextColor(s.Palette.Success))
+				ui.Icon(icon.Must("circle-check")).Style(s.Width(12), s.Height(12)).Style(s.TextColor(s.Palette.Success))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Textf(o.Applied, *applied).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Success))
 			})

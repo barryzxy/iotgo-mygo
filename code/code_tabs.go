@@ -44,10 +44,10 @@ func CodeTabs(files []CodeFile, current *int) ui.Element {
 				bg := t.SurfaceHover.Mix(t.Surface, unit(on))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				b.Background(b.AnimateColor("bg", bg, ui.Snappy))
+				b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy)))
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(on || b.Hovered())), ui.Snappy))
+				b.Style(s.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(on || b.Hovered())), ui.Snappy)))
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				line := b.AnimateTo("line", unit(on), ui.Snappy)
 				b.Draw(func(p *ui.Painter, r ui.Rect) {
@@ -59,7 +59,7 @@ func CodeTabs(files []CodeFile, current *int) ui.Element {
 				b.Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-						ui.Icon(icon.Must(glyphFor(f.Name))).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true))
+						ui.Icon(icon.Must(glyphFor(f.Name))).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.NoShrink(true))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(f.Name).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 					})

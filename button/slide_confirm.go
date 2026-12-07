@@ -40,7 +40,7 @@ func SlideConfirm(label string, o SlideConfirmOptions) ui.Element {
 	dragging := ui.Local(root, "dragging", func() bool { return false })
 	confirmed := ui.Local(root, "confirmed", func() bool { return false })
 	root.Children(func() {
-		thumb := ui.Column().Size(thumbSize, thumbSize).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.AccentText))
+		thumb := ui.Column().Style(s.Width(thumbSize), s.Height(thumbSize)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.AccentText))
 		thumb.Disabled(*confirmed)
 		if !*confirmed {
 			// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
@@ -70,19 +70,19 @@ func SlideConfirm(label string, o SlideConfirmOptions) ui.Element {
 			*offset = limit
 		}
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		thumb.Translate(*offset, 0)
+		thumb.Style(s.Translate(*offset, 0))
 		bg := s.Palette.Accent
 		if *confirmed {
 			bg = s.Palette.Success
 		}
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		thumb.Background(thumb.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
+		thumb.Style(s.Background(thumb.AnimateColor("bg", bg, ui.Snappy))).Children(func() {
 			name := "chevron-right"
 			if *confirmed {
 				name = "check"
 			}
-			ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+			ui.Icon(icon.Must(name)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 		})
 		ui.Text(label).Style(s.Grow(1), s.TextAlign(s.Center))
 	})

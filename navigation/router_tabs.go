@@ -41,10 +41,7 @@ func RouterTabs(label string, r *ui.Router, pages []Page, page func(rt *ui.Route
 		id := list.ID()
 		list.Children(func() {
 			for i, p := range pages {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Tab() takes no index in 1.0: the first call makes tab 0, the next tab 1, so call it in their order (it was i)
-				underlined(parts.Tab(), p.Name, i == at, id, nil)
+				underlined(parts.Tab(), p.Name, i == at, id, nil).Key(i)
 			}
 		})
 		if kit.Changed(list, sound.Select) {
@@ -59,7 +56,7 @@ func RouterTabs(label string, r *ui.Router, pages []Page, page func(rt *ui.Route
 			x := body.Keyframes("slide", []ui.Keyframe{{At: 0, Value: 0}, {At: time.Millisecond, Value: *dir * t.Space(8)},
 				{At: 250 * time.Millisecond, Value: 0, Ease: ui.EaseOut}}, ui.KeyframeOptions{Run: *run})
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			body.Translate(x, 0).Children(func() { r.View(page) })
+			body.Style(s.Translate(x, 0)).Children(func() { r.View(page) })
 		})
 	})
 }

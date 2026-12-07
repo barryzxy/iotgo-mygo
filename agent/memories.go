@@ -62,28 +62,21 @@ func Memories(label string, facts *[]Memory, o MemoriesOptions) ui.Element {
 			empty := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(5)))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(empty, s.Transform{}, 0).Children(func() {
-				ui.Icon(icon.Must("brain")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+				ui.Icon(icon.Must("brain")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 				kit.Muted(o.Empty)
 			})
 			return
 		}
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, m := range *facts {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(m.Fact)
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-			// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-			// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).
-				Transition(ui.ElementTransition{Animation: &ui.Snappy, Exit: &ui.Motion{Collapse: true}})
+				Transition(ui.ElementTransition{Animation: &ui.Snappy, Exit: &ui.Motion{Collapse: true}}).Key(m.Fact)
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(row, s.Transform{Y: t.Space(1)}, time.Duration(i)*30*time.Millisecond)
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			row.Background(row.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(row.Hovered())), ui.Snappy))
+			row.Style(s.Background(row.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(row.Hovered())), ui.Snappy)))
 			var del ui.Element
 			row.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -94,12 +87,11 @@ func Memories(label string, facts *[]Memory, o MemoriesOptions) ui.Element {
 						kit.Muted(m.Saved).Style(s.FontSize(t.Rem(0.75)))
 					}
 				})
-				del = kit.Press(ui.ButtonBase().Label(o.Remove+" "+m.Fact).Tooltip(o.Remove).Size(t.Space(7), t.Space(7)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+				del = kit.Press(ui.ButtonBase().Label(o.Remove+" "+m.Fact).Tooltip(o.Remove).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				del.Style(ui.LiveOpacity(del.AnimateTo("show", max(unit(row.Hovered()), unit(del.Focused()), 0.45), ui.Snappy)))
-				del.Background(del.AnimateColor("bg", s.Palette.Danger.Alpha(0.12*unit(del.Hovered())), ui.Snappy)).
-					TextColor(del.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(del.Hovered())), ui.Snappy)).
-					Children(func() { ui.Icon(icon.Must("trash-2")).Size(theme.IconSizePx, theme.IconSizePx) })
+				del.Style(s.Background(del.AnimateColor("bg", s.Palette.Danger.Alpha(0.12*unit(del.Hovered())), ui.Snappy))).Style(s.TextColor(del.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(del.Hovered())), ui.Snappy))).
+					Children(func() { ui.Icon(icon.Must("trash-2")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 			})
 			if del.Clicked() {
 				delAt = i

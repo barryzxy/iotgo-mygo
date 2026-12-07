@@ -51,10 +51,6 @@ func WasHelpful(vote *Helpful, o WasHelpfulOptions) ui.Element {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Basis(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(o.Question).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.Grow(1), s.Basis(t.Space(40)), s.MinWidth(0))
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("answers")
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .MaxWidth(max(seen, t.Space(30))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Wrap(true), s.Gap(t.Space(2)), s.MinWidth(0), s.MaxWidth(max(seen, t.Space(30)))).Children(func() {
 				for _, a := range [2]struct {
 					v          Helpful
@@ -70,9 +66,9 @@ func WasHelpful(vote *Helpful, o WasHelpfulOptions) ui.Element {
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.14), unit(on)), ui.Snappy))
+					b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.14), unit(on)), ui.Snappy)))
 					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-					b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(on)), ui.Snappy))
+					b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", t.Border.Mix(ink, unit(on)), ui.Snappy)))
 					b.Children(func() {
 						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
@@ -97,13 +93,10 @@ func WasHelpful(vote *Helpful, o WasHelpfulOptions) ui.Element {
 						kit.Log("WasHelpful", "vote", "value", int(a.v))
 					}
 				}
-			})
+			}).Key("answers")
 		})
 		if *vote != Unrated {
-			c.Key("thanks")
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Arrive(kit.Muted(o.Thanks).Style(s.FontSize(t.Rem(0.78)), s.Width(s.Fill), s.Wrap(true)), s.Transform{Y: t.Space(1)}, 0)
+			kit.Arrive(kit.Muted(o.Thanks).Style(s.FontSize(t.Rem(0.78)), s.Width(s.Fill), s.Wrap(true)), s.Transform{Y: t.Space(1)}, 0).Key("thanks")
 		}
 	})
 }

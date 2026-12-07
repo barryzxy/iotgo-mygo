@@ -43,7 +43,7 @@ func OutOfOffice(value *AutoReply, o OutOfOfficeOptions) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		head.Background(head.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, 0.6*unit(head.Hovered())), ui.Snappy))
+		head.Style(s.Background(head.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, 0.6*unit(head.Hovered())), ui.Snappy)))
 		head.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
@@ -64,7 +64,7 @@ func OutOfOffice(value *AutoReply, o OutOfOfficeOptions) ui.Element {
 					kit.Muted(status).Style(s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 				})
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				track(ui.Box().Size(t.Space(9), t.Space(5)).Style(s.NoShrink(true), s.Radius(999)), value.Enabled, head.Hovered())
+				track(ui.Box().Style(s.Width(t.Space(9)), s.Height(t.Space(5))).Style(s.NoShrink(true), s.Radius(999)), value.Enabled, head.Hovered())
 			})
 		})
 		// TODO(mygo 1.0): this handler changes value.Enabled, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function

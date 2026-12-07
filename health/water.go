@@ -56,9 +56,7 @@ func Water(glasses *int, goal int, o WaterOptions) ui.Element {
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i := range max(goal, *glasses) {
 				full := i < *glasses
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Glass, i+1)).Checked(full).Size(t.Space(9), t.Space(12)).Style(s.NoShrink(true)))
+				b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Glass, i+1)).Checked(full).Style(s.Width(t.Space(9)), s.Height(t.Space(12))).Style(s.NoShrink(true))).Key(i)
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				level := b.AnimateTo("level", unit(full), ui.Bouncy)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
@@ -82,14 +80,12 @@ func Water(glasses *int, goal int, o WaterOptions) ui.Element {
 				})
 			}
 		})
-		c.Key("add")
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		add := kit.Press(ui.ButtonBase().Label(o.Add).Style(s.Width(s.Fill), s.Padding(t.Space(2), 0), s.Radius(999)).Disabled(*glasses >= 12))
+		add := kit.Press(ui.ButtonBase().Label(o.Add).Style(s.Width(s.Fill), s.Padding(t.Space(2), 0), s.Radius(999)).Disabled(*glasses >= 12)).Key("add")
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		add.Background(add.AnimateColor("bg", s.Palette.Accent.Alpha(0.1).Mix(s.Palette.Accent.Alpha(0.2), unit(add.Hovered())), ui.Snappy)).TextColor(s.Palette.Accent)
+		add.Style(s.Background(add.AnimateColor("bg", s.Palette.Accent.Alpha(0.1).Mix(s.Palette.Accent.Alpha(0.2), unit(add.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.Accent))
 		add.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {

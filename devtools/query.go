@@ -39,7 +39,7 @@ func Query(sql *string, o QueryOptions) (root, run ui.Element) {
 		// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		frame.BorderWidth(0, 0, 1, 0).BorderColor(frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy))
+		frame.Style(s.BorderWidth(0, 0, 1, 0)).Style(s.BorderColor(frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy)))
 		frame.Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			in := ui.TextAreaBase(sql).Placeholder(o.Placeholder).
@@ -63,7 +63,7 @@ func Query(sql *string, o QueryOptions) (root, run ui.Element) {
 			blank := strings.TrimSpace(*sql) == ""
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			run = kit.Press(ui.ButtonBase().Label(o.Run).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.NoShrink(true)).Disabled(blank))
-			run.Background(run.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(run.Hovered())), ui.Snappy)).TextColor(s.Palette.AccentText)
+			run.Style(s.Background(run.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(run.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText))
 			run.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {

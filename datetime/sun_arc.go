@@ -31,7 +31,7 @@ func SunArc(sunrise, sunset time.Time) ui.Element {
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1))).Role(ui.RoleMeter).Label(at(sunrise)+" – "+at(sunset)).
 		Range(0, 1, float64(f))
 	return root.Children(func() {
-		arc := ui.Box().Size(t.Space(42), t.Space(24))
+		arc := ui.Box().Style(s.Width(t.Space(42)), s.Height(t.Space(24)))
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		shown := arc.AnimateTo("f", f, ui.Smooth)
 		up := f > 0 && f < 1

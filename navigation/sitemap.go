@@ -28,10 +28,7 @@ func Sitemap(label string, list []Node, picked *string) ui.Element {
 			if parent != "" {
 				path = parent + "/" + node.Label
 			}
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(path)
-			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			b := rowBase(node.Label).Checked(path == shown).Style(s.Padding(t.Space(1), t.Space(3), t.Space(1), t.Space(3)+float32(depth)*t.Space(5)))
+			b := rowBase(node.Label).Checked(path == shown).Style(s.Padding(t.Space(1), t.Space(3), t.Space(1), t.Space(3)+float32(depth)*t.Space(5))).Key(path)
 			fg := s.Palette.Text
 			if path == shown {
 				fg = s.Palette.Accent
@@ -41,11 +38,11 @@ func Sitemap(label string, list []Node, picked *string) ui.Element {
 			n++
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.TextColor(b.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
+			b.Style(s.TextColor(b.AnimateColor("fg", fg, ui.Snappy))).Children(func() {
 				text := ui.Text(node.Label).Style(s.SingleLine(true), s.Width(s.Fill))
 				if depth == 0 {
 					// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-					text.Bold()
+					text.Style(s.FontWeight(s.Bold))
 				}
 			})
 			if kit.Clicked(b, sound.Tap) && path != *picked {

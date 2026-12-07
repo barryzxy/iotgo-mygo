@@ -27,9 +27,7 @@ func Bars(label string, labels []string, vs []float64, at *int, o BarsOptions) u
 			g := float64(grow(area))
 			area.Draw(grid(t, ticks))
 			for i, v := range vs {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				mark(root, at, i, x.Band(i), y.Span(0, v*g), s.Palette.Accent, labels[i]+": "+fmt.Sprintf(o.Format, v), "Bars")
+				mark(root, at, i, x.Band(i), y.Span(0, v*g), s.Palette.Accent, labels[i]+": "+fmt.Sprintf(o.Format, v), "Bars").Key(i)
 			}
 		})
 	})

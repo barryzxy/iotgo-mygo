@@ -33,10 +33,7 @@ func EmojiRating(label string, value *int, o EmojiRatingOptions) ui.Element {
 	root := ui.RadioGroup(func() {
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, face := range faces {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			b := ui.RadioBase(value, i+1).Label(o.Labels[i]).Style(s.Padding(t.Space(2)), s.Radius(999)).Tooltip(o.Labels[i])
+			b := ui.RadioBase(value, i+1).Label(o.Labels[i]).Style(s.Padding(t.Space(2)), s.Radius(999)).Tooltip(o.Labels[i]).Key(i)
 			on := *value == i+1
 			fg, bg := s.Palette.TextMuted, s.Color{}
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
@@ -48,14 +45,14 @@ func EmojiRating(label string, value *int, o EmojiRatingOptions) ui.Element {
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Background(b.AnimateColor("bg", bg, quick)).TextColor(b.AnimateColor("fg", fg, quick))
+			b.Style(s.Background(b.AnimateColor("bg", bg, quick))).Style(s.TextColor(b.AnimateColor("fg", fg, quick)))
 			b.Children(func() {
 				pose := s.Transform{}
 				if on {
 					pose.Scale = 1.5
 				}
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				ui.Icon(icon.Must(face)).Size(theme.IconSizePx, theme.IconSizePx).AnimatePose(pose, ui.Bouncy)
+				ui.Icon(icon.Must(face)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).AnimatePose(pose, ui.Bouncy)
 			})
 			changed = kit.Changed(b, sound.Select) || changed
 		}

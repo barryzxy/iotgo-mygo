@@ -70,10 +70,10 @@ func Base64Tool(label string, text *string, encode *bool, o Base64ToolOptions) (
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Justify(s.Center), s.Align(s.Center)).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				typography.Bytes(int64(len(*text))).Style(s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.TextMuted))
-				arrow := ui.Icon(icon.Must("arrow-down")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+				arrow := ui.Icon(icon.Must("arrow-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				arrow.Rotate(180 * arrow.AnimateTo("turn", unit(!*encode), ui.Snappy))
+				arrow.Style(s.Rotate(180 * arrow.AnimateTo("turn", unit(!*encode), ui.Snappy)))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				typography.Bytes(int64(len(out))).Style(s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.TextMuted))
 			})
@@ -85,7 +85,7 @@ func Base64Tool(label string, text *string, encode *bool, o Base64ToolOptions) (
 				Border), s.Radius(t.Radius)).Children(func() {
 				switch {
 				case err != nil:
-					ui.Icon(icon.Must("circle-x")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true), s.TextColor(s.Palette.Danger))
+					ui.Icon(icon.Must("circle-x")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.NoShrink(true), s.TextColor(s.Palette.Danger))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Invalid).Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.Danger), s.Grow(1))
 				default:

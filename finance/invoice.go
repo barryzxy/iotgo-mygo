@@ -76,10 +76,7 @@ func Invoice(number, status string, lines []Charge, tax float64, currency string
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3), 0), s.BorderColor(s.Palette.Border), s.BorderWidth(1, 0, 1, 0))
 		list.Children(func() {
 			for i, l := range lines {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Key(i)
 				kit.Stagger(list, row, i).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(l.Label).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))

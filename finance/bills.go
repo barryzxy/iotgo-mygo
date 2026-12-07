@@ -56,25 +56,17 @@ func Bills(bills []Bill, paid *[]bool, currency string, o BillsOptions) ui.Eleme
 			money(due, currency).Style(s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 		if due == 0 {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("all")
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Margin(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Background(s.Palette.Success.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			banner := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Margin(t.Space(2), t.Space(3), 0, t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
 				Success.Alpha(0.1)), s.TextColor(s.Palette.
-				Success))
+				Success)).Key("all")
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(banner, s.Transform{Scale: 0.95}, 0).Children(func() {
-				ui.Icon(icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx)
+				ui.Icon(icon.Must("circle-check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.AllPaid).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.NoShrink(true))
 			})
 		}
-		c.Key("rows")
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(3), t.Space(2), t.Space(3)))
+		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(3), t.Space(2), t.Space(3))).Key("rows")
 		list.Children(func() {
 			for i, b := range bills {
 				c.Key(b.Name)
@@ -104,7 +96,7 @@ func Bills(bills []Bill, paid *[]bool, currency string, o BillsOptions) ui.Eleme
 						when := kit.Muted(b.Due).Style(s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.SingleLine(true))
 						if late {
 							// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-							when.TextColor(s.Palette.Danger)
+							when.Style(s.TextColor(s.Palette.Danger))
 						}
 					})
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -112,14 +104,14 @@ func Bills(bills []Bill, paid *[]bool, currency string, o BillsOptions) ui.Eleme
 					if done {
 						// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						amount.TextColor(s.Palette.TextMuted).Strikethrough()
+						amount.Style(s.TextColor(s.Palette.TextMuted)).Strikethrough()
 						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 						kit.Arrive(kit.Chip(o.Paid, s.Palette.Success), s.Transform{Scale: 0.8}, 0)
 						return
 					}
 					name := fmt.Sprintf(o.PayFor, b.Name)
 					pay = kit.Press(ui.ButtonBase().Label(name).Style(s.Radius(999), s.NoShrink(true), s.TextColor(s.Palette.AccentText)))
-					pay.Background(pay.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(pay.Hovered())), ui.Snappy))
+					pay.Style(s.Background(pay.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(pay.Hovered())), ui.Snappy)))
 					pay.Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

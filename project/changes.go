@@ -43,19 +43,16 @@ func Changes(entries []Change, o ChangesOptions) ui.Element {
 				})
 			}
 			for i, entry := range entries {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Stretch))
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Stretch)).Key(i)
 				kit.Stagger(list, row, i).Children(func() {
 					// TODO(mygo 1.0): .Width(t.Space(7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Width(t.Space(7)), s.NoShrink(true), s.Align(s.Center)).Children(func() {
 						if entry.Who != "" {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.55)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							display.Avatar(entry.Who, nil).Size(t.Space(7), t.Space(7)).Style(s.FontSize(t.Rem(0.55)))
+							display.Avatar(entry.Who, nil).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.FontSize(t.Rem(0.55)))
 						} else {
-							ui.Box().Size(t.Space(7), t.Space(7)).Style(s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-								ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.Radius(999), s.Background(s.Palette.Accent))
+							ui.Box().Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+								ui.Box().Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5))).Style(s.Radius(999), s.Background(s.Palette.Accent))
 							})
 						}
 						if i < len(entries)-1 {

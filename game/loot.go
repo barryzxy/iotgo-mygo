@@ -40,10 +40,7 @@ func Loot(items []Item, opened *bool, o LootOptions) ui.Element {
 			best = max(best, it.Rarity)
 		}
 		ink := rarityInk(t, best)
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(*opened)
-		// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		chest := ui.Box().Size(t.Space(20), t.Space(20)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*1.5), s.Background(ink.Alpha(0.12)), s.TextColor(ink))
+		chest := ui.Box().Style(s.Width(t.Space(20)), s.Height(t.Space(20))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*1.5), s.Background(ink.Alpha(0.12)), s.TextColor(ink)).Key(*opened)
 		if *opened {
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 0.3 was left out)
 			kit.Arrive(chest, s.Transform{Scale: 1.25, Rotate: -8}, 0)
@@ -63,7 +60,7 @@ func Loot(items []Item, opened *bool, o LootOptions) ui.Element {
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy)).TextColor(s.Palette.AccentText)
+			b.Style(s.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText))
 			b.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
@@ -85,13 +82,7 @@ func Loot(items []Item, opened *bool, o LootOptions) ui.Element {
 		ui.Row().Style(s.Wrap(true), s.Gap(t.Space(2)), s.Justify(s.Center)).Children(func() {
 			for i, it := range items {
 				tone := rarityInk(t, it.Rarity)
-				c.Key(it.Name)
-				// TODO(mygo 1.0): .Width(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Border(tone.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Background(tone.Alpha(0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				cell := ui.Column().Style(s.Width(t.Space(20)), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(tone.Alpha(0.6)), s.Background(tone.Alpha(0.08)))
+				cell := ui.Column().Style(s.Width(t.Space(20)), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(tone.Alpha(0.6)), s.Background(tone.Alpha(0.08))).Key(it.Name)
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(cell, s.Transform{Y: -t.Space(10), Scale: 0.4}, 150*time.Millisecond+time.Duration(i)*110*time.Millisecond).
 					Children(func() {

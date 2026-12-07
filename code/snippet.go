@@ -33,7 +33,7 @@ func Snippet(title, lang, code string, o SnippetOptions) (root, copy ui.Element)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-			ui.Icon(icon.Must("square-terminal")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.NoShrink(true), s.TextColor(s.Palette.Accent))
+			ui.Icon(icon.Must("square-terminal")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.NoShrink(true), s.TextColor(s.Palette.Accent))
 			ui.Text(title).Style(s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			if lang != "" {
 				langChip(lang)

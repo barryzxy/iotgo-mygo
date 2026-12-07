@@ -43,8 +43,10 @@ func NewFolder(name *string, o NewFolderOptions) (root, create ui.Element) {
 		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center)).Children(func() {
 			// TODO(mygo 1.0): .Background(style.Palette.Warning.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Warning.Alpha(0.14)), style.TextColor(style.Palette.Warning)).
-				Children(func() { ui.Icon(icon.Must("folder-plus")).Size(theme.IconSizePx, theme.IconSizePx) })
+			ui.Box().Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Warning.Alpha(0.14)), style.TextColor(style.Palette.Warning)).
+				Children(func() {
+					ui.Icon(icon.Must("folder-plus")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx))
+				})
 			in := ui.TextInput(name).Placeholder(o.Placeholder).Label(o.Placeholder).Style(style.Grow(1))
 			in.OnTextKey(func(k ui.TextKey) bool {
 				if k.Key != ui.KeyEnter || k.Mods != 0 {
@@ -59,7 +61,7 @@ func NewFolder(name *string, o NewFolderOptions) (root, create ui.Element) {
 			}
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			create = kit.Press(ui.ButtonBase().Label(o.Create).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius))).Disabled(!valid())
-			create.Background(create.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(create.Hovered())), ui.Snappy)).TextColor(style.Palette.AccentText).
+			create.Style(style.Background(create.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(create.Hovered())), ui.Snappy))).Style(style.TextColor(style.Palette.AccentText)).
 				Children(func() { ui.Text(o.Create).Style(style.FontWeight(style.Bold), style.NoShrink(true)) })
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -68,7 +70,7 @@ func NewFolder(name *string, o NewFolderOptions) (root, create ui.Element) {
 			// TODO(mygo 1.0): .Padding(t.Space(10.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			ui.Row().Key("invalid").Style(style.Gap(t.Space(1.5)), style.Align(style.Center), style.Padding(0, 0, 0, t.Space(10.5))).Transition(kit.Enter).Children(func() {
-				ui.Icon(icon.Must("circle-x")).Size(12, 12).Style(style.TextColor(style.Palette.Danger))
+				ui.Icon(icon.Must("circle-x")).Style(style.Width(12), style.Height(12)).Style(style.TextColor(style.Palette.Danger))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Invalid).Style(style.FontSize(t.Rem(0.75)), style.TextColor(style.Palette.Danger))
 			})

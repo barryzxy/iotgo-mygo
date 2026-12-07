@@ -48,7 +48,7 @@ func ReadingTime(words int, o ReadingTimeOptions) ui.Element {
 		pill := ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(3), t.Space(1), t.Space(1)), s.Radius(999), s.Background(s.Palette.
 			SurfaceHover), s.MinWidth(0))
 		pill.Children(func() {
-			gauge := ui.Box().Size(t.Space(6), t.Space(6)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.TextColor(s.Palette.Accent))
+			gauge := ui.Box().Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.TextColor(s.Palette.Accent))
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			share := gauge.AnimateTo("share", o.Progress, ui.Smooth)
 			gauge.Draw(func(pt *ui.Painter, r ui.Rect) {

@@ -70,7 +70,7 @@ func PollMessage(question string, options []string, votes *[]int, chosen *int, o
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Background(b.AnimateColor(fmt.Sprint("bg.", i), bg, ui.Snappy)).Border(1, s.Palette.Border)
+			b.Style(s.Background(b.AnimateColor(fmt.Sprint("bg.", i), bg, ui.Snappy))).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 			b.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 				if bar > 0 {
 					p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * bar, H: r.H}, s.Palette.Accent.Alpha(0.18), t.Radius)
@@ -79,7 +79,7 @@ func PollMessage(question string, options []string, votes *[]int, chosen *int, o
 			b.Children(func() {
 				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if i == *chosen {
-					ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent))
+					ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent))
 				}
 				ui.Text(opt).Style(s.Grow(1), s.SingleLine(true))
 				pct := 0

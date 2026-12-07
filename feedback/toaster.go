@@ -72,15 +72,12 @@ func Toaster(o ToasterOptions) ui.Element {
 		pad[2] += o.Inset
 	}
 	return ui.ToastViewportBase(func(viewport ui.Element, toasts []ui.Toast) {
-		viewport.Padding(pad[0], pad[1], pad[2], pad[3]).Gap(t.Space(2)).AlignItems(side).Justify(end)
+		viewport.Style(s.Padding(pad[0], pad[1], pad[2], pad[3])).Style(s.Gap(t.Space(2))).Style(s.Align(side)).Style(s.Justify(end))
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		seen := ui.Local(viewport, "seen", func() map[uint64]bool { return map[uint64]bool{} })
 		for _, toast := range toasts {
 			tone := toastTone(toast.Type)
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(toast.ID)
-			// TODO(mygo 1.0): ui.ToastBase is gone: ToastViewportBase's toast function gets each toast's ToastParts, and c.AddToast adds one
-			parts := ui.ToastBase(toast)
+			parts := ui.ToastBase(toast).Key(toast.ID)
 			if id := parts.Root.ID(); !(*seen)[id] {
 				(*seen)[id] = true
 				sound.Play(sound.Notify)
@@ -116,7 +113,7 @@ func Toaster(o ToasterOptions) ui.Element {
 						}
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						a.Background(a.AnimateColor("bg", bg, quick))
+						a.Style(s.Background(a.AnimateColor("bg", bg, quick)))
 						kit.Press(a).Children(func() { ui.Text(toast.Action).Style(s.SingleLine(true)) })
 						if kit.Clicked(a, sound.Tap) {
 							kit.Log("Toaster", "action")

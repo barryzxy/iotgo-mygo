@@ -64,9 +64,7 @@ func Slope(label string, names []string, from, to Series, at *int, o SlopeOption
 			for i, n := range names {
 				tip := fmt.Sprintf("%s: %s %s, %s %s", n, cols[0], f(vals[0][i]), cols[1], f(vals[1][i]))
 				for s := range 2 {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(fmt.Sprint(s, ".", i))
-					dot(root, at, i, xs[s], aims[s][i], t.Space(3), tone(t, 0), tip, "Slope")
+					dot(root, at, i, xs[s], aims[s][i], t.Space(3), tone(t, 0), tip, "Slope").Key(fmt.Sprint(s, ".", i))
 				}
 				c.Key(fmt.Sprint("name.", i))
 				mc.Anchor(xs[1], aims[1][i], style.Start, style.Center, func() {

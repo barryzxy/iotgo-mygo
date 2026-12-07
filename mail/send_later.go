@@ -40,9 +40,7 @@ func SendLater(at *time.Time, o SendLaterOptions) ui.Element {
 				{o.Monday, "calendar-days", mondayAfter(now)},
 			}
 			for i, choice := range choices {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				b := timeChoice(choice.label, choice.mark, choice.at.Format(o.Format), at.Equal(choice.at), false)
+				b := timeChoice(choice.label, choice.mark, choice.at.Format(o.Format), at.Equal(choice.at), false).Key(i)
 				kit.Stagger(list, b, i)
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if b.Clicked() && !at.Equal(choice.at) {

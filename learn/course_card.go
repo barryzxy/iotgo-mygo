@@ -59,7 +59,7 @@ func CourseCard(k Course, o CourseCardOptions) ui.Element {
 			ui.Text(k.Title).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.Width(s.Fill))
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-				display.Avatar(k.Author, nil).Size(t.Space(6), t.Space(6))
+				display.Avatar(k.Author, nil).Style(s.Width(t.Space(6)), s.Height(t.Space(6)))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(k.Author).Style(s.FontSize(t.Rem(0.76)), s.FontWeight(s.Bold), s.MinWidth(0), s.SingleLine(true))
 			})

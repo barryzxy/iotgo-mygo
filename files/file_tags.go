@@ -40,22 +40,22 @@ func FileTags(label string, tags []string, selected *[]bool) ui.Element {
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.14), unit(on)), ui.Snappy))
+			b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.14), unit(on)), ui.Snappy)))
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(on)), ui.Snappy))
+			b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", t.Border.Mix(ink, unit(on)), ui.Snappy)))
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			k := b.AnimateTo("on", unit(on), ui.Bouncy)
 			b.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-					ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Align(s.Center), s.Justify(s.Center)).Size(t.Space(3.5), t.Space(3.5)).Children(func() {
+					ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Align(s.Center), s.Justify(s.Center)).Style(s.Width(t.Space(3.5)), s.Height(t.Space(3.5))).Children(func() {
 						// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						dot := ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.Radius(999), s.Background(ink)).Size(t.Space(2.5), t.Space(2.5))
+						dot := ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.Radius(999), s.Background(ink)).Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5)))
 						// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-						dot.Scale(1-k, 1-k)
+						dot.Style(s.ScaleX(1-k), s.ScaleY(1-k))
 						// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .Opacity(min(1, k)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Icon(icon.Must("check")).Style(s.ColumnStart(1), s.RowStart(1), s.TextColor(ink), s.Opacity(min(1, k))).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Scale(k, k)
+						ui.Icon(icon.Must("check")).Style(s.ColumnStart(1), s.RowStart(1), s.TextColor(ink), s.Opacity(min(1, k))).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.ScaleX(k), s.ScaleY(k))
 					})
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .MaxWidth(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

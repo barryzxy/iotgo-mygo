@@ -108,15 +108,10 @@ func results(root, field ui.Element, query string, n int, label, group, glyph fu
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for k, i := range matches {
 				if g := group(i); g != last {
-					c.Key("group " + g)
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					kit.Muted(g).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.75)), s.Padding(t.Space(2), t.Space(2), t.Space(1), t.Space(2)))
+					kit.Muted(g).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.75)), s.Padding(t.Space(2), t.Space(2), t.Space(1), t.Space(2))).Key("group " + g)
 					last = g
 				}
-				c.Key(i)
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				rows[k] = kit.Press(ui.ButtonBase().Label(label(i)).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius)))
+				rows[k] = kit.Press(ui.ButtonBase().Label(label(i)).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius))).Key(i)
 				if rows[k].Hovered() {
 					if now = i; *pointed != i {
 						*hi = k
@@ -132,7 +127,7 @@ func results(root, field ui.Element, query string, n int, label, group, glyph fu
 						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 							if glyph != nil && glyph(i) != "" {
-								ui.Icon(icon.Must(glyph(i))).Size(theme.IconSizePx, theme.IconSizePx)
+								ui.Icon(icon.Must(glyph(i))).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 							}
 							ui.Text(label(i)).Style(s.Grow(1), s.SingleLine(true))
 						})

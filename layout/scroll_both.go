@@ -47,7 +47,7 @@ func ScrollBoth(o ScrollBothOptions, content func()) ui.Element {
 		view := ui.ScrollView().Style(s.Overflow(s.ScrollBoth), s.Width(s.Fill), s.Height(s.Fill)).TrackScroll(st)
 		if o.Gap != 0 {
 			// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
-			view = view.Gap(o.Gap)
+			view = view.Style(s.Gap(o.Gap))
 		}
 		if o.KeepBars {
 			view = view.KeepScrollbars(true)

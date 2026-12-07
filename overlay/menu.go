@@ -35,12 +35,12 @@ func Menu(label string, list []MenuItem, chosen *int, open *bool) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		trigger.Background(trigger.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
+		trigger.Style(s.Background(trigger.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy))).Children(func() {
 			ui.Text(label).Style(s.SingleLine(true))
-			chev := ui.Icon(icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
+			chev := ui.Icon(icon.Must("chevron-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			chev.Rotate(180 * chev.AnimateTo("turn", unit(*open), ui.Snappy))
+			chev.Style(s.Rotate(180 * chev.AnimateTo("turn", unit(*open), ui.Snappy)))
 		})
 		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		trigger.OnClick(func() {
@@ -49,7 +49,7 @@ func Menu(label string, list []MenuItem, chosen *int, open *bool) ui.Element {
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if ui.PopoverBase(trigger, open, func(panel ui.Element) {
-			panel.Margin(t.Space(1), 0, 0, 0).Padding(t.Space(1)).Radius(t.Radius).Background(s.Palette.Background).Border(1, s.Palette.Border).
+			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Padding(t.Space(1))).Radius(t.Radius).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
 				Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(0.5, 0)
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)

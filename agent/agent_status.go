@@ -48,7 +48,7 @@ func AgentStatus(state RunState, o AgentStatusOptions) ui.Element {
 	ink := root.AnimateColor("ink", inks[state], ui.Snappy)
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	root.Background(ink.Alpha(0.12)).TextColor(ink)
+	root.Style(s.Background(ink.Alpha(0.12))).Style(s.TextColor(ink))
 	halo := float32(0)
 	if state == Working {
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
@@ -56,7 +56,7 @@ func AgentStatus(state RunState, o AgentStatusOptions) ui.Element {
 	}
 	return root.Children(func() {
 		// TODO(mygo 1.0): .Margin(-t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		dot := ui.Box().Size(t.Space(4), t.Space(4)).Style(s.NoShrink(true), s.Margin(-t.Space(1)))
+		dot := ui.Box().Style(s.Width(t.Space(4)), s.Height(t.Space(4))).Style(s.NoShrink(true), s.Margin(-t.Space(1)))
 		dot.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/4
 			if halo > 0 {

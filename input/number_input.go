@@ -71,7 +71,7 @@ func NumberInput(label string, value *float64, o NumberInputOptions) ui.Element 
 	}
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	root.Border(1, root.AnimateColor("border", border, ui.Snappy))
+	root.Style(style.BorderWidth(1), style.BorderColor(root.AnimateColor("border", border, ui.Snappy)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	text := ui.Local(root, "text", func() string { return format(*value) })
 	// shown is the value the text was last made from, so an app setting the

@@ -46,22 +46,22 @@ func Text(text string, o TextOptions) ui.Element {
 	el := st.Apply(ui.Text(text))
 	if o.Color.A != 0 {
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		el = el.TextColor(o.Color)
+		el = el.Style(s.TextColor(o.Color))
 	}
 	switch {
 	case o.Lines == 1:
 		// TODO(mygo 1.0): .SingleLine is an attribute now: put s.SingleLine(…) in the element's Style, given a signal or a function of the state
-		el = el.SingleLine()
+		el = el.Style(s.SingleLine(true))
 	case o.Lines > 1:
 		// TODO(mygo 1.0): .MaxLines is an attribute now: put s.MaxLines(…) in the element's Style, given a signal or a function of the state
-		el = el.MaxLines(o.Lines)
+		el = el.Style(s.MaxLines(o.Lines))
 	}
 	if o.Lines > 0 && o.Tooltip != "" {
 		el = el.Tooltip(o.Tooltip)
 	}
 	if o.Align != s.Start {
 		// TODO(mygo 1.0): .TextAlign is an attribute now: put s.TextAlign(…) in the element's Style, given a signal or a function of the state
-		el = el.TextAlign(o.Align)
+		el = el.Style(s.TextAlign(o.Align))
 	}
 	if o.Transition {
 		el = el.ContentTransition(ui.ContentTransition{})

@@ -17,7 +17,7 @@ func ShareButton(label string, targets []string, selected *int) ui.Element {
 
 	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
 	root.Children(func() {
-		ui.Icon(icon.Must("share-2")).Size(theme.IconSizePx, theme.IconSizePx)
+		ui.Icon(icon.Must("share-2")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 		ui.Text(label).Style(s.SingleLine(true))
 	})
 	root.Menu(func(m *ui.Menu) {

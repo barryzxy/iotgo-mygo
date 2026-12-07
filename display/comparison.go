@@ -21,7 +21,7 @@ func Comparison(before, after float64) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	return ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 		kit.Muted(formatNumber(before))
-		ui.Icon(icon.Must("arrow-right")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+		ui.Icon(icon.Must("arrow-right")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 		kit.Numeric(formatNumber(after)).Style(s.TextColor(color), s.FontWeight(s.Bold))
 	})
 }

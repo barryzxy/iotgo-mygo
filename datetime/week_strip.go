@@ -32,11 +32,8 @@ func WeekStrip(label string, day *time.Time) ui.Element {
 		ui.RadioGroup(func() {
 			for i := range 7 {
 				d := start.AddDate(0, 0, i)
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): ui.RadioBase takes a signal in 1.0, not a pointer: keep sel in a *ui.Signal and pass it
 				b := kit.Press(ui.RadioBase(&sel, i).Label(i18n.FormatDate(loc, d, i18n.DateOptions{Skeleton: "yMMMEd"})).
-					Style(s.Radius(t.Radius)))
+					Style(s.Radius(t.Radius))).Key(i)
 				bg, fg := s.Palette.Accent.Alpha(0), s.Palette.Text
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				if i == shown {
@@ -47,7 +44,7 @@ func WeekStrip(label string, day *time.Time) ui.Element {
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy))
+				b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(b.AnimateColor("fg", fg, ui.Snappy)))
 				// One cell stacks the mark under the day.
 				b.Children(func() {
 					ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1)))).Children(func() {
@@ -57,7 +54,7 @@ func WeekStrip(label string, day *time.Time) ui.Element {
 							ui.Box().Key("mark").Style(s.ColumnStart(1), s.RowStart(1), s.Radius(t.Radius), s.Background(s.Palette.Accent), ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true, Size: true, Colors: true, Shadow: true, Match: weekThumb{id}}))
 						}
 						// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Column().Key("face").Style(s.ColumnStart(1), s.RowStart(1), s.Align(s.Center), s.Justify(s.Center), s.Gap(t.Space(0.5))).Size(t.Space(10), t.Space(14)).
+						ui.Column().Key("face").Style(s.ColumnStart(1), s.RowStart(1), s.Align(s.Center), s.Justify(s.Center), s.Gap(t.Space(0.5))).Style(s.Width(t.Space(10)), s.Height(t.Space(14))).
 							Children(func() {
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(names[d.Weekday()]).Style(s.FontSize(t.Rem(0.75)))
@@ -70,7 +67,7 @@ func WeekStrip(label string, day *time.Time) ui.Element {
 									}
 								}
 								// TODO(mygo 1.0): .Background(dot) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-								ui.Box().Size(t.Space(1), t.Space(1)).Style(s.Radius(999), s.Background(dot))
+								ui.Box().Style(s.Width(t.Space(1)), s.Height(t.Space(1))).Style(s.Radius(999), s.Background(dot))
 							})
 					})
 				})

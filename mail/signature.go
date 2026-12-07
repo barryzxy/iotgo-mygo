@@ -37,7 +37,7 @@ func Signature(text *string, o SignatureOptions) ui.Element {
 				in := ui.TextAreaBase(text).Placeholder(o.Placeholder).Lines(3, 6).Label(o.Placeholder).Style(s.FontSize(t.Rem(0.85)), s.Width(s.Fill))
 				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				field.BorderColor(field.AnimateColor("line", t.Border.Mix(t.Accent, unit(in.Focused())), ui.Snappy))
+				field.Style(s.BorderColor(field.AnimateColor("line", t.Border.Mix(t.Accent, unit(in.Focused())), ui.Snappy)))
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 				if in.Changed() {
 					root.SetChanged()
@@ -65,16 +65,13 @@ func Signature(text *string, o SignatureOptions) ui.Element {
 					if line == "" {
 						continue
 					}
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(i)
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					l := ui.Text(line).Style(s.FontSize(t.Rem(0.8)), s.Width(s.Fill))
+					l := ui.Text(line).Style(s.FontSize(t.Rem(0.8)), s.Width(s.Fill)).Key(i)
 					if i == 0 {
 						// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-						l.Bold()
+						l.Style(s.FontWeight(s.Bold))
 					} else {
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						l.TextColor(s.Palette.TextMuted)
+						l.Style(s.TextColor(s.Palette.TextMuted))
 					}
 				}
 			})

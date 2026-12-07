@@ -47,13 +47,9 @@ func CaseStudy(cs Case, o CaseStudyOptions) (root, read ui.Element) {
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 				z := img.Keyframes("zoom", []ui.Keyframe{{Value: 1.08}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				img.Scale(z, z)
+				img.Style(s.ScaleX(z), s.ScaleY(z))
 			})
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("body")
-		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4)), s.Padding(t.Space(5))).Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
@@ -101,10 +97,9 @@ func CaseStudy(cs Case, o CaseStudyOptions) (root, read ui.Element) {
 						}
 					})
 				})
-				c.Key("read")
-				read = action(o.Read, "arrow-right", false, t.Space(60))
+				read = action(o.Read, "arrow-right", false, t.Space(60)).Key("read")
 			})
-		})
+		}).Key("body")
 	})
 	if read.Clicked() {
 		sound.Play(sound.Tap)

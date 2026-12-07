@@ -33,7 +33,7 @@ func Variables(label string, vars []Variable) ui.Element {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2))).Children(func() {
-			ui.Icon(icon.Must("braces")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.TextColor(s.Palette.TextMuted))
+			ui.Icon(icon.Must("braces")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.TextColor(s.Palette.TextMuted))
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(label).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -70,7 +70,7 @@ func variableRows(root ui.Element, vars []Variable, depth int) {
 				Role(ui.RoleTreeItem).Label(v.Name)
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(row, s.Transform{X: -t.Space(1)}, time.Duration(i)*30*time.Millisecond).Children(func() {
-				ui.Box().Size(14, 14).Style(s.NoShrink(true))
+				ui.Box().Style(s.Width(14), s.Height(14)).Style(s.NoShrink(true))
 				variableText(v)
 			})
 			continue
@@ -82,13 +82,13 @@ func variableRows(root ui.Element, vars []Variable, depth int) {
 		col.Children(func() {
 			// TODO(mygo 1.0): .Padding(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			btn = kit.Press(ui.ButtonBase().Label(v.Name).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(0.75), t.Space(2)), s.Radius(t.Radius)).Role(ui.RoleTreeItem).Expanded(*open))
-			btn.Background(btn.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(btn.Hovered())), ui.Snappy)).Children(func() {
+			btn.Style(s.Background(btn.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(btn.Hovered())), ui.Snappy))).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-					ch := ui.Icon(icon.Must("chevron-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
+					ch := ui.Icon(icon.Must("chevron-right")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
 					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-					ch.Rotate(90 * ch.AnimateTo("turn", unit(*open), ui.Snappy))
+					ch.Style(s.Rotate(90 * ch.AnimateTo("turn", unit(*open), ui.Snappy)))
 					variableText(v)
 				})
 			})

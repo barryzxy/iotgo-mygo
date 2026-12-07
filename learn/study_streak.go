@@ -79,26 +79,22 @@ func StudyStreak(days []StudyDay, streak int, o StudyStreakOptions) ui.Element {
 			for i, d := range days {
 				share := float32(min(1, float64(d.Minutes)/float64(o.Goal)))
 				met := d.Minutes >= o.Goal
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				col := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(1.5), 0), s.Radius(t.Radius))
+				col := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(1.5), 0), s.Radius(t.Radius)).Key(i)
 				if d.Today {
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					col.Background(s.Palette.Accent.Alpha(0.08))
+					col.Style(s.Background(s.Palette.Accent.Alpha(0.08)))
 				}
 				kit.Stagger(week, col, i).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.66)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					lab := ui.Text(d.Label).Style(s.FontSize(t.Rem(0.66)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 					if d.Today {
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						lab.TextColor(s.Palette.Accent)
+						lab.Style(s.TextColor(s.Palette.Accent))
 					} else {
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						lab.TextColor(s.Palette.TextMuted)
+						lab.Style(s.TextColor(s.Palette.TextMuted))
 					}
-					day := ui.Box().Size(size, size).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))
+					day := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 					grow := day.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 500 * time.Millisecond, Value: 1, Ease: ui.EaseOut}},
 						ui.KeyframeOptions{Delay: time.Duration(i) * 60 * time.Millisecond})
@@ -106,7 +102,7 @@ func StudyStreak(days []StudyDay, streak int, o StudyStreakOptions) ui.Element {
 					if met {
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-						day.Background(s.Palette.Warning.Alpha(0.2 * grow)).TextColor(s.Palette.Warning)
+						day.Style(s.Background(s.Palette.Warning.Alpha(0.2 * grow))).Style(s.TextColor(s.Palette.Warning))
 					}
 					day.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 						w := t.Space(0.75)

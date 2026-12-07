@@ -68,7 +68,7 @@ func Blame(label string, lines []BlameLine, o BlameOptions) ui.Element {
 			if first && i > 0 {
 				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
-				row.BorderWidth(1, 0, 0, 0).BorderColor(s.Palette.Border)
+				row.Style(s.BorderWidth(1, 0, 0, 0)).Style(s.BorderColor(s.Palette.Border))
 			}
 			kit.Stagger(root, row, i).Children(func() {
 				// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.15 + 0.85*heat)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -81,7 +81,7 @@ func Blame(label string, lines []BlameLine, o BlameOptions) ui.Element {
 						return
 					}
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.55)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					display.Avatar(l.Author, nil).Size(t.Space(5), t.Space(5)).Style(s.FontSize(t.Rem(0.55)), s.NoShrink(true))
+					display.Avatar(l.Author, nil).Style(s.Width(t.Space(5)), s.Height(t.Space(5))).Style(s.FontSize(t.Rem(0.55)), s.NoShrink(true))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(l.Author).Style(s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

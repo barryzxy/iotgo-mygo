@@ -39,7 +39,7 @@ func ProductCard(p Product, currency string, added *bool, o ProductCardOptions) 
 	root.Children(func() {
 		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill), s.Overflow(s.Clip)).Children(func() {
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			ui.Image(p.Image).Fit(ui.Cover).Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.AspectRatio(4.0/3)).Scale(1+0.06*zoom, 1+0.06*zoom)
+			ui.Image(p.Image).Fit(ui.Cover).Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.AspectRatio(4.0/3)).Style(s.ScaleX(1+0.06*zoom), s.ScaleY(1+0.06*zoom))
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if off := percentOff(p.Price, p.OldPrice); p.OldPrice > p.Price && off > 0 {
 				// TODO(mygo 1.0): .Margin(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -80,16 +80,12 @@ func ProductCard(p Product, currency string, added *bool, o ProductCardOptions) 
 			case *added:
 				name, glyph = o.Added, "check"
 			}
-			// Keyed: optional rows above must not move its focus.
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("add")
-			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			add = kit.Press(ui.ButtonBase().Label(name).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))).Disabled(p.Stock == 0)
+			add = kit.Press(ui.ButtonBase().Label(name).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))).Disabled(p.Stock == 0).Key("add")
 			ink := t.Accent.Mix(t.AccentHover, unit(add.Hovered())).Mix(t.Success, unit(*added))
-			add.Background(add.AnimateColor("bg", ink, ui.Snappy)).TextColor(s.Palette.AccentText).Children(func() {
+			add.Style(s.Background(add.AnimateColor("bg", ink, ui.Snappy))).Style(s.TextColor(s.Palette.AccentText)).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-					ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).ContentTransition(ui.ContentTransition{})
+					ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).ContentTransition(ui.ContentTransition{})
 					ui.Text(name).Style(s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
 				})
 			})

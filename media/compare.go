@@ -50,15 +50,9 @@ func Compare(label string, before, after *ui.Bitmap, split *float64, o CompareOp
 	}))
 	s.Children(func() {
 		for k, name := range []string{o.Before, o.After} {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(k)
-			// TODO(mygo 1.0): .Top(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Background(style.Palette.Background.Alpha(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			tag := ui.Text(name).Style(style.SingleLine(true), style.Position(style.Absolute), style.Top(t.Space(2)), style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.Padding(t.Space(0.5), t.Space(2)), style.Radius(999), style.Background(style.Palette.
 				Background.Alpha(0.85)), style.TextColor(style.Palette.
-				Text))
+				Text)).Key(k)
 			if k == 0 {
 				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Start is an attribute now: put s.Start(…) in the element's Style, given a signal or a function of the state

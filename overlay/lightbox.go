@@ -50,13 +50,13 @@ func Lightbox(label string, images []*ui.Bitmap, captions []string, at *int, ope
 		root.SetChanged()
 	}
 	arrow := func(name, glyph string, off bool) bool {
-		b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(11), t.Space(11)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(off)
+		b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(off)
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Background(b.AnimateColor("bg", ink.Alpha(0.12+0.12*unit(b.Hovered())), ui.Snappy)).TextColor(ink).
-			Children(func() { ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
+		b.Style(s.Background(b.AnimateColor("bg", ink.Alpha(0.12+0.12*unit(b.Hovered())), ui.Snappy))).Style(s.TextColor(ink)).
+			Children(func() { ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		return b.Clicked()
 	}
@@ -68,7 +68,7 @@ func Lightbox(label string, images []*ui.Bitmap, captions []string, at *int, ope
 			scrim := ui.Column().Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Right(0), s.Bottom(0), s.Justify(s.Center), s.Align(s.Center), s.Gap(t.Space(3)), s.Padding(theme.InsetCard.Pad())).Modal().Role(ui.RoleDialog).Label(label)
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			kit.Arrive(scrim.Background(kit.Shade(0.88)), s.Transform{}, 0).Children(func() {
+			kit.Arrive(scrim.Style(s.Background(kit.Shade(0.88))), s.Transform{}, 0).Children(func() {
 				ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(func() {
 					if arrow(o.Close, "x", false) {
 						shut()

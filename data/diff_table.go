@@ -85,7 +85,7 @@ func DiffTable(label string, cols []Column, rows []DiffRow, o DiffTableOptions) 
 				if r.Change == ChangeRemoved {
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
-					cell.Strikethrough().TextColor(s.Palette.TextMuted)
+					cell.Strikethrough().Style(s.TextColor(s.Palette.TextMuted))
 				}
 			})
 		}

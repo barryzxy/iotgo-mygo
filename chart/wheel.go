@@ -27,7 +27,7 @@ func (w wheel) build(root ui.Element, at *int, center func()) ui.Element {
 	if w.high == 0 {
 		w.high = w.size
 	}
-	box := ui.Box().Size(w.size, w.high).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center)).Focusable().Role(ui.RoleGroup).Label(w.label)
+	box := ui.Box().Style(style.Width(w.size), style.Height(w.high)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center)).Focusable().Role(ui.RoleGroup).Label(w.label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	hot := ui.Local(box, "hot", func() int { return -1 })
 	under := ui.Local(box, "under", func() int { return -1 })

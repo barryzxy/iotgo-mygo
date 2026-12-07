@@ -112,8 +112,7 @@ func ZoomImage(label string, image *ui.Bitmap, zoom *float64, o ZoomImageOptions
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		z := view.AnimateTo("z", float32(*zoom), ui.Snappy)
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		ui.Image(image).Style(s.Width(s.Fill), s.Height(s.Fill)).Scale(z, z).
-			Translate(view.AnimateTo("px", pan[0], ui.Snappy), view.AnimateTo("py", pan[1], ui.Snappy))
+		ui.Image(image).Style(s.Width(s.Fill), s.Height(s.Fill)).Style(s.ScaleX(z), s.ScaleY(z)).Style(s.Translate(view.AnimateTo("px", pan[0], ui.Snappy), view.AnimateTo("py", pan[1], ui.Snappy)))
 		// TODO(mygo 1.0): .End(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.End(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Bottom(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Bottom(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

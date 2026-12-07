@@ -46,13 +46,8 @@ func Ranking(label string, items *[]string) ui.Element {
 	return root.Children(func() {
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, item := range *items {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(item)
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			row := ui.Row().Style(s.Gap(t.Space(2)), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Cursor(s.CursorGrab)).Focusable().Label(item).
-				Drag(rankDrag{id, item}).Transition(rankSlide)
+				Drag(rankDrag{id, item}).Transition(rankSlide).Key(item)
 			edge := s.Palette.Border
 			// TODO(mygo 1.0): ui.DragOver is gone: use el.OnDragOver(func(v T, over bool) { … })
 			if d, over := ui.DragOver[rankDrag](row); over && d.id == id && d.item != item {
@@ -62,14 +57,14 @@ func Ranking(label string, items *[]string) ui.Element {
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			row.Background(s.Palette.Background).Border(1, row.AnimateColor("edge", edge, quick)).Shadow(0, 1, 3, 0, kit.Shade(0.06))
+			row.Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(row.AnimateColor("edge", edge, quick))).Shadow(0, 1, 3, 0, kit.Shade(0.06))
 			// TODO(mygo 1.0): Dragging() is gone: use .OnDragging(func(bool) { … })
 			if row.Dragging() {
 				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 				row.Style(ui.LiveOpacity(0.4))
 			}
 			row.Children(func() {
-				ui.Icon(icon.Must("grip-vertical")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+				ui.Icon(icon.Must("grip-vertical")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 				// TODO(mygo 1.0): .MinWidth(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Numeric(strconv.Itoa(i+1)).Style(s.TextColor(s.Palette.TextMuted), s.MinWidth(t.Space(4)))
 				ui.Text(item).Style(s.Grow(1))

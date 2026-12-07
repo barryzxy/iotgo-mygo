@@ -55,9 +55,6 @@ func FilterBuilder(label string, fields, ops []string, rs *[]Rule, o FilterBuild
 		drop := -1
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i := range *rs {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key((*ids)[i])
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			ui.Column().Style(s.Width(s.Fill)).Transition(moves).Children(func() {
 				edited, remove := ruleRow(fields, ops, &(*rs)[i], i+1, say)
 				if edited {
@@ -67,7 +64,7 @@ func FilterBuilder(label string, fields, ops []string, rs *[]Rule, o FilterBuild
 				if remove {
 					drop = i
 				}
-			})
+			}).Key((*ids)[i])
 		}
 		if drop >= 0 {
 			*rs, *ids = slices.Delete(slices.Clone(*rs), drop, drop+1), slices.Delete(slices.Clone(*ids), drop, drop+1)
@@ -82,8 +79,8 @@ func FilterBuilder(label string, fields, ops []string, rs *[]Rule, o FilterBuild
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		add.Background(add.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(add.Hovered())), ui.Snappy)).TextColor(s.Palette.Accent).Children(func() {
-			ui.Icon(icon.Must("plus")).Size(theme.IconSizePx, theme.IconSizePx)
+		add.Style(s.Background(add.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(add.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.Accent)).Children(func() {
+			ui.Icon(icon.Must("plus")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			ui.Text(o.Add)
 		})
 		// TODO(mygo 1.0): this handler changes *rs, *ids, *next, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function

@@ -31,7 +31,7 @@ func Steps(label string, steps []string, current *int) ui.Element {
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				k := line.AnimateTo("fill", unit(i <= shown), ui.Smooth)
 				// TODO(mygo 1.0): .Clip is an attribute now: put s.Clip(…) in the element's Style, given a signal or a function of the state
-				line.Clip().Children(func() {
+				line.Style(s.Overflow(s.Clip)).Children(func() {
 					// TODO(mygo 1.0): .Grow(k) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Grow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Box().Style(s.Grow(k), s.Height(s.Fill), s.Background(s.Palette.Accent))
 					// TODO(mygo 1.0): .Grow(1 - k) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Grow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -53,14 +53,14 @@ func Steps(label string, steps []string, current *int) ui.Element {
 				ui.Column().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 					// TODO(mygo 1.0): .Border(b.AnimateColor("edge", edge, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					dot := ui.Box().Size(t.Space(8), t.Space(8)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.BorderWidth(2), s.BorderColor(b.AnimateColor("edge", edge, ui.Snappy)))
+					dot := ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.BorderWidth(2), s.BorderColor(b.AnimateColor("edge", edge, ui.Snappy)))
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					dot.Background(dot.AnimateColor("bg", bg, ui.Snappy)).TextColor(dot.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
+					dot.Style(s.Background(dot.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(dot.AnimateColor("fg", fg, ui.Snappy))).Children(func() {
 						// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 						if done {
-							ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+							ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 						} else {
 							kit.Numeric(strconv.Itoa(i + 1)).Style(s.FontWeight(s.Bold)).ContentTransition(ui.ContentTransition{})
 						}

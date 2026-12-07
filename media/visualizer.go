@@ -28,7 +28,7 @@ func Visualizer(label string, art *ui.Bitmap, playing bool, o VisualizerOptions)
 	}
 	t := c.Theme()
 	size("Visualizer", label, &o.Size, t.Space(56))
-	box := ui.Box().Size(o.Size, o.Size).Style(s.Align(s.Center), s.Justify(s.Center)).Role(ui.RoleImage).Label(label)
+	box := ui.Box().Style(s.Width(o.Size), s.Height(o.Size)).Style(s.Align(s.Center), s.Justify(s.Center)).Role(ui.RoleImage).Label(label)
 	hs := bands(box, o.Bars, playing)
 	r0, reach := o.Size*0.3, o.Size*0.17
 	box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {

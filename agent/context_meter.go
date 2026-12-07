@@ -31,7 +31,7 @@ func ContextMeter(used, limit int, o ContextMeterOptions) ui.Element {
 		Border)).Role(ui.RoleGroup).Label(o.Label)
 	return root.Children(func() {
 		side, w := t.Space(12), t.Space(1.25)
-		ring := ui.Box().Size(side, side).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center)).Role(ui.RoleProgress).Label(o.Label).Range(0, 1, share)
+		ring := ui.Box().Style(style.Width(side), style.Height(side)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center)).Role(ui.RoleProgress).Label(o.Label).Range(0, 1, share)
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		arc := ring.AnimateTo("arc", float32(share), ui.Smooth)
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)

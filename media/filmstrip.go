@@ -44,13 +44,9 @@ func Filmstrip(label string, frames []*ui.Bitmap, pos, total time.Duration, o Fi
 	f := strip.AnimateTo("head", float32(pos.Seconds()/total.Seconds()), ui.Snappy)
 	return strip.Children(func() {
 		for i, img := range frames {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Radius(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			fr := ui.Box().Style(s.Grow(1), s.Basis(0), s.Height(o.Height), s.Radius(t.Space(0.5)), s.Overflow(s.Clip)).Children(func() {
 				ui.Image(img).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
-			})
+			}).Key(i)
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(fr, s.Transform{X: t.Space(2)}, time.Duration(i)*30*time.Millisecond)
 		}
@@ -63,6 +59,6 @@ func Filmstrip(label string, frames []*ui.Bitmap, pos, total time.Duration, o Fi
 		// TODO(mygo 1.0): .Width(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .StartPercent(100 * f) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.StartPercent(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Width(w), s.InsetStart(s.Percent(100*f)), s.Background(s.Palette.Accent)).Translate(dx, 0)
+		ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Width(w), s.InsetStart(s.Percent(100*f)), s.Background(s.Palette.Accent)).Style(s.Translate(dx, 0))
 	})
 }

@@ -41,7 +41,7 @@ func Coin(heads *bool, o CoinOptions) ui.Element {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(*flips)
 		size := t.Space(24)
-		coin := ui.Box().Size(size, size).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
+		coin := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
 		spin := float32(1)
 		if *flips > 0 {
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
@@ -56,7 +56,7 @@ func Coin(heads *bool, o CoinOptions) ui.Element {
 		width := float32(math.Max(0.04, math.Abs(math.Cos(turn))))
 		lift := float32(math.Sin(float64(spin) * math.Pi))
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		coin.Scale(width, 1).Translate(0, -t.Space(8)*lift)
+		coin.Style(s.ScaleX(width), s.ScaleY(1)).Style(s.Translate(0, -t.Space(8)*lift))
 		coin.Draw(func(p *ui.Painter, r ui.Rect) {
 			cx, cy, rr := r.X+r.W/2, r.Y+r.H/2, r.W/2
 			p.FillPath(ring(cx, cy, rr), s.Palette.Warning)
@@ -74,9 +74,7 @@ func Coin(heads *bool, o CoinOptions) ui.Element {
 		if *heads {
 			side = o.Heads
 		}
-		c.Key("side")
-		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		res := ui.Text(side).Style(s.FontSize(t.Rem(1.1)), s.FontWeight(s.Bold), s.NoShrink(true))
+		res := ui.Text(side).Style(s.FontSize(t.Rem(1.1)), s.FontWeight(s.Bold), s.NoShrink(true)).Key("side")
 		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		res.Style(ui.LiveOpacity(res.AnimateTo("shown", unit(spin >= 1), ui.Smooth)))
@@ -91,7 +89,7 @@ func Coin(heads *bool, o CoinOptions) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy)).TextColor(s.Palette.AccentText)
+		b.Style(s.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText))
 		b.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {

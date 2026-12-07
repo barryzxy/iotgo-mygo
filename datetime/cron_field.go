@@ -42,9 +42,6 @@ func CronField(label string, fields *[5]string, o CronFieldOptions) ui.Element {
 		ui.Row().Style(s.Gap(t.Space(2))).Children(func() {
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i := range fields {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Gap(t.Space(1))).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(o.Names[i]).Style(s.FontSize(t.Rem(0.75)))
@@ -54,7 +51,7 @@ func CronField(label string, fields *[5]string, o CronFieldOptions) ui.Element {
 						root.SetChanged()
 						kit.Log("CronField", "edited", "field", i)
 					}
-				})
+				}).Key(i)
 			}
 		})
 		var parts []string
@@ -79,7 +76,7 @@ func CronField(label string, fields *[5]string, o CronFieldOptions) ui.Element {
 		line := ui.Text(text).Style(s.FontSize(t.Rem(0.85))).ContentTransition(ui.ContentTransition{})
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		line.TextColor(line.AnimateColor("ink", ink, ui.Snappy))
+		line.Style(s.TextColor(line.AnimateColor("ink", ink, ui.Snappy)))
 	})
 }
 

@@ -35,15 +35,12 @@ func TickerTape(items []TickerItem, currency string) ui.Element {
 		// TODO(mygo 1.0): .Gap(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		row := ui.Row().Style(s.Gap(t.Space(6)), s.Align(s.Center), s.Padding(0, t.Space(3)), s.Height(s.Fill)).Translate(-float32(phase)*(*cycle), 0)
+		row := ui.Row().Style(s.Gap(t.Space(6)), s.Align(s.Center), s.Padding(0, t.Space(3)), s.Height(s.Fill)).Style(s.Translate(-float32(phase)*(*cycle), 0))
 		var first, second ui.Element
 		row.Children(func() {
 			for repeat := range 2 {
 				for i, item := range items {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(repeat*len(items) + i)
-					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					itemRow := ui.Row().Style(s.NoShrink(true), s.Gap(t.Space(1.5)), s.Align(s.Center))
+					itemRow := ui.Row().Style(s.NoShrink(true), s.Gap(t.Space(1.5)), s.Align(s.Center)).Key(repeat*len(items) + i)
 					if i == 0 {
 						if repeat == 0 {
 							first = itemRow
@@ -63,7 +60,7 @@ func TickerTape(items []TickerItem, currency string) ui.Element {
 						// TODO(mygo 1.0): .TextColor(text.Alpha(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						money(item.Price, currency).Style(s.FontSize(t.Rem(0.85)), s.TextColor(text.Alpha(0.8)), s.NoShrink(true))
 						// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Icon(icon.Must(glyph)).Size(12, 12).Style(s.TextColor(ink))
+						ui.Icon(icon.Must(glyph)).Style(s.Width(12), s.Height(12)).Style(s.TextColor(ink))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Numeric(fmt.Sprintf("%+.2f%%", item.Change)).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true))

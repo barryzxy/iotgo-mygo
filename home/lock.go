@@ -49,9 +49,7 @@ func Lock(name string, locked *bool, o LockOptions) ui.Element {
 			label = o.Lock
 		}
 		size := t.Space(22)
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("lock")
-		b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(label, name)).Size(size, size).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+		b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(label, name)).Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Key("lock")
 		now := c.Now()
 		// Dragged's ok holds for the whole press, inside or out.
 		// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
@@ -93,9 +91,9 @@ func Lock(name string, locked *bool, o LockOptions) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Background(b.AnimateColor("bg", ink.Alpha(0.1).Mix(ink, 0.08*unit(b.Hovered())), ui.Snappy))
+		b.Style(s.Background(b.AnimateColor("bg", ink.Alpha(0.1).Mix(ink, 0.08*unit(b.Hovered())), ui.Snappy)))
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		b.TextColor(b.AnimateColor("ink", ink, ui.Snappy))
+		b.Style(s.TextColor(b.AnimateColor("ink", ink, ui.Snappy)))
 		b.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			w := t.Space(1)
 			cx, cy, rr := r.X+r.W/2, r.Y+r.H/2, r.W/2-w/2
@@ -105,9 +103,7 @@ func Lock(name string, locked *bool, o LockOptions) ui.Element {
 			}
 		}))
 		b.Children(func() {
-			c.Key(mark)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(glyph(mark, size*0.36), s.Transform{Scale: 0.5, Rotate: -20}, 0)
+			kit.Arrive(glyph(mark, size*0.36), s.Transform{Scale: 0.5, Rotate: -20}, 0).Key(mark)
 		})
 		state, hint := o.Locked, o.HoldOpen
 		if !*locked {
@@ -115,10 +111,7 @@ func Lock(name string, locked *bool, o LockOptions) ui.Element {
 		}
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Align(s.Center), s.Gap(t.Space(0.5))).Children(func() {
-			c.Key(state)
-			// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(ui.Text(state).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true)), s.Transform{Y: t.Space(1)}, 0)
+			kit.Arrive(ui.Text(state).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true)), s.Transform{Y: t.Space(1)}, 0).Key(state)
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(hint).Style(s.FontSize(t.Rem(0.72)), s.NoShrink(true))
 		})

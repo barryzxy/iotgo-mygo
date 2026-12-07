@@ -71,7 +71,7 @@ func PiPBox(label string, corner *int, o PiPBoxOptions, content func()) ui.Eleme
 	}
 	root.Children(func() {
 		box := ui.ButtonBase().Label(label).Style(style.Position(style.Absolute), style.Left(0), style.Top(0), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.
-			Border), style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)}), style.Overflow(style.Clip)).Size(bw, bh)
+			Border), style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)}), style.Overflow(style.Clip)).Style(style.Width(bw), style.Height(bh))
 
 		box.Draggable(drag, ui.DraggableOptions{Snap: nearest, Bounds: &room, Animation: ui.Bouncy}).Children(content)
 		// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]

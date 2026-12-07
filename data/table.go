@@ -59,7 +59,7 @@ func Table(label string, cols []Column, n int, sort *ui.SortOrder, cell func(row
 		// of the room rather than the height its rows happen to need.
 		// TODO(mygo 1.0): .MinHeight is an attribute now: put s.MinHeight(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
-		root.Grow(1).MinHeight(0)
+		root.Style(s.Grow(1)).Style(s.MinHeight(0))
 	}
 	root.Children(func() {
 		head(root, "Table", cols, sort, nil)

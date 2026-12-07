@@ -68,7 +68,7 @@ func BottomSheet(title string, open *bool, snap *int, o BottomSheetOptions, cont
 			back := ui.Column().Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Right(0), s.Bottom(0), s.Justify(s.End)).Modal()
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			kit.Arrive(back.Background(kit.Shade(0.3)), s.Transform{}, 0)
+			kit.Arrive(back.Style(s.Background(kit.Shade(0.3))), s.Transform{}, 0)
 			back.Children(func() {
 				// TODO(mygo 1.0): .Height(top) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(theme.InsetSection.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -80,7 +80,7 @@ func BottomSheet(title string, open *bool, snap *int, o BottomSheetOptions, cont
 					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					grip := kit.Press(ui.ButtonBase().Label(title).Style(s.Width(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(t.Space(1))))
 					grip.Children(func() {
-						ui.Box().Size(t.Space(10), t.Space(1)).Style(s.Radius(999), s.Background(s.Palette.Border))
+						ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(1))).Style(s.Radius(999), s.Background(s.Palette.Border))
 					})
 					// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 					switch {

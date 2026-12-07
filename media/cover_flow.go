@@ -103,8 +103,8 @@ func CoverFlow(label string, covers []*ui.Bitmap, at *int, o CoverFlowOptions) u
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			// TODO(mygo 1.0): 3D transforms are attributes in 1.0 (s.RotateY), with s.Perspective
 			// TODO(mygo 1.0): 3D transforms are attributes in 1.0 (s.Perspective)
-			card := ui.Box().Style(style.Position(style.Absolute), style.Left(b.W/2+x-sz/2), style.Top(sz*0.15), style.Radius(t.Radius), style.Overflow(style.Clip), style.Background(style.Palette.Surface), style.Opacity(fade(d))).Size(sz, sz).
-				Perspective(sz*3).RotateY(turn).Scale(s, s).
+			card := ui.Box().Style(style.Position(style.Absolute), style.Left(b.W/2+x-sz/2), style.Top(sz*0.15), style.Radius(t.Radius), style.Overflow(style.Clip), style.Background(style.Palette.Surface), style.Opacity(fade(d))).Style(style.Width(sz), style.Height(sz)).
+				Perspective(sz*3).RotateY(turn).Style(style.ScaleX(s), style.ScaleY(s)).
 				Role(ui.RoleImage).Label(fmt.Sprintf(o.Item, i+1))
 			card.Children(func() { ui.Image(covers[i]).Fit(ui.Cover).Style(style.Width(style.Fill), style.Height(style.Fill)) })
 		}

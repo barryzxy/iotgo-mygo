@@ -140,10 +140,10 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 	root := ui.Row().Style(style.NoShrink(true), style.MinWidth(0), style.MinHeight(0), style.Align(style.Center))
 	if cfg.axis.vertical() {
 		// TODO(mygo 1.0): .Column is an attribute now: put s.Column(…) in the element's Style, given a signal or a function of the state
-		root.Column()
+		root.Style(style.Direction(style.Vertical))
 	}
 	// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
-	root.Gap(c.Theme().Space(1))
+	root.Style(style.Gap(c.Theme().Space(1)))
 	if cfg.layout != nil {
 		cfg.layout(root)
 	}
@@ -169,10 +169,7 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 			tabConfigureList(parts.List, view.LayoutBounds(), cfg)
 			parts.List.Children(func() {
 				for i, item := range items {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(i)
-					// TODO(mygo 1.0): .Tab() takes no index in 1.0: the first call makes tab 0, the next tab 1, so call it in their order (it was i)
-					tab := parts.Tab().Label(item.Label).Disabled(item.Disabled)
+					tab := parts.Tab().Label(item.Label).Disabled(item.Disabled).Key(i)
 					tabs[i] = tab
 					tabConfigureItem(tab, i, cfg)
 					if cfg.menu != nil {
@@ -184,7 +181,7 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 						tabBuildContent(item, i, cfg)
 						if cfg.closable && !item.NoClose {
 							size := tabOperationSize(cfg)
-							closeSlot = ui.Box().Key("close-slot").Size(size, size).Style(style.NoShrink(true))
+							closeSlot = ui.Box().Key("close-slot").Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 						}
 					})
 					if cfg.closable && !item.NoClose {
@@ -295,9 +292,9 @@ func tabConfigureList(list ui.Element, room ui.Rect, cfg tabsConfig) {
 	if cfg.gap != nil {
 		gap = max(0, *cfg.gap)
 	}
-	list.Gap(gap).AlignItems(style.Stretch).MinWidth(0).MinHeight(0)
+	list.Style(style.Gap(gap)).Style(style.Align(style.Stretch)).Style(style.MinWidth(0)).Style(style.MinHeight(0))
 	if cfg.axis.vertical() {
-		list.Column().FocusGroup(ui.Vertical).FillWidth()
+		list.Style(style.Direction(style.Vertical)).FocusGroup(ui.Vertical).Style(style.Width(style.Fill))
 		if cfg.just == justifyFill || cfg.tabLayout != nil || cfg.flow == flowWrap {
 			list.HeightPercent(100)
 		} else if !cfg.compactAdd() {
@@ -313,27 +310,27 @@ func tabConfigureList(list ui.Element, room ui.Rect, cfg tabsConfig) {
 	if cfg.flow == flowScroll && !cfg.compactAdd() {
 		if cfg.axis.vertical() && room.H > 0 {
 			if cfg.just == justifyFill || cfg.tabLayout != nil {
-				list.Height(room.H)
+				list.Style(style.Height(room.H))
 			} else {
-				list.MinHeight(room.H)
+				list.Style(style.MinHeight(room.H))
 			}
 		} else if !cfg.axis.vertical() && room.W > 0 {
 			if cfg.just == justifyFill || cfg.tabLayout != nil {
-				list.Width(room.W)
+				list.Style(style.Width(room.W))
 			} else {
-				list.MinWidth(room.W)
+				list.Style(style.MinWidth(room.W))
 			}
 		}
 	}
 	align := []style.Alignment{style.Start, style.Center, style.End, style.SpaceBetween, style.SpaceAround, style.SpaceEvenly}
 	if int(cfg.just) < len(align) {
-		list.Justify(align[cfg.just])
+		list.Style(style.Justify(align[cfg.just]))
 	}
 	if cfg.flow == flowWrap {
 		list.Wrap()
 	}
 	if cfg.look == lookSegment {
-		list.Padding(t.Space(.5)).Radius(t.Radius).Background(style.Palette.Text.Alpha(.06))
+		list.Style(style.Padding(t.Space(.5))).Radius(t.Radius).Style(style.Background(style.Palette.Text.Alpha(.06)))
 	}
 }
 
@@ -342,10 +339,9 @@ func tabConfigureItem(tab ui.Element, i int, cfg tabsConfig) {
 	c := ui.Current()
 	t := c.Theme()
 	scale := cfg.scale()
-	tab.Padding(t.Space(1.5)*scale, t.Space(3)*scale).Gap(t.Space(1.5)).Radius(t.Radius).
-		Shrink(0).AlignItems(style.Center).Justify(style.Center)
+	tab.Style(style.Padding(t.Space(1.5)*scale, t.Space(3)*scale)).Style(style.Gap(t.Space(1.5))).Radius(t.Radius).Style(style.Shrink(0)).Style(style.Align(style.Center)).Style(style.Justify(style.Center))
 	if cfg.just == justifyFill {
-		tab.Grow(1).Basis(0).Shrink(1).MinWidth(0).MinHeight(0)
+		tab.Style(style.Grow(1)).Style(style.Basis(0)).Style(style.Shrink(1)).Style(style.MinWidth(0)).Style(style.MinHeight(0))
 	}
 	if cfg.tabLayout != nil {
 		cfg.tabLayout(tab, i)
@@ -360,17 +356,17 @@ func tabBuildContent(item tabItem, i int, cfg tabsConfig) {
 	if cfg.leading != nil {
 		ui.Row().Key("leading").Style(style.NoShrink(true)).Children(func() { cfg.leading(i, size) })
 	} else if item.Icon != nil {
-		ui.Icon(item.Icon).Key("icon").Size(size, size).Style(style.NoShrink(true))
+		ui.Icon(item.Icon).Key("icon").Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 	}
 	// TODO(mygo 1.0): .FontSize(size) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	text := ui.Text(item.Label).Key("label").Style(style.FontSize(size), style.SingleLine(true))
 	if cfg.just == justifyFill || cfg.tabLayout != nil {
 		// TODO(mygo 1.0): .MinWidth is an attribute now: put s.MinWidth(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
-		text.Grow(1).MinWidth(0)
+		text.Style(style.Grow(1)).Style(style.MinWidth(0))
 	} else {
 		// TODO(mygo 1.0): .Shrink is an attribute now: put s.Shrink(…) in the element's Style, given a signal or a function of the state
-		text.Shrink(0)
+		text.Style(style.Shrink(0))
 	}
 	if cfg.trailing != nil {
 		ui.Row().Key("trailing").Style(style.NoShrink(true)).Children(func() { cfg.trailing(i, size) })
@@ -391,18 +387,13 @@ func tabBuildMore(s *tabsState, items []tabItem, cfg tabsConfig) {
 	tabOperation(m.Trigger, tabMoreSym, cfg.words.More, cfg)
 	m.Popup(func(panel ui.Element) {
 		t := c.Theme()
-		panel.Padding(t.Space(1)).Radius(t.Radius).Background(style.Palette.Surface).Border(1, style.Palette.Border)
+		panel.Style(style.Padding(t.Space(1))).Radius(t.Radius).Style(style.Background(style.Palette.Surface)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 		ui.ScrollView().Key("menu-scroll").Style(style.MaxHeight(320), style.MinWidth(160)).Children(func() {
 			for i, item := range items {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 				entry := m.CheckItem(s.shadow == i).Disabled(item.Disabled).
-					Label(fmt.Sprintf("%s: %s", cfg.words.More, item.Label)).
-					Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius)
+					Label(fmt.Sprintf("%s: %s", cfg.words.More, item.Label)).Style(style.Padding(t.Space(1.5), t.Space(2))).Radius(t.Radius).Key(i)
 				if entry.Highlighted() {
-					entry.Background(style.Palette.Text.Alpha(.08))
+					entry.Style(style.Background(style.Palette.Text.Alpha(.08)))
 				}
 				entry.Children(func() {
 					mark := ""

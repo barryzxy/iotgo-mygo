@@ -56,9 +56,7 @@ func Dumbbell(label string, labels []string, from, to Series, at *int, o Dumbbel
 				tip := fmt.Sprintf("%s: %s %s, %s %s", labels[i], names[0], f(vals[0][i]), names[1], f(vals[1][i]))
 				row := y.At(len(labels) - 1 - i)
 				for s := range 2 {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(fmt.Sprint(s, ".", i))
-					dot(root, at, i, aims[s][i], row, t.Space(3.5)*g, tone(t, s), tip, "Dumbbell")
+					dot(root, at, i, aims[s][i], row, t.Space(3.5)*g, tone(t, s), tip, "Dumbbell").Key(fmt.Sprint(s, ".", i))
 				}
 			}
 		})

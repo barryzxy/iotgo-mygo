@@ -41,6 +41,6 @@ func TemplateField(label string, value *string, variables []string, o TemplateFi
 			}
 		})
 		// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
-		menu.AlignSelf(s.Start)
+		menu.Style(s.AlignSelf(s.Start))
 	})
 }

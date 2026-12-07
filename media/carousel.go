@@ -83,21 +83,15 @@ func Carousel(label string, n int, at *int, slide func(i int), o CarouselOptions
 			// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			track = ui.Row().Style(s.ColumnStart(1), s.RowStart(1), s.Height(o.Height)).Children(func() {
 				for i := range n {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(i)
-					// TODO(mygo 1.0): .Width(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Box().Style(s.Width(w), s.Height(o.Height), s.NoShrink(true)).Children(func() { slide(i) })
+					ui.Box().Style(s.Width(w), s.Height(o.Height), s.NoShrink(true)).Children(func() { slide(i) }).Key(i)
 				}
 			})
 			for k, a := range [2][2]string{{o.Back, back}, {o.Forth, forth}} {
-				c.Key(k)
-				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				b := round(a[0], a[1], t.Space(9)).Style(s.Position(s.Absolute), s.Top(s.Percent(50))).Translate(0, -t.Space(4.5))
+				b := round(a[0], a[1], t.Space(9)).Style(s.Position(s.Absolute), s.Top(s.Percent(50))).Translate(0, -t.Space(4.5)).Key(k)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Background(b.AnimateColor("plate", s.Palette.Background.Alpha(0.75+0.25*unit(b.Hovered())), ui.Snappy))
+				b.Style(s.Background(b.AnimateColor("plate", s.Palette.Background.Alpha(0.75+0.25*unit(b.Hovered())), ui.Snappy)))
 				arrows[k] = b
 			}
 			arrows[0].Start(t.Space(2))
@@ -135,6 +129,6 @@ func Carousel(label string, n int, at *int, slide func(i int), o CarouselOptions
 				Background(d.AnimateColor("ink", ink, ui.Snappy))
 		}
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		track.Translate(view.AnimateTo("x", -float32(step*shown)*w+*drag, ui.Bouncy), 0)
+		track.Style(s.Translate(view.AnimateTo("x", -float32(step*shown)*w+*drag, ui.Bouncy), 0))
 	})
 }

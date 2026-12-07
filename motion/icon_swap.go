@@ -1,6 +1,8 @@
 package motion
 
 import (
+	s "github.com/egoist/mygo/style"
+
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/egoist/mygo/ui"
 )
@@ -9,5 +11,5 @@ import (
 func IconSwap(name string) ui.Element {
 	c := ui.Current()
 	d := c.Theme().Space(6)
-	return ui.Icon(icon.Must(name)).Size(d, d).ContentTransition(ui.ContentTransition{})
+	return ui.Icon(icon.Must(name)).Style(s.Width(d), s.Height(d)).ContentTransition(ui.ContentTransition{})
 }

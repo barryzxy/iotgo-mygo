@@ -44,17 +44,17 @@ func SelectMenu(label string, options []string, chosen *int, open *bool, o Selec
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		trigger.Background(trigger.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
+		trigger.Style(style.Background(trigger.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy))).Children(func() {
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if *chosen < 0 {
 				kit.Muted(o.Placeholder).Style(style.Grow(1), style.SingleLine(true))
 			} else {
 				ui.Text(options[*chosen]).Style(style.Grow(1), style.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 			}
-			chev := ui.Icon(icon.Must("chevrons-up-down")).Size(theme.IconSizePx, theme.IconSizePx).Style(style.TextColor(style.Palette.TextMuted))
+			chev := ui.Icon(icon.Must("chevrons-up-down")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.TextColor(style.Palette.TextMuted))
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			chev.Rotate(180 * chev.AnimateTo("turn", unit(*open), ui.Snappy))
+			chev.Style(style.Rotate(180 * chev.AnimateTo("turn", unit(*open), ui.Snappy)))
 		})
 		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		trigger.OnClick(func() {
@@ -63,8 +63,7 @@ func SelectMenu(label string, options []string, chosen *int, open *bool, o Selec
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if ui.PopoverBase(trigger, open, func(panel ui.Element) {
-			panel.Margin(t.Space(1), 0, 0, 0).Width(t.Space(64)).Padding(t.Space(1)).Gap(t.Space(1)).Radius(t.Radius).
-				Background(style.Palette.Background).Border(1, style.Palette.Border).Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(0.5, 0)
+			panel.Style(style.Margin(t.Space(1), 0, 0, 0)).Style(style.Width(t.Space(64))).Style(style.Padding(t.Space(1))).Style(style.Gap(t.Space(1))).Radius(t.Radius).Style(style.Background(style.Palette.Background)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(0.5, 0)
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(panel, style.Transform{Scale: 0.95}, 0)
 			// A plain input: SearchField's wrapper cannot take focus.

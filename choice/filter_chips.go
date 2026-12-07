@@ -33,12 +33,7 @@ func FilterChips(label string, options []string, selected *[]string) ui.Element 
 		ui.Row().Style(s.Wrap(true), s.Gap(t.Space(2))).Label(label).FocusGroup(ui.Horizontal).Children(func() {
 			for _, option := range options {
 				on := slices.Contains(*selected, option)
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(option)
-				// TODO(mygo 1.0): ui.ToggleBase takes a signal in 1.0, not a pointer: keep on in a *ui.Signal and pass it
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(theme.InsetChip.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				chip := ui.ToggleBase(&on).Label(option).Style(s.Gap(t.Space(1)), s.Padding(theme.InsetChip.Pad()), s.Radius(999))
+				chip := ui.ToggleBase(&on).Label(option).Style(s.Gap(t.Space(1)), s.Padding(theme.InsetChip.Pad()), s.Radius(999)).Key(option)
 				bg, fg, edge := s.Palette.Background, s.Palette.Text, s.Palette.Border
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				if on {
@@ -50,16 +45,15 @@ func FilterChips(label string, options []string, selected *[]string) ui.Element 
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				chip.Background(chip.AnimateColor("bg", bg, quick)).Border(1, chip.AnimateColor("edge", edge, quick)).
-					TextColor(chip.AnimateColor("fg", fg, quick))
+				chip.Style(s.Background(chip.AnimateColor("bg", bg, quick))).Style(s.BorderWidth(1), s.BorderColor(chip.AnimateColor("edge", edge, quick))).Style(s.TextColor(chip.AnimateColor("fg", fg, quick)))
 				shown := on
 				kit.Press(chip).Children(func() {
-					check := ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx)
+					check := ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 					w := check.AnimateTo("w", 16*unit(shown), ui.Snappy)
 					// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
-					check.Width(max(w, 0)).Style(ui.LiveOpacity(min(max(w/16, 0), 1)))
+					check.Style(s.Width(max(w, 0))).Style(ui.LiveOpacity(min(max(w/16, 0), 1)))
 					ui.Text(option).Style(s.SingleLine(true))
 				})
 				if kit.Changed(chip, sound.Toggle) {

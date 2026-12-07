@@ -41,12 +41,9 @@ func CTA(title, text, act string, o CTAOptions) (root, button ui.Element) {
 			// TODO(mygo 1.0): .MaxWidth(t.Space(110)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(text).Style(s.FontSize(t.Rem(0.9)), s.TextColor(s.Palette.AccentText.Alpha(0.85)), s.Width(s.Fill), s.MaxWidth(t.Space(110)), s.TextAlign(s.Center))
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("act")
-		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		button = kit.Press(ui.ButtonBase().Label(act).Style(s.NoShrink(true), s.Padding(t.Space(2.5), t.Space(5)), s.Radius(999)))
+		button = kit.Press(ui.ButtonBase().Label(act).Style(s.NoShrink(true), s.Padding(t.Space(2.5), t.Space(5)), s.Radius(999))).Key("act")
 		hover := button.AnimateTo("hover", unit(button.Hovered()), ui.Snappy)
-		button.Background(t.AccentText.Mix(t.SurfaceHover, 0.3*hover)).TextColor(s.Palette.Accent)
+		button.Style(s.Background(t.AccentText.Mix(t.SurfaceHover, 0.3*hover))).Style(s.TextColor(s.Palette.Accent))
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(button, s.Transform{Y: t.Space(2)}, 150*time.Millisecond).Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

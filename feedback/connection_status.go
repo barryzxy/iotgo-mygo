@@ -51,10 +51,10 @@ func ConnectionStatus(state Connection, o ConnectionStatusOptions) ui.Element {
 	root := ui.Row().Style(s.Gap(t.Space(2)), s.AlignSelf(s.Start)).Role(ui.RoleStatus).Label(text)
 	return root.Children(func() {
 		d := t.Space(2)
-		dot := ui.Box().Size(d, d).Style(s.Radius(999))
+		dot := ui.Box().Style(s.Width(d), s.Height(d)).Style(s.Radius(999))
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		dot.Background(dot.AnimateColor("tint", tint, quick))
+		dot.Style(s.Background(dot.AnimateColor("tint", tint, quick)))
 		if state == Reconnecting {
 			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)

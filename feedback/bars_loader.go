@@ -15,7 +15,7 @@ func BarsLoader(label string) ui.Element {
 	}
 	t := c.Theme()
 	w := t.Space(1)
-	return ui.Box().Size(w*9, t.Space(6)).Style(style.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
+	return ui.Box().Style(style.Width(w*9), style.Height(t.Space(6))).Style(style.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
 		p.AnimationFrame()
 		s := float64(p.Now().UnixMilli()) / 1000
 		for i := range 5 {

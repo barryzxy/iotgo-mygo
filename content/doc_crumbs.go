@@ -39,10 +39,10 @@ func DocCrumbs(path []string) ui.Element {
 				if last {
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-					txt.Bold().TextColor(s.Palette.Text)
+					txt.Style(s.FontWeight(s.Bold)).Style(s.TextColor(s.Palette.Text))
 				} else {
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-					txt.TextColor(s.Palette.TextMuted)
+					txt.Style(s.TextColor(s.Palette.TextMuted))
 				}
 			})
 		}

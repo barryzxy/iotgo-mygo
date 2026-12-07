@@ -55,12 +55,10 @@ func Vocabulary(words []Word, open *int, o VocabularyOptions) ui.Element {
 		list.Children(func() {
 			for i, w := range words {
 				on := *open == i
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(strconv.Quote(w.Term))
-				item := ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius))
+				item := ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius)).Key(strconv.Quote(w.Term))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				item.Background(item.AnimateColor("bg", t.Background.Mix(style.Palette.Accent.Alpha(0.07), unit(on)), ui.Snappy))
+				item.Style(style.Background(item.AnimateColor("bg", t.Background.Mix(style.Palette.Accent.Alpha(0.07), unit(on)), ui.Snappy)))
 				kit.Stagger(list, item, i).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Align(style.Center)).Children(func() {
@@ -68,7 +66,7 @@ func Vocabulary(words []Word, open *int, o VocabularyOptions) ui.Element {
 						b := kit.Press(ui.ButtonBase().Label(w.Term).Style(style.Grow(1), style.MinWidth(0), style.Padding(t.Space(2), t.Space(2.5)), style.Radius(t.Radius), style.Align(style.Stretch)).Checked(on))
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						b.Background(b.AnimateColor("bg", style.Palette.Background.Alpha(0).Mix(t.SurfaceHover, unit(b.Hovered() && !on)), ui.Snappy))
+						b.Style(style.Background(b.AnimateColor("bg", style.Palette.Background.Alpha(0).Mix(t.SurfaceHover, unit(b.Hovered() && !on)), ui.Snappy)))
 						b.Children(func() {
 							// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center)).Children(func() {
@@ -106,8 +104,7 @@ func Vocabulary(words []Word, open *int, o VocabularyOptions) ui.Element {
 						if w.Tone == 0 {
 							return
 						}
-						c.Key("listen")
-						s := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Listen, w.Term)).Size(t.Space(9), t.Space(9)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.NoShrink(true)))
+						s := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Listen, w.Term)).Style(style.Width(t.Space(9)), style.Height(t.Space(9))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.NoShrink(true))).Key("listen")
 						fresh := c.Now().Sub((*played)[w.Term]) < 300*time.Millisecond
 						if fresh {
 							// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn

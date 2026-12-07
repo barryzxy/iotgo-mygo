@@ -33,7 +33,7 @@ func Blinds(name string, open *float64, o BlindsOptions) ui.Element {
 		// TODO(mygo 1.0): .Gap(t.Space(3.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3.5)), s.Align(s.Center)).Children(func() {
 			// TODO(mygo 1.0): .Border(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			win := ui.Box().Size(t.Space(18), t.Space(22)).Style(s.NoShrink(true), s.Radius(t.Radius), s.BorderWidth(t.Space(0.75)), s.BorderColor(s.Palette.Border))
+			win := ui.Box().Style(s.Width(t.Space(18)), s.Height(t.Space(22))).Style(s.NoShrink(true), s.Radius(t.Radius), s.BorderWidth(t.Space(0.75)), s.BorderColor(s.Palette.Border))
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			k := win.AnimateTo("open", float32(*open), ui.Smooth)
 			win.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {

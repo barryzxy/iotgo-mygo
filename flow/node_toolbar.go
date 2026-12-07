@@ -36,7 +36,7 @@ func NodeToolbar(st *EditorState, o NodeToolbarOptions, content func()) (root ui
 		// TODO(mygo 1.0): .Left(x) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Top(y) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		ui.Box().Style(s.Position(s.Absolute), s.Left(x), s.Top(y)).Translate(0, -gap).Children(content)
+		ui.Box().Style(s.Position(s.Absolute), s.Left(x), s.Top(y)).Style(s.Translate(0, -gap)).Children(content)
 	})
 	return root
 }

@@ -42,9 +42,7 @@ func ChangeEmail(email *string, o ChangeEmailOptions) (root, verify ui.Element) 
 			verify = primary(o.Verify, "send").Disabled(!validEmail(*email))
 		})
 		if *sent != "" && *sent == *email {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("sent")
-			note("mail-check", fmt.Sprintf(o.Sent, *sent), s.Palette.Success)
+			note("mail-check", fmt.Sprintf(o.Sent, *sent), s.Palette.Success).Key("sent")
 		}
 	})
 	if verify.Clicked() && validEmail(*email) {

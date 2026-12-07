@@ -49,10 +49,7 @@ func Lockout(from, until time.Time, o LockoutOptions) ui.Element {
 		if !locked {
 			ink, mark = s.Palette.Success, "lock-open"
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(locked)
-		// TODO(mygo 1.0): .Background(ink.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		halo := ui.Box().Size(t.Space(16), t.Space(16)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.1)), s.TextColor(ink))
+		halo := ui.Box().Style(s.Width(t.Space(16)), s.Height(t.Space(16))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.1)), s.TextColor(ink)).Key(locked)
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(halo, s.Transform{Scale: 0.6, Rotate: -12}, 0).Children(func() { glyph(mark, 28) })
 		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -60,12 +57,9 @@ func Lockout(from, until time.Time, o LockoutOptions) ui.Element {
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(o.Note).Style(s.FontSize(t.Rem(0.85)), s.Wrap(true), s.TextAlign(s.Center))
 		if !locked {
-			c.Key("ready")
-			note("circle-check", o.Ready, s.Palette.Success)
+			note("circle-check", o.Ready, s.Palette.Success).Key("ready")
 			return
 		}
-		c.Key("wait")
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Wait).Style(s.FontSize(t.Rem(0.78)))
@@ -76,7 +70,7 @@ func Lockout(from, until time.Time, o LockoutOptions) ui.Element {
 			// TODO(mygo 1.0): .FontSize(t.Rem(1.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Numeric(parts).Style(s.FontSize(t.Rem(1.8)), s.FontWeight(s.Bold), s.Font("monospace"), s.NoShrink(true))
 			meter(float32(float64(secs)/float64(total)), s.Palette.Danger)
-		})
+		}).Key("wait")
 	})
 	return root
 }

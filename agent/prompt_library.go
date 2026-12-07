@@ -63,7 +63,7 @@ func PromptLibrary(label string, prompts []SavedPrompt, query *string, chosen *i
 				empty := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(6)))
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(empty, s.Transform{}, 0).Children(func() {
-					ui.Icon(icon.Must("search-x")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+					ui.Icon(icon.Must("search-x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 					kit.Muted(o.Empty)
 				})
 				return
@@ -85,10 +85,10 @@ func PromptLibrary(label string, prompts []SavedPrompt, query *string, chosen *i
 				}
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
+				b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-						ui.Icon(icon.Must("message-square-text")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent))
+						ui.Icon(icon.Must("message-square-text")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent))
 						ui.Text(p.Title).Style(s.FontWeight(s.Bold), s.Grow(1), s.SingleLine(true))
 						if p.Tag != "" {
 							tag(p.Tag)

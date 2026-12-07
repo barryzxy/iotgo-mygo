@@ -40,7 +40,7 @@ func ExpandTable(label string, cols []Column, n int, open *ui.Selection[int], ce
 			shown := open.Has(i)
 			ui.Column().Style(s.Width(s.Fill)).Children(func() {
 				line(hovered(false), cols, func() {
-					b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Expand, i+1)).Size(t.Space(6), t.Space(6)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).Expanded(shown)
+					b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Expand, i+1)).Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).Expanded(shown)
 					b.Children(func() { chevron(shown) })
 					b.OnClick(func() {
 						toggle(open, i)

@@ -46,14 +46,14 @@ func MailLabels(labels []MailLabel, selected *map[string]bool) ui.Element {
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			chip.Background(chip.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(chip.Hovered())).Mix(label.Color.Alpha(0.14), unit(on)), ui.Snappy))
+			chip.Style(s.Background(chip.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(chip.Hovered())).Mix(label.Color.Alpha(0.14), unit(on)), ui.Snappy)))
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			chip.Border(1, chip.AnimateColor("line", t.Border.Mix(label.Color, unit(on)), ui.Snappy))
+			chip.Style(s.BorderWidth(1), s.BorderColor(chip.AnimateColor("line", t.Border.Mix(label.Color, unit(on)), ui.Snappy)))
 			kit.Stagger(root, chip, i).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 					// TODO(mygo 1.0): .Background(label.Color) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Box().Size(t.Space(2), t.Space(2)).Style(s.NoShrink(true), s.Radius(999), s.Background(label.Color))
+					ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.NoShrink(true), s.Radius(999), s.Background(label.Color))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .MaxWidth(text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(label.Name).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true), s.MaxWidth(text), s.SingleLine(true))

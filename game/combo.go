@@ -63,10 +63,7 @@ func Combo(count int, o ComboOptions) ui.Element {
 		if count >= 10 {
 			mark = "flame"
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(mark)
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-		kit.Arrive(tile(mark, ink, t.Space(12)), style.Transform{Scale: 0.6, Rotate: -20}, 0)
+		kit.Arrive(tile(mark, ink, t.Space(12)), style.Transform{Scale: 0.6, Rotate: -20}, 0).Key(mark)
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -79,13 +76,12 @@ func Combo(count int, o ComboOptions) ui.Element {
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			n.Scale(s, s).TextColor(n.AnimateColor("ink", ink, ui.Snappy))
+			n.Style(style.ScaleX(s), style.ScaleY(s)).Style(style.TextColor(n.AnimateColor("ink", ink, ui.Snappy)))
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.NoShrink(true), style.Gap(t.Space(1)), style.Align(style.End)).Children(func() {
 			kit.Chip(fmt.Sprintf(o.Best, *best), style.Palette.Warning)
-			c.Key("lost")
-			note := kit.Chip(o.Lost, style.Palette.Danger)
+			note := kit.Chip(o.Lost, style.Palette.Danger).Key("lost")
 			// A brief push off center, then the spring shakes back.
 			push := float32(0)
 			if gone && now.Sub(*lost) < 80*time.Millisecond {
@@ -94,7 +90,7 @@ func Combo(count int, o ComboOptions) ui.Element {
 				c.After(81*time.Millisecond - now.Sub(*lost))
 			}
 			shake := note.AnimateTo("shake", push, ui.Bouncy)
-			note.Translate(shake, 0).Style(ui.LiveOpacity(note.AnimateTo("shown", unit(gone), ui.Smooth)))
+			note.Style(style.Translate(shake, 0)).Style(ui.LiveOpacity(note.AnimateTo("shown", unit(gone), ui.Smooth)))
 		})
 	})
 	return root

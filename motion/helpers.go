@@ -135,10 +135,10 @@ func marquee(vertical bool, v float32, content func()) ui.Element {
 	root := ui.Box()
 	if vertical {
 		// TODO(mygo 1.0): .ClipY is an attribute now: put s.ClipY(…) in the element's Style, given a signal or a function of the state
-		root.ClipY()
+		root.Style(style.Overflow(style.ClipY))
 	} else {
 		// TODO(mygo 1.0): .ClipX is an attribute now: put s.ClipX(…) in the element's Style, given a signal or a function of the state
-		root.ClipX()
+		root.Style(style.Overflow(style.ClipX))
 	}
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	offset := ui.Local(root, "offset", func() float32 { return 0 })
@@ -160,7 +160,7 @@ func marquee(vertical bool, v float32, content func()) ui.Element {
 		// TODO(mygo 1.0): .Shrink is an attribute now: put s.Shrink(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
-		track.Gap(gap).AlignSelf(style.Start).Shrink(0).Children(func() {
+		track.Style(style.Gap(gap)).Style(style.AlignSelf(style.Start)).Style(style.Shrink(0)).Children(func() {
 			for i := range n {
 				b := ui.Box().Key(i).Children(content)
 				if i == 0 {
@@ -191,11 +191,11 @@ func marquee(vertical bool, v float32, content func()) ui.Element {
 		switch {
 		case vertical:
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			track.Translate(0, -*offset)
+			track.Style(style.Translate(0, -*offset))
 		case c.Direction() == ui.RightToLeft:
-			track.Translate(*offset, 0)
+			track.Style(style.Translate(*offset, 0))
 		default:
-			track.Translate(-*offset, 0)
+			track.Style(style.Translate(-*offset, 0))
 		}
 	})
 }

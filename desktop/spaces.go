@@ -37,11 +37,11 @@ func Spaces(names []string, current *int) ui.Element {
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				w := b.AnimateTo("width", t.Space(2.5)+t.Space(5.5)*unit(on), ui.Snappy)
 				b.Children(func() {
-					d := ui.Box().Size(w, t.Space(2.5)).Style(s.Radius(999))
+					d := ui.Box().Style(s.Width(w), s.Height(t.Space(2.5))).Style(s.Radius(999))
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					d.Background(d.AnimateColor("dot", s.Palette.TextMuted.Alpha(0.4+0.4*unit(b.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy))
+					d.Style(s.Background(d.AnimateColor("dot", s.Palette.TextMuted.Alpha(0.4+0.4*unit(b.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy)))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if b.Clicked() && !on {
@@ -52,10 +52,6 @@ func Spaces(names []string, current *int) ui.Element {
 				}
 			}
 		})
-		c.Key(strconv.Quote(names[*current]))
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .MaxWidth(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-		kit.Arrive(ui.Text(names[*current]).Style(s.FontSize(t.Rem(0.74)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true)), s.Transform{X: t.Space(1)}, 0)
+		kit.Arrive(ui.Text(names[*current]).Style(s.FontSize(t.Rem(0.74)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true)), s.Transform{X: t.Space(1)}, 0).Key(strconv.Quote(names[*current]))
 	})
 }

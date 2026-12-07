@@ -37,7 +37,7 @@ func CardNumberField(value *string, o CardNumberFieldOptions) ui.Element {
 			if changed(root, in) {
 				*value = groupCardDigits(*value)
 			}
-			ui.Icon(icon.Must(cardBrandIcon(*value))).Size(theme.IconSizePx, theme.IconSizePx).Style(style.TextColor(style.Palette.TextMuted)).
+			ui.Icon(icon.Must(cardBrandIcon(*value))).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.TextColor(style.Palette.TextMuted)).
 				ContentTransition(ui.ContentTransition{})
 		})
 	})

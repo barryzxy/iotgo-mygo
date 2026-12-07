@@ -75,15 +75,13 @@ func TableFooter(total int, page, size *int, o TableFooterOptions) ui.Element {
 			name, glyph string
 			to          int
 		}{{o.Prev, "chevron-left", *page - 1}, {o.Next, "chevron-right", *page + 1}} {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			b := kit.Press(ui.ButtonBase().Label(step.name).Tooltip(step.name).Size(t.Space(8), t.Space(8)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius))).
-				Disabled(!valid(step.to, pages))
+			b := kit.Press(ui.ButtonBase().Label(step.name).Tooltip(step.name).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius))).
+				Disabled(!valid(step.to, pages)).Key(i)
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
-				ui.Icon(icon.Must(step.glyph)).Size(theme.IconSizePx, theme.IconSizePx)
+			b.Style(style.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))).Children(func() {
+				ui.Icon(icon.Must(step.glyph)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx))
 			})
 			b.OnClick(func() {
 				turn(step.to)

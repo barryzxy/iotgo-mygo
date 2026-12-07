@@ -52,8 +52,8 @@ func AgentHandoff(from, to, note string, at time.Time) ui.Element {
 				p.Fill(ui.Rect{X: r.X, Y: y - 1, W: r.W * x, H: 2}, s.Palette.Accent, 1)
 			}))
 			track.Children(func() {
-				ui.Box().Size(t.Space(6), t.Space(6)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText)).
-					Children(func() { ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
+				ui.Box().Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText)).
+					Children(func() { ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 			})
 			side(to)
 		})

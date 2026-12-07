@@ -13,7 +13,7 @@ func OrbitLoader(label string) ui.Element {
 	}
 	t := c.Theme()
 	size := t.Space(8)
-	return ui.Box().Size(size, size).Style(s.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
+	return ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
 		p.AnimationFrame()
 		cx, cy, d := r.X+r.W/2, r.Y+r.H/2, t.Space(2)
 		rad := r.W/2 - d/2

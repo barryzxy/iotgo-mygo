@@ -53,7 +53,7 @@ func ModelPicker(label string, models []Model, selected *int) ui.Element {
 			}
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
+			b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Children(func() {
 				ink := s.Palette.TextMuted
 				if on {
 					ink = s.Palette.Accent
@@ -76,7 +76,7 @@ func ModelPicker(label string, models []Model, selected *int) ui.Element {
 						kit.Muted(m.Description).Style(s.FontSize(t.Rem(0.8)), s.SingleLine(true))
 					}
 				})
-				check := ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent))
+				check := ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent))
 				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				check.Style(ui.LiveOpacity(check.AnimateTo("on", unit(on), ui.Snappy)))
@@ -102,6 +102,6 @@ func modelTile(provider string, ink s.Color, side float32) {
 	}
 	t := c.Theme()
 	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	ui.Box().Size(side, side).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(ink.Alpha(0.12))).
-		Children(func() { ui.Icon(svg).Size(theme.IconSizePx, theme.IconSizePx) })
+	ui.Box().Style(s.Width(side), s.Height(side)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(ink.Alpha(0.12))).
+		Children(func() { ui.Icon(svg).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 }

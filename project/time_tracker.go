@@ -54,7 +54,7 @@ func TimeTracker(running *bool, total *time.Duration, o TimeTrackerOptions) ui.E
 		// TODO(mygo 1.0): .Background(root.AnimateColor("tile", ink.Alpha(0.14), ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .TextColor(root.AnimateColor("tint", ink, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		ui.Box().Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(root.AnimateColor("tile", ink.Alpha(0.14), ui.Snappy)), s.TextColor(root.AnimateColor("tint", ink, ui.Snappy))).
+		ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(root.AnimateColor("tile", ink.Alpha(0.14), ui.Snappy)), s.TextColor(root.AnimateColor("tint", ink, ui.Snappy))).
 			Children(func() { glyph("timer", 18) })
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
@@ -66,10 +66,7 @@ func TimeTracker(running *bool, total *time.Duration, o TimeTrackerOptions) ui.E
 				if *running {
 					state = o.Running
 				}
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(*running)
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-				kit.Arrive(tag(state, ink), s.Transform{Scale: 0.8}, 0)
+				kit.Arrive(tag(state, ink), s.Transform{Scale: 0.8}, 0).Key(*running)
 			})
 			// TODO(mygo 1.0): .FontSize(t.Rem(1.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Textf("%d:%02d:%02d", secs/3600, secs/60%60, secs%60).Style(s.Font("monospace"), s.FontSize(t.Rem(1.4)), s.FontWeight(s.Bold))
@@ -78,15 +75,12 @@ func TimeTracker(running *bool, total *time.Duration, o TimeTrackerOptions) ui.E
 		if *running {
 			name, icon, fill = o.Stop, "square", s.Palette.Danger
 		}
-		c.Key("toggle")
-		b := kit.Press(ui.ButtonBase().Label(name).Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.AccentText)))
+		b := kit.Press(ui.ButtonBase().Label(name).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.AccentText))).Key("toggle")
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Background(b.AnimateColor("bg", fill.Mix(t.Text, 0.12*unit(b.Hovered())), ui.Snappy))
+		b.Style(s.Background(b.AnimateColor("bg", fill.Mix(t.Text, 0.12*unit(b.Hovered())), ui.Snappy)))
 		b.Children(func() {
-			c.Key(icon)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(glyph(icon, 16), s.Transform{Scale: 0.5, Rotate: -45}, 0)
+			kit.Arrive(glyph(icon, 16), s.Transform{Scale: 0.5, Rotate: -45}, 0).Key(icon)
 		})
 		// TODO(mygo 1.0): this handler changes *total, *running, *started, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		b.OnClick(func() {

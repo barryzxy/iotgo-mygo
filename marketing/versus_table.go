@@ -75,13 +75,11 @@ func VersusTable(us, them string, rows []Versus, o VersusTableOptions) ui.Elemen
 		list := ui.Column().Style(s.Width(s.Fill))
 		list.Children(func() {
 			for i, r := range rows {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(strconv.Quote(r.Feature))
-				row := ui.Row().Style(s.Width(s.Fill), s.Align(s.Stretch)).Role(ui.RoleRow)
+				row := ui.Row().Style(s.Width(s.Fill), s.Align(s.Stretch)).Role(ui.RoleRow).Key(strconv.Quote(r.Feature))
 				if i < len(rows)-1 {
 					// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
-					row.BorderWidth(0, 0, 1, 0).BorderColor(s.Palette.Border)
+					row.Style(s.BorderWidth(0, 0, 1, 0)).Style(s.BorderColor(s.Palette.Border))
 				}
 				kit.Stagger(list, row, i).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

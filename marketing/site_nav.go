@@ -86,15 +86,11 @@ func SiteNav(brand string, links []string, active *string, act string, o SiteNav
 			}
 			for i, l := range links {
 				on := l == *active
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(strconv.Quote(l))
-				// TODO(mygo 1.0): .Gap(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				b := ui.ButtonBase().Label(l).Checked(on).Style(style.Direction(style.Vertical), style.Gap(t.Space(0.75)), style.Align(style.Center), style.Padding(t.Space(1), t.Space(2)), style.Radius(t.Radius))
+				b := ui.ButtonBase().Label(l).Checked(on).Style(style.Direction(style.Vertical), style.Gap(t.Space(0.75)), style.Align(style.Center), style.Padding(t.Space(1), t.Space(2)), style.Radius(t.Radius)).Key(strconv.Quote(l))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
+				b.Style(style.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy)))
 				b.Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .TextColor(t.TextMuted.Mix(t.Text, unit(on || b.Hovered()))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -104,15 +100,14 @@ func SiteNav(brand string, links []string, active *string, act string, o SiteNav
 					bar := ui.Box().Style(style.Height(t.Space(0.5)), style.Radius(999), style.Background(style.Palette.Accent))
 					// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-					bar.Width(t.Space(5) * bar.AnimateTo("lit", unit(on), ui.Snappy))
+					bar.Style(style.Width(t.Space(5) * bar.AnimateTo("lit", unit(on), ui.Snappy)))
 				})
 				b.OnClick(func() {
 					pick(i, l)
 				})
 			}
 		})
-		c.Key("action")
-		button = action(act, "", true, actCap)
+		button = action(act, "", true, actCap).Key("action")
 		if button.Clicked() {
 			sound.Play(sound.Tap)
 			kit.Log("SiteNav", "action")
@@ -120,8 +115,7 @@ func SiteNav(brand string, links []string, active *string, act string, o SiteNav
 		if !compact {
 			return
 		}
-		c.Key("menu")
-		menu := arrow(o.Menu, "menu").Expanded(*open)
+		menu := arrow(o.Menu, "menu").Expanded(*open).Key("menu")
 		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		menu.OnClick(func() {
 			*open = !*open
@@ -131,8 +125,7 @@ func SiteNav(brand string, links []string, active *string, act string, o SiteNav
 			kit.Log("SiteNav", "menu", "open", *open)
 		})
 		ui.PopoverBase(menu, open, func(panel ui.Element) {
-			panel.Margin(t.Space(1), 0, 0, 0).MinWidth(t.Space(48)).Padding(t.Space(1)).Gap(t.Space(0.5)).Radius(t.Radius).
-				Background(style.Palette.Background).Border(1, style.Palette.Border).Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(1, 0)
+			panel.Style(style.Margin(t.Space(1), 0, 0, 0)).Style(style.MinWidth(t.Space(48))).Style(style.Padding(t.Space(1))).Style(style.Gap(t.Space(0.5))).Radius(t.Radius).Style(style.Background(style.Palette.Background)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(1, 0)
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(panel, style.Transform{Scale: 0.95}, 0)
 			// TODO(mygo 1.0): .MaxHeight(t.Space(72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -140,13 +133,10 @@ func SiteNav(brand string, links []string, active *string, act string, o SiteNav
 			ui.ScrollView().Style(style.Width(style.Fill), style.MaxHeight(t.Space(72)), style.Gap(t.Space(0.5))).Children(func() {
 				for i, l := range links {
 					on := l == *active
-					c.Key(strconv.Quote(l))
-					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					item := kit.Press(ui.ButtonBase().Label(l).Style(style.Width(style.Fill), style.Direction(style.Horizontal), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(1.5), t.Space(2)), style.Radius(t.Radius)).Checked(on))
+					item := kit.Press(ui.ButtonBase().Label(l).Style(style.Width(style.Fill), style.Direction(style.Horizontal), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(1.5), t.Space(2)), style.Radius(t.Radius)).Checked(on)).Key(strconv.Quote(l))
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					item.Background(item.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(item.Hovered())), ui.Snappy))
+					item.Style(style.Background(item.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(item.Hovered())), ui.Snappy)))
 					item.Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.Accent, unit(on))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

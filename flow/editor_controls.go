@@ -81,7 +81,7 @@ func EditorControls(st *EditorState, o EditorControlsOptions) (root ui.Element) 
 func controlBtn(glyph, tip string, run func()) {
 	c := ui.Current()
 	t := c.Theme()
-	btn := pressFace(ui.ButtonBase().Size(24, 24).Style(s.Radius(t.Radius*0.6), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer)).Label(tip).
+	btn := pressFace(ui.ButtonBase().Style(s.Width(24), s.Height(24)).Style(s.Radius(t.Radius*0.6), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer)).Label(tip).
 		Tooltip(tip))
 	btn.Children(func() {
 		ui.Text(glyph).Style(s.TextColor(s.Palette.Text))
@@ -89,7 +89,7 @@ func controlBtn(glyph, tip string, run func()) {
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if btn.Hovered() {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		btn.Background(s.Palette.SurfaceHover)
+		btn.Style(s.Background(s.Palette.SurfaceHover))
 	}
 	btn.OnClick(func() {
 		sound.Play(sound.Pop)

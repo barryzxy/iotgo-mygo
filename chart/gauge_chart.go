@@ -42,7 +42,7 @@ func GaugeChart(label string, value, lo, hi float64, o GaugeChartOptions) ui.Ele
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Align(style.Center), style.Gap(t.Space(1)))
 	return root.Children(func() {
-		box := ui.Box().Size(size, size/2+t.Space(2)).Role(ui.RoleMeter).Label(label).Range(lo, hi, value).Tooltip(tip)
+		box := ui.Box().Style(style.Width(size), style.Height(size/2+t.Space(2))).Role(ui.RoleMeter).Label(label).Range(lo, hi, value).Tooltip(tip)
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		frac := box.AnimateTo("needle", float32((value-lo)/(hi-lo)), ui.Bouncy) * grow(box)
 		box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {

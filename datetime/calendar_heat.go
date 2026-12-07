@@ -37,7 +37,7 @@ func CalendarHeat(label string, from time.Time, counts []int, o CalendarHeatOpti
 	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.AlignSelf(style.Start), style.Gap(t.Space(1.5)))
 	return root.Children(func() {
-		heat := ui.Box().Size(float32(cols)*(s+g)-g, 7*(s+g)-g).Role(ui.RoleImage).Label(label)
+		heat := ui.Box().Style(style.Width(float32(cols)*(s+g)-g), style.Height(7*(s+g)-g)).Role(ui.RoleImage).Label(label)
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 		k := heat.Keyframes("crychic.sweep", []ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 		hover := -1

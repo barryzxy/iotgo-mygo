@@ -39,10 +39,10 @@ func tabPaintItem(tab ui.Element, active bool, cfg tabsConfig) {
 		background = s.Palette.Text.Alpha(.1)
 	}
 	if cfg.look == lookCard {
-		tab.Border(1, s.Palette.Border)
+		tab.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		if active {
 			background = s.Palette.Surface
-			tab.Border(1, s.Palette.Accent)
+			tab.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Accent))
 		}
 	}
 	if active && (cfg.noSlide || cfg.flow == flowWrap) {
@@ -53,7 +53,7 @@ func tabPaintItem(tab ui.Element, active bool, cfg tabsConfig) {
 			background = s.Palette.Text.Alpha(.08)
 		}
 	}
-	tab.Background(background).TextColor(color)
+	tab.Style(s.Background(background)).Style(s.TextColor(color))
 	if active && (cfg.noSlide || cfg.flow == flowWrap) && (cfg.look == lookLine || cfg.look == lookBar) {
 		thickness := t.Space(.5)
 		tab.DrawOver(func(p *ui.Painter, r ui.Rect) {
@@ -127,7 +127,7 @@ func tabEdge(r ui.Rect, axis tabAxis, thickness float32) ui.Rect {
 func tabPlaceClose(button, slot, list ui.Element) {
 	c := ui.Current()
 	r, parent, previous := slot.LayoutBounds(), list.LayoutBounds(), button.LayoutBounds()
-	button.Absolute().Left(r.X - parent.X).Top(r.Y - parent.Y).Hidden(r.W <= 0 || r.H <= 0)
+	button.Style(s.Position(s.Absolute)).Style(s.Left(r.X - parent.X)).Style(s.Top(r.Y - parent.Y)).Hidden(r.W <= 0 || r.H <= 0)
 	if r != previous {
 		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 		c.Invalidate()
@@ -154,12 +154,12 @@ func tabOperation(button ui.Element, sym tabSymbol, label string, cfg tabsConfig
 	c := ui.Current()
 	t := c.Theme()
 	size, ink := tabOperationSize(cfg), s.Palette.TextMuted
-	button.Size(size, size).Shrink(0).Radius(t.Radius).Label(label).Tooltip(label)
+	button.Style(s.Width(size), s.Height(size)).Style(s.Shrink(0)).Radius(t.Radius).Label(label).Tooltip(label)
 	if button.Hovered() {
-		button.Background(s.Palette.Text.Alpha(.08))
+		button.Style(s.Background(s.Palette.Text.Alpha(.08)))
 	}
 	if button.Pressed() {
-		button.Background(s.Palette.Text.Alpha(.15))
+		button.Style(s.Background(s.Palette.Text.Alpha(.15)))
 	}
 	button.Draw(func(p *ui.Painter, r ui.Rect) {
 		x, y := r.X+r.W/2, r.Y+r.H/2

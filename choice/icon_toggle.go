@@ -17,7 +17,7 @@ func iconToggle(component, label, off, on string, value *bool, lift float32) ui.
 	}
 	glyphs := [2]*ui.SVG{icon.Must(off), icon.Must(on)}
 	t := c.Theme()
-	b := ui.ToggleBase(value).Label(label).Size(t.Space(8), t.Space(8)).Style(s.Radius(t.Radius))
+	b := ui.ToggleBase(value).Label(label).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Radius(t.Radius))
 	shown := *value
 	bg, fg := s.Color{}, s.Palette.TextMuted
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
@@ -30,10 +30,10 @@ func iconToggle(component, label, off, on string, value *bool, lift float32) ui.
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Background(b.AnimateColor("bg", bg, quick)).TextColor(b.AnimateColor("fg", fg, quick))
+	b.Style(s.Background(b.AnimateColor("bg", bg, quick))).Style(s.TextColor(b.AnimateColor("fg", fg, quick)))
 	kit.Press(b).Children(func() {
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		ui.Icon(glyphs[int(unit(shown))]).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{}).
+		ui.Icon(glyphs[int(unit(shown))]).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{}).
 			AnimatePose(s.Transform{Y: -lift * unit(shown)}, ui.Bouncy)
 	})
 	if kit.Changed(b, sound.Toggle) {

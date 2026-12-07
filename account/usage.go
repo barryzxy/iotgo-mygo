@@ -63,10 +63,7 @@ func Usage(resources []Resource, o UsageOptions) ui.Element {
 				case share >= 0.8:
 					ink = s.Palette.Warning
 				}
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(r.Name)
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				col := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)))
+				col := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5))).Key(r.Name)
 				kit.Stagger(list, col, i).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
@@ -88,7 +85,7 @@ func Usage(resources []Resource, o UsageOptions) ui.Element {
 						pct := kit.Numeric(strconv.FormatFloat(pct, 'f', 0, 64)+"%").Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.Grow(1))
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						pct.TextColor(pct.AnimateColor("ink", ink, ui.Snappy))
+						pct.Style(s.TextColor(pct.AnimateColor("ink", ink, ui.Snappy)))
 						if share > 1 {
 							kit.Chip(o.Over, s.Palette.Danger)
 						}

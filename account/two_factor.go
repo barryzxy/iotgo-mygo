@@ -45,7 +45,7 @@ func TwoFactor(code *string, resent *int, verified *bool, o TwoFactorOptions) (r
 					pip := ui.Box().Style(style.Grow(1), style.Height(t.Space(1)), style.Radius(999))
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					pip.Background(pip.AnimateColor("ink", t.SurfaceHover.Mix(t.Accent, unit(filled)), ui.Snappy))
+					pip.Style(style.Background(pip.AnimateColor("ink", t.SurfaceHover.Mix(t.Accent, unit(filled)), ui.Snappy)))
 				}
 			})
 		})
@@ -70,9 +70,7 @@ func TwoFactor(code *string, resent *int, verified *bool, o TwoFactorOptions) (r
 			}
 		})
 		if *verified {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("verified")
-			note("circle-check", o.Verified, style.Palette.Success)
+			note("circle-check", o.Verified, style.Palette.Success).Key("verified")
 		}
 	})
 	return root, verify

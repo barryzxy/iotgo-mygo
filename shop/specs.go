@@ -43,25 +43,17 @@ func Specs(groups []SpecGroup) ui.Element {
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
 		for i, g := range groups {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .BorderColor(s.Palette.Border.Alpha(unit(i < len(groups)-1))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			section := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(3)), s.BorderColor(s.Palette.Border.Alpha(unit(i < len(groups)-1))), s.BorderWidth(0, 0, 1, 0))
+			section := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(3)), s.BorderColor(s.Palette.Border.Alpha(unit(i < len(groups)-1))), s.BorderWidth(0, 0, 1, 0)).Key(i)
 			kit.Stagger(root, section, i).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(0, 0, t.Space(1.5), 0)).Children(func() {
 					if g.Icon != "" {
-						ui.Icon(icon.Must(g.Icon)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent))
+						ui.Icon(icon.Must(g.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent))
 					}
 					ui.Text(g.Name).Style(s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 				for j, r := range g.Rows {
-					c.Key(j)
-					// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .BorderColor(s.Palette.Border.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(1.5), 0), s.Align(s.Start), s.BorderColor(s.Palette.
 						Border.Alpha(0.6)), s.BorderWidth(1, 0, 0, 0)).Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -69,7 +61,7 @@ func Specs(groups []SpecGroup) ui.Element {
 						kit.Muted(r.Name).Style(s.FontSize(t.Rem(0.8)), s.Width(t.Space(32)), s.NoShrink(true), s.Wrap(true))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(r.Value).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))
-					})
+					}).Key(j)
 				}
 			})
 		}

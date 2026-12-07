@@ -53,7 +53,7 @@ func QuotaBar(label string, used, limit float64, o QuotaBarOptions) ui.Element {
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			fill.Background(fill.AnimateColor("tint", tint, quick)).WidthPercent(fill.AnimateTo("w", float32(k)*100, ui.Smooth))
+			fill.Style(s.Background(fill.AnimateColor("tint", tint, quick))).WidthPercent(fill.AnimateTo("w", float32(k)*100, ui.Smooth))
 		})
 	})
 }

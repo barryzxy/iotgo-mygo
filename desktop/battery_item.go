@@ -44,7 +44,7 @@ func BatteryItem(level float32, o BatteryItemOptions) ui.Element {
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .MaxWidth(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Textf(o.Percent, p).Style(s.FontSize(t.Rem(0.76)), s.NoShrink(true), s.MaxWidth(t.Space(20)), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
-		cell := ui.Box().Size(t.Space(7), t.Space(3.5)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
+		cell := ui.Box().Style(s.Width(t.Space(7)), s.Height(t.Space(3.5))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		fill := cell.AnimateTo("fill", level, ui.Smooth)
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)

@@ -74,9 +74,9 @@ func unique(component string, ids []string) {
 // avatar is a photo or colored initials, size DIP wide.
 func avatar(u User, size float32) ui.Element {
 	if u.Avatar == nil {
-		return display.Avatar(u.Name, nil).Size(size, size).Style(style.FontSize(size*0.36), style.NoShrink(true), style.AlignSelf(style.Center))
+		return display.Avatar(u.Name, nil).Style(style.Width(size), style.Height(size)).Style(style.FontSize(size*0.36), style.NoShrink(true), style.AlignSelf(style.Center))
 	}
-	box := ui.Box().Size(size, size).Style(style.NoShrink(true), style.Radius(999), style.Overflow(style.Clip), style.Background(style.Palette.SurfaceHover), style.AlignSelf(style.Center))
+	box := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Radius(999), style.Overflow(style.Clip), style.Background(style.Palette.SurfaceHover), style.AlignSelf(style.Center))
 	box.Children(func() { ui.Image(u.Avatar).Fit(ui.Cover).Style(style.Width(style.Fill), style.Height(style.Fill)) })
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(box, style.Transform{}, 0)
@@ -93,7 +93,7 @@ func card() ui.Element {
 
 // glyph is a Lucide icon size DIP square.
 func glyph(name string, size float32) ui.Element {
-	return ui.Icon(icon.Must(name)).Size(size, size).Style(style.NoShrink(true))
+	return ui.Icon(icon.Must(name)).Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 }
 
 // ring is a circle starting at the top, clockwise.
@@ -124,11 +124,11 @@ func follow(label, text, mark string, on bool) ui.Element {
 	hover := unit(b.Hovered())
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, hover).Mix(t.Background.Mix(t.SurfaceHover, hover), unit(on)), ui.Snappy))
+	b.Style(style.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, hover).Mix(t.Background.Mix(t.SurfaceHover, hover), unit(on)), ui.Snappy)))
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	b.TextColor(b.AnimateColor("ink", t.AccentText.Mix(t.Text, unit(on)), ui.Snappy))
+	b.Style(style.TextColor(b.AnimateColor("ink", t.AccentText.Mix(t.Text, unit(on)), ui.Snappy)))
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-	b.Border(1, b.AnimateColor("line", t.Accent.Mix(t.Border, unit(on)), ui.Snappy))
+	b.Style(style.BorderWidth(1), style.BorderColor(b.AnimateColor("line", t.Accent.Mix(t.Border, unit(on)), ui.Snappy)))
 	return b.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(1)), style.Align(style.Center)).Children(func() {
@@ -162,7 +162,7 @@ func byline(u User, when string, size float32) {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(u.Handle).Style(style.FontSize(t.Rem(0.75)), style.MinWidth(0), style.SingleLine(true))
 				if when != "" {
-					ui.Box().Size(t.Space(0.75), t.Space(0.75)).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.TextMuted))
+					ui.Box().Style(style.Width(t.Space(0.75)), style.Height(t.Space(0.75))).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.TextMuted))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(when).Style(style.FontSize(t.Rem(0.75)), style.NoShrink(true))
 				}
@@ -199,9 +199,7 @@ func stars(rating int, size float32) ui.Element {
 	row := ui.Row().Style(style.Gap(t.Space(0.5)), style.NoShrink(true))
 	return row.Children(func() {
 		for i := range 5 {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			box := ui.Box().Size(size, size).Style(style.NoShrink(true))
+			box := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true)).Key(i)
 			ink := style.Palette.Border
 			if i < rating {
 				ink = style.Palette.Warning

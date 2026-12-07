@@ -1,6 +1,8 @@
 package motion
 
 import (
+	s "github.com/egoist/mygo/style"
+
 	"math"
 	"time"
 
@@ -15,7 +17,7 @@ func WaveText(text string) ui.Element {
 	}
 	gs, w, h := letters(text)
 	amp, rm := c.Theme().Space(1), still()
-	root := ui.Box().Size(w, h+2*amp).Role(ui.RoleText).Label(text)
+	root := ui.Box().Style(s.Width(w), s.Height(h+2*amp)).Role(ui.RoleText).Label(text)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	start := ui.Local(root, "start", func() time.Time { return c.Now() })
 	return root.Draw(func(p *ui.Painter, r ui.Rect) {

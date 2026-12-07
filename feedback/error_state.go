@@ -32,7 +32,7 @@ func ErrorState(message string, o ErrorStateOptions) (root, retry ui.Element) {
 		o.Retry = "Retry"
 	}
 	root, retry = state(icon.Must("circle-alert"), s.Palette.Danger, o.Title, message, o.Retry, false, func(i ui.Element) {
-		i.Translate(i.Keyframes("shake", shake), 0)
+		i.Style(s.Translate(i.Keyframes("shake", shake), 0))
 	})
 	if once(root) {
 		sound.Play(sound.Error)

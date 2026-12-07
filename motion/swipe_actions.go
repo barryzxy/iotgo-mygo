@@ -39,17 +39,14 @@ func SwipeActions(actions []string, chosen *int, content func()) ui.Element {
 	return root.Children(func() {
 		ui.Row().Style(s.ColumnStart(1), s.RowStart(1), s.Justify(s.End)).Children(func() {
 			for i, a := range actions {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Width(each) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				b := ui.ButtonBase().Label(a).Style(s.Width(each), s.Align(s.Center), s.Justify(s.Center))
+				b := ui.ButtonBase().Label(a).Style(s.Width(each), s.Align(s.Center), s.Justify(s.Center)).Key(i)
 				bg := s.Palette.Surface
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				if b.Hovered() {
 					bg = s.Palette.SurfaceHover
 				}
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				kit.Press(b.Background(bg)).Children(func() { ui.Text(a) })
+				kit.Press(b.Style(s.Background(bg))).Children(func() { ui.Text(a) })
 				if kit.Clicked(b, sound.Tap) {
 					*chosen, *drag, *shut = i, ui.Point{}, true
 					root.SetChanged()

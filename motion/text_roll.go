@@ -107,7 +107,7 @@ func TextRoll(text string, o TextRollOptions) ui.Element {
 // rollFace draws one rolling glyph face at a vertical offset and opacity.
 func rollFace(ch string, w, lineH, fs float32, fw int, col s.Color, dy, op float32, key string) {
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-	ui.Box().Key(key).Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(w), s.Height(lineH), s.Align(s.Center), s.Justify(s.Center), s.Opacity(op)).Translate(0, dy).Children(func() {
+	ui.Box().Key(key).Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(w), s.Height(lineH), s.Align(s.Center), s.Justify(s.Center), s.Opacity(op)).Style(s.Translate(0, dy)).Children(func() {
 		ui.Text(ch).Style(s.FontSize(fs), s.FontWeight(s.Weight(fw)), s.TextColor(col), s.SingleLine(true))
 	})
 }

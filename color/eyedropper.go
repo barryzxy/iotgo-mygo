@@ -23,7 +23,7 @@ func Eyedropper(label string, colors []s.Color, value *s.Color) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(3)), s.Align(s.Center))
 	return root.Children(func() {
-		strip := kit.Press(ui.ButtonBase().Label(label).Size(w, h).Style(s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Cursor(s.CursorCrosshair)))
+		strip := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(w), s.Height(h)).Style(s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Cursor(s.CursorCrosshair)))
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		at := ui.Local(strip, "at", func() int { return 0 })
 		*at = min(*at, len(colors)-1)
@@ -59,7 +59,7 @@ func Eyedropper(label string, colors []s.Color, value *s.Color) ui.Element {
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		k := 1 + 0.1*loupe.AnimateTo("hot", unit(focus), ui.Bouncy)
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		loupe.Scale(k, k)
+		loupe.Style(s.ScaleX(k), s.ScaleY(k))
 		swatch(*value, t.Space(6), t.Space(6))
 	})
 }

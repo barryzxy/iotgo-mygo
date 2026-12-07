@@ -50,10 +50,7 @@ func Plan(label string, steps []PlanStep, o PlanOptions) ui.Element {
 		})
 		ui.Column().Style(style.Width(style.Fill)).Children(func() {
 			for i, s := range steps {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Stretch)).Role(ui.RoleListItem).Label(s.Title)
+				row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Stretch)).Role(ui.RoleListItem).Label(s.Title).Key(i)
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(row, style.Transform{Y: t.Space(1.5)}, time.Duration(i)*40*time.Millisecond)
 				row.Children(func() {
@@ -64,7 +61,7 @@ func Plan(label string, steps []PlanStep, o PlanOptions) ui.Element {
 							rail := ui.Box().Style(style.Width(2), style.Grow(1), style.MinHeight(t.Space(3)), style.Radius(1))
 							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 							// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-							rail.Background(rail.AnimateColor("rail", t.Border.Mix(t.Success, unit(s.State == StepDone)), ui.Smooth))
+							rail.Style(style.Background(rail.AnimateColor("rail", t.Border.Mix(t.Success, unit(s.State == StepDone)), ui.Smooth)))
 						}
 					})
 					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -74,13 +71,13 @@ func Plan(label string, steps []PlanStep, o PlanOptions) ui.Element {
 						switch s.State {
 						case StepRunning:
 							// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-							title.Bold()
+							title.Style(style.FontWeight(style.Bold))
 						case StepDone:
 							// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-							title.TextColor(style.Palette.TextMuted)
+							title.Style(style.TextColor(style.Palette.TextMuted))
 						case StepFailed:
 							// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-							title.TextColor(style.Palette.Danger)
+							title.Style(style.TextColor(style.Palette.Danger))
 						}
 						if s.Detail != "" {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

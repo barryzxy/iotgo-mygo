@@ -46,7 +46,7 @@ func Compass(heading float64, o CompassOptions) ui.Element {
 	angle := root.AnimateTo("needle", float32(*shown), ui.Smooth)
 	size := t.Space(40)
 	return root.Children(func() {
-		dial := ui.Box().Size(size, size).Style(s.NoShrink(true), s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.08)}))
+		dial := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true), s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.08)}))
 		dial.Draw(func(p *ui.Painter, r ui.Rect) {
 			cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/2
 			for i := range 36 {
@@ -87,7 +87,7 @@ func Compass(heading float64, o CompassOptions) ui.Element {
 				}
 				// TODO(mygo 1.0): .Left(size*xy[0] - w/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Top(size*xy[1] - w/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Box().Style(s.Position(s.Absolute), s.Left(size*xy[0]-w/2), s.Top(size*xy[1]-w/2), s.Align(s.Center), s.Justify(s.Center)).Size(w, w).Children(func() {
+				ui.Box().Style(s.Position(s.Absolute), s.Left(size*xy[0]-w/2), s.Top(size*xy[1]-w/2), s.Align(s.Center), s.Justify(s.Center)).Style(s.Width(w), s.Height(w)).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Points[i*2]).Style(s.FontSize(t.Rem(0.74)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true), s.SingleLine(true))
 				})

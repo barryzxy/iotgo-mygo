@@ -30,11 +30,11 @@ func Bookmark(saved *bool, o BookmarkOptions) ui.Element {
 	hover := unit(root.Hovered())
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	root.Background(root.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, hover).Mix(s.Palette.Accent.Alpha(0.12), unit(*saved)), ui.Snappy))
+	root.Style(s.Background(root.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, hover).Mix(s.Palette.Accent.Alpha(0.12), unit(*saved)), ui.Snappy)))
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-	root.Border(1, root.AnimateColor("line", t.Border.Mix(s.Palette.Accent.Alpha(0.5), unit(*saved)), ui.Snappy))
+	root.Style(s.BorderWidth(1), s.BorderColor(root.AnimateColor("line", t.Border.Mix(s.Palette.Accent.Alpha(0.5), unit(*saved)), ui.Snappy)))
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	root.TextColor(root.AnimateColor("ink", t.Text.Mix(t.Accent, unit(*saved)), ui.Snappy))
+	root.Style(s.TextColor(root.AnimateColor("ink", t.Text.Mix(t.Accent, unit(*saved)), ui.Snappy)))
 	root.Children(func() {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(*saved)

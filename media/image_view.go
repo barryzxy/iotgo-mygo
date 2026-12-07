@@ -31,17 +31,11 @@ func ImageView(label string, image *ui.Bitmap, o ImageViewOptions) ui.Element {
 		Role(ui.RoleImage).Label(label)
 	return root.Children(func() {
 		if image == nil {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("wait")
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-			// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-			// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 			feedback.Skeleton().Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.Height(s.Fill), s.Radius(0)).
-				Transition(ui.ElementTransition{Duration: 250 * time.Millisecond, Exit: &ui.Motion{}})
+				Transition(ui.ElementTransition{Duration: 250 * time.Millisecond, Exit: &ui.Motion{}}).Key("wait")
 			return
 		}
-		c.Key("image")
-		img := ui.Image(image).Fit(o.Fit).Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.Height(s.Fill))
+		img := ui.Image(image).Fit(o.Fit).Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.Height(s.Fill)).Key("image")
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(img, s.Transform{Scale: 1.02}, 0)
 	})

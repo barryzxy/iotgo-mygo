@@ -23,5 +23,5 @@ func EmojiBurst(emoji string) ui.Element {
 		{At: 260 * time.Millisecond, Value: 1, Ease: ui.EaseOut},
 	})
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-	return root.Scale(k, k)
+	return root.Style(s.ScaleX(k), s.ScaleY(k))
 }

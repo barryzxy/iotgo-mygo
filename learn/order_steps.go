@@ -57,10 +57,7 @@ func OrderSteps(steps *[]string, correct []string, o OrderStepsOptions) ui.Eleme
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, s := range *steps {
 				good := s == correct[i]
-				c.Key(strconv.Quote(s))
-				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center), style.Padding(t.Space(2), t.Space(2.5)), style.Radius(t.Radius), style.Cursor(style.CursorGrab), ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true})).Label(s).Focusable().Drag(stepDrag{list: *id, from: i})
+				row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center), style.Padding(t.Space(2), t.Space(2.5)), style.Radius(t.Radius), style.Cursor(style.CursorGrab), ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true})).Label(s).Focusable().Drag(stepDrag{list: *id, from: i}).Key(strconv.Quote(s))
 
 				// TODO(mygo 1.0): ui.DragOver is gone: use el.OnDragOver(func(v T, over bool) { … })
 				_, over := ui.DragOver[stepDrag](row)
@@ -71,16 +68,16 @@ func OrderSteps(steps *[]string, correct []string, o OrderStepsOptions) ui.Eleme
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())).Mix(style.Palette.Accent.Alpha(0.12), unit(over)), ui.Snappy))
+				row.Style(style.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())).Mix(style.Palette.Accent.Alpha(0.12), unit(over)), ui.Snappy)))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				row.Border(1, row.AnimateColor("line", ink.Mix(t.Accent, unit(over)), ui.Snappy))
+				row.Style(style.BorderWidth(1), style.BorderColor(row.AnimateColor("line", ink.Mix(t.Accent, unit(over)), ui.Snappy)))
 				kit.Stagger(list, row, i).Children(func() {
 					glyph("grip-vertical", 16).Style(style.TextColor(style.Palette.TextMuted))
-					badge := ui.Box().Size(t.Space(6), t.Space(6)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999))
+					badge := ui.Box().Style(style.Width(t.Space(6)), style.Height(t.Space(6))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999))
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					badge.Background(badge.AnimateColor("bg", t.SurfaceHover.Mix(t.Success, unit(good)), ui.Snappy))
+					badge.Style(style.Background(badge.AnimateColor("bg", t.SurfaceHover.Mix(t.Success, unit(good)), ui.Snappy)))
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-					badge.TextColor(badge.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(good)), ui.Snappy))
+					badge.Style(style.TextColor(badge.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(good)), ui.Snappy)))
 					badge.Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(fmt.Sprint(i+1)).Style(style.FontSize(t.Rem(0.72)), style.FontWeight(style.Bold), style.NoShrink(true))

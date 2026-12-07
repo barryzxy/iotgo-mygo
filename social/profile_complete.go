@@ -45,7 +45,7 @@ func ProfileComplete(steps []ProfileStep, o ProfileCompleteOptions) ui.Element {
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(3.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3.5))).Children(func() {
-			meter := ui.Box().Size(t.Space(14), t.Space(14)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
+			meter := ui.Box().Style(s.Width(t.Space(14)), s.Height(t.Space(14))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			fill := meter.AnimateTo("fill", share, ui.Smooth)
 			meter.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
@@ -78,14 +78,11 @@ func ProfileComplete(steps []ProfileStep, o ProfileCompleteOptions) ui.Element {
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(0, t.Space(1.5), t.Space(1.5), t.Space(1.5)))
 		list.Children(func() {
 			for i, step := range steps {
-				c.Key(step.ID)
-				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius))
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius)).Key(step.ID)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered() && !step.Done)), ui.Snappy))
+				row.Style(s.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered() && !step.Done)), ui.Snappy)))
 				kit.Stagger(list, row, i).Children(func() {
 					mark, ink := "circle", s.Palette.TextMuted
 					if step.Done {
@@ -97,7 +94,7 @@ func ProfileComplete(steps []ProfileStep, o ProfileCompleteOptions) ui.Element {
 					if step.Done {
 						// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						title.TextColor(s.Palette.TextMuted).Strikethrough()
+						title.Style(s.TextColor(s.Palette.TextMuted)).Strikethrough()
 					} else {
 						glyph("chevron-right", 16).Style(s.TextColor(s.Palette.TextMuted))
 					}

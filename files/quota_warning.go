@@ -35,7 +35,7 @@ func QuotaWarning(used, total int64, upgraded *bool, o QuotaWarningOptions) (roo
 	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Padding(t.Space(3)), s.Radius(t.Radius)).Role(ui.RoleStatus).Label(o.Title)
-	root.Background(root.AnimateColor("bg", ink.Alpha(0.08), ui.Smooth)).Border(1, root.AnimateColor("line", ink.Alpha(0.4), ui.Smooth))
+	root.Style(s.Background(root.AnimateColor("bg", ink.Alpha(0.08), ui.Smooth))).Style(s.BorderWidth(1), s.BorderColor(root.AnimateColor("line", ink.Alpha(0.4), ui.Smooth)))
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: -t.Space(2)}, 0)
 	root.Children(func() {
@@ -46,8 +46,10 @@ func QuotaWarning(used, total int64, upgraded *bool, o QuotaWarningOptions) (roo
 				glyph = "circle-check"
 			}
 			// TODO(mygo 1.0): .Background(ink.Alpha(0.16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Size(t.Space(9), t.Space(9)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.16)), s.TextColor(ink)).
-				Children(func() { ui.Icon(icon.Must(glyph)).Size(18, 18).ContentTransition(ui.ContentTransition{}) })
+			ui.Box().Style(s.Width(t.Space(9)), s.Height(t.Space(9))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.16)), s.TextColor(ink)).
+				Children(func() {
+					ui.Icon(icon.Must(glyph)).Style(s.Width(18), s.Height(18)).ContentTransition(ui.ContentTransition{})
+				})
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 				title := o.Title
@@ -71,12 +73,8 @@ func QuotaWarning(used, total int64, upgraded *bool, o QuotaWarningOptions) (roo
 			})
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if !*upgraded {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key("upgrade")
-				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-				upgrade = kit.Press(ui.ButtonBase().Label(o.Upgrade).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))).Transition(kit.Pop)
-				upgrade.Background(upgrade.AnimateColor("bg", t.Warning.Mix(t.Text, 0.15*unit(upgrade.Hovered())), ui.Snappy)).TextColor(s.Palette.Background).
+				upgrade = kit.Press(ui.ButtonBase().Label(o.Upgrade).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))).Transition(kit.Pop).Key("upgrade")
+				upgrade.Style(s.Background(upgrade.AnimateColor("bg", t.Warning.Mix(t.Text, 0.15*unit(upgrade.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.Background)).
 					Children(func() { ui.Text(o.Upgrade).Style(s.FontWeight(s.Bold), s.NoShrink(true)) })
 			}
 		})

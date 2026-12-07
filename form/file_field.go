@@ -34,10 +34,10 @@ func FileField(label string, path *string, o FileFieldOptions) (root, browse ui.
 	if root.FileDragOver() {
 		border = s.Palette.Accent
 	}
-	root.Border(1, root.AnimateColor("border", border, ui.Snappy))
+	root.Style(s.BorderWidth(1), s.BorderColor(root.AnimateColor("border", border, ui.Snappy)))
 	take(root, path, root.DroppedFiles(), "FileField")
 	root.Children(func() {
-		ui.Icon(icon.Must("paperclip")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+		ui.Icon(icon.Must("paperclip")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if *path == "" {
 			ui.Text(o.Empty).Style(s.Grow(1), s.SingleLine(true), s.TextColor(s.Palette.TextMuted)).ContentTransition(ui.ContentTransition{})

@@ -45,18 +45,14 @@ func SharedMove(items []string, open *int, detail func(i int), o SharedMoveOptio
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if *open < 0 {
 			for i, s := range items {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-				row := ui.ButtonBase().Label(s).Style(style.Padding(t.Space(3)), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Transition(fly(i))
+				row := ui.ButtonBase().Label(s).Style(style.Padding(t.Space(3)), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Transition(fly(i)).Key(i)
 				bg := style.Palette.Surface
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				if row.Hovered() {
 					bg = style.Palette.SurfaceHover
 				}
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				kit.Press(row.Background(bg)).Children(func() { ui.Text(s) })
+				kit.Press(row.Style(style.Background(bg))).Children(func() { ui.Text(s) })
 				if kit.Clicked(row, sound.Open) {
 					*open = i
 					root.SetChanged()

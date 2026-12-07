@@ -32,14 +32,10 @@ func Upcoming(events []Event, o UpcomingOptions) ui.Element {
 		body.Children(func() {
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if len(list) == 0 {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key("empty")
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				empty := ui.Column().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(2)), s.Padding(t.Space(6)), s.TextColor(s.Palette.TextMuted))
+				empty := ui.Column().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(2)), s.Padding(t.Space(6)), s.TextColor(s.Palette.TextMuted)).Key("empty")
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(empty, s.Transform{Y: t.Space(1)}, 0).Children(func() {
-					ui.Icon(icon.Must("calendar-x")).Size(24, 24)
+					ui.Icon(icon.Must("calendar-x")).Style(s.Width(24), s.Height(24))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Empty).Style(s.FontSize(t.Rem(0.85)))
 				})
@@ -55,7 +51,6 @@ func Upcoming(events []Event, o UpcomingOptions) ui.Element {
 					end++
 				}
 				lo, hi := i, end
-				c.Key(first.Format("2006-01-02"))
 				ui.Column().Style(s.Width(s.Fill)).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -67,7 +62,7 @@ func Upcoming(events []Event, o UpcomingOptions) ui.Element {
 							upcomingRow(body, e, loc, lo+k)
 						}
 					})
-				})
+				}).Key(first.Format("2006-01-02"))
 				i = end
 			}
 		})
@@ -86,7 +81,7 @@ func upcomingRow(list ui.Element, e Event, loc *time.Location, i int) {
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	row.Background(row.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.6*unit(row.Hovered())), ui.Snappy))
+	row.Style(s.Background(row.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.6*unit(row.Hovered())), ui.Snappy)))
 	kit.Stagger(list, row, i).Children(func() {
 		// TODO(mygo 1.0): .Width(t.Space(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(t.Space(12)), s.NoShrink(true)).Children(func() {

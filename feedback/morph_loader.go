@@ -18,7 +18,7 @@ func MorphLoader(label string) ui.Element {
 	}
 	t := c.Theme()
 	size := t.Space(6)
-	return ui.Box().Size(size, size).Style(s.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
+	return ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
 		p.AnimationFrame()
 		cx, cy, half := r.X+r.W/2, r.Y+r.H/2, r.W/2
 		// Inset so the turning square's diagonal never leaves the box.

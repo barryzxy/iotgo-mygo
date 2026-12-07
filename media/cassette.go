@@ -24,7 +24,7 @@ func Cassette(label, title string, playing bool, o CassetteOptions) ui.Element {
 	t := c.Theme()
 	size("Cassette", label, &o.Width, t.Space(64))
 	w, h := o.Width, o.Width*0.62
-	root := ui.Box().Size(w, h).Style(s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Role(ui.RoleImage).Label(label)
+	root := ui.Box().Style(s.Width(w), s.Height(h)).Style(s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Role(ui.RoleImage).Label(label)
 	turn := float64(spin(root, playing, 0.8))
 	root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 		p.Fill(ui.Rect{X: r.X + r.W*0.08, Y: r.Y + r.H*0.1, W: r.W * 0.84, H: r.H * 0.52}, s.Palette.Background, t.Radius)

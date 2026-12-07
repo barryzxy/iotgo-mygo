@@ -30,7 +30,7 @@ func Notification(notice Notice, opened *bool) ui.Element {
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	root.Background(root.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(root.Hovered())).Mix(s.Palette.Accent.Alpha(0.05), unit(!*opened)), ui.Snappy))
+	root.Style(s.Background(root.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(root.Hovered())).Mix(s.Palette.Accent.Alpha(0.05), unit(!*opened)), ui.Snappy)))
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -43,7 +43,7 @@ func Notification(notice Notice, opened *bool) ui.Element {
 				text := ui.Text(notice.Text).Style(s.FontSize(t.Rem(0.85)), s.Width(s.Fill))
 				if !*opened {
 					// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-					text.Bold()
+					text.Style(s.FontWeight(s.Bold))
 				}
 				if notice.Detail != "" {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -54,10 +54,10 @@ func Notification(notice Notice, opened *bool) ui.Element {
 			})
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(s.NoShrink(true), s.Padding(t.Space(1), 0, 0, 0)).Children(func() {
-				dot := ui.Box().Size(t.Space(2), t.Space(2)).Style(s.Radius(999))
+				dot := ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.Radius(999))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				dot.Background(dot.AnimateColor("dot", s.Palette.Accent.Alpha(unit(!*opened)), ui.Snappy))
+				dot.Style(s.Background(dot.AnimateColor("dot", s.Palette.Accent.Alpha(unit(!*opened)), ui.Snappy)))
 			})
 		})
 	})

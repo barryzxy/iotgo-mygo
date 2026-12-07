@@ -43,10 +43,7 @@ func DataExport(status *ExportStatus, progress float64, o DataExportOptions) ui.
 	root := card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5))).Role(ui.RoleGroup)
 	root.Children(func() {
 		head("database", o.Title, o.Note)
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(*status)
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		state := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)))
+		state := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Key(*status)
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(state, s.Transform{Y: t.Space(1)}, 0).Children(func() {
 			// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

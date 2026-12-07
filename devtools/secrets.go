@@ -50,23 +50,17 @@ func Secrets(secrets []Secret, o SecretsOptions) ui.Element {
 			}
 			for i, s := range secrets {
 				open := (*shown)[s.Name]
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(s.Name)
-				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(2)), style.Radius(t.Radius))
+				row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(2)), style.Radius(t.Radius)).Key(s.Name)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())), ui.Snappy))
+				row.Style(style.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())), ui.Snappy)))
 				kit.Stagger(list, row, i).Children(func() {
 					ink, mark := style.Palette.TextMuted, "lock"
 					if open {
 						ink, mark = style.Palette.Warning, "lock-open"
 					}
-					c.Key(open)
-					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-					kit.Arrive(tile(mark, ink, t.Space(8)), style.Transform{Scale: 0.8}, 0)
+					kit.Arrive(tile(mark, ink, t.Space(8)), style.Transform{Scale: 0.8}, 0).Key(open)
 					// TODO(mygo 1.0): .Gap(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.75))).Children(func() {
 						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -84,24 +78,22 @@ func Secrets(secrets []Secret, o SecretsOptions) ui.Element {
 						if open {
 							value = s.Value
 						}
-						c.Key(open)
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						v := ui.Text(value).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
+						v := ui.Text(value).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true)).Key(open)
 						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 						kit.Arrive(v, style.Transform{X: -t.Space(1)}, 0)
 						if !open {
 							// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-							v.TextColor(style.Palette.TextMuted)
+							v.Style(style.TextColor(style.Palette.TextMuted))
 						}
 					})
 					label := fmt.Sprintf(o.Reveal, s.Name)
 					if open {
 						label = fmt.Sprintf(o.Hide, s.Name)
 					}
-					b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(8), t.Space(8)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.NoShrink(true)).Checked(open))
+					b := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.NoShrink(true)).Checked(open))
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(style.Palette.Warning.Alpha(0.15), unit(open)), ui.Snappy))
+					b.Style(style.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(style.Palette.Warning.Alpha(0.15), unit(open)), ui.Snappy)))
 					b.Children(func() {
 						eye := "eye"
 						if open {

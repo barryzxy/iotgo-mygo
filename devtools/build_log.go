@@ -76,9 +76,7 @@ func BuildLog(steps []BuildStep, o BuildLogOptions) ui.Element {
 					shown = s.State == StepFailed
 				}
 				shown = shown && len(s.Lines) > 0
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(s.Name)
-				step := ui.Column().Style(style.Width(style.Fill))
+				step := ui.Column().Style(style.Width(style.Fill)).Key(s.Name)
 				kit.Stagger(list, step, i).Children(func() {
 					head := func() {
 						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -111,7 +109,7 @@ func BuildLog(steps []BuildStep, o BuildLogOptions) ui.Element {
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
+					b.Style(style.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy)))
 					b.Children(head)
 					// TODO(mygo 1.0): this handler changes (*open)[s.Name], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 					b.OnClick(func() {

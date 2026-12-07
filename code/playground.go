@@ -40,10 +40,6 @@ func Playground(label string, st *editor.State, output *string, onRun func(code 
 		c.Key("view")
 		editor.View(st).Height(o.Height).FillWidth()
 		watchEditor(root, st, "Playground")
-		c.Key("output")
-		// TODO(mygo 1.0): .Height(o.OutputHeight) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Background(bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .TextColor(fg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Height(o.OutputHeight), s.Background(bg), s.TextColor(fg), s.Overflow(s.Clip)).Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -64,14 +60,11 @@ func Playground(label string, st *editor.State, output *string, onRun func(code 
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.ScrollView().Style(s.Width(s.Fill), s.Grow(1), s.Padding(t.Space(2), t.Space(3))).Children(func() {
 				// Keyed by output: a new run fades in.
-				c.Key(*output)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(fg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				out := ui.Text(*output).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.TextColor(fg))
+				out := ui.Text(*output).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.TextColor(fg)).Key(*output)
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(out, s.Transform{Y: t.Space(1)}, 0)
 			})
-		})
+		}).Key("output")
 	})
 	if run.Clicked() {
 		src := st.Buffer.String()

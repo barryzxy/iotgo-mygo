@@ -25,7 +25,7 @@ func StarButton(on *bool, o StarButtonOptions) ui.Element {
 		o.Label = "Star"
 	}
 	t := c.Theme()
-	root := kit.Press(ui.ButtonBase().Label(o.Label).Tooltip(o.Label).Size(t.Space(10), t.Space(10)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
+	root := kit.Press(ui.ButtonBase().Label(o.Label).Tooltip(o.Label).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border), s.Background(s.Palette.
 		Surface)).Checked(*on))
 	root.Children(func() {
@@ -33,14 +33,14 @@ func StarButton(on *bool, o StarButtonOptions) ui.Element {
 		if *on {
 			glyph = icon.Filled("star")
 		}
-		star := ui.Icon(glyph).Size(theme.IconSizePx, theme.IconSizePx)
+		star := ui.Icon(glyph).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 		if *on {
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			star.TextColor(s.Palette.Warning)
+			star.Style(s.TextColor(s.Palette.Warning))
 		}
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		star.Rotate(star.AnimateTo("turn", 180*unit(*on), ui.Snappy)).ContentTransition(ui.ContentTransition{})
+		star.Style(s.Rotate(star.AnimateTo("turn", 180*unit(*on), ui.Snappy))).ContentTransition(ui.ContentTransition{})
 	})
 	// TODO(mygo 1.0): this handler changes *on, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	root.OnClick(func() {

@@ -52,11 +52,8 @@ func Population(label string, groups []string, left, right Series, at *int, o Po
 			for i, gr := range groups {
 				tip := fmt.Sprintf("%s: %s %s, %s %s", gr, names[0], f(vals[0][i]), names[1], f(vals[1][i]))
 				band := y.Band(len(groups) - 1 - i)
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(fmt.Sprint("l.", i))
-				mark(root, at, i, x.Span(-vals[0][i]*g, 0), band, tone(t, 0), tip, "Population")
-				c.Key(fmt.Sprint("r.", i))
-				mark(root, at, i, x.Span(0, vals[1][i]*g), band, tone(t, 1), tip, "Population")
+				mark(root, at, i, x.Span(-vals[0][i]*g, 0), band, tone(t, 0), tip, "Population").Key(fmt.Sprint("l.", i))
+				mark(root, at, i, x.Span(0, vals[1][i]*g), band, tone(t, 1), tip, "Population").Key(fmt.Sprint("r.", i))
 			}
 		})
 		legend(names)

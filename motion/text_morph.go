@@ -98,7 +98,7 @@ func TextMorph(text string, o TextMorphOptions) ui.Element {
 	curXs, curW := measure(curRunes)
 	prevXs, prevW := measure(prevRunes)
 	// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
-	box.Width(tmLerp(prevW, curW, p))
+	box.Style(s.Width(tmLerp(prevW, curW, p)))
 
 	// Match shared runes by first unused occurrence, like stable char ids.
 	prevUsed := make([]bool, len(prevRunes))
@@ -129,7 +129,7 @@ func TextMorph(text string, o TextMorphOptions) ui.Element {
 				// TODO(mygo 1.0): .Left(prevXs[j]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Height(lineH) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				ui.Box().Style(s.Position(s.Absolute), s.Left(prevXs[j]), s.Top(0), s.Height(lineH), s.Align(s.Center), s.Opacity(1-p)).Scale(sc, sc).Children(func() {
+				ui.Box().Style(s.Position(s.Absolute), s.Left(prevXs[j]), s.Top(0), s.Height(lineH), s.Align(s.Center), s.Opacity(1-p)).Style(s.ScaleX(sc), s.ScaleY(sc)).Children(func() {
 					// TODO(mygo 1.0): .FontSize(o.FontSize) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .FontWeight(o.FontWeight) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .TextColor(col) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -149,7 +149,7 @@ func TextMorph(text string, o TextMorphOptions) ui.Element {
 			}
 			// TODO(mygo 1.0): .Left(x) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Height(lineH) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Style(s.Position(s.Absolute), s.Left(x), s.Top(0), s.Height(lineH), s.Align(s.Center), s.Opacity(op)).Scale(sc, sc).Children(func() {
+			ui.Box().Style(s.Position(s.Absolute), s.Left(x), s.Top(0), s.Height(lineH), s.Align(s.Center), s.Opacity(op)).Style(s.ScaleX(sc), s.ScaleY(sc)).Children(func() {
 				// TODO(mygo 1.0): .FontSize(o.FontSize) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .FontWeight(o.FontWeight) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .TextColor(col) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

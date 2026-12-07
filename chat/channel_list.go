@@ -54,12 +54,12 @@ func ChannelList(label string, channels []Channel, selected *int) ui.Element {
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Background(b.AnimateColor(fmt.Sprint("bg.", i), bg, ui.Snappy)).TextColor(b.AnimateColor(fmt.Sprint("fg.", i), fg, ui.Snappy)).
+			b.Style(s.Background(b.AnimateColor(fmt.Sprint("bg.", i), bg, ui.Snappy))).Style(s.TextColor(b.AnimateColor(fmt.Sprint("fg.", i), fg, ui.Snappy))).
 				Children(func() {
-					ui.Icon(icon.Must("hash")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+					ui.Icon(icon.Must("hash")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 					ui.Text(ch.Name).Style(s.Grow(1), s.SingleLine(true))
 					if ch.Unread > 0 {
-						dot := ui.Box().Size(t.Space(2), t.Space(2)).Style(s.Radius(999), s.Background(s.Palette.Accent))
+						dot := ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.Radius(999), s.Background(s.Palette.Accent))
 						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 						kit.Arrive(dot, s.Transform{Scale: 0.5}, 0)
 					}

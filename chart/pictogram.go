@@ -59,7 +59,7 @@ func Pictogram(label string, names []string, vs []float64, glyph string, at *int
 			hover := s.Palette.SurfaceHover.Alpha(unit(row.Hovered() || *at == i))
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			row.Background(row.AnimateColor("bg", hover, ui.Snappy)).Children(func() {
+			row.Style(s.Background(row.AnimateColor("bg", hover, ui.Snappy))).Children(func() {
 				// TODO(mygo 1.0): .Width(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(names[i]).Style(s.Width(t.Space(20)), s.NoShrink(true), s.NoWrap(true))
 				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -73,10 +73,10 @@ func Pictogram(label string, names []string, vs []float64, glyph string, at *int
 						if *at >= 0 && *at != i && k < full {
 							ink = ink.Alpha(0.4)
 						}
-						glyphBox := ui.Icon(svg).Size(t.Space(4), t.Space(4))
+						glyphBox := ui.Icon(svg).Style(s.Width(t.Space(4)), s.Height(t.Space(4)))
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						glyphBox.TextColor(glyphBox.AnimateColor("ink", ink, ui.Snappy))
+						glyphBox.Style(s.TextColor(glyphBox.AnimateColor("ink", ink, ui.Snappy)))
 						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 						kit.Arrive(glyphBox, s.Transform{Scale: 0.4}, time.Duration(k)*20*time.Millisecond)
 					}

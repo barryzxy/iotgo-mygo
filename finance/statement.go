@@ -51,9 +51,7 @@ func Statement(month string, rows []Transaction, currency string, o StatementOpt
 		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(3)))
 		list.Children(func() {
 			for i, row := range rows {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				kit.Stagger(list, txRow(row, currency), i)
+				kit.Stagger(list, txRow(row, currency), i).Key(i)
 			}
 		})
 		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -49,9 +49,6 @@ func Compare(products []Product, specs []CompareSpec, currency string) ui.Elemen
 			// TODO(mygo 1.0): .Width(lead) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(style.Width(lead), style.NoShrink(true))
 			for i, p := range products {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Gap(t.Space(1))).Children(func() {
 					if p.Image != nil {
 						ui.Image(p.Image).Fit(ui.Cover).Style(style.Width(style.Fill), style.AspectRatio(1.3), style.Radius(t.Radius))
@@ -73,9 +70,9 @@ func Compare(products []Product, specs []CompareSpec, currency string) ui.Elemen
 					price := money(p.Price, currency).Style(style.FontWeight(style.Bold))
 					if i == cheapest && ties == 0 {
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						price.TextColor(style.Palette.Success)
+						price.Style(style.TextColor(style.Palette.Success))
 					}
-				})
+				}).Key(i)
 			}
 		})
 		for i, s := range specs {
@@ -90,15 +87,13 @@ func Compare(products []Product, specs []CompareSpec, currency string) ui.Elemen
 				// TODO(mygo 1.0): .Width(lead) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(s.Name).Style(style.FontSize(t.Rem(0.8)), style.Width(lead), style.NoShrink(true), style.Wrap(true))
 				for j, v := range s.Values {
-					c.Key(j)
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					cell := ui.Text(v).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.Basis(0), style.MinWidth(0))
+					cell := ui.Text(v).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.Basis(0), style.MinWidth(0)).Key(j)
 					if same {
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						cell.TextColor(style.Palette.TextMuted)
+						cell.Style(style.TextColor(style.Palette.TextMuted))
 					} else {
 						// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-						cell.Bold()
+						cell.Style(style.FontWeight(style.Bold))
 					}
 				}
 			})

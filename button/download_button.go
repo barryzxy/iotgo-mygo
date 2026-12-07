@@ -36,7 +36,7 @@ func progressButton(label string, progress float64) ui.Element {
 	}))
 	return root.Children(func() {
 		if progress >= 1 {
-			ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+			ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 		} else {
 			ui.Text(label).Style(s.SingleLine(true))
 		}

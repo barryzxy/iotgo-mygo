@@ -64,7 +64,7 @@ func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 
 	still := c.Preferences().ReduceMotion
 	size := 2*o.Radius + radialMenuTool
-	holder := ui.Box().Size(size, size).Role(ui.RoleGroup).Label("Tool fan")
+	holder := ui.Box().Style(style.Width(size), style.Height(size)).Role(ui.RoleGroup).Label("Tool fan")
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	st := ui.Local(holder, "radial_menu", func() radialMenuState { return radialMenuState{selected: -1} })
 	since := c.Now().Sub(st.toggled)
@@ -123,11 +123,11 @@ func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 			// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Absolute is an attribute now: put s.Absolute(…) in the element's Style, given a signal or a function of the state
-			tool.Absolute().Left(x-radialMenuTool/2).Top(y-radialMenuTool/2).Size(radialMenuTool, radialMenuTool).
-				Radius(radialMenuTool/2).Background(bg).Center().Scale(s, s).Style(ui.LiveOpacity(clampf(k*1.4, 0, 1))).
+			tool.Style(style.Position(style.Absolute)).Style(style.Left(x-radialMenuTool/2)).Style(style.Top(y-radialMenuTool/2)).Style(style.Width(radialMenuTool), style.Height(radialMenuTool)).
+				Radius(radialMenuTool/2).Style(style.Background(bg)).Style(style.Align(style.Center), style.Justify(style.Center)).Style(style.ScaleX(s), style.ScaleY(s)).Style(ui.LiveOpacity(clampf(k*1.4, 0, 1))).
 				Shadow(0, 4, 12, 0, kit.Shade(0.06))
 			tool.Children(func() {
-				ui.Icon(icon.Must(items[i].Icon)).Size(18, 18).Style(style.TextColor(fg))
+				ui.Icon(icon.Must(items[i].Icon)).Style(style.Width(18), style.Height(18)).Style(style.TextColor(fg))
 			})
 			if kit.Clicked(tool, sound.Tap) {
 				st.selected, st.open, st.toggled = i, false, c.Now()
@@ -143,7 +143,7 @@ func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 		// TODO(mygo 1.0): .Top(cy - radialMenuButton/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		btn := kit.Press(ui.ButtonBase().Key("button").Label("Tool fan").Tooltip("Tool fan").
 			Style(style.Position(style.Absolute), style.Left(cx-radialMenuButton/2), style.Top(cy-radialMenuButton/2), style.Radius(radialMenuButton/2), style.Background(style.Palette.
-				Surface), style.Align(style.Center), style.Justify(style.Center)).Size(radialMenuButton, radialMenuButton))
+				Surface), style.Align(style.Center), style.Justify(style.Center)).Style(style.Width(radialMenuButton), style.Height(radialMenuButton)))
 		if kit.Clicked(btn, sound.Toggle) {
 			st.open, st.toggled = !st.open, c.Now()
 			holder.SetChanged()
@@ -155,9 +155,9 @@ func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 			// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
 			press = btn.Spring("crychic.radial.press", unit(btn.Pressed()), ui.SpringOptions{Duration: 140 * time.Millisecond})
 		}
-		btn.Scale(1-0.06*press, 1-0.06*press).Children(func() {
+		btn.Style(style.ScaleX(1-0.06*press), style.ScaleY(1-0.06*press)).Children(func() {
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			ui.Icon(icon.Must("plus")).Size(20, 20).Style(style.TextColor(style.Palette.Text)).Rotate(45 * turn)
+			ui.Icon(icon.Must("plus")).Style(style.Width(20), style.Height(20)).Style(style.TextColor(style.Palette.Text)).Style(style.Rotate(45 * turn))
 		})
 	})
 	return holder

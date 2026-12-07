@@ -47,7 +47,7 @@ func SignaturePad(o SignaturePadOptions) ui.Element {
 	drawing := ui.Local(root, "drawing", func() bool { return false })
 	completed := ui.Local(root, "completed", func() bool { return false })
 	return root.Children(func() {
-		pad := ui.Box().Size(o.Width, o.Height).Style(s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip))
+		pad := ui.Box().Style(s.Width(o.Width), s.Height(o.Height)).Style(s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip))
 		// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
 		pad.HandleInput(func(ev ui.InputEvent) bool {
 			// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
@@ -103,7 +103,7 @@ func SignaturePad(o SignaturePadOptions) ui.Element {
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		clear := ui.ButtonBase().Label(o.Clear).Style(s.Gap(t.Space(1)), s.Padding(t.Space(1), t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		kit.Press(clear).Children(func() {
-			ui.Icon(icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
+			ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			ui.Text(o.Clear)
 		})
 		if kit.Clicked(clear, sound.Close) {

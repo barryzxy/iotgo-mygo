@@ -48,14 +48,11 @@ func Throwable(label string, slot *int, o ThrowableOptions) ui.Element {
 	}
 	return root.Children(func() {
 		for i := range o.Slots {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			// TODO(mygo 1.0): .Start(step * float32(i)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Start(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.InsetStart(step*float32(i)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Size(size, size)
+			ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.InsetStart(step*float32(i)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Width(size), s.Height(size)).Key(i)
 		}
 		tile := ui.ButtonBase().Label(label).Style(s.Position(s.Absolute), s.Top(0), s.InsetStart(0), s.Radius(t.Radius), s.Align(s.Center), s.Justify(s.Center), s.Background(s.Palette.
 			Accent), s.TextColor(s.Palette.
-			AccentText)).Size(size, size).
+			AccentText)).Style(s.Width(size), s.Height(size)).
 			Draggable(drag, ui.DraggableOptions{Axis: ui.Horizontal,
 				Bounds: &ui.Rect{X: min(0, dir*span), W: span}, Snap: ui.Nearest(points...), Animation: ui.Snappy})
 		at := int(math.Round(float64(abs(drag.X) / step)))

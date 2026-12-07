@@ -29,11 +29,7 @@ func CheckboxGroup(labels []string, selected *[]string, o CheckboxGroupOptions) 
 	return root.Children(func() {
 		n := len(*selected)
 		all := n == len(labels)
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("all")
-		// TODO(mygo 1.0): ui.CheckboxBase takes a signal in 1.0, not a pointer: keep all in a *ui.Signal and pass it
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		parent := ui.CheckboxBase(&all).Label(o.AllLabel).Style(s.Gap(t.Space(2)))
+		parent := ui.CheckboxBase(&all).Label(o.AllLabel).Style(s.Gap(t.Space(2))).Key("all")
 		if n > 0 && !all {
 			// TODO(mygo 1.0): Mixed is .AccessMixed(v); a check box of three states is ui.CheckboxState(sig, label) with ui.CheckMixed
 			parent.Mixed()

@@ -55,7 +55,7 @@ func AccountCard(bank, last4 string, o AccountCardOptions) ui.Element {
 		// TODO(mygo 1.0): .Radius(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Background(t.Warning.Mix(t.AccentText, 0.35)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Border(s.Palette.AccentText.Alpha(0.35)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Box().Size(t.Space(10), t.Space(7.5)).Style(s.Radius(t.Space(1.5)), s.Background(t.Warning.Mix(t.AccentText, 0.35)), s.BorderWidth(1), s.BorderColor(s.Palette.
+		ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(7.5))).Style(s.Radius(t.Space(1.5)), s.Background(t.Warning.Mix(t.AccentText, 0.35)), s.BorderWidth(1), s.BorderColor(s.Palette.
 			AccentText.Alpha(0.35)))
 		// TODO(mygo 1.0): .FontSize(t.Rem(1.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Textf(o.Mask, last4).Style(s.Font("monospace"), s.FontSize(t.Rem(1.15)), s.NoShrink(true))

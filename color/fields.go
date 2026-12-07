@@ -18,15 +18,12 @@ func popover(anchor ui.Element, open *bool, value *s.Color) (changed bool) {
 
 // triple lays out three named number inputs.
 func triple(names [3]string, vals *[3]float64, his, steps [3]float64) (changed bool) {
-	c := ui.Current()
 	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for i := range vals {
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(i)
 		ui.Field(names[i], func() {
 			// TODO(mygo 1.0): ui.NumberInput takes a signal in 1.0, not a pointer: keep vals[i] in a *ui.Signal and pass it
 			changed = kit.Changed(ui.NumberInput(&vals[i], 0, his[i], steps[i]), sound.Tick) || changed
-		})
+		}).Key(i)
 	}
 	return changed
 }

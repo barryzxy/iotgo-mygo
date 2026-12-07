@@ -36,12 +36,12 @@ func Thinking(since time.Time, o ThinkingOptions) ui.Element {
 	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 	c.After(time.Second - took%time.Second)
 	return root.Children(func() {
-		brain := ui.Icon(icon.Must("brain")).Size(theme.IconSizePx, theme.IconSizePx).Style(style.TextColor(style.Palette.Accent))
+		brain := ui.Icon(icon.Must("brain")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.TextColor(style.Palette.Accent))
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 		ph := float64(brain.Loop("pulse", 1400*time.Millisecond, ui.Linear))
 		s := float32(1 + 0.08*math.Sin(2*math.Pi*ph))
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		brain.Scale(s, s)
+		brain.Style(style.ScaleX(s), style.ScaleY(s))
 		fx.ShinyText(o.Label)
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Numeric(fmt.Sprintf(o.Format, int64(took/time.Second))).Style(style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.TextMuted))

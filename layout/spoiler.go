@@ -55,10 +55,10 @@ func Spoiler(o SpoilerOptions, body func()) ui.Element {
 		switch {
 		case open <= 0:
 			// TODO(mygo 1.0): .MaxHeight is an attribute now: put s.MaxHeight(…) in the element's Style, given a signal or a function of the state
-			view.MaxHeight(limit)
+			view.Style(s.MaxHeight(limit))
 		case open < 1:
 			// TODO(mygo 1.0): .MaxHeight is an attribute now: put s.MaxHeight(…) in the element's Style, given a signal or a function of the state
-			view.MaxHeight(limit + max(*height-limit, 0)*open)
+			view.Style(s.MaxHeight(limit + max(*height-limit, 0)*open))
 		}
 		// The cut fades the last lines out, not slicing through one; the
 		// mask clears as the content opens and works on any surface.

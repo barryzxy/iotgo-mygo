@@ -37,11 +37,7 @@ func Playlist(label string, tracks []Track, playing *int, o PlaylistOptions) ui.
 	rows := make([]ui.Element, len(tracks))
 	root.Children(func() {
 		for i := range tracks {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			rows[i] = kit.Press(ui.ButtonBase().Label(tracks[i].Title).Style(s.Width(s.Fill), s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius)))
+			rows[i] = kit.Press(ui.ButtonBase().Label(tracks[i].Title).Style(s.Width(s.Fill), s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius))).Key(i)
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(rows[i], s.Transform{Y: t.Space(1.5)}, time.Duration(i)*30*time.Millisecond)
 		}
@@ -65,14 +61,10 @@ func Playlist(label string, tracks []Track, playing *int, o PlaylistOptions) ui.
 			// TODO(mygo 1.0): .Width(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(s.Width(t.Space(5)), s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 				if !on {
-					c.Key("n")
-					kit.Numeric(fmt.Sprint(i + 1)).Style(s.TextColor(s.Palette.TextMuted))
+					kit.Numeric(fmt.Sprint(i + 1)).Style(s.TextColor(s.Palette.TextMuted)).Key("n")
 					return
 				}
-				c.Key("eq")
-				// TODO(mygo 1.0): .Height(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				eq := ui.Row().Style(s.Height(t.Space(4)), s.Gap(t.Space(0.5)), s.Align(s.End))
+				eq := ui.Row().Style(s.Height(t.Space(4)), s.Gap(t.Space(0.5)), s.Align(s.End)).Key("eq")
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 				ph := float64(eq.Loop("eq", 900*time.Millisecond, ui.Linear))
 				eq.Children(func() {

@@ -39,12 +39,10 @@ func AvatarGroup(names []string, o AvatarGroupOptions) ui.Element {
 	return root.Children(func() {
 		shown := min(o.Max, len(names))
 		for i, name := range names[:shown] {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			a := avatarCircle(name, nil, t.Space(8)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Background))
+			a := avatarCircle(name, nil, t.Space(8)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Background)).Key(i)
 			if i > 0 {
 				// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-				a.Margin(0, 0, 0, overlap)
+				a.Style(s.Margin(0, 0, 0, overlap))
 			}
 		}
 		if len(names) > shown {

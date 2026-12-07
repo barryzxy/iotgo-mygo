@@ -37,19 +37,13 @@ func InfiniteList(label string, count int, loading bool, item func(i int), more 
 		body = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(t.Space(2)))
 		body.Children(func() {
 			for i := range count {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-				ui.Column().Style(s.Width(s.Fill)).Transition(kit.Enter).Children(func() { item(i) })
+				ui.Column().Style(s.Width(s.Fill)).Transition(kit.Enter).Children(func() { item(i) }).Key(i)
 			}
 			if loading {
-				c.Key("loading")
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(2)), s.Align(s.Center)).Transition(kit.Enter).Children(func() {
 					feedback.Spinner(o.Loading, feedback.SpinnerOptions{})
 					kit.Muted(o.Loading)
-				})
+				}).Key("loading")
 			}
 		})
 	})

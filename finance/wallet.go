@@ -84,16 +84,13 @@ func Wallet(coins []Coin, currency string, sent *int, o WalletOptions) ui.Elemen
 							Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
 					})
 					if *sent == i {
-						c.Key("sent")
-						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-						kit.Arrive(kit.Chip(o.Sent, s.Palette.Success), s.Transform{Scale: 0.8}, 0)
+						kit.Arrive(kit.Chip(o.Sent, s.Palette.Success), s.Transform{Scale: 0.8}, 0).Key("sent")
 					}
-					c.Key("send")
-					send = kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.SendFor, coin.Symbol)).Tooltip(o.Send).
-						Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border)))
-					send.Background(send.AnimateColor("bg", s.Palette.Accent.Alpha(0.12*unit(send.Hovered())), ui.Snappy)).
-						TextColor(send.AnimateColor("ink", t.Text.Mix(t.Accent, unit(send.Hovered())), ui.Snappy))
-					send.Children(func() { ui.Icon(icon.Must("send")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
+					send = kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.SendFor, coin.Symbol)).Tooltip(o.Send).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border))).Key("send")
+					send.Style(s.Background(send.AnimateColor("bg", s.Palette.Accent.Alpha(0.12*unit(send.Hovered())), ui.Snappy))).Style(s.TextColor(send.AnimateColor("ink", t.Text.Mix(t.Accent, unit(send.Hovered())), ui.Snappy)))
+					send.Children(func() {
+						ui.Icon(icon.Must("send")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
+					})
 				})
 				if send.Clicked() {
 					*sent = i

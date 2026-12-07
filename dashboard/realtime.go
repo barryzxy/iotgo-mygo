@@ -38,7 +38,7 @@ func Realtime(count int, o RealtimeOptions) ui.Element {
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-			dot := ui.Box().Size(t.Space(4), t.Space(4)).Style(s.NoShrink(true))
+			dot := ui.Box().Style(s.Width(t.Space(4)), s.Height(t.Space(4))).Style(s.NoShrink(true))
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 			beat := float32(0.5 + 0.5*math.Sin(2*math.Pi*float64(dot.Loop("pulse", 1400*time.Millisecond, ui.Linear))))
 			dot.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {

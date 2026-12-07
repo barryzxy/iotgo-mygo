@@ -36,15 +36,15 @@ func Seller(name string, rating float64, followed *bool, o SellerOptions) ui.Ele
 	var b ui.Element
 	// TODO(mygo 1.0): .AlignItems is an attribute now: put s.AlignItems(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Row is an attribute now: put s.Row(…) in the element's Style, given a signal or a function of the state
-	root.Row().AlignItems(s.Center).Children(func() {
-		display.Avatar(name, o.Image).Size(t.Space(12), t.Space(12)).Style(s.NoShrink(true))
+	root.Style(s.Direction(s.Horizontal)).Style(s.Align(s.Center)).Children(func() {
+		display.Avatar(name, o.Image).Style(s.Width(t.Space(12)), s.Height(t.Space(12))).Style(s.NoShrink(true))
 		// TODO(mygo 1.0): .Gap(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.75))).Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 				ui.Text(name).Style(s.FontWeight(s.Bold), s.MinWidth(0), s.SingleLine(true))
 				if o.Verified {
-					ui.Icon(icon.Must("badge-check")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent))
+					ui.Icon(icon.Must("badge-check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent))
 				}
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -63,14 +63,14 @@ func Seller(name string, rating float64, followed *bool, o SellerOptions) ui.Ele
 			name, glyph = o.Following, "user-check"
 		}
 		b = kit.Press(ui.ButtonBase().Label(name).Style(s.Radius(999), s.NoShrink(true)).Checked(*followed))
-		b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), unit(*followed)), ui.Snappy))
-		b.Border(1, b.AnimateColor("line", t.Accent.Mix(t.Border, unit(*followed)), ui.Snappy))
-		b.TextColor(b.AnimateColor("ink", t.AccentText.Mix(t.Text, unit(*followed)), ui.Snappy))
+		b.Style(s.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), unit(*followed)), ui.Snappy)))
+		b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", t.Accent.Mix(t.Border, unit(*followed)), ui.Snappy)))
+		b.Style(s.TextColor(b.AnimateColor("ink", t.AccentText.Mix(t.Text, unit(*followed)), ui.Snappy)))
 		b.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3))).Children(func() {
-				ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).ContentTransition(ui.ContentTransition{})
+				ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).ContentTransition(ui.ContentTransition{})
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(name).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
 			})

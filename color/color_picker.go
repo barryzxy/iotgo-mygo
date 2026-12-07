@@ -31,13 +31,13 @@ func ColorPicker(label string, value *s.Color) ui.Element {
 	}
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Border(1, b.AnimateColor("edge", edge, ui.Snappy)).Expanded(*open).Children(func() {
+	b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("edge", edge, ui.Snappy))).Expanded(*open).Children(func() {
 		swatch(*value, t.Space(5), t.Space(5))
 		kit.Numeric(hexOf(*value)).ContentTransition(ui.ContentTransition{})
-		chev := ui.Icon(icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
+		chev := ui.Icon(icon.Must("chevron-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		chev.Rotate(chev.AnimateTo("turn", 180*unit(*open), ui.Snappy))
+		chev.Style(s.Rotate(chev.AnimateTo("turn", 180*unit(*open), ui.Snappy)))
 	})
 	// TODO(mygo 1.0): this handler changes *open, *from, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	b.OnClick(func() {

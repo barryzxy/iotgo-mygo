@@ -66,7 +66,7 @@ func WorldClock(zones []Zone, o WorldClockOptions) ui.Element {
 			row := ui.Row().Key(z.Name).Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), 0))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(row, s.Transform{Y: t.Space(2)}, time.Duration(i)*40*time.Millisecond).Children(func() {
-				ui.Icon(icon.Must(sky)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted)).ContentTransition(ui.ContentTransition{})
+				ui.Icon(icon.Must(sky)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted)).ContentTransition(ui.ContentTransition{})
 				ui.Column().Style(s.Grow(1)).Children(func() {
 					ui.Text(z.Name).Style(s.FontWeight(500))
 					kit.Muted(offset)

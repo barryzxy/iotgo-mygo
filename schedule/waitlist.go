@@ -52,16 +52,11 @@ func Waitlist(position int, o WaitlistOptions) ui.Element {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 			shown := min(ahead, 9)
 			for i := range shown {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Background(s.Palette.TextMuted.Alpha(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				dot := ui.Box().Size(t.Space(5), t.Space(5)).Style(s.Radius(999), s.Background(s.Palette.TextMuted.Alpha(0.25)))
+				dot := ui.Box().Style(s.Width(t.Space(5)), s.Height(t.Space(5))).Style(s.Radius(999), s.Background(s.Palette.TextMuted.Alpha(0.25))).Key(i)
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(dot, s.Transform{Scale: 0.4}, time.Duration(i)*30*time.Millisecond)
 			}
-			c.Key("you")
-			// TODO(mygo 1.0): .Border(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Size(t.Space(7), t.Space(7)).Style(s.Radius(999), s.Background(s.Palette.Accent), s.BorderWidth(t.Space(0.75)), s.BorderColor(s.Palette.Accent.Alpha(0.3)))
+			ui.Box().Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.Radius(999), s.Background(s.Palette.Accent), s.BorderWidth(t.Space(0.75)), s.BorderColor(s.Palette.Accent.Alpha(0.3))).Key("you")
 		})
 		text := fmt.Sprintf(o.Ahead, ahead)
 		if ahead == 0 {

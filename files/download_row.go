@@ -55,7 +55,7 @@ func DownloadRow(item FileItem, progress float64, speed int64, opened *bool, o D
 	root = kit.Card().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Padding(t.Space(2.5), t.Space(3))).Role(ui.RoleGroup).Label(item.Name)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, style.Transform{Y: t.Space(1)}, 0)
-	root.Row().AlignItems(style.Center).Children(func() {
+	root.Style(style.Direction(style.Horizontal)).Style(style.Align(style.Center)).Children(func() {
 		fileTile(item, t.Space(9))
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(1))).Children(func() {
@@ -69,7 +69,7 @@ func DownloadRow(item FileItem, progress float64, speed int64, opened *bool, o D
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Gap(t.Space(1)), style.Align(style.Center)).Children(func() {
 				if done {
-					ui.Icon(icon.Must("circle-check")).Size(12, 12).Style(style.TextColor(style.Palette.Success))
+					ui.Icon(icon.Must("circle-check")).Style(style.Width(12), style.Height(12)).Style(style.TextColor(style.Palette.Success))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Done).Style(style.FontSize(t.Rem(0.75)), style.TextColor(style.Palette.Success))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -102,12 +102,8 @@ func DownloadRow(item FileItem, progress float64, speed int64, opened *bool, o D
 			})
 		})
 		if done {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("open")
-			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-			open = kit.Press(ui.ButtonBase().Label(o.Open).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius))).Transition(kit.Pop)
-			open.Background(open.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(open.Hovered())), ui.Snappy)).TextColor(style.Palette.AccentText).
+			open = kit.Press(ui.ButtonBase().Label(o.Open).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius))).Transition(kit.Pop).Key("open")
+			open.Style(style.Background(open.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(open.Hovered())), ui.Snappy))).Style(style.TextColor(style.Palette.AccentText)).
 				Children(func() { ui.Text(o.Open).Style(style.FontWeight(style.Bold), style.NoShrink(true)) })
 		}
 	})

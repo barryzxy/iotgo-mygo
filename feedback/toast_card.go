@@ -21,8 +21,7 @@ type ToastCardOptions struct {
 func toastFace(e ui.Element) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	return e.Row().AlignItems(s.Start).Gap(t.Space(3)).Width(t.Space(90)).Padding(theme.InsetCard.Pad()).Radius(t.Radius+2).
-		Background(s.Palette.Background).Border(1, s.Palette.Border).Shadow(0, 6, 20, 0, kit.Shade(0.18))
+	return e.Style(s.Direction(s.Horizontal)).Style(s.Align(s.Start)).Style(s.Gap(t.Space(3))).Style(s.Width(t.Space(90))).Style(s.Padding(theme.InsetCard.Pad())).Radius(t.Radius+2).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Shadow(0, 6, 20, 0, kit.Shade(0.18))
 }
 
 // toastBody is a toast's icon, title and description.
@@ -32,7 +31,7 @@ func toastBody(tone Tone, title, body string) {
 	col, glyph := look(t, tone)
 	// TODO(mygo 1.0): .TextColor(col) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Margin(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(col), s.Margin(t.Space(0.5), 0, 0, 0))
+	ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(col), s.Margin(t.Space(0.5), 0, 0, 0))
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Column().Style(s.Grow(1), s.Gap(t.Space(1))).Children(func() {
 		ui.Text(title).Style(s.FontWeight(s.Bold))

@@ -47,13 +47,6 @@ func HashTool(label string, text *string, o HashToolOptions) (root, copy ui.Elem
 				Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
 				Border), s.Radius(t.Radius)).Children(func() {
 				ui.Box().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
-					// Keyed by digest: old fades out, new fades in.
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(digest)
-					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-					// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-					// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 					ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5))).Label(digest).
 						Transition(ui.ElementTransition{Enter: &ui.Motion{}, Exit: &ui.Motion{}}).Children(func() {
 						for i := 0; i < len(digest); i += 8 {
@@ -65,7 +58,7 @@ func HashTool(label string, text *string, o HashToolOptions) (root, copy ui.Elem
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(digest[i:i+8]).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.TextColor(ink), s.NoShrink(true))
 						}
-					})
+					}).Key(digest)
 				})
 				copy = button.CopyButton(o.Copy, digest)
 			})

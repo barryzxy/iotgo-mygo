@@ -22,7 +22,7 @@ func Scroller(content func()) (root, back, forward ui.Element) {
 	root.Children(func() {
 		arrow := func(glyph, label string, off bool) ui.Element {
 			b := ui.Button("").Label(label).Disabled(off).Children(func() {
-				ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
+				ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			})
 			return kit.Press(b)
 		}

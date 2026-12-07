@@ -24,9 +24,7 @@ func UnlockToast(title, text string, open *bool) ui.Element {
 		if !*open {
 			return
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("toast")
-		card := toastFace(ui.Row()).Style(s.Align(s.Center), s.Overflow(s.Clip)).Role(ui.RoleStatus).Label(title)
+		card := toastFace(ui.Row()).Style(s.Align(s.Center), s.Overflow(s.Clip)).Role(ui.RoleStatus).Label(title).Key("toast")
 		if once(card) {
 			sound.Play(sound.Success)
 			kit.Log("UnlockToast", "shown")
@@ -49,8 +47,8 @@ func UnlockToast(title, text string, open *bool) ui.Element {
 		}))
 		card.Children(func() {
 			// TODO(mygo 1.0): .Background(s.Palette.Warning.Alpha(0.16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Warning.Alpha(0.16)), s.TextColor(s.Palette.
-				Warning)).Children(func() { ui.Icon(icon.Must("trophy")).Size(t.Space(5), t.Space(5)) })
+			ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Warning.Alpha(0.16)), s.TextColor(s.Palette.
+				Warning)).Children(func() { ui.Icon(icon.Must("trophy")).Style(s.Width(t.Space(5)), s.Height(t.Space(5))) })
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.Gap(t.Space(0.5))).Children(func() {
 				ui.Text(title).Style(s.FontWeight(s.Bold))

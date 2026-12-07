@@ -67,7 +67,7 @@ func Metronome(label string, bpm *float64, playing *bool, o MetronomeOptions) ui
 	}
 	count()
 	return root.Children(func() {
-		body := ui.Box().Size(t.Space(24), t.Space(32)).Style(s.NoShrink(true))
+		body := ui.Box().Style(s.Width(t.Space(24)), s.Height(t.Space(32))).Style(s.NoShrink(true))
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Gap(t.Space(2))).Children(func() {
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too

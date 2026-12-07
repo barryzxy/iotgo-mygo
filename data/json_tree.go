@@ -46,8 +46,6 @@ func JSONTree(label string, value any, open *ui.Selection[string], o JSONTreeOpt
 			}
 			at = func(k string) any { i, _ := strconv.Atoi(k); return v[i] }
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(path)
 		ui.Column().Style(s.Width(s.Fill)).Children(func() {
 			branch(root, "JSONTree", fmt.Sprintf(o.Expand, key), path, depth, at != nil, open, nil, func() {
 				ui.Text(key).Style(s.FontWeight(s.Bold), s.SingleLine(true))
@@ -68,7 +66,7 @@ func JSONTree(label string, value any, open *ui.Selection[string], o JSONTreeOpt
 					}
 				})
 			}
-		})
+		}).Key(path)
 	}
 	root.Children(func() { node("$", value, "$", 0) })
 	return root

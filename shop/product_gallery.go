@@ -44,25 +44,19 @@ func ProductGallery(images []*ui.Bitmap, selected *int, o ProductGalleryOptions)
 	var prev, next ui.Element
 	root.Children(func() {
 		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface)).Children(func() {
-			// Keyed by image: the new one fades over the old.
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(*selected)
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-			// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-			// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 			ui.Image(images[*selected]).Fit(ui.Cover).Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.AspectRatio(4.0/3)).
-				Transition(ui.ElementTransition{Duration: 220 * time.Millisecond, Enter: &ui.Motion{}, Exit: &ui.Motion{}})
+				Transition(ui.ElementTransition{Duration: 220 * time.Millisecond, Enter: &ui.Motion{}, Exit: &ui.Motion{}}).Key(*selected)
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.AlignSelf(s.Center), s.Justify(s.SpaceBetween), s.Padding(0, t.Space(2))).Children(func() {
 				arrow := func(name, glyph string, off bool) ui.Element {
-					b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(9), t.Space(9)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(off)
+					b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(9)), s.Height(t.Space(9))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(off)
 					// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Background(b.AnimateColor("bg", s.Palette.Background.Alpha(0.75+0.25*unit(b.Hovered())), ui.Snappy)).
+					b.Style(s.Background(b.AnimateColor("bg", s.Palette.Background.Alpha(0.75+0.25*unit(b.Hovered())), ui.Snappy))).
 						Shadow(0, 1, 3, 0, kit.Shade(0.08))
-					return b.Children(func() { ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
+					return b.Children(func() { ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 				}
 				prev = arrow(o.Previous, "chevron-left", *selected == 0)
 				next = arrow(o.Next, "chevron-right", *selected == len(images)-1)
@@ -86,10 +80,10 @@ func ProductGallery(images []*ui.Bitmap, selected *int, o ProductGalleryOptions)
 				seen[image]++
 				on := i == *selected
 				name := fmt.Sprintf(o.Item, i+1)
-				thumb := kit.Press(ui.ButtonBase().Label(name).Size(t.Space(14), t.Space(14)).Style(s.NoShrink(true), s.Radius(t.Radius), s.Overflow(s.Clip)).Checked(on))
+				thumb := kit.Press(ui.ButtonBase().Label(name).Style(s.Width(t.Space(14)), s.Height(t.Space(14))).Style(s.NoShrink(true), s.Radius(t.Radius), s.Overflow(s.Clip)).Checked(on))
 				kit.Stagger(strip, thumb, i)
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				thumb.Border(t.Space(0.5), thumb.AnimateColor("border", s.Palette.Border.Alpha(0).Mix(t.Accent, unit(on)), ui.Snappy))
+				thumb.Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(thumb.AnimateColor("border", s.Palette.Border.Alpha(0).Mix(t.Accent, unit(on)), ui.Snappy)))
 				// Dims the image, so the thumb keeps its arrival fade.
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })

@@ -63,7 +63,6 @@ func Select[T comparable](label string, o SelectOptions[T]) ui.Element {
 
 // listedSelect is a Select whose popup lists every option.
 func listedSelect[T comparable](label string, o SelectOptions[T], text func(T) string) ui.Element {
-	c := ui.Current()
 	sel := ui.SelectBase(o.Selected)
 	shown := text(*o.Selected)
 	root := trigger(sel.Trigger.Label(label), sel.Open(), o.Width, func() { ui.Text(shown).Style(s.SingleLine(true)) })
@@ -74,9 +73,7 @@ func listedSelect[T comparable](label string, o SelectOptions[T], text func(T) s
 		panel(p)
 		optionList(func() {
 			for _, option := range o.Items {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(option)
-				item := sel.Item(option)
+				item := sel.Item(option).Key(option)
 				entry(item, text(option), option == *o.Selected, item.Highlighted())
 			}
 		})
@@ -122,10 +119,8 @@ func typedSelect[T comparable](label string, o SelectOptions[T], text func(T) st
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2)), s.Padding(t.Space(1.5), t.Space(2.5)), s.BorderColor(s.Palette.Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
-			ui.Icon(icon.Must("search")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("filter")
-			in := ui.TextInputBase(query).Placeholder(placeholder).Style(s.Grow(1)).Label(placeholder).AutoFocus()
+			ui.Icon(icon.Must("search")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
+			in := ui.TextInputBase(query).Placeholder(placeholder).Style(s.Grow(1)).Label(placeholder).AutoFocus().Key("filter")
 			// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 			if in.Submitted() && len(matches) > 0 {
 				pick, found = matches[0], true
@@ -138,8 +133,7 @@ func typedSelect[T comparable](label string, o SelectOptions[T], text func(T) st
 				kit.Muted(empty).Style(s.Padding(t.Space(1.5), t.Space(2.5))).Transition(kit.Enter)
 			}
 			for _, option := range matches {
-				c.Key(option)
-				item := ui.ButtonBase().Label(text(option)).Style(s.Justify(s.Start))
+				item := ui.ButtonBase().Label(text(option)).Style(s.Justify(s.Start)).Key(option)
 				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				entry(item, text(option), option == *o.Selected, item.Hovered()).Transition(kit.Enter)

@@ -44,17 +44,13 @@ func Recall(due [4]string, grade *int, o RecallOptions) ui.Element {
 		row.Children(func() {
 			for i, name := range o.Grades {
 				ink, on := inks[i], *grade == i
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				b := kit.Press(ui.ButtonBase().Label(name).Role(ui.RoleRadio).Checked(on).Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Direction(s.Vertical), s.Align(s.Center), s.Justify(s.Center), s.Gap(t.Space(0.5)), s.Padding(t.Space(2.5), t.Space(1)), s.Radius(t.Radius)))
+				b := kit.Press(ui.ButtonBase().Label(name).Role(ui.RoleRadio).Checked(on).Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Direction(s.Vertical), s.Align(s.Center), s.Justify(s.Center), s.Gap(t.Space(0.5)), s.Padding(t.Space(2.5), t.Space(1)), s.Radius(t.Radius))).Key(i)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Background(b.AnimateColor("bg", ink.Alpha(0.1).Mix(ink.Alpha(0.2), unit(b.Hovered())).Mix(ink, unit(on)), ui.Snappy))
+				b.Style(s.Background(b.AnimateColor("bg", ink.Alpha(0.1).Mix(ink.Alpha(0.2), unit(b.Hovered())).Mix(ink, unit(on)), ui.Snappy)))
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				b.TextColor(b.AnimateColor("ink", ink.Mix(t.AccentText, unit(on)), ui.Snappy))
+				b.Style(s.TextColor(b.AnimateColor("ink", ink.Mix(t.AccentText, unit(on)), ui.Snappy)))
 				kit.Stagger(row, b, i).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(name).Style(s.FontSize(t.Rem(0.84)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))

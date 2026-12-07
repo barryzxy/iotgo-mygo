@@ -39,16 +39,12 @@ func Awards(awards []Award, o AwardsOptions) ui.Element {
 				if mark == "" {
 					mark = "award"
 				}
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(strconv.Quote(a.Title))
-				// TODO(mygo 1.0): .Width(t.Space(32)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				badge := ui.Column().Style(s.Width(t.Space(32)), s.Gap(t.Space(1.5)), s.Align(s.Center))
+				badge := ui.Column().Style(s.Width(t.Space(32)), s.Gap(t.Space(1.5)), s.Align(s.Center)).Key(strconv.Quote(a.Title))
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(badge, s.Transform{Scale: 0.6, Rotate: -12}, time.Duration(i)*80*time.Millisecond).Children(func() {
 					// TODO(mygo 1.0): .Background(s.Palette.Warning.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Border(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Box().Size(t.Space(14), t.Space(14)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Warning.Alpha(0.12)), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.
+					ui.Box().Style(s.Width(t.Space(14)), s.Height(t.Space(14))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Warning.Alpha(0.12)), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.
 						Warning.Alpha(0.4)), s.TextColor(s.Palette.
 						Warning)).Children(func() { glyph(mark, 26) })
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

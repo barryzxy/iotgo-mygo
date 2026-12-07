@@ -49,8 +49,6 @@ func DocSidebar(sections []DocSection, current *string) ui.Element {
 	})
 	root.Children(func() {
 		for _, s := range sections {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(strconv.Quote(s.Title))
 			ui.Column().Style(style.Width(style.Fill)).Children(func() {
 				shown := (*open)[s.Title]
 				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -58,7 +56,7 @@ func DocSidebar(sections []DocSection, current *string) ui.Element {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				h.Background(h.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(h.Hovered())), ui.Snappy))
+				h.Style(style.Background(h.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(h.Hovered())), ui.Snappy)))
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				turn := h.AnimateTo("turn", unit(shown), ui.Snappy)
 				h.Children(func() {
@@ -92,14 +90,14 @@ func DocSidebar(sections []DocSection, current *string) ui.Element {
 							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 							// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 							// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-							b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
+							b.Style(style.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy)))
 							b.Children(func() {
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								// TODO(mygo 1.0): .TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(on)), ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								txt := ui.Text(page).Style(style.FontSize(t.Rem(0.8)), style.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(on)), ui.Snappy)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 								if on {
 									// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-									txt.Bold()
+									txt.Style(style.FontWeight(style.Bold))
 								}
 							})
 							// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
@@ -112,7 +110,7 @@ func DocSidebar(sections []DocSection, current *string) ui.Element {
 						}
 					})
 				})
-			})
+			}).Key(strconv.Quote(s.Title))
 		}
 	})
 	return root

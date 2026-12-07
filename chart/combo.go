@@ -45,11 +45,8 @@ func Combo(label string, labels []string, bars, line Series, at *int, o ComboOpt
 			for i, v := range bars.Values {
 				aim[i] = yl.At(line.Values[i])
 				tip := fmt.Sprintf("%s: %s "+o.Format+", %s "+o.Line, labels[i], bars.Name, v, line.Name, line.Values[i])
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(fmt.Sprint("bar.", i))
-				mark(root, at, i, x.Band(i), yb.Span(0, v*float64(g)), tone(t, 0), tip, "Combo")
-				c.Key(fmt.Sprint("dot.", i))
-				dot(root, at, i, xs[i], aim[i], t.Space(3)*g, tone(t, 1), tip, "Combo")
+				mark(root, at, i, x.Band(i), yb.Span(0, v*float64(g)), tone(t, 0), tip, "Combo").Key(fmt.Sprint("bar.", i))
+				dot(root, at, i, xs[i], aim[i], t.Space(3)*g, tone(t, 1), tip, "Combo").Key(fmt.Sprint("dot.", i))
 			}
 			ys := eased(area, "line", aim)
 			area.DrawOver(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {

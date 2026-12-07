@@ -49,13 +49,9 @@ func Metrics(metrics []Metric, o MetricsOptions) ui.Element {
 			ink := inks[i%len(inks)]
 			lo, hi := bounds("Metrics "+m.Name, m.Points)
 			first, last := m.Points[0], m.Points[len(m.Points)-1]
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(m.Name)
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			tileBox := ui.Column().Style(s.MinWidth(0), s.Gap(t.Space(1.5)), s.Padding(t.Space(3)), s.Radius(t.Radius*1.5), s.BorderWidth(1), s.BorderColor(s.Palette.
 				Border), s.Background(s.Palette.
-				Background))
+				Background)).Key(m.Name)
 			kit.Stagger(root, tileBox, i).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(m.Name).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))

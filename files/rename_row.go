@@ -37,7 +37,7 @@ func RenameRow(name *string) ui.Element {
 	}
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	root.Background(root.AnimateColor("bg", t.Background.Mix(s.Palette.Success.Alpha(0.14), unit(glow)), ui.Smooth))
+	root.Style(s.Background(root.AnimateColor("bg", t.Background.Mix(s.Palette.Success.Alpha(0.14), unit(glow)), ui.Smooth)))
 	root.Children(func() {
 		fileTile(FileItem{Name: *name}, t.Space(8))
 		edit := ui.EditableText(name).Style(s.Grow(1), s.MinWidth(0))
@@ -56,7 +56,7 @@ func RenameRow(name *string) ui.Element {
 		} else {
 			*last = *name
 		}
-		mark := ui.Icon(icon.Must("pencil")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
+		mark := ui.Icon(icon.Must("pencil")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
 		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })

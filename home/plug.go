@@ -61,9 +61,7 @@ func Plug(name string, on *bool, watts float64, o PlugOptions) ui.Element {
 					kit.Muted(o.Room).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				}
 			})
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("switch")
-			sw := toggle(fmt.Sprintf(o.Switch, name), *on)
+			sw := toggle(fmt.Sprintf(o.Switch, name), *on).Key("switch")
 			// TODO(mygo 1.0): this handler changes *on, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			sw.OnClick(func() {
 				*on = !*on

@@ -40,9 +40,7 @@ func UndoToast(message string, open *bool, o UndoToastOptions) (root, undo ui.El
 		if !*open {
 			return
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("toast")
-		card := toastFace(ui.Row()).Style(s.Align(s.Center)).Role(ui.RoleStatus).Label(message)
+		card := toastFace(ui.Row()).Style(s.Align(s.Center)).Role(ui.RoleStatus).Label(message).Key("toast")
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		ends := ui.Local(card, "ends", func() time.Time { return c.Now().Add(o.For) })
 		if !c.Now().Before(*ends) {
@@ -61,7 +59,7 @@ func UndoToast(message string, open *bool, o UndoToastOptions) (root, undo ui.El
 		kit.Arrive(card, s.Transform{Y: t.Space(4)}, 0).Transition(ui.ElementTransition{Exit: &ui.Motion{X: t.Space(10)}})
 		card.Children(func() {
 			d, w := t.Space(5), t.Space(0.5)
-			ui.Box().Size(d, d).Style(s.NoShrink(true)).Draw(func(p *ui.Painter, r ui.Rect) {
+			ui.Box().Style(s.Width(d), s.Height(d)).Style(s.NoShrink(true)).Draw(func(p *ui.Painter, r ui.Rect) {
 				left := float32(max(ends.Sub(p.Now()), 0)) / float32(o.For)
 				if left > 0 {
 					p.AnimationFrame()

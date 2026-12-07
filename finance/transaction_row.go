@@ -51,7 +51,7 @@ func txRow(row Transaction, currency string) ui.Element {
 		amount := money(row.Amount, currency).Style(s.FontWeight(s.Bold), s.NoShrink(true))
 		if row.Amount > 0 {
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			amount.TextColor(s.Palette.Success)
+			amount.Style(s.TextColor(s.Palette.Success))
 		}
 	})
 }

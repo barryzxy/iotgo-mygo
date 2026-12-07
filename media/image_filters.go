@@ -65,12 +65,9 @@ func ImageFilters(label string, image *ui.Bitmap, filter *Filter, o ImageFilters
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		strip := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).FocusGroup(ui.Horizontal).Children(func() {
 			for f := range filterCount {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(int(f))
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				b := kit.Press(ui.ButtonBase().Label(o.Names[f]).Style(s.Direction(s.Vertical), s.Gap(t.Space(1)), s.Align(s.Center), s.NoShrink(true)))
+				b := kit.Press(ui.ButtonBase().Label(o.Names[f]).Style(s.Direction(s.Vertical), s.Gap(t.Space(1)), s.Align(s.Center), s.NoShrink(true))).Key(int(f))
 				thumbs[f] = b.Children(func() {
-					ui.Box().Size(t.Space(16), t.Space(16)).Style(s.Radius(t.Radius), s.Overflow(s.Clip)).Children(func() { look(image, f) })
+					ui.Box().Style(s.Width(t.Space(16)), s.Height(t.Space(16))).Style(s.Radius(t.Radius), s.Overflow(s.Clip)).Children(func() { look(image, f) })
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Names[f]).Style(s.SingleLine(true), s.FontSize(t.Rem(0.75)))
 				})
@@ -93,12 +90,10 @@ func ImageFilters(label string, image *ui.Bitmap, filter *Filter, o ImageFilters
 			if Filter(f) == shown {
 				fg = s.Palette.Accent
 			}
-			b.Checked(Filter(f) == shown).TextColor(b.AnimateColor("fg", fg, ui.Snappy))
+			b.Checked(Filter(f) == shown).Style(s.TextColor(b.AnimateColor("fg", fg, ui.Snappy)))
 		}
 		main.Children(func() {
-			c.Key(int(shown))
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-			look(image, shown).Style(s.ColumnStart(1), s.RowStart(1)).Transition(fade)
+			look(image, shown).Style(s.ColumnStart(1), s.RowStart(1)).Transition(fade).Key(int(shown))
 		})
 	})
 }

@@ -73,5 +73,5 @@ func TiltCard(content func(), o TiltCardOptions) ui.Element {
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 	// TODO(mygo 1.0): 3D transforms are attributes in 1.0 (s.RotateY), with s.Perspective
 	// TODO(mygo 1.0): 3D transforms are attributes in 1.0 (s.RotateX), with s.Perspective
-	return root.RotateX(arx).RotateY(ary).Scale(asc, asc).Perspective(o.Perspective).Children(content)
+	return root.RotateX(arx).RotateY(ary).Style(s.ScaleX(asc), s.ScaleY(asc)).Perspective(o.Perspective).Children(content)
 }

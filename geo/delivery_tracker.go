@@ -33,10 +33,7 @@ func DeliveryTracker(route []Point, progress float64, o DeliveryTrackerOptions) 
 	t := c.Theme()
 	root := card().Style(s.Overflow(s.Clip)).Role(ui.RoleGroup)
 	return root.Children(func() {
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("map")
-		// TODO(mygo 1.0): .Height(t.Space(44)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		m := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(44)))
+		m := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(44))).Key("map")
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		done := m.AnimateTo("done", float32(progress), ui.Smooth)
 		m.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
@@ -76,13 +73,10 @@ func DeliveryTracker(route []Point, progress float64, o DeliveryTrackerOptions) 
 			var core ui.Path
 			p.FillPath(core.Circle(x, y, t.Space(1.6)), s.Palette.Accent)
 		}))
-		c.Key("courier")
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3), t.Space(4))).Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
-				display.Avatar(o.Courier, o.Photo).Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true))
+				display.Avatar(o.Courier, o.Photo).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true))
 				// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.25))).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -105,6 +99,6 @@ func DeliveryTracker(route []Point, progress float64, o DeliveryTrackerOptions) 
 					p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * done, H: r.H}, t.Accent.Mix(t.Success, unit(progress == 1)), r.H/2)
 				}
 			})
-		})
+		}).Key("courier")
 	})
 }

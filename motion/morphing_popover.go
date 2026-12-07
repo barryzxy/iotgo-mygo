@@ -40,7 +40,7 @@ func MorphingPopover(open *bool, triggerLabel string, content func(), o Morphing
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if trigger.Hovered() {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		trigger.Background(s.Palette.SurfaceHover)
+		trigger.Style(s.Background(s.Palette.SurfaceHover))
 	}
 	// PopoverBase writes to the open pointer, so always hand it a valid one:
 	// a nil host falls back to internal state kept on the trigger.
@@ -73,11 +73,9 @@ func MorphingPopover(open *bool, triggerLabel string, content func(), o Morphing
 				Mass:      orFloat(o.Mass, 0.65),
 			}), 0, 1)
 		}
-		panel.Width(o.Width).Radius(o.Radius).
-			Background(s.Palette.Surface).Border(1, s.Palette.Border).Padding(14).
+		panel.Style(s.Width(o.Width)).Radius(o.Radius).Style(s.Background(s.Palette.Surface)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Padding(14)).
 			Shadow(0, 12, 32, -8, shadowInk(t)).
-			Style(ui.LiveOpacity(p)).Scale(0.90+0.10*p, 0.90+0.10*p).
-			Translate(0, (1-p)*-6).
+			Style(ui.LiveOpacity(p)).Style(s.ScaleX(0.90+0.10*p), s.ScaleY(0.90+0.10*p)).Style(s.Translate(0, (1-p)*-6)).
 			Children(func() {
 				if content != nil {
 					content()

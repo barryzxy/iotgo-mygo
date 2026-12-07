@@ -26,7 +26,7 @@ func DotBadge(o DotBadgeOptions, content func()) ui.Element {
 		// TODO(mygo 1.0): .Right(-t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Background(o.Color) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		dot := ui.Box().Style(s.Position(s.Absolute), s.Top(-t.Space(0.75)), s.Right(-t.Space(0.75)), s.Radius(999), s.Background(o.Color), s.BorderWidth(1), s.BorderColor(s.Palette.
-			Background)).Size(t.Space(2), t.Space(2))
+			Background)).Style(s.Width(t.Space(2)), s.Height(t.Space(2)))
 
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(dot, s.Transform{Scale: 0.5}, 0)

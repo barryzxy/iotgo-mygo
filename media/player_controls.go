@@ -42,7 +42,7 @@ func PlayerControls(label string, playing, shuffle *bool, repeat *Repeat, o Play
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Row().Style(mygostyle.Gap(t.Space(2)), mygostyle.Align(mygostyle.Center)).Label(label)
 	mode := func(name string) ui.Element {
-		return kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(9), t.Space(9)).Style(mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center), mygostyle.Radius(999)))
+		return kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(mygostyle.Width(t.Space(9)), mygostyle.Height(t.Space(9))).Style(mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center), mygostyle.Radius(999)))
 	}
 	var sh, rp ui.Element
 	root.Children(func() {
@@ -81,9 +81,9 @@ func PlayerControls(label string, playing, shuffle *bool, repeat *Repeat, o Play
 		if on {
 			fg, bg = mygostyle.Palette.Accent, mygostyle.Palette.Accent.Alpha(0.12)
 		}
-		b.Checked(on).TextColor(b.AnimateColor("fg", fg, ui.Snappy)).Background(b.AnimateColor("bg", bg, ui.Snappy)).
+		b.Checked(on).Style(mygostyle.TextColor(b.AnimateColor("fg", fg, ui.Snappy))).Style(mygostyle.Background(b.AnimateColor("bg", bg, ui.Snappy))).
 			Children(func() {
-				ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+				ui.Icon(icon.Must(glyph)).Style(mygostyle.Width(theme.IconSizePx), mygostyle.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 			})
 	}
 	style(sh, *shuffle, "shuffle")

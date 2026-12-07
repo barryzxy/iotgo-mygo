@@ -17,7 +17,7 @@ func BlocksLoader(label string) ui.Element {
 
 	const n, pitch, cell = 3, 10.5, 5.5
 	size := float32(n) * pitch
-	return ui.Box().Size(size, size).Style(style.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
+	return ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
 		p.AnimationFrame()
 		now := float64(p.Now().UnixMilli()) / 1000
 		for y := range n {

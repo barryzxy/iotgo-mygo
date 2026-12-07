@@ -61,8 +61,8 @@ func StoreHours(now time.Time, hours []DayHours, o StoreHoursOptions) ui.Element
 		}
 		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
-			ui.Box().Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.TextColor(s.Palette.TextMuted)).
-				Children(func() { ui.Icon(icon.Must("store")).Size(18, 18) })
+			ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.TextColor(s.Palette.TextMuted)).
+				Children(func() { ui.Icon(icon.Must("store")).Style(s.Width(18), s.Height(18)) })
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 				ui.Text(o.Title).Style(s.FontWeight(s.Bold), s.Width(s.Fill), s.SingleLine(true))
@@ -81,10 +81,10 @@ func StoreHours(now time.Time, hours []DayHours, o StoreHoursOptions) ui.Element
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			pill.Background(pill.AnimateColor("bg", ink.Alpha(0.12), ui.Snappy)).TextColor(ink)
+			pill.Style(s.Background(pill.AnimateColor("bg", ink.Alpha(0.12), ui.Snappy))).Style(s.TextColor(ink))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(pill, s.Transform{Scale: 0.8}, 150*time.Millisecond).Children(func() {
-				ui.Box().Size(t.Space(2), t.Space(2)).Style(s.Radius(999), s.Background(ink))
+				ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.Radius(999), s.Background(ink))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(status).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
@@ -115,14 +115,14 @@ func StoreHours(now time.Time, hours []DayHours, o StoreHoursOptions) ui.Element
 					case on:
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-						name.Bold().TextColor(s.Palette.Accent)
+						name.Style(s.FontWeight(s.Bold)).Style(s.TextColor(s.Palette.Accent))
 						// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-						value.Bold()
+						value.Style(s.FontWeight(s.Bold))
 					case day.Open == "":
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						name.TextColor(s.Palette.TextMuted)
+						name.Style(s.TextColor(s.Palette.TextMuted))
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-						value.TextColor(s.Palette.TextMuted)
+						value.Style(s.TextColor(s.Palette.TextMuted))
 					}
 				})
 			}

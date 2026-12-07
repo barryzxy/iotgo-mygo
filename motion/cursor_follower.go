@@ -89,6 +89,6 @@ func CursorFollower(stage func(), badge func(), o CursorFollowerOptions) ui.Elem
 		// TODO(mygo 1.0): .Top(ty) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Opacity(vis) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		ui.Box().Key("cursor-badge").Style(s.Position(s.Absolute), s.Left(tx), s.Top(ty), s.Opacity(vis)).Scale(scale, scale).PassThrough(true).Children(badge)
+		ui.Box().Key("cursor-badge").Style(s.Position(s.Absolute), s.Left(tx), s.Top(ty), s.Opacity(vis)).Style(s.ScaleX(scale), s.ScaleY(scale)).PassThrough(true).Children(badge)
 	})
 }

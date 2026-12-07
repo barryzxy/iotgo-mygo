@@ -45,34 +45,30 @@ func SplitBill(total float64, people *int, currency string, o SplitBillOptions) 
 						shown := min(*people, 6)
 						// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 						for i := range shown {
-							// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-							c.Key(i)
-							// TODO(mygo 1.0): .Background(palette(t, i).Mix(t.Background, 0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							// TODO(mygo 1.0): .TextColor(palette(t, i)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							face := ui.Box().Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(palette(t, i).Mix(t.Background, 0.8)), s.TextColor(palette(t, i)), s.BorderWidth(2), s.BorderColor(s.Palette.
-								Background))
+							face := ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(palette(t, i).Mix(t.Background, 0.8)), s.TextColor(palette(t, i)), s.BorderWidth(2), s.BorderColor(s.Palette.
+								Background)).Key(i)
 							if i > 0 {
 								// TODO(mygo 1.0): .MarginStart is an attribute now: put s.MarginStart(…) in the element's Style, given a signal or a function of the state
-								face.MarginStart(-t.Space(2))
+								face.Style(s.MarginStart(-t.Space(2)))
 							}
 							// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 							// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
 							// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 							face.Transition(ui.ElementTransition{Animation: &ui.Bouncy, Enter: &ui.Motion{Scale: 0.4},
 								Exit: &ui.Motion{Scale: 0.4}})
-							face.Children(func() { ui.Icon(icon.Must("user")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
+							face.Children(func() {
+								ui.Icon(icon.Must("user")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
+							})
 						}
 						// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 						if *people > shown {
-							c.Key("more")
-							// TODO(mygo 1.0): .MarginStart(-t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MarginStart(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							ui.Box().Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.MarginStart(-t.Space(2)), s.Background(s.Palette.
+							ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.MarginStart(-t.Space(2)), s.Background(s.Palette.
 								SurfaceHover), s.BorderWidth(2), s.BorderColor(s.Palette.
 								Background)).Children(func() {
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								kit.Numeric("+"+strconv.Itoa(*people-shown)).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.NoShrink(true)).
 									ContentTransition(ui.ContentTransition{Numeric: true})
-							})
+							}).Key("more")
 						}
 					})
 				})
@@ -85,13 +81,15 @@ func SplitBill(total float64, people *int, currency string, o SplitBillOptions) 
 							delta       int
 						}{{o.Decrease, "minus", -1}, {o.Increase, "plus", 1}} {
 							can := *people+step.delta >= 1 && *people+step.delta <= 100
-							b := kit.Press(ui.ButtonBase().Label(step.name).Tooltip(step.name).Size(t.Space(8), t.Space(8)).
+							b := kit.Press(ui.ButtonBase().Label(step.name).Tooltip(step.name).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).
 								Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(!can)
 							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 							// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 							// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-							b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
-							b.Children(func() { ui.Icon(icon.Must(step.glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
+							b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)))
+							b.Children(func() {
+								ui.Icon(icon.Must(step.glyph)).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
+							})
 							if step.delta < 0 {
 								// TODO(mygo 1.0): .MinWidth(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								kit.Numeric(fmt.Sprint(*people)).Style(s.FontWeight(s.Bold), s.MinWidth(t.Space(6)), s.TextAlign(s.Center)).

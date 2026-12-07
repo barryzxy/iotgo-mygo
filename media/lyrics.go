@@ -62,7 +62,7 @@ func Lyrics(label string, lines []Line, pos time.Duration, o LyricsOptions) ui.E
 				row := ui.Text(l.Text).Style(s.FontSize(t.Rem(1.15)), s.FontWeight(s.Bold))
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				row.TextColor(row.AnimateColor("fg", fg, ui.Snappy))
+				row.Style(s.TextColor(row.AnimateColor("fg", fg, ui.Snappy)))
 				pose := s.Transform{}
 				if i == now {
 					pose.Scale = 1.04

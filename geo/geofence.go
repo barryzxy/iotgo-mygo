@@ -53,10 +53,7 @@ func Geofence(center Point, radius *float64, o GeofenceOptions) ui.Element {
 			// TODO(mygo 1.0): .MaxWidth(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Numeric(span(*radius, o.Imperial, o.Units)).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent), s.NoShrink(true), s.MaxWidth(t.Space(40)), s.SingleLine(true))
 		})
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("map")
-		// TODO(mygo 1.0): .Height(t.Space(48)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		m := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(48)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+		m := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(48)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Key("map")
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		rr := m.AnimateTo("radius", float32(*radius), ui.Smooth)
 		m.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
@@ -72,8 +69,6 @@ func Geofence(center Point, radius *float64, o GeofenceOptions) ui.Element {
 			p.StrokePath(&fence, t.Space(0.5), s.Palette.Accent)
 			pin(p, x, y, t.Space(3.5), s.Palette.Accent, s.Palette.Background)
 		}))
-		c.Key("slider")
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .MaxWidth(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -88,6 +83,6 @@ func Geofence(center Point, radius *float64, o GeofenceOptions) ui.Element {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .MaxWidth(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(span(o.Max, o.Imperial, o.Units)).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true), s.MaxWidth(t.Space(16)), s.SingleLine(true))
-		})
+		}).Key("slider")
 	})
 }

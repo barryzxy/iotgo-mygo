@@ -42,7 +42,7 @@ func IconButton(label, iconName string, o IconButtonOptions) ui.Element {
 	if o.Size > 0 {
 		slot = o.Size
 	}
-	b := kit.Press(ui.ButtonBase().Label(label).Size(slot, slot).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)).Checked(o.Active))
+	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(slot), s.Height(slot)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)).Checked(o.Active))
 	// 无障碍名与 tooltip 都读 Tip：没录键时它就是原来的 label，录了键则带上
 	// 「(Ctrl+S)」。本仓不再自己拼括号，拼法与 Bindings 清单共用一套。
 	b.Tooltip(hotkey.Tip(label, o.Keys, hotkey.Auto))
@@ -56,12 +56,12 @@ func IconButton(label, iconName string, o IconButtonOptions) ui.Element {
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Background(b.AnimateColor("bg", fill(b, idle, hover, press), ui.Snappy)).TextColor(ink)
+	b.Style(s.Background(b.AnimateColor("bg", fill(b, idle, hover, press), ui.Snappy))).Style(s.TextColor(ink))
 	if !o.Flat {
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-		b.Border(1, s.Palette.Border)
+		b.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 	}
-	b.Children(func() { ui.Icon(icon.Must(iconName)).Size(glyph, glyph) })
+	b.Children(func() { ui.Icon(icon.Must(iconName)).Style(s.Width(glyph), s.Height(glyph)) })
 	kit.Clicked(b, sound.Tap)
 	// 组合键的提醒只在按住揭示键时出现，且不占布局：方格脸装不下键帽，但用户
 	// 按住 Alt 时总得看得见它。裸键不浮，tooltip 已经说了。

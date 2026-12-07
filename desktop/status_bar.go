@@ -34,29 +34,25 @@ func StatusBar(left, right []StatusItem) ui.Element {
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	// Facts never shrink; a full line wraps.
 	fact := func(side, i int, it StatusItem) {
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key([2]int{side, i})
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.NoShrink(true)).Children(func() {
 			if it.Icon != "" {
 				// TODO(mygo 1.0): .TextColor(inks[it.Tone]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				glyph(it.Icon, 12).Style(s.TextColor(inks[it.Tone]))
 			} else if it.Tone > 0 {
 				// TODO(mygo 1.0): .Background(inks[it.Tone]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Box().Size(t.Space(1.5), t.Space(1.5)).Style(s.NoShrink(true), s.Radius(999), s.Background(inks[it.Tone]))
+				ui.Box().Style(s.Width(t.Space(1.5)), s.Height(t.Space(1.5))).Style(s.NoShrink(true), s.Radius(999), s.Background(inks[it.Tone]))
 			}
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .MaxWidth(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(it.Text).Style(s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true), s.MaxWidth(t.Space(40)), s.SingleLine(true)).
 				ContentTransition(ui.ContentTransition{})
-		})
+		}).Key([2]int{side, i})
 	}
 	return root.Children(func() {
 		for i, it := range left {
 			fact(0, i, it)
 		}
-		c.Key("spacer")
-		ui.Box().Style(s.Grow(1))
+		ui.Box().Style(s.Grow(1)).Key("spacer")
 		for i, it := range right {
 			fact(1, i, it)
 		}

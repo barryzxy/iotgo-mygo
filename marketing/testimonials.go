@@ -83,12 +83,8 @@ func Testimonials(quotes []Quote, at *int, o TestimonialsOptions) ui.Element {
 				})
 			})
 		})
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("controls")
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-			c.Key("prev")
-			prev := arrow(o.Prev, "chevron-left").Disabled(*at == 0)
+			prev := arrow(o.Prev, "chevron-left").Disabled(*at == 0).Key("prev")
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if prev.Clicked() && *at > 0 {
 				move(*at - 1)
@@ -101,24 +97,23 @@ func Testimonials(quotes []Quote, at *int, o TestimonialsOptions) ui.Element {
 					d := ui.ButtonBase().Label(fmt.Sprintf(o.Dot, i+1)).Checked(on).Style(s.Height(t.Space(2)), s.Radius(999))
 					// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-					d.Width(t.Space(2) + t.Space(4)*d.AnimateTo("wide", unit(on), ui.Snappy))
+					d.Style(s.Width(t.Space(2) + t.Space(4)*d.AnimateTo("wide", unit(on), ui.Snappy)))
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					d.Background(d.AnimateColor("bg", t.Border.Mix(t.TextMuted, unit(d.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy))
+					d.Style(s.Background(d.AnimateColor("bg", t.Border.Mix(t.TextMuted, unit(d.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy)))
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					if d.Clicked() && !on {
 						move(i)
 					}
 				}
 			})
-			c.Key("next")
-			next := arrow(o.Next, "chevron-right").Disabled(*at == len(quotes)-1)
+			next := arrow(o.Next, "chevron-right").Disabled(*at == len(quotes)-1).Key("next")
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if next.Clicked() && *at < len(quotes)-1 {
 				move(*at + 1)
 			}
-		})
+		}).Key("controls")
 	})
 	return root
 }

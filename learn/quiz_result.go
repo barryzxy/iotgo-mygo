@@ -78,12 +78,8 @@ func QuizResult(qs []Question, picks []int, o QuizResultOptions) ui.Element {
 		list.Children(func() {
 			for i, q := range qs {
 				good := picks[i] == q.Answer
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Start), s.Padding(t.Space(2.5)), s.Radius(t.Radius), s.BorderColor(s.Palette.
-					Border), s.BorderWidth(1, 0, 0, 0))
+					Border), s.BorderWidth(1, 0, 0, 0)).Key(i)
 				kit.Stagger(list, row, i).Children(func() {
 					mark, mk := "circle-x", s.Palette.Danger
 					if good {

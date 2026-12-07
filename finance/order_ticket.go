@@ -49,11 +49,11 @@ func OrderTicket(quantity *int, price float64, currency string, o OrderTicketOpt
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Background(b.AnimateColor("bg", ink.Mix(t.Text, 0.15*unit(b.Hovered())), ui.Snappy))
+		b.Style(s.Background(b.AnimateColor("bg", ink.Mix(t.Text, 0.15*unit(b.Hovered())), ui.Snappy)))
 		return b.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-				ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
+				ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				ui.Text(name).Style(s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
@@ -70,11 +70,13 @@ func OrderTicket(quantity *int, price float64, currency string, o OrderTicketOpt
 						delta       int
 					}{{o.Decrease, "minus", -1}, {o.Increase, "plus", 1}} {
 						can := step.delta < 0 && *quantity > 1 || step.delta > 0 && more
-						b := kit.Press(ui.ButtonBase().Label(step.name).Tooltip(step.name).Size(t.Space(8), t.Space(8)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(!can)
+						b := kit.Press(ui.ButtonBase().Label(step.name).Tooltip(step.name).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(!can)
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
-						b.Children(func() { ui.Icon(icon.Must(step.glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
+						b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)))
+						b.Children(func() {
+							ui.Icon(icon.Must(step.glyph)).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
+						})
 						if step.delta < 0 {
 							// TODO(mygo 1.0): .MinWidth(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Numeric(strconv.Itoa(*quantity)).Style(s.FontWeight(s.Bold), s.MinWidth(t.Space(8)), s.TextAlign(s.Center)).

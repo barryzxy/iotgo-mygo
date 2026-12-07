@@ -49,10 +49,10 @@ func FilterSearch(query *string, filters []string, selected *[]string, o FilterS
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				chip.Background(chip.AnimateColor("bg", bg, ui.Snappy)).TextColor(fg).Children(func() {
+				chip.Style(style.Background(chip.AnimateColor("bg", bg, ui.Snappy))).Style(style.TextColor(fg)).Children(func() {
 					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 					if on {
-						ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+						ui.Icon(icon.Must("check")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 					}
 					ui.Text(filter)
 				})

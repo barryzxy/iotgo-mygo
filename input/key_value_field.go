@@ -45,10 +45,7 @@ func KeyValueField(rows *[]KeyValueRow, o KeyValueFieldOptions) ui.Element {
 			if removed {
 				break
 			}
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Position: true, Size: true}))
+			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Position: true, Size: true})).Key(i)
 			row.Children(func() {
 				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep (*rows)[i].Key in a *ui.Signal and pass it
 				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -60,7 +57,7 @@ func KeyValueField(rows *[]KeyValueRow, o KeyValueFieldOptions) ui.Element {
 				changed(root, value)
 				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				remove := ui.ButtonBase().Label("Remove row").Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))
-				kit.Press(remove).Children(func() { ui.Icon(icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx) })
+				kit.Press(remove).Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 				if kit.Clicked(remove, sound.Delete) {
 					*rows = append((*rows)[:i], (*rows)[i+1:]...)
 					root.SetChanged()
@@ -73,7 +70,7 @@ func KeyValueField(rows *[]KeyValueRow, o KeyValueFieldOptions) ui.Element {
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		add := ui.ButtonBase().Label(o.Add).Style(s.Gap(t.Space(1)), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		kit.Press(add).Children(func() {
-			ui.Icon(icon.Must("plus")).Size(theme.IconSizePx, theme.IconSizePx)
+			ui.Icon(icon.Must("plus")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			ui.Text(o.Add)
 		})
 		if kit.Clicked(add, sound.Pop) {

@@ -51,18 +51,14 @@ func Cropper(label string, image *ui.Bitmap, crop *Crop, o CropperOptions) ui.El
 	root.Children(func() {
 		ui.Image(image).Style(s.Width(s.Fill), s.Height(s.Fill))
 		for i := range shades {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-			shades[i] = ui.Box().Style(s.Position(s.Absolute), s.Background(kit.Shade(0.5))).Transition(glide)
+			shades[i] = ui.Box().Style(s.Position(s.Absolute), s.Background(kit.Shade(0.5))).Transition(glide).Key(i)
 		}
 		// TODO(mygo 1.0): .Border(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		frame = ui.Box().Style(s.Position(s.Absolute), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.Background)).Focusable().Label(o.Move).Tooltip(o.Move).Transition(glide)
 		frame.Children(func() {
 			for i := range grips {
-				c.Key(i)
-				grips[i] = ui.Box().Style(s.Position(s.Absolute), s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Size(g, g).
-					Label(o.Corners[i])
+				grips[i] = ui.Box().Style(s.Position(s.Absolute), s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Width(g), s.Height(g)).
+					Label(o.Corners[i]).Key(i)
 			}
 		})
 	})

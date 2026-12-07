@@ -63,19 +63,15 @@ func TrueFalse(statement string, truth bool, said *Said, o TrueFalseOptions) ui.
 					ink = style.Palette.Danger
 				}
 				lit := *said != Unsaid && (on || s == answer)
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(s)
-				// TODO(mygo 1.0): .Height(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				b := kit.Press(ui.ButtonBase().Label(label).Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Height(t.Space(16)), style.Direction(style.Vertical), style.Align(style.Center), style.Justify(style.Center), style.Gap(t.Space(1)), style.Radius(t.Radius*1.2)).Checked(on).Disabled(*said != Unsaid))
+				b := kit.Press(ui.ButtonBase().Label(label).Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Height(t.Space(16)), style.Direction(style.Vertical), style.Align(style.Center), style.Justify(style.Center), style.Gap(t.Space(1)), style.Radius(t.Radius*1.2)).Checked(on).Disabled(*said != Unsaid)).Key(s)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(0.6).Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.14), unit(lit)), ui.Snappy))
+				b.Style(style.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(0.6).Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.14), unit(lit)), ui.Snappy)))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(lit)), ui.Snappy))
+				b.Style(style.BorderWidth(1), style.BorderColor(b.AnimateColor("line", t.Border.Mix(ink, unit(lit)), ui.Snappy)))
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				b.TextColor(b.AnimateColor("ink", t.Text.Mix(ink, unit(lit)), ui.Snappy))
+				b.Style(style.TextColor(b.AnimateColor("ink", t.Text.Mix(ink, unit(lit)), ui.Snappy)))
 				b.Children(func() {
 					g := glyph(mark, 22)
 					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
@@ -105,11 +101,7 @@ func TrueFalse(statement string, truth bool, said *Said, o TrueFalseOptions) ui.
 			if *said == answer {
 				ink, mark, word = style.Palette.Success, "circle-check", o.Right
 			}
-			c.Key("verdict")
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Background(ink.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			note := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Padding(t.Space(2.5), t.Space(3)), style.Radius(t.Radius), style.Background(ink.Alpha(0.1)))
+			note := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Padding(t.Space(2.5), t.Space(3)), style.Radius(t.Radius), style.Background(ink.Alpha(0.1))).Key("verdict")
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(note, style.Transform{Y: t.Space(1.5)}, 0).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -48,7 +48,7 @@ func CommentThread(comments []Comment, draft *string, o CommentThreadOptions) (r
 				Background))
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			field.Border(1, field.AnimateColor("ring", t.Border.Mix(t.Accent, unit(field.FocusWithin())), ui.Snappy))
+			field.Style(s.BorderWidth(1), s.BorderColor(field.AnimateColor("ring", t.Border.Mix(t.Accent, unit(field.FocusWithin())), ui.Snappy)))
 			field.Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				in := ui.TextAreaBase(draft).Placeholder(o.Placeholder).Lines(1, 5).Label(o.Placeholder).Style(s.Grow(1), s.MinWidth(0), s.FontSize(t.Rem(0.85)))
@@ -56,9 +56,9 @@ func CommentThread(comments []Comment, draft *string, o CommentThreadOptions) (r
 				if in.Changed() {
 					root.SetChanged()
 				}
-				send = kit.Press(ui.ButtonBase().Label(o.Reply).Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Radius(999), s.TextColor(s.Palette.AccentText)).
+				send = kit.Press(ui.ButtonBase().Label(o.Reply).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Radius(999), s.TextColor(s.Palette.AccentText)).
 					Disabled(strings.TrimSpace(*draft) == ""))
-				send.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy))
+				send.Style(s.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy)))
 				send.Children(func() { glyph("send", 16) })
 			})
 		})
@@ -79,10 +79,7 @@ func commentView(list ui.Element, comment Comment, i int) {
 		panic(fmt.Sprintf("social: CommentThread comment %q needs id and text", comment.ID))
 	}
 	t := c.Theme()
-	// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-	c.Key(comment.ID)
-	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Start))
+	row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Start)).Key(comment.ID)
 	kit.Stagger(list, row, i).Children(func() {
 		avatar(comment.Author, t.Space(8)).Style(s.AlignSelf(s.Start))
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -60,10 +60,10 @@ func ScrollEdge(o ScrollEdgeOptions) ui.Element {
 	edge := ui.Box().Style(s.Position(s.Absolute), s.Left(0), s.Right(0)).PassThrough(true)
 	if o.Bottom {
 		// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
-		edge.Bottom(0)
+		edge.Style(s.Bottom(0))
 	} else {
 		// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-		edge.Top(0)
+		edge.Style(s.Top(0))
 	}
 	extent := max(0, o.Extent)
 	bg := o.Background
@@ -76,12 +76,12 @@ func ScrollEdge(o ScrollEdgeOptions) ui.Element {
 	switch o.Style {
 	case ScrollEdgeGlass:
 		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
-		edge.Height(extent)
+		edge.Style(s.Height(extent))
 	case ScrollEdgeHard:
 		over := thicken(glassHardEdge)
 		material := glass.ScrollEdge{Hard: true, Bottom: o.Bottom, Background: o.Background}
 		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
-		edge.Height(extent).Material(tinted{material, ui.LinearGradient{From: over, To: over}})
+		edge.Style(s.Height(extent)).Material(tinted{material, ui.LinearGradient{From: over, To: over}})
 	case ScrollEdgeBlur:
 		mask := &ui.LinearGradient{From: s.RGB(0, 0, 0), To: s.Transparent, Angle: 180, Start: 0.3, End: 1}
 		if o.Bottom {
@@ -89,7 +89,7 @@ func ScrollEdge(o ScrollEdgeOptions) ui.Element {
 		}
 		blur := glass.Blur{Radius: scrollEdgeBlur, Mask: mask}
 		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
-		edge.Height(extent + scrollEdgeBlurExtra)
+		edge.Style(s.Height(extent + scrollEdgeBlurExtra))
 		color := o.Color
 		if color.A == 0 {
 			color = bg.Alpha(scrollEdgeBlurColor)
@@ -108,7 +108,7 @@ func ScrollEdge(o ScrollEdgeOptions) ui.Element {
 		}
 		material := glass.ScrollEdge{Bottom: o.Bottom, Background: o.Background}
 		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
-		edge.Height(extent + scrollEdgeSoftExtra).Material(tinted{material, over})
+		edge.Style(s.Height(extent + scrollEdgeSoftExtra)).Material(tinted{material, over})
 	}
 	return edge
 }

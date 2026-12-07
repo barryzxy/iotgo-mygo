@@ -30,7 +30,7 @@ func Watermark(text string, content func()) ui.Element {
 				for x := float32(0); x < r.W; x += t.Space(18) {
 					// TODO(mygo 1.0): .TextColor(s.Palette.Text.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-					ui.Text(text).Style(s.Position(s.Absolute), s.Left(x), s.Top(y), s.TextColor(s.Palette.Text.Alpha(0.06))).Rotate(-20).PassThrough(true)
+					ui.Text(text).Style(s.Position(s.Absolute), s.Left(x), s.Top(y), s.TextColor(s.Palette.Text.Alpha(0.06))).Style(s.Rotate(-20)).PassThrough(true)
 				}
 			}
 		})

@@ -34,17 +34,14 @@ func Reminder(choice *string, options []string, o ReminderOptions) ui.Element {
 		// TODO(mygo 1.0): .Background(root.AnimateColor("tile", s.Palette.TextMuted.Alpha(0.1).Mix(s.Palette.Warning.Alpha(0.14), unit(set)), ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .TextColor(t.TextMuted.Mix(t.Warning, unit(set))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		ui.Box().Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(root.AnimateColor("tile", s.Palette.
+		ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(root.AnimateColor("tile", s.Palette.
 			TextMuted.Alpha(0.1).Mix(s.Palette.
 			Warning.Alpha(0.14), unit(set)), ui.Snappy)), s.TextColor(t.TextMuted.Mix(t.Warning, unit(set)))).Children(func() {
 			name := "bell"
 			if set {
 				name = "bell-ring"
 			}
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(name)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(glyph(name, 16), s.Transform{Rotate: -30}, 0)
+			kit.Arrive(glyph(name, 16), s.Transform{Rotate: -30}, 0).Key(name)
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1.5))).Children(func() {

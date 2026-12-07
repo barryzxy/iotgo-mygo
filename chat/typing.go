@@ -25,8 +25,7 @@ func Typing(label string) ui.Element {
 			c.Key(i)
 			lift := math.Max(0, math.Sin(2*math.Pi*(ph-float64(i)*0.15)))
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			ui.Box().Size(t.Space(1.5), t.Space(1.5)).Style(s.Radius(999), s.Background(s.Palette.TextMuted)).
-				Translate(0, -float32(lift)*t.Space(1.5))
+			ui.Box().Style(s.Width(t.Space(1.5)), s.Height(t.Space(1.5))).Style(s.Radius(999), s.Background(s.Palette.TextMuted)).Style(s.Translate(0, -float32(lift)*t.Space(1.5)))
 		}
 	})
 }

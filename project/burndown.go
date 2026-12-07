@@ -146,7 +146,7 @@ func legend(name string, ink s.Color) {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
-		ui.Box().Size(t.Space(3), t.Space(1)).Style(s.Radius(999), s.Background(ink))
+		ui.Box().Style(s.Width(t.Space(3)), s.Height(t.Space(1))).Style(s.Radius(999), s.Background(ink))
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(name).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 	})

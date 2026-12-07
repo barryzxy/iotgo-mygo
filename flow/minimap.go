@@ -94,7 +94,7 @@ func (s *screen) buildMinimap(pal Palette, avail ui.Rect) {
 	// TODO(mygo 1.0): .Background(pal.NodeFill) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Border(pal.NodeBorder) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
-	ui.Box().Key("diagram-minimap").Style(style.Position(style.Absolute), style.Left(minimapEdge), style.Bottom(minimapEdge), style.Radius(4), style.Background(pal.NodeFill), style.BorderWidth(1), style.BorderColor(pal.NodeBorder), style.Cursor(style.CursorPointer)).Size(s.doc.Width*scale, s.doc.Height*scale).
+	ui.Box().Key("diagram-minimap").Style(style.Position(style.Absolute), style.Left(minimapEdge), style.Bottom(minimapEdge), style.Radius(4), style.Background(pal.NodeFill), style.BorderWidth(1), style.BorderColor(pal.NodeBorder), style.Cursor(style.CursorPointer)).Style(style.Width(s.doc.Width*scale), style.Height(s.doc.Height*scale)).
 		Draw(func(p *ui.Painter, r ui.Rect) {
 			paintMinimap(p, r, s.doc, scale, win, pal, s.view.Selected)
 		}).

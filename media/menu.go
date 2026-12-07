@@ -20,11 +20,11 @@ func opener(name, text string, open bool) ui.Element {
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered() || open)), ui.Snappy))
+	b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered() || open)), ui.Snappy)))
 	return b.Children(func() {
 		kit.Numeric(text).ContentTransition(ui.ContentTransition{})
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		ui.Icon(icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx).AnimatePose(s.Transform{Rotate: 180 * unit(open)}, ui.Snappy)
+		ui.Icon(icon.Must("chevron-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).AnimatePose(s.Transform{Rotate: 180 * unit(open)}, ui.Snappy)
 	})
 }
 
@@ -45,8 +45,7 @@ func menu(trigger ui.Element, component, label string, names []string, at *int, 
 	shown := *at
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if ui.PopoverBase(trigger, open, func(panel ui.Element) {
-		panel.Margin(t.Space(1), 0, 0, 0).MinWidth(t.Space(36)).Padding(t.Space(1)).Radius(t.Radius).Background(s.Palette.Background).
-			Border(1, s.Palette.Border).Shadow(0, t.Space(2), t.Space(6), 0, kit.Shade(0.16)).TransformOrigin(0, 0).Role(ui.RoleMenu).
+		panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.MinWidth(t.Space(36))).Style(s.Padding(t.Space(1))).Radius(t.Radius).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Shadow(0, t.Space(2), t.Space(6), 0, kit.Shade(0.16)).TransformOrigin(0, 0).Role(ui.RoleMenu).
 			Label(label)
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
@@ -64,11 +63,11 @@ func menu(trigger ui.Element, component, label string, names []string, at *int, 
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				item.Background(item.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(item.Hovered())), ui.Snappy)).Children(func() {
-					ui.Box().Size(theme.IconSizePx, theme.IconSizePx).Style(s.NoShrink(true)).Children(func() {
+				item.Style(s.Background(item.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(item.Hovered())), ui.Snappy))).Children(func() {
+					ui.Box().Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.NoShrink(true)).Children(func() {
 						if on {
 							// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-							kit.Arrive(ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent)), s.Transform{Scale: 0.4}, 0)
+							kit.Arrive(ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent)), s.Transform{Scale: 0.4}, 0)
 						}
 					})
 					ui.Text(name).Style(s.SingleLine(true))

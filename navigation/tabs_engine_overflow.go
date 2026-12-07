@@ -40,28 +40,28 @@ func tabViewport(s *tabsState, cfg tabsConfig) ui.Element {
 	if cfg.flow != flowScroll {
 		view = ui.Row().Key("viewport").Style(style.Overflow(style.Clip))
 		if cfg.axis.vertical() {
-			view.Column()
+			view.Style(style.Direction(style.Vertical))
 		}
 	} else if cfg.axis.vertical() {
 		view = ui.ScrollView().Key("viewport")
 	} else {
 		view = ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX)).Key("viewport")
 	}
-	view.MinWidth(0).MinHeight(0).AlignItems(style.Stretch)
+	view.Style(style.MinWidth(0)).Style(style.MinHeight(0)).Style(style.Align(style.Stretch))
 	// MyGo 把轨道固定在盒子下沿，滚动条会压住页签末端。
 	if cfg.flow == flowScroll && cfg.keepBars {
 		band := tabBarBand()
 		if cfg.axis.vertical() {
-			view.Padding(0, band, 0, 0)
+			view.Style(style.Padding(0, band, 0, 0))
 		} else {
-			view.Padding(0, 0, band, 0)
+			view.Style(style.Padding(0, 0, band, 0))
 		}
 	}
 	if !cfg.compactAdd() {
-		view.Grow(1)
+		view.Style(style.Grow(1))
 	}
 	if cfg.axis.vertical() {
-		view.AlignSelf(style.Stretch)
+		view.Style(style.AlignSelf(style.Stretch))
 	}
 	if cfg.flow == flowScroll {
 		track := tabScrollState(s, cfg)
@@ -105,9 +105,9 @@ func tabReserveOverflow(list ui.Element, tabs []ui.Element, cfg tabsConfig) {
 	bounds, content := list.LayoutBounds(), tabContentBounds(list, tabs)
 	space := ui.Box().Key("overflow-extent").Style(style.NoShrink(true))
 	if cfg.axis.vertical() {
-		space.Size(0, max(0, content.H-bounds.H))
+		space.Style(style.Width(0), style.Height(max(0, content.H-bounds.H)))
 	} else {
-		space.Size(max(0, content.W-bounds.W), 0)
+		space.Style(style.Width(max(0, content.W-bounds.W)), style.Height(0))
 	}
 }
 

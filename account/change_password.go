@@ -57,13 +57,10 @@ func ChangePassword(value *PasswordChange, o ChangePasswordOptions) (root, submi
 				text string
 				ok   bool
 			}{{o.Long, long}, {o.Different, different}} {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center))
+				row := ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Key(i)
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				row.TextColor(row.AnimateColor("ink", t.TextMuted.Mix(t.Success, unit(rule.ok)), ui.Snappy)).Children(func() {
+				row.Style(s.TextColor(row.AnimateColor("ink", t.TextMuted.Mix(t.Success, unit(rule.ok)), ui.Snappy))).Children(func() {
 					c.Key(rule.ok)
 					mark := "circle"
 					if rule.ok {
@@ -79,8 +76,7 @@ func ChangePassword(value *PasswordChange, o ChangePasswordOptions) (root, submi
 		valid := value.Current != "" && long && different
 		submit = primary(o.Submit, "").Style(s.Width(s.Fill)).Disabled(!valid)
 		if *done {
-			c.Key("done")
-			note("circle-check", o.Changed, s.Palette.Success)
+			note("circle-check", o.Changed, s.Palette.Success).Key("done")
 		}
 		if submit.Clicked() && valid {
 			*done = true

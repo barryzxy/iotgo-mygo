@@ -24,7 +24,7 @@ func Tag(text string, o TagOptions) ui.Element {
 		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border)).Children(func() {
 		if o.Icon != "" {
-			ui.Icon(icon.Must(o.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
+			ui.Icon(icon.Must(o.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 		}
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(text).Style(s.FontSize(t.Rem(0.85)))

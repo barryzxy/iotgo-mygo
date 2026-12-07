@@ -43,7 +43,7 @@ func AddToCart(label string, added *bool, o AddToCartOptions) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.Success, unit(flying)), ui.Snappy)).TextColor(s.Palette.AccentText)
+		b.Style(s.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.Success, unit(flying)), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText))
 		b.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
@@ -51,7 +51,7 @@ func AddToCart(label string, added *bool, o AddToCartOptions) ui.Element {
 				if flying {
 					glyph, text = "check", o.Added
 				}
-				ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+				ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 				ui.Text(text).Style(s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
 			})
 		})
@@ -68,19 +68,15 @@ func AddToCart(label string, added *bool, o AddToCartOptions) ui.Element {
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if flying {
-			// Keyed by flight: each add launches a new dot.
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(*flight)
-			// TODO(mygo 1.0): .Border(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			dot := ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.AlignSelf(s.Center), s.JustifySelf(s.Center), s.Radius(999), s.Background(s.Palette.
 				Accent), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.
-				Background)).Size(t.Space(2.5), t.Space(2.5))
+				Background)).Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5))).Key(*flight)
 
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 			k := dot.Keyframes("crychic.fly", []ui.Keyframe{{Value: 0}, {At: 450 * time.Millisecond, Value: 1, Ease: ui.EaseInOut}})
 			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			dot.Translate(t.Space(20)*k, -t.Space(10)*k*(2-k)).Scale(1-0.5*k, 1-0.5*k).Style(ui.LiveOpacity(1 - k*k))
+			dot.Style(s.Translate(t.Space(20)*k, -t.Space(10)*k*(2-k))).Style(s.ScaleX(1-0.5*k), s.ScaleY(1-0.5*k)).Style(ui.LiveOpacity(1 - k*k))
 		}
 	})
 	return root

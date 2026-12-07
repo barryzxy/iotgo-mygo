@@ -69,9 +69,7 @@ func Question(question *QuestionData, vote *int, o QuestionOptions) ui.Element {
 					kit.Numeric(fmt.Sprintf(answers, number(question.Answers))).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 				for _, tag := range question.Tags {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(tag)
-					kit.Chip(tag, s.Palette.Accent)
+					kit.Chip(tag, s.Palette.Accent).Key(tag)
 				}
 			})
 		})

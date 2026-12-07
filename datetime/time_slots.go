@@ -43,11 +43,7 @@ func TimeSlots(label string, slots, taken []time.Time, selected *time.Time) ui.E
 	root := ui.RadioGroup(func() {
 		for i, s := range slots {
 			name := i18n.FormatDate(loc, s, i18n.DateOptions{Skeleton: "jm"})
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			// TODO(mygo 1.0): ui.RadioBase takes a signal in 1.0, not a pointer: keep pick in a *ui.Signal and pass it
-			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			b := ui.RadioBase(&pick, i).Label(name).Disabled(busy[i]).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius))
+			b := ui.RadioBase(&pick, i).Label(name).Disabled(busy[i]).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius)).Key(i)
 			bg, edge, fg := style.Palette.Background, style.Palette.Border, style.Palette.Text
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			switch {
@@ -60,8 +56,7 @@ func TimeSlots(label string, slots, taken []time.Time, selected *time.Time) ui.E
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Border(1, b.AnimateColor("edge", edge, ui.Snappy)).
-				TextColor(b.AnimateColor("fg", fg, ui.Snappy))
+			b.Style(style.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(style.BorderWidth(1), style.BorderColor(b.AnimateColor("edge", edge, ui.Snappy))).Style(style.TextColor(b.AnimateColor("fg", fg, ui.Snappy)))
 			kit.Press(b).Children(func() {
 				text := kit.Numeric(name)
 				if busy[i] {

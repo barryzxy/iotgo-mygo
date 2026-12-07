@@ -47,11 +47,11 @@ func ReactionBar(reactions *[]Reaction) ui.Element {
 			hover := unit(b.Hovered())
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Background(b.AnimateColor("bg", t.Surface.Mix(t.SurfaceHover, hover).Mix(s.Palette.Accent.Alpha(0.14), unit(on)), ui.Snappy))
+			b.Style(s.Background(b.AnimateColor("bg", t.Surface.Mix(t.SurfaceHover, hover).Mix(s.Palette.Accent.Alpha(0.14), unit(on)), ui.Snappy)))
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			b.Border(1, b.AnimateColor("line", s.Palette.Border.Alpha(0).Mix(t.Accent, unit(on)), ui.Snappy))
+			b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", s.Palette.Border.Alpha(0).Mix(t.Accent, unit(on)), ui.Snappy)))
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			b.TextColor(b.AnimateColor("ink", t.Text.Mix(t.Accent, unit(on)), ui.Snappy))
+			b.Style(s.TextColor(b.AnimateColor("ink", t.Text.Mix(t.Accent, unit(on)), ui.Snappy)))
 			kit.Stagger(root, b, i).Children(func() {
 				c.Key(on)
 				mark := glyph(reaction.Icon, 16)

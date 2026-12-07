@@ -26,7 +26,7 @@ func ProgressRing(label string, value float64, o ProgressRingOptions) ui.Element
 	}
 	t := c.Theme()
 	size, w := t.Space(16), t.Space(1.5)
-	root := ui.Box().Size(size, size).Style(s.Align(s.Center), s.Justify(s.Center)).Role(ui.RoleProgress).Label(label).Range(0, 1, value)
+	root := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.Align(s.Center), s.Justify(s.Center)).Role(ui.RoleProgress).Label(label).Range(0, 1, value)
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	arc := root.AnimateTo("arc", v, ui.Smooth)
 	root.Draw(func(p *ui.Painter, r ui.Rect) {

@@ -42,10 +42,7 @@ func SnapLayouts(picked *Snap, o SnapLayoutsOptions) ui.Element {
 	return root.Children(func() {
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for li, zones := range snapZones {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(li)
-			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			frame := ui.Box().Size(w, h).Style(s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+			frame := ui.Box().Style(s.Width(w), s.Height(h)).Style(s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Key(li)
 			kit.Stagger(root, frame, li).Children(func() {
 				in, ih := w-2*t.Space(1), h-2*t.Space(1)
 				for zi, z := range zones {
@@ -53,11 +50,11 @@ func SnapLayouts(picked *Snap, o SnapLayoutsOptions) ui.Element {
 					on := picked.Layout == li && picked.Zone == zi
 					// TODO(mygo 1.0): .Left(t.Space(1) + z[0]*in + gap/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Top(t.Space(1) + z[1]*ih + gap/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					b := ui.ButtonBase().Label(fmt.Sprintf(o.Zone, li+1, zi+1)).Checked(on).Style(s.Position(s.Absolute), s.Left(t.Space(1)+z[0]*in+gap/2), s.Top(t.Space(1)+z[1]*ih+gap/2), s.Radius(t.Radius*0.5)).Size(z[2]*in-gap, z[3]*ih-gap)
+					b := ui.ButtonBase().Label(fmt.Sprintf(o.Zone, li+1, zi+1)).Checked(on).Style(s.Position(s.Absolute), s.Left(t.Space(1)+z[0]*in+gap/2), s.Top(t.Space(1)+z[1]*ih+gap/2), s.Radius(t.Radius*0.5)).Style(s.Width(z[2]*in-gap), s.Height(z[3]*ih-gap))
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Background(b.AnimateColor("bg", t.Border.Mix(s.Palette.Accent.Alpha(0.5), unit(b.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy))
+					b.Style(s.Background(b.AnimateColor("bg", t.Border.Mix(s.Palette.Accent.Alpha(0.5), unit(b.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy)))
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					if b.Clicked() && !on {
 						*picked = Snap{li, zi}

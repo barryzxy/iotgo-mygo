@@ -80,10 +80,7 @@ func Elevation(samples []float64, length float64, o ElevationOptions) ui.Element
 			}
 		})
 		span0 := max(hi-lo, 1)
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("chart")
-		// TODO(mygo 1.0): .Height(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		chart := ui.Row().Style(s.Width(s.Fill), s.Height(t.Space(36)), s.Align(s.Stretch))
+		chart := ui.Row().Style(s.Width(s.Fill), s.Height(t.Space(36)), s.Align(s.Stretch)).Key("chart")
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 		grow := chart.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 		hover := -1
@@ -125,8 +122,6 @@ func Elevation(samples []float64, length float64, o ElevationOptions) ui.Element
 				}
 			}
 		})
-		c.Key("readout")
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			if i := hover; i >= 0 {
 				where := span(length*float64(i)/float64(len(samples)-1), o.Imperial, o.Units)
@@ -144,6 +139,6 @@ func Elevation(samples []float64, length float64, o ElevationOptions) ui.Element
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .MaxWidth(t.Space(56)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(span(length, o.Imperial, o.Units)).Style(s.FontSize(t.Rem(0.76)), s.NoShrink(true), s.MaxWidth(t.Space(56)), s.SingleLine(true))
-		})
+		}).Key("readout")
 	})
 }

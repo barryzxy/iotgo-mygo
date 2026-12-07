@@ -93,8 +93,7 @@ func Memory(faces []string, matched *[]bool, o MemoryOptions) ui.Element {
 				if up {
 					label = f
 				}
-				c.Key(i)
-				b := kit.Press(ui.ButtonBase().Label(label).Style(s.AspectRatio(0.8), s.Radius(t.Radius)).Disabled((*matched)[i]))
+				b := kit.Press(ui.ButtonBase().Label(label).Style(s.AspectRatio(0.8), s.Radius(t.Radius)).Disabled((*matched)[i])).Key(i)
 				ink := s.Palette.Accent
 				if (*matched)[i] {
 					ink = s.Palette.Success
@@ -102,12 +101,11 @@ func Memory(faces []string, matched *[]bool, o MemoryOptions) ui.Element {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.Background, unit(up)), ui.Snappy))
+				b.Style(s.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.Background, unit(up)), ui.Snappy)))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				b.Border(1, b.AnimateColor("line", t.Accent.Mix(ink, unit(up)), ui.Snappy))
+				b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", t.Accent.Mix(ink, unit(up)), ui.Snappy)))
 				kit.Stagger(grid, b, i).Children(func() {
-					c.Key(up)
-					content := ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center))
+					content := ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Key(up)
 					content.Children(func() {
 						if up {
 							glyph(f, 24).Style(s.TextColor(ink))
@@ -120,7 +118,7 @@ func Memory(faces []string, matched *[]bool, o MemoryOptions) ui.Element {
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 					k := content.Keyframes("turn", []ui.Keyframe{{Value: 0}, {At: 220 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-					content.Scale(max(0.05, k), 1)
+					content.Style(s.ScaleX(max(0.05, k)), s.ScaleY(1))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if b.Clicked() && !up && len(*open) < 2 && !(*matched)[i] {

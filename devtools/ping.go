@@ -59,11 +59,7 @@ func Ping(hosts []PingHost, o PingOptions) ui.Element {
 		list := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Padding(t.Space(2), t.Space(3)))
 		list.Children(func() {
 			for i, h := range hosts {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(h.Name)
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Padding(t.Space(1.5), 0))
+				row := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Padding(t.Space(1.5), 0)).Key(h.Name)
 				kit.Stagger(list, row, i).Children(func() { pingRow(h, o) })
 			}
 		})
@@ -123,15 +119,13 @@ func pingRow(h PingHost, o PingOptions) {
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i := first; i < len(h.Samples); i++ {
 			s := h.Samples[i]
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(h.Seq - len(h.Samples) + i)
-			d := ui.Box().Size(size, size).Style(style.NoShrink(true), style.Radius(999))
+			d := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Radius(999)).Key(h.Seq - len(h.Samples) + i)
 			if s.Lost {
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				d.Border(t.Space(0.5), style.Palette.Danger)
+				d.Style(style.BorderWidth(t.Space(0.5)), style.BorderColor(style.Palette.Danger))
 			} else {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				d.Background(rttInk(t, s.RTT))
+				d.Style(style.Background(rttInk(t, s.RTT)))
 			}
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(d, style.Transform{Scale: 0.2}, 0)

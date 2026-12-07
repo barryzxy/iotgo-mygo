@@ -45,7 +45,7 @@ func MasterDetail(label string, items []string, chosen *int, detail func(i int),
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.14), unit(on)), ui.Snappy)).
+				b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.14), unit(on)), ui.Snappy))).
 					Children(func() { ui.Text(it).Style(s.SingleLine(true)) })
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if b.Clicked() && !on {
@@ -58,16 +58,13 @@ func MasterDetail(label string, items []string, chosen *int, detail func(i int),
 		})
 		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(s.Grow(1), s.Padding(theme.InsetCard.Pad())).Children(func() {
-			c.Key(shown)
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Transition(fade).Children(func() {
 				if shown < 0 {
 					kit.Muted(o.Empty)
 					return
 				}
 				detail(shown)
-			})
+			}).Key(shown)
 		})
 	})
 }

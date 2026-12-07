@@ -177,7 +177,7 @@ func checker(p *ui.Painter, r ui.Rect, t *ui.Theme) {
 func swatch(col style.Color, w, h float32) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	b := ui.Box().Size(w, h).Style(style.NoShrink(true), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Role(ui.RoleImage).Label(hexOf(col))
+	b := ui.Box().Style(style.Width(w), style.Height(h)).Style(style.NoShrink(true), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Role(ui.RoleImage).Label(hexOf(col))
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	shown := b.AnimateColor("col", col, ui.Snappy)
 	return b.Draw(func(p *ui.Painter, r ui.Rect) {

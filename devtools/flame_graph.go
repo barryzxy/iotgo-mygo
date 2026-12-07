@@ -76,7 +76,7 @@ func flame(f Frame, depth int, selected string, pick *string) {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Background(b.AnimateColor("bg", ink.Alpha(0.3).Mix(ink.Alpha(0.5), unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.45), unit(on)), ui.Snappy))
+		b.Style(s.Background(b.AnimateColor("bg", ink.Alpha(0.3).Mix(ink.Alpha(0.5), unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.45), unit(on)), ui.Snappy)))
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(b, s.Transform{Y: t.Space(2)}, time.Duration(depth)*60*time.Millisecond)
 		b.Children(func() {
@@ -101,9 +101,7 @@ func flame(f Frame, depth int, selected string, pick *string) {
 				rest -= k.Value
 			}
 			if rest > 0 {
-				c.Key("rest")
-				// TODO(mygo 1.0): .Grow(float32(rest)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Grow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Box().Style(s.Grow(float32(rest)), s.Basis(0))
+				ui.Box().Style(s.Grow(float32(rest)), s.Basis(0)).Key("rest")
 			}
 		})
 	})

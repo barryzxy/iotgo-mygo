@@ -1,6 +1,8 @@
 package display
 
 import (
+	s "github.com/egoist/mygo/style"
+
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/egoist/mygo/ui"
 )
@@ -20,5 +22,5 @@ func IconView(name string, o IconViewOptions) ui.Element {
 	if !finite(float64(o.Size)) || o.Size <= 0 {
 		panic("display: IconView size must be finite and positive")
 	}
-	return ui.Icon(icon.Must(name)).Size(o.Size, o.Size).ContentTransition(ui.ContentTransition{})
+	return ui.Icon(icon.Must(name)).Style(s.Width(o.Size), s.Height(o.Size)).ContentTransition(ui.ContentTransition{})
 }

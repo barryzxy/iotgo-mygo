@@ -44,7 +44,7 @@ func TitleTabs(tabs []string, picked *int, o TitleTabsOptions) (root, add ui.Ele
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Background(b.AnimateColor("bg", t.SurfaceHover.Mix(t.Border, 0.4*unit(b.Hovered())).Mix(t.Background, unit(on)), ui.Snappy))
+				b.Style(s.Background(b.AnimateColor("bg", t.SurfaceHover.Mix(t.Border, 0.4*unit(b.Hovered())).Mix(t.Background, unit(on)), ui.Snappy)))
 				b.Children(func() {
 					ink := t.TextMuted.Mix(t.Text, unit(on))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -60,11 +60,8 @@ func TitleTabs(tabs []string, picked *int, o TitleTabsOptions) (root, add ui.Ele
 				}
 			}
 		})
-		c.Key("add")
-		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Margin(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		add = kit.Press(ui.ButtonBase().Label(o.New).Style(s.NoShrink(true), s.Padding(t.Space(1.5)), s.Margin(0, 0, t.Space(1), 0), s.Radius(999)))
-		add.Background(add.AnimateColor("bg", s.Palette.Border.Alpha(0.6*unit(add.Hovered())), ui.Snappy))
+		add = kit.Press(ui.ButtonBase().Label(o.New).Style(s.NoShrink(true), s.Padding(t.Space(1.5)), s.Margin(0, 0, t.Space(1), 0), s.Radius(999))).Key("add")
+		add.Style(s.Background(add.AnimateColor("bg", s.Palette.Border.Alpha(0.6*unit(add.Hovered())), ui.Snappy)))
 		add.Children(func() { glyph("plus", 14).Style(s.TextColor(s.Palette.TextMuted)) })
 		if add.Clicked() {
 			sound.Play(sound.Tap)

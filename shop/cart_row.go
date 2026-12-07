@@ -40,8 +40,8 @@ func CartRow(item *CartItem, currency string, removed *bool, o CartRowOptions) u
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	// TODO(mygo 1.0): .AlignItems is an attribute now: put s.AlignItems(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Row is an attribute now: put s.Row(…) in the element's Style, given a signal or a function of the state
-	root.Row().AlignItems(s.Center).Children(func() {
-		ui.Image(item.Product.Image).Fit(ui.Cover).Size(t.Space(14), t.Space(14)).Style(s.NoShrink(true), s.Radius(t.Radius))
+	root.Style(s.Direction(s.Horizontal)).Style(s.Align(s.Center)).Children(func() {
+		ui.Image(item.Product.Image).Fit(ui.Cover).Style(s.Width(t.Space(14)), s.Height(t.Space(14))).Style(s.NoShrink(true), s.Radius(t.Radius))
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 			if item.Product.Brand != "" {
@@ -70,14 +70,13 @@ func CartRow(item *CartItem, currency string, removed *bool, o CartRowOptions) u
 		// TODO(mygo 1.0): .MinWidth(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		money(item.Product.Price*float64(item.Quantity), currency).Style(s.FontWeight(s.Bold), s.MinWidth(t.Space(20)), s.TextAlign(s.End)).
 			ContentTransition(ui.ContentTransition{Numeric: true})
-		remove := kit.Press(ui.ButtonBase().Label(o.Remove).Tooltip(o.Remove).Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+		remove := kit.Press(ui.ButtonBase().Label(o.Remove).Tooltip(o.Remove).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		remove.Background(remove.AnimateColor("bg", s.Palette.Danger.Alpha(0.12*unit(remove.Hovered())), ui.Snappy)).
-			TextColor(remove.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(remove.Hovered())), ui.Snappy)).
-			Children(func() { ui.Icon(icon.Must("trash-2")).Size(theme.IconSizePx, theme.IconSizePx) })
+		remove.Style(s.Background(remove.AnimateColor("bg", s.Palette.Danger.Alpha(0.12*unit(remove.Hovered())), ui.Snappy))).Style(s.TextColor(remove.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(remove.Hovered())), ui.Snappy))).
+			Children(func() { ui.Icon(icon.Must("trash-2")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 		// TODO(mygo 1.0): this handler changes *removed, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		remove.OnClick(func() {
 			*removed = true

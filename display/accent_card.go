@@ -21,7 +21,7 @@ func AccentCard(content func()) ui.Element {
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 		p := bar.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 200 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		bar.Scale(1, p)
+		bar.Style(s.ScaleX(1), s.ScaleY(p))
 		// 四边取同一档，只在左边多让出 Space(3) 避开左侧的强调色块：
 		// 那个额外量是避让，不是另一个内衬尺度。
 		pad := theme.InsetCard.Pad()

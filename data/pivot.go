@@ -68,8 +68,6 @@ func Pivot(label string, records []Record, o PivotOptions) ui.Element {
 		head(root, "Pivot", heads, nil, nil)
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for r, name := range append(slices.Clone(rows), "") {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(r)
 			line(hovered(false), heads, nil, func(col int) {
 				text := ""
 				switch {
@@ -85,11 +83,11 @@ func Pivot(label string, records []Record, o PivotOptions) ui.Element {
 				cell := ui.Text(text).Style(style.SingleLine(true))
 				if name == "" || col == len(heads)-1 {
 					// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-					cell.Bold()
+					cell.Style(style.FontWeight(style.Bold))
 				}
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(cell, style.Transform{}, time.Duration(r+col)*25*time.Millisecond)
-			})
+			}).Key(r)
 		}
 	})
 	return root

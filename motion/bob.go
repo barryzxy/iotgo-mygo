@@ -1,6 +1,8 @@
 package motion
 
 import (
+	s "github.com/egoist/mygo/style"
+
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -18,5 +20,5 @@ func Bob(content func()) ui.Element {
 	root := ui.Box()
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-	return root.Translate(0, -c.Theme().Space(1.5)*root.Keyframes("crychic.bob", bob, forever)).Children(content)
+	return root.Style(s.Translate(0, -c.Theme().Space(1.5)*root.Keyframes("crychic.bob", bob, forever))).Children(content)
 }

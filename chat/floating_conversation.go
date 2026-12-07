@@ -104,7 +104,7 @@ func jump(label string, height float32, s *ConversationState) {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Radius(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Bottom(height + t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Bottom(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	b := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Size(t.Space(8), t.Space(8)).
+	b := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).
 		Style(style.Padding(0), style.Radius(t.Space(4)), style.Position(style.Absolute), style.Attach(style.AnchorBottom, style.AnchorBottom), style.Bottom(height+t.Space(3))))
 	tint := style.Palette.Background.Alpha(.75)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
@@ -119,9 +119,11 @@ func jump(label string, height float32, s *ConversationState) {
 	// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-	b.Border(0, style.Transparent).TextColor(style.Palette.Text).Shadow(0, 1, 2, 0, shadow).
+	b.Style(style.BorderWidth(0), style.BorderColor(style.Transparent)).Style(style.TextColor(style.Palette.Text)).Shadow(0, 1, 2, 0, shadow).
 		Material(glass.Glass{Style: glass.Regular, Tint: tint, Interactive: true}).
-		Children(func() { ui.Icon(icon.Must("arrow-down")).Size(theme.IconSizePx, theme.IconSizePx) })
+		Children(func() {
+			ui.Icon(icon.Must("arrow-down")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx))
+		})
 	b.OnClick(func() {
 		s.JumpToLatest()
 		sound.Play(sound.Tap)

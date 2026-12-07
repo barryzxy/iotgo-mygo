@@ -30,18 +30,18 @@ func RailItem(key, label, iconName string, selected bool) ui.Element {
 func RailItemTip(key, label, tip, iconName string, selected bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	b := ui.ButtonBase().Key(key).Label(label).Size(railItemSize, railItemSize).
+	b := ui.ButtonBase().Key(key).Label(label).Style(s.Width(railItemSize), s.Height(railItemSize)).
 		Style(s.Radius(t.Radius), s.Justify(s.Center), s.Background(s.Transparent), s.TextColor(s.Palette.Text)).Selected(selected)
 	if selected {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		b.Background(s.Palette.Text.Alpha(.1))
+		b.Style(s.Background(s.Palette.Text.Alpha(.1)))
 	}
 	if tip == "" {
 		tip = label
 	}
 	b.Tooltip(tip)
 	b.Children(func() {
-		ui.Icon(icon.Must(iconName)).Size(t.Space(4.5), t.Space(4.5)).Style(s.TextColor(s.Palette.Accent))
+		ui.Icon(icon.Must(iconName)).Style(s.Width(t.Space(4.5)), s.Height(t.Space(4.5))).Style(s.TextColor(s.Palette.Accent))
 	})
 	b.OnClick(func() {
 		sound.Play(sound.Select)
@@ -62,7 +62,7 @@ func NavItem(key, label, iconName string, selected bool, groupID uint64) ui.Elem
 // NavExternal 是一个跳出本应用的侧栏行，末尾的外链标记是它唯一的区别。
 func NavExternal(key, label, iconName string) ui.Element {
 	return navRow(key, label, iconName, false, 0, sound.Tap, func() {
-		ui.Icon(icon.Must("external-link")).Size(11, 11).Style(s.TextColor(s.Palette.TextMuted))
+		ui.Icon(icon.Must("external-link")).Style(s.Width(11), s.Height(11)).Style(s.TextColor(s.Palette.TextMuted))
 	})
 }
 
@@ -91,7 +91,7 @@ func navRow(key, label, iconName string, selected bool, groupID uint64, cue soun
 	}
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.TextColor(b.AnimateColor("fg", fg, ui.Snappy))
+	b.Style(s.TextColor(b.AnimateColor("fg", fg, ui.Snappy)))
 	b.Children(func() {
 		face := func() {
 			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -99,13 +99,13 @@ func navRow(key, label, iconName string, selected bool, groupID uint64, cue soun
 			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetRow.Pad()), s.Align(s.Center))
 			if trailing == nil {
 				row.Children(func() {
-					ui.Icon(icon.Must(iconName)).Size(theme.IconSizePx, theme.IconSizePx)
+					ui.Icon(icon.Must(iconName)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 					ui.Text(label).Style(s.SingleLine(true))
 				})
 				return
 			}
 			row.Children(func() {
-				ui.Icon(icon.Must(iconName)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent))
+				ui.Icon(icon.Must(iconName)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent))
 				ui.Text(label).Style(s.SingleLine(true), s.Grow(1), s.MinWidth(0))
 				trailing()
 			})
@@ -117,21 +117,16 @@ func navRow(key, label, iconName string, selected bool, groupID uint64, cue soun
 				bg = s.Palette.Accent.Alpha(0.12)
 			}
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			b.Background(b.AnimateColor("bg", bg, ui.Snappy))
+			b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy)))
 			face()
 			return
 		}
 		// 有滑动胶囊：Grid 叠两层，选中底色是独立 Box，靠 Transition 滑位置。
 		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill)).Children(func() {
 			if selected {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key("mark")
-				// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-				ui.Box().Style(s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12)), s.ColumnStart(1), s.RowStart(1)).Transition(navGlide(groupID))
+				ui.Box().Style(s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12)), s.ColumnStart(1), s.RowStart(1)).Transition(navGlide(groupID)).Key("mark")
 			}
-			c.Key("face")
-			ui.Box().Style(s.ColumnStart(1), s.RowStart(1)).Children(face)
+			ui.Box().Style(s.ColumnStart(1), s.RowStart(1)).Children(face).Key("face")
 		})
 	})
 	// 查询不消耗点击：宿主随后读 .Clicked() 仍然拿得到这一次。
@@ -164,7 +159,7 @@ func NavChildRow(key, label, note string, selected bool) ui.Element {
 		Text)).Selected(selected)
 	if selected {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		b.Background(s.Palette.Text.Alpha(.1))
+		b.Style(s.Background(s.Palette.Text.Alpha(.1)))
 	}
 	b.Children(func() {
 		text := ui.Text(label).Style(s.SingleLine(true))
@@ -172,7 +167,7 @@ func NavChildRow(key, label, note string, selected bool) ui.Element {
 			// TODO(mygo 1.0): .MinWidth is an attribute now: put s.MinWidth(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Shrink is an attribute now: put s.Shrink(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
-			text.Grow(1).Shrink(1).MinWidth(0)
+			text.Style(s.Grow(1)).Style(s.Shrink(1)).Style(s.MinWidth(0))
 			ui.Text(note).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted), s.SingleLine(true))
 		}
 	})
@@ -188,13 +183,13 @@ func NavChildRow(key, label, note string, selected bool) ui.Element {
 func NavMarkRow(el ui.Element, marked bool) {
 	c := ui.Current()
 	if marked {
-		el.Radius(c.Theme().Radius).Background(s.Palette.Text.Alpha(.1))
+		el.Radius(c.Theme().Radius).Style(s.Background(s.Palette.Text.Alpha(.1)))
 	}
 }
 
 // NavMarkBox 是卡片版的选中态：卡片本身已有底色，只戴得上一圈描边。
 func NavMarkBox(el ui.Element, marked bool) {
 	if marked {
-		el.Border(1, s.Palette.Accent)
+		el.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Accent))
 	}
 }

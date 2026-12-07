@@ -30,7 +30,7 @@ func Knob(label string, value *float64, lo, hi float64, o KnobOptions) ui.Elemen
 	}
 	t := c.Theme()
 	size := t.Space(16)
-	root := ui.Box().Size(size, size).Style(s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorResizeNS)).Focusable().Label(label).Role(ui.RoleSlider)
+	root := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorResizeNS)).Focusable().Label(label).Role(ui.RoleSlider)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	drag := ui.Local(root, "drag", func() float64 { return *value })
 	set := func(v float64) {

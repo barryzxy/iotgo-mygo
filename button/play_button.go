@@ -27,14 +27,14 @@ func PlayButton(playing *bool, o PlayButtonOptions) ui.Element {
 	t := c.Theme()
 	root := kit.Press(ui.ButtonBase().Label(o.Label).Tooltip(o.Label).Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.
 		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
-		Border)).Size(t.Space(10), t.Space(10)).
+		Border)).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).
 		Checked(*playing))
 	root.Children(func() {
 		name := "play"
 		if *playing {
 			name = "pause"
 		}
-		ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+		ui.Icon(icon.Must(name)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 	})
 	// TODO(mygo 1.0): this handler changes *playing, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	root.OnClick(func() {

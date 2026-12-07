@@ -32,7 +32,7 @@ func StripedProgress(label string, value float64) ui.Element {
 			band := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Left(-period), s.Right(0)).Stripes(s.Palette.AccentText.Alpha(0.22), h, h, 45)
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-			band.Translate(band.Loop("run", 700*time.Millisecond, ui.Linear)*period, 0)
+			band.Style(s.Translate(band.Loop("run", 700*time.Millisecond, ui.Linear)*period, 0))
 		})
 	})
 }

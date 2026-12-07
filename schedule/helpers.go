@@ -82,11 +82,11 @@ func pill(label string, on bool, ink style.Color, content func()) ui.Element {
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.14), unit(on)), ui.Snappy))
+	b.Style(style.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.14), unit(on)), ui.Snappy)))
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-	b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(on)), ui.Snappy))
+	b.Style(style.BorderWidth(1), style.BorderColor(b.AnimateColor("line", t.Border.Mix(ink, unit(on)), ui.Snappy)))
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	b.TextColor(b.AnimateColor("ink", t.Text.Mix(ink, unit(on)), ui.Snappy))
+	b.Style(style.TextColor(b.AnimateColor("ink", t.Text.Mix(ink, unit(on)), ui.Snappy)))
 	return b.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(1)), style.Align(style.Center)).Children(content)
@@ -95,7 +95,7 @@ func pill(label string, on bool, ink style.Color, content func()) ui.Element {
 
 // glyph is a small icon in the current text color.
 func glyph(name string, size float32) ui.Element {
-	return ui.Icon(icon.Must(name)).Size(size, size).Style(style.NoShrink(true))
+	return ui.Icon(icon.Must(name)).Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 }
 
 // tile is a tinted rounded icon square.
@@ -103,7 +103,7 @@ func tile(name string, ink style.Color) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	return ui.Box().Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).Children(func() { glyph(name, 16) })
+	return ui.Box().Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).Children(func() { glyph(name, 16) })
 }
 
 // span clips an event to day's local midnight bounds.
@@ -177,15 +177,13 @@ func dayColumn(day time.Time, events []Event, now time.Time, hourH float32, bloc
 		ui.Row().Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Top(0), style.Bottom(0)).Children(func() {
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, lane := range lanes(events, day, t.Space(5)/hourH) {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
 				ui.Box().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Height(style.Fill)).Children(func() {
 					for _, e := range lane {
 						from, to, _ := span(e, day)
 						c.Key(e.ID)
 						block(e, hours(from, day)*hourH, max((hours(to, day)-hours(from, day))*hourH, t.Space(5)))
 					}
-				})
+				}).Key(i)
 			}
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -209,9 +207,8 @@ func eventBox(e Event, loc *time.Location, b ui.Element, on bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	ink := inks(t)[e.Tint]
-	b.Padding(t.Space(0.75), t.Space(1), t.Space(0.75), t.Space(1.5)).Radius(t.Space(1)).Clip().
-		AlignItems(style.Stretch).TextColor(ink.Mix(t.Text, 0.35))
-	b.Background(b.AnimateColor("bg", ink.Alpha(0.14).Mix(ink.Alpha(0.26), unit(on || b.Hovered())), ui.Snappy))
+	b.Style(style.Padding(t.Space(0.75), t.Space(1), t.Space(0.75), t.Space(1.5))).Radius(t.Space(1)).Style(style.Overflow(style.Clip)).Style(style.Align(style.Stretch)).Style(style.TextColor(ink.Mix(t.Text, 0.35)))
+	b.Style(style.Background(b.AnimateColor("bg", ink.Alpha(0.14).Mix(ink.Alpha(0.26), unit(on || b.Hovered())), ui.Snappy)))
 	b.Draw(func(p *ui.Painter, r ui.Rect) { p.Fill(ui.Rect{X: r.X, Y: r.Y, W: t.Space(0.75), H: r.H}, ink, 0) })
 	return b.Children(func() {
 		ui.Column().Style(style.Width(style.Fill), style.MinWidth(0)).Children(func() {

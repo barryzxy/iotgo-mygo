@@ -91,13 +91,8 @@ func DangerZone(account string, action *string, o DangerZoneOptions) ui.Element 
 		if !*armed {
 			return
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("confirm")
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Background(s.Palette.Danger.Alpha(0.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		panel := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3), t.Space(4), t.Space(4), t.Space(4)), s.Background(s.Palette.
-			Danger.Alpha(0.05)))
+			Danger.Alpha(0.05))).Key("confirm")
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(panel, s.Transform{Y: -t.Space(2)}, 0).Children(func() {
 			field(fmt.Sprintf(o.Confirm, account), "keyboard", typed, false)
@@ -117,8 +112,7 @@ func DangerZone(account string, action *string, o DangerZoneOptions) ui.Element 
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				forever.Background(forever.AnimateColor("bg", t.Danger.Mix(t.Text, 0.15*unit(forever.Hovered())), ui.Snappy)).
-					TextColor(s.Palette.AccentText).Children(func() { content(o.Forever, "trash-2") })
+				forever.Style(s.Background(forever.AnimateColor("bg", t.Danger.Mix(t.Text, 0.15*unit(forever.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText)).Children(func() { content(o.Forever, "trash-2") })
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if forever.Clicked() && ok {
 					*action, *armed, *typed = "delete", false, ""

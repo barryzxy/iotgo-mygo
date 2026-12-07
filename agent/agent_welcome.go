@@ -51,10 +51,10 @@ func AgentWelcome(greeting string, prompts []Suggestion, capabilities []Capabili
 	return root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-			orb := ui.Box().Size(t.Space(14), t.Space(14)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText))
+			orb := ui.Box().Style(s.Width(t.Space(14)), s.Height(t.Space(14))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(orb, s.Transform{Scale: 0.6}, 80*time.Millisecond).Children(func() {
-				ui.Icon(icon.Must("sparkles")).Size(t.Space(7), t.Space(7))
+				ui.Icon(icon.Must("sparkles")).Style(s.Width(t.Space(7)), s.Height(t.Space(7)))
 			})
 			// TODO(mygo 1.0): .FontSize(t.Rem(1.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(greeting).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.4)), s.Align(s.Center), s.Justify(s.Center))
@@ -66,11 +66,7 @@ func AgentWelcome(greeting string, prompts []Suggestion, capabilities []Capabili
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(s.Columns(s.Repeat(len(capabilities), s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
 				for i, k := range capabilities {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(k.Title)
-					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					card := ui.Column().Style(s.MinWidth(0), s.Gap(t.Space(1)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Surface))
+					card := ui.Column().Style(s.MinWidth(0), s.Gap(t.Space(1)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Surface)).Key(k.Title)
 					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 					kit.Arrive(card, s.Transform{Y: t.Space(2)}, 150*time.Millisecond+time.Duration(i)*60*time.Millisecond)
 					card.Children(func() {
@@ -98,13 +94,13 @@ func AgentWelcome(greeting string, prompts []Suggestion, capabilities []Capabili
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Border(1, b.AnimateColor("ring", t.Border.Mix(t.Accent, unit(on || b.Hovered())), ui.Snappy))
+				b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("ring", t.Border.Mix(t.Accent, unit(on || b.Hovered())), ui.Snappy)))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				b.Background(b.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.08), unit(on)), ui.Snappy))
+				b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.08), unit(on)), ui.Snappy)))
 				b.Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-						ui.Icon(icon.Must(p.Icon)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent))
+						ui.Icon(icon.Must(p.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .MaxWidth(t.Space(44)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(p.Text).Style(s.FontSize(t.Rem(0.9)), s.NoShrink(true), s.MaxWidth(t.Space(44)))

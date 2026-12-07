@@ -81,8 +81,7 @@ func Scrubber(label string, frames []*ui.Bitmap, pos *time.Duration, total time.
 				// TODO(mygo 1.0): .StartPercent(100 * played) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.StartPercent(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Top((side - kw) / 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				ui.Box().Style(style.Position(style.Absolute), style.Radius(999), style.Background(style.Palette.Accent), style.InsetStart(style.Percent(100*played)), style.Top((side-kw)/2)).Size(kw, kw).
-					Translate(dx, 0).AnimatePose(pose, ui.Snappy)
+				ui.Box().Style(style.Position(style.Absolute), style.Radius(999), style.Background(style.Palette.Accent), style.InsetStart(style.Percent(100*played)), style.Top((side-kw)/2)).Style(style.Width(kw), style.Height(kw)).Style(style.Translate(dx, 0)).AnimatePose(pose, ui.Snappy)
 			})
 		})
 		released(s, "Scrubber", v)
@@ -101,7 +100,7 @@ func Scrubber(label string, frames []*ui.Bitmap, pos *time.Duration, total time.
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			card := ui.Column().Style(style.Position(style.Absolute), style.Left(left), style.Top(0), style.Width(pw), style.Gap(t.Space(1)), style.Align(style.Center), style.Opacity(lane.AnimateTo("seen", unit(shown), ui.Snappy))).TransformOrigin(0.5, 1)
 			card.AnimatePose(style.Transform{Scale: 1 - 0.06*(1-unit(shown))}, ui.Snappy).Children(func() {
-				ui.Box().Size(pw, ph).Style(style.Radius(t.Radius), style.Overflow(style.Clip), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Surface)).Children(func() {
+				ui.Box().Style(style.Width(pw), style.Height(ph)).Style(style.Radius(t.Radius), style.Overflow(style.Clip), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Surface)).Children(func() {
 					ui.Image(frame).Fit(ui.Cover).Style(style.Width(style.Fill), style.Height(style.Fill))
 				})
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

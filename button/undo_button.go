@@ -52,7 +52,7 @@ func UndoButton(label string, o UndoButtonOptions) ui.Element {
 		kit.Log("UndoButton", "committed")
 	}
 	return root.Children(func() {
-		ring := ui.Box().Size(theme.IconSizePx, theme.IconSizePx)
+		ring := ui.Box().Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 		ring.Draw(func(p *ui.Painter, r ui.Rect) {
 			if progress > 0 {
 				circle := (&ui.Path{}).Circle(r.X+r.W/2, r.Y+r.H/2, 6)

@@ -67,7 +67,7 @@ func SlashCommands(label string, commands []Command, query string, chosen *strin
 			}
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
+			b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Children(func() {
 				tile(cmd.Icon, s.Palette.Accent, t.Space(7))
 				ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -90,7 +90,7 @@ func SlashCommands(label string, commands []Command, query string, chosen *strin
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(3))).Children(func() {
-				ui.Icon(icon.Must("search-x")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+				ui.Icon(icon.Must("search-x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 				kit.Muted(o.Empty)
 			})
 		}

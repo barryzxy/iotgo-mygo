@@ -63,7 +63,7 @@ func SlidePuzzle(tiles *[]int, o SlidePuzzleOptions) ui.Element {
 				ContentTransition(ui.ContentTransition{Numeric: true})
 		}
 		// TODO(mygo 1.0): .Background(s.Palette.SurfaceHover.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		board := ui.Box().Size(side, side).Style(s.NoShrink(true), s.Radius(t.Radius), s.Background(s.Palette.SurfaceHover.Alpha(0.6)))
+		board := ui.Box().Style(s.Width(side), s.Height(side)).Style(s.NoShrink(true), s.Radius(t.Radius), s.Background(s.Palette.SurfaceHover.Alpha(0.6)))
 		board.Children(func() {
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, v := range *tiles {
@@ -72,14 +72,13 @@ func SlidePuzzle(tiles *[]int, o SlidePuzzleOptions) ui.Element {
 				}
 				r, col := i/n, i%n
 				near := r == gap/n && (col-gap%n == 1 || gap%n-col == 1) || col == gap%n && (r-gap/n == 1 || gap/n-r == 1)
-				c.Key(v)
-				b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Tile, v)).Style(s.Position(s.Absolute), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)).Size(cell, cell))
+				b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Tile, v)).Style(s.Position(s.Absolute), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)).Style(s.Width(cell), s.Height(cell))).Key(v)
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				x := b.AnimateTo("x", float32(col)*(cell+space), ui.Snappy)
 				y := b.AnimateTo("y", float32(r)*(cell+space), ui.Snappy)
 				// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
-				b.Left(x).Top(y)
+				b.Style(s.Left(x)).Style(s.Top(y))
 				ink := s.Palette.Accent
 				if done {
 					ink = s.Palette.Success
@@ -87,9 +86,9 @@ func SlidePuzzle(tiles *[]int, o SlidePuzzleOptions) ui.Element {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Background(b.AnimateColor("bg", t.Background.Mix(ink.Alpha(0.12), unit(near || done)).Mix(t.SurfaceHover, unit(b.Hovered() && near)), ui.Snappy))
+				b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(ink.Alpha(0.12), unit(near || done)).Mix(t.SurfaceHover, unit(b.Hovered() && near)), ui.Snappy)))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(done)), ui.Snappy))
+				b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", t.Border.Mix(ink, unit(done)), ui.Snappy)))
 				b.Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .TextColor(t.Text.Mix(ink, unit(done))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

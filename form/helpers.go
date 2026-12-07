@@ -32,7 +32,7 @@ func primary(label string) ui.Element {
 	}
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	return b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() { ui.Text(label).Style(style.SingleLine(true)) })
+	return b.Style(style.Background(b.AnimateColor("bg", bg, ui.Snappy))).Children(func() { ui.Text(label).Style(style.SingleLine(true)) })
 }
 
 // plain is a quiet button; its form plays the cue.
@@ -48,14 +48,14 @@ func plain(label string) ui.Element {
 	}
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	return b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() { ui.Text(label).Style(style.SingleLine(true)) })
+	return b.Style(style.Background(b.AnimateColor("bg", bg, ui.Snappy))).Children(func() { ui.Text(label).Style(style.SingleLine(true)) })
 }
 
 // cross is a remove button; its form plays the cue.
 func cross(label string) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius)))
+	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius)))
 	ink := style.Palette.TextMuted
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if b.Hovered() {
@@ -63,8 +63,8 @@ func cross(label string) ui.Element {
 	}
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	return b.TextColor(b.AnimateColor("ink", ink, ui.Snappy)).Children(func() {
-		ui.Icon(icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
+	return b.Style(style.TextColor(b.AnimateColor("ink", ink, ui.Snappy))).Children(func() {
+		ui.Icon(icon.Must("x")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx))
 	})
 }
 
@@ -170,7 +170,7 @@ func bar(shown bool, lead func(), back, ahead string) (backButton, aheadButton u
 	kit.Settle(row, []float32{h}, func() []float32 { return []float32{row.LayoutBounds().H} })
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	row.Translate(0, row.AnimateTo("slide", h*(1-unit(shown)), ui.Snappy))
+	row.Style(style.Translate(0, row.AnimateTo("slide", h*(1-unit(shown)), ui.Snappy)))
 	row.Children(func() {
 		ui.Box().Style(style.Grow(1)).Children(lead)
 		backButton = plain(back)

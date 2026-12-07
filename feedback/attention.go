@@ -24,7 +24,7 @@ func Attention(on bool, content func()) ui.Element {
 			k := ring.Loop("pulse", 1400*time.Millisecond, ui.EaseOut)
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			ring.Border(t.Space(0.5), s.Palette.Accent.Alpha(0.7*(1-k))).Scale(1+0.08*k, 1+0.08*k)
+			ring.Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.Accent.Alpha(0.7*(1-k)))).Style(s.ScaleX(1+0.08*k), s.ScaleY(1+0.08*k))
 		}
 	})
 }

@@ -35,7 +35,7 @@ func MoonPhase(day time.Time, o MoonPhaseOptions) ui.Element {
 	cycles := day.Sub(newMoon).Hours() / 24 / synodic
 	name := o.Names[int((cycles-math.Floor(cycles))*8+0.5)%8]
 	size := t.Space(16)
-	root := ui.Box().Size(size, size).Style(s.NoShrink(true)).Role(ui.RoleImage).Label(name).Tooltip(name)
+	root := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true)).Role(ui.RoleImage).Label(name).Tooltip(name)
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	shown := float64(root.AnimateTo("cycles", float32(cycles), ui.Smooth))
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)

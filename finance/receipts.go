@@ -57,25 +57,20 @@ func Receipts(receipts []Receipt, currency string, o ReceiptsOptions) ui.Element
 				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				ui.Column().Key("empty").Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(5))).Transition(kit.Enter).
 					Children(func() {
-						ui.Icon(icon.Must("receipt")).Size(22, 22).Style(s.TextColor(s.Palette.TextMuted))
+						ui.Icon(icon.Must("receipt")).Style(s.Width(22), s.Height(22)).Style(s.TextColor(s.Palette.TextMuted))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.85)))
 					})
 			}
 			for i, r := range receipts {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .BorderColor(s.Palette.Border.Alpha(unit(i < len(receipts)-1))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), 0), s.BorderColor(s.Palette.
-					Border.Alpha(unit(i < len(receipts)-1))), s.BorderWidth(0, 0, 1, 0))
+					Border.Alpha(unit(i < len(receipts)-1))), s.BorderWidth(0, 0, 1, 0)).Key(i)
 				kit.Stagger(list, row, i).Children(func() {
 					// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .TextColor(palette(t, i)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Box().Size(t.Space(8), t.Space(10)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Space(1)), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
+					ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Space(1)), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
 						Border), s.TextColor(palette(t, i))).Children(func() {
-						ui.Icon(icon.Must("receipt-text")).Size(theme.IconSizePx, theme.IconSizePx)
+						ui.Icon(icon.Must("receipt-text")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 					})
 					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {

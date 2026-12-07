@@ -53,17 +53,12 @@ func PendingInvites(invites *[]Invite, o PendingInvitesOptions) ui.Element {
 			}
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, inv := range *invites {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(inv.ID)
-				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius)).
-					Transition(rowExit)
+					Transition(rowExit).Key(inv.ID)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())), ui.Snappy))
+				row.Style(s.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())), ui.Snappy)))
 				kit.Stagger(list, row, i).Children(func() {
 					tile("mail", s.Palette.Accent, t.Space(9))
 					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -92,14 +87,14 @@ func PendingInvites(invites *[]Invite, o PendingInvitesOptions) ui.Element {
 						sound.Play(sound.Send)
 						kit.Log("PendingInvites", "resent", "index", i)
 					}
-					cut := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Label, o.Revoke, inv.Email)).Size(t.Space(8), t.Space(8)).
+					cut := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Label, o.Revoke, inv.Email)).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).
 						Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					cut.Background(cut.AnimateColor("bg", s.Palette.Danger.Alpha(0).Mix(s.Palette.Danger.Alpha(0.12), unit(cut.Hovered())), ui.Snappy))
+					cut.Style(s.Background(cut.AnimateColor("bg", s.Palette.Danger.Alpha(0).Mix(s.Palette.Danger.Alpha(0.12), unit(cut.Hovered())), ui.Snappy)))
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					cut.TextColor(cut.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(cut.Hovered())), ui.Snappy))
+					cut.Style(s.TextColor(cut.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(cut.Hovered())), ui.Snappy)))
 					cut.Children(func() { glyph("x", 16) })
 					// TODO(mygo 1.0): this handler changes revoke, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 					cut.OnClick(func() {

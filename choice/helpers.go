@@ -26,7 +26,7 @@ func box(row ui.Element, on, mixed bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	b := ui.Box().Size(t.Space(4), t.Space(4)).Style(style.Radius(t.Space(1)), style.NoShrink(true))
+	b := ui.Box().Style(style.Width(t.Space(4)), style.Height(t.Space(4))).Style(style.Radius(t.Space(1)), style.NoShrink(true))
 	fill, edge := style.Palette.Background, t.Border.Mix(t.Text, 0.25)
 	if on || mixed {
 		fill, edge = style.Palette.Accent, style.Palette.Accent
@@ -36,7 +36,7 @@ func box(row ui.Element, on, mixed bool) ui.Element {
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Background(b.AnimateColor("fill", fill, ui.Snappy)).Border(1, b.AnimateColor("edge", edge, ui.Snappy))
+	b.Style(style.Background(b.AnimateColor("fill", fill, ui.Snappy))).Style(style.BorderWidth(1), style.BorderColor(b.AnimateColor("edge", edge, ui.Snappy)))
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	drawn := b.AnimateTo("mark", unit(on || mixed), drawIn)
 	dash := b.AnimateTo("dash", unit(mixed), ui.Snappy)
@@ -81,7 +81,7 @@ func dot(row ui.Element, on bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	// TODO(mygo 1.0): .Radius(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	d := ui.Box().Size(t.Space(4), t.Space(4)).Style(style.Radius(t.Space(2)), style.NoShrink(true))
+	d := ui.Box().Style(style.Width(t.Space(4)), style.Height(t.Space(4))).Style(style.Radius(t.Space(2)), style.NoShrink(true))
 	fill, edge := style.Palette.Background, t.Border.Mix(t.Text, 0.25)
 	if on {
 		fill, edge = style.Palette.Accent, style.Palette.Accent
@@ -91,7 +91,7 @@ func dot(row ui.Element, on bool) ui.Element {
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	d.Background(d.AnimateColor("fill", fill, ui.Snappy)).Border(1, d.AnimateColor("edge", edge, ui.Snappy))
+	d.Style(style.Background(d.AnimateColor("fill", fill, ui.Snappy))).Style(style.BorderWidth(1), style.BorderColor(d.AnimateColor("edge", edge, ui.Snappy)))
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	k := d.AnimateTo("dot", unit(on), ui.Bouncy)
 	return d.DrawOver(func(p *ui.Painter, r ui.Rect) {
@@ -106,20 +106,20 @@ func track(on bool) ui.Element {
 	t := c.Theme()
 	w, h, in := t.Space(9), t.Space(5), t.Space(0.5)
 	// TODO(mygo 1.0): .Radius(h / 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	tr := ui.Box().Size(w, h).Style(style.Radius(h/2), style.NoShrink(true))
+	tr := ui.Box().Style(style.Width(w), style.Height(h)).Style(style.Radius(h/2), style.NoShrink(true))
 	off := t.Border.Mix(t.Text, 0.15)
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	tr.Background(tr.AnimateColor("track", off.Mix(t.Accent, unit(on)), ui.Snappy))
+	tr.Style(style.Background(tr.AnimateColor("track", off.Mix(t.Accent, unit(on)), ui.Snappy)))
 	return tr.Children(func() {
 		// TODO(mygo 1.0): .Top(in) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Left(in) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Radius(h) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		knob := ui.Box().Style(style.Position(style.Absolute), style.Top(in), style.Left(in), style.Radius(h), style.Background(style.Palette.AccentText), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.25)})).Size(h-2*in, h-2*in)
+		knob := ui.Box().Style(style.Position(style.Absolute), style.Top(in), style.Left(in), style.Radius(h), style.Background(style.Palette.AccentText), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.25)})).Style(style.Width(h-2*in), style.Height(h-2*in))
 
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		knob.Translate(knob.AnimateTo("x", (w-h)*unit(on), ui.Snappy), 0)
+		knob.Style(style.Translate(knob.AnimateTo("x", (w-h)*unit(on), ui.Snappy), 0))
 	})
 }
 

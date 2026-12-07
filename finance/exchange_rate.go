@@ -29,7 +29,7 @@ func ExchangeRate(pair string, rate, change float64, o ExchangeRateOptions) ui.E
 	t := c.Theme()
 	coin := func(code string, i int) ui.Element {
 		// TODO(mygo 1.0): .Background(palette(t, i).Mix(t.Background, 0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		return ui.Box().Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(palette(t, i).Mix(t.Background, 0.82)), s.BorderWidth(2), s.BorderColor(s.Palette.
+		return ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(palette(t, i).Mix(t.Background, 0.82)), s.BorderWidth(2), s.BorderColor(s.Palette.
 			Background)).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(code).Style(s.FontSize(t.Rem(0.6)), s.FontWeight(s.Bold), s.TextColor(palette(t, i)), s.NoShrink(true))

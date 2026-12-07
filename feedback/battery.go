@@ -30,7 +30,7 @@ func Battery(label string, level float64, charging bool) ui.Element {
 		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1)))).Children(func() {
 			// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Border(line) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			body := ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.Radius(t.Space(1)), s.BorderWidth(line), s.BorderColor(s.Palette.TextMuted)).Size(w, h)
+			body := ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.Radius(t.Space(1)), s.BorderWidth(line), s.BorderColor(s.Palette.TextMuted)).Style(s.Width(w), s.Height(h))
 			body.Children(func() {
 				// TODO(mygo 1.0): .Top(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Bottom(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Bottom(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -41,17 +41,17 @@ func Battery(label string, level float64, charging bool) ui.Element {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				fill.Background(fill.AnimateColor("tint", tint, quick)).Width((w - 2*line - t.Space(1)) * fill.AnimateTo("v", v, ui.Smooth))
+				fill.Style(s.Background(fill.AnimateColor("tint", tint, quick))).Style(s.Width((w - 2*line - t.Space(1)) * fill.AnimateTo("v", v, ui.Smooth)))
 			})
 			if charging {
 				bolt := ui.Icon(icon.Must("zap")).Style(s.ColumnStart(1), s.RowStart(1), s.JustifySelf(s.Center), s.AlignSelf(s.Center), s.TextColor(s.Palette.
-					Text)).Size(16, 16)
+					Text)).Style(s.Width(16), s.Height(16))
 				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 				bolt.Style(ui.LiveOpacity(0.4 + 0.6*bolt.Loop("pulse", 1200*time.Millisecond, ui.Bounce(ui.EaseInOut))))
 			}
 		})
 		// TODO(mygo 1.0): .Radius(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Box().Size(t.Space(0.75), h/2).Style(s.Background(s.Palette.TextMuted), s.Radius(0, t.Space(0.5), t.Space(0.5), 0))
+		ui.Box().Style(s.Width(t.Space(0.75)), s.Height(h/2)).Style(s.Background(s.Palette.TextMuted), s.Radius(0, t.Space(0.5), t.Space(0.5), 0))
 	})
 }

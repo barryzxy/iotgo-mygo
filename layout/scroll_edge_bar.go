@@ -71,10 +71,10 @@ func ScrollEdgeBar(o ScrollEdgeBarOptions, content func()) ui.Element {
 	bar := ui.Row().Style(s.Position(s.Absolute), s.Left(r.Inset), s.Right(r.Inset), s.Height(r.Height), s.Padding(0, 6), s.Gap(6), s.Align(s.Center), s.Radius(r.Height/2))
 	if r.Bottom {
 		// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
-		bar.Bottom(r.Inset)
+		bar.Style(s.Bottom(r.Inset))
 	} else {
 		// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-		bar.Top(r.Inset)
+		bar.Style(s.Top(r.Inset))
 	}
 	switch {
 	case r.Style == ScrollEdgeGlass:
@@ -87,7 +87,7 @@ func ScrollEdgeBar(o ScrollEdgeBarOptions, content func()) ui.Element {
 		}
 	case r.Style != ScrollEdgeBlur && r.Color.A > 0:
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		bar.Background(r.Color)
+		bar.Style(s.Background(r.Color))
 	default:
 		bar.PassThrough()
 	}

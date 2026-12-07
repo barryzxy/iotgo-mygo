@@ -48,17 +48,16 @@ func trigger(b ui.Element, open bool, width float32, content func()) ui.Element 
 	if width > 0 {
 		floor = min(floor, width)
 	}
-	b.Justify(s.SpaceBetween).MinWidth(floor).Gap(t.Space(2)).Padding(theme.ControlPadY(), t.Space(3)).Radius(t.Radius).
-		Background(b.AnimateColor("face", face, quick)).Border(1, s.Palette.Border)
+	b.Style(s.Justify(s.SpaceBetween)).Style(s.MinWidth(floor)).Style(s.Gap(t.Space(2))).Style(s.Padding(theme.ControlPadY(), t.Space(3))).Radius(t.Radius).Style(s.Background(b.AnimateColor("face", face, quick))).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 	if width > 0 {
-		b.Width(width)
+		b.Style(s.Width(width))
 	}
 	return b.Children(func() {
 		content()
-		chevron := ui.Icon(icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+		chevron := ui.Icon(icon.Must("chevron-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		chevron.Rotate(chevron.AnimateTo("turn", 180*unit(open), ui.Snappy))
+		chevron.Style(s.Rotate(chevron.AnimateTo("turn", 180*unit(open), ui.Snappy)))
 	})
 }
 
@@ -66,7 +65,7 @@ func trigger(b ui.Element, open bool, width float32, content func()) ui.Element 
 func panel(p ui.Element) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	p.Margin(t.Space(1), 0, 0, 0).Padding(t.Space(1)).Radius(t.Radius+2).Background(s.Palette.Background).Border(1, s.Palette.Border).
+	p.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Padding(t.Space(1))).Radius(t.Radius+2).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
 		Shadow(0, 6, 20, 0, kit.Shade(0.18))
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(p, s.Transform{Y: -4, Scale: 0.96}, 0)
@@ -87,15 +86,14 @@ func entry(item ui.Element, label string, chosen, hot bool) ui.Element {
 	if hot {
 		bg, fg = s.Palette.Accent, s.Palette.AccentText
 	}
-	item.Gap(t.Space(2)).Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius).
-		Background(item.AnimateColor("bg", bg, quick)).TextColor(fg)
+	item.Style(s.Gap(t.Space(2))).Style(s.Padding(t.Space(1.5), t.Space(2.5))).Radius(t.Radius).Style(s.Background(item.AnimateColor("bg", bg, quick))).Style(s.TextColor(fg))
 	return item.Children(func() {
 		ui.Text(label).Style(s.SingleLine(true), s.Grow(1))
-		check := ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx)
+		check := ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		k := check.AnimateTo("on", unit(chosen), ui.Bouncy)
 		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		check.Scale(k, k).Style(ui.LiveOpacity(min(max(k, 0), 1)))
+		check.Style(s.ScaleX(k), s.ScaleY(k)).Style(ui.LiveOpacity(min(max(k, 0), 1)))
 	})
 }

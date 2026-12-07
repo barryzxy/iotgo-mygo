@@ -27,10 +27,10 @@ func BackLink(label string) ui.Element {
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	hot := b.Hovered() || b.Focused()
 	b.Children(func() {
-		arrow := ui.Icon(icon.Must("arrow-left")).Size(theme.IconSizePx, theme.IconSizePx)
+		arrow := ui.Icon(icon.Must("arrow-left")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		arrow.Translate(back*t.Space(1)*arrow.AnimateTo("nudge", unit(hot), ui.Bouncy), 0)
+		arrow.Style(s.Translate(back*t.Space(1)*arrow.AnimateTo("nudge", unit(hot), ui.Bouncy), 0))
 		ui.Text(label)
 	})
 	kit.Clicked(b, sound.Tap)

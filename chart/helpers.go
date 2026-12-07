@@ -108,7 +108,7 @@ func plot(label string, axes mc.Axes, h float32, build func(area ui.Element)) ui
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(tick.Label).Style(s.NoWrap(true), s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.TextMuted))
 	}
-	return mc.Plot(axes, build).Label(label).FillWidth().Height(height(h)).Gap(t.Space(1.5))
+	return mc.Plot(axes, build).Label(label).Style(s.Width(s.Fill)).Style(s.Height(height(h))).Style(s.Gap(t.Space(1.5)))
 }
 
 // grid draws a hairline at each tick.
@@ -152,15 +152,12 @@ func legend(names []string) {
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(s.Wrap(true), s.Gap(t.Space(3))).Children(func() {
 		for i, n := range names {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 				// TODO(mygo 1.0): .Background(tone(t, i)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.Radius(999), s.Background(tone(t, i)))
+				ui.Box().Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5))).Style(s.Radius(999), s.Background(tone(t, i)))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(n).Style(s.NoWrap(true), s.FontSize(t.Rem(0.8)))
-			})
+			}).Key(i)
 		}
 	})
 }

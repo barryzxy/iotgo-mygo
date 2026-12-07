@@ -51,10 +51,7 @@ func BMI(kg, meters float64, o BMIOptions) ui.Element {
 				kit.Numeric(fmt.Sprintf("%.1f", math.Floor(bmi*10)/10)).Style(s.FontSize(t.Rem(1.6)), s.FontWeight(s.Bold), s.NoShrink(true)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			})
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(band)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(kit.Chip(o.Bands[band], inks[band]), s.Transform{Scale: 0.7}, 0)
+			kit.Arrive(kit.Chip(o.Bands[band], inks[band]), s.Transform{Scale: 0.7}, 0).Key(band)
 		})
 		// TODO(mygo 1.0): .Height(t.Space(7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		scale := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(7)))

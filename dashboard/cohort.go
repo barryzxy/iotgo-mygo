@@ -62,17 +62,11 @@ func Cohort(rows []CohortRow, o CohortOptions) ui.Element {
 						// TODO(mygo 1.0): .Width(t.Space(22)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Box().Style(s.Width(t.Space(22)), s.NoShrink(true))
 						for j := range cols {
-							// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-							c.Key(j)
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							// TODO(mygo 1.0): .MinWidth(cell) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							kit.Muted(fmt.Sprintf(o.Period, j)).Style(s.FontSize(t.Rem(0.65)), s.Grow(1), s.Basis(0), s.MinWidth(cell), s.TextAlign(s.Center), s.SingleLine(true))
+							kit.Muted(fmt.Sprintf(o.Period, j)).Style(s.FontSize(t.Rem(0.65)), s.Grow(1), s.Basis(0), s.MinWidth(cell), s.TextAlign(s.Center), s.SingleLine(true)).Key(j)
 						}
 					})
 					for i, row := range rows {
-						c.Key(row.Label)
-						// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						line := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Align(s.Stretch))
+						line := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Align(s.Stretch)).Key(row.Label)
 						kit.Stagger(grid, line, i).Children(func() {
 							// TODO(mygo 1.0): .Width(t.Space(22)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Column().Style(s.Width(t.Space(22)), s.NoShrink(true), s.Justify(s.Center)).Children(func() {
@@ -101,8 +95,7 @@ func Cohort(rows []CohortRow, o CohortOptions) ui.Element {
 								// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 								// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 								// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-								box.Background(box.AnimateColor("shade", s.Palette.Accent.Alpha(0.08+0.82*float32(v)), ui.Snappy)).
-									BorderColor(box.AnimateColor("edge", s.Palette.Text.Alpha(0.6*unit(box.Hovered())), ui.Snappy))
+								box.Style(s.Background(box.AnimateColor("shade", s.Palette.Accent.Alpha(0.08+0.82*float32(v)), ui.Snappy))).Style(s.BorderColor(box.AnimateColor("edge", s.Palette.Text.Alpha(0.6*unit(box.Hovered())), ui.Snappy)))
 								ink := s.Palette.Text
 								if v > 0.55 {
 									ink = s.Palette.AccentText

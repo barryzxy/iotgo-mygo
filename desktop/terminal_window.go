@@ -45,17 +45,15 @@ func TerminalWindow(title string, lines []string, o TerminalWindowOptions) ui.El
 					// TODO(mygo 1.0): .TextColor(fg.Alpha(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(line).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.LineHeight(1.5), s.TextColor(fg.Alpha(0.72)), s.Width(s.Fill))
 				}
-				c.Key("caret")
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Prompt).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Success))
-					caret := ui.Box().Size(t.Space(2), t.Space(4))
+					caret := ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(4)))
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 					blink := caret.Loop("blink", 1100*time.Millisecond, ui.Linear)
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					caret.Background(fg.Alpha(unit(blink < 0.5)))
-				})
+					caret.Style(s.Background(fg.Alpha(unit(blink < 0.5))))
+				}).Key("caret")
 			})
 		})
 	})

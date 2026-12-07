@@ -32,8 +32,7 @@ func Morph(label string, open *bool, content func()) ui.Element {
 	// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	root.Width(root.AnimateTo("w", w, a)).Height(root.AnimateTo("h", h, a)).Radius(root.AnimateTo("r", r, a)).
-		Clip().Background(s.Palette.Accent).TextColor(s.Palette.AccentText)
+	root.Style(s.Width(root.AnimateTo("w", w, a))).Style(s.Height(root.AnimateTo("h", h, a))).Radius(root.AnimateTo("r", r, a)).Style(s.Overflow(s.Clip)).Style(s.Background(s.Palette.Accent)).Style(s.TextColor(s.Palette.AccentText))
 	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 	fade := ui.ElementTransition{Enter: &ui.Motion{}, Exit: &ui.Motion{}}

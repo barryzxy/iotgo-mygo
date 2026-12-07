@@ -1,5 +1,7 @@
 package motion
 
+import s "github.com/egoist/mygo/style"
+
 import "github.com/egoist/mygo/ui"
 
 // Side is the edge content slides in from.
@@ -47,5 +49,5 @@ func SlideIn(o SlideInOptions, content func()) ui.Element {
 	k := root.Keyframes("crychic.in", arrive)
 	// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-	return root.Translate(x*(1-k), y*(1-k)).Style(ui.LiveOpacity(k)).Children(content)
+	return root.Style(s.Translate(x*(1-k), y*(1-k))).Style(ui.LiveOpacity(k)).Children(content)
 }

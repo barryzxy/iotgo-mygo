@@ -46,9 +46,6 @@ func DrumPad(label string, pads []sound.Piece, hit *int, o DrumPadOptions) ui.El
 	padEls := make([]ui.Element, len(pads))
 	root.Children(func() {
 		for r := 0; r < len(pads); r += o.Columns {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(r)
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
 				for i := r; i < r+o.Columns; i++ {
 					c.Key(i)
@@ -58,7 +55,7 @@ func DrumPad(label string, pads []sound.Piece, hit *int, o DrumPadOptions) ui.El
 					}
 					padEls[i] = kit.Press(ui.ButtonBase().Label(o.Names[i]).Style(s.Grow(1), s.Basis(0), s.AspectRatio(1.4), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*1.5)))
 				}
-			})
+			}).Key(r)
 		}
 	})
 	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

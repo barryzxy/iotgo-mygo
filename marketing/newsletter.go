@@ -52,9 +52,7 @@ func Newsletter(email *string, sent *bool, o NewsletterOptions) (root, send ui.E
 				kit.Log("Newsletter", "edited", "runes", utf8.RuneCountInString(*email))
 			}
 			ok := validEmail(*email) && !*sent
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("send")
-			send = action(o.Send, "arrow-right", true, t.Space(60)).Disabled(!ok)
+			send = action(o.Send, "arrow-right", true, t.Space(60)).Disabled(!ok).Key("send")
 			// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 			if (send.Clicked() || in.Submitted()) && ok {
 				*sent = true
@@ -66,9 +64,7 @@ func Newsletter(email *string, sent *bool, o NewsletterOptions) (root, send ui.E
 		ui.Column().Style(s.Width(s.Fill)).Children(func() {
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if *sent {
-				c.Key("sent")
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				note := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.TextColor(s.Palette.Success))
+				note := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.TextColor(s.Palette.Success)).Key("sent")
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(note, s.Transform{Y: t.Space(1.5)}, 0).Children(func() {
 					glyph("circle-check", 16)

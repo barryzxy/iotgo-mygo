@@ -38,9 +38,9 @@ func NumberFlip(o NumberFlipOptions) ui.Element {
 	anim := theme.Anim(theme.MotionRoll)
 	return root.Children(func() {
 		txt := theme.Style(o.Role).Apply(ui.Text(o.Value))
-		txt = txt.FontFeatures("tnum").AccessHidden(true).SingleLine()
+		txt = txt.FontFeatures("tnum").AccessHidden(true).Style(style.SingleLine(true))
 		if o.Color.A != 0 {
-			txt = txt.TextColor(o.Color)
+			txt = txt.Style(style.TextColor(o.Color))
 		}
 		txt.ContentTransition(ui.ContentTransition{Numeric: true, Down: *down, Animation: &anim})
 	})

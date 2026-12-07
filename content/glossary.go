@@ -70,10 +70,7 @@ func Glossary(terms []Term, o GlossaryOptions) ui.Element {
 		groups := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4)))
 		groups.Children(func() {
 			for i, l := range letters {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(strconv.Quote(l))
-				// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				g := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(4)), s.Align(s.Start))
+				g := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(4)), s.Align(s.Start)).Key(strconv.Quote(l))
 				kit.Stagger(groups, g, i).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(1.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Width(t.Space(7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -84,14 +81,12 @@ func Glossary(terms []Term, o GlossaryOptions) ui.Element {
 							if letter(tm.Word) != l {
 								continue
 							}
-							c.Key(strconv.Quote(tm.Word))
-							// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Role(ui.RoleListItem).Children(func() {
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(tm.Word).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.Width(s.Fill))
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								kit.Muted(tm.Meaning).Style(s.FontSize(t.Rem(0.8)), s.LineHeight(1.5), s.Width(s.Fill), s.Wrap(true))
-							})
+							}).Key(strconv.Quote(tm.Word))
 						}
 					})
 				})

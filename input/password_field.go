@@ -45,7 +45,7 @@ func PasswordField(label string, value *string, o PasswordFieldOptions) ui.Eleme
 				if *visible {
 					name = "eye-off"
 				}
-				ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+				ui.Icon(icon.Must(name)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 			})
 			if kit.Clicked(button, sound.Toggle) {
 				*visible = !*visible
@@ -65,7 +65,7 @@ func PasswordField(label string, value *string, o PasswordFieldOptions) ui.Eleme
 				}
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				bar.Background(bar.AnimateColor("score", color, ui.Snappy))
+				bar.Style(style.Background(bar.AnimateColor("score", color, ui.Snappy)))
 			}
 		})
 	})

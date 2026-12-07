@@ -22,7 +22,7 @@ func Footnote(number int, note string, open *bool) ui.Element {
 		kit.Press(anchor).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			ui.Text(strconv.Itoa(number)).Style(s.FontSize(t.Rem(0.75))).Translate(0, -4)
+			ui.Text(strconv.Itoa(number)).Style(s.FontSize(t.Rem(0.75))).Style(s.Translate(0, -4))
 		})
 		if kit.Clicked(anchor, sound.Open) {
 			*open = !*open

@@ -49,7 +49,7 @@ func OklchFields(label string, value *s.Color, o OklchFieldsOptions) ui.Element 
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			ui.Row().Key("gamut").Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(s.Palette.Warning)).Transition(kit.Enter).Children(func() {
-				ui.Icon(icon.Must("triangle-alert")).Size(theme.IconSizePx, theme.IconSizePx)
+				ui.Icon(icon.Must("triangle-alert")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Gamut).Style(s.FontSize(t.Rem(0.85)))
 			})

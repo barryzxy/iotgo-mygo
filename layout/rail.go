@@ -29,9 +29,9 @@ func Rail(items []RailItem, active *int) ui.Element {
 		mark := ui.Box().Style(s.Position(s.Absolute), s.Left(0), s.Width(3), s.Height(slot), s.Radius(999), s.Background(s.Palette.Accent))
 		// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		mark.Top(mark.AnimateTo("y", pad+float32(*active)*(slot+gap), ui.Snappy))
+		mark.Style(s.Top(mark.AnimateTo("y", pad+float32(*active)*(slot+gap), ui.Snappy)))
 		for i, it := range items {
-			b := ui.ButtonBase().Key(i).Size(slot, slot).Style(s.Radius(t.Radius)).Label(it.Label)
+			b := ui.ButtonBase().Key(i).Style(s.Width(slot), s.Height(slot)).Style(s.Radius(t.Radius)).Label(it.Label)
 			bg, fg := s.Palette.Accent.Alpha(0), s.Palette.TextMuted
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			if i == *active {
@@ -42,8 +42,8 @@ func Rail(items []RailItem, active *int) ui.Element {
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy))
-			kit.Press(b).Children(func() { ui.Icon(icon.Must(it.Icon)).Size(theme.IconSizePx, theme.IconSizePx) })
+			b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(b.AnimateColor("fg", fg, ui.Snappy)))
+			kit.Press(b).Children(func() { ui.Icon(icon.Must(it.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 			if kit.Clicked(b, sound.Tap) && i != *active {
 				*active = i
 				root.SetChanged()

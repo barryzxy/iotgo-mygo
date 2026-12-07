@@ -23,6 +23,6 @@ func HoverZoom(content func()) ui.Element {
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		k := in.AnimateTo("zoom", s, ui.Smooth)
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		in.Scale(k, k).Children(content)
+		in.Style(style.ScaleX(k), style.ScaleY(k)).Children(content)
 	})
 }

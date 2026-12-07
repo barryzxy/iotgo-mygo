@@ -60,9 +60,7 @@ func Inventory(slots *[]Item, o InventoryOptions) ui.Element {
 		grid.Children(func() {
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, it := range *slots {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				slot := ui.Box().Style(s.AspectRatio(1), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)).Focusable()
+				slot := ui.Box().Style(s.AspectRatio(1), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)).Focusable().Key(i)
 				// TODO(mygo 1.0): ui.DragOver is gone: use el.OnDragOver(func(v T, over bool) { … })
 				_, over := ui.DragOver[slotDrag](slot)
 				ink := rarityInk(t, it.Rarity)
@@ -79,18 +77,15 @@ func Inventory(slots *[]Item, o InventoryOptions) ui.Element {
 				}
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				slot.Background(slot.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.5).Mix(ink.Alpha(0.12), unit(it.Name != "")).
-					Mix(s.Palette.Accent.Alpha(0.2), unit(over)), ui.Snappy))
+				slot.Style(s.Background(slot.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.5).Mix(ink.Alpha(0.12), unit(it.Name != "")).
+					Mix(s.Palette.Accent.Alpha(0.2), unit(over)), ui.Snappy)))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				slot.Border(1, slot.AnimateColor("line", ink.Alpha(0.6).Mix(t.Accent, unit(over)), ui.Snappy))
+				slot.Style(s.BorderWidth(1), s.BorderColor(slot.AnimateColor("line", ink.Alpha(0.6).Mix(t.Accent, unit(over)), ui.Snappy)))
 				kit.Stagger(grid, slot, i).Children(func() {
 					if it.Name == "" {
 						return
 					}
-					c.Key(it.Name)
-					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-					kit.Arrive(glyph(it.Icon, 22).Style(s.TextColor(ink)), s.Transform{Scale: 0.6}, 0)
+					kit.Arrive(glyph(it.Icon, 22).Style(s.TextColor(ink)), s.Transform{Scale: 0.6}, 0).Key(it.Name)
 					if it.Count > 1 {
 						// TODO(mygo 1.0): .Right(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .Bottom(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Bottom(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -41,7 +41,7 @@ func SavingsGoal(name string, saved, target float64, date, currency string, o Sa
 				ui.Text(name).Style(s.FontWeight(s.Bold), s.Width(s.Fill), s.SingleLine(true))
 				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
-					ui.Icon(icon.Must("calendar")).Size(12, 12)
+					ui.Icon(icon.Must("calendar")).Style(s.Width(12), s.Height(12))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(fmt.Sprintf(o.Target, date)).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 				})
@@ -71,15 +71,10 @@ func SavingsGoal(name string, saved, target float64, date, currency string, o Sa
 			}
 		}))
 		if done {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("reached")
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(kit.Chip(o.Reached, s.Palette.Success).Style(s.AlignSelf(s.Start)), s.Transform{Scale: 0.8}, 0)
+			kit.Arrive(kit.Chip(o.Reached, s.Palette.Success).Style(s.AlignSelf(s.Start)), s.Transform{Scale: 0.8}, 0).Key("reached")
 		} else {
-			c.Key("left")
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(fmt.Sprintf(o.Left, moneyText(target-saved, currency))).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true)).
-				ContentTransition(ui.ContentTransition{Numeric: true})
+				ContentTransition(ui.ContentTransition{Numeric: true}).Key("left")
 		}
 	})
 	return root

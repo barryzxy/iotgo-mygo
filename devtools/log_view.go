@@ -79,7 +79,7 @@ func LogView(lines []LogLine, query *string, follow *bool, o LogViewOptions) ui.
 			frame := ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(2)), s.Radius(999), s.Width(t.Space(44)), s.MinWidth(0))
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			frame.Border(1, frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy))
+			frame.Style(s.BorderWidth(1), s.BorderColor(frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy)))
 			frame.Children(func() {
 				glyph("search", 14).Style(s.TextColor(s.Palette.TextMuted))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -95,11 +95,11 @@ func LogView(lines []LogLine, query *string, follow *bool, o LogViewOptions) ui.
 			b := kit.Press(ui.ButtonBase().Label(o.Follow).Style(s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999), s.NoShrink(true)).Checked(*follow))
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent, unit(*follow)), ui.Snappy))
+			b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent, unit(*follow)), ui.Snappy)))
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(*follow)), ui.Snappy))
+			b.Style(s.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(*follow)), ui.Snappy)))
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, unit(*follow)), ui.Snappy))
+			b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", t.Border.Mix(t.Accent, unit(*follow)), ui.Snappy)))
 			b.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
@@ -120,15 +120,9 @@ func LogView(lines []LogLine, query *string, follow *bool, o LogViewOptions) ui.
 			})
 		})
 		if len(shown) == 0 {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("empty")
-			// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Column().Style(s.Width(s.Fill), s.Height(o.Height)).Children(func() { empty("search-x", o.Empty) })
+			ui.Column().Style(s.Width(s.Fill), s.Height(o.Height)).Children(func() { empty("search-x", o.Empty) }).Key("empty")
 			return
 		}
-		c.Key("lines")
-		// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.List(state, len(shown), func(i int) {
 			l := shown[i]
 			ink := levelInk(t, l.Level)
@@ -137,7 +131,7 @@ func LogView(lines []LogLine, query *string, follow *bool, o LogViewOptions) ui.
 			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Start), s.Padding(t.Space(1), t.Space(3)))
 			if l.Level >= LevelWarn {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				row.Background(ink.Alpha(0.06))
+				row.Style(s.Background(ink.Alpha(0.06)))
 			}
 			row.Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -155,7 +149,7 @@ func LogView(lines []LogLine, query *string, follow *bool, o LogViewOptions) ui.
 					kit.Muted(l.Source).Style(s.Font("monospace"), s.FontSize(t.Rem(0.68)), s.NoShrink(true), s.MaxWidth(t.Space(24)), s.SingleLine(true))
 				}
 			})
-		}).Style(s.Width(s.Fill), s.Height(o.Height), s.Padding(t.Space(1), 0))
+		}).Style(s.Width(s.Fill), s.Height(o.Height), s.Padding(t.Space(1), 0)).Key("lines")
 	})
 	return root
 }

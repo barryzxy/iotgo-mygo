@@ -46,9 +46,6 @@ func Gallery(label string, images []*ui.Bitmap, open *int, o GalleryOptions) ui.
 	}
 	root.Children(func() {
 		for r := 0; r <= last; r += o.Columns {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(r)
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
 				for i := r; i < r+o.Columns; i++ {
 					c.Key(i)
@@ -74,7 +71,7 @@ func Gallery(label string, images []*ui.Bitmap, open *int, o GalleryOptions) ui.
 						set(i, sound.Open, "opened")
 					})
 				}
-			})
+			}).Key(r)
 		}
 	})
 	if shown < 0 {
@@ -101,7 +98,7 @@ func Gallery(label string, images []*ui.Bitmap, open *int, o GalleryOptions) ui.
 		scrim := ui.Column().Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Right(0), s.Bottom(0), s.Justify(s.Center), s.Align(s.Center), s.Gap(t.Space(3)), s.Padding(t.Space(4))).Modal().Role(ui.RoleDialog).Label(label)
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		kit.Arrive(scrim.Background(kit.Shade(0.88)), s.Transform{}, 0).Children(func() {
+		kit.Arrive(scrim.Style(s.Background(kit.Shade(0.88))), s.Transform{}, 0).Children(func() {
 			ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(func() {
 				if arrow(o.Close, "x", false) {
 					set(-1, sound.Close, "closed")

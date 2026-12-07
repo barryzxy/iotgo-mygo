@@ -53,7 +53,7 @@ func SlugField(title string, slug *string, locked *bool, o SlugFieldOptions) ui.
 				if *locked {
 					name = "lock"
 				}
-				ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+				ui.Icon(icon.Must(name)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 			})
 			if kit.Clicked(lock, sound.Toggle) {
 				*locked = !*locked

@@ -46,10 +46,7 @@ func Dock(apps []DockApp, opened *string) ui.Element {
 	root.Children(func() {
 		now := -1
 		for i, a := range apps {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(strconv.Quote(a.Name))
-			// TODO(mygo 1.0): a transform's origin is an attribute in 1.0 (s.Origin(x, y), fractions of the box, its center when not set)
-			b := ui.ButtonBase().Label(a.Name).Style(s.Direction(s.Vertical), s.Align(s.Center), s.Justify(s.Start)).Size(t.Space(11), t.Space(13)).TransformOrigin(0.5, 1)
+			b := ui.ButtonBase().Label(a.Name).Style(s.Direction(s.Vertical), s.Align(s.Center), s.Justify(s.Start)).Style(s.Width(t.Space(11)), s.Height(t.Space(13))).TransformOrigin(0.5, 1).Key(strconv.Quote(a.Name))
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			if b.Hovered() {
 				now = i
@@ -73,14 +70,14 @@ func Dock(apps []DockApp, opened *string) ui.Element {
 			}
 			lift := b.AnimateTo("lift", -t.Space(3)*unit(up), ui.Bouncy)
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			b.Scale(scale, scale).Translate(0, lift)
+			b.Style(s.ScaleX(scale), s.ScaleY(scale)).Style(s.Translate(0, lift))
 			b.Children(func() {
-				ui.Box().Size(t.Space(11), t.Space(11)).Children(func() {
+				ui.Box().Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Children(func() {
 					tile(a.Icon, s.Palette.Accent, t.Space(11)).Style(s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Radius(t.Radius*2))
 					if a.Badge > 0 {
 						// TODO(mygo 1.0): .Right(-t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .Top(-t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Box().Style(s.Position(s.Absolute), s.Right(-t.Space(1.5)), s.Top(-t.Space(1.5)), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Danger)).Size(t.Space(5.5), t.Space(4)).
+						ui.Box().Style(s.Position(s.Absolute), s.Right(-t.Space(1.5)), s.Top(-t.Space(1.5)), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Danger)).Style(s.Width(t.Space(5.5)), s.Height(t.Space(4))).
 							Children(func() {
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(strconv.Itoa(min(a.Badge, 99))).Style(s.FontSize(t.Rem(0.6)), s.FontWeight(s.Bold), s.TextColor(s.Palette.AccentText), s.NoShrink(true), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
@@ -89,7 +86,7 @@ func Dock(apps []DockApp, opened *string) ui.Element {
 				})
 				// TODO(mygo 1.0): .Margin(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Background(s.Palette.Text.Alpha(0.6 * unit(a.Running))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Box().Size(t.Space(1), t.Space(1)).Style(s.Margin(t.Space(0.75), 0, 0, 0), s.Radius(999), s.Background(s.Palette.Text.Alpha(0.6*unit(a.Running))))
+				ui.Box().Style(s.Width(t.Space(1)), s.Height(t.Space(1))).Style(s.Margin(t.Space(0.75), 0, 0, 0), s.Radius(999), s.Background(s.Palette.Text.Alpha(0.6*unit(a.Running))))
 			})
 			// TODO(mygo 1.0): this handler changes *opened, *bounced, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			b.OnClick(func() {

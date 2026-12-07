@@ -98,10 +98,10 @@ func settingRow(s Setting) bool {
 			// Stacked rows give the text the whole line; beside a control the column
 			// only takes what is left over.
 			// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
-			col = col.FillWidth()
+			col = col.Style(style.Width(style.Fill))
 		} else {
 			// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
-			col = col.Grow(1)
+			col = col.Style(style.Grow(1))
 		}
 		col.Children(func() {
 			ui.Text(s.Title).Style(style.FontWeight(500))

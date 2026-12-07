@@ -27,8 +27,6 @@ func Feed(posts []PostData, fresh *bool, o FeedOptions) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5))).Role(ui.RoleGroup)
 	root.Children(func() {
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("new")
 		ui.Column().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {
 			if !*fresh {
 				return
@@ -41,7 +39,7 @@ func Feed(posts []PostData, fresh *bool, o FeedOptions) ui.Element {
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			pill.Background(pill.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(pill.Hovered())), ui.Snappy))
+			pill.Style(s.Background(pill.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(pill.Hovered())), ui.Snappy)))
 			// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
@@ -62,16 +60,11 @@ func Feed(posts []PostData, fresh *bool, o FeedOptions) ui.Element {
 				sound.Play(sound.Notify)
 				kit.Log("Feed", "revealed", "count", len(posts))
 			})
-		})
-		c.Key("posts")
-		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)))
+		}).Key("new")
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5))).Key("posts")
 		list.Children(func() {
 			for i, post := range posts {
-				c.Key(post.ID)
-				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Background))
+				row := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Background)).Key(post.ID)
 				kit.Stagger(list, row, i).Children(func() { postBody(post) })
 			}
 		})

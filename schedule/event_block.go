@@ -33,7 +33,7 @@ func EventBlock(event *Event) ui.Element {
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	root.Background(root.AnimateColor("bg", ink.Alpha(0.14).Mix(ink.Alpha(0.24), unit(*held || root.Hovered())), ui.Snappy))
+	root.Style(s.Background(root.AnimateColor("bg", ink.Alpha(0.14).Mix(ink.Alpha(0.24), unit(*held || root.Hovered())), ui.Snappy)))
 	if *held {
 		// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
 		root.Shadow(0, 6, 16, 0, kit.Shade(0.14))

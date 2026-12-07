@@ -241,11 +241,11 @@ func catButton(root ui.Element, cat SettingsCategory, category *string) {
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(fg).Children(func() {
+	b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(fg)).Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			if cat.Icon != "" {
-				ui.Icon(icon.Must(cat.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
+				ui.Icon(icon.Must(cat.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			}
 			ui.Text(cat.Title).Style(s.Grow(1), s.SingleLine(true))
 		})

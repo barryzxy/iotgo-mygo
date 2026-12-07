@@ -96,7 +96,7 @@ func underlined(tab ui.Element, name string, on bool, id uint64, extra func()) u
 	if on || tab.Hovered() {
 		fg = s.Palette.Text
 	}
-	return tab.Padding(t.Space(2), t.Space(3), 0, t.Space(3)).TextColor(tab.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
+	return tab.Style(s.Padding(t.Space(2), t.Space(3), 0, t.Space(3))).Style(s.TextColor(tab.AnimateColor("fg", fg, ui.Snappy))).Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Gap(t.Space(1.5)), s.Align(s.Stretch)).Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -110,7 +110,7 @@ func underlined(tab ui.Element, name string, on bool, id uint64, extra func()) u
 			if on {
 				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				line.Background(s.Palette.Accent).Transition(glide(id))
+				line.Style(s.Background(s.Palette.Accent)).Transition(glide(id))
 			}
 		})
 	})

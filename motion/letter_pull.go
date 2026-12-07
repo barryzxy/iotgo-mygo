@@ -1,6 +1,8 @@
 package motion
 
 import (
+	s "github.com/egoist/mygo/style"
+
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -16,7 +18,7 @@ func LetterPull(text string) ui.Element {
 	drop, rm := c.Theme().Space(4), still()
 	root := ui.Box()
 	return root.Children(func() {
-		e := ui.Box().Key(text).Size(w, h).Role(ui.RoleText).Label(text)
+		e := ui.Box().Key(text).Style(s.Width(w), s.Height(h)).Role(ui.RoleText).Label(text)
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		start := ui.Local(e, "start", func() time.Time { return c.Now() })
 		e.Draw(func(p *ui.Painter, r ui.Rect) {

@@ -63,11 +63,7 @@ func Epic(title string, children []Task, o EpicOptions) ui.Element {
 			Border), s.BorderWidth(1, 0, 0, 0))
 		list.Children(func() {
 			for i, child := range children {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(child.ID)
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5)))
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5))).Key(child.ID)
 				kit.Stagger(list, row, i).Children(func() {
 					status := Todo
 					if child.Done {
@@ -81,11 +77,11 @@ func Epic(title string, children []Task, o EpicOptions) ui.Element {
 					if child.Done {
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
-						text.Strikethrough().TextColor(s.Palette.TextMuted)
+						text.Strikethrough().Style(s.TextColor(s.Palette.TextMuted))
 					}
 					if child.Assignee != "" {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.55)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						display.Avatar(child.Assignee, nil).Size(t.Space(6), t.Space(6)).Style(s.FontSize(t.Rem(0.55)))
+						display.Avatar(child.Assignee, nil).Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.FontSize(t.Rem(0.55)))
 					}
 				})
 			}

@@ -53,7 +53,7 @@ func RateLimit(used, limit int64, reset time.Time, o RateLimitOptions) ui.Elemen
 					ContentTransition(ui.ContentTransition{Numeric: true})
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				n.TextColor(n.AnimateColor("ink", ink, ui.Snappy))
+				n.Style(s.TextColor(n.AnimateColor("ink", ink, ui.Snappy)))
 			})
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(used >= limit)

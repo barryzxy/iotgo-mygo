@@ -57,10 +57,7 @@ func StoreLocator(stores []Store, picked *string, o StoreLocatorOptions) ui.Elem
 		if i := slices.Index(names, *picked); i >= 0 {
 			aim = stores[i].At
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("map")
-		// TODO(mygo 1.0): .Height(t.Space(44)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		m := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(44)))
+		m := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(44))).Key("map")
 		// shown is unwrapped, so the map pans the short way.
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		shown := ui.Local(m, "lng", func() float64 { return aim.Lng })
@@ -91,10 +88,7 @@ func StoreLocator(stores []Store, picked *string, o StoreLocatorOptions) ui.Elem
 				pin(p, x, y, t.Space(4.5), style.Palette.Danger, style.Palette.Background)
 			}
 		}))
-		c.Key("list")
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		list := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(0.5)), style.Padding(t.Space(2))).Role(ui.RoleList)
+		list := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(0.5)), style.Padding(t.Space(2))).Role(ui.RoleList).Key("list")
 		list.Children(func() {
 			for i, s := range stores {
 				c.Key(strconv.Quote(s.Name))
@@ -104,7 +98,7 @@ func StoreLocator(stores []Store, picked *string, o StoreLocatorOptions) ui.Elem
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
+				b.Style(style.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy)))
 				kit.Stagger(list, b, i).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center)).Children(func() {

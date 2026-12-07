@@ -15,7 +15,7 @@ func ShadePad(label string, value *style.Color) ui.Element {
 	}
 	t := c.Theme()
 	w, h := t.Space(48), t.Space(32)
-	root := ui.Box().Size(w, h).Style(style.NoShrink(true), style.Radius(t.Radius), style.Cursor(style.CursorPointer)).Focusable().Role(ui.RoleSlider).Label(label)
+	root := ui.Box().Style(style.Width(w), style.Height(h)).Style(style.NoShrink(true), style.Radius(t.Radius), style.Cursor(style.CursorPointer)).Focusable().Role(ui.RoleSlider).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	vals := ui.Local(root, "hsv", func() [3]float64 { h, s, v := hsv(*value); return [3]float64{h, s, v} })
 	made := ui.Local(root, "made", func() style.Color { return *value })

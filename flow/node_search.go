@@ -69,11 +69,11 @@ func searchHead(st *EditorState, o NodeSearchOptions, box ui.Element) {
 					Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
 					Border), s.TextColor(s.Palette.
 					Text))
-				x := pressFace(ui.ButtonBase().Size(22, 22).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*0.6), s.Cursor(s.CursorPointer)).Label("×").Tooltip("close"))
+				x := pressFace(ui.ButtonBase().Style(s.Width(22), s.Height(22)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*0.6), s.Cursor(s.CursorPointer)).Label("×").Tooltip("close"))
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				if x.Hovered() {
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					x.Background(s.Palette.SurfaceHover)
+					x.Style(s.Background(s.Palette.SurfaceHover))
 				}
 				// TODO(mygo 1.0): this handler changes *o.Show, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				x.OnClick(func() {
@@ -116,7 +116,7 @@ func searchRows(st *EditorState, o NodeSearchOptions) {
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				if row.Hovered() {
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					row.Background(s.Palette.SurfaceHover)
+					row.Style(s.Background(s.Palette.SurfaceHover))
 				}
 				// TODO(mygo 1.0): this handler changes *o.Show, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				row.OnClick(func() {

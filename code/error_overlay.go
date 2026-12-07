@@ -36,7 +36,7 @@ func ErrorOverlay(title, detail string, open *bool, o ErrorOverlayOptions, conte
 		*height = 0
 	}
 	// TODO(mygo 1.0): .MinHeight is an attribute now: put s.MinHeight(…) in the element's Style, given a signal or a function of the state
-	root.MinHeight(*height + t.Space(4))
+	root.Style(s.MinHeight(*height + t.Space(4)))
 	var shut ui.Element
 	root.Children(func() {
 		// Content gets its own scope beside the overlay's keys.
@@ -67,7 +67,7 @@ func ErrorOverlay(title, detail string, open *bool, o ErrorOverlayOptions, conte
 			// TODO(mygo 1.0): .Background(s.Palette.Danger.Alpha(0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(2), t.Space(2), t.Space(3)), s.Background(s.Palette.
 				Danger.Alpha(0.08))).Children(func() {
-				ui.Icon(icon.Must("circle-x")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.NoShrink(true), s.TextColor(s.Palette.Danger))
+				ui.Icon(icon.Must("circle-x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.NoShrink(true), s.TextColor(s.Palette.Danger))
 				ui.Text(title).Style(s.FontWeight(s.Bold), s.TextColor(s.Palette.Danger), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				shut = round(o.Close, "x").Size(t.Space(7), t.Space(7))
 			})

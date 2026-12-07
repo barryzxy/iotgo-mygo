@@ -56,10 +56,7 @@ func NotificationSettings(settings *[]NotificationSetting, o NotificationSetting
 		list.Children(func() {
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, setting := range *settings {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(setting.Event)
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				line := ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Padding(t.Space(2), t.Space(3)))
+				line := ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Padding(t.Space(2), t.Space(3))).Key(setting.Event)
 				kit.Stagger(list, line, i).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(setting.Event).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0))
@@ -68,8 +65,6 @@ func NotificationSettings(settings *[]NotificationSetting, o NotificationSetting
 						value *bool
 					}{{o.Email, &(*settings)[i].Email}, {o.Push, &(*settings)[i].Push}}
 					for j, channel := range channels {
-						c.Key(j)
-						// TODO(mygo 1.0): .Width(col) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(style.Width(col), style.NoShrink(true), style.Justify(style.Center)).Children(func() {
 							b := toggle(fmt.Sprintf(o.Toggle, setting.Event, channel.label), *channel.value)
 							// TODO(mygo 1.0): this handler changes *channel.value, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
@@ -79,7 +74,7 @@ func NotificationSettings(settings *[]NotificationSetting, o NotificationSetting
 								sound.Play(sound.Toggle)
 								kit.Log("NotificationSettings", "toggled", "event", i, "channel", j, "on", *channel.value)
 							})
-						})
+						}).Key(j)
 					}
 				})
 			}

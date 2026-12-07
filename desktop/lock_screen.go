@@ -62,16 +62,12 @@ func LockScreen(user string, password *string, check func(string) bool, unlocked
 		ui.Text(user).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if *unlocked {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("open")
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)), s.Transform{Scale: 0.9}, 0).Children(func() {
 				glyph("unlock", 16).Style(s.TextColor(s.Palette.Success))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .MaxWidth(t.Space(60)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Welcome).Style(s.FontSize(t.Rem(0.84)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Success), s.NoShrink(true), s.MaxWidth(t.Space(60)), s.SingleLine(true))
-			})
+			}).Key("open")
 			return
 		}
 		var in, enter ui.Element
@@ -88,20 +84,14 @@ func LockScreen(user string, password *string, check func(string) bool, unlocked
 			*password = ""
 			root.SetChanged()
 		}
-		c.Key("field")
-		// TODO(mygo 1.0): .Width(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .MaxWidth(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Background(s.Palette.Background.Alpha(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		field := ui.Row().Style(s.Width(t.Space(64)), s.MaxWidth(t.Space(64)), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(3)), s.Radius(999), s.Background(s.Palette.
-			Background.Alpha(0.85)))
+			Background.Alpha(0.85))).Key("field")
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		field.Border(1, field.AnimateColor("ring", t.Border.Mix(t.Accent, unit(field.FocusWithin())).Mix(t.Danger, unit(*wrong)), ui.Snappy))
+		field.Style(s.BorderWidth(1), s.BorderColor(field.AnimateColor("ring", t.Border.Mix(t.Accent, unit(field.FocusWithin())).Mix(t.Danger, unit(*wrong)), ui.Snappy)))
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		field.Translate(field.AnimateTo("shake", t.Space(3)*unit(kick), ui.Bouncy), 0).Children(func() {
+		field.Style(s.Translate(field.AnimateTo("shake", t.Space(3)*unit(kick), ui.Bouncy), 0)).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			in = ui.TextInputBase(password).Placeholder(o.Password).Password(true).Label(o.Password).Style(s.FontSize(t.Rem(0.86)), s.Grow(1), s.MinWidth(0))
 			if in.Changed() {
@@ -109,17 +99,13 @@ func LockScreen(user string, password *string, check func(string) bool, unlocked
 				root.SetChanged()
 				kit.Log("LockScreen", "typed", "runes", utf8.RuneCountInString(*password))
 			}
-			enter = kit.Press(ui.ButtonBase().Label(o.Unlock).Size(t.Space(7), t.Space(7)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999)).Disabled(*password == ""))
-			enter.Background(enter.AnimateColor("bg", t.Accent.Mix(t.Text, 0.12*unit(enter.Hovered())), ui.Snappy))
+			enter = kit.Press(ui.ButtonBase().Label(o.Unlock).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999)).Disabled(*password == ""))
+			enter.Style(s.Background(enter.AnimateColor("bg", t.Accent.Mix(t.Text, 0.12*unit(enter.Hovered())), ui.Snappy)))
 			enter.Children(func() { glyph("arrow-right", 14).Style(s.TextColor(s.Palette.AccentText)) })
 		})
 		if (enter.Clicked() || in.Submitted()) && *password != "" {
 			submit()
 		}
-		c.Key("note")
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Opacity(root.AnimateTo("wrong", unit(*wrong), ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .MaxWidth(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Text(o.Wrong).Style(s.FontSize(t.Rem(0.76)), s.TextColor(s.Palette.Danger), s.Opacity(root.AnimateTo("wrong", unit(*wrong), ui.Snappy)), s.MaxWidth(t.Space(64)), s.TextAlign(s.Center))
+		ui.Text(o.Wrong).Style(s.FontSize(t.Rem(0.76)), s.TextColor(s.Palette.Danger), s.Opacity(root.AnimateTo("wrong", unit(*wrong), ui.Snappy)), s.MaxWidth(t.Space(64)), s.TextAlign(s.Center)).Key("note")
 	})
 }

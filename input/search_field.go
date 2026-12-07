@@ -33,7 +33,7 @@ func SearchField(value *string, o SearchFieldOptions) ui.Element {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	cleared := ui.Local(root, "cleared", func() bool { return false })
 	return root.Children(func() {
-		ui.Icon(icon.Must("search")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+		ui.Icon(icon.Must("search")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		in := ui.TextInputBase(value).Placeholder(o.Placeholder).Style(s.Grow(1), s.Padding(t.Space(2), 0))
 		in.OnTextKey(func(k ui.TextKey) bool {
@@ -57,7 +57,7 @@ func SearchField(value *string, o SearchFieldOptions) ui.Element {
 			clear := ui.ButtonBase().Key("clear").Label("Clear search").Style(s.Padding(t.Space(1)), s.TextColor(s.Palette.TextMuted))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(kit.Press(clear), s.Transform{Scale: 0.5}, 0).Children(func() {
-				ui.Icon(icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
+				ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			})
 			if kit.Clicked(clear, sound.Close) {
 				*value = ""

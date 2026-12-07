@@ -52,7 +52,7 @@ func TurnTimer(player string, deadline time.Time, total time.Duration, o TurnTim
 	}
 	root.Children(func() {
 		size := t.Space(24)
-		dial := ui.Box().Size(size, size).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
+		dial := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		arc := dial.AnimateTo("left", share, ui.Smooth)
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
@@ -61,7 +61,7 @@ func TurnTimer(player string, deadline time.Time, total time.Duration, o TurnTim
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 			s := 1 + 0.06*float32(dial.Loop("pulse", time.Second, ui.EaseInOut))
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			dial.Scale(s, s)
+			dial.Style(style.ScaleX(s), style.ScaleY(s))
 		}
 		dial.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			w := t.Space(2)
@@ -76,7 +76,7 @@ func TurnTimer(player string, deadline time.Time, total time.Duration, o TurnTim
 			n := kit.Numeric(clock(left)).Style(style.Font("monospace"), style.FontSize(t.Rem(1.05)), style.FontWeight(style.Bold), style.NoShrink(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			n.TextColor(n.AnimateColor("ink", t.Text.Mix(ink, unit(left == 0 || warn)), ui.Snappy))
+			n.Style(style.TextColor(n.AnimateColor("ink", t.Text.Mix(ink, unit(left == 0 || warn)), ui.Snappy)))
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(1))).Children(func() {

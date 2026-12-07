@@ -16,7 +16,7 @@ func HelpPopover(label, help string) ui.Element {
 		panic("form: HelpPopover needs a label and help")
 	}
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(6), t.Space(6)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	open := ui.Local(b, "open", func() bool { return false })
 	ink := s.Palette.TextMuted
@@ -26,8 +26,8 @@ func HelpPopover(label, help string) ui.Element {
 	}
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.TextColor(b.AnimateColor("ink", ink, ui.Snappy)).Expanded(*open).Children(func() {
-		ui.Icon(icon.Must("circle-question-mark")).Size(theme.IconSizePx, theme.IconSizePx)
+	b.Style(s.TextColor(b.AnimateColor("ink", ink, ui.Snappy))).Expanded(*open).Children(func() {
+		ui.Icon(icon.Must("circle-question-mark")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 	})
 	// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	b.OnClick(func() {

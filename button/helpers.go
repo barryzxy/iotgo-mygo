@@ -49,7 +49,7 @@ func fill(b ui.Element, idle, hover, press style.Color) style.Color {
 
 // spin draws the rotating loader of a busy button.
 func spin() {
-	s := ui.Icon(icon.Must("loader-circle")).Size(theme.IconSizePx, theme.IconSizePx)
+	s := ui.Icon(icon.Must("loader-circle")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx))
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 	s.Rotate(s.Loop("spin", time.Second, ui.Linear) * 360)

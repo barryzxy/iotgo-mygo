@@ -36,7 +36,7 @@ func StickyNote(text string, o StickyNoteOptions) ui.Element {
 	// TODO(mygo 1.0): .Shadow(s.Palette.Text.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 	root := ui.Column().Style(s.Width(t.Space(56)), s.MinHeight(t.Space(44)), s.Gap(t.Space(3)), s.Padding(t.Space(5), t.Space(4), t.Space(4), t.Space(4)), s.Radius(t.Radius*0.5), s.Background(t.Background.Mix(ink, 0.22)), s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 6, Spread: 0, Color: s.Palette.
-		Text.Alpha(0.1)})).Rotate(o.Tilt).Role(ui.RoleGroup)
+		Text.Alpha(0.1)})).Style(s.Rotate(o.Tilt)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Scale: 0.9, Rotate: o.Tilt * 3}, 0)
 	return root.Children(func() {

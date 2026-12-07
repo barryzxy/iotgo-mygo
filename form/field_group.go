@@ -33,9 +33,9 @@ func FieldGroup(label string, o FieldGroupOptions, control func()) ui.Element {
 		d := t.Space(1)
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-		f.Translate(f.Keyframes("shake", []ui.Keyframe{{Value: 0}, {At: 50 * time.Millisecond, Value: -d},
+		f.Style(s.Translate(f.Keyframes("shake", []ui.Keyframe{{Value: 0}, {At: 50 * time.Millisecond, Value: -d},
 			{At: 100 * time.Millisecond, Value: d}, {At: 160 * time.Millisecond, Value: 0, Ease: ui.EaseOut}},
-			ui.KeyframeOptions{Run: *run}), 0)
+			ui.KeyframeOptions{Run: *run}), 0))
 	}
 	return f
 }

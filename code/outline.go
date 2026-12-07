@@ -64,9 +64,7 @@ func Outline(label string, symbols []Symbol, selected *int, o OutlineOptions) ui
 			if count[kind] == 0 {
 				continue
 			}
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(kind)
-			ui.Column().Style(style.Width(style.Fill)).Children(func() { k = outlineSection(root, kind, names[kind], count[kind], symbols, selected, o.Line, k) })
+			ui.Column().Style(style.Width(style.Fill)).Children(func() { k = outlineSection(root, kind, names[kind], count[kind], symbols, selected, o.Line, k) }).Key(kind)
 		}
 	})
 }
@@ -98,7 +96,7 @@ func outlineSection(root ui.Element, kind SymbolKind, name string, n int, symbol
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
+		b.Style(style.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy)))
 		b.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
@@ -107,7 +105,7 @@ func outlineSection(root ui.Element, kind SymbolKind, name string, n int, symbol
 				txt := ui.Text(s.Name).Style(style.Font("monospace"), style.FontSize(t.Rem(0.8)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 				if on {
 					// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-					txt.Bold()
+					txt.Style(style.FontWeight(style.Bold))
 				}
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(fmt.Sprintf(line, s.Line)).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.NoShrink(true))

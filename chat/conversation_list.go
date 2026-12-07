@@ -51,7 +51,7 @@ func ConversationList(label string, items []Conversation, selected *int) ui.Elem
 			}
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
+			b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Children(func() {
 				display.Avatar(k.Name, k.Avatar)
 				ui.Column().Style(s.Grow(1)).Children(func() {
 					ui.Text(k.Name).Style(s.FontWeight(s.Bold), s.SingleLine(true))

@@ -37,9 +37,7 @@ func ForgotPassword(email *string, o ForgotPasswordOptions) (root, send ui.Eleme
 		}
 		send = primary(o.Send, "send").Style(s.Width(s.Fill)).Disabled(!validEmail(*email))
 		if *sent {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("sent")
-			note("mail-check", o.Sent, s.Palette.Success)
+			note("mail-check", o.Sent, s.Palette.Success).Key("sent")
 		}
 	})
 	if send.Clicked() && validEmail(*email) {

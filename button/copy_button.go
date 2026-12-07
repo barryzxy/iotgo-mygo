@@ -42,7 +42,7 @@ func CopyButton(label, text string) ui.Element {
 		if *copied {
 			name = "check"
 		}
-		ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+		ui.Icon(icon.Must(name)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 		ui.Text(label).Style(s.SingleLine(true))
 	})
 	return b

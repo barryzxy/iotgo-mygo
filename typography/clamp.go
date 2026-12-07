@@ -33,7 +33,7 @@ func Clamp(text string, lines int, open *bool, o ClampOptions) ui.Element {
 		body := ui.Text(text).Style(s.Width(s.Fill))
 		if !*open {
 			// TODO(mygo 1.0): .MaxLines is an attribute now: put s.MaxLines(…) in the element's Style, given a signal or a function of the state
-			body.MaxLines(lines)
+			body.Style(s.MaxLines(lines))
 		}
 		label := o.More
 		if *open {

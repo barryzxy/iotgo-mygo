@@ -45,7 +45,7 @@ func NPS(label string, score *int, o NPSOptions) ui.Element {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
 				n := strconv.Itoa(i)
-				cell := ui.RadioBase(score, i).Label(n).Size(t.Space(8), t.Space(8)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))
+				cell := ui.RadioBase(score, i).Label(n).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))
 				bg, edge, fg := band.Alpha(0.08), band.Alpha(0.35), s.Palette.Text
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				if *score == i {
@@ -57,8 +57,7 @@ func NPS(label string, score *int, o NPSOptions) ui.Element {
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				cell.Background(cell.AnimateColor("bg", bg, quick)).Border(1, cell.AnimateColor("edge", edge, quick)).
-					TextColor(cell.AnimateColor("fg", fg, quick))
+				cell.Style(s.Background(cell.AnimateColor("bg", bg, quick))).Style(s.BorderWidth(1), s.BorderColor(cell.AnimateColor("edge", edge, quick))).Style(s.TextColor(cell.AnimateColor("fg", fg, quick)))
 				kit.Press(cell).Children(func() { ui.Text(n) })
 				changed = kit.Changed(cell, sound.Select) || changed
 			}

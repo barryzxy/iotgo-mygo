@@ -33,14 +33,14 @@ func HoldToRecord(label string, recording *bool, onCancel func(), o HoldToRecord
 	cancelled := ui.Local(root, "cancelled", func() bool { return false })
 	var btn ui.Element
 	root.Children(func() {
-		btn = kit.Press(ui.ButtonBase().Label(label).Tooltip(o.Hint).Size(t.Space(11), t.Space(11)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999)).
+		btn = kit.Press(ui.ButtonBase().Label(label).Tooltip(o.Hint).Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999)).
 			Checked(*recording))
 		fg, bg := s.Palette.Text, s.Palette.SurfaceHover.Alpha(unit(btn.Hovered()))
 		if *recording {
 			fg, bg = s.Palette.AccentText, s.Palette.Danger
 		}
-		btn.TextColor(btn.AnimateColor("fg", fg, ui.Snappy)).Background(btn.AnimateColor("bg", bg, ui.Snappy)).
-			Children(func() { ui.Icon(icon.Must("mic")).Size(theme.IconSizePx, theme.IconSizePx) })
+		btn.Style(s.TextColor(btn.AnimateColor("fg", fg, ui.Snappy))).Style(s.Background(btn.AnimateColor("bg", bg, ui.Snappy))).
+			Children(func() { ui.Icon(icon.Must("mic")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 		if *recording {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			hint := kit.Muted(o.CancelHint).Style(s.FontSize(t.Rem(0.8)))

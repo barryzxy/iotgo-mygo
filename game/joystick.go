@@ -24,11 +24,11 @@ func Joystick(x, y *float32, o JoystickOptions) ui.Element {
 	t := c.Theme()
 	size, thumb := t.Space(36), t.Space(14)
 	reach := (size - thumb) / 2
-	root := ui.Box().Size(size, size).Style(s.NoShrink(true)).Role(ui.RoleGroup)
+	root := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	off := ui.Local(root, "off", func() [2]float32 { return [2]float32{*x * reach, *y * reach} })
 	root.Children(func() {
-		k := ui.ButtonBase().Label(o.Label).Style(s.Position(s.Absolute), s.Radius(999), s.Cursor(s.CursorGrab)).Size(thumb, thumb)
+		k := ui.ButtonBase().Label(o.Label).Style(s.Position(s.Absolute), s.Radius(999), s.Cursor(s.CursorGrab)).Style(s.Width(thumb), s.Height(thumb))
 		// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 		dx, dy, held := k.Dragged()
 		if held && (dx != 0 || dy != 0) {
@@ -57,13 +57,13 @@ func Joystick(x, y *float32, o JoystickOptions) ui.Element {
 		py := k.AnimateTo("y", off[1], spring)
 		// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
-		k.Left(reach + px).Top(reach + py)
+		k.Style(s.Left(reach + px)).Style(s.Top(reach + py))
 		lift := k.AnimateTo("lift", unit(held), ui.Snappy)
 		// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		k.Background(k.AnimateColor("bg", t.Accent.Mix(t.AccentHover, max(lift, unit(k.Hovered()))), ui.Snappy)).
+		k.Style(s.Background(k.AnimateColor("bg", t.Accent.Mix(t.AccentHover, max(lift, unit(k.Hovered()))), ui.Snappy))).
 			Shadow(0, 1+3*lift, 3+6*lift, 0, s.Palette.Text.Alpha(0.12+0.08*lift))
 		root.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			cx, cy := r.X+r.W/2, r.Y+r.H/2

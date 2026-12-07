@@ -54,9 +54,6 @@ func Contacts(contacts []Contact, selected *string, o ContactsOptions) ui.Elemen
 				end++
 			}
 			group := sorted[start:end]
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(letter)
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -91,7 +88,7 @@ func Contacts(contacts []Contact, selected *string, o ContactsOptions) ui.Elemen
 						kit.Log("Contacts", "selected")
 					}
 				}
-			})
+			}).Key(letter)
 			start = end
 		}
 	})

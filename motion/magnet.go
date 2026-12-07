@@ -68,6 +68,6 @@ func Magnet(content func(), o MagnetOptions) ui.Element {
 	}
 	return root.Children(func() {
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		ui.Box().Translate(sx, sy).Children(content)
+		ui.Box().Style(s.Translate(sx, sy)).Children(content)
 	})
 }

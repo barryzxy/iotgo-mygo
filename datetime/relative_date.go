@@ -56,7 +56,7 @@ func RelativeDate(label string, date *time.Time, o RelativeDateOptions) ui.Eleme
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				chip.Background(chip.AnimateColor("bg", bg, ui.Snappy)).TextColor(chip.AnimateColor("fg", fg, ui.Snappy)).
+				chip.Style(s.Background(chip.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(chip.AnimateColor("fg", fg, ui.Snappy))).
 					Children(func() { ui.Text(r.Label) })
 				// TODO(mygo 1.0): this handler changes *date, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				chip.OnClick(func() {

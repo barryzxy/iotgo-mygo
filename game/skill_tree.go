@@ -127,12 +127,8 @@ func SkillTree(skills []Skill, learned *[]string, points *int, o SkillTreeOption
 					if learnedNow {
 						label = fmt.Sprintf(o.Learned, s.Name)
 					}
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(s.ID)
-					// TODO(mygo 1.0): .Left(x - node/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Top(y - node/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					b := kit.Press(ui.ButtonBase().Label(label).Style(style.Position(style.Absolute), style.Left(x-node/2), style.Top(y-node/2), style.Align(style.Center), style.Justify(style.Center), style.Radius(999)).Size(node, node).
-						Disabled(!can && !learnedNow))
+					b := kit.Press(ui.ButtonBase().Label(label).Style(style.Position(style.Absolute), style.Left(x-node/2), style.Top(y-node/2), style.Align(style.Center), style.Justify(style.Center), style.Radius(999)).Style(style.Width(node), style.Height(node)).
+						Disabled(!can && !learnedNow)).Key(s.ID)
 					ink := style.Palette.TextMuted
 					switch {
 					case learnedNow:
@@ -142,9 +138,9 @@ func SkillTree(skills []Skill, learned *[]string, points *int, o SkillTreeOption
 					}
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					b.Background(b.AnimateColor("bg", t.SurfaceHover.Mix(t.Accent, unit(learnedNow)).Mix(style.Palette.Warning.Alpha(0.15), unit(can)), ui.Snappy))
+					b.Style(style.Background(b.AnimateColor("bg", t.SurfaceHover.Mix(t.Accent, unit(learnedNow)).Mix(style.Palette.Warning.Alpha(0.15), unit(can)), ui.Snappy)))
 					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-					b.Border(t.Space(0.5), b.AnimateColor("line", t.Border.Mix(ink, unit(learnedNow || can)), ui.Snappy))
+					b.Style(style.BorderWidth(t.Space(0.5)), style.BorderColor(b.AnimateColor("line", t.Border.Mix(ink, unit(learnedNow || can)), ui.Snappy)))
 					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 					kit.Arrive(b, style.Transform{Scale: 0.6}, time.Duration(depth[i])*80*time.Millisecond).Children(func() {
 						g := glyph(s.Icon, 20)

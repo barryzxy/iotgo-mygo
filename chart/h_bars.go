@@ -15,7 +15,6 @@ type HBarsOptions = LineOptions
 
 // HBars draws horizontal bars, the first on top.
 func HBars(label string, labels []string, vs []float64, at *int, o HBarsOptions) ui.Element {
-	c := ui.Current()
 	values("HBars", label, labels, vs)
 	chosen("HBars", label, at, len(labels))
 	def(&o.Format, "%g")
@@ -35,9 +34,7 @@ func HBars(label string, labels []string, vs []float64, at *int, o HBarsOptions)
 				}
 			}))
 			for i, v := range vs {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				mark(root, at, i, x.Span(0, v*g), y.Band(len(vs)-1-i), s.Palette.Accent, labels[i]+": "+fmt.Sprintf(o.Format, v), "HBars")
+				mark(root, at, i, x.Span(0, v*g), y.Band(len(vs)-1-i), s.Palette.Accent, labels[i]+": "+fmt.Sprintf(o.Format, v), "HBars").Key(i)
 			}
 		})
 	})

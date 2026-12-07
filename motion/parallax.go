@@ -36,12 +36,10 @@ func Parallax(depths []float32, layer func(i int), o ParallaxOptions) ui.Element
 	shift := t.Space(4)
 	return root.Children(func() {
 		for i, d := range depths {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			l := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Left(0), s.Right(0))
+			l := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Left(0), s.Right(0)).Key(i)
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			l.Translate(l.AnimateTo("x", -dx*d*shift, ui.Smooth), l.AnimateTo("y", -dy*d*shift, ui.Smooth)).Children(func() { layer(i) })
+			l.Style(s.Translate(l.AnimateTo("x", -dx*d*shift, ui.Smooth), l.AnimateTo("y", -dy*d*shift, ui.Smooth))).Children(func() { layer(i) })
 		}
 	})
 }

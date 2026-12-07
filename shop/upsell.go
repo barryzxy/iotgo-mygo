@@ -35,7 +35,7 @@ func Upsell(label string, products []Product, currency string, added *[]bool, o 
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-			ui.Icon(icon.Must("sparkles")).Size(theme.IconSizePx, theme.IconSizePx).Style(style.TextColor(style.Palette.Accent))
+			ui.Icon(icon.Must("sparkles")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.TextColor(style.Palette.Accent))
 			ui.Text(label).Style(style.FontWeight(style.Bold), style.NoShrink(true))
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -59,9 +59,9 @@ func Upsell(label string, products []Product, currency string, added *[]bool, o 
 						}
 						// TODO(mygo 1.0): .Margin(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						b = kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(style.ColumnStart(1), style.RowStart(1), style.AlignSelf(style.End), style.JustifySelf(style.End), style.Margin(t.Space(1.5)), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.12)}), style.TextColor(style.Palette.
-							AccentText)).Size(t.Space(8), t.Space(8)).Checked(on).Disabled(p.Stock == 0),
+							AccentText)).Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Checked(on).Disabled(p.Stock == 0),
 						)
-						b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.Success, unit(on)), ui.Snappy))
+						b.Style(style.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.Success, unit(on)), ui.Snappy)))
 						pop := max(0, b.AnimateTo("pop", unit(on), ui.Bouncy))
 						s := 1 + 0.8*pop*(1-pop)
 						b.Children(func() {
@@ -70,7 +70,7 @@ func Upsell(label string, products []Product, currency string, added *[]bool, o 
 								glyph = "check"
 							}
 							// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-							ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).Scale(s, s).ContentTransition(ui.ContentTransition{})
+							ui.Icon(icon.Must(glyph)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.ScaleX(s), style.ScaleY(s)).ContentTransition(ui.ContentTransition{})
 						})
 					})
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -31,9 +31,7 @@ func PhotoGrid(label string, images []*ui.Bitmap, o PhotoGridOptions) ui.Element
 	root := ui.Box().Style(s.Columns(s.Repeat(o.Columns, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2))).Label(label)
 	return root.Children(func() {
 		for i, img := range images {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			tile := ui.Box().Style(s.AspectRatio(1), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface))
+			tile := ui.Box().Style(s.AspectRatio(1), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface)).Key(i)
 			if o.Columns > 1 && i%6 == 0 {
 				// TODO(mygo 1.0): .RowSpan is an attribute now: put s.RowSpan(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .ColumnSpan is an attribute now: put s.ColumnSpan(…) in the element's Style, given a signal or a function of the state

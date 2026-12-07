@@ -44,10 +44,10 @@ func AgentAvatar(name string, image *ui.Bitmap, working bool) ui.Element {
 		badge := ui.Box().Style(s.Position(s.Absolute), s.Right(0), s.Bottom(0), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.
 			Accent), s.TextColor(s.Palette.
 			AccentText), s.BorderWidth(2), s.BorderColor(s.Palette.
-			Background)).Size(t.Space(4.5), t.Space(4.5))
+			Background)).Style(s.Width(t.Space(4.5)), s.Height(t.Space(4.5)))
 
 		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		badge.Scale(on, on).Style(ui.LiveOpacity(on)).Children(func() { ui.Icon(icon.Must("sparkles")).Size(10, 10) })
+		badge.Style(s.ScaleX(on), s.ScaleY(on)).Style(ui.LiveOpacity(on)).Children(func() { ui.Icon(icon.Must("sparkles")).Style(s.Width(10), s.Height(10)) })
 	})
 }

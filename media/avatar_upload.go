@@ -49,7 +49,7 @@ func AvatarUpload(label string, image *ui.Bitmap, f *Framing, o AvatarUploadOpti
 	moved := ui.Local(root, "moved", func() bool { return false })
 	root.Children(func() {
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-		view := kit.Arrive(ui.Box().Size(sz, sz).Style(s.Radius(t.Radius), s.Overflow(s.Clip)).Focusable().Label(o.Pan), s.Transform{Scale: 0.96}, 0)
+		view := kit.Arrive(ui.Box().Style(s.Width(sz), s.Height(sz)).Style(s.Radius(t.Radius), s.Overflow(s.Clip)).Focusable().Label(o.Pan), s.Transform{Scale: 0.96}, 0)
 		set := func(x, y float64) bool {
 			x, y = max(-1, min(1, x)), max(-1, min(1, y))
 			if x == f.X && y == f.Y {
@@ -119,7 +119,7 @@ func AvatarUpload(label string, image *ui.Bitmap, f *Framing, o AvatarUploadOpti
 		} else if save.Hovered() {
 			bg = s.Palette.AccentHover
 		}
-		save.Background(save.AnimateColor("bg", bg, ui.Snappy)).Children(func() { ui.Text(o.Save).Style(s.SingleLine(true)) })
+		save.Style(s.Background(save.AnimateColor("bg", bg, ui.Snappy))).Children(func() { ui.Text(o.Save).Style(s.SingleLine(true)) })
 		if save.Clicked() {
 			sound.Play(sound.Success)
 			kit.Log("AvatarUpload", "saved", "zoom", f.Zoom)

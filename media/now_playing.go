@@ -27,10 +27,7 @@ func NowPlaying(track Track, pos time.Duration, o NowPlayingOptions) ui.Element 
 		Border)).Label(track.Title)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0).Children(func() {
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(track.Title)
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-		kit.Arrive(cover(track.Cover, t.Space(20)), s.Transform{Scale: 0.9}, 0)
+		kit.Arrive(cover(track.Cover, t.Space(20)), s.Transform{Scale: 0.9}, 0).Key(track.Title)
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.Gap(t.Space(1))).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

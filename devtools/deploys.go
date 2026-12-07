@@ -59,18 +59,15 @@ func Deploys(deploys []DeployRecord, rollback *string, o DeploysOptions) ui.Elem
 				case d.Failed:
 					ink = s.Palette.Danger
 				}
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(d.ID)
-				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Stretch))
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Stretch)).Key(d.ID)
 				kit.Stagger(list, row, i).Children(func() {
 					// TODO(mygo 1.0): .Width(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Width(t.Space(3)), s.NoShrink(true), s.Align(s.Center), s.Padding(t.Space(1.5), 0, 0, 0)).Children(func() {
-						dot := ui.Box().Size(t.Space(3), t.Space(3)).Style(s.NoShrink(true), s.Radius(999), s.Background(ink))
+						dot := ui.Box().Style(s.Width(t.Space(3)), s.Height(t.Space(3))).Style(s.NoShrink(true), s.Radius(999), s.Background(ink))
 						if d.Current {
 							// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-							dot.Border(t.Space(0.75), ink.Alpha(0.3))
+							dot.Style(s.BorderWidth(t.Space(0.75)), s.BorderColor(ink.Alpha(0.3)))
 						}
 						if i < len(deploys)-1 {
 							// TODO(mygo 1.0): .MinHeight(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

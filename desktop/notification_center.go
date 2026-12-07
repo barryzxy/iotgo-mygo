@@ -54,7 +54,7 @@ func NotificationCenter(notes []DesktopNote, o NotificationCenterOptions) (root,
 			ui.Text(o.Title).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			clear = kit.Press(ui.ButtonBase().Label(o.Clear).Style(s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999)).Disabled(len(notes) == 0))
-			clear.Background(clear.AnimateColor("bg", t.Background.Mix(t.Border, unit(clear.Hovered())), ui.Snappy))
+			clear.Style(s.Background(clear.AnimateColor("bg", t.Background.Mix(t.Border, unit(clear.Hovered())), ui.Snappy)))
 			clear.Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -100,10 +100,6 @@ func NotificationCenter(notes []DesktopNote, o NotificationCenterOptions) (root,
 						kit.Chip(strconv.Itoa(len(mine)), s.Palette.TextMuted)
 					})
 					for _, n := range mine {
-						c.Key(strconv.Quote(n.ID))
-						// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .Shadow(s.Palette.Text.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Start), s.Padding(t.Space(3)), s.Radius(t.Radius*1.5), s.Background(s.Palette.Background), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: s.Palette.
 							Text.Alpha(0.06)})).Children(func() {
 							tile(n.Icon, s.Palette.Accent, t.Space(8))
@@ -124,7 +120,7 @@ func NotificationCenter(notes []DesktopNote, o NotificationCenterOptions) (root,
 									kit.Muted(n.Text).Style(s.FontSize(t.Rem(0.76)), s.Width(s.Fill), s.MaxLines(2), s.Wrap(true))
 								}
 							})
-						})
+						}).Key(strconv.Quote(n.ID))
 					}
 				})
 			}

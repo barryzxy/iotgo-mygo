@@ -41,26 +41,20 @@ func Balance(amount float64, currency string, hidden *bool, o BalanceOptions) ui
 			if *hidden {
 				name, glyph = o.Show, "eye"
 			}
-			b = kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(9), t.Space(9)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.TextMuted)))
-			b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
+			b = kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(9)), s.Height(t.Space(9))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.TextMuted)))
+			b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)))
 			b.Children(func() {
-				ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+				ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 			})
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if *hidden {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("mask")
-			// TODO(mygo 1.0): .FontSize(t.Rem(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(ui.Text(o.Mask).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(2))), s.Transform{Scale: 0.9}, 0)
+			kit.Arrive(ui.Text(o.Mask).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(2))), s.Transform{Scale: 0.9}, 0).Key("mask")
 		} else {
-			c.Key("amount")
-			// TODO(mygo 1.0): .FontSize(t.Rem(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			value := money(amount, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(2))).ContentTransition(ui.ContentTransition{Numeric: true})
+			value := money(amount, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(2))).ContentTransition(ui.ContentTransition{Numeric: true}).Key("amount")
 			if amount < 0 {
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				value.TextColor(s.Palette.Danger)
+				value.Style(s.TextColor(s.Palette.Danger))
 			}
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(value, s.Transform{Scale: 0.9}, 0)

@@ -68,21 +68,16 @@ func ContextFiles(label string, files *[]ContextFile, o ContextFilesOptions) ui.
 				Border))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(empty, s.Transform{}, 0).Children(func() {
-				ui.Icon(icon.Must("paperclip")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+				ui.Icon(icon.Must("paperclip")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.85)))
 			})
 		}
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, f := range *files {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(f.Name)
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			chip := ui.Row().Style(s.MaxWidth(s.Percent(100)), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(1.5)), s.Radius(t.Radius), s.Background(s.Palette.
 				Background), s.BorderWidth(1), s.BorderColor(s.Palette.
-				Border)).Transition(kit.Pop)
+				Border)).Transition(kit.Pop).Key(f.Name)
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(chip, s.Transform{Scale: 0.8}, time.Duration(i)*40*time.Millisecond)
 			var del ui.Element
@@ -95,10 +90,9 @@ func ContextFiles(label string, files *[]ContextFile, o ContextFilesOptions) ui.
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					typography.Bytes(f.Size).Style(s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.TextMuted))
 				})
-				del = kit.Press(ui.ButtonBase().Label(o.Remove+" "+f.Name).Tooltip(o.Remove).Size(t.Space(6), t.Space(6)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
-				del.Background(del.AnimateColor("bg", s.Palette.Danger.Alpha(0.15*unit(del.Hovered())), ui.Snappy)).
-					TextColor(del.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(del.Hovered())), ui.Snappy)).
-					Children(func() { ui.Icon(icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx) })
+				del = kit.Press(ui.ButtonBase().Label(o.Remove+" "+f.Name).Tooltip(o.Remove).Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+				del.Style(s.Background(del.AnimateColor("bg", s.Palette.Danger.Alpha(0.15*unit(del.Hovered())), ui.Snappy))).Style(s.TextColor(del.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(del.Hovered())), ui.Snappy))).
+					Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 			})
 			if del.Clicked() {
 				delAt = i

@@ -24,7 +24,7 @@ func VoiceOrb(level float64, o VoiceOrbOptions) ui.Element {
 	def(&o.Label, "Voice level")
 	t := c.Theme()
 	side := t.Space(24)
-	root := ui.Box().Size(side, side).Style(s.NoShrink(true)).Role(ui.RoleMeter).Label(o.Label).Range(0, 1, level)
+	root := ui.Box().Style(s.Width(side), s.Height(side)).Style(s.NoShrink(true)).Role(ui.RoleMeter).Label(o.Label).Range(0, 1, level)
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	at := root.AnimateTo("level", float32(level), ui.Bouncy)
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)

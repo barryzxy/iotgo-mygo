@@ -72,16 +72,16 @@ func Button(label string, o ButtonOptions) ui.Element {
 	b := textBase(label)
 	if o.Variant == ButtonText {
 		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-		b.Padding(t.Space(1), t.Space(1))
+		b.Style(s.Padding(t.Space(1), t.Space(1)))
 	}
 	if o.Dense {
 		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-		b.Padding(t.Space(1), t.Space(2.5))
+		b.Style(s.Padding(t.Space(1), t.Space(2.5)))
 	}
 	if o.Full {
 		// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
-		b.AlignSelf(s.Stretch).FillWidth()
+		b.Style(s.AlignSelf(s.Stretch)).Style(s.Width(s.Fill))
 	}
 	if o.Busy {
 		spring := ui.Snappy
@@ -104,40 +104,40 @@ func Button(label string, o ButtonOptions) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		b.TextColor(s.Palette.Text).Background(b.AnimateColor("bg", fill(b, s.Palette.Background.Alpha(0), s.Palette.SurfaceHover, s.Palette.SurfacePressed), ui.Snappy))
+		b.Style(s.TextColor(s.Palette.Text)).Style(s.Background(b.AnimateColor("bg", fill(b, s.Palette.Background.Alpha(0), s.Palette.SurfaceHover, s.Palette.SurfacePressed), ui.Snappy)))
 	case ButtonOutline:
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		b.TextColor(s.Palette.Text).Background(s.Palette.Background).Border(1, b.AnimateColor("border", fill(b, s.Palette.Border, s.Palette.Accent, s.Palette.AccentPressed), ui.Snappy))
+		b.Style(s.TextColor(s.Palette.Text)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("border", fill(b, s.Palette.Border, s.Palette.Accent, s.Palette.AccentPressed), ui.Snappy)))
 	case ButtonSoft:
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		b.TextColor(s.Palette.Accent).Background(b.AnimateColor("bg", fill(b, s.Palette.Accent.Alpha(0.12), s.Palette.Accent.Alpha(0.18), s.Palette.Accent.Alpha(0.24)), ui.Snappy))
+		b.Style(s.TextColor(s.Palette.Accent)).Style(s.Background(b.AnimateColor("bg", fill(b, s.Palette.Accent.Alpha(0.12), s.Palette.Accent.Alpha(0.18), s.Palette.Accent.Alpha(0.24)), ui.Snappy)))
 	case ButtonText:
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		b.Background(s.Palette.Background.Alpha(0)).TextColor(b.AnimateColor("color", fill(b, s.Palette.Accent, s.Palette.AccentHover, s.Palette.AccentPressed), ui.Snappy))
+		b.Style(s.Background(s.Palette.Background.Alpha(0))).Style(s.TextColor(b.AnimateColor("color", fill(b, s.Palette.Accent, s.Palette.AccentHover, s.Palette.AccentPressed), ui.Snappy)))
 	case ButtonDestructive:
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		b.TextColor(s.Palette.AccentText).Background(b.AnimateColor("bg", fill(b, s.Palette.Danger, t.Danger.Mix(t.Text, 0.08), t.Danger.Mix(t.Text, 0.16)), ui.Snappy))
+		b.Style(s.TextColor(s.Palette.AccentText)).Style(s.Background(b.AnimateColor("bg", fill(b, s.Palette.Danger, t.Danger.Mix(t.Text, 0.08), t.Danger.Mix(t.Text, 0.16)), ui.Snappy)))
 	case ButtonQuiet:
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		b.TextColor(s.Palette.Text).Background(s.Palette.Surface).Border(1, s.Palette.Border)
+		b.Style(s.TextColor(s.Palette.Text)).Style(s.Background(s.Palette.Surface)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 	default:
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		b.TextColor(s.Palette.AccentText).Background(b.AnimateColor("bg", fill(b, s.Palette.Accent, s.Palette.AccentHover, s.Palette.AccentPressed), ui.Snappy))
+		b.Style(s.TextColor(s.Palette.AccentText)).Style(s.Background(b.AnimateColor("bg", fill(b, s.Palette.Accent, s.Palette.AccentHover, s.Palette.AccentPressed), ui.Snappy)))
 	}
 	b.Children(func() {
 		switch {
 		case o.Busy:
 			spin()
 		case o.Icon != "":
-			ui.Icon(icon.Must(o.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
+			ui.Icon(icon.Must(o.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 		}
 		ui.Text(label).Style(s.SingleLine(true))
 	})

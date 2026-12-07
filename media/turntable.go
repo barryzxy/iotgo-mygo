@@ -27,14 +27,14 @@ func Turntable(label string, art *ui.Bitmap, playing bool, o TurntableOptions) u
 	if t.Dark {
 		ink = style.Palette.Text
 	}
-	root := ui.Box().Size(d+2*pad+t.Space(12), d+2*pad).Style(style.Radius(t.Radius), style.Background(style.Palette.Surface), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
+	root := ui.Box().Style(style.Width(d+2*pad+t.Space(12)), style.Height(d+2*pad)).Style(style.Radius(t.Radius), style.Background(style.Palette.Surface), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
 		Role(ui.RoleImage).Label(label)
 	return root.Children(func() {
 		// TODO(mygo 1.0): .Left(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Top(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		disc := ui.Box().Style(style.Position(style.Absolute), style.Left(pad), style.Top(pad), style.Radius(999), style.Background(kit.Shade(0.88)), style.Align(style.Center), style.Justify(style.Center)).Size(d, d)
+		disc := ui.Box().Style(style.Position(style.Absolute), style.Left(pad), style.Top(pad), style.Radius(999), style.Background(kit.Shade(0.88)), style.Align(style.Center), style.Justify(style.Center)).Style(style.Width(d), style.Height(d))
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		disc.Rotate(360 * spin(disc, playing, 0.55)).Draw(kit.Inside(d/2, func(p *ui.Painter, r ui.Rect) {
+		disc.Style(style.Rotate(360 * spin(disc, playing, 0.55))).Draw(kit.Inside(d/2, func(p *ui.Painter, r ui.Rect) {
 			cx, cy := r.X+r.W/2, r.Y+r.H/2
 			for k := range 6 {
 				var ring ui.Path
@@ -49,7 +49,7 @@ func Turntable(label string, art *ui.Bitmap, playing bool, o TurntableOptions) u
 		// TODO(mygo 1.0): .Right(pad - t.Space(1.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Top(pad - t.Space(1.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(style.Position(style.Absolute), style.Right(pad-t.Space(1.75)), style.Top(pad-t.Space(1.75)), style.Radius(999), style.Background(style.Palette.
-			Border)).Size(t.Space(5.5), t.Space(5.5))
+			Border)).Style(style.Width(t.Space(5.5)), style.Height(t.Space(5.5)))
 
 		// TODO(mygo 1.0): .Right(pad + t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Top(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -61,7 +61,7 @@ func Turntable(label string, art *ui.Bitmap, playing bool, o TurntableOptions) u
 		arm.AnimatePose(style.Transform{Rotate: 26 * unit(playing)}, ui.Bouncy).Children(func() {
 			// TODO(mygo 1.0): .Left(-t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Radius(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Style(style.Position(style.Absolute), style.Bottom(0), style.Left(-t.Space(1)), style.Radius(t.Space(0.75)), style.Background(style.Palette.Text)).Size(t.Space(3.5), t.Space(5))
+			ui.Box().Style(style.Position(style.Absolute), style.Bottom(0), style.Left(-t.Space(1)), style.Radius(t.Space(0.75)), style.Background(style.Palette.Text)).Style(style.Width(t.Space(3.5)), style.Height(t.Space(5)))
 		})
 	})
 }

@@ -21,7 +21,7 @@ func Timeline(events []string) ui.Element {
 			kit.Arrive(row, s.Transform{Y: 4}, time.Duration(i)*40*time.Millisecond).Children(func() {
 				// TODO(mygo 1.0): .Width(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Width(t.Space(2)), s.Align(s.Center)).Children(func() {
-					ui.Box().Size(t.Space(2), t.Space(2)).Style(s.Radius(999), s.Background(s.Palette.Accent))
+					ui.Box().Style(s.Width(t.Space(2)), s.Height(t.Space(2))).Style(s.Radius(999), s.Background(s.Palette.Accent))
 					if i < len(events)-1 {
 						// TODO(mygo 1.0): .Height(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Box().Style(s.Width(1), s.Height(t.Space(6)), s.Background(s.Palette.Border))

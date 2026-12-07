@@ -44,9 +44,6 @@ func Waitlist(email *string, place *int, o WaitlistOptions) (root, join ui.Eleme
 			// TODO(mygo 1.0): .MaxWidth(t.Space(100)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Text).Style(s.FontSize(t.Rem(0.84)), s.Width(s.Fill), s.MaxWidth(t.Space(100)), s.TextAlign(s.Center), s.Wrap(true))
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(*place > 0)
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if *place > 0 {
@@ -78,8 +75,7 @@ func Waitlist(email *string, place *int, o WaitlistOptions) (root, join ui.Eleme
 					kit.Log("Waitlist", "edited", "runes", utf8.RuneCountInString(*email))
 				}
 				ok := validEmail(*email)
-				c.Key("join")
-				join = action(o.Join, "arrow-right", true, t.Space(60)).Disabled(!ok)
+				join = action(o.Join, "arrow-right", true, t.Space(60)).Disabled(!ok).Key("join")
 				// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 				if (join.Clicked() || in.Submitted()) && ok {
 					*place = o.Count + 1
@@ -88,7 +84,7 @@ func Waitlist(email *string, place *int, o WaitlistOptions) (root, join ui.Eleme
 					kit.Log("Waitlist", "joined", "place", *place)
 				}
 			})
-		})
+		}).Key(*place > 0)
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			if len(o.Recent) > 0 {

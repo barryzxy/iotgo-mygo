@@ -82,15 +82,12 @@ func Recurrence(label string, rule *Rule, o RecurrenceOptions) ui.Element {
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if rule.Unit == UnitWeek {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("days")
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			ui.Box().Transition(kit.Enter).Children(func() {
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 				changed = choice.DayToggles(o.Days, &rule.Days, choice.DayTogglesOptions{
 					Letters: i18n.Weekdays(loc, i18n.Narrow, true), Names: i18n.Weekdays(loc, i18n.Wide, true),
 				}).Changed() || changed
-			})
+			}).Key("days")
 		}
 		kit.Muted(summary(*rule, o)).ContentTransition(ui.ContentTransition{})
 		if changed {

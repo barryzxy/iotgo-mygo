@@ -23,7 +23,7 @@ func Responsive(minWidth float32, items []func()) ui.Element {
 	if wide {
 		// TODO(mygo 1.0): .AlignItems is an attribute now: put s.AlignItems(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Row is an attribute now: put s.Row(…) in the element's Style, given a signal or a function of the state
-		root.Row().AlignItems(s.Start)
+		root.Style(s.Direction(s.Horizontal)).Style(s.Align(s.Start))
 	}
 	return root.Children(func() {
 		for i, it := range items {
@@ -31,7 +31,7 @@ func Responsive(minWidth float32, items []func()) ui.Element {
 			if wide {
 				// TODO(mygo 1.0): .Basis is an attribute now: put s.Basis(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
-				b.Grow(1).Basis(0)
+				b.Style(s.Grow(1)).Style(s.Basis(0))
 			}
 			b.Children(it)
 		}

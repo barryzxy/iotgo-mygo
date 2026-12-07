@@ -52,7 +52,7 @@ func PnL(value float64, currency string, o PnLOptions) ui.Element {
 			amount := ui.Row().Style(s.Grow(1), s.MinWidth(0))
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			amount.TextColor(amount.AnimateColor("ink", ink, ui.Snappy)).Children(func() {
+			amount.Style(s.TextColor(amount.AnimateColor("ink", ink, ui.Snappy))).Children(func() {
 				sign := ""
 				if value > 0 {
 					sign = "+"

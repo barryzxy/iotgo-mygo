@@ -84,7 +84,7 @@ func TreeTable(label string, cols []Column, rows []TreeRow, open *ui.Selection[s
 					ui.Box().Style(style.Width(t.Space(6)), style.NoShrink(true))
 				} else {
 					on := open.Has(s.path)
-					b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Expand, s.row.Cells[0])).Size(t.Space(6), t.Space(6)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius))).Expanded(on)
+					b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Expand, s.row.Cells[0])).Style(style.Width(t.Space(6)), style.Height(t.Space(6))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius))).Expanded(on)
 					b.Children(func() { chevron(on) })
 					b.OnClick(func() {
 						toggle(open, s.path)

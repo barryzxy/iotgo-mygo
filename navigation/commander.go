@@ -75,8 +75,7 @@ func Commander(label string, commands []string, chosen *int, o CommanderOptions)
 		rows := make([]ui.Element, len(matches))
 		now := -1
 		for n, i := range matches {
-			c.Key(i)
-			rows[n] = ui.ButtonBase().Label(commands[i]).Style(s.Width(s.Fill), s.Radius(t.Radius))
+			rows[n] = ui.ButtonBase().Label(commands[i]).Style(s.Width(s.Fill), s.Radius(t.Radius)).Key(i)
 			// Only a pointer arriving takes the highlight.
 			if rows[n].Hovered() {
 				if now = i; *pointed != i {

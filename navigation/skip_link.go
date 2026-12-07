@@ -35,6 +35,6 @@ func SkipLink(label string, target *ui.Handle) (link ui.Element) {
 	k := link.AnimateTo("open", unit(link.Focused()), ui.Snappy)
 	link.Style(ui.LiveOpacity(k))
 	// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
-	bar.Height(k * t.Space(11))
+	bar.Style(s.Height(k * t.Space(11)))
 	return link
 }

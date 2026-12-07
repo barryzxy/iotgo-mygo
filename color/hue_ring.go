@@ -18,7 +18,7 @@ func HueRing(label string, hue *float64) ui.Element {
 	}
 	t := c.Theme()
 	size, w := t.Space(36), t.Space(4)
-	root := ui.Box().Size(size, size).Style(style.NoShrink(true), style.Cursor(style.CursorPointer)).Focusable().Role(ui.RoleSlider).Label(label)
+	root := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Cursor(style.CursorPointer)).Focusable().Role(ui.RoleSlider).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	step := ui.Local(root, "step", func() int { return int(*hue / 15) })
 	set := func(h float64, keyed bool) {

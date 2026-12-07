@@ -148,12 +148,12 @@ func GlassComposer(l *FloatingConversationState, draft *string, onSend func(text
 func pill(label, glyph string, back, fore s.Color, disabled bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Size(t.Space(7), t.Space(7)).
+	b := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).
 		Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(disabled)
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	b.Background(back).TextColor(fore).Children(func() {
-		ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
+	b.Style(s.Background(back)).Style(s.TextColor(fore)).Children(func() {
+		ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 	})
 	return b
 }

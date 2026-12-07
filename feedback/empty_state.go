@@ -24,9 +24,9 @@ func state(svg *ui.SVG, tint s.Color, title, text, action string, primary bool, 
 	root.Children(func() {
 		// TODO(mygo 1.0): .Background(tint.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Margin(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		disc := ui.Box().Size(t.Space(12), t.Space(12)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(tint.Alpha(0.12)), s.TextColor(tint), s.Margin(0, 0, t.Space(1), 0))
+		disc := ui.Box().Style(s.Width(t.Space(12)), s.Height(t.Space(12))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(tint.Alpha(0.12)), s.TextColor(tint), s.Margin(0, 0, t.Space(1), 0))
 		disc.Children(func() {
-			i := ui.Icon(svg).Size(t.Space(6), t.Space(6))
+			i := ui.Icon(svg).Style(s.Width(t.Space(6)), s.Height(t.Space(6)))
 			if glyph != nil {
 				glyph(i)
 			}

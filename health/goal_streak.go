@@ -70,18 +70,18 @@ func GoalStreak(days []bool, o GoalStreakOptions) ui.Element {
 				if m {
 					label = fmt.Sprintf(o.Met, i+1)
 				}
-				d := ui.Box().Size(t.Space(5), t.Space(5)).Style(s.NoShrink(true), s.Radius(999)).Label(label)
+				d := ui.Box().Style(s.Width(t.Space(5)), s.Height(t.Space(5))).Style(s.NoShrink(true), s.Radius(999)).Label(label)
 				inTail := m && i >= len(days)-streak
 				switch {
 				case inTail:
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					d.Background(s.Palette.Warning)
+					d.Style(s.Background(s.Palette.Warning))
 				case m:
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					d.Background(s.Palette.Warning.Alpha(0.35))
+					d.Style(s.Background(s.Palette.Warning.Alpha(0.35)))
 				default:
 					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-					d.Border(1, s.Palette.Border)
+					d.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 				}
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(d, s.Transform{Scale: 0.3}, time.Duration(i)*25*time.Millisecond)

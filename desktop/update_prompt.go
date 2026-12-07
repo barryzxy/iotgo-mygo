@@ -47,10 +47,7 @@ func UpdatePrompt(app, version string, notes []string, o UpdatePromptOptions) (r
 			list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.SurfaceHover))
 			list.Children(func() {
 				for i, n := range notes {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(i)
-					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Start))
+					row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Start)).Key(i)
 					kit.Stagger(list, row, i).Children(func() {
 						glyph("check", 14).Style(s.TextColor(s.Palette.Success))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -59,12 +56,10 @@ func UpdatePrompt(app, version string, notes []string, o UpdatePromptOptions) (r
 				}
 			})
 		}
-		c.Key("actions")
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(2)), s.Justify(s.End)).Children(func() {
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			later = kit.Press(ui.ButtonBase().Label(o.Later).Style(s.Padding(t.Space(2), t.Space(4)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border)))
-			later.Background(later.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(later.Hovered())), ui.Snappy))
+			later.Style(s.Background(later.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(later.Hovered())), ui.Snappy)))
 			later.Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .MaxWidth(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -72,7 +67,7 @@ func UpdatePrompt(app, version string, notes []string, o UpdatePromptOptions) (r
 			})
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			install = kit.Press(ui.ButtonBase().Label(o.Install).Style(s.Padding(t.Space(2), t.Space(4)), s.Radius(999)))
-			install.Background(install.AnimateColor("bg", t.Accent.Mix(t.Text, 0.12*unit(install.Hovered())), ui.Snappy)).TextColor(s.Palette.AccentText)
+			install.Style(s.Background(install.AnimateColor("bg", t.Accent.Mix(t.Text, 0.12*unit(install.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText))
 			install.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
@@ -82,7 +77,7 @@ func UpdatePrompt(app, version string, notes []string, o UpdatePromptOptions) (r
 					ui.Text(o.Install).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(44)), s.SingleLine(true))
 				})
 			})
-		})
+		}).Key("actions")
 		if later.Clicked() {
 			sound.Play(sound.Tap)
 			kit.Log("UpdatePrompt", "later")

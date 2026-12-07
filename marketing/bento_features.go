@@ -44,10 +44,7 @@ func BentoFeatures(tiles []Bento, o BentoFeaturesOptions) ui.Element {
 		grid.Children(func() {
 			for i, b := range tiles {
 				ink := inks[i%4]
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(strconv.Quote(b.Title))
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				cell := ui.Column().Style(s.MinWidth(0), s.Gap(t.Space(2)), s.Radius(t.Radius*1.5), s.Overflow(s.Clip), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+				cell := ui.Column().Style(s.MinWidth(0), s.Gap(t.Space(2)), s.Radius(t.Radius*1.5), s.Overflow(s.Clip), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Key(strconv.Quote(b.Title))
 				if b.Wide {
 					// TODO(mygo 1.0): .ColumnSpan is an attribute now: put s.ColumnSpan(…) in the element's Style, given a signal or a function of the state
 					cell.ColumnSpan(2)
@@ -55,7 +52,7 @@ func BentoFeatures(tiles []Bento, o BentoFeaturesOptions) ui.Element {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				cell.Background(cell.AnimateColor("bg", t.Background.Mix(ink, 0.05+0.05*unit(cell.Hovered())), ui.Snappy))
+				cell.Style(s.Background(cell.AnimateColor("bg", t.Background.Mix(ink, 0.05+0.05*unit(cell.Hovered())), ui.Snappy)))
 				kit.Stagger(grid, cell, i).Children(func() {
 					if b.Media != nil {
 						ui.Box().Style(s.Width(s.Fill), s.AspectRatio(3), s.Overflow(s.Clip)).Children(func() {

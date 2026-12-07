@@ -26,7 +26,7 @@ func Volume(label string, level *float64, o VolumeOptions) ui.Element {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	keep := ui.Local(root, "keep", func() float64 { return 50 })
 	return root.Children(func() {
-		b := kit.Press(ui.ButtonBase().Size(t.Space(9), t.Space(9)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999)))
+		b := kit.Press(ui.ButtonBase().Style(style.Width(t.Space(9)), style.Height(t.Space(9))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999)))
 		s := choice.ValueSlider(label, level, 0, 100, choice.ValueSliderOptions{Step: 1, Format: "%.0f%%"}).Style(style.Grow(1))
 		// TODO(mygo 1.0): this handler changes *keep, *level, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		b.OnClick(func() {
@@ -57,7 +57,7 @@ func Volume(label string, level *float64, o VolumeOptions) ui.Element {
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		b.Label(name).Tooltip(name).Style(style.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))).
 			Children(func() {
-				ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+				ui.Icon(icon.Must(glyph)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 			})
 	})
 }

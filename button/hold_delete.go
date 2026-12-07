@@ -57,7 +57,7 @@ func HoldDelete(onDelete func(), o HoldDeleteOptions) ui.Element {
 	}
 
 	// TODO(mygo 1.0): .Radius(o.Corner) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	pill := ui.Box().Size(156, 40).Style(s.Radius(o.Corner), s.Background(s.Palette.Surface), s.Overflow(s.Clip), s.Cursor(s.CursorPointer))
+	pill := ui.Box().Style(s.Width(156), s.Height(40)).Style(s.Radius(o.Corner), s.Background(s.Palette.Surface), s.Overflow(s.Clip), s.Cursor(s.CursorPointer))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	st := ui.Local(pill, "crychic.holddelete", func() holdDeleteState {
 		return holdDeleteState{last: c.Now()}
@@ -113,12 +113,12 @@ func HoldDelete(onDelete func(), o HoldDeleteOptions) ui.Element {
 			if done {
 				name, text = "check", "Deleted"
 			}
-			sym := ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Danger))
+			sym := ui.Icon(icon.Must(name)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Danger))
 			if near := (fill - 0.7) / 0.3; near > 0 && !done {
 				// Tremble harder as the hold nears its end; scale 0..100 to degrees.
 				amp := o.Shake / 100 * 14 * near
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				sym.Rotate(amp * float32(math.Sin(float64(now.UnixNano())/1e9*48)))
+				sym.Style(s.Rotate(amp * float32(math.Sin(float64(now.UnixNano())/1e9*48))))
 			}
 			ui.Text(text).Style(s.FontSize(14), s.FontWeight(500), s.TextColor(s.Palette.Danger), s.SingleLine(true))
 		})

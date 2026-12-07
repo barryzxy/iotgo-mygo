@@ -73,13 +73,10 @@ func DocCodeTabs(samples []CodeSample, picked *int, o DocCodeTabsOptions) (root,
 			})
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.NoShrink(true), style.Padding(0, t.Space(2))).Children(func() {
-				c.Key(strconv.Quote(s.Code))
-				copy = button.CopyButton(o.Copy, s.Code)
+				copy = button.CopyButton(o.Copy, s.Code).Key(strconv.Quote(s.Code))
 			})
 		})
-		c.Key(strconv.Quote(s.Name))
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		body := ui.Column().Style(style.Width(style.Fill), style.Padding(t.Space(3), 0))
+		body := ui.Column().Style(style.Width(style.Fill), style.Padding(t.Space(3), 0)).Key(strconv.Quote(s.Name))
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(body, style.Transform{Y: t.Space(1)}, 0).Children(func() {
 			h := newHighlighter(s.Lang)

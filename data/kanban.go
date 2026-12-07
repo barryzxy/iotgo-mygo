@@ -94,17 +94,13 @@ func Kanban(label string, lanes *[]Lane) ui.Element {
 			_, over := ui.DragOver[kanbanDrag](zone)
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			zone.Background(zone.AnimateColor("bg", s.Palette.Accent.Alpha(0.08*unit(over)), ui.Snappy))
+			zone.Style(s.Background(zone.AnimateColor("bg", s.Palette.Accent.Alpha(0.08*unit(over)), ui.Snappy)))
 			took := false
 			zone.Children(func() {
 				for ci, card := range ln.Cards {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(card)
-					// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 					b := ui.Box().Style(s.Width(s.Fill), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 						Border), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)}), s.Cursor(s.CursorGrab)).Focusable().Label(card).
-						Drag(kanbanDrag{id, card}).Transition(slide(card))
+						Drag(kanbanDrag{id, card}).Transition(slide(card)).Key(card)
 					if *moved == card {
 						b.AutoFocus()
 						*moved = ""

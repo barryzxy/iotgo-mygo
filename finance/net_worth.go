@@ -116,16 +116,13 @@ func NetWorth(points []NetPoint, currency string, o NetWorthOptions) ui.Element 
 				if len(points) > 7 && i != 0 && i != len(points)-1 {
 					continue
 				}
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				label := kit.Muted(p.Label).Style(s.FontSize(t.Rem(0.7)), s.Grow(1), s.Basis(0), s.MinWidth(0), s.SingleLine(true))
+				label := kit.Muted(p.Label).Style(s.FontSize(t.Rem(0.7)), s.Grow(1), s.Basis(0), s.MinWidth(0), s.SingleLine(true)).Key(i)
 				if i == len(points)-1 {
 					// TODO(mygo 1.0): .TextAlign is an attribute now: put s.TextAlign(…) in the element's Style, given a signal or a function of the state
-					label.TextAlign(s.End)
+					label.Style(s.TextAlign(s.End))
 				} else if i > 0 {
 					// TODO(mygo 1.0): .TextAlign is an attribute now: put s.TextAlign(…) in the element's Style, given a signal or a function of the state
-					label.TextAlign(s.Center)
+					label.Style(s.TextAlign(s.Center))
 				}
 			}
 		})
@@ -138,18 +135,16 @@ func NetWorth(points []NetPoint, currency string, o NetWorthOptions) ui.Element 
 				value float64
 				ink   s.Color
 			}{{o.Assets, latest.Assets, s.Palette.Success}, {o.Debts, latest.Debts, s.Palette.Danger}} {
-				c.Key(i)
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Grow(1), s.Basis(0), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 					// TODO(mygo 1.0): .Background(part.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.NoShrink(true), s.Radius(999), s.Background(part.ink))
+					ui.Box().Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5))).Style(s.NoShrink(true), s.Radius(999), s.Background(part.ink))
 					ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Muted(part.name).Style(s.FontSize(t.Rem(0.75)))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						money(part.value, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)))
 					})
-				})
+				}).Key(i)
 			}
 		})
 	})

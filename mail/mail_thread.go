@@ -43,7 +43,7 @@ func MailThread(messages []ThreadMessage, open *map[string]bool) ui.Element {
 			if i < len(messages)-1 {
 				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
-				item.BorderWidth(0, 0, 1, 0).BorderColor(s.Palette.Border)
+				item.Style(s.BorderWidth(0, 0, 1, 0)).Style(s.BorderColor(s.Palette.Border))
 			}
 			kit.Stagger(root, item, i).Children(func() {
 				// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -51,7 +51,7 @@ func MailThread(messages []ThreadMessage, open *map[string]bool) ui.Element {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				header.Background(header.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(header.Hovered())), ui.Snappy))
+				header.Style(s.Background(header.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(header.Hovered())), ui.Snappy)))
 				header.Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {

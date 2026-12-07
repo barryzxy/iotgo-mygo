@@ -68,18 +68,14 @@ func WordRotate(words []string, o WordRotateOptions) ui.Element {
 	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 	slide := ui.ElementTransition{Animation: &ui.Snappy, Enter: &ui.Motion{Y: h}, Exit: &ui.Motion{Y: -h}}
 	return root.Children(func() {
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(n)
-		// TODO(mygo 1.0): .TextColor(col) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-		txt := ui.Text(words[i]).Style(s.TextColor(col), s.SingleLine(true)).Transition(slide)
+		txt := ui.Text(words[i]).Style(s.TextColor(col), s.SingleLine(true)).Transition(slide).Key(n)
 		if size > 0 {
 			// TODO(mygo 1.0): .FontSize is an attribute now: put s.FontSize(…) in the element's Style, given a signal or a function of the state
-			txt = txt.FontSize(size)
+			txt = txt.Style(s.FontSize(size))
 		}
 		if weight > 0 {
 			// TODO(mygo 1.0): .FontWeight is an attribute now: put s.FontWeight(…) in the element's Style, given a signal or a function of the state
-			txt = txt.FontWeight(weight)
+			txt = txt.Style(s.FontWeight(weight))
 		}
 	})
 }

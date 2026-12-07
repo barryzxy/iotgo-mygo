@@ -46,14 +46,10 @@ func Pagination(label string, page *int, pages int, o PaginationOptions) ui.Elem
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for n, p := range slots(shown, pages) {
 			if p == 0 {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(-n)
-				// TODO(mygo 1.0): .Width(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Text("…").Style(s.TextColor(s.Palette.TextMuted), s.Width(t.Space(6)), s.TextAlign(s.Center))
+				ui.Text("…").Style(s.TextColor(s.Palette.TextMuted), s.Width(t.Space(6)), s.TextAlign(s.Center)).Key(-n)
 				continue
 			}
-			c.Key(p)
-			b := pageButton(fmt.Sprintf(o.Page, p), "", p == shown, false).Checked(p == shown)
+			b := pageButton(fmt.Sprintf(o.Page, p), "", p == shown, false).Checked(p == shown).Key(p)
 			pop(b, p == shown)
 			b.Children(func() { kit.Numeric(strconv.Itoa(p)) })
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
@@ -71,7 +67,7 @@ func Pagination(label string, page *int, pages int, o PaginationOptions) ui.Elem
 func pageButton(name, glyph string, on, off bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase().Label(name).Size(t.Space(9), t.Space(9)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).Disabled(off)
+	b := kit.Press(ui.ButtonBase().Label(name).Style(s.Width(t.Space(9)), s.Height(t.Space(9))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).Disabled(off)
 	bg, fg := s.Palette.SurfaceHover.Alpha(0), s.Palette.Text
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	switch {
@@ -83,9 +79,9 @@ func pageButton(name, glyph string, on, off bool) ui.Element {
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy))
+	b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(b.AnimateColor("fg", fg, ui.Snappy)))
 	if glyph != "" {
-		b.Children(func() { ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
+		b.Children(func() { ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 	}
 	return b
 }
@@ -133,5 +129,5 @@ func pop(e ui.Element, on bool) {
 	}
 	k := e.Keyframes("crychic.pop", []ui.Keyframe{{Value: 1}, {At: time.Millisecond, Value: 0.8},
 		{At: 260 * time.Millisecond, Value: 1, Ease: ui.EaseOut}}, ui.KeyframeOptions{Run: *run})
-	e.Scale(k, k)
+	e.Style(s.ScaleX(k), s.ScaleY(k))
 }

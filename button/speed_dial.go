@@ -36,9 +36,7 @@ func SpeedDial(open *bool, actions []SpeedDialAction, selected *int, o SpeedDial
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if *open {
 			for i, action := range actions {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				b := textBase(action.Label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
+				b := textBase(action.Label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface)).Key(i)
 				a := ui.Snappy
 				a.Delay = time.Duration(i) * 30 * time.Millisecond
 				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
@@ -46,7 +44,7 @@ func SpeedDial(open *bool, actions []SpeedDialAction, selected *int, o SpeedDial
 				// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 				b.Transition(ui.ElementTransition{Animation: &a, Enter: &ui.Motion{Y: 8}, Exit: &ui.Motion{Y: 8}}).
 					Children(func() {
-						ui.Icon(icon.Must(action.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
+						ui.Icon(icon.Must(action.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 						ui.Text(action.Label).Style(s.SingleLine(true))
 					})
 				if kit.Clicked(b, sound.Tap) {

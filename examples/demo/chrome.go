@@ -71,9 +71,7 @@ func (a *App) sidebar() {
 	// TODO(mygo 1.0): .Width(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Column().Style(s.Width(t.Space(64)), s.NoShrink(true), s.MinHeight(0)).Children(func() {
 		ui.ScrollView().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("demo/nav")
-			navigation.SideNav("组件包", a.navItems(), &a.nav)
+			navigation.SideNav("组件包", a.navItems(), &a.nav).Key("demo/nav")
 		})
 	})
 }
@@ -83,7 +81,7 @@ func (a *App) topBar() {
 	c := ui.Current()
 	t := c.Theme()
 	layout.Bar(func() {
-		ui.Icon(icon.Must("component")).Size(20, 20).Style(s.TextColor(s.Palette.Accent))
+		ui.Icon(icon.Must("component")).Style(s.Width(20), s.Height(20)).Style(s.TextColor(s.Palette.Accent))
 		ui.Column().Style(s.Gap(0)).Children(func() {
 			typography.Title("iotgo-mygo 组件示例")
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -91,14 +89,10 @@ func (a *App) topBar() {
 		})
 		display.Badge(a.pkgLabel(), display.BadgeOptions{Variant: display.BadgeAccent})
 	}, func() {
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("demo/search")
-		// TODO(mygo 1.0): .MaxWidth(t.Space(56)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		input.SearchField(&a.query, input.SearchFieldOptions{Placeholder: "搜索包名、组件名或说明"}).
-			Style(s.Grow(1), s.MaxWidth(t.Space(56)))
+			Style(s.Grow(1), s.MaxWidth(t.Space(56))).Key("demo/search")
 	}, func() {
-		c.Key("demo/tabs")
-		choice.Segments("视图", []string{"示例", "目录", "主题"}, &a.tab)
+		choice.Segments("视图", []string{"示例", "目录", "主题"}, &a.tab).Key("demo/tabs")
 	}).Style(s.NoShrink(true))
 }
 

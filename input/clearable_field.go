@@ -40,7 +40,7 @@ func ClearableField(label string, value *string, o ClearableFieldOptions) ui.Ele
 				clear := ui.ButtonBase().Key("clear").Label(o.Clear).Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(kit.Press(clear), s.Transform{Scale: 0.5}, 0).Children(func() {
-					ui.Icon(icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
+					ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				})
 				if kit.Clicked(clear, sound.Close) {
 					*value = ""

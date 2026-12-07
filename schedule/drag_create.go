@@ -51,7 +51,7 @@ func DragCreate(start, end *time.Time, created *bool, o DragCreateOptions) ui.El
 		area := ui.Box().Style(s.Grow(1), s.MinWidth(0), s.Height(s.Fill), s.Radius(t.Radius), s.Overflow(s.Clip))
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		area.Background(area.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.4).Mix(s.Palette.Accent.Alpha(0.08), unit(held)), ui.Snappy))
+		area.Style(s.Background(area.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.4).Mix(s.Palette.Accent.Alpha(0.08), unit(held)), ui.Snappy)))
 		area.Draw(func(p *ui.Painter, r ui.Rect) { p.Line(r.X, r.Y+hourH, r.X+r.W, r.Y+hourH, 1, s.Palette.Border) })
 		area.Children(func() {
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)

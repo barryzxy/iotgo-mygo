@@ -91,12 +91,10 @@ func QueryResult(columns []string, rows [][]string, elapsed time.Duration, o Que
 					list := ui.Column().Style(s.Width(s.Fill))
 					list.Children(func() {
 						for i, r := range rows {
-							// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-							c.Key(i)
-							stripe := ui.Column().Style(s.Width(s.Fill))
+							stripe := ui.Column().Style(s.Width(s.Fill)).Key(i)
 							if i%2 == 1 {
 								// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-								stripe.Background(s.Palette.SurfaceHover.Alpha(0.35))
+								stripe.Style(s.Background(s.Palette.SurfaceHover.Alpha(0.35)))
 							}
 							kit.Stagger(list, stripe, i).Children(func() { line(r, false) })
 						}
@@ -123,13 +121,13 @@ func resultCell(v string, w float32, head, numeric bool, null string) {
 		case head:
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-			text.Bold().TextColor(s.Palette.TextMuted)
+			text.Style(s.FontWeight(s.Bold)).Style(s.TextColor(s.Palette.TextMuted))
 		case v == null:
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			text.TextColor(s.Palette.TextMuted.Alpha(0.7))
+			text.Style(s.TextColor(s.Palette.TextMuted.Alpha(0.7)))
 		case numeric:
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			text.TextColor(s.Palette.Accent)
+			text.Style(s.TextColor(s.Palette.Accent))
 		}
 	})
 }

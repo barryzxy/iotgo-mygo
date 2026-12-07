@@ -21,14 +21,12 @@ func WordFade(text string) ui.Element {
 		// TODO(mygo 1.0): .Gap(t.Rem(0.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Key(text).Style(s.Wrap(true), s.Gap(t.Rem(0.3))).Children(func() {
 			for i, w := range words {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				e := ui.Text(w)
+				e := ui.Text(w).Key(i)
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 				k := e.Keyframes("crychic.in", arrive, ui.KeyframeOptions{Delay: time.Duration(i) * 90 * time.Millisecond})
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-				e.Style(ui.LiveOpacity(k)).Translate(0, (1-k)*t.Space(1.5))
+				e.Style(ui.LiveOpacity(k)).Style(s.Translate(0, (1-k)*t.Space(1.5)))
 			}
 		})
 	})

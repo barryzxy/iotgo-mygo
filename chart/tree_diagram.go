@@ -81,10 +81,8 @@ func TreeDiagram(label string, roots []Node, at *int, o TreeDiagramOptions) ui.E
 				}
 			}))
 			for i, b := range nodes {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
 				box := mc.Point(fx[i], fy[i], bw, bh).Radius(t.Radius).Center().Clip().
-					Padding(0, t.Space(1.5)).Focusable().Label(b.name).Tooltip(b.name).Transition(spring)
+					Padding(0, t.Space(1.5)).Focusable().Label(b.name).Tooltip(b.name).Transition(spring).Key(i)
 				ink := tone(t, b.top)
 				fill := ink.Mix(t.Background, 0.8)
 				if *at >= 0 && *at != i {
@@ -93,7 +91,7 @@ func TreeDiagram(label string, roots []Node, at *int, o TreeDiagramOptions) ui.E
 				if box.Hovered() || *at == i {
 					fill = ink.Mix(t.Background, 0.55)
 				}
-				box.Background(box.AnimateColor("fill", fill, ui.Snappy)).Border(1, ink)
+				box.Style(s.Background(box.AnimateColor("fill", fill, ui.Snappy))).Style(s.BorderWidth(1), s.BorderColor(ink))
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(box, s.Transform{Y: t.Space(2)}, time.Duration(b.depth)*90*time.Millisecond)
 				box.Children(func() {

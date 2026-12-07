@@ -52,7 +52,7 @@ func HeartRate(bpm int, samples []int, o HeartRateOptions) ui.Element {
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(func() {
 			// TODO(mygo 1.0): .Background(style.Palette.Danger.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			beat := ui.Box().Size(t.Space(11), t.Space(11)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Danger.Alpha(0.12)), style.TextColor(style.Palette.Danger))
+			beat := ui.Box().Style(style.Width(t.Space(11)), style.Height(t.Space(11))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Danger.Alpha(0.12)), style.TextColor(style.Palette.Danger))
 			beat.Children(func() {
 				g := glyph("heart", 22)
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)

@@ -40,9 +40,7 @@ func Snooze(at *time.Time, o SnoozeOptions) ui.Element {
 				available   bool
 			}{{o.Later, "sunset", later, available}, {o.Tomorrow, "sunrise", tomorrow, true}}
 			for i, choice := range choices {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				b := timeChoice(choice.label, choice.mark, choice.at.Format(o.Format), at.Equal(choice.at), !choice.available)
+				b := timeChoice(choice.label, choice.mark, choice.at.Format(o.Format), at.Equal(choice.at), !choice.available).Key(i)
 				kit.Stagger(list, b, i)
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if b.Clicked() && choice.available && !at.Equal(choice.at) {

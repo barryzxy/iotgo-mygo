@@ -38,8 +38,7 @@ func WizardNav(label string, step *int, n int, o WizardNavOptions) (root, finish
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Grow(1), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 			for i := range n {
-				c.Key(i)
-				pip(ui.Box(), i == shown)
+				pip(ui.Box(), i == shown).Key(i)
 			}
 		})
 		if shown == n-1 {

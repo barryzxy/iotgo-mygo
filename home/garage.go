@@ -31,7 +31,7 @@ func Garage(name string, open *bool, o GarageOptions) ui.Element {
 	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4)), s.Align(s.Center)).Role(ui.RoleGroup)
 	root.Children(func() {
-		door := ui.Box().Size(t.Space(40), t.Space(28)).Style(s.NoShrink(true))
+		door := ui.Box().Style(s.Width(t.Space(40)), s.Height(t.Space(28))).Style(s.NoShrink(true))
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		k := door.AnimateTo("open", unit(*open), ui.Animation{Duration: 1800 * time.Millisecond, Ease: ui.EaseInOut})
 		moving := k > 0.01 && k < 0.99 && (k < unit(*open)-0.005 || k > unit(*open)+0.005)
@@ -62,24 +62,18 @@ func Garage(name string, open *bool, o GarageOptions) ui.Element {
 		}))
 		// Own scope: caller words never meet the button key.
 		ui.Column().Style(s.Align(s.Center)).Children(func() {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(state)
-			// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(ui.Text(state).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true)), s.Transform{Y: t.Space(1)}, 0)
+			kit.Arrive(ui.Text(state).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true)), s.Transform{Y: t.Space(1)}, 0).Key(state)
 		})
 		label, mark := o.OpenDoor, "chevron-up"
 		if *open {
 			label, mark = o.CloseDoor, "chevron-down"
 		}
-		c.Key("door")
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(label, name)).Style(s.Padding(t.Space(2), t.Space(5)), s.Radius(999), s.NoShrink(true)))
+		b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(label, name)).Style(s.Padding(t.Space(2), t.Space(5)), s.Radius(999), s.NoShrink(true))).Key("door")
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Background(b.AnimateColor("bg", t.Accent.Mix(t.Text, 0.12*unit(b.Hovered())), ui.Snappy)).TextColor(s.Palette.AccentText)
+		b.Style(s.Background(b.AnimateColor("bg", t.Accent.Mix(t.Text, 0.12*unit(b.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText))
 		b.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {

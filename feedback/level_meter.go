@@ -48,10 +48,10 @@ func LevelMeter(label string, level float64) ui.Element {
 			bar := ui.Box().Style(s.Width(t.Space(1.5)), s.Height(t.Space(1)+t.Space(4)*at), s.Radius(t.Space(0.25)))
 			if lit {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				bar.Background(tint)
+				bar.Style(s.Background(tint))
 			} else {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				bar.Background(tint.Alpha(0.15))
+				bar.Style(s.Background(tint.Alpha(0.15)))
 			}
 		}
 	})

@@ -93,13 +93,7 @@ func Wheel(label string, items []string, selected *int) ui.Element {
 		col.Children(func() {
 			for i, item := range items {
 				d := float32(math.Abs(float64(float32(i)*row+shown))) / row
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Height(row) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Opacity(max(0.25, 1-0.3*d)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				ui.Text(item).Style(s.SingleLine(true), s.Height(row), s.TextAlign(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Opacity(max(0.25, 1-0.3*d))).Scale(max(0.8, 1-0.06*d), max(0.8, 1-0.06*d))
+				ui.Text(item).Style(s.SingleLine(true), s.Height(row), s.TextAlign(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Opacity(max(0.25, 1-0.3*d))).Style(s.ScaleX(max(0.8, 1-0.06*d)), s.ScaleY(max(0.8, 1-0.06*d))).Key(i)
 			}
 		})
 	})

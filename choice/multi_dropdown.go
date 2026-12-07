@@ -37,7 +37,7 @@ func MultiDropdown(label string, options []string, selected *[]string) ui.Elemen
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			k := count.AnimateTo("shown", unit(n > 0), ui.Bouncy)
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			count.Scale(k, k).Style(ui.LiveOpacity(min(max(k, 0), 1)))
+			count.Style(s.ScaleX(k), s.ScaleY(k)).Style(ui.LiveOpacity(min(max(k, 0), 1)))
 		})
 	})
 	w := root.LayoutBounds().W
@@ -48,16 +48,11 @@ func MultiDropdown(label string, options []string, selected *[]string) ui.Elemen
 		optionList(func() {
 			for _, option := range options {
 				on := slices.Contains(*selected, option)
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(option)
-				// TODO(mygo 1.0): ui.CheckboxBase takes a signal in 1.0, not a pointer: keep on in a *ui.Signal and pass it
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.CheckboxBase(&on).Label(option).Style(s.Gap(t.Space(2)), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius))
+				row := ui.CheckboxBase(&on).Label(option).Style(s.Gap(t.Space(2)), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius)).Key(option)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Background(row.AnimateColor("bg", s.Palette.Surface.Alpha(unit(row.Hovered())), quick))
+				row.Style(s.Background(row.AnimateColor("bg", s.Palette.Surface.Alpha(unit(row.Hovered())), quick)))
 				shown := on
 				row.Children(func() {
 					box(row, shown, false)

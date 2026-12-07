@@ -40,10 +40,7 @@ func FeatureRow(rows []Showcase, o FeatureRowOptions) ui.Element {
 	root.Children(func() {
 		heading(o.Title, o.Text)
 		for i, r := range rows {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(strconv.Quote(r.Title))
-			// TODO(mygo 1.0): .Gap(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			line := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(5)), s.Align(s.Center))
+			line := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(5)), s.Align(s.Center)).Key(strconv.Quote(r.Title))
 			kit.Stagger(root, line, i).Children(func() {
 				media := func() {
 					// TODO(mygo 1.0): .Basis(t.Space(50)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

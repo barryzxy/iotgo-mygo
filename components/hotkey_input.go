@@ -97,14 +97,14 @@ func HotkeyInput(value *string, p HotkeyInputOptions) ui.Element {
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		rec := ui.Local(box, "record", func() hotkeyRecord { return hotkeyRecord{} })
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-		box.Border(1, s.Palette.Border)
+		box.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		box.Children(func() {
 			control = ui.ButtonBase().
 				Role(ui.RoleTextField).
 				Style(s.Grow(1), s.MinWidth(0), s.AlignSelf(s.Stretch), s.Align(s.Center), s.Justify(s.Start), s.Cursor(s.CursorText)).
 				FocusRing(false)
 			if p.Disabled {
-				control.Disabled(true).Cursor(s.CursorNotAllowed)
+				control.Disabled(true).Style(s.Cursor(s.CursorNotAllowed))
 				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 				box.Style(ui.LiveOpacity(0.5))
 			}
@@ -149,7 +149,7 @@ func HotkeyInput(value *string, p HotkeyInputOptions) ui.Element {
 			if focused {
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				box.Background(s.Palette.Surface).Border(1, s.Palette.Accent)
+				box.Style(s.Background(s.Palette.Surface)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Accent))
 			}
 			control.Children(func() {
 				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -174,9 +174,11 @@ func HotkeyInput(value *string, p HotkeyInputOptions) ui.Element {
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					if btn.Hovered() {
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-						btn.Background(s.Palette.Text.Alpha(0.07))
+						btn.Style(s.Background(s.Palette.Text.Alpha(0.07)))
 					}
-					btn.Children(func() { ui.Icon(lucide.RotateCcw()).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
+					btn.Children(func() {
+						ui.Icon(lucide.RotateCcw()).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
+					})
 					if kit.Clicked(btn, sound.Select) {
 						*value = p.ResetValue
 						rec.invalid, rec.conflict = false, false
@@ -190,9 +192,9 @@ func HotkeyInput(value *string, p HotkeyInputOptions) ui.Element {
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					if btn.Hovered() {
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-						btn.Background(s.Palette.Text.Alpha(0.07))
+						btn.Style(s.Background(s.Palette.Text.Alpha(0.07)))
 					}
-					btn.Children(func() { ui.Icon(lucide.X()).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
+					btn.Children(func() { ui.Icon(lucide.X()).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)) })
 					// 清空走 Close，与 search_field 的清除键同一个说法。
 					if kit.Clicked(btn, sound.Close) {
 						*value = ""

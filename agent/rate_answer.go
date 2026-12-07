@@ -44,7 +44,7 @@ func RateAnswer(rating *int, reasons []string, reason *int, sent *bool, o RateAn
 			done := ui.Row().Key("sent").Style(s.Gap(t.Space(2)), s.Align(s.Center), s.TextColor(s.Palette.Success))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(done, s.Transform{Scale: 0.9}, 0).Children(func() {
-				ui.Icon(icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx)
+				ui.Icon(icon.Must("circle-check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				ui.Text(o.Thanks).Style(s.FontWeight(s.Bold))
 			})
 			return
@@ -91,10 +91,10 @@ func RateAnswer(rating *int, reasons []string, reason *int, sent *bool, o RateAn
 					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					b := kit.Press(ui.ButtonBase().Label(r).Style(s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999)).Checked(on))
 					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-					b.Border(1, b.AnimateColor("ring", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
+					b.Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("ring", t.Border.Mix(t.Accent, unit(on)), ui.Snappy)))
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Background(b.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.12), unit(on)).Mix(t.SurfaceHover, 0.5*unit(b.Hovered() && !on)), ui.Snappy))
+					b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.12), unit(on)).Mix(t.SurfaceHover, 0.5*unit(b.Hovered() && !on)), ui.Snappy)))
 					b.Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .MaxWidth(t.Space(60)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -114,9 +114,8 @@ func RateAnswer(rating *int, reasons []string, reason *int, sent *bool, o RateAn
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		send = kit.Press(ui.ButtonBase().Label(o.Send).Style(s.AlignSelf(s.End), s.Direction(s.Horizontal), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))).Disabled(!ready)
-		send.Background(send.AnimateColor("bg", t.SurfaceHover.Mix(t.Accent.Mix(t.AccentHover, unit(send.Hovered())), unit(ready)), ui.Snappy)).
-			TextColor(send.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(ready)), ui.Snappy)).Children(func() {
-			ui.Icon(icon.Must("send")).Size(theme.IconSizePx, theme.IconSizePx)
+		send.Style(s.Background(send.AnimateColor("bg", t.SurfaceHover.Mix(t.Accent.Mix(t.AccentHover, unit(send.Hovered())), unit(ready)), ui.Snappy))).Style(s.TextColor(send.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(ready)), ui.Snappy))).Children(func() {
+			ui.Icon(icon.Must("send")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			ui.Text(o.Send).Style(s.FontWeight(s.Bold), s.NoShrink(true))
 		})
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)

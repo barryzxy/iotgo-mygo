@@ -37,7 +37,7 @@ func LineHighlight(lang, code string, marked []int) ui.Element {
 			k := slices.Index(order, i+1)
 			pulse := row.Keyframes("crychic.pulse", []ui.Keyframe{{Value: 1}, {At: 900 * time.Millisecond, Value: 0, Ease: ui.EaseOut}},
 				ui.KeyframeOptions{Delay: time.Duration(k) * 90 * time.Millisecond})
-			row.Background(s.Palette.Warning.Alpha(0.12 + 0.3*pulse)).Draw(func(p *ui.Painter, r ui.Rect) {
+			row.Style(s.Background(s.Palette.Warning.Alpha(0.12 + 0.3*pulse))).Draw(func(p *ui.Painter, r ui.Rect) {
 				p.Fill(ui.Rect{X: r.X, Y: r.Y, W: 3, H: r.H}, s.Palette.Warning, 0)
 			})
 		}, nil)

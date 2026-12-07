@@ -54,7 +54,7 @@ func Watchlist(items []WatchItem, currency string, selected *int, o WatchlistOpt
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())).Mix(s.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
+				row.Style(s.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())).Mix(s.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy)))
 				kit.Stagger(list, row, i).Children(func() {
 					symbolTile(item.Symbol)
 					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -102,7 +102,7 @@ func sparkline(points []float64, ink s.Color) ui.Element {
 		panic("finance: sparkline range overflows")
 	}
 	t := c.Theme()
-	box := ui.Box().Size(t.Space(18), t.Space(8)).Style(s.NoShrink(true))
+	box := ui.Box().Style(s.Width(t.Space(18)), s.Height(t.Space(8))).Style(s.NoShrink(true))
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	draw := box.Keyframes("crychic.draw", []ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 	return box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {

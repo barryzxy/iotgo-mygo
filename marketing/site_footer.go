@@ -94,31 +94,24 @@ func SiteFooter(brand string, columns []FooterColumn, o SiteFooterOptions) ui.El
 				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Wrap(true), style.Gap(t.Space(1.5)), style.Padding(t.Space(1), 0, 0, 0)).Children(func() {
 					for i, s := range o.Socials {
-						// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-						c.Key(strconv.Quote(s.Label))
 						arrow(s.Label, s.Icon).OnClick(func() {
 							open(s.URL, "social", i)
-						})
+						}).Key(strconv.Quote(s.Label))
 					}
 				})
 			})
 			for i, col := range columns {
-				c.Key(strconv.Quote(col.Title))
-				// TODO(mygo 1.0): .Basis(t.Space(28)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				group := ui.Column().Style(style.Grow(1), style.Basis(t.Space(28)), style.MinWidth(0), style.Gap(t.Space(1)), style.Align(style.Start))
+				group := ui.Column().Style(style.Grow(1), style.Basis(t.Space(28)), style.MinWidth(0), style.Gap(t.Space(1)), style.Align(style.Start)).Key(strconv.Quote(col.Title))
 				kit.Stagger(top, group, i).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(col.Title).Style(style.FontSize(t.Rem(0.78)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.Padding(0, 0, t.Space(1), 0), style.SingleLine(true))
 					for j, l := range col.Links {
-						c.Key(strconv.Quote(l.Label))
-						// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						b := ui.ButtonBase().Label(l.Label).Style(style.Align(style.Start), style.Padding(t.Space(0.5), 0))
+						b := ui.ButtonBase().Label(l.Label).Style(style.Align(style.Start), style.Padding(t.Space(0.5), 0)).Key(strconv.Quote(l.Label))
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(b.Hovered())), ui.Snappy))
+						b.Style(style.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(b.Hovered())), ui.Snappy)))
 						b.Children(func() {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(l.Label).Style(style.FontSize(t.Rem(0.8)), style.MinWidth(0), style.SingleLine(true))

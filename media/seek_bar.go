@@ -71,8 +71,7 @@ func SeekBar(label string, pos *time.Duration, buffered, total time.Duration, o 
 				// TODO(mygo 1.0): .StartPercent(100 * played) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.StartPercent(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Top((side - kw) / 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				ui.Box().Style(style.Position(style.Absolute), style.Radius(999), style.Background(style.Palette.Accent), style.InsetStart(style.Percent(100*played)), style.Top((side-kw)/2)).Size(kw, kw).
-					Translate(dx, 0).AnimatePose(pose, ui.Snappy)
+				ui.Box().Style(style.Position(style.Absolute), style.Radius(999), style.Background(style.Palette.Accent), style.InsetStart(style.Percent(100*played)), style.Top((side-kw)/2)).Style(style.Width(kw), style.Height(kw)).Style(style.Translate(dx, 0)).AnimatePose(pose, ui.Snappy)
 			})
 		})
 		released(s, "SeekBar", v)

@@ -166,5 +166,5 @@ func filled(s ui.Span) ui.Element {
 	c := ui.Current()
 	// TODO(mygo 1.0): c.MeasureText is gone: lay the text out with ui.ShapeText, or its spans with ui.ShapeRichText, and read its Width and Height
 	w, h := c.MeasureText(0, s)
-	return ui.Box().Size(w, h).Style(style.NoShrink(true)).Role(ui.RoleText).Label(s.Text)
+	return ui.Box().Style(style.Width(w), style.Height(h)).Style(style.NoShrink(true)).Role(ui.RoleText).Label(s.Text)
 }

@@ -15,7 +15,7 @@ func Turn(outgoing bool, content func(*ui.Context)) ui.Element {
 	e := ui.Column().Style(s.Width(s.Fill), s.MinWidth(0), s.NoShrink(true), s.Gap(t.Space(1)))
 	if outgoing {
 		// TODO(mygo 1.0): .AlignItems is an attribute now: put s.AlignItems(…) in the element's Style, given a signal or a function of the state
-		e.AlignItems(s.End)
+		e.Style(s.Align(s.End))
 	}
 	return e.Children(func() {
 		if content != nil {

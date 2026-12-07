@@ -69,11 +69,7 @@ func CashFlow(months []FlowMonth, currency string, o CashFlowOptions) ui.Element
 			grow := chart.Keyframes("crychic.grow", []ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 			chart.Children(func() {
 				for i, month := range months {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(month.Label)
-					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					col := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(s.Fill), s.Gap(t.Space(1)), s.Padding(t.Space(1), 0), s.Radius(t.Radius))
+					col := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(s.Fill), s.Gap(t.Space(1)), s.Padding(t.Space(1), 0), s.Radius(t.Radius)).Key(month.Label)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					if col.Hovered() {
 						hover = i
@@ -81,7 +77,7 @@ func CashFlow(months []FlowMonth, currency string, o CashFlowOptions) ui.Element
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					col.Background(col.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(col.Hovered())), ui.Snappy))
+					col.Style(s.Background(col.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(col.Hovered())), ui.Snappy)))
 					col.Children(func() {
 						bars := ui.Box().Style(s.Width(s.Fill), s.Grow(1))
 						bars.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
@@ -105,19 +101,16 @@ func CashFlow(months []FlowMonth, currency string, o CashFlowOptions) ui.Element
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
 				for k, v := range []float64{shownIn, shownOut} {
-					c.Key(k)
-					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
 						Surface)).Children(func() {
 						// TODO(mygo 1.0): .Background([]s.Color{s.Palette.Success, s.Palette.Danger}[k]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.NoShrink(true), s.Radius(999), s.Background([]s.Color{s.Palette.Success, s.Palette.Danger}[k]))
+						ui.Box().Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5))).Style(s.NoShrink(true), s.Radius(999), s.Background([]s.Color{s.Palette.Success, s.Palette.Danger}[k]))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Muted([]string{o.In, o.Out}[k]).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						money(v, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.TextAlign(s.End), s.SingleLine(true)).
 							ContentTransition(ui.ContentTransition{Numeric: true})
-					})
+					}).Key(k)
 				}
 			})
 		})

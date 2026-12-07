@@ -45,11 +45,11 @@ func Artifact(name string, kind ArtifactKind, meta string, o ArtifactOptions) (r
 		// TODO(mygo 1.0): .Background(style.Palette.Accent.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		preview := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(20)), style.Align(style.Center), style.Justify(style.Center), style.Background(style.Palette.Accent.Alpha(0.06)))
 		preview.Children(func() {
-			ic := ui.Icon(icon.Must(artifactGlyphs[kind])).Size(t.Space(10), t.Space(10)).Style(style.TextColor(style.Palette.Accent))
+			ic := ui.Icon(icon.Must(artifactGlyphs[kind])).Style(style.Width(t.Space(10)), style.Height(t.Space(10))).Style(style.TextColor(style.Palette.Accent))
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			s := ic.AnimateTo("hover", 1+0.08*unit(root.Hovered()), ui.Snappy)
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			ic.Scale(s, s)
+			ic.Style(style.ScaleX(s), style.ScaleY(s))
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -65,10 +65,10 @@ func Artifact(name string, kind ArtifactKind, meta string, o ArtifactOptions) (r
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			open = kit.Press(ui.ButtonBase().Label(o.Open).Style(style.Direction(style.Horizontal), style.Gap(t.Space(1)), style.Align(style.Center), style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius)))
-			open.Background(open.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(open.Hovered())), ui.Snappy)).TextColor(style.Palette.AccentText).
+			open.Style(style.Background(open.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(open.Hovered())), ui.Snappy))).Style(style.TextColor(style.Palette.AccentText)).
 				Children(func() {
 					ui.Text(o.Open).Style(style.FontWeight(style.Bold), style.NoShrink(true))
-					ui.Icon(icon.Must("arrow-up-right")).Size(theme.IconSizePx, theme.IconSizePx)
+					ui.Icon(icon.Must("arrow-up-right")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx))
 				})
 		})
 	})

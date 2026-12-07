@@ -36,9 +36,9 @@ func Commit(hash, message, author string, at time.Time, o CommitOptions) (root, 
 	root = kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(2.5), t.Space(2), t.Space(2.5), t.Space(3))).Role(ui.RoleGroup).Label(message)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
-	root.Row().AlignItems(s.Center).Children(func() {
+	root.Style(s.Direction(s.Horizontal)).Style(s.Align(s.Center)).Children(func() {
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		display.Avatar(author, nil).Size(t.Space(8), t.Space(8)).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
+		display.Avatar(author, nil).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -52,7 +52,7 @@ func Commit(hash, message, author string, at time.Time, o CommitOptions) (root, 
 		ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
 			Accent.Alpha(0.1)), s.TextColor(s.Palette.
 			Accent), s.NoShrink(true)).Children(func() {
-			ui.Icon(iconCommit).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx)
+			ui.Icon(iconCommit).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(short(hash)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 		})

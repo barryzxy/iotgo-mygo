@@ -35,7 +35,7 @@ func Monogram(name string) ui.Element {
 	color := palette[hash%uint32(len(palette))]
 	// TODO(mygo 1.0): .Background(color.Alpha(0.16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .TextColor(color) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.Column().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(color.Alpha(0.16)), s.TextColor(color), s.FontWeight(s.Bold)).Size(t.Space(10), t.Space(10)).
+	root := ui.Column().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(color.Alpha(0.16)), s.TextColor(color), s.FontWeight(s.Bold)).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).
 		Children(func() {
 			ui.Text(string(initials))
 		})

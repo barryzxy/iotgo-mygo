@@ -33,9 +33,9 @@ func link(label, url string, external bool) ui.Element {
 	root.Children(func() {
 		ui.Text(label)
 		if external {
-			arrow := ui.Icon(icon.Must("arrow-up-right")).Size(theme.IconSizePx, theme.IconSizePx)
+			arrow := ui.Icon(icon.Must("arrow-up-right")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			arrow.Translate(2*hover, 0)
+			arrow.Style(s.Translate(2*hover, 0))
 		}
 	})
 	if kit.Clicked(root, sound.Tap) {

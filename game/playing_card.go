@@ -34,7 +34,7 @@ func PlayingCard(k Card, up *bool, o PlayingCardOptions) ui.Element {
 	if *up {
 		label = fmt.Sprintf(o.Label, k.Rank, o.Suits[k.Suit])
 	}
-	b := ui.ButtonBase().Label(label).Size(w, h).Style(s.Radius(t.Radius * 1.2)).Checked(*up)
+	b := ui.ButtonBase().Label(label).Style(s.Width(w), s.Height(h)).Style(s.Radius(t.Radius * 1.2)).Checked(*up)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	flips := ui.Local(b, "flips", func() int { return 0 })
 	flipAt := ui.Local(b, "at", func() time.Time { return time.Time{} })
@@ -60,11 +60,11 @@ func PlayingCard(k Card, up *bool, o PlayingCardOptions) ui.Element {
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	hover := b.AnimateTo("hover", unit(b.Hovered()), ui.Snappy)
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-	b.Scale(max(0.03, width), 1).Translate(0, -t.Space(1.5)*hover)
+	b.Style(s.ScaleX(max(0.03, width)), s.ScaleY(1)).Style(s.Translate(0, -t.Space(1.5)*hover))
 	// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	b.Background(s.Palette.Background).Border(1, s.Palette.Border).Shadow(0, 1+3*hover, 3+6*hover, 0, s.Palette.Text.Alpha(0.08+0.06*hover))
+	b.Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Shadow(0, 1+3*hover, 3+6*hover, 0, s.Palette.Text.Alpha(0.08+0.06*hover))
 	b.Children(func() {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(*shown)

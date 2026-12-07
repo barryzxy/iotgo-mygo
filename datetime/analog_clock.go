@@ -41,7 +41,7 @@ func AnalogClock(o AnalogClockOptions) ui.Element {
 		c.After(time.Minute - time.Duration(now.Second())*time.Second - time.Duration(now.Nanosecond()))
 	}
 	label := i18n.FormatDate(locale(), now, i18n.DateOptions{Skeleton: "jm"})
-	return ui.Box().Size(o.Size, o.Size).Style(s.NoShrink(true)).Role(ui.RoleImage).Label(label).Draw(func(p *ui.Painter, r ui.Rect) {
+	return ui.Box().Style(s.Width(o.Size), s.Height(o.Size)).Style(s.NoShrink(true)).Role(ui.RoleImage).Label(label).Draw(func(p *ui.Painter, r ui.Rect) {
 		at := p.Now().In(o.Location)
 		sec := float64(at.Second())
 		if !still {

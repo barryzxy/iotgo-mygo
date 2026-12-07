@@ -69,10 +69,10 @@ func button(label string, primary bool) ui.Element {
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Background(b.AnimateColor("bg", bg, quick)).TextColor(fg)
+	b.Style(s.Background(b.AnimateColor("bg", bg, quick))).Style(s.TextColor(fg))
 	if !primary {
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-		b.Border(1, s.Palette.Border)
+		b.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 	}
 	return kit.Press(b).Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 }
@@ -84,13 +84,13 @@ func closer(label string) ui.Element { return cross(ui.ButtonBase().Label(label)
 func cross(b ui.Element) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	b.Size(t.Space(7), t.Space(7)).Radius(t.Radius).TextColor(s.Palette.TextMuted)
+	b.Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Radius(t.Radius).Style(s.TextColor(s.Palette.TextMuted))
 	bg := s.Color{}
 	if b.Hovered() {
 		bg = s.Palette.Text.Alpha(0.08)
 	}
-	b.Background(b.AnimateColor("bg", bg, quick))
-	return kit.Press(b).Children(func() { ui.Icon(icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx) })
+	b.Style(s.Background(b.AnimateColor("bg", bg, quick)))
+	return kit.Press(b).Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 }
 
 // once reports true on e's first build only.

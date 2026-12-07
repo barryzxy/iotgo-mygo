@@ -49,11 +49,7 @@ func StatsBand(stats []Stat, o StatsBandOptions) ui.Element {
 		band := ui.Row().Style(style.Width(style.Fill), style.Wrap(true), style.Gap(t.Space(4)), style.Justify(style.Center))
 		band.Children(func() {
 			for i, s := range stats {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(strconv.Quote(s.Label))
-				// TODO(mygo 1.0): .Basis(t.Space(28)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				cell := ui.Column().Style(style.Grow(1), style.Basis(t.Space(28)), style.MinWidth(0), style.Gap(t.Space(1)), style.Align(style.Center))
+				cell := ui.Column().Style(style.Grow(1), style.Basis(t.Space(28)), style.MinWidth(0), style.Gap(t.Space(1)), style.Align(style.Center)).Key(strconv.Quote(s.Label))
 				delay := time.Duration(i) * 120 * time.Millisecond
 				frames := []ui.Keyframe{{Value: 0}, {At: delay + 1200*time.Millisecond, Value: 1, Ease: ui.EaseOut}}
 				if delay > 0 {

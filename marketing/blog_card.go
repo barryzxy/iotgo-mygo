@@ -23,13 +23,13 @@ func BlogCard(p Post, o BlogCardOptions) ui.Element {
 	// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	root.Background(s.Palette.Background).Border(1, t.Border.Mix(t.Accent, hover)).Shadow(0, 1, 3, 0, s.Palette.Text.Alpha(0.06))
+	root.Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(t.Border.Mix(t.Accent, hover))).Shadow(0, 1, 3, 0, s.Palette.Text.Alpha(0.06))
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0).Children(func() {
 		if p.Cover != nil {
 			ui.Box().Style(s.Width(s.Fill), s.AspectRatio(16.0/9), s.Overflow(s.Clip), s.Background(s.Palette.SurfaceHover)).Children(func() {
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				ui.Image(p.Cover).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)).Scale(1+0.05*hover, 1+0.05*hover)
+				ui.Image(p.Cover).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)).Style(s.ScaleX(1+0.05*hover), s.ScaleY(1+0.05*hover))
 			})
 		}
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

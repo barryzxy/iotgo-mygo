@@ -35,7 +35,7 @@ func PostComposer(draft *string, media ui.ImageSource, mediaAdded *bool, o PostC
 	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background))
-	root.Border(1, root.AnimateColor("ring", t.Border.Mix(t.Accent, unit(root.FocusWithin())), ui.Snappy))
+	root.Style(s.BorderWidth(1), s.BorderColor(root.AnimateColor("ring", t.Border.Mix(t.Accent, unit(root.FocusWithin())), ui.Snappy)))
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -45,8 +45,6 @@ func PostComposer(draft *string, media ui.ImageSource, mediaAdded *bool, o PostC
 		if in.Changed() {
 			root.SetChanged()
 		}
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("preview")
 		ui.Column().Style(s.Width(s.Fill)).Children(func() {
 			if !*mediaAdded || media == nil {
 				return
@@ -62,11 +60,11 @@ func PostComposer(draft *string, media ui.ImageSource, mediaAdded *bool, o PostC
 				// TODO(mygo 1.0): .Top(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Right(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				x := kit.Press(ui.ButtonBase().Label(o.Remove).Style(s.Position(s.Absolute), s.Top(t.Space(2)), s.Right(t.Space(2)), s.Radius(999), s.TextColor(s.Palette.
-					Background)).Size(t.Space(7), t.Space(7)))
+					Background)).Style(s.Width(t.Space(7)), s.Height(t.Space(7))))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				x.Background(x.AnimateColor("bg", s.Palette.Text.Alpha(0.55).Mix(s.Palette.Text.Alpha(0.75), unit(x.Hovered())), ui.Snappy))
+				x.Style(s.Background(x.AnimateColor("bg", s.Palette.Text.Alpha(0.55).Mix(s.Palette.Text.Alpha(0.75), unit(x.Hovered())), ui.Snappy)))
 				x.Children(func() { glyph("x", 14) })
 				// TODO(mygo 1.0): this handler changes *mediaAdded, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				x.OnClick(func() {
@@ -76,7 +74,7 @@ func PostComposer(draft *string, media ui.ImageSource, mediaAdded *bool, o PostC
 					kit.Log("PostComposer", "media", "added", false)
 				})
 			})
-		})
+		}).Key("preview")
 		count := utf8.RuneCountInString(*draft)
 		share := float32(count) / float32(o.Limit)
 		ink := s.Palette.Accent
@@ -86,15 +84,11 @@ func PostComposer(draft *string, media ui.ImageSource, mediaAdded *bool, o PostC
 		case share >= 0.9:
 			ink = s.Palette.Warning
 		}
-		c.Key("controls")
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.BorderColor(s.Palette.Border), s.Padding(t.Space(2.5), 0, 0, 0), s.BorderWidth(1, 0, 0, 0)).Children(func() {
-			c.Key("media")
-			add := kit.Press(ui.ButtonBase().Label(o.Media).Size(t.Space(8), t.Space(8)).Style(s.Radius(999), s.TextColor(s.Palette.Accent)).Disabled(media == nil || *mediaAdded))
+			add := kit.Press(ui.ButtonBase().Label(o.Media).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Radius(999), s.TextColor(s.Palette.Accent)).Disabled(media == nil || *mediaAdded)).Key("media")
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			add.Background(add.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.12), unit(add.Hovered())), ui.Snappy))
+			add.Style(s.Background(add.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.12), unit(add.Hovered())), ui.Snappy)))
 			add.Children(func() { glyph("image-plus", 18) })
 			add.OnClick(func() {
 				*mediaAdded = true
@@ -103,8 +97,7 @@ func PostComposer(draft *string, media ui.ImageSource, mediaAdded *bool, o PostC
 				kit.Log("PostComposer", "media", "added", true)
 			})
 			ui.Box().Style(s.Grow(1))
-			c.Key("count")
-			meter := ui.Box().Size(t.Space(5), t.Space(5)).Style(s.NoShrink(true))
+			meter := ui.Box().Style(s.Width(t.Space(5)), s.Height(t.Space(5))).Style(s.NoShrink(true)).Key("count")
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			fill := meter.AnimateTo("fill", min(share, 1), ui.Smooth)
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
@@ -119,17 +112,15 @@ func PostComposer(draft *string, media ui.ImageSource, mediaAdded *bool, o PostC
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			number := kit.Numeric(fmt.Sprintf(o.Count, count, o.Limit)).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			number.TextColor(number.AnimateColor("ink", t.TextMuted.Mix(ink, unit(ink != s.Palette.Accent)), ui.Snappy))
+			number.Style(s.TextColor(number.AnimateColor("ink", t.TextMuted.Mix(ink, unit(ink != s.Palette.Accent)), ui.Snappy)))
 			valid := strings.TrimSpace(*draft) != "" && count <= o.Limit
-			c.Key("send")
-			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			send = kit.Press(ui.ButtonBase().Label(o.Send).Style(s.Padding(t.Space(1.5), t.Space(4)), s.Radius(999), s.NoShrink(true), s.TextColor(s.Palette.AccentText)).Disabled(!valid))
-			send.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy))
+			send = kit.Press(ui.ButtonBase().Label(o.Send).Style(s.Padding(t.Space(1.5), t.Space(4)), s.Radius(999), s.NoShrink(true), s.TextColor(s.Palette.AccentText)).Disabled(!valid)).Key("send")
+			send.Style(s.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy)))
 			send.Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Send).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
-		})
+		}).Key("controls")
 	})
 	if send.Clicked() {
 		send.SetChanged()

@@ -65,9 +65,7 @@ func BillingSwitch(monthly, perYear float64, yearly *bool, o BillingSwitchOption
 				}
 			})
 			if save >= 1 {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key("save")
-				chip := kit.Chip(fmt.Sprintf(o.Save, save), s.Palette.Success)
+				chip := kit.Chip(fmt.Sprintf(o.Save, save), s.Palette.Success).Key("save")
 				chip.Style(ui.LiveOpacity(chip.AnimateTo("lit", 0.45+0.55*unit(*yearly), ui.Smooth)))
 			}
 		})
@@ -88,9 +86,7 @@ func BillingSwitch(monthly, perYear float64, yearly *bool, o BillingSwitchOption
 		if *yearly {
 			note = fmt.Sprintf(o.Billed, o.Currency+price(perYear))
 		}
-		c.Key("note")
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		kit.Muted(note).Style(s.FontSize(t.Rem(0.76)), s.Width(s.Fill), s.TextAlign(s.Center), s.Wrap(true)).ContentTransition(ui.ContentTransition{})
+		kit.Muted(note).Style(s.FontSize(t.Rem(0.76)), s.Width(s.Fill), s.TextAlign(s.Center), s.Wrap(true)).ContentTransition(ui.ContentTransition{}).Key("note")
 	})
 	return root
 }

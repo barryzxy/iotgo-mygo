@@ -41,7 +41,7 @@ func ImageMessage(label string, image *ui.Bitmap, open *bool, o ImageMessageOpti
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		k := 1 + 0.04*img.AnimateTo("zoom", unit(root.Hovered()), ui.Snappy)
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		img.Scale(k, k)
+		img.Style(s.ScaleX(k), s.ScaleY(k))
 		large = overlay.Lightbox(label, []*ui.Bitmap{image}, nil, new(int), open, overlay.LightboxOptions{Back: o.Back, Forth: o.Forth, Close: o.Close})
 	})
 	switch {

@@ -32,7 +32,7 @@ func EditLink(url string, updated time.Time, o EditLinkOptions) (root, edit ui.E
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		edit = kit.Press(ui.ButtonBase().Label(o.Label).Role(ui.RoleLink).Style(s.MinWidth(0), s.Padding(t.Space(1), t.Space(1.5)), s.Radius(t.Radius)))
 		hover := unit(edit.Hovered())
-		edit.Background(edit.AnimateColor("bg", s.Palette.Accent.Alpha(0.08*hover), ui.Snappy))
+		edit.Style(s.Background(edit.AnimateColor("bg", s.Palette.Accent.Alpha(0.08*hover), ui.Snappy)))
 		edit.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {

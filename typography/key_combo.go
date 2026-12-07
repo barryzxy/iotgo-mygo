@@ -23,9 +23,7 @@ func KeyCombo(labels []string, matched bool) ui.Element {
 			if i > 0 {
 				kit.Muted("+")
 			}
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			keyCap(label, run, time.Duration(i)*60*time.Millisecond)
+			keyCap(label, run, time.Duration(i)*60*time.Millisecond).Key(i)
 		}
 	})
 }

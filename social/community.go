@@ -48,7 +48,7 @@ func Community(community CommunityData, joined *bool, o CommunityOptions) ui.Ele
 			// TODO(mygo 1.0): .Margin(-t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Border(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Shadow(s.Palette.Text.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			tile := ui.Box().Size(t.Space(12), t.Space(12)).Style(s.Margin(-t.Space(6), 0, 0, 0), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*1.5), s.Background(s.Palette.
+			tile := ui.Box().Style(s.Width(t.Space(12)), s.Height(t.Space(12))).Style(s.Margin(-t.Space(6), 0, 0, 0), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*1.5), s.Background(s.Palette.
 				Background), s.BorderWidth(t.Space(0.75)), s.BorderColor(s.Palette.
 				Background), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: s.Palette.
 				Text.Alpha(0.12)}))
@@ -75,9 +75,7 @@ func Community(community CommunityData, joined *bool, o CommunityOptions) ui.Ele
 				if *joined {
 					text = o.Joined
 				}
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key("join")
-				b := follow(text, text, "plus", *joined)
+				b := follow(text, text, "plus", *joined).Key("join")
 				// TODO(mygo 1.0): this handler changes *joined, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				b.OnClick(func() {
 					*joined = !*joined

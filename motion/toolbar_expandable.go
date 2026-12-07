@@ -110,23 +110,23 @@ func toolbarBtn(t *ui.Theme, idx int, item ToolbarItem, active int, activeIndex 
 		name = item.Glyph
 	}
 	// TODO(mygo 1.0): .Radius(float32(t.Radius) * 0.6) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	btn := ui.Box().Key(idx).Size(38, 34).Style(s.Radius(float32(t.Radius)*0.6), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer)).Label(name).Tooltip(item.Label)
+	btn := ui.Box().Key(idx).Style(s.Width(38), s.Height(34)).Style(s.Radius(float32(t.Radius)*0.6), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer)).Label(name).Tooltip(item.Label)
 	fg := t.TextMuted
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	switch {
 	case sel:
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		btn.Background(t.SurfaceHover)
+		btn.Style(s.Background(t.SurfaceHover))
 		fg = t.Text
 	case btn.Hovered():
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		btn.Background(t.SurfacePressed)
+		btn.Style(s.Background(t.SurfacePressed))
 		fg = t.Text
 	}
 	btn.Children(func() {
 		if item.Icon != nil {
 			// TODO(mygo 1.0): .TextColor(fg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Icon(item.Icon).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(fg))
+			ui.Icon(item.Icon).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(fg))
 		} else {
 			// TODO(mygo 1.0): .TextColor(fg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(item.Glyph).Style(s.FontSize(13), s.FontWeight(600), s.TextColor(fg), s.SingleLine(true))

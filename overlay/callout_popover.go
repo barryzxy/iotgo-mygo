@@ -24,7 +24,7 @@ func CalloutPopover(anchor ui.Element, open *bool, tone feedback.Tone, title, te
 	root := ui.Box()
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if ui.PopoverBase(anchor, open, func(panel ui.Element) {
-		panel.Margin(t.Space(2), 0, 0, 0).TransformOrigin(0.5, 0)
+		panel.Style(s.Margin(t.Space(2), 0, 0, 0)).TransformOrigin(0.5, 0)
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(panel, s.Transform{Scale: 0.92}, 0)
 		// TODO(mygo 1.0): .Width(t.Space(76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -40,7 +40,7 @@ func CalloutPopover(anchor ui.Element, open *bool, tone feedback.Tone, title, te
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(ink))
+					ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(ink))
 					ui.Text(title).Style(s.FontWeight(s.Bold))
 				})
 				if text != "" {

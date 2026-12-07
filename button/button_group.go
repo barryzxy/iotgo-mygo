@@ -17,28 +17,26 @@ func ButtonGroup(items []string, selected *int) ui.Element {
 	root := ui.Row().Style(s.AlignSelf(s.Start))
 	return root.Children(func() {
 		for i, item := range items {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			b := textBase(item)
+			b := textBase(item).Key(i)
 			switch {
 			case len(items) == 1:
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-				b.Radius(t.Radius).Border(1, s.Palette.Border)
+				b.Radius(t.Radius).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 			case i == 0:
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-				b.Radius(t.Radius, 0, 0, t.Radius).Border(1, s.Palette.Border)
+				b.Radius(t.Radius, 0, 0, t.Radius).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 			case i == len(items)-1:
 				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-				b.Radius(0, t.Radius, t.Radius, 0).BorderWidth(1, 0, 1, 1).BorderColor(s.Palette.Border)
+				b.Radius(0, t.Radius, t.Radius, 0).Style(s.BorderWidth(1, 0, 1, 1)).Style(s.BorderColor(s.Palette.Border))
 			default:
 				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-				b.Radius(0).BorderWidth(1, 0, 1, 1).BorderColor(s.Palette.Border)
+				b.Radius(0).Style(s.BorderWidth(1, 0, 1, 1)).Style(s.BorderColor(s.Palette.Border))
 			}
 			bg, fg := s.Palette.Background, s.Palette.Text
 			// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
@@ -53,7 +51,7 @@ func ButtonGroup(items []string, selected *int) ui.Element {
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy)).
+			b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(b.AnimateColor("fg", fg, ui.Snappy))).
 				Children(func() { ui.Text(item).Style(s.SingleLine(true)) })
 			if kit.Clicked(b, sound.Tap) && i != *selected {
 				*selected = i

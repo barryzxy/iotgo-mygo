@@ -24,14 +24,12 @@ func MediaPost(images []ui.ImageSource) ui.Element {
 	// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Width(s.Fill), s.AspectRatio(16.0/10), s.Gap(gap), s.Align(s.Stretch), s.Radius(t.Radius), s.Overflow(s.Clip)).Role(ui.RoleGroup)
 	cell := func(i int) {
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(i)
-		box := ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.MinHeight(0), s.Background(s.Palette.SurfaceHover), s.Overflow(s.Clip))
+		box := ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.MinHeight(0), s.Background(s.Palette.SurfaceHover), s.Overflow(s.Clip)).Key(i)
 		kit.Stagger(root, box, i).Children(func() { ui.Image(images[i]).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)) })
 	}
 	// group lays cells from..to in a row or a column.
 	group := func(e ui.Element, from, to int) {
-		e.Grow(1).Basis(0).MinWidth(0).MinHeight(0).Gap(gap).AlignItems(s.Stretch).Children(func() {
+		e.Style(s.Grow(1)).Style(s.Basis(0)).Style(s.MinWidth(0)).Style(s.MinHeight(0)).Style(s.Gap(gap)).Style(s.Align(s.Stretch)).Children(func() {
 			for i := from; i < to; i++ {
 				cell(i)
 			}

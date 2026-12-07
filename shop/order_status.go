@@ -72,30 +72,30 @@ func OrderStatus(current OrderStage, o OrderStatusOptions) ui.Element {
 			step := ui.Column().Style(style.NoShrink(true), style.Gap(t.Space(1.5)), style.Align(style.Center))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(step, style.Transform{Y: t.Space(1)}, time.Duration(i)*60*time.Millisecond).Children(func() {
-				dot := ui.Box().Size(t.Space(9), t.Space(9)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999))
+				dot := ui.Box().Style(style.Width(t.Space(9)), style.Height(t.Space(9))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				dot.Background(dot.AnimateColor("bg", t.Surface.Mix(t.Success, unit(done)).Mix(t.Accent, unit(on)), ui.Snappy))
+				dot.Style(style.Background(dot.AnimateColor("bg", t.Surface.Mix(t.Success, unit(done)).Mix(t.Accent, unit(on)), ui.Snappy)))
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				dot.TextColor(dot.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(done || on)), ui.Snappy))
+				dot.Style(style.TextColor(dot.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(done || on)), ui.Snappy)))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				dot.Border(t.Space(1)*max(0, dot.AnimateTo("ring", unit(on), ui.Bouncy)), style.Palette.Accent.Alpha(0.2))
+				dot.Style(style.BorderWidth(t.Space(1)*max(0, dot.AnimateTo("ring", unit(on), ui.Bouncy))), style.BorderColor(style.Palette.Accent.Alpha(0.2)))
 				glyph := stageGlyphs[i]
 				if done {
 					glyph = "check"
 				}
 				dot.Children(func() {
-					ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+					ui.Icon(icon.Must(glyph)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 				})
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				label := ui.Text(name).Style(style.FontSize(t.Rem(0.75)), style.NoShrink(true))
 				switch {
 				case on:
 					// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
-					label.Bold()
+					label.Style(style.FontWeight(style.Bold))
 				case !done:
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-					label.TextColor(style.Palette.TextMuted)
+					label.Style(style.TextColor(style.Palette.TextMuted))
 				}
 				if o.Dates[i] != "" {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -29,11 +29,7 @@ func PreviewPane(label string, key int, o PreviewPaneOptions, content func()) ui
 	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 	fade := ui.ElementTransition{Enter: &ui.Motion{}, Exit: &ui.Motion{}}
 	return root.Children(func() {
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(key)
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-		page := ui.Column().Style(s.ColumnStart(1), s.RowStart(1), s.Gap(t.Space(2))).Transition(fade)
+		page := ui.Column().Style(s.ColumnStart(1), s.RowStart(1), s.Gap(t.Space(2))).Transition(fade).Key(key)
 		if key < 0 {
 			page.Children(func() { kit.Muted(o.Empty) })
 			return

@@ -61,17 +61,14 @@ func HeroSplit(title, text, act string, media *ui.Bitmap, o HeroSplitOptions) (r
 						r := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
 						kit.Stagger(list, r, i).Children(func() {
 							// TODO(mygo 1.0): .Background(s.Palette.Success.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							ui.Box().Size(t.Space(5), t.Space(5)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Success.Alpha(0.14)), s.TextColor(s.Palette.
+							ui.Box().Style(s.Width(t.Space(5)), s.Height(t.Space(5))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Success.Alpha(0.14)), s.TextColor(s.Palette.
 								Success)).Children(func() { glyph("check", 12) })
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(p).Style(s.FontSize(t.Rem(0.82)), s.Grow(1), s.MinWidth(0))
 						})
 					}
 				})
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key("act")
-				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Row().Style(s.Padding(t.Space(1), 0, 0, 0)).Children(func() { button = action(act, "arrow-right", true, room) })
+				ui.Row().Style(s.Padding(t.Space(1), 0, 0, 0)).Children(func() { button = action(act, "arrow-right", true, room) }).Key("act")
 			})
 			// TODO(mygo 1.0): .Basis(t.Space(48)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			frame := ui.Box().Style(s.Grow(1), s.Basis(t.Space(48)), s.MinWidth(0), s.AspectRatio(4.0/3), s.Radius(t.Radius*1.5), s.Overflow(s.Clip), s.Background(s.Palette.

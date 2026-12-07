@@ -79,18 +79,12 @@ func CommitGraph(label string, commits []GraphCommit) ui.Element {
 	}))
 	return root.Children(func() {
 		for i, k := range commits {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(k.Hash)
-			// TODO(mygo 1.0): .Height(h) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			item := ui.Row().Style(s.Width(s.Fill), s.Height(h), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(0, t.Space(3), 0, t.Space(3)+float32(lanes)*lane)).Role(ui.RoleListItem).Label(k.Message)
+			item := ui.Row().Style(s.Width(s.Fill), s.Height(h), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(0, t.Space(3), 0, t.Space(3)+float32(lanes)*lane)).Role(ui.RoleListItem).Label(k.Message).Key(k.Hash)
 			kit.Stagger(root, item, i).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(short(k.Hash)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
 				for _, ref := range k.Refs {
-					c.Key("ref." + ref)
-					kit.Chip(ref, inks[k.Lane%len(inks)])
+					kit.Chip(ref, inks[k.Lane%len(inks)]).Key("ref." + ref)
 				}
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(k.Message).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))

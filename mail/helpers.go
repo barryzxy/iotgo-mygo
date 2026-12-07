@@ -74,7 +74,7 @@ func card() ui.Element {
 
 // glyph is a small icon in the current text color.
 func glyph(name string, size float32) ui.Element {
-	return ui.Icon(icon.Must(name)).Size(size, size).Style(style.NoShrink(true))
+	return ui.Icon(icon.Must(name)).Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
 }
 
 // tile is a tinted rounded icon square.
@@ -82,7 +82,7 @@ func tile(name string, ink style.Color) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	return ui.Box().Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).Children(func() { glyph(name, 16) })
+	return ui.Box().Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).Children(func() { glyph(name, 16) })
 }
 
 // avatar is a person's circle, units theme spaces wide.
@@ -90,12 +90,12 @@ func avatar(name string, units float32) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	// TODO(mygo 1.0): .FontSize(t.Rem(units * 0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	return display.Avatar(name, nil).Size(t.Space(units), t.Space(units)).Style(style.FontSize(t.Rem(units*0.08)), style.NoShrink(true), style.AlignSelf(style.Center))
+	return display.Avatar(name, nil).Style(style.Width(t.Space(units)), style.Height(t.Space(units))).Style(style.FontSize(t.Rem(units*0.08)), style.NoShrink(true), style.AlignSelf(style.Center))
 }
 
 // rowInk is a row's animated hover and selected tint.
 func rowInk(t *ui.Theme, e ui.Element, on bool) ui.Element {
-	return e.Background(e.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(e.Hovered())).Mix(t.Accent.Alpha(0.1), unit(on)), ui.Snappy))
+	return e.Style(style.Background(e.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(e.Hovered())).Mix(t.Accent.Alpha(0.1), unit(on)), ui.Snappy)))
 }
 
 // row is a full-width pressable list row.
@@ -111,7 +111,7 @@ func row(label string, on bool) ui.Element {
 func toggle(label string, on bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(9), t.Space(5)).Style(style.NoShrink(true), style.Radius(999)).Checked(on))
+	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(t.Space(9)), style.Height(t.Space(5))).Style(style.NoShrink(true), style.Radius(999)).Checked(on))
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	return track(b, on, b.Hovered())
 }
@@ -120,7 +120,7 @@ func toggle(label string, on bool) ui.Element {
 func track(e ui.Element, on, hover bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	e.Background(e.AnimateColor("track", t.SurfaceHover.Mix(t.Border, 0.6*unit(hover)).Mix(t.Accent, unit(on)), ui.Snappy))
+	e.Style(style.Background(e.AnimateColor("track", t.SurfaceHover.Mix(t.Border, 0.6*unit(hover)).Mix(t.Accent, unit(on)), ui.Snappy)))
 	x := e.AnimateTo("knob", unit(on), ui.Snappy)
 	pad := t.Space(0.5)
 	return e.Draw(func(p *ui.Painter, r ui.Rect) {
@@ -138,14 +138,11 @@ func roundAction(label, mark string, bg, ink style.Color) ui.Element {
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	hover := unit(b.Hovered())
 	return b.Children(func() {
-		circle := ui.Box().Size(t.Space(12), t.Space(12)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.TextColor(ink))
+		circle := ui.Box().Style(style.Width(t.Space(12)), style.Height(t.Space(12))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.TextColor(ink))
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		circle.Background(circle.AnimateColor("bg", bg.Mix(t.Text, 0.1*hover), ui.Snappy)).Children(func() {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(mark)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(glyph(mark, 18), style.Transform{Scale: 0.6}, 0)
+		circle.Style(style.Background(circle.AnimateColor("bg", bg.Mix(t.Text, 0.1*hover), ui.Snappy))).Children(func() {
+			kit.Arrive(glyph(mark, 18), style.Transform{Scale: 0.6}, 0).Key(mark)
 		})
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(label).Style(style.FontSize(t.Rem(0.72)), style.NoShrink(true))

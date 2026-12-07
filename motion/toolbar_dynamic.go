@@ -97,7 +97,7 @@ func ToolbarDynamic(query *string, o ToolbarDynamicOptions) ui.Element {
 	}
 	// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
-	pill.Width(curW).Padding(6)
+	pill.Style(s.Width(curW)).Style(s.Padding(6))
 
 	pill.Children(func() {
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -133,19 +133,19 @@ func ToolbarDynamic(query *string, o ToolbarDynamicOptions) ui.Element {
 // pillIcon draws one icon button in the pill and runs onClick when tapped.
 func pillIcon(t *ui.Theme, key string, icon *ui.SVG, fallback string, onClick func()) {
 	// TODO(mygo 1.0): .Radius(float32(t.Radius) * 0.6) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	b := ui.Box().Key(key).Size(34, 34).Style(s.NoShrink(true), s.Radius(float32(t.Radius)*0.6), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer)).Label(key)
+	b := ui.Box().Key(key).Style(s.Width(34), s.Height(34)).Style(s.NoShrink(true), s.Radius(float32(t.Radius)*0.6), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer)).Label(key)
 	fg := t.TextMuted
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if b.Hovered() {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		b.Background(t.SurfaceHover)
+		b.Style(s.Background(t.SurfaceHover))
 		fg = t.Text
 	}
 	b.Children(func() {
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if icon != nil {
 			// TODO(mygo 1.0): .TextColor(fg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Icon(icon).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(fg))
+			ui.Icon(icon).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(fg))
 		} else {
 			// TODO(mygo 1.0): .TextColor(fg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(fallback).Style(s.FontSize(14), s.FontWeight(600), s.TextColor(fg), s.SingleLine(true))

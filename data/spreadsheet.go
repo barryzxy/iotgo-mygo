@@ -67,7 +67,7 @@ func Spreadsheet(label string, cells [][]string, at *[2]int) ui.Element {
 	}
 	gridLine := func(content func()) { ui.Row().Children(content) }
 	headCell := func(s string, width float32) {
-		ui.Row().Size(width, h).Style(style.Align(style.Center), style.Justify(style.Center), style.Background(style.Palette.Surface), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Children(func() {
+		ui.Row().Style(style.Width(width), style.Height(h)).Style(style.Align(style.Center), style.Justify(style.Center), style.Background(style.Palette.Surface), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(s).Style(style.FontSize(t.Rem(0.75)))
 		})
@@ -89,10 +89,10 @@ func Spreadsheet(label string, cells [][]string, at *[2]int) ui.Element {
 					c.Key(col)
 					on := *at == [2]int{r, col}
 					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					box := ui.Row().Size(w, h).Style(style.Align(style.Center), style.Padding(0, t.Space(2)), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
+					box := ui.Row().Style(style.Width(w), style.Height(h)).Style(style.Align(style.Center), style.Padding(0, t.Space(2)), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					box.Background(box.AnimateColor("bg", t.Background.Mix(t.Accent, 0.14*unit(on)), ui.Snappy))
+					box.Style(style.Background(box.AnimateColor("bg", t.Background.Mix(t.Accent, 0.14*unit(on)), ui.Snappy)))
 					box.Children(func() {
 						// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 						if on && *editing {

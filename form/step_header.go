@@ -39,7 +39,7 @@ func StepHeader(steps []string, current int) ui.Element {
 				})
 			}
 			reached := i <= current
-			dot := ui.Box().Size(t.Space(7), t.Space(7)).Style(s.NoShrink(true), s.Radius(999), s.Align(s.Center), s.Justify(s.Center), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+			dot := ui.Box().Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.NoShrink(true), s.Radius(999), s.Align(s.Center), s.Justify(s.Center), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 			bg, ink := s.Palette.Background, s.Palette.TextMuted
 			if reached {
 				bg, ink = s.Palette.Accent, s.Palette.AccentText
@@ -47,17 +47,17 @@ func StepHeader(steps []string, current int) ui.Element {
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			dot.Background(dot.AnimateColor("bg", bg, ui.Snappy)).TextColor(ink)
+			dot.Style(s.Background(dot.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(ink))
 			if i == current && *run > 0 {
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 				k := dot.Keyframes("pop", []ui.Keyframe{{Value: 1}, {At: 120 * time.Millisecond, Value: 1.2},
 					{At: 280 * time.Millisecond, Value: 1, Ease: ui.EaseOut}}, ui.KeyframeOptions{Run: *run})
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				dot.Scale(k, k)
+				dot.Style(s.ScaleX(k), s.ScaleY(k))
 			}
 			dot.Children(func() {
 				if i < current {
-					ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx)
+					ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				} else {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(fmt.Sprint(i+1)).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(600))
@@ -66,7 +66,7 @@ func StepHeader(steps []string, current int) ui.Element {
 			name := ui.Text(step).Style(s.SingleLine(true))
 			if !reached {
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				name.TextColor(s.Palette.TextMuted)
+				name.Style(s.TextColor(s.Palette.TextMuted))
 			}
 		}
 	})

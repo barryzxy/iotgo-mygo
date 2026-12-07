@@ -31,9 +31,9 @@ func Wishlist(p Product, currency string, saved *bool, o WishlistOptions) ui.Ele
 	var b ui.Element
 	// TODO(mygo 1.0): .AlignItems is an attribute now: put s.AlignItems(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Row is an attribute now: put s.Row(…) in the element's Style, given a signal or a function of the state
-	root.Row().AlignItems(s.Center).Children(func() {
+	root.Style(s.Direction(s.Horizontal)).Style(s.Align(s.Center)).Children(func() {
 		if p.Image != nil {
-			ui.Image(p.Image).Fit(ui.Cover).Size(t.Space(12), t.Space(12)).Style(s.NoShrink(true), s.Radius(t.Radius))
+			ui.Image(p.Image).Fit(ui.Cover).Style(s.Width(t.Space(12)), s.Height(t.Space(12))).Style(s.NoShrink(true), s.Radius(t.Radius))
 		}
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
@@ -45,17 +45,14 @@ func Wishlist(p Product, currency string, saved *bool, o WishlistOptions) ui.Ele
 		if *saved {
 			name = o.Saved
 		}
-		// Keyed: an optional image before must not move its focus.
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("heart")
-		b = kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)).Checked(*saved))
-		b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Danger.Alpha(0.12), unit(*saved)), ui.Snappy))
-		b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(*saved)), ui.Snappy))
+		b = kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)).Checked(*saved)).Key("heart")
+		b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Danger.Alpha(0.12), unit(*saved)), ui.Snappy)))
+		b.Style(s.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(*saved)), ui.Snappy)))
 		pop := b.AnimateTo("pop", unit(*saved), ui.Bouncy)
 		b.Children(func() {
-			heart := ui.Icon(icon.Must("heart")).Size(18, 18)
+			heart := ui.Icon(icon.Must("heart")).Style(s.Width(18), s.Height(18))
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			heart.Scale(1+0.3*pop*(1-pop)*4, 1+0.3*pop*(1-pop)*4)
+			heart.Style(s.ScaleX(1+0.3*pop*(1-pop)*4), s.ScaleY(1+0.3*pop*(1-pop)*4))
 		})
 	})
 	if b.Clicked() {

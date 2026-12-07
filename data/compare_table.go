@@ -45,18 +45,16 @@ func CompareTable(label string, plans []string, features []Feature, o CompareTab
 	root.Children(func() {
 		head(root, "CompareTable", cols, nil, nil)
 		for r, f := range features {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(r)
 			line(hovered(false), cols, nil, func(col int) {
 				if col == 0 {
 					ui.Text(f.Name)
 					return
 				}
 				if !f.Has[col-1] {
-					ui.Icon(icon.Must("minus")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted)).Label(o.No)
+					ui.Icon(icon.Must("minus")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted)).Label(o.No)
 					return
 				}
-				mark := ui.Box().Size(theme.IconSizePx, theme.IconSizePx).Role(ui.RoleImage).Label(o.Yes)
+				mark := ui.Box().Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Role(ui.RoleImage).Label(o.Yes)
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 				k := mark.Keyframes("draw", []ui.Keyframe{{Value: 0}, {At: 400 * time.Millisecond, Value: 1, Ease: ui.EaseOut}},
 					ui.KeyframeOptions{Delay: time.Duration(r*len(plans)+col) * 40 * time.Millisecond})
@@ -65,7 +63,7 @@ func CompareTable(label string, plans []string, features []Feature, o CompareTab
 					tick.MoveTo(b.X+b.W*0.2, b.Y+b.H*0.55).LineTo(b.X+b.W*0.42, b.Y+b.H*0.75).LineTo(b.X+b.W*0.8, b.Y+b.H*0.3)
 					p.StrokePath(tick.Trim(0, k), t.Space(0.5), s.Palette.Success)
 				})
-			})
+			}).Key(r)
 		}
 	})
 	return root

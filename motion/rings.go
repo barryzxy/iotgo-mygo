@@ -25,7 +25,7 @@ func Rings(o RingsOptions) ui.Element {
 	}
 	t := c.Theme()
 	d := t.Space(16)
-	root := ui.Box().Size(d, d).Style(s.NoShrink(true))
+	root := ui.Box().Style(s.Width(d), s.Height(d)).Style(s.NoShrink(true))
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 	k := float64(root.Loop("crychic.rings", 2400*time.Millisecond, ui.Linear))
 	return root.Draw(func(p *ui.Painter, r ui.Rect) {

@@ -29,9 +29,7 @@ func Stagger(n int, item func(i int), o StaggerOptions) ui.Element {
 	start := ui.Local(root, "start", func() time.Time { return c.Now() })
 	return root.Children(func() {
 		for i := range n {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
-			w := ui.Box()
+			w := ui.Box().Key(i)
 			delay := ui.Local(w, "delay", func() time.Duration {
 				// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md
 				// TODO(mygo 1.0): .Add is not in 1.0: see docs/ui/migration.md
@@ -41,7 +39,7 @@ func Stagger(n int, item func(i int), o StaggerOptions) ui.Element {
 			k := w.Keyframes("crychic.in", arrive, ui.KeyframeOptions{Delay: *delay})
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-			w.Style(ui.LiveOpacity(k)).Translate(0, (1-k)*t.Space(2)).Children(func() { item(i) })
+			w.Style(ui.LiveOpacity(k)).Style(s.Translate(0, (1-k)*t.Space(2))).Children(func() { item(i) })
 		}
 	})
 }

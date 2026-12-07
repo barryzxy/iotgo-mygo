@@ -39,8 +39,8 @@ func dialog(open *bool, width float32, name string, dimmed *bool, body func()) u
 			*dimmed = true
 		}
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-		kit.Arrive(backdrop.Background(kit.Shade(0.4)), s.Transform{}, 0)
-		panel.FillWidth().MaxWidth(width).Padding(theme.InsetSection.Pad()).Radius(t.Radius*1.5).Background(s.Palette.Background).Shadow(0, 12, 32, 0, kit.Shade(0.24))
+		kit.Arrive(backdrop.Style(s.Background(kit.Shade(0.4))), s.Transform{}, 0)
+		panel.Style(s.Width(s.Fill)).Style(s.MaxWidth(width)).Style(s.Padding(theme.InsetSection.Pad())).Radius(t.Radius*1.5).Style(s.Background(s.Palette.Background)).Shadow(0, 12, 32, 0, kit.Shade(0.24))
 		if name != "" {
 			panel.Label(name)
 		}
@@ -66,9 +66,9 @@ func heading(title, closeLabel string) (shut ui.Element) {
 	ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)), s.Grow(1), s.SingleLine(true))
-		shut = kit.Press(ui.ButtonBase().Label(closeLabel).Tooltip(closeLabel).Size(t.Space(8), t.Space(8)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)))
-		shut.Background(shut.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(shut.Hovered())), ui.Snappy)).Children(func() {
-			ui.Icon(icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
+		shut = kit.Press(ui.ButtonBase().Label(closeLabel).Tooltip(closeLabel).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)))
+		shut.Style(s.Background(shut.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(shut.Hovered())), ui.Snappy))).Children(func() {
+			ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 		})
 	})
 	return shut
@@ -84,7 +84,7 @@ func primary(label string, tone, ink s.Color) ui.Element {
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	return b.Background(b.AnimateColor("bg", tone.Mix(ink, 0.12*unit(b.Hovered())), ui.Snappy)).TextColor(ink).
+	return b.Style(s.Background(b.AnimateColor("bg", tone.Mix(ink, 0.12*unit(b.Hovered())), ui.Snappy))).Style(s.TextColor(ink)).
 		Children(func() { ui.Text(label).Style(s.FontWeight(s.Bold), s.SingleLine(true)) })
 }
 
@@ -97,7 +97,7 @@ func side(open *bool, label string, place func(back ui.Element) ui.Element, from
 		back := ui.Row().Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Right(0), s.Bottom(0)).Modal()
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		kit.Arrive(back.Background(kit.Shade(0.3)), s.Transform{}, 0)
+		kit.Arrive(back.Style(s.Background(kit.Shade(0.3))), s.Transform{}, 0)
 		back.Children(func() {
 			panel := place(back).Background(s.Palette.Background).Role(ui.RoleDialog).Label(label).Shadow(0, 12, 32, 0, kit.Shade(0.24))
 			kit.Arrive(panel, from, 0).Children(body)
@@ -114,7 +114,7 @@ func bottom() func(back ui.Element) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	return func(back ui.Element) ui.Element {
-		back.Justify(s.Center).AlignItems(s.End)
+		back.Style(s.Justify(s.Center)).Style(s.Align(s.End))
 		// TODO(mygo 1.0): .MaxWidth(t.Space(120)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -131,7 +131,7 @@ func quiet(label string) ui.Element {
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	return b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).
+	return b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))).
 		Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 }
 
@@ -166,13 +166,12 @@ func entries(items []MenuItem, on int, pick func(i int)) {
 			}
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Disabled(it.Disabled).
-				Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
+			b.Disabled(it.Disabled).Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				n := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
 				if it.Icon != "" {
 					n.Children(func() {
-						ui.Icon(icon.Must(it.Icon)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(ink))
+						ui.Icon(icon.Must(it.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(ink))
 					})
 				}
 				n.Children(func() {

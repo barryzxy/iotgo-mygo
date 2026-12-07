@@ -1,6 +1,8 @@
 package layout
 
 import (
+	s "github.com/egoist/mygo/style"
+
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/ui"
 )
@@ -26,6 +28,6 @@ func Reveal(content func()) ui.Element {
 		p := b.AnimateTo("hidden", unit(!*shown), ui.Smooth)
 		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		b.Translate(0, 12*p).Style(ui.LiveOpacity(1 - p)).Children(content)
+		b.Style(s.Translate(0, 12*p)).Style(ui.LiveOpacity(1 - p)).Children(content)
 	})
 }

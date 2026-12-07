@@ -25,7 +25,7 @@ func AnnouncePill(tag, text string) ui.Element {
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	hover := b.AnimateTo("hover", unit(b.Hovered()), ui.Snappy)
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	b.Background(t.Background.Mix(t.SurfaceHover, hover))
+	b.Style(s.Background(t.Background.Mix(t.SurfaceHover, hover)))
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	sheen := b.Keyframes("sheen", []ui.Keyframe{{Value: 0}, {At: 400 * time.Millisecond, Value: 0},
 		{At: 1300 * time.Millisecond, Value: 1, Ease: ui.EaseInOut}})

@@ -100,11 +100,7 @@ func Stories(label string, n int, at *int, slide func(i int), o StoriesOptions) 
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Position(s.Absolute), s.Left(0), s.Right(0), s.Top(0), s.Gap(t.Space(1)), s.Padding(t.Space(2))).Children(func() {
 			for i := range n {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				// TODO(mygo 1.0): .Height(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Background(ink.Alpha(0.35)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				seg := ui.Box().Style(s.Grow(1), s.Basis(0), s.Height(t.Space(0.75)), s.Radius(999), s.Background(ink.Alpha(0.35)), s.Overflow(s.Clip))
+				seg := ui.Box().Style(s.Grow(1), s.Basis(0), s.Height(t.Space(0.75)), s.Radius(999), s.Background(ink.Alpha(0.35)), s.Overflow(s.Clip)).Key(i)
 				seg.Children(func() {
 					// TODO(mygo 1.0): .Height(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					fill := ui.Box().Style(s.Height(t.Space(0.75)), s.Radius(999), s.Background(ink))

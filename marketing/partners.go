@@ -51,9 +51,6 @@ func Partners(tiers []PartnerTier, o PartnersOptions) ui.Element {
 		heading(o.Title, o.Text)
 		for r, tier := range tiers {
 			top, ink := r == 0, inks[min(r, len(inks)-1)]
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(strconv.Quote(tier.Name))
-			// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5))).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
@@ -71,17 +68,13 @@ func Partners(tiers []PartnerTier, o PartnersOptions) ui.Element {
 						if top {
 							basis, side = t.Space(48), t.Space(11)
 						}
-						c.Key(strconv.Quote(p.Name))
-						// TODO(mygo 1.0): .Basis(basis) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						box := ui.Row().Style(s.Grow(1), s.Basis(basis), s.MinWidth(0), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(3)), s.Radius(t.Radius*1.5), s.BorderWidth(1), s.BorderColor(s.Palette.
 							Border), s.Background(s.Palette.
-							Background))
+							Background)).Key(strconv.Quote(p.Name))
 						if top {
 							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 							// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-							box.Border(1, ink.Alpha(0.4)).Background(t.Background.Mix(ink, 0.05))
+							box.Style(s.BorderWidth(1), s.BorderColor(ink.Alpha(0.4))).Style(s.Background(t.Background.Mix(ink, 0.05)))
 						}
 						kit.Stagger(grid, box, i).Children(func() {
 							tile(p.Icon, ink, side)
@@ -97,7 +90,7 @@ func Partners(tiers []PartnerTier, o PartnersOptions) ui.Element {
 						})
 					}
 				})
-			})
+			}).Key(strconv.Quote(tier.Name))
 		}
 	})
 	return root

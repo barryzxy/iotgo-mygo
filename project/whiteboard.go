@@ -72,7 +72,7 @@ func Whiteboard(notes *[]StickyNote) ui.Element {
 			(*notes)[i].Y = max(0, min(yLimit, (*notes)[i].Y))
 			// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
-			card.Left(float32((*notes)[i].X) * used[0]).Top(float32((*notes)[i].Y) * used[1])
+			card.Style(style.Left(float32((*notes)[i].X) * used[0])).Style(style.Top(float32((*notes)[i].Y) * used[1]))
 			// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 			dx, dy, held := card.Dragged()
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)

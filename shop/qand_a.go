@@ -55,7 +55,7 @@ func QandA(questions *[]Question, draft *string, o QandAOptions) (root, ask ui.E
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(3), 0), s.TextColor(s.Palette.TextMuted)).Children(func() {
-					ui.Icon(icon.Must("message-square-text")).Size(theme.IconSizePx, theme.IconSizePx)
+					ui.Icon(icon.Must("message-square-text")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.None).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))
 				})
@@ -95,8 +95,6 @@ func QandA(questions *[]Question, draft *string, o QandAOptions) (root, ask ui.E
 				})
 			}
 		})
-		c.Key("ask-form")
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			in = ui.TextInput(draft).Placeholder(o.Placeholder).Label(o.Placeholder).Style(s.Grow(1))
 			in.OnTextKey(func(k ui.TextKey) bool {
@@ -111,11 +109,11 @@ func QandA(questions *[]Question, draft *string, o QandAOptions) (root, ask ui.E
 			ask.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-					ui.Icon(icon.Must("send-horizontal")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx)
+					ui.Icon(icon.Must("send-horizontal")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
 					ui.Text(o.Ask).Style(s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
-		})
+		}).Key("ask-form")
 	})
 	if in.Changed() {
 		root.SetChanged()

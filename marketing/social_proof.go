@@ -41,13 +41,10 @@ func SocialProof(faces []Face, count int, o SocialProofOptions) ui.Element {
 	root.Children(func() {
 		ui.Row().Style(s.NoShrink(true), s.Align(s.Center)).Children(func() {
 			for i, f := range faces {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(strconv.Quote(f.Name))
-				// TODO(mygo 1.0): .Border(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				a := avatar(f.Name, f.Photo, 9).Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.Background))
+				a := avatar(f.Name, f.Photo, 9).Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.Background)).Key(strconv.Quote(f.Name))
 				if i > 0 {
 					// TODO(mygo 1.0): .MarginStart is an attribute now: put s.MarginStart(…) in the element's Style, given a signal or a function of the state
-					a.MarginStart(-t.Space(2.5))
+					a.Style(s.MarginStart(-t.Space(2.5)))
 				}
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(a, s.Transform{Scale: 0.5}, time.Duration(i)*70*time.Millisecond)

@@ -45,7 +45,7 @@ func CallScreen(caller string, started time.Time, ended *bool, o CallScreenOptio
 		c.After(time.Second - c.Now().Sub(started)%time.Second)
 	}
 	root.Children(func() {
-		halo := ui.Box().Size(t.Space(28), t.Space(28)).Style(style.Align(style.Center), style.Justify(style.Center))
+		halo := ui.Box().Style(style.Width(t.Space(28)), style.Height(t.Space(28))).Style(style.Align(style.Center), style.Justify(style.Center))
 		pulse := float32(0)
 		if !*ended {
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
@@ -68,7 +68,7 @@ func CallScreen(caller string, started time.Time, ended *bool, o CallScreenOptio
 		}
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
-			ui.Box().Size(t.Space(1.5), t.Space(1.5)).Style(style.Radius(999), style.Background(mark))
+			ui.Box().Style(style.Width(t.Space(1.5)), style.Height(t.Space(1.5))).Style(style.Radius(999), style.Background(mark))
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .TextColor(ink.Alpha(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(status).Style(style.FontSize(t.Rem(0.78)), style.TextColor(ink.Alpha(0.75))).ContentTransition(ui.ContentTransition{})

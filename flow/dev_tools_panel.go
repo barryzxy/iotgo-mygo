@@ -48,7 +48,7 @@ func DevToolsPanel(st *EditorState, o DevToolsPanelOptions) (root ui.Element) {
 	root.Children(func() {
 		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.End), s.Justify(s.End)).PassThrough(true).Children(func() {
 			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-			card.Margin(0, 8, 8, 0)
+			card.Style(s.Margin(0, 8, 8, 0))
 			card.Children(func() {
 				devHead(st, o)
 				devViewport(st, o)
@@ -65,11 +65,11 @@ func devHead(st *EditorState, o DevToolsPanelOptions) {
 	t := c.Theme()
 	ui.Row().Style(s.Width(s.Percent(100)), s.Align(s.Center), s.Justify(s.SpaceBetween)).Children(func() {
 		ui.Text("FLOW DEVTOOLS").Style(s.FontSize(10), s.FontWeight(700), s.TextColor(s.Palette.TextMuted))
-		x := pressFace(ui.ButtonBase().Size(20, 20).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*0.6), s.Cursor(s.CursorPointer)).Label("\u00d7").Tooltip("close devtools"))
+		x := pressFace(ui.ButtonBase().Style(s.Width(20), s.Height(20)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*0.6), s.Cursor(s.CursorPointer)).Label("\u00d7").Tooltip("close devtools"))
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		if x.Hovered() {
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			x.Background(s.Palette.SurfaceHover)
+			x.Style(s.Background(s.Palette.SurfaceHover))
 		}
 		// TODO(mygo 1.0): this handler changes *o.Show, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		x.OnClick(func() {
