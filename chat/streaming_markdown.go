@@ -12,9 +12,6 @@ func StreamingMarkdown(c *ui.Context, m Message) ui.Element {
 	messages("StreamingMarkdown", []Message{m})
 	t := c.Theme()
 	root := shell(c, m.Mine)
-	if m.Mine {
-		root.AlignSelf(ui.End)
-	}
 	blocks := mdstream.Segment(m.Text)
 	streaming := false
 	for _, b := range blocks {

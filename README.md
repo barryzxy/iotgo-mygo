@@ -158,31 +158,38 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
 守卫：`form/settings_page_test.go` 的 `TestSettingsPageStackedRow`（竖排控件必须落在
 文字下方，平排仍在右侧同行）与 `TestSettingsPageRailReadsApart`（采样两栏像素，底色不同）。
 
-### 交叉轴的三方裁决
+### 交叉轴：件报默认，宿主链式改
 
 MyGo 的交叉轴只有两种表态：件自报 `AlignSelf`（按 `ui` 的文档，它 **overriding the parent's
 `AlignItems`**），或不自报——而 `alignAuto` 在布局里解析为 `Stretch`。库里**没有**「跟随父容器
 又保持内容尺寸」的第三种状态：`Element` 不暴露 parent 与 align，件无从探测宿主写了什么。
-所以放置权按三方切分，而不是指望某个默认值通吃：
 
-- **件只声明自己是脸还是面**。脸（按钮、图标钮、徽章、chip）的根自报 `AlignSelf(ui.Start)`，
-  在裸容器里保持内容尺寸、贴起始边——这就是「默认就能看」；面（输入框、文本、卡片、空态区）
-  不自报，跟随宿主，裸列里铺满正是它们要的。判定标准是「这张脸有没有自己的边界」，不是包名。
-- **铺满是件的意愿，走件的配置**：`button.ButtonOptions.Full`（`AlignSelf(ui.Stretch)` +
-  `FillWidth()`）。宿主在纵列上链 `Grow(1)` 是误用——纵向容器里 `Grow` 长的是高度，当年
-  「保存按钮撑成一坨」就是这么来的。
-- **居中与靠右是宿主的版式，链在返回值上说**：`btn.AlignSelf(ui.Center)` 后写覆盖，天然赢过
-  件的默认（实测：Center 列里件停在 x=0，宿主补这句就落到 x=150）。两仓 `ui_kit.badge` 里那句
-  `.AlignSelf(ui.Center)` 是这条口径的正确写法，不是打补丁。
+好在自报不等于抢权。`self` 是一个字段，**后写覆盖**，宿主永远收得回来（实测）：
 
-红线只有一条：**件的根不得自报 `Center`/`End`**。那是件替宿主定版式，宿主反过来改不回来，
-只能绕回包裹层那种更坏的做法——包裹层会把宿主链在返回值上的 `Grow`/`MinWidth` 收到另一根轴
-上去。件在自己的 `Children` 闭包里怎么居中都不算越界，那是件的内部版式。同理禁止用
-`Margin(_, ui.Auto)` 让位：auto 边距会压过 `AlignSelf`，件于是永远居中，比自报更僵。
+| 件报了 | 宿主链 | 结果 |
+| --- | --- | --- |
+| `AlignSelf(ui.Start)`（脸） | `.AlignSelf(ui.Center)` | x=0 → **x=150**，居中成立 |
+| `AlignSelf(ui.Center)`（空态块） | `.AlignSelf(ui.Start)` | x=80 → **x=0**，贴边成立 |
+| `ButtonOptions{Full}`（通栏） | `.AlignSelf(ui.Start)` | w=360 → **w=360**，只能再钉死 `Width` |
 
-守卫：`internal/archtest` 的 `checkPlacement`（件根自报 Center/End 即判红，历史 12 处记在
-`placementPending`，只减不增）与 `button/place_test.go`（脸保持内容尺寸、`Full` 铺满、
-宿主 `AlignSelf` 覆盖件的默认——掉任何一条，两仓的侧卡与登录页就会重新排不齐）。
+所以口径是一句话：**件把自己最常见场景下的样子报出来，宿主的特殊需求在返回值上链一句改**。
+脸（按钮、图标钮、徽章、chip）报 `AlignSelf(ui.Start)`——它的默认是内容宽贴起始边；空态、
+通知这类提示块报 `Center`——居中就是它默认该长的样子；聊天气泡按消息身份报 `End`/`Start`，
+贴角的反馈钮报 `End`；卡片、列表行、段落块这类「面」报 `FillWidth()`，全库 621 处，是它们的
+默认而不是越界。判定标准始终是「它出现在大多数地方时长什么样」，不是包名，也不是谁有权。
+
+只有铺满例外，因为它**收不回原样**（宿主只能钉一个死宽度），所以必须由宿主明确要：
+`button.ButtonOptions.Full`（`AlignSelf(ui.Stretch)` + `FillWidth()`）。宿主在纵列上链
+`Grow(1)` 是误用——纵向容器里 `Grow` 长的是高度，当年「保存按钮撑成一坨」就是这么来的。
+
+两条走过的死路，别再走。其一，给件套一层**放置层**：`ui.Box` 是列容器，宿主链在库件返回值上
+的 `Grow`/`MinWidth`（两仓 25 处）会被这层收到另一根轴去。其二，用 `Margin(_, ui.Auto)` 让位：
+auto 边距压过 `AlignSelf`，件于是永远居中，比自报更僵。
+
+守卫只有 `button/place_test.go` 四条：脸保持内容尺寸、宿主 `AlignSelf` 覆盖件的默认、件自报
+`Center` 时宿主仍收得回、脸仍是宿主的直接子元素（掉任何一条，两仓的侧卡与登录页就会重新排不齐）。
+这里**不立 AST 规则**：放置的自报既可覆盖又各有语义，`AlignSelf(Center/End)` 与 `FillWidth()`
+的绝大多数出现都是对的，静态判不出错，硬判只会得到一张比规则本身更长的豁免册。
 
 ## 运行示例
 

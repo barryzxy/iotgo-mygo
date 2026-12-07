@@ -66,6 +66,31 @@ func TestHostAlignSelfOutvotesTheFace(t *testing.T) {
 	}
 }
 
+// TestClaimedCenterStillYieldsToTheHost holds the half of the deal that lets a
+// component pick a default place: MyGo writes align into one field, so the last
+// AlignSelf wins. Measured, x 80 became x 0, which is why a claimed center is
+// allowed. A Full face kept 360 wide under AlignSelf(Start), so filling stays
+// the host's to ask for.
+func TestClaimedCenterStillYieldsToTheHost(t *testing.T) {
+	var host, claimed, told ui.Rect
+	tt := ui.NewTester(func(c *ui.Context) {
+		col := ui.Column(c).Width(360).Gap(8)
+		col.Children(func() {
+			claimed = ui.Column(c).Width(200).AlignSelf(ui.Center).LayoutBounds()
+			told = ui.Column(c).Width(200).AlignSelf(ui.Center).AlignSelf(ui.Start).LayoutBounds()
+			host = col.LayoutBounds()
+		})
+	}, 420, 240)
+	tt.Frame()
+	tt.Frame()
+	if claimed.X <= host.X+20 {
+		t.Errorf("a claimed center sat at x %v of %v: the claim is not reaching the layout", claimed.X, host.X)
+	}
+	if told.X > host.X+0.5 {
+		t.Errorf("the host's AlignSelf(Start) left the block at x %v: a claim the host cannot take back is the host having no say", told.X)
+	}
+}
+
 // TestFaceStaysTheHostsChild keeps the face itself in the host's line. Wrapping it
 // in a placer of the library's own would answer the host's AlignItems neatly and
 // steal the host's Grow at the same time: chained on the returned element it would
