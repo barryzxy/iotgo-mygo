@@ -23,60 +23,57 @@ func Device(name, mark string, on *bool, o DeviceOptions) ui.Element {
 	def(&o.Off, "Off")
 	def(&o.Switch, "Switch %s")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(3.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Switch, name)).Checked(*on).Style(s.Direction(s.Vertical), s.MinWidth(0), s.Gap(t.Space(3)), s.Padding(t.Space(3.5)), s.Radius(t.Radius*1.5), s.Align(s.Stretch)))
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	onSig := ptr(on)
+	b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Switch, name)).Checked(onSig.Get).Style(
+		s.Direction(s.Vertical), s.MinWidth(0), s.Gap(t.Space(3)), s.Padding(t.Space(3.5)),
+		s.Radius(t.Radius*1.5), s.Align(s.Stretch),
+	))
 	kit.Arrive(b, s.Transform{Y: t.Space(2)}, 0)
-	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, 0.5*unit(*on)) }, ui.Snappy).Get))
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+	b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color {
+		return t.Border.Mix(t.Accent, 0.5*unit(onSig.Get()))
+	}, ui.Snappy).Get))
+	hover := wireHover(b)
 	b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-		return t.Background.Mix(t.SurfaceHover, 0.6*unit(b.Hovered())).Mix(t.Accent, 0.07*unit(*on))
+		return t.Background.Mix(t.SurfaceHover, 0.6*unit(hover.Get())).Mix(t.Accent, 0.07*unit(onSig.Get()))
 	}, ui.Snappy).Get))
 	b.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Align(s.Start)).Children(func() {
-			tile(mark, s.Palette.Accent, t.Space(10), *on)
+			tile(mark, s.Palette.Accent, t.Space(10), onSig.Get)
 			ui.Spacer()
 			track := ui.Box().Style(s.Width(t.Space(8)), s.Height(t.Space(4.5))).Style(s.NoShrink(true), s.Radius(999))
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			track.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.SurfaceHover.Mix(t.Accent, unit(*on)) }, ui.Snappy).Get))
-			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			x := track.AnimateTo("knob", unit(*on), ui.Snappy)
+			track.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+				return t.SurfaceHover.Mix(t.Accent, unit(onSig.Get()))
+			}, ui.Snappy).Get))
+			knob := ui.AnimateTo(func() float32 { return unit(onSig.Get()) }, ui.Snappy)
 			pad := t.Space(0.5)
 			track.Draw(func(p *ui.Painter, r ui.Rect) {
 				d := r.H - 2*pad
-				p.Fill(ui.Rect{X: r.X + pad + x*(r.W-r.H), Y: r.Y + pad, W: d, H: d}, s.Palette.Background, d/2)
+				p.Fill(ui.Rect{X: r.X + pad + knob.Get()*(r.W-r.H), Y: r.Y + pad, W: d, H: d}, s.Palette.Background, d/2)
 			})
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(name).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-				state := o.Off
-				if *on {
-					state = o.On
-				}
-				kit.Arrive(ui.Text(state).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.TextColor(t.TextMuted.Mix(t.Accent, unit(*on))), s.NoShrink(true)),
-					s.Transform{Y: t.Space(1)}, 0).Key(state)
+				ui.Text(func() string {
+					if onSig.Get() {
+						return o.On
+					}
+					return o.Off
+				}).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold),
+					s.TextColor(ui.AnimateColorTo(func() s.Color {
+						return t.TextMuted.Mix(t.Accent, unit(onSig.Get()))
+					}, ui.Snappy).Get), s.NoShrink(true))
 				if o.Room != "" {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(o.Room).Style(s.FontSize(t.Rem(0.72)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				}
 			})
 		})
 	})
-	// TODO(mygo 1.0): this handler changes *on, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	b.OnClick(func() {
-		*on = !*on
+		onSig.Set(!onSig.Get())
 		b.SetChanged()
 		sound.Play(sound.Toggle)
-		kit.Log("Device", "switched", "on", *on)
+		kit.Log("Device", "switched", "on", onSig.Get())
 	})
 	return b
 }

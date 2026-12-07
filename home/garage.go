@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
@@ -27,23 +28,11 @@ func Garage(name string, open *bool, o GarageOptions) ui.Element {
 	def(&o.OpenDoor, "Open %s")
 	def(&o.CloseDoor, "Close %s")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	openSig := ptr(open)
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4)), s.Align(s.Center)).Role(ui.RoleGroup)
 	root.Children(func() {
 		door := ui.Box().Style(s.Width(t.Space(40)), s.Height(t.Space(28))).Style(s.NoShrink(true))
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		k := door.AnimateTo("open", unit(*open), ui.Animation{Duration: 1800 * time.Millisecond, Ease: ui.EaseInOut})
-		moving := k > 0.01 && k < 0.99 && (k < unit(*open)-0.005 || k > unit(*open)+0.005)
-		state, ink := o.Closed, s.Palette.Success
-		switch {
-		case moving && *open:
-			state, ink = o.Opening, s.Palette.Warning
-		case moving:
-			state, ink = o.Closing, s.Palette.Warning
-		case *open:
-			state, ink = o.Open, s.Palette.Warning
-		}
+		k := ui.AnimateTo(func() float32 { return unit(openSig.Get()) }, ui.Animation{Duration: 1800 * time.Millisecond, Ease: ui.EaseInOut})
 		door.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			roof := t.Space(5)
 			var house ui.Path
@@ -52,7 +41,7 @@ func Garage(name string, open *bool, o GarageOptions) ui.Element {
 			p.FillPath(&house, s.Palette.SurfaceHover)
 			bay := ui.Rect{X: r.X + r.W*0.15, Y: r.Y + roof + t.Space(3), W: r.W * 0.7, H: r.H - roof - t.Space(3)}
 			p.Fill(bay, s.Palette.Text.Alpha(0.75), 0)
-			drop := bay.H * (1 - k)
+			drop := bay.H * (1 - k.Get())
 			const panels = 4
 			for i := 0; i < panels; i++ {
 				ph := drop / panels
@@ -60,35 +49,66 @@ func Garage(name string, open *bool, o GarageOptions) ui.Element {
 				p.Fill(ui.Rect{X: bay.X, Y: y, W: bay.W, H: max(0, ph-t.Space(0.5))}, t.Background.Mix(t.Border, 0.5), 0)
 			}
 		}))
-		// Own scope: caller words never meet the button key.
 		ui.Column().Style(s.Align(s.Center)).Children(func() {
-			kit.Arrive(ui.Text(state).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true)), s.Transform{Y: t.Space(1)}, 0).Key(state)
+			ui.Text(func() string {
+				kv := k.Get()
+				ov := unit(openSig.Get())
+				mv := kv > 0.01 && kv < 0.99 && (kv < ov-0.005 || kv > ov+0.005)
+				switch {
+				case mv && openSig.Get():
+					return o.Opening
+				case mv:
+					return o.Closing
+				case openSig.Get():
+					return o.Open
+				default:
+					return o.Closed
+				}
+			}).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold),
+				s.TextColor(func() s.Color {
+					kv := k.Peek()
+					ov := unit(openSig.Peek())
+					mv := kv > 0.01 && kv < 0.99 && (kv < ov-0.005 || kv > ov+0.005)
+					if mv || openSig.Peek() {
+						return s.Palette.Warning
+					}
+					return s.Palette.Success
+				}), s.NoShrink(true))
 		})
-		label, mark := o.OpenDoor, "chevron-up"
-		if *open {
-			label, mark = o.CloseDoor, "chevron-down"
-		}
-		b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(label, name)).Style(s.Padding(t.Space(2), t.Space(5)), s.Radius(999), s.NoShrink(true))).Key("door")
-		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.Text, 0.12*unit(b.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText))
+		b := kit.Press(ui.ButtonBase().Style(
+			s.Padding(t.Space(2), t.Space(5)), s.Radius(999), s.NoShrink(true),
+		)).Key("door")
+		b.Label(func() string {
+			if openSig.Get() {
+				return fmt.Sprintf(o.CloseDoor, name)
+			}
+			return fmt.Sprintf(o.OpenDoor, name)
+		})
+		hover := wireHover(b)
+		b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+			return t.Accent.Mix(t.Text, 0.12*unit(hover.Get()))
+		}, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText))
 		b.Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-				glyph(mark, 16)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .MaxWidth(t.Space(60)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Textf(label, name).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(60)), s.SingleLine(true))
+				ui.Icon(func() *ui.SVG {
+					if openSig.Get() {
+						return icon.Must("chevron-down")
+					}
+					return icon.Must("chevron-up")
+				}).Style(s.Width(16), s.Height(16), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
+				ui.Text(func() string {
+					if openSig.Get() {
+						return fmt.Sprintf(o.CloseDoor, name)
+					}
+					return fmt.Sprintf(o.OpenDoor, name)
+				}).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(60)), s.SingleLine(true))
 			})
 		})
-		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		b.OnClick(func() {
-			*open = !*open
+			openSig.Set(!openSig.Get())
 			root.SetChanged()
 			sound.Play(sound.Toggle)
-			kit.Log("Garage", "door", "open", *open)
+			kit.Log("Garage", "door", "open", openSig.Get())
 		})
 	})
 	return root
