@@ -78,10 +78,12 @@ func QueryBuilder(label string, fields, ops []string, q *Query, o QueryBuilderOp
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					b.Style(style.Background(b.AnimateColor("bg", t.SurfaceHover.Mix(t.Accent, unit(on)), ui.Snappy))).Style(style.TextColor(b.AnimateColor("ink", t.Text.Mix(t.AccentText, unit(on)), ui.Snappy))).Children(func() { ui.Text(name).Style(style.FontWeight(style.Bold)) })
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && !on {
-						g.Any = i == 1
-						act(sound.Toggle, "joined", depth)
-					}
+					b.OnClick(func() {
+						if !on {
+							g.Any = i == 1
+							act(sound.Toggle, "joined", depth)
+						}
+					})
 				}
 				ui.Box().Style(style.Grow(1))
 				if pill(o.AddRule) {

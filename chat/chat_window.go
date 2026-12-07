@@ -33,18 +33,18 @@ func ChatWindow(name, status string, list []Message, onSend func(text string), o
 		voice, video = v, d
 		MessageList(name, list, MessageListOptions{Height: o.Height}).Style(s.Grow(1))
 		box, send, attach = Composer(draft, onSend, o.Composer)
-		if box.Changed() {
+		box.OnChange(func() {
 			root.SetChanged()
-		}
+		})
 	})
-	if voice.Clicked() {
+	voice.OnClick(func() {
 		kit.Log("ChatWindow", "voice")
-	}
-	if video.Clicked() {
+	})
+	video.OnClick(func() {
 		kit.Log("ChatWindow", "video")
-	}
-	if attach.Clicked() {
+	})
+	attach.OnClick(func() {
 		kit.Log("ChatWindow", "attach")
-	}
+	})
 	return root, send, voice, video, attach
 }

@@ -93,12 +93,14 @@ func Vote(cards []string, votes *[]int, o VoteOptions) ui.Element {
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					b.Style(s.TextColor(s.Palette.Accent)).Children(func() { glyph("plus", 16) })
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && !full {
-						(*votes)[i]++
-						root.SetChanged()
-						sound.Play(sound.Pop)
-						kit.Log("Vote", "voted", "index", i, "count", (*votes)[i])
-					}
+					b.OnClick(func() {
+						if !full {
+							(*votes)[i]++
+							root.SetChanged()
+							sound.Play(sound.Pop)
+							kit.Log("Vote", "voted", "index", i, "count", (*votes)[i])
+						}
+					})
 				})
 			}
 		})

@@ -49,24 +49,24 @@ func PlayerControls(label string, playing, shuffle *bool, repeat *Repeat, o Play
 		sh = mode(o.Shuffle)
 		prev = round(o.Previous, "skip-back", t.Space(9))
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).Style(mygostyle.AlignSelf(mygostyle.Center)).Changed() {
+		button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).Style(mygostyle.AlignSelf(mygostyle.Center)).OnChange(func() {
 			root.SetChanged()
-		}
+		})
 		next = round(o.Next, "skip-forward", t.Space(9))
 		rp = mode(o.Repeat)
 	})
-	if sh.Clicked() {
+	sh.OnClick(func() {
 		*shuffle = !*shuffle
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("PlayerControls", "shuffle", "on", *shuffle)
-	}
-	if rp.Clicked() {
+	})
+	rp.OnClick(func() {
 		*repeat = (*repeat + 1) % repeatCount
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("PlayerControls", "repeat", "mode", int(*repeat))
-	}
+	})
 	for _, s := range []string{"previous", "next"} {
 		b := prev
 		if s == "next" {

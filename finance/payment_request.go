@@ -62,11 +62,13 @@ func PaymentRequest(amount float64, payer, currency string, paid *bool, o Paymen
 			})
 		})
 	})
-	if pay.Clicked() && !*paid {
-		*paid = true
-		root.SetChanged()
-		sound.Play(sound.Success)
-		kit.Log("PaymentRequest", "paid")
-	}
+	pay.OnClick(func() {
+		if !*paid {
+			*paid = true
+			root.SetChanged()
+			sound.Play(sound.Success)
+			kit.Log("PaymentRequest", "paid")
+		}
+	})
 	return root, pay
 }

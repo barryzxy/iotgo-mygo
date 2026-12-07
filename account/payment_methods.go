@@ -79,12 +79,14 @@ func PaymentMethods(cards []Card, chosen *string, o PaymentMethodsOptions) ui.El
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*chosen = card.ID
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("PaymentMethods", "default", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*chosen = card.ID
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("PaymentMethods", "default", "index", i)
+					}
+				})
 			}
 		})
 	})

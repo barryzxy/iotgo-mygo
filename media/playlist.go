@@ -43,12 +43,14 @@ func Playlist(label string, tracks []Track, playing *int, o PlaylistOptions) ui.
 		}
 	})
 	for i, r := range rows {
-		if r.Clicked() && i != *playing {
-			*playing = i
-			root.SetChanged()
-			sound.Play(sound.Select)
-			kit.Log("Playlist", "played", "index", i)
-		}
+		r.OnClick(func() {
+			if i != *playing {
+				*playing = i
+				root.SetChanged()
+				sound.Play(sound.Select)
+				kit.Log("Playlist", "played", "index", i)
+			}
+		})
 	}
 	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for i, r := range rows {

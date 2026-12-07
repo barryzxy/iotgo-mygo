@@ -17,9 +17,11 @@ func PricingCard(p Plan, o PricingCardOptions) (root, choose ui.Element) {
 	validPlan("PricingCard", p)
 	o.fill()
 	root, choose = planCard(p, o.Yearly, o.Current, o.PlanWords)
-	if choose.Clicked() && !o.Current {
-		sound.Play(sound.Tap)
-		kit.Log("PricingCard", "chosen", "yearly", o.Yearly)
-	}
+	choose.OnClick(func() {
+		if !o.Current {
+			sound.Play(sound.Tap)
+			kit.Log("PricingCard", "chosen", "yearly", o.Yearly)
+		}
+	})
 	return root, choose
 }

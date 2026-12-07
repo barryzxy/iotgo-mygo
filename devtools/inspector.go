@@ -84,12 +84,14 @@ func Inspector(root Node, selected *string, o InspectorOptions) ui.Element {
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*selected = r.n.ID
-					box.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Inspector", "selected", "index", i, "depth", r.depth)
-				}
+				b.OnClick(func() {
+					if !on {
+						*selected = r.n.ID
+						box.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Inspector", "selected", "index", i, "depth", r.depth)
+					}
+				})
 			}
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

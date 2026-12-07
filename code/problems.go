@@ -140,10 +140,12 @@ func problemRow(root ui.Element, i, k int, p Problem, selected *int, line string
 		})
 	})
 	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if b.Clicked() && !on {
-		*selected = i
-		root.SetChanged()
-		sound.Play(sound.Select)
-		kit.Log("Problems", "selected", "index", i)
-	}
+	b.OnClick(func() {
+		if !on {
+			*selected = i
+			root.SetChanged()
+			sound.Play(sound.Select)
+			kit.Log("Problems", "selected", "index", i)
+		}
+	})
 }

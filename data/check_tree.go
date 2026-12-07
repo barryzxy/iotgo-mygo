@@ -59,7 +59,7 @@ func CheckTree(label string, nodes []Node, checked *ui.Selection[string]) ui.Ele
 				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), 0, t.Space(1), t.Space(5)*float32(depth))).Children(func() {
 					// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-					if checkbox(n.Label, &on, got > 0 && got < len(all)).Changed() {
+					checkbox(n.Label, &on, got > 0 && got < len(all)).OnChange(func() {
 						for _, p := range all {
 							if on {
 								checked.Add(p)
@@ -70,7 +70,7 @@ func CheckTree(label string, nodes []Node, checked *ui.Selection[string]) ui.Ele
 						root.SetChanged()
 						sound.Play(sound.Toggle)
 						kit.Log("CheckTree", "checked", "leaves", len(all), "on", on)
-					}
+					})
 					ui.Text(n.Label)
 				})
 				level(n.Children, path+"/", depth+1)

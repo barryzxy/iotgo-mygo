@@ -55,12 +55,14 @@ func Passkey(added *bool, o PasskeyOptions) ui.Element {
 		}
 		b := primary(label, mark).Disabled(*added)
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if b.Clicked() && !*added {
-			*added = true
-			root.SetChanged()
-			sound.Play(sound.Success)
-			kit.Log("Passkey", "added")
-		}
+		b.OnClick(func() {
+			if !*added {
+				*added = true
+				root.SetChanged()
+				sound.Play(sound.Success)
+				kit.Log("Passkey", "added")
+			}
+		})
 	})
 	return root
 }

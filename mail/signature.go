@@ -39,11 +39,11 @@ func Signature(text *string, o SignatureOptions) ui.Element {
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				field.Style(s.BorderColor(field.AnimateColor("line", t.Border.Mix(t.Accent, unit(in.Focused())), ui.Snappy)))
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if in.Changed() {
+				in.OnChange(func() {
 					root.SetChanged()
 					sound.Play(sound.Tick)
 					kit.Log("Signature", "edited", "runes", utf8.RuneCountInString(*text))
-				}
+				})
 			})
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Preview).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold))

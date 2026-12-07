@@ -72,10 +72,10 @@ func BulkBar(count int, actions []Action, chosen *int, o BulkBarOptions) (root, 
 			}
 			clear = kit.Press(ui.ButtonBase().Label(o.Clear).Tooltip(o.Clear).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)))
 			clear.Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
-			if clear.Clicked() {
+			clear.OnClick(func() {
 				sound.Play(sound.Tap)
 				kit.Log("BulkBar", "cleared")
-			}
+			})
 		})
 	})
 	return root, clear

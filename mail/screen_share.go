@@ -68,12 +68,14 @@ func ScreenShare(sharing *bool, o ScreenShareOptions) ui.Element {
 			})
 		})
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if stop.Clicked() && *sharing {
-			*sharing = false
-			root.SetChanged()
-			sound.Play(sound.Close)
-			kit.Log("ScreenShare", "stopped")
-		}
+		stop.OnClick(func() {
+			if *sharing {
+				*sharing = false
+				root.SetChanged()
+				sound.Play(sound.Close)
+				kit.Log("ScreenShare", "stopped")
+			}
+		})
 	})
 	return root
 }

@@ -60,12 +60,14 @@ func Suggestions(label string, prompts []Suggestion, draft *string) ui.Element {
 				})
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !on {
-				*draft = p.Text
-				root.SetChanged()
-				sound.Play(sound.Tap)
-				kit.Log("Suggestions", "filled", "index", i)
-			}
+			b.OnClick(func() {
+				if !on {
+					*draft = p.Text
+					root.SetChanged()
+					sound.Play(sound.Tap)
+					kit.Log("Suggestions", "filled", "index", i)
+				}
+			})
 		}
 	})
 }

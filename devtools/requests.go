@@ -97,12 +97,14 @@ func Requests(requests []Request, selected *string, o RequestsOptions) ui.Elemen
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*selected = r.ID
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Requests", "selected", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*selected = r.ID
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Requests", "selected", "index", i)
+					}
+				})
 			}
 		})
 	})

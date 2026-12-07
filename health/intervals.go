@@ -108,15 +108,17 @@ func Intervals(work, rest time.Duration, rounds int, o IntervalsOptions) (root, 
 					ui.Text(word).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
-			if run.Clicked() && !st.done {
-				if st.running {
-					st.left, st.running = st.ends.Sub(now), false
-				} else {
-					st.ends, st.running = now.Add(st.left), true
+			run.OnClick(func() {
+				if !st.done {
+					if st.running {
+						st.left, st.running = st.ends.Sub(now), false
+					} else {
+						st.ends, st.running = now.Add(st.left), true
+					}
+					sound.Play(sound.Tap)
+					kit.Log("Intervals", "toggled", "running", st.running)
 				}
-				sound.Play(sound.Tap)
-				kit.Log("Intervals", "toggled", "running", st.running)
-			}
+			})
 			reset = kit.Press(ui.ButtonBase().Label(o.Reset).Style(s.Padding(t.Space(2), t.Space(4)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.NoShrink(true))).Key("reset")
 			reset.Style(s.Background(reset.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(reset.Hovered())), ui.Snappy)))
 			reset.Children(func() {
@@ -127,11 +129,11 @@ func Intervals(work, rest time.Duration, rounds int, o IntervalsOptions) (root, 
 					ui.Text(o.Reset).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
-			if reset.Clicked() {
+			reset.OnClick(func() {
 				*st = fresh()
 				sound.Play(sound.Tick)
 				kit.Log("Intervals", "reset")
-			}
+			})
 		})
 	})
 	return root, run, reset

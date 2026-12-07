@@ -36,8 +36,8 @@ func TextArea(value *string, o TextAreaOptions) ui.Element {
 	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
 	in := raw.Style(s.Width(s.Fill)).Lines(o.MinLines, o.MaxLines).Placeholder(o.Placeholder).Style(s.Padding(c.Theme().Space(3))).Style(s.Radius(c.Theme().Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
 		Transition(ui.ElementTransition{Size: true})
-	if in.Changed() {
+	in.OnChange(func() {
 		sound.Play(sound.Tick)
-	}
+	})
 	return in
 }

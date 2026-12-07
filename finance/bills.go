@@ -118,12 +118,14 @@ func Bills(bills []Bill, paid *[]bool, currency string, o BillsOptions) ui.Eleme
 						ui.Text(o.Pay).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Padding(t.Space(1), t.Space(3)), s.NoShrink(true))
 					})
 				})
-				if !done && pay.Clicked() {
-					(*paid)[i] = true
-					root.SetChanged()
-					sound.Play(sound.Success)
-					kit.Log("Bills", "paid", "index", i)
-				}
+				pay.OnClick(func() {
+					if !done {
+						(*paid)[i] = true
+						root.SetChanged()
+						sound.Play(sound.Success)
+						kit.Log("Bills", "paid", "index", i)
+					}
+				})
 			}
 		})
 	})

@@ -62,9 +62,9 @@ func ShopFilters(low, high *float64, brands []string, chosen *[]bool, rating *in
 		section(o.Price, false, func() {
 			slider := choice.RangeSlider(o.Price, low, high, o.Min, o.Max, o.Step, choice.RangeSliderOptions{})
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if slider.Changed() {
+			slider.OnChange(func() {
 				root.SetChanged()
-			}
+			})
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(moneyText(*low, o.Currency) + " – " + moneyText(*high, o.Currency)).Style(s.FontSize(t.Rem(0.8))).
 				ContentTransition(ui.ContentTransition{Numeric: true})

@@ -76,12 +76,14 @@ func Breadcrumb(label string, parts []string, at *int) ui.Element {
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*at = i
-					root.SetChanged()
-					sound.Play(sound.Tap)
-					kit.Log("Breadcrumb", "to", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*at = i
+						root.SetChanged()
+						sound.Play(sound.Tap)
+						kit.Log("Breadcrumb", "to", "index", i)
+					}
+				})
 			})
 		}
 	})

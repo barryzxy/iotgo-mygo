@@ -74,12 +74,14 @@ func MoveDialog(label string, folders []string, target *int, o MoveDialogOptions
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if row.Clicked() && !on {
-					*target = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("MoveDialog", "target", "index", i)
-				}
+				row.OnClick(func() {
+					if !on {
+						*target = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("MoveDialog", "target", "index", i)
+					}
+				})
 			}
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -97,10 +99,12 @@ func MoveDialog(label string, folders []string, target *int, o MoveDialogOptions
 				Children(func() { ui.Text(o.Move).Style(s.FontWeight(s.Bold), s.NoShrink(true)) })
 		})
 	})
-	if move.Clicked() && *target >= 0 {
-		root.SetChanged()
-		sound.Play(sound.Drop)
-		kit.Log("MoveDialog", "moved", "target", *target)
-	}
+	move.OnClick(func() {
+		if *target >= 0 {
+			root.SetChanged()
+			sound.Play(sound.Drop)
+			kit.Log("MoveDialog", "moved", "target", *target)
+		}
+	})
 	return root, move
 }

@@ -68,11 +68,11 @@ func opener(label string, open, link bool) ui.Element {
 
 // toggled flips open on a click, cueing Open.
 func toggled(b ui.Element, open *bool) {
-	if b.Clicked() {
+	b.OnClick(func() {
 		if *open = !*open; *open {
 			sound.Play(sound.Open)
 		}
-	}
+	})
 }
 
 // reopened marks root changed when the open menu moved.

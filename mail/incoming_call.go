@@ -70,19 +70,23 @@ func IncomingCall(caller string, accepted, declined *bool, o IncomingCallOptions
 			decline := roundAction(o.Decline, "phone-off", s.Palette.Danger, s.Palette.AccentText).Disabled(done)
 			accept := roundAction(o.Accept, "phone", s.Palette.Success, s.Palette.AccentText).Disabled(done)
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if accept.Clicked() && !done {
-				*accepted = true
-				root.SetChanged()
-				sound.Play(sound.Notify)
-				kit.Log("IncomingCall", "accepted")
-			}
+			accept.OnClick(func() {
+				if !done {
+					*accepted = true
+					root.SetChanged()
+					sound.Play(sound.Notify)
+					kit.Log("IncomingCall", "accepted")
+				}
+			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if decline.Clicked() && !done {
-				*declined = true
-				root.SetChanged()
-				sound.Play(sound.Notify)
-				kit.Log("IncomingCall", "declined")
-			}
+			decline.OnClick(func() {
+				if !done {
+					*declined = true
+					root.SetChanged()
+					sound.Play(sound.Notify)
+					kit.Log("IncomingCall", "declined")
+				}
+			})
 		})
 	})
 	return root

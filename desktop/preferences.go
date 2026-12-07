@@ -59,12 +59,14 @@ func Preferences(tabs []PrefTab, picked *int, body func()) ui.Element {
 							})
 						})
 						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-						if b.Clicked() && !on {
-							*picked = i
-							root.SetChanged()
-							sound.Play(sound.Select)
-							kit.Log("Preferences", "pane", "index", i)
-						}
+						b.OnClick(func() {
+							if !on {
+								*picked = i
+								root.SetChanged()
+								sound.Play(sound.Select)
+								kit.Log("Preferences", "pane", "index", i)
+							}
+						})
 					}
 				})
 			})

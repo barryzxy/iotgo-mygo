@@ -39,9 +39,9 @@ func ChatEmpty(title, text, action string) (root, act ui.Element) {
 		act.Style(s.Background(act.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(act.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText)).Style(s.Margin(t.Space(2), 0, 0, 0)).
 			Children(func() { ui.Text(action).Style(s.FontWeight(s.Bold), s.SingleLine(true)) })
 	})
-	if act.Clicked() {
+	act.OnClick(func() {
 		sound.Play(sound.Tap)
 		kit.Log("ChatEmpty", "acted")
-	}
+	})
 	return root, act
 }

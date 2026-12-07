@@ -24,12 +24,14 @@ func ImageStack(label string, images []*ui.Bitmap, top *int, o ImageStackOptions
 	// TODO(mygo 1.0): .Padding(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(8), t.Space(14)), s.Align(s.Center), s.Justify(s.Center)))
 	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if root.Clicked() && n > 1 {
-		*top = (*top + 1) % n
-		root.SetChanged()
-		sound.Play(sound.Swipe)
-		kit.Log("ImageStack", "cycled", "index", *top)
-	}
+	root.OnClick(func() {
+		if n > 1 {
+			*top = (*top + 1) % n
+			root.SetChanged()
+			sound.Play(sound.Swipe)
+			kit.Log("ImageStack", "cycled", "index", *top)
+		}
+	})
 	shown := *top
 	return root.Children(func() {
 		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1)))).Children(func() {

@@ -56,12 +56,14 @@ func BillingSwitch(monthly, perYear float64, yearly *bool, o BillingSwitchOption
 						ui.Text(name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(t.TextMuted.Mix(t.Text, unit(on || b.Hovered()))), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && !on {
-						*yearly = i == 1
-						root.SetChanged()
-						sound.Play(sound.Toggle)
-						kit.Log("BillingSwitch", "switched", "yearly", *yearly)
-					}
+					b.OnClick(func() {
+						if !on {
+							*yearly = i == 1
+							root.SetChanged()
+							sound.Play(sound.Toggle)
+							kit.Log("BillingSwitch", "switched", "yearly", *yearly)
+						}
+					})
 				}
 			})
 			if save >= 1 {

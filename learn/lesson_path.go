@@ -146,12 +146,14 @@ func LessonPath(lessons []Lesson, picked *int, o LessonPathOptions) ui.Element {
 					kit.Muted(fmt.Sprintf(o.Meta, i+1, l.Minutes)).Style(s.FontSize(t.Rem(0.68)), s.MaxWidth(room), s.SingleLine(true))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && open && *picked != i {
-					*picked = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("LessonPath", "picked", "lesson", i)
-				}
+				b.OnClick(func() {
+					if open && *picked != i {
+						*picked = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("LessonPath", "picked", "lesson", i)
+					}
+				})
 			}
 		})
 	})

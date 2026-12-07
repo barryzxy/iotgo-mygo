@@ -44,12 +44,14 @@ func Spaces(names []string, current *int) ui.Element {
 					d.Style(s.Background(d.AnimateColor("dot", s.Palette.TextMuted.Alpha(0.4+0.4*unit(b.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy)))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*current = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Spaces", "current", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*current = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Spaces", "current", "index", i)
+					}
+				})
 			}
 		})
 		kit.Arrive(ui.Text(names[*current]).Style(s.FontSize(t.Rem(0.74)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true)), s.Transform{X: t.Space(1)}, 0).Key(strconv.Quote(names[*current]))

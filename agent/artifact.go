@@ -72,10 +72,10 @@ func Artifact(name string, kind ArtifactKind, meta string, o ArtifactOptions) (r
 				})
 		})
 	})
-	if open.Clicked() {
+	open.OnClick(func() {
 		root.SetChanged()
 		sound.Play(sound.Open)
 		kit.Log("Artifact", "opened", "kind", kind)
-	}
+	})
 	return root, open
 }

@@ -72,11 +72,11 @@ func Blinds(name string, open *float64, o BlindsOptions) ui.Element {
 		})
 		slider := ui.Slider(open, 0, 1).Step(0.05).Label(o.Position).Style(s.Width(s.Fill))
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if slider.Changed() {
+		slider.OnChange(func() {
 			root.SetChanged()
 			sound.Play(sound.Tick)
 			kit.Log("Blinds", "moved", "percent", int(math.Round(*open*100)))
-		}
+		})
 	})
 	return root
 }

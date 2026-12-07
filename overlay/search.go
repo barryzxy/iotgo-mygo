@@ -132,9 +132,9 @@ func results(root, field ui.Element, query string, n int, label, group, glyph fu
 							ui.Text(label(i)).Style(s.Grow(1), s.SingleLine(true))
 						})
 					})
-				if b.Clicked() {
+				b.OnClick(func() {
 					choose(i)
-				}
+				})
 			}
 			if reveal {
 				rows[*hi].ScrollIntoView()

@@ -62,12 +62,12 @@ func TableFooter(total int, page, size *int, o TableFooterOptions) ui.Element {
 		}
 		pick := strconv.Itoa(*size)
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if choice.Dropdown(o.Rows, names, &pick).Changed() {
+		choice.Dropdown(o.Rows, names, &pick).OnChange(func() {
 			*size, _ = strconv.Atoi(pick)
 			*page = 0
 			root.SetChanged()
 			kit.Log("TableFooter", "size", "rows", *size)
-		}
+		})
 		first, last := min(total, *page**size+1), min(total, (*page+1)**size)
 		kit.Numeric(fmt.Sprintf(o.Range, first, last, total)).Style(style.TextColor(style.Palette.TextMuted))
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

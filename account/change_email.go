@@ -35,9 +35,9 @@ func ChangeEmail(email *string, o ChangeEmailOptions) (root, verify ui.Element) 
 			ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
 				in := field(o.Email, "at-sign", email, false)
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if in.Changed() {
+				in.OnChange(func() {
 					root.SetChanged()
-				}
+				})
 			})
 			verify = primary(o.Verify, "send").Disabled(!validEmail(*email))
 		})
@@ -45,12 +45,14 @@ func ChangeEmail(email *string, o ChangeEmailOptions) (root, verify ui.Element) 
 			note("mail-check", fmt.Sprintf(o.Sent, *sent), s.Palette.Success).Key("sent")
 		}
 	})
-	if verify.Clicked() && validEmail(*email) {
-		*sent = *email
-		verify.SetChanged()
-		root.SetChanged()
-		sound.Play(sound.Send)
-		kit.Log("ChangeEmail", "verify")
-	}
+	verify.OnClick(func() {
+		if validEmail(*email) {
+			*sent = *email
+			verify.SetChanged()
+			root.SetChanged()
+			sound.Play(sound.Send)
+			kit.Log("ChangeEmail", "verify")
+		}
+	})
 	return root, verify
 }

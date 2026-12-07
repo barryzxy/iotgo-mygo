@@ -92,9 +92,11 @@ func ProductGallery(images []*ui.Bitmap, selected *int, o ProductGalleryOptions)
 					ui.Image(image).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill), s.Opacity(dim))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if thumb.Clicked() && !on {
-					pick(i, "selected")
-				}
+				thumb.OnClick(func() {
+					if !on {
+						pick(i, "selected")
+					}
+				})
 			}
 		})
 	})

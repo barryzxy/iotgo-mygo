@@ -39,11 +39,11 @@ func Converter(amount *string, rate float64, from, to string, o ConverterOptions
 		field().Children(func() {
 			in := ui.TextInputBase(amount).Label(from).Style(s.Grow(1), s.MinWidth(0))
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if in.Changed() {
+			in.OnChange(func() {
 				root.SetChanged()
 				sound.Play(sound.Tick)
 				kit.Log("Converter", "edited")
-			}
+			})
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(from).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.NoShrink(true))
 		})

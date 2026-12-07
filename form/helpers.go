@@ -88,9 +88,9 @@ func when(bad bool, msg string) string {
 
 // edited marks root changed when e changed.
 func edited(root, e ui.Element) {
-	if e.Changed() {
+	e.OnChange(func() {
 		root.SetChanged()
-	}
+	})
 }
 
 // entry is a FieldGroup whose problem shows once focus leaves.

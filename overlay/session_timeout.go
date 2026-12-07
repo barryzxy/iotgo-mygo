@@ -66,13 +66,13 @@ func SessionTimeout(deadline time.Time, open *bool, o SessionTimeoutOptions) (ro
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Justify(s.End)).Children(func() {
 			leave = quiet(o.Leave)
-			if leave.Clicked() {
+			leave.OnClick(func() {
 				shut("left")
-			}
+			})
 			stay = primary(o.Stay, s.Palette.Accent, s.Palette.AccentText)
-			if stay.Clicked() {
+			stay.OnClick(func() {
 				shut("stayed")
-			}
+			})
 		})
 	}).Dismissed() {
 		root.SetChanged()

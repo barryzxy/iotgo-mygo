@@ -34,12 +34,12 @@ func MonthPicker(date *time.Time, o MonthPickerOptions) ui.Element {
 		loc := locale()
 		shown := time.Date(*year, 1, 1, 0, 0, 0, 0, time.UTC)
 		back, ahead := head(i18n.FormatDate(loc, shown, i18n.DateOptions{Skeleton: "y"}), o.Previous, o.Next)
-		if back.Clicked() {
+		back.OnClick(func() {
 			(*year)--
-		}
-		if ahead.Clicked() {
+		})
+		ahead.OnClick(func() {
 			(*year)++
-		}
+		})
 		names := i18n.Months(loc, i18n.Abbreviated, true)
 		kit.Slide(*year, func() {
 			tiles(names[:], 3, func(i int, name string) {

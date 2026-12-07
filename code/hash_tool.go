@@ -37,9 +37,9 @@ func HashTool(label string, text *string, o HashToolOptions) (root, copy ui.Elem
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3))).Children(func() {
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if ui.TextArea(text).Placeholder(o.Text).Lines(2, 5).Label(o.Text).Style(s.Font("monospace"), s.Width(s.Fill)).Changed() {
+			ui.TextArea(text).Placeholder(o.Text).Lines(2, 5).Label(o.Text).Style(s.Font("monospace"), s.Width(s.Fill)).OnChange(func() {
 				edited(root, "HashTool")
-			}
+			})
 			digest = fmt.Sprintf("%x", sha256.Sum256([]byte(*text)))
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -64,8 +64,8 @@ func HashTool(label string, text *string, o HashToolOptions) (root, copy ui.Elem
 			})
 		})
 	})
-	if copy.Clicked() {
+	copy.OnClick(func() {
 		kit.Log("HashTool", "copied")
-	}
+	})
 	return root, copy
 }

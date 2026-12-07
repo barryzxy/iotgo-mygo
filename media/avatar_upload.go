@@ -107,9 +107,9 @@ func AvatarUpload(label string, image *ui.Bitmap, f *Framing, o AvatarUploadOpti
 		// TODO(mygo 1.0): .Width(sz) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(s.Width(sz)).Children(func() {
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if choice.ValueSlider(o.Zoom, &f.Zoom, 1, o.Max, choice.ValueSliderOptions{Step: 0.1, Format: o.Format}).Style(s.Width(s.Fill)).Changed() {
+			choice.ValueSlider(o.Zoom, &f.Zoom, 1, o.Max, choice.ValueSliderOptions{Step: 0.1, Format: o.Format}).Style(s.Width(s.Fill)).OnChange(func() {
 				root.SetChanged()
-			}
+			})
 		})
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		save = kit.Press(ui.ButtonBase().Label(o.Save).Style(s.Padding(t.Space(1.5), t.Space(3.5)), s.Radius(t.Radius))).Style(s.TextColor(s.Palette.AccentText))
@@ -120,10 +120,10 @@ func AvatarUpload(label string, image *ui.Bitmap, f *Framing, o AvatarUploadOpti
 			bg = s.Palette.AccentHover
 		}
 		save.Style(s.Background(save.AnimateColor("bg", bg, ui.Snappy))).Children(func() { ui.Text(o.Save).Style(s.SingleLine(true)) })
-		if save.Clicked() {
+		save.OnClick(func() {
 			sound.Play(sound.Success)
 			kit.Log("AvatarUpload", "saved", "zoom", f.Zoom)
-		}
+		})
 	})
 	return root, save
 }

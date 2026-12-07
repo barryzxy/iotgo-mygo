@@ -36,12 +36,14 @@ func PricingTable(plans []Plan, picked *string, o PricingTableOptions) ui.Elemen
 		for i, p := range plans {
 			ui.Column().Style(s.Grow(1), s.Basis(t.Space(40)), s.MinWidth(0)).Children(func() {
 				_, choose := planCard(p, o.Yearly, p.Name == *picked, o.PlanWords)
-				if choose.Clicked() && p.Name != *picked {
-					*picked = p.Name
-					root.SetChanged()
-					sound.Play(sound.Tap)
-					kit.Log("PricingTable", "picked", "index", i)
-				}
+				choose.OnClick(func() {
+					if p.Name != *picked {
+						*picked = p.Name
+						root.SetChanged()
+						sound.Play(sound.Tap)
+						kit.Log("PricingTable", "picked", "index", i)
+					}
+				})
 			}).Key(strconv.Quote(p.Name))
 		}
 	})

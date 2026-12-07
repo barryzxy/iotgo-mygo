@@ -78,13 +78,15 @@ func ChangePassword(value *PasswordChange, o ChangePasswordOptions) (root, submi
 		if *done {
 			note("circle-check", o.Changed, s.Palette.Success).Key("done")
 		}
-		if submit.Clicked() && valid {
-			*done = true
-			submit.SetChanged()
-			root.SetChanged()
-			sound.Play(sound.Success)
-			kit.Log("ChangePassword", "changed")
-		}
+		submit.OnClick(func() {
+			if valid {
+				*done = true
+				submit.SetChanged()
+				root.SetChanged()
+				sound.Play(sound.Success)
+				kit.Log("ChangePassword", "changed")
+			}
+		})
 	})
 	return root, submit
 }

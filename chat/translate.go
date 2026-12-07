@@ -50,11 +50,11 @@ func Translate(original, translated string, showTranslation *bool, o TranslateOp
 			})
 		})
 	})
-	if toggle.Clicked() {
+	toggle.OnClick(func() {
 		*showTranslation = !*showTranslation
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("Translate", "translated", *showTranslation)
-	}
+	})
 	return root
 }

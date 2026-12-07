@@ -78,12 +78,14 @@ func HintReveal(hint string, shown *bool, o HintRevealOptions) ui.Element {
 			})
 		})
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if b.Clicked() && !*shown {
-			*shown = true
-			root.SetChanged()
-			sound.Play(sound.Open)
-			kit.Log("HintReveal", "revealed")
-		}
+		b.OnClick(func() {
+			if !*shown {
+				*shown = true
+				root.SetChanged()
+				sound.Play(sound.Open)
+				kit.Log("HintReveal", "revealed")
+			}
+		})
 	})
 	return root
 }

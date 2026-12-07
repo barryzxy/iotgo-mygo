@@ -64,12 +64,14 @@ func PathBar(label string, parts []string, at *int) ui.Element {
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*at = i
-					root.SetChanged()
-					sound.Play(sound.Tap)
-					kit.Log("PathBar", "opened", "depth", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*at = i
+						root.SetChanged()
+						sound.Play(sound.Tap)
+						kit.Log("PathBar", "opened", "depth", i)
+					}
+				})
 			}).Key(fmt.Sprintf("%q", parts[:i+1]))
 		}
 	})

@@ -30,11 +30,11 @@ func WizardNav(label string, step *int, n int, o WizardNavOptions) (root, finish
 	root.Children(func() {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		back := button.Ghost(c.Key("back"), o.Back).Disabled(shown == 0)
-		if back.Clicked() {
+		back.OnClick(func() {
 			*step = shown - 1
 			root.SetChanged()
 			kit.Log("WizardNav", "moved", "step", *step)
-		}
+		})
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Grow(1), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 			for i := range n {
@@ -43,9 +43,9 @@ func WizardNav(label string, step *int, n int, o WizardNavOptions) (root, finish
 		})
 		if shown == n-1 {
 			finish = button.Solid(c.Key("finish"), o.Finish)
-			if finish.Clicked() {
+			finish.OnClick(func() {
 				kit.Log("WizardNav", "finished")
-			}
+			})
 			return
 		}
 		// TODO(mygo 1.0): this handler changes *step, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function

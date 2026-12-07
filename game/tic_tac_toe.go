@@ -97,16 +97,18 @@ func TicTacToe(board *[9]Mark, o TicTacToeOptions) ui.Element {
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.6).Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy)))
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && won == Blank {
-					board[i] = next
-					root.SetChanged()
-					if w, _ := winner(board); w != Blank {
-						sound.Play(sound.Success)
-					} else {
-						sound.Play(sound.Pop)
+				b.OnClick(func() {
+					if won == Blank {
+						board[i] = next
+						root.SetChanged()
+						if w, _ := winner(board); w != Blank {
+							sound.Play(sound.Success)
+						} else {
+							sound.Play(sound.Pop)
+						}
+						kit.Log("TicTacToe", "moved", "cell", i, "mark", next)
 					}
-					kit.Log("TicTacToe", "moved", "cell", i, "mark", next)
-				}
+				})
 			}
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if won != Blank {

@@ -155,12 +155,14 @@ func serviceNode(root ui.Element, s Service, x, y, w, h float32, i int, selected
 		})
 	})
 	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if b.Clicked() && !on {
-		*selected = s.Name
-		root.SetChanged()
-		sound.Play(sound.Select)
-		kit.Log("ServiceMap", "selected", "index", i)
-	}
+	b.OnClick(func() {
+		if !on {
+			*selected = s.Name
+			root.SetChanged()
+			sound.Play(sound.Select)
+			kit.Log("ServiceMap", "selected", "index", i)
+		}
+	})
 }
 
 // serviceCalls lists calls into and out of the pick.

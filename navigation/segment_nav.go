@@ -15,9 +15,9 @@ func SegmentNav(label string, r *ui.Router, pages []Page) ui.Element {
 	}
 	root := choice.Segments(label, names, &at)
 	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-	if root.Changed() {
+	root.OnChange(func() {
 		r.Push(pages[at].Path)
 		kit.Log("SegmentNav", "pushed", "index", at)
-	}
+	})
 	return root
 }

@@ -45,11 +45,11 @@ func MailSearch(query *MailQuery, o MailSearchOptions) ui.Element {
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				box.Style(s.BorderColor(box.AnimateColor("line", t.Border.Mix(t.Accent, unit(in.Focused())), ui.Snappy)))
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if in.Changed() {
+				in.OnChange(func() {
 					root.SetChanged()
 					sound.Play(sound.Tick)
 					kit.Log("MailSearch", "edited", "runes", utf8.RuneCountInString(query.Text)+utf8.RuneCountInString(query.From))
-				}
+				})
 			})
 		}
 		field("search", o.Search, &query.Text)

@@ -67,12 +67,14 @@ func DocTOC(items []Heading, active *int, o DocTOCOptions) ui.Element {
 					ui.Text(h.Title).Style(s.FontSize(t.Rem(0.8)), s.TextColor(b.AnimateColor("ink", ink, ui.Snappy)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*active = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("DocTOC", "active", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*active = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("DocTOC", "active", "index", i)
+					}
+				})
 			}
 		})
 	})

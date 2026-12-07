@@ -66,12 +66,14 @@ func Thumbs(label string, list []FileItem, zoom *float64, selected *int, o Thumb
 					ui.Text(f.Name).Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.TextAlign(style.Center), style.Width(style.Fill), style.SingleLine(true))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if tile.Clicked() && !on {
-					*selected = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Thumbs", "selected", "index", i)
-				}
+				tile.OnClick(func() {
+					if !on {
+						*selected = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Thumbs", "selected", "index", i)
+					}
+				})
 			}
 		})
 	})

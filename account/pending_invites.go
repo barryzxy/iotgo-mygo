@@ -81,12 +81,14 @@ func PendingInvites(invites *[]Invite, o PendingInvitesOptions) ui.Element {
 					}
 					send := outline(fmt.Sprintf(o.Label, o.Resend, inv.Email), text, mark, s.Palette.Text).Disabled(done)
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if send.Clicked() && !done {
-						(*invites)[i].Resent = true
-						root.SetChanged()
-						sound.Play(sound.Send)
-						kit.Log("PendingInvites", "resent", "index", i)
-					}
+					send.OnClick(func() {
+						if !done {
+							(*invites)[i].Resent = true
+							root.SetChanged()
+							sound.Play(sound.Send)
+							kit.Log("PendingInvites", "resent", "index", i)
+						}
+					})
 					cut := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Label, o.Revoke, inv.Email)).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).
 						Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state

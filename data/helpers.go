@@ -448,14 +448,14 @@ func slides(row ui.Element, i int) ui.Element {
 func menu(root, b ui.Element, component, label string, actions []Action, open *bool, pick func(i int)) {
 	c := ui.Current()
 	t := c.Theme()
-	if b.Clicked() {
+	b.OnClick(func() {
 		*open = !*open
 		root.SetChanged()
 		if *open {
 			sound.Play(sound.Open)
 		}
 		kit.Log(component, "toggled", "open", *open)
-	}
+	})
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if ui.PopoverBase(b, open, func(panel ui.Element) {
 		panel.Style(style.Margin(t.Space(1), 0, 0, 0)).Style(style.Width(t.Space(48))).Style(style.Padding(t.Space(1))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Background)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Style(style.Shadow(style.BoxShadow{X: 0, Y: t.Space(2), Blur: t.Space(6), Spread: 0, Color: kit.Shade(0.16)})).Style(style.Origin(1, 0)).Role(ui.RoleMenu).Label(label)

@@ -76,11 +76,11 @@ func ComposeWindow(value *Compose, o ComposeWindowOptions) (root, send ui.Elemen
 			})
 		})
 	})
-	if send.Clicked() {
+	send.OnClick(func() {
 		send.SetChanged()
 		root.SetChanged()
 		sound.Play(sound.Send)
 		kit.Log("ComposeWindow", "sent", "bodyRunes", utf8.RuneCountInString(value.Body))
-	}
+	})
 	return root, send
 }

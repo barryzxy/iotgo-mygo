@@ -76,11 +76,11 @@ func Seller(name string, rating float64, followed *bool, o SellerOptions) ui.Ele
 			})
 		})
 	})
-	if b.Clicked() {
+	b.OnClick(func() {
 		*followed = !*followed
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("Seller", "followed", "value", *followed)
-	}
+	})
 	return root
 }

@@ -53,21 +53,25 @@ func CallControls(state *CallState, o CallControlsOptions) ui.Element {
 			}
 			b := roundAction(control.label, mark, bg, ink).Checked(*control.value).Disabled(state.Ended)
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !state.Ended {
-				*control.value = !*control.value
-				root.SetChanged()
-				sound.Play(sound.Toggle)
-				kit.Log("CallControls", "toggled", "control", i, "on", *control.value)
-			}
+			b.OnClick(func() {
+				if !state.Ended {
+					*control.value = !*control.value
+					root.SetChanged()
+					sound.Play(sound.Toggle)
+					kit.Log("CallControls", "toggled", "control", i, "on", *control.value)
+				}
+			})
 		}
 		end := roundAction(o.End, "phone-off", s.Palette.Danger, s.Palette.AccentText).Disabled(state.Ended)
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if end.Clicked() && !state.Ended {
-			state.Ended = true
-			root.SetChanged()
-			sound.Play(sound.Toggle)
-			kit.Log("CallControls", "ended")
-		}
+		end.OnClick(func() {
+			if !state.Ended {
+				state.Ended = true
+				root.SetChanged()
+				sound.Play(sound.Toggle)
+				kit.Log("CallControls", "ended")
+			}
+		})
 	})
 	return root
 }

@@ -56,9 +56,9 @@ func BusinessHours(label string, week *[7]Hours, o BusinessHoursOptions) ui.Elem
 				// TODO(mygo 1.0): .Width(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Width(t.Space(36)), s.NoShrink(true)).Children(func() {
 					// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-					if choice.Switch(names[d], &h.Open).Changed() {
+					choice.Switch(names[d], &h.Open).OnChange(func() {
 						edit(d, "open")
-					}
+					})
 				})
 				if !h.Open {
 					// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0

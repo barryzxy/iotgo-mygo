@@ -92,12 +92,14 @@ func DailyReward(rewards []Reward, claimed *int, o DailyRewardOptions) ui.Elemen
 				})
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !all {
-				*claimed++
-				root.SetChanged()
-				sound.Play(sound.Success)
-				kit.Log("DailyReward", "claimed", "day", *claimed)
-			}
+			b.OnClick(func() {
+				if !all {
+					*claimed++
+					root.SetChanged()
+					sound.Play(sound.Success)
+					kit.Log("DailyReward", "claimed", "day", *claimed)
+				}
+			})
 		})
 	})
 	return root

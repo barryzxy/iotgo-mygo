@@ -99,16 +99,18 @@ func CookieBanner(consent *Consent, o CookieBannerOptions) ui.Element {
 						track(on, b.Hovered())
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && i > 0 {
-						flag := &consent.Analytics
-						if i == 2 {
-							flag = &consent.Marketing
+					b.OnClick(func() {
+						if i > 0 {
+							flag := &consent.Analytics
+							if i == 2 {
+								flag = &consent.Marketing
+							}
+							*flag = !*flag
+							root.SetChanged()
+							sound.Play(sound.Toggle)
+							kit.Log("CookieBanner", "toggled", "index", i, "on", *flag)
 						}
-						*flag = !*flag
-						root.SetChanged()
-						sound.Play(sound.Toggle)
-						kit.Log("CookieBanner", "toggled", "index", i, "on", *flag)
-					}
+					})
 				}
 			})
 		}).Key("settings")

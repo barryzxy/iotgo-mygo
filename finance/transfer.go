@@ -69,10 +69,10 @@ func Transfer(from, to string, amount *string, currency string, confirmed *bool,
 				// TODO(mygo 1.0): .FontSize(t.Rem(1.2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				in := ui.TextInput(amount).Label(o.Amount).Style(s.FontSize(t.Rem(1.2)), s.Grow(1)).Disabled(*confirmed)
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if in.Changed() {
+				in.OnChange(func() {
 					root.SetChanged()
 					kit.Log("Transfer", "edited", "runes", utf8.RuneCountInString(*amount))
-				}
+				})
 			})
 			value, err = strconv.ParseFloat(strings.TrimSpace(*amount), 64)
 			valid := err == nil && value > 0 && finite(value)
@@ -115,14 +115,16 @@ func Transfer(from, to string, amount *string, currency string, confirmed *bool,
 			})
 		})
 	})
-	if confirm.Clicked() && !*confirmed {
-		if err != nil || value <= 0 || !finite(value) {
-			panic("finance: Transfer confirmed an invalid amount")
+	confirm.OnClick(func() {
+		if !*confirmed {
+			if err != nil || value <= 0 || !finite(value) {
+				panic("finance: Transfer confirmed an invalid amount")
+			}
+			*confirmed = true
+			root.SetChanged()
+			sound.Play(sound.Send)
+			kit.Log("Transfer", "confirmed")
 		}
-		*confirmed = true
-		root.SetChanged()
-		sound.Play(sound.Send)
-		kit.Log("Transfer", "confirmed")
-	}
+	})
 	return root, confirm
 }

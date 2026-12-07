@@ -56,9 +56,9 @@ func NewFolder(name *string, o NewFolderOptions) (root, create ui.Element) {
 				return true
 			})
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if in.Changed() {
+			in.OnChange(func() {
 				root.SetChanged()
-			}
+			})
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			create = kit.Press(ui.ButtonBase().Label(o.Create).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius))).Disabled(!valid())
 			create.Style(style.Background(create.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(create.Hovered())), ui.Snappy))).Style(style.TextColor(style.Palette.AccentText)).

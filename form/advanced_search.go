@@ -60,12 +60,12 @@ func AdvancedSearch(fields []string, rules *[]Rule, o AdvancedSearchOptions) (ro
 		}
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
-			if button.Ghost(o.Add).Clicked() {
+			button.Ghost(o.Add).OnClick(func() {
 				*rules = append(*rules, Rule{Field: fields[0], Op: o.Operators[0]})
 				(*ids).add()
 				root.SetChanged()
 				kit.Log("AdvancedSearch", "add", "rules", len(*rules))
-			}
+			})
 			ui.Box().Style(s.Grow(1))
 			search = button.Solid(o.Search).Disabled(len(*rules) == 0)
 		})

@@ -65,12 +65,14 @@ func Estimate(points *int, o EstimateOptions) ui.Element {
 					kit.Numeric(text).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*points = value
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Estimate", "selected", "points", value)
-				}
+				b.OnClick(func() {
+					if !on {
+						*points = value
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Estimate", "selected", "points", value)
+					}
+				})
 			}
 		})
 	})

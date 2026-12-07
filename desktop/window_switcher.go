@@ -80,9 +80,11 @@ func WindowSwitcher(windows []SwitchWindow, current *int, o WindowSwitcherOption
 						})
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && !on {
-						pick(i)
-					}
+					b.OnClick(func() {
+						if !on {
+							pick(i)
+						}
+					})
 				}
 			})
 		})
@@ -98,9 +100,11 @@ func WindowSwitcher(windows []SwitchWindow, current *int, o WindowSwitcherOption
 				glyph("arrow-right", 12)
 			})
 		})
-		if next.Clicked() && len(windows) > 1 {
-			pick((*current + 1) % len(windows))
-		}
+		next.OnClick(func() {
+			if len(windows) > 1 {
+				pick((*current + 1) % len(windows))
+			}
+		})
 	})
 	return root, next
 }

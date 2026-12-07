@@ -71,16 +71,16 @@ func Metronome(label string, bpm *float64, playing *bool, o MetronomeOptions) ui
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Gap(t.Space(2))).Children(func() {
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).Changed() {
+			button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).OnChange(func() {
 				root.SetChanged()
 				kit.Log("Metronome", "toggled", "playing", *playing)
 				count()
-			}
+			})
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if choice.Stepper(o.Tempo, bpm, o.Min, o.Max, 1, choice.StepperOptions{Format: o.Format}).Changed() {
+			choice.Stepper(o.Tempo, bpm, o.Min, o.Max, 1, choice.StepperOptions{Format: o.Format}).OnChange(func() {
 				root.SetChanged()
 				count()
-			}
+			})
 		})
 		const swing = 25
 		var turn float64

@@ -67,12 +67,14 @@ func Returns(items []Product, currency string, reasons []string, selected *int, 
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*selected = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Returns", "selected", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*selected = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Returns", "selected", "index", i)
+					}
+				})
 			}
 		})
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -105,12 +107,14 @@ func Returns(items []Product, currency string, reasons []string, selected *int, 
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*reason = r
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Returns", "reason", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*reason = r
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Returns", "reason", "index", i)
+					}
+				})
 			}
 		})
 	})

@@ -75,12 +75,14 @@ func Watchlist(items []WatchItem, currency string, selected *int, o WatchlistOpt
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if row.Clicked() && !on {
-					*selected = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Watchlist", "selected", "index", i)
-				}
+				row.OnClick(func() {
+					if !on {
+						*selected = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Watchlist", "selected", "index", i)
+					}
+				})
 			}
 		})
 	})

@@ -94,11 +94,11 @@ func LockScreen(user string, password *string, check func(string) bool, unlocked
 		field.Style(s.Translate(field.AnimateTo("shake", t.Space(3)*unit(kick), ui.Bouncy), 0)).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			in = ui.TextInputBase(password).Placeholder(o.Password).Password(true).Label(o.Password).Style(s.FontSize(t.Rem(0.86)), s.Grow(1), s.MinWidth(0))
-			if in.Changed() {
+			in.OnChange(func() {
 				*wrong = false
 				root.SetChanged()
 				kit.Log("LockScreen", "typed", "runes", utf8.RuneCountInString(*password))
-			}
+			})
 			enter = kit.Press(ui.ButtonBase().Label(o.Unlock).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999)).Disabled(*password == ""))
 			enter.Style(s.Background(enter.AnimateColor("bg", t.Accent.Mix(t.Text, 0.12*unit(enter.Hovered())), ui.Snappy)))
 			enter.Children(func() { glyph("arrow-right", 14).Style(s.TextColor(s.Palette.AccentText)) })

@@ -111,9 +111,9 @@ func SettingsPage(category *string, cats []SettingsCategory, o SettingsPageOptio
 			field := input.SearchField(query, input.SearchFieldOptions{Placeholder: o.SearchPlaceholder})
 			field.Label(o.SearchLabel)
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if field.Changed() {
+			field.OnChange(func() {
 				root.SetChanged()
-			}
+			})
 			// The list scrolls on its own: eight categories already stand taller than
 			// a short window, and a page that grows past its frame hides the rest.
 			layout.ScrollArea(layout.ScrollAreaOptions{}, func() {

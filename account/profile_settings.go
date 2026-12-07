@@ -102,13 +102,15 @@ func ProfileSettings(profile *Profile, o ProfileSettingsOptions) (root, save ui.
 			})
 			save = primary(o.Save, "check").Disabled(!valid)
 		})
-		if save.Clicked() && valid {
-			*saved = true
-			save.SetChanged()
-			root.SetChanged()
-			sound.Play(sound.Success)
-			kit.Log("ProfileSettings", "saved", "bioRunes", used)
-		}
+		save.OnClick(func() {
+			if valid {
+				*saved = true
+				save.SetChanged()
+				root.SetChanged()
+				sound.Play(sound.Success)
+				kit.Log("ProfileSettings", "saved", "bioRunes", used)
+			}
+		})
 	})
 	return root, save
 }

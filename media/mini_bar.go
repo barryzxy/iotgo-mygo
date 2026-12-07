@@ -37,9 +37,9 @@ func MiniBar(track Track, playing *bool, pos time.Duration, o MiniBarOptions) ui
 				kit.Muted(track.Artist).Style(s.SingleLine(true), s.FontSize(t.Rem(0.8)))
 			})
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).Style(s.AlignSelf(s.Center)).Changed() {
+			button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).Style(s.AlignSelf(s.Center)).OnChange(func() {
 				root.SetChanged()
-			}
+			})
 		})
 		// TODO(mygo 1.0): .Height(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		line := ui.Box().Style(s.Height(t.Space(0.5)), s.Background(s.Palette.Accent))

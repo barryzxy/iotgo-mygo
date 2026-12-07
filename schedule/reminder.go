@@ -56,12 +56,14 @@ func Reminder(choice *string, options []string, o ReminderOptions) ui.Element {
 						ui.Text(option).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true))
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && *choice != option {
-						*choice = option
-						root.SetChanged()
-						sound.Play(sound.Select)
-						kit.Log("Reminder", "selected", "option", option)
-					}
+					b.OnClick(func() {
+						if *choice != option {
+							*choice = option
+							root.SetChanged()
+							sound.Play(sound.Select)
+							kit.Log("Reminder", "selected", "option", option)
+						}
+					})
 				}
 			})
 		})

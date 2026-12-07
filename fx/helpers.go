@@ -119,12 +119,12 @@ func taps(root ui.Element, name string, cue sound.Cue, life time.Duration) []tap
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	list := ui.Local(root, "crychic.taps", func() []tap { return nil })
 	now := c.Now()
-	if root.Clicked() {
+	root.OnClick(func() {
 		x, y, _ := root.PointerPosition()
 		*list = append(*list, tap{x: x, y: y, at: now})
 		sound.Play(cue)
 		kit.Log(name, "tap", "count", len(*list))
-	}
+	})
 	*list = slices.DeleteFunc(*list, func(t tap) bool { return now.Sub(t.at) >= life })
 	if c.Preferences().ReduceMotion {
 		*list = nil

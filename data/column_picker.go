@@ -46,12 +46,12 @@ func ColumnPicker(label string, order *[]string, hidden *ui.Selection[string]) u
 				ui.Icon(icon.Must("grip-vertical")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 				on := !hidden.Has(name)
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if checkbox(name, &on, false).Changed() {
+				checkbox(name, &on, false).OnChange(func() {
 					toggle(hidden, name)
 					root.SetChanged()
 					sound.Play(sound.Toggle)
 					kit.Log("ColumnPicker", "shown", "index", i, "on", on)
-				}
+				})
 				// TODO(mygo 1.0): .Opacity(0.5 + 0.5*unit(on)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(name).Style(s.Grow(1), s.SingleLine(true), s.Opacity(0.5+0.5*unit(on)))
 			})

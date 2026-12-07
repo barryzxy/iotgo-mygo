@@ -90,16 +90,18 @@ func PollMessage(question string, options []string, votes *[]int, chosen *int, o
 				kit.Numeric(strconv.Itoa(pct)+"%").Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.TextMuted))
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && i != *chosen {
-				if *chosen >= 0 {
-					(*votes)[*chosen]--
+			b.OnClick(func() {
+				if i != *chosen {
+					if *chosen >= 0 {
+						(*votes)[*chosen]--
+					}
+					(*votes)[i]++
+					*chosen = i
+					root.SetChanged()
+					sound.Play(sound.Select)
+					kit.Log("PollMessage", "voted", "index", i)
 				}
-				(*votes)[i]++
-				*chosen = i
-				root.SetChanged()
-				sound.Play(sound.Select)
-				kit.Log("PollMessage", "voted", "index", i)
-			}
+			})
 		}
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(fmt.Sprintf(o.Total, total)).Style(s.FontSize(t.Rem(0.8))).ContentTransition(ui.ContentTransition{})

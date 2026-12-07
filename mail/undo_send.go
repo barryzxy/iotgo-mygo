@@ -50,12 +50,14 @@ func UndoSend(visible *bool, o UndoSendOptions) ui.Element {
 			})
 		})
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if undo.Clicked() && *visible {
-			*visible = false
-			root.SetChanged()
-			sound.Play(sound.Close)
-			kit.Log("UndoSend", "undone")
-		}
+		undo.OnClick(func() {
+			if *visible {
+				*visible = false
+				root.SetChanged()
+				sound.Play(sound.Close)
+				kit.Log("UndoSend", "undone")
+			}
+		})
 	})
 	return root
 }

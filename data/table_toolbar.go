@@ -50,16 +50,16 @@ func TableToolbar(label string, query *string, d *Density, o TableToolbarOptions
 	root.Children(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if ui.SearchField(query).Label(o.Search).Style(s.Grow(1)).Changed() {
+		ui.SearchField(query).Label(o.Search).Style(s.Grow(1)).OnChange(func() {
 			root.SetChanged()
 			kit.Log("TableToolbar", "searched", "length", len([]rune(*query)))
-		}
+		})
 		filters = tool(o.Filters, "list-filter")
 		columns = tool(o.Columns, "columns-3")
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if DensitySwitch(o.Density, d, DensitySwitchOptions{Names: o.Densities}).Changed() {
+		DensitySwitch(o.Density, d, DensitySwitchOptions{Names: o.Densities}).OnChange(func() {
 			root.SetChanged()
-		}
+		})
 	})
 	return root, filters, columns
 }

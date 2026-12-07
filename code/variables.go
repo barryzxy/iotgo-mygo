@@ -102,12 +102,12 @@ func variableRows(root ui.Element, vars []Variable, depth int) {
 				})
 			})
 		})
-		if btn.Clicked() {
+		btn.OnClick(func() {
 			*open = !*open
 			root.SetChanged()
 			sound.Play(sound.Toggle)
 			kit.Log("Variables", "open", *open, "depth", depth)
-		}
+		})
 	}
 }
 

@@ -72,12 +72,14 @@ func ImageFiles(label string, images []ImageFile, selected *int) ui.Element {
 				})
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if tile.Clicked() && !on {
-				*selected = i
-				root.SetChanged()
-				sound.Play(sound.Select)
-				kit.Log("ImageFiles", "selected", "index", i)
-			}
+			tile.OnClick(func() {
+				if !on {
+					*selected = i
+					root.SetChanged()
+					sound.Play(sound.Select)
+					kit.Log("ImageFiles", "selected", "index", i)
+				}
+			})
 		}
 	})
 	return root

@@ -59,13 +59,13 @@ func PresetRange(label string, start, end *time.Time, o PresetRangeOptions) ui.E
 	}
 	return root.Children(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if choice.Segments(label, labels, &pick).Changed() {
+		choice.Segments(label, labels, &pick).OnChange(func() {
 			if *custom = pick == len(o.Presets); !*custom {
 				*start, *end = onDay(today.AddDate(0, 0, 1-o.Presets[pick].Days), *start), onDay(today, *end)
 			}
 			root.SetChanged()
 			kit.Log("PresetRange", "picked", "index", pick)
-		}
+		})
 		if pick == len(o.Presets) {
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0

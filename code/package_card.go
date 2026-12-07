@@ -88,8 +88,8 @@ func PackageCard(p Package, o PackageCardOptions) (root, copy ui.Element) {
 			copy = copyButton(o.Copy, cmd)
 		})
 	})
-	if copy.Clicked() {
+	copy.OnClick(func() {
 		kit.Log("PackageCard", "copied")
-	}
+	})
 	return root, copy
 }

@@ -48,12 +48,14 @@ func MasterDetail(label string, items []string, chosen *int, detail func(i int),
 				b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.14), unit(on)), ui.Snappy))).
 					Children(func() { ui.Text(it).Style(s.SingleLine(true)) })
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*chosen = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("MasterDetail", "chose", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*chosen = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("MasterDetail", "chose", "index", i)
+					}
+				})
 			}
 		})
 		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

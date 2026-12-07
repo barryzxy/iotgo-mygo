@@ -33,9 +33,9 @@ func CodeBlock(lang, code string, o CodeBlockOptions) (root, copy ui.Element) {
 		codeHeader(o.Title, lang, func() { copy = button.CopyButton(o.Copy, code) })
 		codeBody(lang, code, true, nil, nil)
 	})
-	if copy.Clicked() {
+	copy.OnClick(func() {
 		root.SetChanged()
 		kit.Log("CodeBlock", "copied", "runes", utf8.RuneCountInString(code))
-	}
+	})
 	return root, copy
 }

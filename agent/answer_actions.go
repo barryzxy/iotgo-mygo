@@ -33,11 +33,11 @@ func AnswerActions(text string, vote *int, o AnswerActionsOptions) (root, copy, 
 		like = round(o.Like, "thumbs-up").Checked(*vote == 1)
 		dislike = round(o.Dislike, "thumbs-down").Checked(*vote == -1)
 	})
-	if retry.Clicked() {
+	retry.OnClick(func() {
 		root.SetChanged()
 		sound.Play(sound.Pop)
 		kit.Log("AnswerActions", "retry")
-	}
+	})
 	pick := func(v int, name string) {
 		if *vote == v {
 			*vote = 0
@@ -48,12 +48,12 @@ func AnswerActions(text string, vote *int, o AnswerActionsOptions) (root, copy, 
 		sound.Play(sound.Pop)
 		kit.Log("AnswerActions", name, "vote", *vote)
 	}
-	if like.Clicked() {
+	like.OnClick(func() {
 		pick(1, "like")
-	}
-	if dislike.Clicked() {
+	})
+	dislike.OnClick(func() {
 		pick(-1, "dislike")
-	}
+	})
 	up, down := s.Palette.TextMuted, s.Palette.TextMuted
 	if *vote == 1 {
 		up = s.Palette.Accent

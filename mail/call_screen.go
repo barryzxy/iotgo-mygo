@@ -78,12 +78,14 @@ func CallScreen(caller string, started time.Time, ended *bool, o CallScreenOptio
 		kit.Numeric(clock(elapsed)).Style(style.FontSize(t.Rem(1.4)), style.FontWeight(style.Bold), style.Padding(t.Space(1), 0, t.Space(3), 0))
 		end := roundAction(o.End, "phone-off", style.Palette.Danger, style.Palette.AccentText).Disabled(*ended)
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if end.Clicked() && !*ended {
-			*ended = true
-			root.SetChanged()
-			sound.Play(sound.Close)
-			kit.Log("CallScreen", "ended", "seconds", int64(elapsed.Seconds()))
-		}
+		end.OnClick(func() {
+			if !*ended {
+				*ended = true
+				root.SetChanged()
+				sound.Play(sound.Close)
+				kit.Log("CallScreen", "ended", "seconds", int64(elapsed.Seconds()))
+			}
+		})
 	})
 	return root
 }

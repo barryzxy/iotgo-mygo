@@ -65,12 +65,14 @@ func Folders(folders []Folder, selected *string) ui.Element {
 				})
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if r.Clicked() && !on {
-				*selected = folder.ID
-				root.SetChanged()
-				sound.Play(sound.Select)
-				kit.Log("Folders", "selected", "index", i)
-			}
+			r.OnClick(func() {
+				if !on {
+					*selected = folder.ID
+					root.SetChanged()
+					sound.Play(sound.Select)
+					kit.Log("Folders", "selected", "index", i)
+				}
+			})
 		}
 	})
 	return root

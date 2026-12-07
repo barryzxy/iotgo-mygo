@@ -27,9 +27,9 @@ func ToggleLegend(label string, labels []string, series []Series, hidden *[]bool
 		chart := lines(label, labels, series, at, look{curve: mc.CurveMonotone, h: o.Height, format: o.Format,
 			comp: "ToggleLegend", off: off})
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if chart.Changed() {
+		chart.OnChange(func() {
 			root.SetChanged()
-		}
+		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Wrap(true), style.Gap(t.Space(2))).Children(func() {
 			for s, sr := range series {

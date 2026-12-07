@@ -63,12 +63,14 @@ func ProjectHeader(name string, tab *string, tabs []string, o ProjectHeaderOptio
 						ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(0.5)), s.Radius(999), s.Background(line))
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && !on {
-						*tab = item
-						root.SetChanged()
-						sound.Play(sound.Select)
-						kit.Log("ProjectHeader", "tab", "tab", *tab)
-					}
+					b.OnClick(func() {
+						if !on {
+							*tab = item
+							root.SetChanged()
+							sound.Play(sound.Select)
+							kit.Log("ProjectHeader", "tab", "tab", *tab)
+						}
+					})
 				}
 			})
 		})

@@ -140,12 +140,14 @@ func RegionSelect(countries []Country, country, region *string, o RegionSelectOp
 					ui.Text(name).Style(s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(t.AccentText, unit(on))), s.NoShrink(true), s.MaxWidth(t.Space(48)), s.SingleLine(true))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*region = name
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("RegionSelect", "region", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*region = name
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("RegionSelect", "region", "index", i)
+					}
+				})
 			}
 		})
 	})

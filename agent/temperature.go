@@ -49,9 +49,9 @@ func Temperature(value *float64, o TemperatureOptions) ui.Element {
 		s := ui.Slider(value, 0, 1).Label(o.Label).Style(style.Width(style.Fill))
 		released(s, "Temperature", *value)
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.Changed() {
+		s.OnChange(func() {
 			root.SetChanged()
-		}
+		})
 		ui.Row().Style(style.Width(style.Fill)).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Precise).Style(style.FontSize(t.Rem(0.75)), style.Grow(1))

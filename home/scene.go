@@ -67,17 +67,19 @@ func Scene(scenes []SceneItem, active *string, o SceneOptions) ui.Element {
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !full {
-					if o.Runs != nil {
-						*o.Runs++
+				b.OnClick(func() {
+					if !full {
+						if o.Runs != nil {
+							*o.Runs++
+						}
+						sound.Play(sound.Tap)
+						kit.Log("Scene", "ran", "index", i)
+						if !on {
+							*active = s.Name
+							root.SetChanged()
+						}
 					}
-					sound.Play(sound.Tap)
-					kit.Log("Scene", "ran", "index", i)
-					if !on {
-						*active = s.Name
-						root.SetChanged()
-					}
-				}
+				})
 			}
 		})
 	})

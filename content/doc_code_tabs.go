@@ -62,12 +62,14 @@ func DocCodeTabs(samples []CodeSample, picked *int, o DocCodeTabsOptions) (root,
 							})
 						})
 						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-						if b.Clicked() && !on {
-							*picked = i
-							root.SetChanged()
-							sound.Play(sound.Select)
-							kit.Log("DocCodeTabs", "picked", "index", i)
-						}
+						b.OnClick(func() {
+							if !on {
+								*picked = i
+								root.SetChanged()
+								sound.Play(sound.Select)
+								kit.Log("DocCodeTabs", "picked", "index", i)
+							}
+						})
 					}
 				})
 			})

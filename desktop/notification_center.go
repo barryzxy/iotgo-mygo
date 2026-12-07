@@ -60,10 +60,10 @@ func NotificationCenter(notes []DesktopNote, o NotificationCenterOptions) (root,
 				// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Clear).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(30)), s.SingleLine(true))
 			})
-			if clear.Clicked() {
+			clear.OnClick(func() {
 				sound.Play(sound.Delete)
 				kit.Log("NotificationCenter", "cleared", "count", len(notes))
-			}
+			})
 		})
 		if len(notes) == 0 {
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

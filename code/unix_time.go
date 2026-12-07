@@ -121,11 +121,11 @@ func UnixTime(label string, epoch *int64, o UnixTimeOptions) (root, now ui.Eleme
 			})
 		})
 	})
-	if now.Clicked() {
+	now.OnClick(func() {
 		v := c.Now().Unix()
 		*epochText, *dateText = strconv.FormatInt(v, 10), timeUnix(v, layout)
 		set(v, "now")
-	}
+	})
 	return root, now
 }
 

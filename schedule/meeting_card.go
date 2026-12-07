@@ -60,12 +60,14 @@ func MeetingCard(title string, when time.Time, attendees []string, joined *bool,
 				})
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !*joined {
-				*joined = true
-				root.SetChanged()
-				sound.Play(sound.Tap)
-				kit.Log("MeetingCard", "joined", "people", len(attendees))
-			}
+			b.OnClick(func() {
+				if !*joined {
+					*joined = true
+					root.SetChanged()
+					sound.Play(sound.Tap)
+					kit.Log("MeetingCard", "joined", "people", len(attendees))
+				}
+			})
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -103,9 +103,9 @@ func Comments(comments *[]Comment, draft *string, o CommentsOptions) (root, send
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				field.Style(s.BorderColor(field.AnimateColor("line", t.Border.Mix(t.Accent, unit(in.Focused())), ui.Snappy)))
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if in.Changed() {
+				in.OnChange(func() {
 					root.SetChanged()
-				}
+				})
 			})
 			empty := strings.TrimSpace(*draft) == ""
 			send = kit.Press(ui.ButtonBase().Label(o.Send).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.

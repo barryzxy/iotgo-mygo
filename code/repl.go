@@ -82,9 +82,9 @@ func REPL(label string, history *[]REPLLine, draft *string, o REPLOptions) (root
 				return false
 			})
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if in.Changed() {
+			in.OnChange(func() {
 				root.SetChanged()
-			}
+			})
 			send = kit.Press(ui.ButtonBase().Label(o.Run).Tooltip(o.Run).Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).
 				Disabled(strings.TrimSpace(*draft) == "")
 			send.Style(s.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText)).
@@ -111,9 +111,11 @@ func REPL(label string, history *[]REPLLine, draft *string, o REPLOptions) (root
 		run(*pending)
 		*pending = ""
 	}
-	if send.Clicked() && strings.TrimSpace(*draft) != "" {
-		run(strings.TrimSpace(*draft))
-		*draft = ""
-	}
+	send.OnClick(func() {
+		if strings.TrimSpace(*draft) != "" {
+			run(strings.TrimSpace(*draft))
+			*draft = ""
+		}
+	})
 	return root, send
 }

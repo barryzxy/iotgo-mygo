@@ -95,12 +95,14 @@ func MediaGrid(label string, items []MediaItem, picked *int, o MediaGridOptions)
 						})
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if tile.Clicked() && i != *picked {
-						*picked = i
-						root.SetChanged()
-						sound.Play(sound.Tap)
-						kit.Log("MediaGrid", "picked", "index", i)
-					}
+					tile.OnClick(func() {
+						if i != *picked {
+							*picked = i
+							root.SetChanged()
+							sound.Play(sound.Tap)
+							kit.Log("MediaGrid", "picked", "index", i)
+						}
+					})
 				}
 			}).Key(r)
 		}

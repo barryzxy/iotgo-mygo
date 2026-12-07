@@ -77,12 +77,14 @@ func PermissionPrompt(app, resource string, access *Access, o PermissionPromptOp
 					ui.Text(label).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(fg), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*access = a
-					root.SetChanged()
-					sound.Play(sound.Tap)
-					kit.Log("PermissionPrompt", "answered", "allowed", a == Allowed)
-				}
+				b.OnClick(func() {
+					if !on {
+						*access = a
+						root.SetChanged()
+						sound.Play(sound.Tap)
+						kit.Log("PermissionPrompt", "answered", "allowed", a == Allowed)
+					}
+				})
 			}
 		}).Key("answers")
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

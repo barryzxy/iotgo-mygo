@@ -64,11 +64,11 @@ func Balance(amount float64, currency string, hidden *bool, o BalanceOptions) ui
 			kit.Muted(o.Change).Style(s.FontSize(t.Rem(0.8)), s.Width(s.Fill), s.Wrap(true))
 		}
 	})
-	if b.Clicked() {
+	b.OnClick(func() {
 		*hidden = !*hidden
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("Balance", "visibility", "hidden", *hidden)
-	}
+	})
 	return root
 }

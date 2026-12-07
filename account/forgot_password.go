@@ -31,21 +31,23 @@ func ForgotPassword(email *string, o ForgotPasswordOptions) (root, send ui.Eleme
 		head("key-round", o.Title, o.Subtitle)
 		in := field(o.Email, "mail", email, false)
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if in.Changed() {
+		in.OnChange(func() {
 			*sent = false
 			root.SetChanged()
-		}
+		})
 		send = primary(o.Send, "send").Style(s.Width(s.Fill)).Disabled(!validEmail(*email))
 		if *sent {
 			note("mail-check", o.Sent, s.Palette.Success).Key("sent")
 		}
 	})
-	if send.Clicked() && validEmail(*email) {
-		*sent = true
-		send.SetChanged()
-		root.SetChanged()
-		sound.Play(sound.Send)
-		kit.Log("ForgotPassword", "sent")
-	}
+	send.OnClick(func() {
+		if validEmail(*email) {
+			*sent = true
+			send.SetChanged()
+			root.SetChanged()
+			sound.Play(sound.Send)
+			kit.Log("ForgotPassword", "sent")
+		}
+	})
 	return root, send
 }

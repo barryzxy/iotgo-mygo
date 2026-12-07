@@ -128,12 +128,14 @@ func Traces(spans []Span, selected *string, o TracesOptions) ui.Element {
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*selected = s.ID
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Traces", "selected", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*selected = s.ID
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Traces", "selected", "index", i)
+					}
+				})
 			}
 		})
 	})

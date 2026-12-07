@@ -49,10 +49,10 @@ func QuickEvent(title *string, created *bool, o QuickEventOptions) (root, create
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			field.Style(s.BorderColor(field.AnimateColor("line", t.Border.Mix(t.Accent, unit(in.Focused())), ui.Snappy)))
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if in.Changed() {
+			in.OnChange(func() {
 				*created = false
 				root.SetChanged()
-			}
+			})
 			create = kit.Press(ui.ButtonBase().Label(o.Create).Style(s.NoShrink(true), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.TextColor(s.Palette.
 				AccentText)).Disabled(empty)).Key("create")
 			create.Style(s.Background(create.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(create.Hovered())), ui.Snappy)))

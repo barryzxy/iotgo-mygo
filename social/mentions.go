@@ -52,9 +52,9 @@ func Mentions(text *string, users []User, selected *string, o MentionsOptions) u
 				in.Focus().SetTextSelection(*pendingCaret, *pendingCaret)
 				*pendingCaret = -1
 			}
-			if in.Changed() {
+			in.OnChange(func() {
 				root.SetChanged()
-			}
+			})
 		})
 		// The token runs from the last @ to the caret.
 		runes := []rune(*text)

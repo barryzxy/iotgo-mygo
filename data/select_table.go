@@ -44,7 +44,7 @@ func SelectTable(label string, cols []Column, n int, chosen *ui.Selection[int], 
 		head(root, "SelectTable", cols, nil, func() {
 			all := n > 0 && count == n
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if checkbox(o.All, &all, count > 0 && count < n).Changed() {
+			checkbox(o.All, &all, count > 0 && count < n).OnChange(func() {
 				for i := range n {
 					if all {
 						chosen.Add(i)
@@ -53,16 +53,16 @@ func SelectTable(label string, cols []Column, n int, chosen *ui.Selection[int], 
 					}
 				}
 				changed("all", "on", all)
-			}
+			})
 		})
 		body(root, list, n, o.Height, func(i int) {
 			on := chosen.Has(i)
 			line(hovered(on), cols, func() {
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if checkbox(fmt.Sprintf(o.Row, i+1), &on, false).Changed() {
+				checkbox(fmt.Sprintf(o.Row, i+1), &on, false).OnChange(func() {
 					toggle(chosen, i)
 					changed("row", "index", i, "on", on)
-				}
+				})
 			}, func(col int) { cell(i, col) })
 		})
 	})

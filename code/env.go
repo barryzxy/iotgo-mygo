@@ -81,11 +81,11 @@ func Env(label string, vars []EnvVar, shown *bool, o EnvOptions) ui.Element {
 			}
 		})
 	})
-	if toggle.Clicked() {
+	toggle.OnClick(func() {
 		*shown = !*shown
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("Env", "shown", "on", *shown)
-	}
+	})
 	return root
 }

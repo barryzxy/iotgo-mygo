@@ -32,8 +32,8 @@ func TypeToConfirm(name string, typed *string, o TypeToConfirmOptions) (root, co
 		edited(root, ui.TextInput(typed).Label(prompt).Style(s.Width(s.Fill)))
 		confirm = button.Destructive(o.Action).Disabled(*typed != name)
 	})
-	if confirm.Clicked() {
+	confirm.OnClick(func() {
 		kit.Log("TypeToConfirm", "confirmed")
-	}
+	})
 	return root, confirm
 }

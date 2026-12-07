@@ -75,11 +75,11 @@ func Geofence(center Point, radius *float64, o GeofenceOptions) ui.Element {
 			kit.Muted(span(o.Min, o.Imperial, o.Units)).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true), s.MaxWidth(t.Space(16)), s.SingleLine(true))
 			sl := ui.Slider(radius, o.Min, o.Max).Step(o.Step).Label(o.Label).Style(s.Grow(1), s.MinWidth(0))
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if sl.Changed() {
+			sl.OnChange(func() {
 				root.SetChanged()
 				sound.Play(sound.Tick)
 				kit.Log("Geofence", "radius", "meters", int(math.Round(*radius)))
-			}
+			})
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .MaxWidth(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(span(o.Max, o.Imperial, o.Units)).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true), s.MaxWidth(t.Space(16)), s.SingleLine(true))

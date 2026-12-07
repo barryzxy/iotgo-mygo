@@ -77,7 +77,7 @@ func VirtualList(label string, n int, chosen *int, row func(i int), o VirtualLis
 			kit.Arrive(r, s.Transform{Y: t.Space(2)}, 0).Children(func() { row(i) })
 		}).Label(label).Style(s.Grow(1))
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if l.Changed() {
+		l.OnChange(func() {
 			root.SetChanged()
 			sound.Play(sound.Select)
 			// chosen may be nil, so the index is only read when there is one.
@@ -86,7 +86,7 @@ func VirtualList(label string, n int, chosen *int, row func(i int), o VirtualLis
 			} else {
 				kit.Log("VirtualList", "moved")
 			}
-		}
+		})
 	})
 	return root
 }

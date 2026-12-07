@@ -91,12 +91,14 @@ func LevelPick(levels []Level, picked *int, o LevelPickOptions) ui.Element {
 					stars(l.Stars, t.Space(2.5), s.Palette.Warning)
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on && !l.Locked {
-					*picked = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("LevelPick", "picked", "index", i)
-				}
+				b.OnClick(func() {
+					if !on && !l.Locked {
+						*picked = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("LevelPick", "picked", "index", i)
+					}
+				})
 			}
 		})
 	})

@@ -56,12 +56,14 @@ func SnapLayouts(picked *Snap, o SnapLayoutsOptions) ui.Element {
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					b.Style(s.Background(b.AnimateColor("bg", t.Border.Mix(s.Palette.Accent.Alpha(0.5), unit(b.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy)))
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && !on {
-						*picked = Snap{li, zi}
-						root.SetChanged()
-						sound.Play(sound.Select)
-						kit.Log("SnapLayouts", "picked", "layout", li, "zone", zi)
-					}
+					b.OnClick(func() {
+						if !on {
+							*picked = Snap{li, zi}
+							root.SetChanged()
+							sound.Play(sound.Select)
+							kit.Log("SnapLayouts", "picked", "layout", li, "zone", zi)
+						}
+					})
 				}
 			})
 		}

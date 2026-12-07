@@ -46,11 +46,11 @@ func Newsletter(email *string, sent *bool, o NewsletterOptions) (root, send ui.E
 		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			in := emailField(o.Label, email)
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if in.Changed() {
+			in.OnChange(func() {
 				*sent = false
 				root.SetChanged()
 				kit.Log("Newsletter", "edited", "runes", utf8.RuneCountInString(*email))
-			}
+			})
 			ok := validEmail(*email) && !*sent
 			send = action(o.Send, "arrow-right", true, t.Space(60)).Disabled(!ok).Key("send")
 			// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })

@@ -19,10 +19,10 @@ func NoteInput(value *string, placeholder string) ui.Element {
 		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		in := ui.TextAreaBase(value).Style(s.Width(s.Fill), s.Height(s.Fill), s.Padding(t.Space(3)))
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if in.Changed() {
+		in.OnChange(func() {
 			root.SetChanged()
 			sound.Play(sound.Tick)
-		}
+		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if *value == "" {
 			// TODO(mygo 1.0): .Left(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

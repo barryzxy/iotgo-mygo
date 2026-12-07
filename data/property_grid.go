@@ -61,11 +61,11 @@ func PropertyGrid(label string, props []Property) ui.Element {
 				default:
 					panic(fmt.Sprintf("data: PropertyGrid %q cannot edit %T", label, p.Value))
 				}
-				if e.Changed() {
+				e.OnChange(func() {
 					root.SetChanged()
 					sound.Play(sound.Tick)
 					kit.Log("PropertyGrid", "edited", "index", i)
-				}
+				})
 			})
 		}
 	})

@@ -53,12 +53,12 @@ func UploadButtonRow(action *UploadAction, o UploadButtonRowOptions) (root, uplo
 				ui.Text(o.Upload).Style(s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
-		if upload.Clicked() {
+		upload.OnClick(func() {
 			*action = UploadFiles
 			root.SetChanged()
 			sound.Play(sound.Open)
 			kit.Log("UploadButtonRow", "upload")
-		}
+		})
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		newMenu = kit.Press(ui.ButtonBase().Label(o.New).Style(s.Padding(t.Space(1.5), t.Space(2.5), t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)))
 		newMenu.Style(s.Background(newMenu.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(newMenu.Hovered())), ui.Snappy)))

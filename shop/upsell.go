@@ -80,12 +80,14 @@ func Upsell(label string, products []Product, currency string, added *[]bool, o 
 					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					money(p.Price, currency).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.85)), style.Padding(0, t.Space(2)))
 				})
-				if b.Clicked() && !on && p.Stock > 0 {
-					(*added)[i] = true
-					root.SetChanged()
-					sound.Play(sound.Pop)
-					kit.Log("Upsell", "added", "index", i)
-				}
+				b.OnClick(func() {
+					if !on && p.Stock > 0 {
+						(*added)[i] = true
+						root.SetChanged()
+						sound.Play(sound.Pop)
+						kit.Log("Upsell", "added", "index", i)
+					}
+				})
 			}
 		})
 	})

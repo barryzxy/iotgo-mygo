@@ -48,9 +48,9 @@ func Wizard(steps []string, current *int, page func(i int), o WizardOptions) (ro
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Justify(s.End), s.Gap(t.Space(2))).Children(func() {
-			if button.Ghost(o.Back).Disabled(at == 0).Clicked() {
+			button.Ghost(o.Back).Disabled(at == 0).OnClick(func() {
 				move(-1)
-			}
+			})
 			if at < len(steps)-1 {
 				kit.Click(primary(o.Next), sound.Tap, func() {
 					move(1)

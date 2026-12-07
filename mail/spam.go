@@ -57,12 +57,14 @@ func Spam(spam *bool, o SpamOptions) ui.Element {
 			})
 		})
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if b.Clicked() && *spam {
-			*spam = false
-			root.SetChanged()
-			sound.Play(sound.Tap)
-			kit.Log("Spam", "notSpam")
-		}
+		b.OnClick(func() {
+			if *spam {
+				*spam = false
+				root.SetChanged()
+				sound.Play(sound.Tap)
+				kit.Log("Spam", "notSpam")
+			}
+		})
 	})
 	return root
 }

@@ -55,12 +55,14 @@ func FileGrid(label string, list []FileItem, selected *int, o FileGridOptions) u
 				}
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if tile.Clicked() && !on {
-				*selected = i
-				root.SetChanged()
-				sound.Play(sound.Select)
-				kit.Log("FileGrid", "selected", "index", i)
-			}
+			tile.OnClick(func() {
+				if !on {
+					*selected = i
+					root.SetChanged()
+					sound.Play(sound.Select)
+					kit.Log("FileGrid", "selected", "index", i)
+				}
+			})
 		}
 	})
 	return root

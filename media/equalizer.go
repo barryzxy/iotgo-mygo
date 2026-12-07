@@ -83,10 +83,10 @@ func Equalizer(label string, bands []string, gains []float64, o EqualizerOptions
 					s := choice.VerticalSlider(bands[i], &gains[i], -o.Range, o.Range,
 						choice.VerticalSliderOptions{Height: o.Height, Step: o.Step})
 					// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-					if s.Changed() {
+					s.OnChange(func() {
 						root.SetChanged()
 						kit.Log("Equalizer", "changed", "band", i)
-					}
+					})
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(bands[i]).Style(style.FontSize(t.Rem(0.75)), style.SingleLine(true))
 				}).Key(i)

@@ -62,11 +62,11 @@ func Reasoning(body string, open *bool, o ReasoningOptions) ui.Element {
 			})
 		})
 	})
-	if head.Clicked() {
+	head.OnClick(func() {
 		*open = !*open
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("Reasoning", "open", *open)
-	}
+	})
 	return root
 }

@@ -50,14 +50,14 @@ func AddressLookup(query *string, addresses []Address, chosen *string, o Address
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			in := ui.TextInputBase(query).Placeholder(o.Placeholder).Label(o.Placeholder).Style(s.FontSize(t.Rem(0.86)), s.Grow(1), s.MinWidth(0))
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if in.Changed() {
+			in.OnChange(func() {
 				// Editing away from the pick clears it.
 				if *chosen != "" && *query != *chosen {
 					*chosen = ""
 				}
 				root.SetChanged()
 				kit.Log("AddressLookup", "query", "runes", utf8.RuneCountInString(*query))
-			}
+			})
 		})
 		q := strings.TrimSpace(*query)
 		below := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Key("below")

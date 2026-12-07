@@ -94,9 +94,11 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 						dropped(i)
 					}
 				}
-				if node.Clicked() && !*moved {
-					pick(root, at, i, "NetworkGraph")
-				}
+				node.OnClick(func() {
+					if !*moved {
+						pick(root, at, i, "NetworkGraph")
+					}
+				})
 				if !held && *moved {
 					*moved = false
 					dropped(i)

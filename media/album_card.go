@@ -36,10 +36,10 @@ func AlbumCard(title, artist string, art *ui.Bitmap, playing *bool, o AlbumCardO
 			wrap.Children(func() {
 				play := button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play})
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if play.Changed() {
+				play.OnChange(func() {
 					root.SetChanged()
 					kit.Log("AlbumCard", "toggled", "playing", *playing)
-				}
+				})
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				up := unit(root.Hovered() || play.Focused() || *playing)
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 - up was left out)

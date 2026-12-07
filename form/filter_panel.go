@@ -52,7 +52,7 @@ func FilterPanel(facets []Facet, selected *[]Filter, o FilterPanelOptions) ui.El
 					pick := Filter{f.Title, opt}
 					on := slices.Contains(*selected, pick)
 					ui.Row().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {
-						if choice.Check(opt, &on).Grow(1).Changed() {
+						choice.Check(opt, &on).Grow(1).OnChange(func() {
 							if on {
 								*selected = append(*selected, pick)
 							} else {
@@ -60,7 +60,7 @@ func FilterPanel(facets []Facet, selected *[]Filter, o FilterPanelOptions) ui.El
 							}
 							root.SetChanged()
 							kit.Log("FilterPanel", "filters", "count", len(*selected))
-						}
+						})
 						kit.Muted(fmt.Sprint(f.Counts[j]))
 					})
 				}

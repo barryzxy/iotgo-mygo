@@ -86,12 +86,14 @@ func Fan(name string, speed *int, o FanOptions) ui.Element {
 					ui.Text(s).Style(style.FontSize(t.Rem(0.74)), style.FontWeight(style.Bold), style.TextColor(t.TextMuted.Mix(t.Text, unit(on))), style.Width(style.Fill), style.MinWidth(0), style.TextAlign(style.Center), style.SingleLine(true))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*speed = i
-					root.SetChanged()
-					sound.Play(sound.Tick)
-					kit.Log("Fan", "speed", "level", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*speed = i
+						root.SetChanged()
+						sound.Play(sound.Tick)
+						kit.Log("Fan", "speed", "level", i)
+					}
+				})
 			}
 		})
 	})

@@ -39,9 +39,9 @@ func InputGroup(labels []string, values []*string, actionLabel string) (root, ac
 		action = ui.ButtonBase().Label(actionLabel).Style(s.Padding(t.Space(2), t.Space(3)), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText), s.BorderColor(s.Palette.
 			Accent), s.BorderWidth(1, 1, 1, 0), s.Radius(0, t.Radius, t.Radius, 0))
 		action.Children(func() { ui.Text(actionLabel).Style(s.SingleLine(true)) })
-		if action.Clicked() {
+		action.OnClick(func() {
 			sound.Play(sound.Tap)
-		}
+		})
 	})
 	return root, action
 }

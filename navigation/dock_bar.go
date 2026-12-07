@@ -24,9 +24,9 @@ func DockBar(label string, apps []NavItem, opened *int) ui.Element {
 	root := ui.Row().Style(s.Width(s.Fill), s.Justify(s.Center), s.Padding(t.Space(2))).FocusGroup(ui.Horizontal).Label(label)
 	return root.Children(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if motion.Magnify(items, opened, motion.MagnifyOptions{Indicator: true}).Changed() {
+		motion.Magnify(items, opened, motion.MagnifyOptions{Indicator: true}).OnChange(func() {
 			root.SetChanged()
 			kit.Log("DockBar", "opened", "index", *opened)
-		}
+		})
 	})
 }

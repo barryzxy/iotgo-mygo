@@ -40,15 +40,15 @@ func ChatHeader(name, status string, image *ui.Bitmap, o ChatHeaderOptions) (roo
 		})
 		ui.Box().Style(s.Width(s.Fill), s.Height(1), s.Background(s.Palette.Border))
 	})
-	if voice.Clicked() {
+	voice.OnClick(func() {
 		root.SetChanged()
 		sound.Play(sound.Tap)
 		kit.Log("ChatHeader", "voice")
-	}
-	if video.Clicked() {
+	})
+	video.OnClick(func() {
 		root.SetChanged()
 		sound.Play(sound.Tap)
 		kit.Log("ChatHeader", "video")
-	}
+	})
 	return root, voice, video
 }

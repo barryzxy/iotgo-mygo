@@ -37,12 +37,14 @@ func Status(status *TaskStatus, o StatusOptions) ui.Element {
 			})
 			kit.Stagger(root, b, int(value))
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !on {
-				*status = value
-				root.SetChanged()
-				sound.Play(sound.Select)
-				kit.Log("Status", "selected", "status", value)
-			}
+			b.OnClick(func() {
+				if !on {
+					*status = value
+					root.SetChanged()
+					sound.Play(sound.Select)
+					kit.Log("Status", "selected", "status", value)
+				}
+			})
 		}
 	})
 	return root

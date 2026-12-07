@@ -132,7 +132,7 @@ func StudyTimer(sessions *int, o StudyTimerOptions) (root, run, skip ui.Element)
 					ui.Text(word).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
-			if run.Clicked() {
+			run.OnClick(func() {
 				if st.running {
 					st.left, st.running = st.ends.Sub(now), false
 				} else {
@@ -140,7 +140,7 @@ func StudyTimer(sessions *int, o StudyTimerOptions) (root, run, skip ui.Element)
 				}
 				sound.Play(sound.Tap)
 				kit.Log("StudyTimer", "toggled", "running", st.running)
-			}
+			})
 			skip = kit.Press(ui.ButtonBase().Label(o.Skip).Style(s.Padding(t.Space(2), t.Space(4)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.NoShrink(true))).Key("skip")
 			skip.Style(s.Background(skip.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(skip.Hovered())), ui.Snappy)))
 			skip.Children(func() {
@@ -151,11 +151,11 @@ func StudyTimer(sessions *int, o StudyTimerOptions) (root, run, skip ui.Element)
 					ui.Text(o.Skip).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
-			if skip.Clicked() {
+			skip.OnClick(func() {
 				next(false, now)
 				sound.Play(sound.Tick)
 				kit.Log("StudyTimer", "skipped", "rest", st.rest)
-			}
+			})
 		})
 	})
 	return root, run, skip

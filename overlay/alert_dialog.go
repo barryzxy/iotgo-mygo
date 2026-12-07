@@ -52,14 +52,14 @@ func AlertDialog(title, message string, open *bool, o AlertDialogOptions) ui.Ele
 				default:
 					b = button.Solid(label)
 				}
-				if b.Clicked() {
+				b.OnClick(func() {
 					*open = false
 					root.SetChanged()
 					kit.Log("AlertDialog", "chose", "index", i)
 					if o.OnChosen != nil {
 						o.OnChosen(i)
 					}
-				}
+				})
 			}
 		})
 	}).Dismissed() {

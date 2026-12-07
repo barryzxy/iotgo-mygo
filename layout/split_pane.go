@@ -40,8 +40,8 @@ func pane(name string, size *float32, first, second func(), vertical, percent bo
 // the kernel's handle is not ours to watch, and a drag commits nothing until
 // the pointer lets go, which this build cannot see.
 func logged(root ui.Element, name string, size *float32) ui.Element {
-	if root.Changed() {
+	root.OnChange(func() {
 		kit.Log(name, "resized", "size", *size)
-	}
+	})
 	return root
 }

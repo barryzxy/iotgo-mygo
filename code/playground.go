@@ -66,12 +66,12 @@ func Playground(label string, st *editor.State, output *string, onRun func(code 
 			})
 		}).Key("output")
 	})
-	if run.Clicked() {
+	run.OnClick(func() {
 		src := st.Buffer.String()
 		root.SetChanged()
 		sound.Play(sound.Tap)
 		kit.Log("Playground", "run", "runes", utf8.RuneCountInString(src))
 		onRun(src)
-	}
+	})
 	return root, run
 }

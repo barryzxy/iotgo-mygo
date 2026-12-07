@@ -35,10 +35,10 @@ func MarkdownEditor(source *string, o MarkdownEditorOptions) ui.Element {
 		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		editor := ui.TextArea(source).Placeholder(o.Placeholder).Style(s.Grow(1), s.Basis(0), s.MinHeight(t.Rem(10)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if editor.Changed() {
+		editor.OnChange(func() {
 			root.SetChanged()
 			sound.Play(sound.Tick)
-		}
+		})
 		// TODO(mygo 1.0): .MinHeight(t.Rem(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		preview := ui.Box().Style(s.Grow(1), s.Basis(0), s.MinHeight(t.Rem(10)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Surface))

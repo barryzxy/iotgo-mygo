@@ -78,14 +78,14 @@ func UpdatePrompt(app, version string, notes []string, o UpdatePromptOptions) (r
 				})
 			})
 		}).Key("actions")
-		if later.Clicked() {
+		later.OnClick(func() {
 			sound.Play(sound.Tap)
 			kit.Log("UpdatePrompt", "later")
-		}
-		if install.Clicked() {
+		})
+		install.OnClick(func() {
 			sound.Play(sound.Success)
 			kit.Log("UpdatePrompt", "install")
-		}
+		})
 	})
 	return root, install, later
 }

@@ -39,16 +39,20 @@ func NumberRange(label string, low, high *float64, lo, hi, step float64, o Numbe
 				kit.Muted("–")
 				to := ui.NumberInput(high, lo, hi, step).Label(o.To).Style(s.Grow(1))
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if from.Changed() && *low > *high {
-					*high = *low
-					// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
-					c.AnimationFrame()
-				}
+				from.OnChange(func() {
+					if *low > *high {
+						*high = *low
+						// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
+						c.AnimationFrame()
+					}
+				})
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if to.Changed() && *high < *low {
-					*low = *high
-					c.AnimationFrame()
-				}
+				to.OnChange(func() {
+					if *high < *low {
+						*low = *high
+						c.AnimationFrame()
+					}
+				})
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 				if from.Changed() || to.Changed() {
 					sound.Play(sound.Tick)

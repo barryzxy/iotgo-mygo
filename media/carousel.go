@@ -114,9 +114,9 @@ func Carousel(label string, n int, at *int, slide func(i int), o CarouselOptions
 			turn(shown + 1)
 		}
 		for i, d := range dots {
-			if d.Clicked() {
+			d.OnClick(func() {
 				turn(i)
-			}
+			})
 		}
 		arrows[0].Disabled(shown == 0)
 		arrows[1].Disabled(shown == n-1)

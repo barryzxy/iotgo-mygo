@@ -65,22 +65,22 @@ func AudioPlayer(label string, clip Clip, pos *time.Duration, playing *bool, o A
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(root, s.Transform{}, 0).Children(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).Changed() {
+		button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).OnChange(func() {
 			root.SetChanged()
 			track()
-		}
+		})
 		if *playing {
 			sing()
 			// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
 			c.AnimationFrame()
 		}
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if SeekBar(o.Seek, pos, total, total, SeekBarOptions{Step: clip.Beat}).Style(s.Grow(1)).Changed() {
+		SeekBar(o.Seek, pos, total, total, SeekBarOptions{Step: clip.Beat}).Style(s.Grow(1)).OnChange(func() {
 			root.SetChanged()
 			*beat = -1
 			if *playing {
 				sing()
 			}
-		}
+		})
 	})
 }

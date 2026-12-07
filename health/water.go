@@ -95,9 +95,11 @@ func Water(glasses *int, goal int, o WaterOptions) ui.Element {
 			})
 		})
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if add.Clicked() && *glasses < 12 {
-			set(*glasses + 1)
-		}
+		add.OnClick(func() {
+			if *glasses < 12 {
+				set(*glasses + 1)
+			}
+		})
 	})
 	return root
 }

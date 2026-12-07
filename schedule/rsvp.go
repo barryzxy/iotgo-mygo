@@ -49,12 +49,14 @@ func RSVP(response *RSVPResponse, o RSVPOptions) ui.Element {
 				ui.Text(item.name).Style(s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !on {
-				*response = item.value
-				root.SetChanged()
-				sound.Play(sound.Select)
-				kit.Log("RSVP", "selected", "response", *response)
-			}
+			b.OnClick(func() {
+				if !on {
+					*response = item.value
+					root.SetChanged()
+					sound.Play(sound.Select)
+					kit.Log("RSVP", "selected", "response", *response)
+				}
+			})
 		}
 	})
 	return root

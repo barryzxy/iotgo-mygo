@@ -79,12 +79,14 @@ func ResetPassword(value *ResetValue, o ResetPasswordOptions) (root, submit ui.E
 		score := passwordStrength(value.Password)
 		valid := utf8.RuneCountInString(value.Password) >= 8 && score >= 2 && value.Password == value.Confirm
 		submit = primary(o.Submit, "").Style(style.Width(style.Fill)).Disabled(!valid)
-		if submit.Clicked() && valid {
-			submit.SetChanged()
-			root.SetChanged()
-			sound.Play(sound.Success)
-			kit.Log("ResetPassword", "reset", "strength", score)
-		}
+		submit.OnClick(func() {
+			if valid {
+				submit.SetChanged()
+				root.SetChanged()
+				sound.Play(sound.Success)
+				kit.Log("ResetPassword", "reset", "strength", score)
+			}
+		})
 	})
 	return root, submit
 }

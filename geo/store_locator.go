@@ -130,12 +130,14 @@ func StoreLocator(stores []Store, picked *string, o StoreLocatorOptions) ui.Elem
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*picked = s.Name
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("StoreLocator", "picked", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*picked = s.Name
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("StoreLocator", "picked", "index", i)
+					}
+				})
 			}
 		})
 	})

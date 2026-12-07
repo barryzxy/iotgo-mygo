@@ -41,7 +41,7 @@ func AccordionNav(label string, gs []LinkGroup, picked *[2]int, opened *int) ui.
 					})
 				})
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if item.Changed() {
+				item.OnChange(func() {
 					*opened = -1
 					if open {
 						*opened = g
@@ -49,7 +49,7 @@ func AccordionNav(label string, gs []LinkGroup, picked *[2]int, opened *int) ui.
 					root.SetChanged()
 					sound.Play(sound.Toggle)
 					kit.Log("AccordionNav", "toggled", "group", g, "open", open)
-				}
+				})
 			}
 		})
 	})

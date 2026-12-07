@@ -43,10 +43,12 @@ func StopButton(running bool, o StopButtonOptions) ui.Element {
 		ui.Box().Style(style.Width(sq), style.Height(sq)).Style(style.Radius(t.Space(0.75)), style.Background(t.Background.Mix(t.TextMuted, 1-on))).Style(style.ScaleX(s), style.ScaleY(s))
 	})
 	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if running && root.Clicked() {
-		root.SetChanged()
-		sound.Play(sound.Close)
-		kit.Log("StopButton", "stopped")
-	}
+	root.OnClick(func() {
+		if running {
+			root.SetChanged()
+			sound.Play(sound.Close)
+			kit.Log("StopButton", "stopped")
+		}
+	})
 	return root
 }

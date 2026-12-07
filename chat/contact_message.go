@@ -52,11 +52,11 @@ func ContactMessage(name string, image *ui.Bitmap, added *bool, o ContactMessage
 			ui.Text(label).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 		})
 	})
-	if btn.Clicked() {
+	btn.OnClick(func() {
 		*added = !*added
 		root.SetChanged()
 		sound.Play(sound.Pop)
 		kit.Log("ContactMessage", "added", *added)
-	}
+	})
 	return root
 }

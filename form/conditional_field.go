@@ -19,10 +19,10 @@ func ConditionalField(label string, on *bool, content func()) ui.Element {
 	spring := ui.Bouncy
 	return root.Children(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if choice.Switch(label, on).Changed() {
+		choice.Switch(label, on).OnChange(func() {
 			root.SetChanged()
 			kit.Log("ConditionalField", "toggled", "on", *on)
-		}
+		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if *on {
 			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

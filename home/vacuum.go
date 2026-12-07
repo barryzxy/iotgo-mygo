@@ -123,12 +123,14 @@ func Vacuum(name string, state *VacuumState, battery float64, o VacuumOptions) u
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && ok {
-					*state = next
-					root.SetChanged()
-					sound.Play(sound.Tap)
-					kit.Log("Vacuum", "state", "to", int(next))
-				}
+				b.OnClick(func() {
+					if ok {
+						*state = next
+						root.SetChanged()
+						sound.Play(sound.Tap)
+						kit.Log("Vacuum", "state", "to", int(next))
+					}
+				})
 			}
 			act(o.Start, "play", *state != Cleaning, Cleaning)
 			act(o.Dock, "house", *state == Cleaning, Returning)

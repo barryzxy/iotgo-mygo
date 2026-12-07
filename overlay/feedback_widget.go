@@ -57,17 +57,17 @@ func FeedbackWidget(text *string, open *bool, o FeedbackWidgetOptions) (root, se
 			// TODO(mygo 1.0): Bind is gone: keep the element with .Ref(&el)
 			area := ui.TextArea(text).Placeholder(o.Placeholder).Lines(3, 8).Label(o.Title).Style(s.Width(s.Fill)).Bind(field)
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if area.Changed() {
+			area.OnChange(func() {
 				root.SetChanged()
-			}
+			})
 			ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(func() {
 				send = primary(o.Send, s.Palette.Accent, s.Palette.AccentText).Disabled(strings.TrimSpace(*text) == "")
-				if send.Clicked() {
+				send.OnClick(func() {
 					*open = false
 					root.SetChanged()
 					sound.Play(sound.Send)
 					kit.Log("FeedbackWidget", "sent", "length", len(*text))
-				}
+				})
 			})
 		}).Dismissed() {
 			root.SetChanged()

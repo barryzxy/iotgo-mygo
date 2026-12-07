@@ -26,14 +26,14 @@ func AlphaSlider(label string, value *style.Color) ui.Element {
 	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 	_, _, held := s.Dragged()
 	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-	if s.Changed() {
+	s.OnChange(func() {
 		value.A = uint8(a*255 + 0.5)
 		if n := int(value.A) / 13; !held || n != *step {
 			*step = n
 			sound.Play(sound.Tick)
 			kit.Log("AlphaSlider", "moved", "step", n)
 		}
-	}
+	})
 	rtl := c.Direction() == ui.RightToLeft
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	shown := s.AnimateTo("a", float32(a), ui.Snappy)

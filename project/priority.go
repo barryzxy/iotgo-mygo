@@ -39,12 +39,14 @@ func Priority(level *PriorityLevel, o PriorityOptions) ui.Element {
 			})
 			kit.Stagger(root, b, int(value))
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !on {
-				*level = value
-				root.SetChanged()
-				sound.Play(sound.Select)
-				kit.Log("Priority", "selected", "level", value)
-			}
+			b.OnClick(func() {
+				if !on {
+					*level = value
+					root.SetChanged()
+					sound.Play(sound.Select)
+					kit.Log("Priority", "selected", "level", value)
+				}
+			})
 		}
 	})
 	return root

@@ -121,28 +121,30 @@ func Memory(faces []string, matched *[]bool, o MemoryOptions) ui.Element {
 					content.Style(s.ScaleX(max(0.05, k)), s.ScaleY(1))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !up && len(*open) < 2 && !(*matched)[i] {
-					*open = append(*open, i)
-					cue := sound.Swipe
-					if len(*open) == 2 {
-						*moves++
-						a, z := (*open)[0], (*open)[1]
-						if faces[a] == faces[z] {
-							(*matched)[a], (*matched)[z] = true, true
-							*open = nil
-							cue = sound.Success
-							root.SetChanged()
-						} else {
-							*shut = now.Add(800 * time.Millisecond)
+				b.OnClick(func() {
+					if !up && len(*open) < 2 && !(*matched)[i] {
+						*open = append(*open, i)
+						cue := sound.Swipe
+						if len(*open) == 2 {
+							*moves++
+							a, z := (*open)[0], (*open)[1]
+							if faces[a] == faces[z] {
+								(*matched)[a], (*matched)[z] = true, true
+								*open = nil
+								cue = sound.Success
+								root.SetChanged()
+							} else {
+								*shut = now.Add(800 * time.Millisecond)
+							}
 						}
+						if o.Turns != nil && *o.Turns < math.MaxInt {
+							*o.Turns++
+							root.SetChanged()
+						}
+						sound.Play(cue)
+						kit.Log("Memory", "turned", "card", i, "moves", *moves)
 					}
-					if o.Turns != nil && *o.Turns < math.MaxInt {
-						*o.Turns++
-						root.SetChanged()
-					}
-					sound.Play(cue)
-					kit.Log("Memory", "turned", "card", i, "moves", *moves)
-				}
+				})
 			}
 		})
 	})

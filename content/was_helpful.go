@@ -86,12 +86,14 @@ func WasHelpful(vote *Helpful, o WasHelpfulOptions) ui.Element {
 						})
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && !on {
-						*vote = a.v
-						root.SetChanged()
-						sound.Play(sound.Pop)
-						kit.Log("WasHelpful", "vote", "value", int(a.v))
-					}
+					b.OnClick(func() {
+						if !on {
+							*vote = a.v
+							root.SetChanged()
+							sound.Play(sound.Pop)
+							kit.Log("WasHelpful", "vote", "value", int(a.v))
+						}
+					})
 				}
 			}).Key("answers")
 		})

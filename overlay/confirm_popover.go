@@ -41,9 +41,9 @@ func ConfirmPopover(anchor ui.Element, open *bool, o ConfirmPopoverOptions) (roo
 				answer("no")
 			})
 			yes = primary(o.Yes, s.Palette.Danger, s.Palette.AccentText)
-			if yes.Clicked() {
+			yes.OnClick(func() {
 				answer("yes")
-			}
+			})
 		})
 	}).Dismissed() {
 		root.SetChanged()

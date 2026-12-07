@@ -56,12 +56,14 @@ func Inbox(mails []Mail, selected *string, o InboxOptions) ui.Element {
 				r := row(m.Subject, *selected == m.ID).Role(ui.RoleRow).Key(m.ID)
 				kit.Stagger(list, r, i).Children(func() { mailFace(m) })
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if r.Clicked() && *selected != m.ID {
-					*selected = m.ID
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Inbox", "selected", "index", i)
-				}
+				r.OnClick(func() {
+					if *selected != m.ID {
+						*selected = m.ID
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Inbox", "selected", "index", i)
+					}
+				})
 			}
 		})
 	})

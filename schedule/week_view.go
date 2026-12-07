@@ -63,12 +63,14 @@ func WeekView(days []time.Time, events []Event, selected *string, o WeekViewOpti
 						b := ui.ButtonBase().Label(e.Title).Style(s.Position(s.Absolute), s.Left(t.Space(0.5)), s.Right(t.Space(0.5)), s.Top(top), s.Height(height)).Checked(on)
 						kit.Press(eventBox(e, day.Location(), b, on))
 						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-						if b.Clicked() && *selected != e.ID {
-							*selected = e.ID
-							root.SetChanged()
-							sound.Play(sound.Select)
-							kit.Log("WeekView", "selected", "event", e.ID)
-						}
+						b.OnClick(func() {
+							if *selected != e.ID {
+								*selected = e.ID
+								root.SetChanged()
+								sound.Play(sound.Select)
+								kit.Log("WeekView", "selected", "event", e.ID)
+							}
+						})
 					})
 				}
 			})

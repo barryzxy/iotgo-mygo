@@ -40,8 +40,8 @@ func EmptyTable(label string, cols []Column, text, action string, o EmptyTableOp
 			act = button.Solid(action).Style(s.AlignSelf(s.Center))
 		})
 	})
-	if act.Clicked() {
+	act.OnClick(func() {
 		kit.Log("EmptyTable", "action")
-	}
+	})
 	return root, act
 }

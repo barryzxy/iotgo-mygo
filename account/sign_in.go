@@ -108,12 +108,14 @@ func SignIn(value *Credentials, providers []string, action *string, o SignInOpti
 			}
 		})
 	})
-	if submit.Clicked() && valid {
-		*action = "signin"
-		submit.SetChanged()
-		root.SetChanged()
-		sound.Play(sound.Tap)
-		kit.Log("SignIn", "submit")
-	}
+	submit.OnClick(func() {
+		if valid {
+			*action = "signin"
+			submit.SetChanged()
+			root.SetChanged()
+			sound.Play(sound.Tap)
+			kit.Log("SignIn", "submit")
+		}
+	})
 	return root, submit
 }

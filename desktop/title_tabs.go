@@ -52,21 +52,23 @@ func TitleTabs(tabs []string, picked *int, o TitleTabsOptions) (root, add ui.Ele
 					ui.Text(name).Style(s.FontSize(t.Rem(0.78)), s.TextColor(b.AnimateColor("ink", ink, ui.Snappy)), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*picked = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("TitleTabs", "picked", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*picked = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("TitleTabs", "picked", "index", i)
+					}
+				})
 			}
 		})
 		add = kit.Press(ui.ButtonBase().Label(o.New).Style(s.NoShrink(true), s.Padding(t.Space(1.5)), s.Margin(0, 0, t.Space(1), 0), s.Radius(999))).Key("add")
 		add.Style(s.Background(add.AnimateColor("bg", s.Palette.Border.Alpha(0.6*unit(add.Hovered())), ui.Snappy)))
 		add.Children(func() { glyph("plus", 14).Style(s.TextColor(s.Palette.TextMuted)) })
-		if add.Clicked() {
+		add.OnClick(func() {
 			sound.Play(sound.Tap)
 			kit.Log("TitleTabs", "new tab")
-		}
+		})
 	})
 	return root, add
 }

@@ -32,7 +32,7 @@ func opener(name, text string, open bool) ui.Element {
 func menu(trigger ui.Element, component, label string, names []string, at *int, open *bool) {
 	c := ui.Current()
 	t := c.Theme()
-	if trigger.Clicked() {
+	trigger.OnClick(func() {
 		*open = !*open
 		trigger.SetChanged()
 		if *open {
@@ -41,7 +41,7 @@ func menu(trigger ui.Element, component, label string, names []string, at *int, 
 			sound.Play(sound.Close)
 		}
 		kit.Log(component, "toggled", "open", *open)
-	}
+	})
 	shown := *at
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if ui.PopoverBase(trigger, open, func(panel ui.Element) {

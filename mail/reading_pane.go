@@ -41,12 +41,14 @@ func ReadingPane(mails []Mail, selected *string) ui.Element {
 				r := row(m.Subject, m.ID == *selected).Role(ui.RoleRow).Key(m.ID)
 				kit.Stagger(list, r, i).Children(func() { mailFace(m) })
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if r.Clicked() && *selected != m.ID {
-					*selected = m.ID
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("ReadingPane", "selected", "index", i)
-				}
+				r.OnClick(func() {
+					if *selected != m.ID {
+						*selected = m.ID
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("ReadingPane", "selected", "index", i)
+					}
+				})
 			}
 		})
 		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

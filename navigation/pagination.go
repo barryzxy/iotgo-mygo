@@ -53,9 +53,11 @@ func Pagination(label string, page *int, pages int, o PaginationOptions) ui.Elem
 			pop(b, p == shown)
 			b.Children(func() { kit.Numeric(strconv.Itoa(p)) })
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && p != shown {
-				to(p)
-			}
+			b.OnClick(func() {
+				if p != shown {
+					to(p)
+				}
+			})
 		}
 		pageButton(o.Next, "chevron-right", false, shown == pages).OnClick(func() {
 			to(shown + 1)

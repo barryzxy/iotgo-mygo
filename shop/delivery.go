@@ -69,12 +69,14 @@ func Delivery(label string, choices []DeliveryOption, currency string, selected 
 				}
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !on {
-				*selected = i
-				root.SetChanged()
-				sound.Play(sound.Select)
-				kit.Log("Delivery", "selected", "index", i)
-			}
+			b.OnClick(func() {
+				if !on {
+					*selected = i
+					root.SetChanged()
+					sound.Play(sound.Select)
+					kit.Log("Delivery", "selected", "index", i)
+				}
+			})
 		}
 	})
 	return root

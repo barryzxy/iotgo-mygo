@@ -95,11 +95,13 @@ func ErrorOverlay(title, detail string, open *bool, o ErrorOverlayOptions, conte
 			*height = h
 		}
 	})
-	if *open && shut.Clicked() {
-		*open = false
-		root.SetChanged()
-		sound.Play(sound.Close)
-		kit.Log("ErrorOverlay", "closed")
-	}
+	shut.OnClick(func() {
+		if *open {
+			*open = false
+			root.SetChanged()
+			sound.Play(sound.Close)
+			kit.Log("ErrorOverlay", "closed")
+		}
+	})
 	return root
 }

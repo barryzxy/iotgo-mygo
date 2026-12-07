@@ -56,9 +56,9 @@ func ThumbStrip(label string, images []*ui.Bitmap, at *int, o ThumbStripOptions)
 			}
 		})
 		for i, b := range thumbs {
-			if b.Clicked() {
+			b.OnClick(func() {
 				pick(i)
-			}
+			})
 		}
 		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 		switch {

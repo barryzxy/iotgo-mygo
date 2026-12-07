@@ -154,9 +154,11 @@ func MatchPairs(pairs []Pair, order []int, matched *[]bool, o MatchPairsOptions)
 				for i, p := range pairs {
 					c.Key(strconv.Quote(p.Left))
 					b := item(p.Left, sel[0] == i, (*matched)[i], flash && miss[0] == i, i)
-					if b.Clicked() && !(*matched)[i] {
-						pick(0, i)
-					}
+					b.OnClick(func() {
+						if !(*matched)[i] {
+							pick(0, i)
+						}
+					})
 				}
 			})
 			// TODO(mygo 1.0): .Width(t.Space(14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -186,9 +188,11 @@ func MatchPairs(pairs []Pair, order []int, matched *[]bool, o MatchPairsOptions)
 				for j, i := range order {
 					c.Key(strconv.Quote(pairs[i].Right))
 					b := item(pairs[i].Right, sel[1] == i, (*matched)[i], flash && miss[1] == i, j)
-					if b.Clicked() && !(*matched)[i] {
-						pick(1, i)
-					}
+					b.OnClick(func() {
+						if !(*matched)[i] {
+							pick(1, i)
+						}
+					})
 				}
 			})
 		})

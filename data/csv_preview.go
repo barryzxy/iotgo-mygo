@@ -43,10 +43,10 @@ func CSVPreview(label, text string, header *bool, o CSVPreviewOptions) ui.Elemen
 	fade := ui.ElementTransition{Animation: &ui.Snappy, Enter: &ui.Motion{}, Exit: &ui.Motion{}}
 	return root.Children(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if choice.Switch(o.Header, header).Changed() {
+		choice.Switch(o.Header, header).OnChange(func() {
 			root.SetChanged()
 			kit.Log("CSVPreview", "header", "on", *header)
-		}
+		})
 		switch {
 		case err != nil:
 			ui.Text(err.Error()).Style(s.TextColor(s.Palette.Danger))

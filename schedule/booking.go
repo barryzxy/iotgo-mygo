@@ -56,12 +56,14 @@ func Booking(days []time.Time, slots []string, day *int, slot *string, confirmed
 						ui.Text(text).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true))
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && *day != i {
-						*day, *confirmed = i, false
-						root.SetChanged()
-						sound.Play(sound.Select)
-						kit.Log("Booking", "day", "index", i)
-					}
+					b.OnClick(func() {
+						if *day != i {
+							*day, *confirmed = i, false
+							root.SetChanged()
+							sound.Play(sound.Select)
+							kit.Log("Booking", "day", "index", i)
+						}
+					})
 				}
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -76,12 +78,14 @@ func Booking(days []time.Time, slots []string, day *int, slot *string, confirmed
 					})
 					kit.Stagger(grid, b, i)
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && *slot != value {
-						*slot, *confirmed = value, false
-						root.SetChanged()
-						sound.Play(sound.Select)
-						kit.Log("Booking", "slot", "index", i)
-					}
+					b.OnClick(func() {
+						if *slot != value {
+							*slot, *confirmed = value, false
+							root.SetChanged()
+							sound.Play(sound.Select)
+							kit.Log("Booking", "slot", "index", i)
+						}
+					})
 				}
 			})
 			confirm = kit.Press(ui.ButtonBase().Label(o.Confirm).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.TextColor(s.Palette.
@@ -108,11 +112,13 @@ func Booking(days []time.Time, slots []string, day *int, slot *string, confirmed
 			}
 		})
 	})
-	if confirm.Clicked() && ready && !*confirmed {
-		*confirmed = true
-		root.SetChanged()
-		sound.Play(sound.Success)
-		kit.Log("Booking", "confirmed")
-	}
+	confirm.OnClick(func() {
+		if ready && !*confirmed {
+			*confirmed = true
+			root.SetChanged()
+			sound.Play(sound.Success)
+			kit.Log("Booking", "confirmed")
+		}
+	})
 	return root, confirm
 }

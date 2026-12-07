@@ -126,9 +126,11 @@ func follow(root, area ui.Element, at, hover *int, xs []float32, top float32, de
 	c := ui.Current()
 	t := c.Theme()
 	mc.Select(area, hover, xs, describe)
-	if area.Clicked() && *hover >= 0 {
-		pick(root, at, *hover, component)
-	}
+	area.OnClick(func() {
+		if *hover >= 0 {
+			pick(root, at, *hover, component)
+		}
+	})
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if i := *hover; i >= 0 {
 		mc.RuleX(xs[i], 1).Background(s.Palette.TextMuted.Alpha(0.5))

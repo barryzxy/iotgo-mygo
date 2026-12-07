@@ -26,10 +26,10 @@ func Paywall(title, text string, o PaywallOptions, content func()) (root, upgrad
 	cover(root, true, t.Space(1), content, func() {
 		card(title, text, "sparkles", func() {
 			upgrade = primary(o.Upgrade, s.Palette.Accent, s.Palette.AccentText)
-			if upgrade.Clicked() {
+			upgrade.OnClick(func() {
 				sound.Play(sound.Open)
 				kit.Log("Paywall", "upgrade")
-			}
+			})
 		})
 	})
 	return root, upgrade

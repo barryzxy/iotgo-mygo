@@ -22,9 +22,9 @@ func mark(root ui.Element, at *int, i int, x, y mc.Span, ink style.Color, tip, c
 		ink = ink.Mix(t.Text, 0.15)
 	}
 	b.Style(style.Background(b.AnimateColor("ink", ink, ui.Snappy)))
-	if b.Clicked() {
+	b.OnClick(func() {
 		pick(root, at, i, comp)
-	}
+	})
 	return b
 }
 
@@ -38,9 +38,9 @@ func dot(root ui.Element, at *int, i int, x, y, d float32, ink style.Color, tip,
 		b.Style(style.BorderWidth(2), style.BorderColor(style.Palette.Text.Alpha(0.6)))
 	}
 	b.Style(style.Background(b.AnimateColor("ink", ink, ui.Snappy)))
-	if b.Clicked() {
+	b.OnClick(func() {
 		pick(root, at, i, comp)
-	}
+	})
 	return b
 }
 
@@ -123,9 +123,9 @@ func dots(label string, points []Point, at *int, o LineOptions, sized bool, comp
 					b.Style(style.BorderWidth(2), style.BorderColor(style.Palette.Text.Alpha(0.6)))
 				}
 				b.Style(style.Background(b.AnimateColor("ink", ink, ui.Snappy)))
-				if b.Clicked() {
+				b.OnClick(func() {
 					pick(root, at, i, comp)
-				}
+				})
 			}
 		})
 	})

@@ -98,12 +98,14 @@ func PromptLibrary(label string, prompts []SavedPrompt, query *string, chosen *i
 					kit.Muted(p.Body).Style(s.FontSize(t.Rem(0.8)), s.SingleLine(true))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*chosen = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("PromptLibrary", "selected", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*chosen = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("PromptLibrary", "selected", "index", i)
+					}
+				})
 			}
 		})
 	})

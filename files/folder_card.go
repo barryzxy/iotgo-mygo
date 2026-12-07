@@ -63,11 +63,13 @@ func FolderCard(name string, count int, opened *bool, o FolderCardOptions) ui.El
 		})
 	})
 	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if root.Clicked() && !*opened {
-		*opened = true
-		root.SetChanged()
-		sound.Play(sound.Open)
-		kit.Log("FolderCard", "opened", "items", count)
-	}
+	root.OnClick(func() {
+		if !*opened {
+			*opened = true
+			root.SetChanged()
+			sound.Play(sound.Open)
+			kit.Log("FolderCard", "opened", "items", count)
+		}
+	})
 	return root
 }

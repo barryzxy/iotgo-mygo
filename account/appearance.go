@@ -80,12 +80,14 @@ func Appearance(mode *ThemeMode, density *Density, o AppearanceOptions) ui.Eleme
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*mode = m
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Appearance", "theme", "mode", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*mode = m
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Appearance", "theme", "mode", i)
+					}
+				})
 			}
 		})
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -114,12 +116,14 @@ func Appearance(mode *ThemeMode, density *Density, o AppearanceOptions) ui.Eleme
 					ui.Text(name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.MinWidth(0), s.SingleLine(true))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*density = d
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Appearance", "density", "value", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*density = d
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Appearance", "density", "value", i)
+					}
+				})
 			}
 		})
 	})

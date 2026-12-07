@@ -75,7 +75,7 @@ func Coordinates(at *Point, o CoordinatesOptions) (root, copy ui.Element) {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						in := ui.TextInputBase(&texts[i]).Label(label).Style(s.Font("monospace"), s.FontSize(t.Rem(0.84)), s.Grow(1), s.MinWidth(0))
 						// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-						if in.Changed() {
+						in.OnChange(func() {
 							v, err := strconv.ParseFloat(strings.TrimSpace(texts[i]), 64)
 							bad[i] = err != nil || !(v >= -limit && v <= limit)
 							if !bad[i] {
@@ -88,7 +88,7 @@ func Coordinates(at *Point, o CoordinatesOptions) (root, copy ui.Element) {
 							}
 							root.SetChanged()
 							kit.Log("Coordinates", "edited", "field", i, "runes", utf8.RuneCountInString(texts[i]), "valid", !bad[i])
-						}
+						})
 					})
 					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 					if bad[i] {
@@ -111,12 +111,12 @@ func Coordinates(at *Point, o CoordinatesOptions) (root, copy ui.Element) {
 			copy.Style(s.Background(copy.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(copy.Hovered())), ui.Snappy)))
 			done := ui.Local(copy, "until", func() time.Time { return time.Time{} })
 			held := ui.Local(copy, "held", func() string { return "" })
-			if copy.Clicked() {
+			copy.OnClick(func() {
 				c.WriteClipboard(value)
 				*done, *held = c.Now().Add(2*time.Second), value
 				sound.Play(sound.Pop)
 				kit.Log("Coordinates", "copied")
-			}
+			})
 			copied := c.Now().Before(*done) && *held == value
 			if copied {
 				// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn

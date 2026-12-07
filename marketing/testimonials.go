@@ -86,9 +86,11 @@ func Testimonials(quotes []Quote, at *int, o TestimonialsOptions) ui.Element {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 			prev := arrow(o.Prev, "chevron-left").Disabled(*at == 0).Key("prev")
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if prev.Clicked() && *at > 0 {
-				move(*at - 1)
-			}
+			prev.OnClick(func() {
+				if *at > 0 {
+					move(*at - 1)
+				}
+			})
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 				for i := range quotes {
@@ -103,16 +105,20 @@ func Testimonials(quotes []Quote, at *int, o TestimonialsOptions) ui.Element {
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					d.Style(s.Background(d.AnimateColor("bg", t.Border.Mix(t.TextMuted, unit(d.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy)))
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if d.Clicked() && !on {
-						move(i)
-					}
+					d.OnClick(func() {
+						if !on {
+							move(i)
+						}
+					})
 				}
 			})
 			next := arrow(o.Next, "chevron-right").Disabled(*at == len(quotes)-1).Key("next")
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if next.Clicked() && *at < len(quotes)-1 {
-				move(*at + 1)
-			}
+			next.OnClick(func() {
+				if *at < len(quotes)-1 {
+					move(*at + 1)
+				}
+			})
 		}).Key("controls")
 	})
 	return root

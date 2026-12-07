@@ -85,8 +85,10 @@ func ActionButton(b *hotkey.Bindings, id string, o ActionButtonOptions) ui.Eleme
 		el.Tooltip(tip)
 	}
 	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if el.Clicked() && a.Run != nil {
-		a.Run()
-	}
+	el.OnClick(func() {
+		if a.Run != nil {
+			a.Run()
+		}
+	})
 	return el
 }

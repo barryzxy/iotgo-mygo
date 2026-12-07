@@ -65,12 +65,14 @@ func ChannelList(label string, channels []Channel, selected *int) ui.Element {
 					}
 				})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !on {
-				*selected = i
-				root.SetChanged()
-				sound.Play(sound.Select)
-				kit.Log("ChannelList", "selected", "index", i)
-			}
+			b.OnClick(func() {
+				if !on {
+					*selected = i
+					root.SetChanged()
+					sound.Play(sound.Select)
+					kit.Log("ChannelList", "selected", "index", i)
+				}
+			})
 		}
 	})
 }

@@ -80,12 +80,12 @@ func ProfileForm(value *Profile, o ProfileFormOptions) (root, save ui.Element) {
 					})
 				})
 			}
-			if button.Ghost(o.AddLink).Clicked() {
+			button.Ghost(o.AddLink).OnClick(func() {
 				value.Links = append(value.Links, "")
 				(*ids).add()
 				root.SetChanged()
 				kit.Log("ProfileForm", "links", "count", len(value.Links))
-			}
+			})
 			if gone >= 0 {
 				value.Links = append(value.Links[:gone], value.Links[gone+1:]...)
 				(*ids).drop(gone)

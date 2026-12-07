@@ -41,11 +41,15 @@ func Branches(current *int, total int, o BranchesOptions) (root, back, forth ui.
 		sound.Play(sound.Tick)
 		kit.Log("Branches", "at", "index", *current)
 	}
-	if back.Clicked() && *current > 1 {
-		turn(-1)
-	}
-	if forth.Clicked() && *current < total {
-		turn(1)
-	}
+	back.OnClick(func() {
+		if *current > 1 {
+			turn(-1)
+		}
+	})
+	forth.OnClick(func() {
+		if *current < total {
+			turn(1)
+		}
+	})
 	return root, back, forth
 }

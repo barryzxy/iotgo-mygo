@@ -49,9 +49,9 @@ func FileSearch(label string, list []FileItem, query, kind *string, selected *in
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(2)), s.BorderColor(s.Palette.Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if input.SearchField(query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Style(s.Width(s.Fill)).Changed() {
+			input.SearchField(query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Style(s.Width(s.Fill)).OnChange(func() {
 				root.SetChanged()
-			}
+			})
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5))).Children(func() {
 				// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -82,12 +82,14 @@ func FileSearch(label string, list []FileItem, query, kind *string, selected *in
 						})
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if chip.Clicked() && !on {
-						*kind = k
-						root.SetChanged()
-						sound.Play(sound.Select)
-						kit.Log("FileSearch", "filter", "kind", k)
-					}
+					chip.OnClick(func() {
+						if !on {
+							*kind = k
+							root.SetChanged()
+							sound.Play(sound.Select)
+							kit.Log("FileSearch", "filter", "kind", k)
+						}
+					})
 				}
 			})
 		})
@@ -129,12 +131,14 @@ func FileSearch(label string, list []FileItem, query, kind *string, selected *in
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if row.Clicked() && !on {
-					*selected = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("FileSearch", "selected", "index", i)
-				}
+				row.OnClick(func() {
+					if !on {
+						*selected = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("FileSearch", "selected", "index", i)
+					}
+				})
 			}
 			if hits == 0 {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

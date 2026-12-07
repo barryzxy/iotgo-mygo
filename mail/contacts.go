@@ -81,12 +81,14 @@ func Contacts(contacts []Contact, selected *string, o ContactsOptions) ui.Elemen
 					})
 					n++
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if r.Clicked() && !on {
-						*selected = p.ID
-						root.SetChanged()
-						sound.Play(sound.Select)
-						kit.Log("Contacts", "selected")
-					}
+					r.OnClick(func() {
+						if !on {
+							*selected = p.ID
+							root.SetChanged()
+							sound.Play(sound.Select)
+							kit.Log("Contacts", "selected")
+						}
+					})
 				}
 			}).Key(letter)
 			start = end

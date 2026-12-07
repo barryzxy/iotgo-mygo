@@ -98,9 +98,9 @@ func TreeDiagram(label string, roots []Node, at *int, o TreeDiagramOptions) ui.E
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(b.name).Style(s.NoWrap(true), s.FontSize(t.Rem(0.75)))
 				})
-				if box.Clicked() {
+				box.OnClick(func() {
 					pick(root, at, i, "TreeDiagram")
-				}
+				})
 			}
 		})
 	})

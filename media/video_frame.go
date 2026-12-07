@@ -66,14 +66,14 @@ func VideoFrame(label string, poster *ui.Bitmap, pos *time.Duration, total time.
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).Changed() {
+			button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).OnChange(func() {
 				root.SetChanged()
 				advance(root, now, pos, total, playing, "VideoFrame")
-			}
+			})
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if SeekBar(o.Seek, pos, total, total, SeekBarOptions{}).Style(s.Grow(1)).Changed() {
+			SeekBar(o.Seek, pos, total, total, SeekBarOptions{}).Style(s.Grow(1)).OnChange(func() {
 				root.SetChanged()
-			}
+			})
 		})
 		if *playing {
 			// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()

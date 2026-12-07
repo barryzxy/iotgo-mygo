@@ -42,9 +42,9 @@ func PostComposer(draft *string, media ui.ImageSource, mediaAdded *bool, o PostC
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		in := ui.TextAreaBase(draft).Placeholder(o.Placeholder).Lines(3, 6).Label(o.Placeholder).Style(s.Width(s.Fill), s.FontSize(t.Rem(0.95)))
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if in.Changed() {
+		in.OnChange(func() {
 			root.SetChanged()
-		}
+		})
 		ui.Column().Style(s.Width(s.Fill)).Children(func() {
 			if !*mediaAdded || media == nil {
 				return
@@ -122,11 +122,11 @@ func PostComposer(draft *string, media ui.ImageSource, mediaAdded *bool, o PostC
 			})
 		}).Key("controls")
 	})
-	if send.Clicked() {
+	send.OnClick(func() {
 		send.SetChanged()
 		root.SetChanged()
 		sound.Play(sound.Send)
 		kit.Log("PostComposer", "sent", "runes", utf8.RuneCountInString(*draft))
-	}
+	})
 	return root, send
 }

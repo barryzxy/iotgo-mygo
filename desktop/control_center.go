@@ -103,11 +103,11 @@ func ControlCenter(s *Controls, o ControlCenterOptions) ui.Element {
 					glyph(low, 14).Style(style.TextColor(style.Palette.TextMuted))
 					sl := ui.Slider(v, 0, 1).Step(0.01).Label(label).Style(style.Grow(1), style.MinWidth(0))
 					// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-					if sl.Changed() {
+					sl.OnChange(func() {
 						root.SetChanged()
 						sound.Play(sound.Tick)
 						kit.Log("ControlCenter", "slid", "index", i, "percent", int(math.Round(*v*100)))
-					}
+					})
 					glyph(high, 14).Style(style.TextColor(style.Palette.TextMuted))
 				})
 			}).Key(i)

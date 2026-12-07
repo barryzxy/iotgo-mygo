@@ -80,11 +80,13 @@ func QuotaWarning(used, total int64, upgraded *bool, o QuotaWarningOptions) (roo
 		})
 		progressBar(float64(used)/float64(total), ink)
 	})
-	if !*upgraded && upgrade.Clicked() {
-		*upgraded = true
-		root.SetChanged()
-		sound.Play(sound.Warning)
-		kit.Log("QuotaWarning", "upgraded")
-	}
+	upgrade.OnClick(func() {
+		if !*upgraded {
+			*upgraded = true
+			root.SetChanged()
+			sound.Play(sound.Warning)
+			kit.Log("QuotaWarning", "upgraded")
+		}
+	})
 	return root, upgrade
 }

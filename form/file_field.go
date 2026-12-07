@@ -45,12 +45,14 @@ func FileField(label string, path *string, o FileFieldOptions) (root, browse ui.
 			ui.Text(filepath.Base(*path)).Style(s.Grow(1), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 		}
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if *path != "" && cross(o.Remove).Clicked() {
-			*path = ""
-			root.SetChanged()
-			sound.Play(sound.Delete)
-			kit.Log("FileField", "removed")
-		}
+		cross(o.Remove).OnClick(func() {
+			if *path != "" {
+				*path = ""
+				root.SetChanged()
+				sound.Play(sound.Delete)
+				kit.Log("FileField", "removed")
+			}
+		})
 		browse = plain(o.Browse)
 	})
 	kit.Clicked(browse, sound.Open)

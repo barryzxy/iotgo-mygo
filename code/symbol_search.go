@@ -43,9 +43,9 @@ func SymbolSearch(label string, symbols []Symbol, query *string, chosen *int, o 
 		ui.Row().Style(style.Width(style.Fill), style.Padding(t.Space(2)), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 1, 0)).Children(func() {
 			field = input.SearchField(query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Style(style.Grow(1))
 		})
-		if field.Changed() {
+		field.OnChange(func() {
 			root.SetChanged()
-		}
+		})
 		q := strings.TrimSpace(*query)
 		hits := 0
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -78,12 +78,14 @@ func SymbolSearch(label string, symbols []Symbol, query *string, chosen *int, o 
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*chosen = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("SymbolSearch", "selected", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*chosen = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("SymbolSearch", "selected", "index", i)
+					}
+				})
 			}
 			if hits == 0 {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -62,17 +62,19 @@ func ReactionBar(reactions *[]Reaction) ui.Element {
 				kit.Numeric(number(reaction.Count)).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && (on || reaction.Count < math.MaxInt) {
-				(*reactions)[i].Active = !on
-				if on {
-					(*reactions)[i].Count--
-				} else {
-					(*reactions)[i].Count++
+			b.OnClick(func() {
+				if on || reaction.Count < math.MaxInt {
+					(*reactions)[i].Active = !on
+					if on {
+						(*reactions)[i].Count--
+					} else {
+						(*reactions)[i].Count++
+					}
+					root.SetChanged()
+					sound.Play(sound.Pop)
+					kit.Log("ReactionBar", "toggled", "index", i, "count", (*reactions)[i].Count)
 				}
-				root.SetChanged()
-				sound.Play(sound.Pop)
-				kit.Log("ReactionBar", "toggled", "index", i, "count", (*reactions)[i].Count)
-			}
+			})
 		}
 	})
 	return root

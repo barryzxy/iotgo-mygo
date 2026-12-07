@@ -48,9 +48,9 @@ func BranchPicker(label string, branches []Branch, current *int, query *string, 
 		ui.Row().Style(s.Width(s.Fill), s.Padding(t.Space(2)), s.BorderColor(s.Palette.Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
 			field = input.SearchField(query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Style(s.Grow(1))
 		})
-		if field.Changed() {
+		field.OnChange(func() {
 			root.SetChanged()
-		}
+		})
 		q := strings.TrimSpace(*query)
 		hits := 0
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -95,12 +95,14 @@ func BranchPicker(label string, branches []Branch, current *int, query *string, 
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if row.Clicked() && !on {
-					*current = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("BranchPicker", "selected", "index", i)
-				}
+				row.OnClick(func() {
+					if !on {
+						*current = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("BranchPicker", "selected", "index", i)
+					}
+				})
 			}
 			if hits == 0 {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

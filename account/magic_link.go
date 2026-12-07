@@ -45,12 +45,14 @@ func MagicLink(email string, resent *int, o MagicLinkOptions) ui.Element {
 		})
 		b := outline(o.Resend, o.Resend, "rotate-cw", s.Palette.Text).Disabled(*resent == math.MaxInt)
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if b.Clicked() && *resent < math.MaxInt {
-			*resent++
-			root.SetChanged()
-			sound.Play(sound.Send)
-			kit.Log("MagicLink", "resent", "count", *resent)
-		}
+		b.OnClick(func() {
+			if *resent < math.MaxInt {
+				*resent++
+				root.SetChanged()
+				sound.Play(sound.Send)
+				kit.Log("MagicLink", "resent", "count", *resent)
+			}
+		})
 		if *resent > 0 {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(fmt.Sprintf(o.Again, *resent)).Style(s.FontSize(t.Rem(0.75)))

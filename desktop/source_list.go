@@ -77,12 +77,14 @@ func SourceList(groups []SourceGroup, current *string) ui.Element {
 						})
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && !on {
-						*current = it.Name
-						root.SetChanged()
-						sound.Play(sound.Select)
-						kit.Log("SourceList", "picked")
-					}
+					b.OnClick(func() {
+						if !on {
+							*current = it.Name
+							root.SetChanged()
+							sound.Play(sound.Select)
+							kit.Log("SourceList", "picked")
+						}
+					})
 				}
 			})
 		}

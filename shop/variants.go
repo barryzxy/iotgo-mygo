@@ -101,12 +101,14 @@ func Variants(colors, sizes []VariantStock, color, size *int, o VariantsOptions)
 							ui.Text(v.Name).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.NoShrink(true), style.TextAlign(style.Center))
 						})
 						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-						if b.Clicked() && !out && !on {
-							*group.selected = i
-							root.SetChanged()
-							sound.Play(sound.Select)
-							kit.Log("Variants", "selected", "group", g, "index", i)
-						}
+						b.OnClick(func() {
+							if !out && !on {
+								*group.selected = i
+								root.SetChanged()
+								sound.Play(sound.Select)
+								kit.Log("Variants", "selected", "group", g, "index", i)
+							}
+						})
 					}
 				})
 			}).Key(g)

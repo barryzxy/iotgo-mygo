@@ -59,12 +59,14 @@ func Recall(due [4]string, grade *int, o RecallOptions) ui.Element {
 					ui.Text(due[i]).Style(s.FontSize(t.Rem(0.66)), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true), s.TextColor(t.TextMuted.Mix(t.AccentText, unit(on))))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*grade = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Recall", "graded", "grade", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*grade = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Recall", "graded", "grade", i)
+					}
+				})
 			}
 		})
 	})

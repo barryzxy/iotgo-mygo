@@ -104,12 +104,14 @@ func MindMap(center string, branches []string, added *int, o MindMapOptions) ui.
 				})
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !full {
-				*added = len(branches)
-				root.SetChanged()
-				sound.Play(sound.Pop)
-				kit.Log("MindMap", "added", "count", len(branches)+1)
-			}
+			b.OnClick(func() {
+				if !full {
+					*added = len(branches)
+					root.SetChanged()
+					sound.Play(sound.Pop)
+					kit.Log("MindMap", "added", "count", len(branches)+1)
+				}
+			})
 		})
 	})
 	return root

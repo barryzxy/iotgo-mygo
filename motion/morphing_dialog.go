@@ -62,9 +62,11 @@ func MorphingDialog(open *bool, triggerCard func(), body func(), o MorphingDialo
 	})
 	// Only a card that was folded opens: re-tapping an open one does nothing.
 	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if trigger.Clicked() && !*state {
-		*state = true
-	}
+	trigger.OnClick(func() {
+		if !*state {
+			*state = true
+		}
+	})
 
 	ui.DialogBase(state, func(backdrop, panel ui.Element) {
 		// Prime at zero so the first open frame scales up rather than popping.

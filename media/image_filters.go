@@ -74,9 +74,9 @@ func ImageFilters(label string, image *ui.Bitmap, filter *Filter, o ImageFilters
 			}
 		})
 		for f, b := range thumbs {
-			if b.Clicked() {
+			b.OnClick(func() {
 				pick(Filter(f))
-			}
+			})
 		}
 		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 		switch {

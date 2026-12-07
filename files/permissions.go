@@ -86,12 +86,14 @@ func Permissions(label string, role *PermissionRole, o PermissionsOptions) ui.El
 				})
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if row.Clicked() && !on {
-				*role = it.role
-				root.SetChanged()
-				sound.Play(sound.Select)
-				kit.Log("Permissions", "selected", "role", int(*role))
-			}
+			row.OnClick(func() {
+				if !on {
+					*role = it.role
+					root.SetChanged()
+					sound.Play(sound.Select)
+					kit.Log("Permissions", "selected", "role", int(*role))
+				}
+			})
 		}
 	})
 	return root

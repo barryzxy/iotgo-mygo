@@ -85,9 +85,9 @@ func GridTable(label string, state *ui.ListState, cols []ui.TableColumn, n int, 
 			o.Submitted(row)
 		}
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if list.Changed() {
+		list.OnChange(func() {
 			root.SetChanged()
-		}
+		})
 		// What the header last chose is read back rather than caught in the
 		// act, so an order the caller set itself is heard the same as one the
 		// user clicked.

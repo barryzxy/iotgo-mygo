@@ -52,9 +52,9 @@ func RichEditor(doc *richtext.Document) ui.Element {
 			}
 		})
 		editor := richtext.Editor(doc).Fill().MinHeight(t.Rem(12))
-		if editor.Changed() {
+		editor.OnChange(func() {
 			root.SetChanged()
 			sound.Play(sound.Tick)
-		}
+		})
 	})
 }

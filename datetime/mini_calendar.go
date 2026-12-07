@@ -32,12 +32,12 @@ func MiniCalendar(date *time.Time, marks []time.Time, o MiniCalendarOptions) ui.
 	return root.Children(func() {
 		m := monthOf(*cursor)
 		back, ahead := head(i18n.FormatDate(locale(), m, i18n.DateOptions{Skeleton: "yMMM"}), o.Previous, o.Next)
-		if back.Clicked() {
+		back.OnClick(func() {
 			*cursor = addMonths(m, -1)
-		}
-		if ahead.Clicked() {
+		})
+		ahead.OnClick(func() {
 			*cursor = addMonths(m, 1)
-		}
+		})
 		day, _ := grid(monthOf(*cursor), cursor, true, func(d time.Time) look {
 			marked := false
 			for _, k := range marks {

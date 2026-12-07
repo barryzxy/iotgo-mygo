@@ -95,17 +95,19 @@ func SlidePuzzle(tiles *[]int, o SlidePuzzleOptions) ui.Element {
 					kit.Numeric(fmt.Sprint(v)).Style(s.FontSize(t.Rem(1.1)), s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(ink, unit(done))), s.NoShrink(true))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && near && !done {
-					(*tiles)[i], (*tiles)[gap] = 0, v
-					*moves++
-					root.SetChanged()
-					if solved(*tiles) {
-						sound.Play(sound.Success)
-					} else {
-						sound.Play(sound.Tick)
+				b.OnClick(func() {
+					if near && !done {
+						(*tiles)[i], (*tiles)[gap] = 0, v
+						*moves++
+						root.SetChanged()
+						if solved(*tiles) {
+							sound.Play(sound.Success)
+						} else {
+							sound.Play(sound.Tick)
+						}
+						kit.Log("SlidePuzzle", "slid", "tile", v, "moves", *moves)
 					}
-					kit.Log("SlidePuzzle", "slid", "tile", v, "moves", *moves)
-				}
+				})
 			}
 		})
 	})

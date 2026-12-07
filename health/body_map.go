@@ -53,12 +53,14 @@ func BodyMap(region *int, o BodyMapOptions) ui.Element {
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(b, style.Transform{Scale: 0.8}, 0)
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*region = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("BodyMap", "picked", "region", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*region = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("BodyMap", "picked", "region", i)
+					}
+				})
 			}
 		})
 		c.Key(*region)

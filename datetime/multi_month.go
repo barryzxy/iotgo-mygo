@@ -35,14 +35,14 @@ func MultiMonth(date *time.Time, o MultiMonthOptions) ui.Element {
 		title := i18n.FormatDate(loc, *first, i18n.DateOptions{Skeleton: "yMMMM"}) + " – " +
 			i18n.FormatDate(loc, addMonths(*first, 1), i18n.DateOptions{Skeleton: "yMMMM"})
 		back, ahead := head(title, o.Previous, o.Next)
-		if back.Clicked() {
+		back.OnClick(func() {
 			*first = addMonths(*first, -1)
 			*cursor = *first
-		}
-		if ahead.Clicked() {
+		})
+		ahead.OnClick(func() {
 			*first = addMonths(*first, 1)
 			*cursor = *first
-		}
+		})
 		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(4))).Children(func() {
 			for i := range 2 {

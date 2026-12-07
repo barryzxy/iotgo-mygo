@@ -20,10 +20,10 @@ func SectionSwitch(label string, names []string, active *int, section func(i int
 	root := ui.Column().Style(s.Gap(t.Space(3)), s.Align(s.Stretch))
 	return root.Children(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if choice.Segments(label, names, active).Changed() {
+		choice.Segments(label, names, active).OnChange(func() {
 			root.SetChanged()
 			kit.Log("SectionSwitch", "switched", "index", *active)
-		}
+		})
 		kit.Slide(*active, func() { section(*active) })
 	})
 }

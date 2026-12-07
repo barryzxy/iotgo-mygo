@@ -49,9 +49,9 @@ func Snippet(title, lang, code string, o SnippetOptions) (root, copy ui.Element)
 			copy = button.CopyButton(o.Copy, code)
 		})
 	})
-	if copy.Clicked() {
+	copy.OnClick(func() {
 		root.SetChanged()
 		kit.Log("Snippet", "copied", "runes", utf8.RuneCountInString(code))
-	}
+	})
 	return root, copy
 }

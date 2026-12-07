@@ -61,12 +61,14 @@ func Unsubscribe(reasons []string, reason *string, confirmed *bool, o Unsubscrib
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !*confirmed && !on {
-					*reason = item
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Unsubscribe", "reason", "index", i)
-				}
+				b.OnClick(func() {
+					if !*confirmed && !on {
+						*reason = item
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Unsubscribe", "reason", "index", i)
+					}
+				})
 			}
 		})
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -95,12 +97,14 @@ func Unsubscribe(reasons []string, reason *string, confirmed *bool, o Unsubscrib
 			})
 		})
 	})
-	if confirm.Clicked() && validReason && !*confirmed {
-		*confirmed = true
-		confirm.SetChanged()
-		root.SetChanged()
-		sound.Play(sound.Success)
-		kit.Log("Unsubscribe", "confirmed")
-	}
+	confirm.OnClick(func() {
+		if validReason && !*confirmed {
+			*confirmed = true
+			confirm.SetChanged()
+			root.SetChanged()
+			sound.Play(sound.Success)
+			kit.Log("Unsubscribe", "confirmed")
+		}
+	})
 	return root, confirm
 }

@@ -35,10 +35,10 @@ func SeekBar(label string, pos *time.Duration, buffered, total time.Duration, o 
 		// TODO(mygo 1.0): .PaddingX(kw / 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingX(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		s := ui.SliderBase(&v, 0, total.Seconds(), ui.SliderOptions{Step: o.Step.Seconds()}).Label(label).Style(style.Width(style.Fill), style.Height(side), style.Padding(0, kw/2, 0, kw/2))
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.Changed() {
+		s.OnChange(func() {
 			*pos = time.Duration(v * float64(time.Second))
 			root.SetChanged()
-		}
+		})
 		// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 		_, _, held := s.Dragged()
 		played := float32(v / total.Seconds())

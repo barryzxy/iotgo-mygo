@@ -45,10 +45,10 @@ func Payees(payees []Payee, query *string, selected *int, o PayeesOptions) ui.El
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(2), 0, t.Space(2))).Children(func() {
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if input.SearchField(query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Style(s.Grow(1)).Changed() {
+			input.SearchField(query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Style(s.Grow(1)).OnChange(func() {
 				root.SetChanged()
 				kit.Log("Payees", "query", "runes", utf8.RuneCountInString(*query))
-			}
+			})
 		})
 		q := strings.TrimSpace(*query)
 		hits := 0
@@ -91,12 +91,14 @@ func Payees(payees []Payee, query *string, selected *int, o PayeesOptions) ui.El
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if row.Clicked() && !on {
-					*selected = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Payees", "selected", "index", i)
-				}
+				row.OnClick(func() {
+					if !on {
+						*selected = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Payees", "selected", "index", i)
+					}
+				})
 			}
 			if hits == 0 {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

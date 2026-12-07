@@ -70,12 +70,14 @@ func SlotCalendar(days []SlotDay, picked *int, o SlotCalendarOptions) ui.Element
 				})
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !on && day.Available > 0 {
-				*picked = i
-				root.SetChanged()
-				sound.Play(sound.Select)
-				kit.Log("SlotCalendar", "picked", "index", i)
-			}
+			b.OnClick(func() {
+				if !on && day.Available > 0 {
+					*picked = i
+					root.SetChanged()
+					sound.Play(sound.Select)
+					kit.Log("SlotCalendar", "picked", "index", i)
+				}
+			})
 		}
 	})
 	return root

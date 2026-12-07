@@ -32,12 +32,12 @@ func Calendar(date *time.Time, o CalendarOptions) ui.Element {
 	return root.Children(func() {
 		m := monthOf(*cursor)
 		back, ahead := head(i18n.FormatDate(locale(), m, i18n.DateOptions{Skeleton: "yMMMM"}), o.Previous, o.Next)
-		if back.Clicked() {
+		back.OnClick(func() {
 			*cursor = addMonths(m, -1)
-		}
-		if ahead.Clicked() {
+		})
+		ahead.OnClick(func() {
 			*cursor = addMonths(m, 1)
-		}
+		})
 		m = monthOf(*cursor)
 		day, _ := grid(m, cursor, false, func(d time.Time) look { return look{chosen: sameDay(d, *date)} })
 		if !day.IsZero() {

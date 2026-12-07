@@ -61,9 +61,9 @@ func CTA(title, text, act string, o CTAOptions) (root, button ui.Element) {
 			ui.Text(o.Note).Style(s.FontSize(t.Rem(0.74)), s.TextColor(s.Palette.AccentText.Alpha(0.75)), s.Width(s.Fill), s.TextAlign(s.Center))
 		}
 	})
-	if button.Clicked() {
+	button.OnClick(func() {
 		sound.Play(sound.Tap)
 		kit.Log("CTA", "action")
-	}
+	})
 	return root, button
 }

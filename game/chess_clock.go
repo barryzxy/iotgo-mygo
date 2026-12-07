@@ -98,13 +98,15 @@ func ChessClock(left *[2]time.Duration, turn *int, o ChessClockOptions) ui.Eleme
 						ContentTransition(ui.ContentTransition{Numeric: true})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !flagged && *turn != 1-i {
-					commit()
-					*turn, *since, *last = 1-i, now, 1-i
-					root.SetChanged()
-					sound.Play(sound.Tick)
-					kit.Log("ChessClock", "pressed", "side", i)
-				}
+				b.OnClick(func() {
+					if !flagged && *turn != 1-i {
+						commit()
+						*turn, *since, *last = 1-i, now, 1-i
+						root.SetChanged()
+						sound.Play(sound.Tick)
+						kit.Log("ChessClock", "pressed", "side", i)
+					}
+				})
 			}
 		})
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -122,13 +124,15 @@ func ChessClock(left *[2]time.Duration, turn *int, o ChessClockOptions) ui.Eleme
 			})
 		})
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if p.Clicked() && *turn >= 0 && !flagged {
-			commit()
-			*turn, *last = -1, -1
-			root.SetChanged()
-			sound.Play(sound.Tick)
-			kit.Log("ChessClock", "paused")
-		}
+		p.OnClick(func() {
+			if *turn >= 0 && !flagged {
+				commit()
+				*turn, *last = -1, -1
+				root.SetChanged()
+				sound.Play(sound.Tick)
+				kit.Log("ChessClock", "paused")
+			}
+		})
 	})
 	return root
 }

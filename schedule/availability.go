@@ -131,10 +131,12 @@ func availCell(root, grid ui.Element, cells, selected *[]bool, i, row int, o Ava
 		}
 	})
 	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if b.Clicked() && free {
-		(*selected)[i] = !on
-		root.SetChanged()
-		sound.Play(sound.Toggle)
-		kit.Log("Availability", "toggled", "index", i, "selected", !on)
-	}
+	b.OnClick(func() {
+		if free {
+			(*selected)[i] = !on
+			root.SetChanged()
+			sound.Play(sound.Toggle)
+			kit.Log("Availability", "toggled", "index", i, "selected", !on)
+		}
+	})
 }

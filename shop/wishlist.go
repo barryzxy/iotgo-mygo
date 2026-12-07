@@ -55,11 +55,11 @@ func Wishlist(p Product, currency string, saved *bool, o WishlistOptions) ui.Ele
 			heart.Style(s.ScaleX(1+0.3*pop*(1-pop)*4), s.ScaleY(1+0.3*pop*(1-pop)*4))
 		})
 	})
-	if b.Clicked() {
+	b.OnClick(func() {
 		*saved = !*saved
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("Wishlist", "saved", "value", *saved)
-	}
+	})
 	return root
 }

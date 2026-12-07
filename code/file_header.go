@@ -64,9 +64,9 @@ func FileHeader(filePath, lang string, o FileHeaderOptions) (root, copy ui.Eleme
 		})
 		copy = button.CopyButton(o.Copy, filePath)
 	})
-	if copy.Clicked() {
+	copy.OnClick(func() {
 		root.SetChanged()
 		kit.Log("FileHeader", "copied", "depth", strings.Count(filePath, "/"))
-	}
+	})
 	return root, copy
 }

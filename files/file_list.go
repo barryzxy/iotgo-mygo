@@ -108,12 +108,14 @@ func FileList(label string, list []FileItem, selected *int, sort *FileSort, o Fi
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*sort = h.sort
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("FileList", "sorted", "sort", int(*sort))
-				}
+				b.OnClick(func() {
+					if !on {
+						*sort = h.sort
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("FileList", "sorted", "sort", int(*sort))
+					}
+				})
 			}
 		})
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -156,12 +158,14 @@ func FileList(label string, list []FileItem, selected *int, sort *FileSort, o Fi
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if row.Clicked() && !on {
-					*selected = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("FileList", "selected", "index", i)
-				}
+				row.OnClick(func() {
+					if !on {
+						*selected = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("FileList", "selected", "index", i)
+					}
+				})
 			}
 		})
 	})

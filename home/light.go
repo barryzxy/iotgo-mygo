@@ -73,11 +73,11 @@ func Light(name string, on *bool, level *float64, tone *int, o LightOptions) ui.
 		})
 		slider := ui.Slider(level, 0.01, 1).Step(0.01).Label(o.Brightness).Style(style.Width(style.Fill)).Disabled(!*on)
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if slider.Changed() {
+		slider.OnChange(func() {
 			root.SetChanged()
 			sound.Play(sound.Tick)
 			kit.Log("Light", "dimmed", "percent", int(math.Round(*level*100)))
-		}
+		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 			for i, name := range o.Tones {
@@ -100,12 +100,14 @@ func Light(name string, on *bool, level *float64, tone *int, o LightOptions) ui.
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !picked {
-					*tone = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Light", "tone", "index", i)
-				}
+				b.OnClick(func() {
+					if !picked {
+						*tone = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Light", "tone", "index", i)
+					}
+				})
 			}
 		})
 	})

@@ -46,12 +46,12 @@ func Matrix(label string, rows, cols []string, marks *ui.Selection[[2]int], o Ma
 					ui.Row().Style(s.Grow(1), s.Basis(0), s.Justify(s.Center)).Children(func() {
 						on := marks.Has([2]int{r, i})
 						// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-						if checkbox(fmt.Sprintf(o.Mark, name, col), &on, false).Changed() {
+						checkbox(fmt.Sprintf(o.Mark, name, col), &on, false).OnChange(func() {
 							toggle(marks, [2]int{r, i})
 							root.SetChanged()
 							sound.Play(sound.Toggle)
 							kit.Log("Matrix", "marked", "row", r, "column", i, "on", on)
-						}
+						})
 					}).Key(i)
 				}
 			}).Key(name)

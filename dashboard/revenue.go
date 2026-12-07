@@ -68,12 +68,14 @@ func Revenue(points []Point, currency string, period *string, periods []string, 
 						ui.Text(choice).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && !on {
-						*period = choice
-						root.SetChanged()
-						sound.Play(sound.Select)
-						kit.Log("Revenue", "period", "index", i)
-					}
+					b.OnClick(func() {
+						if !on {
+							*period = choice
+							root.SetChanged()
+							sound.Play(sound.Select)
+							kit.Log("Revenue", "period", "index", i)
+						}
+					})
 				}
 			})
 		})

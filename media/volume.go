@@ -40,9 +40,9 @@ func Volume(label string, level *float64, o VolumeOptions) ui.Element {
 			kit.Log("Volume", "muted", "on", *level == 0)
 		})
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.Changed() {
+		s.OnChange(func() {
 			root.SetChanged()
-		}
+		})
 		name, glyph := o.Mute, "volume-2"
 		switch {
 		case *level == 0:

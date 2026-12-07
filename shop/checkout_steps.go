@@ -91,12 +91,14 @@ func CheckoutSteps(current *CheckoutStep, o CheckoutStepsOptions) ui.Element {
 				}
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !on {
-				*current = step
-				root.SetChanged()
-				sound.Play(sound.Tick)
-				kit.Log("CheckoutSteps", "step", "value", int(step))
-			}
+			b.OnClick(func() {
+				if !on {
+					*current = step
+					root.SetChanged()
+					sound.Play(sound.Tick)
+					kit.Log("CheckoutSteps", "step", "value", int(step))
+				}
+			})
 		}
 	})
 	return root

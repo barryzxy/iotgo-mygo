@@ -64,13 +64,15 @@ func Gift(gifts *[]GiftData, selected *int, o GiftOptions) ui.Element {
 				kit.Muted(o.Send).Style(s.FontSize(t.Rem(0.68)), s.NoShrink(true))
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && gift.Count < math.MaxInt {
-				(*gifts)[i].Count++
-				*selected = i
-				root.SetChanged()
-				sound.Play(sound.Pop)
-				kit.Log("Gift", "sent", "index", i, "count", (*gifts)[i].Count)
-			}
+			b.OnClick(func() {
+				if gift.Count < math.MaxInt {
+					(*gifts)[i].Count++
+					*selected = i
+					root.SetChanged()
+					sound.Play(sound.Pop)
+					kit.Log("Gift", "sent", "index", i, "count", (*gifts)[i].Count)
+				}
+			})
 		}
 	})
 	return root

@@ -36,12 +36,12 @@ func YearPicker(date *time.Time, o YearPickerOptions) ui.Element {
 			return i18n.FormatDate(loc, time.Date(y, 1, 1, 0, 0, 0, 0, time.UTC), i18n.DateOptions{Skeleton: "y"})
 		}
 		back, ahead := head(year(*decade)+" – "+year(*decade+9), o.Previous, o.Next)
-		if back.Clicked() {
+		back.OnClick(func() {
 			*decade -= 10
-		}
-		if ahead.Clicked() {
+		})
+		ahead.OnClick(func() {
 			*decade += 10
-		}
+		})
 		labels := make([]string, 12)
 		for i := range labels {
 			labels[i] = year(*decade - 1 + i)

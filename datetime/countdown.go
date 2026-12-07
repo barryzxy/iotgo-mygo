@@ -67,11 +67,11 @@ func Countdown(total time.Duration, o CountdownOptions) ui.Element {
 				root.SetChanged()
 				kit.Log("Countdown", "started")
 			}
-			if button.Ghost(o.Reset).Disabled(*left == total).Clicked() {
+			button.Ghost(o.Reset).Disabled(*left == total).OnClick(func() {
 				*left, *running = total, false
 				root.SetChanged()
 				kit.Log("Countdown", "reset")
-			}
+			})
 		})
 	})
 }

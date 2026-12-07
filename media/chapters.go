@@ -42,12 +42,14 @@ func Chapters(label string, chapters []Chapter, pos *time.Duration, o ChaptersOp
 		}
 	})
 	for i, r := range rows {
-		if r.Clicked() && *pos != chapters[i].At {
-			*pos = chapters[i].At
-			root.SetChanged()
-			sound.Play(sound.Select)
-			kit.Log("Chapters", "jumped", "index", i)
-		}
+		r.OnClick(func() {
+			if *pos != chapters[i].At {
+				*pos = chapters[i].At
+				root.SetChanged()
+				sound.Play(sound.Select)
+				kit.Log("Chapters", "jumped", "index", i)
+			}
+		})
 	}
 	now := -1
 	for i, ch := range chapters {

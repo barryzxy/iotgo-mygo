@@ -175,9 +175,9 @@ func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions)
 				if ri := hitRegion(regs, x, y, lonLo, yLo, spanX, spanY, area); ri >= 0 {
 					tip := fmt.Sprintf("%s: ", regions[ri].Label) + fmt.Sprintf(o.Format, regions[ri].Value)
 					area.Tooltip(tip)
-					if area.Clicked() {
+					area.OnClick(func() {
 						pick(root, at, ri, "Choropleth")
-					}
+					})
 				}
 			}
 		})

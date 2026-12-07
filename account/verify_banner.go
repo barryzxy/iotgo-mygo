@@ -62,12 +62,14 @@ func VerifyBanner(email string, resent *int, o VerifyBannerOptions) ui.Element {
 			}).Key(sent)
 		})
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if b.Clicked() && *resent < math.MaxInt {
-			*resent++
-			root.SetChanged()
-			sound.Play(sound.Send)
-			kit.Log("VerifyBanner", "resent", "count", *resent)
-		}
+		b.OnClick(func() {
+			if *resent < math.MaxInt {
+				*resent++
+				root.SetChanged()
+				sound.Play(sound.Send)
+				kit.Log("VerifyBanner", "resent", "count", *resent)
+			}
+		})
 	})
 	return root
 }

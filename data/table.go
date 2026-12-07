@@ -87,14 +87,14 @@ func picks(rows, root ui.Element, list *ui.ListState, o TableOptions) {
 	if o.Picked == nil && o.Submitted == nil || list.Selected == nil {
 		return
 	}
-	if rows.Changed() {
+	rows.OnChange(func() {
 		root.SetChanged()
 		sound.Play(sound.Select)
 		kit.Log("Table", "chose", "index", *list.Selected)
 		if o.Picked != nil {
 			o.Picked(*list.Selected)
 		}
-	}
+	})
 	if rows.Submitted() && o.Submitted != nil {
 		o.Submitted(*list.Selected)
 	}

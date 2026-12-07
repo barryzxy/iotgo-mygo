@@ -69,12 +69,14 @@ func Templates(templates []Template, selected *int) ui.Element {
 				kit.Muted(template.Description).Style(s.FontSize(t.Rem(0.72)), s.Wrap(true), s.Width(s.Fill))
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !on {
-				*selected = i
-				root.SetChanged()
-				sound.Play(sound.Select)
-				kit.Log("Templates", "selected", "index", i)
-			}
+			b.OnClick(func() {
+				if !on {
+					*selected = i
+					root.SetChanged()
+					sound.Play(sound.Select)
+					kit.Log("Templates", "selected", "index", i)
+				}
+			})
 		}
 	})
 	return root

@@ -101,9 +101,9 @@ func CaseStudy(cs Case, o CaseStudyOptions) (root, read ui.Element) {
 			})
 		}).Key("body")
 	})
-	if read.Clicked() {
+	read.OnClick(func() {
 		sound.Play(sound.Tap)
 		kit.Log("CaseStudy", "read")
-	}
+	})
 	return root, read
 }

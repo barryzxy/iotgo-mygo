@@ -59,11 +59,11 @@ func CallBanner(title string, joined *bool, o CallBannerOptions) ui.Element {
 				ui.Text(label).Style(s.FontWeight(s.Bold), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 			})
 	})
-	if btn.Clicked() {
+	btn.OnClick(func() {
 		*joined = !*joined
 		root.SetChanged()
 		sound.Play(sound.Tap)
 		kit.Log("CallBanner", "joined", *joined)
-	}
+	})
 	return root
 }

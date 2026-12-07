@@ -79,9 +79,9 @@ func HeroSplit(title, text, act string, media *ui.Bitmap, o HeroSplitOptions) (r
 			})
 		})
 	})
-	if button.Clicked() {
+	button.OnClick(func() {
 		sound.Play(sound.Tap)
 		kit.Log("HeroSplit", "action")
-	}
+	})
 	return root, button
 }

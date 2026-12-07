@@ -266,22 +266,24 @@ func Tree(label string, items []Item, open *ui.Selection[string], chosen *string
 		// Changed here costs nothing — it is a non-consuming read, and the
 		// arrow's own tap was handled inside the row.
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if list.Changed() && valid(at, len(rows)) {
-			it := rows[at].item
-			*chosen = it.Key
-			// The arrow springs a fold; a row's click answers another question.
-			// A browser opens the folder it lands on, and only a host that
-			// knows what a folder means to it can say so — hence Tap.
-			if it.Folder {
-				if o.Tap != nil {
-					o.Tap(it.Key)
-				} else if it.foldable() {
-					toggle(open, it.Key)
+		list.OnChange(func() {
+			if valid(at, len(rows)) {
+				it := rows[at].item
+				*chosen = it.Key
+				// The arrow springs a fold; a row's click answers another question.
+				// A browser opens the folder it lands on, and only a host that
+				// knows what a folder means to it can say so — hence Tap.
+				if it.Folder {
+					if o.Tap != nil {
+						o.Tap(it.Key)
+					} else if it.foldable() {
+						toggle(open, it.Key)
+					}
+					root.SetChanged()
 				}
-				root.SetChanged()
+				kit.Log("Tree", "chose", "key", it.Key, "depth", rows[at].depth)
 			}
-			kit.Log("Tree", "chose", "key", it.Key, "depth", rows[at].depth)
-		}
+		})
 	})
 	return root
 }

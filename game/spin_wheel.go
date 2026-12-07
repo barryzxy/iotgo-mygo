@@ -134,22 +134,24 @@ func SpinWheel(slices []string, picked *int, o SpinWheelOptions) ui.Element {
 			})
 		})
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if b.Clicked() && !spinning {
-			i := o.Rand(n)
-			if i < 0 || i >= n {
-				panic(fmt.Sprintf("game: SpinWheel %q Rand gave %d for %d slices", o.Spin, i, n))
+		b.OnClick(func() {
+			if !spinning {
+				i := o.Rand(n)
+				if i < 0 || i >= n {
+					panic(fmt.Sprintf("game: SpinWheel %q Rand gave %d for %d slices", o.Spin, i, n))
+				}
+				*from = mod(*angle, 2*math.Pi)
+				to := land(i)
+				for to < *from+8*math.Pi {
+					to += 2 * math.Pi
+				}
+				*angle, *picked, *last, *seen = to, i, under(*from), [2]int{i, n}
+				*spins++
+				root.SetChanged()
+				sound.Play(sound.Tick)
+				kit.Log("SpinWheel", "spun", "slice", i)
 			}
-			*from = mod(*angle, 2*math.Pi)
-			to := land(i)
-			for to < *from+8*math.Pi {
-				to += 2 * math.Pi
-			}
-			*angle, *picked, *last, *seen = to, i, under(*from), [2]int{i, n}
-			*spins++
-			root.SetChanged()
-			sound.Play(sound.Tick)
-			kit.Log("SpinWheel", "spun", "slice", i)
-		}
+		})
 	})
 	return root
 }

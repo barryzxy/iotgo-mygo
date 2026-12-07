@@ -60,13 +60,15 @@ func ReportExport(format *string, formats []string, exported *bool, o ReportExpo
 						ui.Text(choice).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.MaxWidth(t.Space(30)), s.SingleLine(true))
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && !on {
-						*format = choice
-						*exported = false
-						root.SetChanged()
-						sound.Play(sound.Select)
-						kit.Log("ReportExport", "format", "index", i)
-					}
+					b.OnClick(func() {
+						if !on {
+							*format = choice
+							*exported = false
+							root.SetChanged()
+							sound.Play(sound.Select)
+							kit.Log("ReportExport", "format", "index", i)
+						}
+					})
 				}
 			})
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -92,12 +94,12 @@ func ReportExport(format *string, formats []string, exported *bool, o ReportExpo
 			})
 		})
 	})
-	if export.Clicked() {
+	export.OnClick(func() {
 		*exported = true
 		root.SetChanged()
 		sound.Play(sound.Success)
 		kit.Log("ReportExport", "exported", "index", slices.Index(formats, *format))
-	}
+	})
 	return root, export
 }
 

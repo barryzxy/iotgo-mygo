@@ -118,13 +118,15 @@ func PollPost(question string, choices *[]PollChoice, ends time.Time, voted *int
 						})
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && !results && !atCapacity && choice.Votes < math.MaxInt {
-						(*choices)[i].Votes++
-						*voted = i
-						root.SetChanged()
-						sound.Play(sound.Select)
-						kit.Log("PollPost", "voted", "index", i, "count", (*choices)[i].Votes)
-					}
+					b.OnClick(func() {
+						if !results && !atCapacity && choice.Votes < math.MaxInt {
+							(*choices)[i].Votes++
+							*voted = i
+							root.SetChanged()
+							sound.Play(sound.Select)
+							kit.Log("PollPost", "voted", "index", i, "count", (*choices)[i].Votes)
+						}
+					})
 				}
 			})
 			votes := o.Votes

@@ -102,12 +102,14 @@ func MapCanvas(view *View, pins []MapPin, o MapCanvasOptions) ui.Element {
 				// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
 				b.Style(s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.1)})).Children(func() { glyph(mark, 16) })
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && next != view.Zoom {
-					view.Zoom = next
-					root.SetChanged()
-					sound.Play(sound.Tick)
-					kit.Log("MapCanvas", "zoomed", "zoom", next)
-				}
+				b.OnClick(func() {
+					if next != view.Zoom {
+						view.Zoom = next
+						root.SetChanged()
+						sound.Play(sound.Tick)
+						kit.Log("MapCanvas", "zoomed", "zoom", next)
+					}
+				})
 			}
 		}).Key("zoom")
 		// The scale bar spans a round distance under 96 DIP.

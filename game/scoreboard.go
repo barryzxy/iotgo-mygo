@@ -79,13 +79,15 @@ func Scoreboard(teams *[2]Team, o ScoreboardOptions) ui.Element {
 					ui.Text(o.Point).Style(style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold), style.NoShrink(true))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && tm.Score < math.MaxInt {
-					teams[i].Score++
-					bumps[i] = now
-					root.SetChanged()
-					sound.Play(sound.Pop)
-					kit.Log("Scoreboard", "scored", "side", i, "score", teams[i].Score)
-				}
+				b.OnClick(func() {
+					if tm.Score < math.MaxInt {
+						teams[i].Score++
+						bumps[i] = now
+						root.SetChanged()
+						sound.Play(sound.Pop)
+						kit.Log("Scoreboard", "scored", "side", i, "score", teams[i].Score)
+					}
+				})
 			}).Key(tm.Name)
 		}
 		side(0)

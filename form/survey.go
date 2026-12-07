@@ -55,10 +55,11 @@ func Survey(questions []Question, answers *[]int, o SurveyOptions) (root, back u
 			if i == 0 {
 				return
 			}
-			if back = button.Ghost(o.Back); back.Clicked() {
+			back = button.Ghost(o.Back)
+			back.OnClick(func() {
 				*at, *dir = i-1, -1
 				kit.Log("Survey", "back", "question", i-1)
-			}
+			})
 		})
 		ui.Box().Style(s.Width(s.Fill), s.Overflow(s.Clip)).Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

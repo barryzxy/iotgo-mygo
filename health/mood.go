@@ -96,12 +96,14 @@ func Mood(week []MoodDay, mood *int, o MoodOptions) ui.Element {
 					ui.Text(name).Style(s.FontSize(t.Rem(0.66)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*mood = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Mood", "picked", "mood", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*mood = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Mood", "picked", "mood", i)
+					}
+				})
 			}
 		})
 	})

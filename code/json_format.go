@@ -55,10 +55,10 @@ func JSONFormat(label string, text *string, o JSONFormatOptions) (root, format, 
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3))).Children(func() {
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if ui.TextArea(text).Lines(4, 10).Label(o.Text).Style(s.Font("monospace"), s.Width(s.Fill)).Changed() {
+			ui.TextArea(text).Lines(4, 10).Label(o.Text).Style(s.Font("monospace"), s.Width(s.Fill)).OnChange(func() {
 				*bad = ""
 				edited(root, "JSONFormat")
-			}
+			})
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if *bad != "" {
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -112,11 +112,11 @@ func JSONFormat(label string, text *string, o JSONFormatOptions) (root, format, 
 		sound.Play(sound.Success)
 		kit.Log("JSONFormat", "reshaped", "pretty", pretty)
 	}
-	if format.Clicked() {
+	format.OnClick(func() {
 		reshape(true)
-	}
-	if minify.Clicked() {
+	})
+	minify.OnClick(func() {
 		reshape(false)
-	}
+	})
 	return root, format, minify
 }

@@ -77,10 +77,10 @@ func Coupon(code *string, codes []string, applied *string, o CouponOptions) (roo
 			})
 		}
 	})
-	if in.Changed() {
+	in.OnChange(func() {
 		*bad = false
 		root.SetChanged()
-	}
+	})
 	if apply.Clicked() || in.Submitted() {
 		entered := strings.TrimSpace(*code)
 		*bad = true

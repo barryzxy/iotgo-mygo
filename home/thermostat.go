@@ -117,12 +117,14 @@ func Thermostat(name string, target *float64, current float64, o ThermostatOptio
 				c.Key(label)
 				b := round(label, mark, t.Space(11), s.Palette.SurfaceHover, s.Palette.Text).Disabled(!ok)
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && ok {
-					*target = next
-					root.SetChanged()
-					sound.Play(sound.Tick)
-					kit.Log("Thermostat", "target", "tenths", int(math.Round(*target*10)))
-				}
+				b.OnClick(func() {
+					if ok {
+						*target = next
+						root.SetChanged()
+						sound.Play(sound.Tick)
+						kit.Log("Thermostat", "target", "tenths", int(math.Round(*target*10)))
+					}
+				})
 			}
 			step(o.Cooler, "minus", false)
 			step(o.Warmer, "plus", true)

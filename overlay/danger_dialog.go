@@ -48,15 +48,15 @@ func DangerDialog(title, text string, open *bool, o DangerDialogOptions) (root, 
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Justify(s.End)).Children(func() {
-			if button.Ghost(o.Cancel).Clicked() {
+			button.Ghost(o.Cancel).OnClick(func() {
 				*open = false
 				root.SetChanged()
-			}
+			})
 			confirm = button.Destructive(o.Confirm)
-			if confirm.Clicked() {
+			confirm.OnClick(func() {
 				*open = false
 				kit.Log("DangerDialog", "confirmed")
-			}
+			})
 		})
 	}).Dismissed() {
 		root.SetChanged()

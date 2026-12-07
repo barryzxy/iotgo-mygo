@@ -59,11 +59,11 @@ func GridView(label string, tiles []Tile, chosen *int, o GridViewOptions) ui.Ele
 			})
 		}).Label(label).Style(s.Gap(t.Space(1)), s.Grow(1))
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if g.Changed() {
+		g.OnChange(func() {
 			root.SetChanged()
 			sound.Play(sound.Select)
 			kit.Log("GridView", "chose", "index", *chosen)
-		}
+		})
 	})
 	return root
 }

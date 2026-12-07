@@ -56,9 +56,9 @@ func Post(post PostData, state *PostState, o PostOptions) ui.Element {
 		actions := PostActionsOptions{Like: o.Like, Comment: o.Comment, Share: o.Share, Save: o.Save}
 		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(1.5))).Children(func() {
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if PostActions(state, actions).Changed() {
+			PostActions(state, actions).OnChange(func() {
 				root.SetChanged()
-			}
+			})
 		}).Key("actions")
 	})
 	return root

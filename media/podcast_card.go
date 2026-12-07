@@ -40,8 +40,8 @@ func PodcastCard(episode Track, playing *bool, o PodcastCardOptions) ui.Element 
 			kit.Muted(fmt.Sprintf(o.Minutes, int(episode.Length.Minutes()+0.5))).Style(s.FontSize(t.Rem(0.8)))
 		})
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).Style(s.AlignSelf(s.Center)).Changed() {
+		button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).Style(s.AlignSelf(s.Center)).OnChange(func() {
 			root.SetChanged()
-		}
+		})
 	})
 }

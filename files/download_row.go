@@ -107,11 +107,13 @@ func DownloadRow(item FileItem, progress float64, speed int64, opened *bool, o D
 				Children(func() { ui.Text(o.Open).Style(style.FontWeight(style.Bold), style.NoShrink(true)) })
 		}
 	})
-	if done && open.Clicked() && !*opened {
-		*opened = true
-		root.SetChanged()
-		sound.Play(sound.Success)
-		kit.Log("DownloadRow", "opened")
-	}
+	open.OnClick(func() {
+		if done && !*opened {
+			*opened = true
+			root.SetChanged()
+			sound.Play(sound.Success)
+			kit.Log("DownloadRow", "opened")
+		}
+	})
 	return root, open
 }

@@ -116,10 +116,12 @@ func monthChip(root ui.Element, e Event, selected *string) {
 		})
 	})
 	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if b.Clicked() && *selected != e.ID {
-		*selected = e.ID
-		root.SetChanged()
-		sound.Play(sound.Select)
-		kit.Log("MonthView", "selected", "event", e.ID)
-	}
+	b.OnClick(func() {
+		if *selected != e.ID {
+			*selected = e.ID
+			root.SetChanged()
+			sound.Play(sound.Select)
+			kit.Log("MonthView", "selected", "event", e.ID)
+		}
+	})
 }

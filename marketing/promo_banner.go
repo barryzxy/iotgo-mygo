@@ -43,12 +43,12 @@ func PromoBanner(text, code string, o PromoBannerOptions) (root, copy ui.Element
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		done := ui.Local(copy, "until", func() time.Time { return time.Time{} })
 		held := ui.Local(copy, "held", func() string { return "" })
-		if copy.Clicked() {
+		copy.OnClick(func() {
 			c.WriteClipboard(code)
 			*done, *held = c.Now().Add(2*time.Second), code
 			sound.Play(sound.Pop)
 			kit.Log("PromoBanner", "copied")
-		}
+		})
 		copied := c.Now().Before(*done) && *held == code
 		if copied {
 			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn

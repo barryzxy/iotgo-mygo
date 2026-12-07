@@ -22,8 +22,8 @@ func SearchDropdown(label string, options []string, selected *string, o SearchDr
 		Placeholder: o.Placeholder, Empty: o.Empty,
 	})
 	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-	if root.Changed() {
+	root.OnChange(func() {
 		kit.Log("SearchDropdown", "selected", "index", slices.Index(options, *selected))
-	}
+	})
 	return root
 }

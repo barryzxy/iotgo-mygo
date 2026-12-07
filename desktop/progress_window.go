@@ -72,10 +72,10 @@ func ProgressWindow(title string, done, total int, o ProgressWindowOptions) (roo
 						// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(label).Style(s.FontSize(t.Rem(0.76)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(30)), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 					})
-					if cancel.Clicked() {
+					cancel.OnClick(func() {
 						sound.Play(sound.Tap)
 						kit.Log("ProgressWindow", "closed", "finished", finished)
-					}
+					})
 				}).Key("actions")
 			})
 		})

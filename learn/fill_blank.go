@@ -66,10 +66,10 @@ func FillBlank(before, after, answer string, text *string, checked *bool, o Fill
 				// TODO(mygo 1.0): .TextColor(t.Text.Mix(ink, unit(*checked))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				in := ui.TextInputBase(text).Placeholder("…").Label(o.Gap).Style(s.FontSize(t.Rem(0.95)), s.Width(s.Fill), s.MinWidth(0), s.TextColor(t.Text.Mix(ink, unit(*checked))))
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if in.Changed() {
+				in.OnChange(func() {
 					*checked = false
 					root.SetChanged()
-				}
+				})
 				// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 				if in.Submitted() && strings.TrimSpace(*text) != "" && !*checked {
 					check()
@@ -111,9 +111,11 @@ func FillBlank(before, after, answer string, text *string, checked *bool, o Fill
 				ui.Text(o.Check).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !*checked && strings.TrimSpace(*text) != "" {
-				check()
-			}
+			b.OnClick(func() {
+				if !*checked && strings.TrimSpace(*text) != "" {
+					check()
+				}
+			})
 		})
 	})
 	return root

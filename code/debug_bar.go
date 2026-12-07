@@ -70,11 +70,13 @@ func DebugBar(running bool, o DebugBarOptions) (root, cont, over, into, out, sto
 		stop = round(o.Stop, "square").Style(s.TextColor(s.Palette.Danger))
 	})
 	act := func(btn ui.Element, event string, enabled bool) {
-		if enabled && btn.Clicked() {
-			root.SetChanged()
-			sound.Play(sound.Tap)
-			kit.Log("DebugBar", event)
-		}
+		btn.OnClick(func() {
+			if enabled {
+				root.SetChanged()
+				sound.Play(sound.Tap)
+				kit.Log("DebugBar", event)
+			}
+		})
 	}
 	act(cont, "continue", !running)
 	act(over, "over", !running)

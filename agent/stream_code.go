@@ -82,8 +82,8 @@ func StreamCode(lang, code string, done bool, o StreamCodeOptions) (root, copy u
 			}
 		})
 	})
-	if copy.Clicked() {
+	copy.OnClick(func() {
 		kit.Log("StreamCode", "copied", "lines", strings.Count(strings.TrimSuffix(code, "\n"), "\n")+1)
-	}
+	})
 	return root, copy
 }

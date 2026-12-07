@@ -66,12 +66,14 @@ func Members(label string, online, offline []string, chosen *int, o MembersOptio
 			b.Style(ui.LiveOpacity(0.55))
 		}
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if b.Clicked() && !on {
-			*chosen = i
-			root.SetChanged()
-			sound.Play(sound.Tap)
-			kit.Log("Members", "picked", "index", i)
-		}
+		b.OnClick(func() {
+			if !on {
+				*chosen = i
+				root.SetChanged()
+				sound.Play(sound.Tap)
+				kit.Log("Members", "picked", "index", i)
+			}
+		})
 	}
 	return root.Children(func() {
 		i := 0

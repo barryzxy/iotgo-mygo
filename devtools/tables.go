@@ -93,12 +93,14 @@ func Tables(tables []Table, selected *string, o TablesOptions) ui.Element {
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*selected = tb.Name
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Tables", "selected", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*selected = tb.Name
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Tables", "selected", "index", i)
+					}
+				})
 			}
 		})
 	})

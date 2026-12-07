@@ -83,12 +83,14 @@ func OrderTicket(quantity *int, price float64, currency string, o OrderTicketOpt
 								ContentTransition(ui.ContentTransition{Numeric: true})
 						}
 						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-						if b.Clicked() && can {
-							*quantity += step.delta
-							root.SetChanged()
-							sound.Play(sound.Tick)
-							kit.Log("OrderTicket", "quantity", "value", *quantity)
-						}
+						b.OnClick(func() {
+							if can {
+								*quantity += step.delta
+								root.SetChanged()
+								sound.Play(sound.Tick)
+								kit.Log("OrderTicket", "quantity", "value", *quantity)
+							}
+						})
 					}
 				})
 			})
@@ -112,13 +114,13 @@ func OrderTicket(quantity *int, price float64, currency string, o OrderTicketOpt
 			})
 		})
 	})
-	if buy.Clicked() {
+	buy.OnClick(func() {
 		sound.Play(sound.Success)
 		kit.Log("OrderTicket", "buy", "quantity", *quantity)
-	}
-	if sell.Clicked() {
+	})
+	sell.OnClick(func() {
 		sound.Play(sound.Success)
 		kit.Log("OrderTicket", "sell", "quantity", *quantity)
-	}
+	})
 	return root, buy, sell
 }

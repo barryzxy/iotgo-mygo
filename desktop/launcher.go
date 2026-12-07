@@ -50,10 +50,10 @@ func Launcher(apps []LaunchApp, query, picked *string, o LauncherOptions) ui.Ele
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			in := ui.TextInputBase(query).Placeholder(o.Placeholder).Label(o.Placeholder).Style(s.FontSize(t.Rem(0.86)), s.Grow(1), s.MinWidth(0))
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if in.Changed() {
+			in.OnChange(func() {
 				root.SetChanged()
 				kit.Log("Launcher", "query", "runes", utf8.RuneCountInString(*query))
-			}
+			})
 		})
 		q := strings.TrimSpace(*query)
 		var shown []LaunchApp
@@ -97,12 +97,14 @@ func Launcher(apps []LaunchApp, query, picked *string, o LauncherOptions) ui.Ele
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*picked = a.Name
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Launcher", "picked")
-				}
+				b.OnClick(func() {
+					if !on {
+						*picked = a.Name
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Launcher", "picked")
+					}
+				})
 			}
 		})
 	})

@@ -96,12 +96,14 @@ func Quiz(q Question, picked *int, checked *bool, o QuizOptions) ui.Element {
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !*checked && !on {
-					*picked = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Quiz", "picked", "choice", i)
-				}
+				b.OnClick(func() {
+					if !*checked && !on {
+						*picked = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Quiz", "picked", "choice", i)
+					}
+				})
 			}
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -137,16 +139,18 @@ func Quiz(q Question, picked *int, checked *bool, o QuizOptions) ui.Element {
 			ui.Text(o.Check).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
 		})
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if b.Clicked() && *picked >= 0 && !*checked {
-			*checked = true
-			root.SetChanged()
-			if *picked == q.Answer {
-				sound.Play(sound.Success)
-			} else {
-				sound.Play(sound.Error)
+		b.OnClick(func() {
+			if *picked >= 0 && !*checked {
+				*checked = true
+				root.SetChanged()
+				if *picked == q.Answer {
+					sound.Play(sound.Success)
+				} else {
+					sound.Play(sound.Error)
+				}
+				kit.Log("Quiz", "checked", "right", *picked == q.Answer)
 			}
-			kit.Log("Quiz", "checked", "right", *picked == q.Answer)
-		}
+		})
 	})
 	return root
 }

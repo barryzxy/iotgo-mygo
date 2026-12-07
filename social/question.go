@@ -44,9 +44,9 @@ func Question(question *QuestionData, vote *int, o QuestionOptions) ui.Element {
 	root.Children(func() {
 		votes := VoteArrowsOptions{Up: o.Up, Down: o.Down}
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if VoteArrows(&question.Votes, vote, votes).Changed() {
+		VoteArrows(&question.Votes, vote, votes).OnChange(func() {
 			root.SetChanged()
-		}
+		})
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1.5))).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

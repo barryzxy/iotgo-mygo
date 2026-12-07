@@ -44,9 +44,9 @@ func Commander(label string, commands []string, chosen *int, o CommanderOptions)
 	return root.Children(func() {
 		field := ui.SearchField(query).Label(label).Style(s.Width(s.Fill))
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if field.Changed() {
+		field.OnChange(func() {
 			*hi = 0
-		}
+		})
 		q := strings.ToLower(strings.TrimSpace(*query))
 		var matches []int
 		for i, cmd := range commands {
@@ -96,9 +96,9 @@ func Commander(label string, commands []string, chosen *int, o CommanderOptions)
 					return ui.Box().Style(s.Width(s.Fill), s.Padding(theme.InsetBar.Pad())).Children(func() { ui.Text(commands[i]).Style(s.SingleLine(true)) })
 				})
 			})
-			if b.Clicked() {
+			b.OnClick(func() {
 				choose(i)
-			}
+			})
 		}
 	})
 }

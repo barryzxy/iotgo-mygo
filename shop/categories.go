@@ -82,12 +82,14 @@ func Categories(categories []Category, selected *int, o CategoriesOptions) ui.El
 				})
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if tile.Clicked() && *selected != i {
-				*selected = i
-				root.SetChanged()
-				sound.Play(sound.Tap)
-				kit.Log("Categories", "selected", "index", i)
-			}
+			tile.OnClick(func() {
+				if *selected != i {
+					*selected = i
+					root.SetChanged()
+					sound.Play(sound.Tap)
+					kit.Log("Categories", "selected", "index", i)
+				}
+			})
 		}
 	})
 	return root

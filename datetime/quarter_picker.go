@@ -35,12 +35,12 @@ func QuarterPicker(date *time.Time, o QuarterPickerOptions) ui.Element {
 	return root.Children(func() {
 		shown := time.Date(*year, 1, 1, 0, 0, 0, 0, time.UTC)
 		back, ahead := head(i18n.FormatDate(locale(), shown, i18n.DateOptions{Skeleton: "y"}), o.Previous, o.Next)
-		if back.Clicked() {
+		back.OnClick(func() {
 			(*year)--
-		}
-		if ahead.Clicked() {
+		})
+		ahead.OnClick(func() {
 			(*year)++
-		}
+		})
 		labels := make([]string, 4)
 		for i := range labels {
 			labels[i] = fmt.Sprintf(o.Format, i+1)

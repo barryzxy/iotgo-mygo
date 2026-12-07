@@ -404,9 +404,11 @@ func tabBuildMore(s *tabsState, items []tabItem, cfg tabsConfig) {
 					ui.Text(mark).Style(style.Width(t.Space(4)), style.NoShrink(true))
 					ui.Text(item.Label).Style(style.SingleLine(true))
 				})
-				if entry.Clicked() && !item.Disabled {
-					s.shadow = i
-				}
+				entry.OnClick(func() {
+					if !item.Disabled {
+						s.shadow = i
+					}
+				})
 			}
 		})
 	})

@@ -96,12 +96,14 @@ func SplitBill(total float64, people *int, currency string, o SplitBillOptions) 
 									ContentTransition(ui.ContentTransition{Numeric: true})
 							}
 							// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-							if b.Clicked() && can {
-								*people += step.delta
-								root.SetChanged()
-								sound.Play(sound.Tick)
-								kit.Log("SplitBill", "people", "value", *people)
-							}
+							b.OnClick(func() {
+								if can {
+									*people += step.delta
+									root.SetChanged()
+									sound.Play(sound.Tick)
+									kit.Log("SplitBill", "people", "value", *people)
+								}
+							})
 						}
 					})
 			})

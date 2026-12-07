@@ -53,11 +53,11 @@ func CheckboxGroup(labels []string, selected *[]string, o CheckboxGroupOptions) 
 				on := slices.Contains(*selected, label)
 				c.Key(label)
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if Check(label, &on).Changed() {
+				Check(label, &on).OnChange(func() {
 					*selected = flip(*selected, label)
 					root.SetChanged()
 					kit.Log("CheckboxGroup", "toggled", "count", len(*selected))
-				}
+				})
 			}
 		})
 	})

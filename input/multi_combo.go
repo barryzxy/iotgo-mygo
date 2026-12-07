@@ -47,12 +47,14 @@ func MultiCombo(label string, chosen *[]string, options []string) ui.Element {
 		}
 		combo := ui.Combobox(draft, options).Label(label).Style(s.Width(s.Fill))
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if combo.Changed() && slices.Contains(options, *draft) {
-			*chosen = append(*chosen, *draft)
-			*draft = ""
-			root.SetChanged()
-			sound.Play(sound.Pop)
-			kit.Log("MultiCombo", "added", "count", len(*chosen))
-		}
+		combo.OnChange(func() {
+			if slices.Contains(options, *draft) {
+				*chosen = append(*chosen, *draft)
+				*draft = ""
+				root.SetChanged()
+				sound.Play(sound.Pop)
+				kit.Log("MultiCombo", "added", "count", len(*chosen))
+			}
+		})
 	})
 }

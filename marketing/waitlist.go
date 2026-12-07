@@ -70,10 +70,10 @@ func Waitlist(email *string, place *int, o WaitlistOptions) (root, join ui.Eleme
 			ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 				in := emailField(o.Label, email)
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				if in.Changed() {
+				in.OnChange(func() {
 					root.SetChanged()
 					kit.Log("Waitlist", "edited", "runes", utf8.RuneCountInString(*email))
-				}
+				})
 				ok := validEmail(*email)
 				join = action(o.Join, "arrow-right", true, t.Space(60)).Disabled(!ok).Key("join")
 				// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })

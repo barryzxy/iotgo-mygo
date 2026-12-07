@@ -101,12 +101,14 @@ func RateAnswer(rating *int, reasons []string, reason *int, sent *bool, o RateAn
 						ui.Text(r).Style(s.FontSize(t.Rem(0.85)), s.NoShrink(true), s.MaxWidth(t.Space(60)))
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && !on {
-						*reason = i
-						root.SetChanged()
-						sound.Play(sound.Select)
-						kit.Log("RateAnswer", "reason", "index", i)
-					}
+					b.OnClick(func() {
+						if !on {
+							*reason = i
+							root.SetChanged()
+							sound.Play(sound.Select)
+							kit.Log("RateAnswer", "reason", "index", i)
+						}
+					})
 				}
 			})
 		}
@@ -121,12 +123,14 @@ func RateAnswer(rating *int, reasons []string, reason *int, sent *bool, o RateAn
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(send, s.Transform{Y: t.Space(1)}, 0)
 	})
-	if !*sent && *rating != 0 && send.Clicked() && (len(reasons) == 0 || *reason >= 0) {
-		*sent = true
-		root.SetChanged()
-		sound.Play(sound.Send)
-		kit.Log("RateAnswer", "sent", "rating", *rating)
-	}
+	send.OnClick(func() {
+		if !*sent && *rating != 0 && (len(reasons) == 0 || *reason >= 0) {
+			*sent = true
+			root.SetChanged()
+			sound.Play(sound.Send)
+			kit.Log("RateAnswer", "sent", "rating", *rating)
+		}
+	})
 	return root, send
 }
 

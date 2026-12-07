@@ -91,12 +91,14 @@ func ProductCard(p Product, currency string, added *bool, o ProductCardOptions) 
 			})
 		})
 	})
-	if add.Clicked() && p.Stock > 0 && !*added {
-		*added = true
-		root.SetChanged()
-		sound.Play(sound.Pop)
-		kit.Log("ProductCard", "added")
-	}
+	add.OnClick(func() {
+		if p.Stock > 0 && !*added {
+			*added = true
+			root.SetChanged()
+			sound.Play(sound.Pop)
+			kit.Log("ProductCard", "added")
+		}
+	})
 	return root, add
 }
 

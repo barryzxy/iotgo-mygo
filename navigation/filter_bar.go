@@ -28,19 +28,19 @@ func FilterBar(label string, options []string, selected *[]string, o FilterBarOp
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
 	return root.Children(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if choice.FilterChips(label, options, selected).Changed() {
+		choice.FilterChips(label, options, selected).OnChange(func() {
 			root.SetChanged()
 			kit.Log("FilterBar", "filtered", "count", len(*selected))
-		}
+		})
 		if len(*selected) == 0 {
 			return
 		}
 		ui.Box().Style(s.NoShrink(true)).Transition(kit.Enter).Children(func() {
-			if button.Ghost(o.Clear).Clicked() {
+			button.Ghost(o.Clear).OnClick(func() {
 				*selected = nil
 				root.SetChanged()
 				kit.Log("FilterBar", "cleared")
-			}
+			})
 		}).Key("clear")
 	})
 }

@@ -77,12 +77,14 @@ func RequestDetail(req RequestInfo, tab *int, o RequestDetailOptions) ui.Element
 					line.Style(s.Background(line.AnimateColor("line", s.Palette.Accent.Alpha(0).Mix(t.Accent, unit(on)), ui.Snappy)))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*tab = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("RequestDetail", "tab", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*tab = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("RequestDetail", "tab", "index", i)
+					}
+				})
 			}
 		})
 		body := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(4), t.Space(4), t.Space(4))).Key(*tab)

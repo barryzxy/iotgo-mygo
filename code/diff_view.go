@@ -59,11 +59,11 @@ func DiffView(st *editor.DiffState, split *bool, o DiffViewOptions) ui.Element {
 		sound.Play(sound.Select)
 		kit.Log("DiffView", "layout", name)
 	}
-	if one.Clicked() {
+	one.OnClick(func() {
 		pick(true, "split")
-	}
-	if two.Clicked() {
+	})
+	two.OnClick(func() {
 		pick(false, "unified")
-	}
+	})
 	return root
 }

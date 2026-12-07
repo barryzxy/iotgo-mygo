@@ -79,12 +79,14 @@ func ConversationList(label string, items []Conversation, selected *int) ui.Elem
 				})
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !on {
-				*selected = i
-				root.SetChanged()
-				sound.Play(sound.Select)
-				kit.Log("ConversationList", "selected", "index", i)
-			}
+			b.OnClick(func() {
+				if !on {
+					*selected = i
+					root.SetChanged()
+					sound.Play(sound.Select)
+					kit.Log("ConversationList", "selected", "index", i)
+				}
+			})
 		}
 	})
 }

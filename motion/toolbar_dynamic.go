@@ -152,7 +152,9 @@ func pillIcon(t *ui.Theme, key string, icon *ui.SVG, fallback string, onClick fu
 		}
 	})
 	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if b.Clicked() && onClick != nil {
-		onClick()
-	}
+	b.OnClick(func() {
+		if onClick != nil {
+			onClick()
+		}
+	})
 }

@@ -96,12 +96,14 @@ func OrderCard(number string, when time.Time, total float64, currency string, st
 		}
 	})
 	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if root.Clicked() && !*opened {
-		*opened = true
-		root.SetChanged()
-		sound.Play(sound.Tap)
-		kit.Log("OrderCard", "opened")
-	}
+	root.OnClick(func() {
+		if !*opened {
+			*opened = true
+			root.SetChanged()
+			sound.Play(sound.Tap)
+			kit.Log("OrderCard", "opened")
+		}
+	})
 	return root
 }
 

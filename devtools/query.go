@@ -45,10 +45,10 @@ func Query(sql *string, o QueryOptions) (root, run ui.Element) {
 			in := ui.TextAreaBase(sql).Placeholder(o.Placeholder).
 				Lines(4, 10).Label(o.Title).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.Width(s.Fill))
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if in.Changed() {
+			in.OnChange(func() {
 				root.SetChanged()
 				kit.Log("Query", "edited", "runes", utf8.RuneCountInString(*sql))
-			}
+			})
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -72,10 +72,12 @@ func Query(sql *string, o QueryOptions) (root, run ui.Element) {
 					ui.Text(o.Run).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
-			if run.Clicked() && !blank {
-				sound.Play(sound.Tap)
-				kit.Log("Query", "run", "runes", utf8.RuneCountInString(*sql))
-			}
+			run.OnClick(func() {
+				if !blank {
+					sound.Play(sound.Tap)
+					kit.Log("Query", "run", "runes", utf8.RuneCountInString(*sql))
+				}
+			})
 		})
 	})
 	return root, run

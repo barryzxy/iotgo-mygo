@@ -109,11 +109,11 @@ func Speaker(name string, tr Track, playing *bool, volume *float64, o SpeakerOpt
 			glyph(mark, 16).Style(s.TextColor(s.Palette.TextMuted))
 			slider := ui.Slider(volume, 0, 1).Step(0.05).Label(o.Volume).Style(s.Grow(1), s.MinWidth(0)).Key("volume")
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if slider.Changed() {
+			slider.OnChange(func() {
 				root.SetChanged()
 				sound.Play(sound.Tick)
 				kit.Log("Speaker", "volume", "percent", int(math.Round(*volume*100)))
-			}
+			})
 		})
 	})
 	return root

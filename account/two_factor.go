@@ -34,9 +34,9 @@ func TwoFactor(code *string, resent *int, verified *bool, o TwoFactorOptions) (r
 		ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 			in := field(o.Code, "key-round", code, false)
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if in.Changed() {
+			in.OnChange(func() {
 				root.SetChanged()
-			}
+			})
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5))).Children(func() {
 				for i := range 6 {
@@ -53,21 +53,25 @@ func TwoFactor(code *string, resent *int, verified *bool, o TwoFactorOptions) (r
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 			resend := outline(o.Resend, o.Resend, "rotate-cw", style.Palette.Text).Disabled(*resent == math.MaxInt)
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if resend.Clicked() && *resent < math.MaxInt {
-				*resent++
-				root.SetChanged()
-				sound.Play(sound.Send)
-				kit.Log("TwoFactor", "resent", "count", *resent)
-			}
+			resend.OnClick(func() {
+				if *resent < math.MaxInt {
+					*resent++
+					root.SetChanged()
+					sound.Play(sound.Send)
+					kit.Log("TwoFactor", "resent", "count", *resent)
+				}
+			})
 			valid := sixDigits(*code)
 			verify = primary(o.Verify, "shield-check").Style(style.Grow(1)).Disabled(!valid || *verified)
-			if verify.Clicked() && valid && !*verified {
-				*verified = true
-				verify.SetChanged()
-				root.SetChanged()
-				sound.Play(sound.Success)
-				kit.Log("TwoFactor", "verified")
-			}
+			verify.OnClick(func() {
+				if valid && !*verified {
+					*verified = true
+					verify.SetChanged()
+					root.SetChanged()
+					sound.Play(sound.Success)
+					kit.Log("TwoFactor", "verified")
+				}
+			})
 		})
 		if *verified {
 			note("circle-check", o.Verified, style.Palette.Success).Key("verified")

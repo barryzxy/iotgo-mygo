@@ -43,12 +43,14 @@ func SendLater(at *time.Time, o SendLaterOptions) ui.Element {
 				b := timeChoice(choice.label, choice.mark, choice.at.Format(o.Format), at.Equal(choice.at), false).Key(i)
 				kit.Stagger(list, b, i)
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !at.Equal(choice.at) {
-					*at = choice.at
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("SendLater", "selected", "choice", i)
-				}
+				b.OnClick(func() {
+					if !at.Equal(choice.at) {
+						*at = choice.at
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("SendLater", "selected", "choice", i)
+					}
+				})
 			}
 			// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

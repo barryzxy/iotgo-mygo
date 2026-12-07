@@ -55,9 +55,9 @@ func DateRangePicker(label string, start, end *time.Time, o DateRangePickerOptio
 	})
 	ui.Popover(field, open, func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if RangeCalendar(start, end, o.Calendar).Changed() {
+		RangeCalendar(start, end, o.Calendar).OnChange(func() {
 			field.SetChanged()
-		}
+		})
 	})
 	return field
 }

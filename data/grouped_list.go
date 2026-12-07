@@ -78,12 +78,14 @@ func GroupedList(label string, groups []Group, chosen *[2]int, o GroupedListOpti
 			})
 		}).Label(label).Style(s.Grow(1))
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if l.Changed() && sel >= 0 && flat[sel][1] >= 0 {
-			*chosen = flat[sel]
-			root.SetChanged()
-			sound.Play(sound.Select)
-			kit.Log("GroupedList", "chose", "group", flat[sel][0], "index", flat[sel][1])
-		}
+		l.OnChange(func() {
+			if sel >= 0 && flat[sel][1] >= 0 {
+				*chosen = flat[sel]
+				root.SetChanged()
+				sound.Play(sound.Select)
+				kit.Log("GroupedList", "chose", "group", flat[sel][0], "index", flat[sel][1])
+			}
+		})
 	})
 	return root
 }

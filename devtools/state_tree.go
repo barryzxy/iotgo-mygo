@@ -93,12 +93,14 @@ func StateTree(root StateNode, o StateTreeOptions) ui.Element {
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if branch && row.Clicked() {
-					(*open)[path] = !(*open)[path]
-					box.SetChanged()
-					sound.Play(sound.Toggle)
-					kit.Log("StateTree", "toggled", "depth", depth, "open", (*open)[path])
-				}
+				row.OnClick(func() {
+					if branch {
+						(*open)[path] = !(*open)[path]
+						box.SetChanged()
+						sound.Play(sound.Toggle)
+						kit.Log("StateTree", "toggled", "depth", depth, "open", (*open)[path])
+					}
+				})
 				if branch && (*open)[path] {
 					for _, k := range n.Children {
 						walk(k, path+"/"+strconv.Quote(k.Key), depth+1)

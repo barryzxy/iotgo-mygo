@@ -59,14 +59,14 @@ func ToolResult(name, body string, open *bool, o ToolResultOptions) (root, copy 
 			})
 		})
 	})
-	if head.Clicked() {
+	head.OnClick(func() {
 		*open = !*open
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("ToolResult", "open", *open)
-	}
-	if copy.Clicked() {
+	})
+	copy.OnClick(func() {
 		kit.Log("ToolResult", "copied", "lines", lines)
-	}
+	})
 	return root, copy
 }

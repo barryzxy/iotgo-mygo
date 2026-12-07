@@ -40,10 +40,10 @@ func AlarmRow(label string, at time.Time, days *[7]bool, on *bool, o AlarmRowOpt
 				kit.Muted(label)
 			})
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if choice.DayToggles(label, days, o.Days).Changed() {
+			choice.DayToggles(label, days, o.Days).OnChange(func() {
 				root.SetChanged()
 				kit.Log("AlarmRow", "days")
-			}
+			})
 		})
 		// TODO(mygo 1.0): ui.Switch takes a label in 1.0, as Checkbox does: ui.Switch(on, "Label")
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

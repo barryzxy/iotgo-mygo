@@ -67,12 +67,14 @@ func AvatarEditor(image *ui.ImageSource, change *bool, o AvatarEditorOptions) ui
 				})
 				remove := outline(o.Remove, o.Remove, "trash-2", s.Palette.Danger).Disabled(*image == nil)
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if remove.Clicked() && *image != nil {
-					*image = nil
-					root.SetChanged()
-					sound.Play(sound.Pop)
-					kit.Log("AvatarEditor", "removed")
-				}
+				remove.OnClick(func() {
+					if *image != nil {
+						*image = nil
+						root.SetChanged()
+						sound.Play(sound.Pop)
+						kit.Log("AvatarEditor", "removed")
+					}
+				})
 			})
 		})
 	})

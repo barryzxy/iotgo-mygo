@@ -83,16 +83,18 @@ func TrueFalse(statement string, truth bool, said *Said, o TrueFalseOptions) ui.
 					ui.Text(label).Style(style.FontSize(t.Rem(0.88)), style.FontWeight(style.Bold), style.MaxWidth(t.Space(30)), style.SingleLine(true))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && *said == Unsaid {
-					*said = s
-					root.SetChanged()
-					if s == answer {
-						sound.Play(sound.Success)
-					} else {
-						sound.Play(sound.Error)
+				b.OnClick(func() {
+					if *said == Unsaid {
+						*said = s
+						root.SetChanged()
+						if s == answer {
+							sound.Play(sound.Success)
+						} else {
+							sound.Play(sound.Error)
+						}
+						kit.Log("TrueFalse", "answered", "right", s == answer)
 					}
-					kit.Log("TrueFalse", "answered", "right", s == answer)
-				}
+				})
 			}
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

@@ -113,12 +113,14 @@ func Conflict(label string, mine, theirs FileItem, choice *ConflictChoice, o Con
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*choice = it.choice
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Conflict", "resolved", "choice", int(it.choice))
-				}
+				b.OnClick(func() {
+					if !on {
+						*choice = it.choice
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Conflict", "resolved", "choice", int(it.choice))
+					}
+				})
 			}
 		})
 	})

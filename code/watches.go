@@ -125,11 +125,13 @@ func Watches(label string, watches *[]Watch, o WatchesOptions) ui.Element {
 				})
 		})
 	})
-	if add.Clicked() && strings.TrimSpace(*draft) != "" {
-		if addWatch(root, watches, strings.TrimSpace(*draft)) {
-			*draft = ""
+	add.OnClick(func() {
+		if strings.TrimSpace(*draft) != "" {
+			if addWatch(root, watches, strings.TrimSpace(*draft)) {
+				*draft = ""
+			}
 		}
-	}
+	})
 	if expr := *pending; expr != "" {
 		*pending = ""
 		addWatch(root, watches, expr)

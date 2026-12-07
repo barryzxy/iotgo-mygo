@@ -93,8 +93,8 @@ func ShareDialog(label string, people []SharePerson, link string, o ShareDialogO
 			})
 		})
 	})
-	if copy.Clicked() {
+	copy.OnClick(func() {
 		kit.Log("ShareDialog", "copied", "people", len(people))
-	}
+	})
 	return root, copy
 }

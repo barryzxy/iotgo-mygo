@@ -40,10 +40,10 @@ func Scrubber(label string, frames []*ui.Bitmap, pos *time.Duration, total time.
 		// TODO(mygo 1.0): .PaddingX(kw / 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingX(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		s := ui.SliderBase(&v, 0, total.Seconds(), ui.SliderOptions{Step: o.Step.Seconds()}).Label(label).Style(style.Width(style.Fill), style.Height(side), style.Padding(0, kw/2, 0, kw/2))
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if s.Changed() {
+		s.OnChange(func() {
 			*pos = time.Duration(v * float64(time.Second))
 			root.SetChanged()
-		}
+		})
 		b := s.LayoutBounds()
 		kit.Settle(s, []float32{b.W}, func() []float32 { return []float32{s.LayoutBounds().W} })
 		played := float32(v / total.Seconds())

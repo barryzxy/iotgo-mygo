@@ -38,12 +38,12 @@ func WeekPicker(week *time.Time, o WeekPickerOptions) ui.Element {
 	return root.Children(func() {
 		m := monthOf(*cursor)
 		back, ahead := head(i18n.FormatDate(locale(), m, i18n.DateOptions{Skeleton: "yMMMM"}), o.Previous, o.Next)
-		if back.Clicked() {
+		back.OnClick(func() {
 			*cursor = addMonths(m, -1)
-		}
-		if ahead.Clicked() {
+		})
+		ahead.OnClick(func() {
 			*cursor = addMonths(m, 1)
-		}
+		})
 		chosen := startOf(*week)
 		day, over := grid(monthOf(*cursor), cursor, false, func(d time.Time) look {
 			// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md

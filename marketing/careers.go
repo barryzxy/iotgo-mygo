@@ -95,12 +95,14 @@ func Careers(roles []Opening, opened *string, o CareersOptions) ui.Element {
 					ui.Text(name).Style(s.FontSize(t.Rem(0.76)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true), s.MaxWidth(t.Space(40)), s.SingleLine(true))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*team = tm
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("Careers", "filtered", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*team = tm
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("Careers", "filtered", "index", i)
+					}
+				})
 			}
 		}).Key("filters")
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Key("list")

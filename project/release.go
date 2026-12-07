@@ -122,12 +122,14 @@ func Release(version string, items []ReleaseItem, shipped *bool, o ReleaseOption
 				})
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !*shipped {
-				*shipped = true
-				root.SetChanged()
-				sound.Play(sound.Success)
-				kit.Log("Release", "shipped", "notes", len(items))
-			}
+			b.OnClick(func() {
+				if !*shipped {
+					*shipped = true
+					root.SetChanged()
+					sound.Play(sound.Success)
+					kit.Log("Release", "shipped", "notes", len(items))
+				}
+			})
 		})
 	})
 	return root

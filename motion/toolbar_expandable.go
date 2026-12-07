@@ -133,13 +133,15 @@ func toolbarBtn(t *ui.Theme, idx int, item ToolbarItem, active int, activeIndex 
 		}
 	})
 	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if btn.Clicked() && activeIndex != nil {
-		if *activeIndex == idx {
-			*activeIndex = -1
-		} else {
-			*activeIndex = idx
+	btn.OnClick(func() {
+		if activeIndex != nil {
+			if *activeIndex == idx {
+				*activeIndex = -1
+			} else {
+				*activeIndex = idx
+			}
 		}
-	}
+	})
 }
 
 // clamp32 keeps v within lo..hi.

@@ -107,12 +107,14 @@ func AgentWelcome(greeting string, prompts []Suggestion, capabilities []Capabili
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*chosen = i
-					root.SetChanged()
-					sound.Play(sound.Tap)
-					kit.Log("AgentWelcome", "picked", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*chosen = i
+						root.SetChanged()
+						sound.Play(sound.Tap)
+						kit.Log("AgentWelcome", "picked", "index", i)
+					}
+				})
 			}
 		})
 	})

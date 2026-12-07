@@ -60,13 +60,13 @@ func Hero(title, text, primary, secondary string, o HeroOptions) (root, first, s
 			second = action(secondary, "", false, t.Space(60))
 		})
 	})
-	if first.Clicked() {
+	first.OnClick(func() {
 		sound.Play(sound.Tap)
 		kit.Log("Hero", "action", "primary", true)
-	}
-	if second.Clicked() {
+	})
+	second.OnClick(func() {
 		sound.Play(sound.Tap)
 		kit.Log("Hero", "action", "primary", false)
-	}
+	})
 	return root, first, second
 }

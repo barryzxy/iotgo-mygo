@@ -161,13 +161,15 @@ func SkillTree(skills []Skill, learned *[]string, points *int, o SkillTreeOption
 						}
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && can {
-						*learned = append(*learned, s.ID)
-						*points -= s.Cost
-						root.SetChanged()
-						sound.Play(sound.Success)
-						kit.Log("SkillTree", "learned", "index", i, "left", *points)
-					}
+					b.OnClick(func() {
+						if can {
+							*learned = append(*learned, s.ID)
+							*points -= s.Cost
+							root.SetChanged()
+							sound.Play(sound.Success)
+							kit.Log("SkillTree", "learned", "index", i, "left", *points)
+						}
+					})
 				}
 			})
 		})

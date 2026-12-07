@@ -76,20 +76,22 @@ func SlotMachine(symbols []string, reels *[3]int, o SlotMachineOptions) ui.Eleme
 			})
 		})
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if b.Clicked() && !busy {
-			*from = *reels
-			for i := range reels {
-				r := o.Rand(n)
-				if r < 0 || r >= n {
-					panic(fmt.Sprintf("game: SlotMachine %q Rand gave %d for %d symbols", o.Spin, r, n))
+		b.OnClick(func() {
+			if !busy {
+				*from = *reels
+				for i := range reels {
+					r := o.Rand(n)
+					if r < 0 || r >= n {
+						panic(fmt.Sprintf("game: SlotMachine %q Rand gave %d for %d symbols", o.Spin, r, n))
+					}
+					reels[i] = r
 				}
-				reels[i] = r
+				*spins++
+				*stopped = 0
+				root.SetChanged()
+				kit.Log("SlotMachine", "spun", "reels", *reels)
 			}
-			*spins++
-			*stopped = 0
-			root.SetChanged()
-			kit.Log("SlotMachine", "spun", "reels", *reels)
-		}
+		})
 	})
 	return root
 }

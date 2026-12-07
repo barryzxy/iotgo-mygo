@@ -108,10 +108,10 @@ func SiteNav(brand string, links []string, active *string, act string, o SiteNav
 			}
 		})
 		button = action(act, "", true, actCap).Key("action")
-		if button.Clicked() {
+		button.OnClick(func() {
 			sound.Play(sound.Tap)
 			kit.Log("SiteNav", "action")
-		}
+		})
 		if !compact {
 			return
 		}

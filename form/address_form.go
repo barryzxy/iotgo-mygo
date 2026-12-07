@@ -28,10 +28,10 @@ func AddressForm(value *input.Address, country *string, countries []string, o Ad
 	return root.Children(func() {
 		FieldGroup(o.Country, FieldGroupOptions{}, func() {
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if choice.Dropdown(o.Country, countries, country).Changed() {
+			choice.Dropdown(o.Country, countries, country).OnChange(func() {
 				root.SetChanged()
 				kit.Log("AddressForm", "country")
-			}
+			})
 		})
 		edited(root, input.AddressField(value, o.Address))
 	})

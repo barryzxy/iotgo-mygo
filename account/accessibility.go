@@ -95,12 +95,14 @@ func Accessibility(value *A11y, o AccessibilityOptions) ui.Element {
 						ui.Text(o.Glyph).Style(s.FontSize(t.Rem(0.75+0.2*float32(i))), s.FontWeight(s.Bold), s.NoShrink(true))
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					if b.Clicked() && !on {
-						value.TextSize = i
-						root.SetChanged()
-						sound.Play(sound.Toggle)
-						kit.Log("Accessibility", "size", "step", i)
-					}
+					b.OnClick(func() {
+						if !on {
+							value.TextSize = i
+							root.SetChanged()
+							sound.Play(sound.Toggle)
+							kit.Log("Accessibility", "size", "step", i)
+						}
+					})
 				}
 			})
 			sample := ui.Text(o.Sample).Style(s.Width(s.Fill))

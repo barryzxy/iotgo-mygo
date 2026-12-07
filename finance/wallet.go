@@ -92,12 +92,12 @@ func Wallet(coins []Coin, currency string, sent *int, o WalletOptions) ui.Elemen
 						ui.Icon(icon.Must("send")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
 					})
 				})
-				if send.Clicked() {
+				send.OnClick(func() {
 					*sent = i
 					root.SetChanged()
 					sound.Play(sound.Send)
 					kit.Log("Wallet", "sent", "index", i)
-				}
+				})
 			}
 		})
 	})

@@ -70,11 +70,13 @@ func ReviewCard(review Review, helpful *bool, o ReviewCardOptions) ui.Element {
 			})
 		})
 	})
-	if b.Clicked() && !*helpful && review.Helpful < math.MaxInt {
-		*helpful = true
-		root.SetChanged()
-		sound.Play(sound.Pop)
-		kit.Log("ReviewCard", "helpful")
-	}
+	b.OnClick(func() {
+		if !*helpful && review.Helpful < math.MaxInt {
+			*helpful = true
+			root.SetChanged()
+			sound.Play(sound.Pop)
+			kit.Log("ReviewCard", "helpful")
+		}
+	})
 	return root
 }

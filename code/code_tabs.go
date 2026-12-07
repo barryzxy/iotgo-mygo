@@ -65,12 +65,14 @@ func CodeTabs(files []CodeFile, current *int) ui.Element {
 					})
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if b.Clicked() && !on {
-					*current = i
-					root.SetChanged()
-					sound.Play(sound.Select)
-					kit.Log("CodeTabs", "selected", "index", i)
-				}
+				b.OnClick(func() {
+					if !on {
+						*current = i
+						root.SetChanged()
+						sound.Play(sound.Select)
+						kit.Log("CodeTabs", "selected", "index", i)
+					}
+				})
 			}
 		})
 		f := files[*current]

@@ -86,12 +86,14 @@ func SignUp(value *SignUpValue, o SignUpOptions) (root, submit ui.Element) {
 		})
 		valid := strings.TrimSpace(value.Name) != "" && validEmail(value.Email) && utf8.RuneCountInString(value.Password) >= 8 && value.Terms
 		submit = primary(o.Submit, "").Style(s.Width(s.Fill)).Disabled(!valid)
-		if submit.Clicked() && valid {
-			submit.SetChanged()
-			root.SetChanged()
-			sound.Play(sound.Success)
-			kit.Log("SignUp", "created")
-		}
+		submit.OnClick(func() {
+			if valid {
+				submit.SetChanged()
+				root.SetChanged()
+				sound.Play(sound.Success)
+				kit.Log("SignUp", "created")
+			}
+		})
 	})
 	return root, submit
 }

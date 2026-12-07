@@ -66,11 +66,11 @@ func ToolCall(name, args string, state StepState, open *bool, o ToolCallOptions)
 			})
 		})
 	})
-	if head.Clicked() {
+	head.OnClick(func() {
 		*open = !*open
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("ToolCall", "open", *open)
-	}
+	})
 	return root
 }

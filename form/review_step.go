@@ -39,11 +39,11 @@ func ReviewStep(sections []ReviewSection, edit *int, o ReviewStepOptions) ui.Ele
 			ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 				ui.Row().Style(style.Width(style.Fill), style.Align(style.Center)).Children(func() {
 					ui.Text(s.Title).Style(style.FontWeight(600), style.Grow(1))
-					if button.Ghost(o.Edit).Label(fmt.Sprintf(o.EditFor, s.Title)).Clicked() {
+					button.Ghost(o.Edit).Label(fmt.Sprintf(o.EditFor, s.Title)).OnClick(func() {
 						*edit = i
 						root.SetChanged()
 						kit.Log("ReviewStep", "edit", "section", i)
-					}
+					})
 				})
 				display.DescriptionList(s.Items)
 			})

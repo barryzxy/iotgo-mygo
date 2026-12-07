@@ -82,11 +82,13 @@ func DangerZone(account string, action *string, o DangerZoneOptions) ui.Element 
 		row(o.Delete, o.DeleteNote, func() {
 			b := outline(fmt.Sprintf(o.Label, o.DeleteAction, account), o.DeleteAction, "trash-2", s.Palette.Danger).Disabled(*armed)
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if b.Clicked() && !*armed {
-				*armed, *typed = true, ""
-				sound.Play(sound.Warning)
-				kit.Log("DangerZone", "armed")
-			}
+			b.OnClick(func() {
+				if !*armed {
+					*armed, *typed = true, ""
+					sound.Play(sound.Warning)
+					kit.Log("DangerZone", "armed")
+				}
+			})
 		})
 		if !*armed {
 			return
@@ -114,12 +116,14 @@ func DangerZone(account string, action *string, o DangerZoneOptions) ui.Element 
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				forever.Style(s.Background(forever.AnimateColor("bg", t.Danger.Mix(t.Text, 0.15*unit(forever.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText)).Children(func() { content(o.Forever, "trash-2") })
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				if forever.Clicked() && ok {
-					*action, *armed, *typed = "delete", false, ""
-					root.SetChanged()
-					sound.Play(sound.Delete)
-					kit.Log("DangerZone", "deleted")
-				}
+				forever.OnClick(func() {
+					if ok {
+						*action, *armed, *typed = "delete", false, ""
+						root.SetChanged()
+						sound.Play(sound.Delete)
+						kit.Log("DangerZone", "deleted")
+					}
+				})
 			})
 		})
 	})

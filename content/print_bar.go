@@ -51,21 +51,21 @@ func PrintBar(link string, o PrintBarOptions) (root, print, share ui.Element) {
 				ui.Text(o.Print).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true))
 			})
 		})
-		if print.Clicked() {
+		print.OnClick(func() {
 			sound.Play(sound.Tap)
 			kit.Log("PrintBar", "print")
-		}
+		})
 		c.Key("share")
 		share = pill(o.Share)
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		until := ui.Local(share, "until", func() time.Time { return time.Time{} })
 		held := ui.Local(share, "held", func() string { return "" })
-		if share.Clicked() {
+		share.OnClick(func() {
 			c.WriteClipboard(link)
 			*until, *held = c.Now().Add(2*time.Second), link
 			sound.Play(sound.Tap)
 			kit.Log("PrintBar", "copied")
-		}
+		})
 		copied := c.Now().Before(*until) && *held == link
 		if copied {
 			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn

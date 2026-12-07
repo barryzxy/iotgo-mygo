@@ -87,12 +87,14 @@ func StackTrace(message string, list []StackFrame, open *bool, o StackTraceOptio
 			})
 		}
 	})
-	if hidden > 0 && toggle.Clicked() {
-		*open = !*open
-		root.SetChanged()
-		sound.Play(sound.Toggle)
-		kit.Log("StackTrace", "open", *open, "frames", len(list))
-	}
+	toggle.OnClick(func() {
+		if hidden > 0 {
+			*open = !*open
+			root.SetChanged()
+			sound.Play(sound.Toggle)
+			kit.Log("StackTrace", "open", *open, "frames", len(list))
+		}
+	})
 	return root
 }
 

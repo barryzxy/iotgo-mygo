@@ -45,11 +45,11 @@ func EditLink(url string, updated time.Time, o EditLinkOptions) (root, edit ui.E
 				glyph("external-link", 12).Style(s.TextColor(s.Palette.Accent.Alpha(0.7)))
 			})
 		})
-		if edit.Clicked() {
+		edit.OnClick(func() {
 			c.OpenURL(url)
 			sound.Play(sound.Tap)
 			kit.Log("EditLink", "opened")
-		}
+		})
 		if !updated.IsZero() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.MinWidth(0)).Children(func() {

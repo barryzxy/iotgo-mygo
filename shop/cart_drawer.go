@@ -106,11 +106,13 @@ func CartDrawer(items []CartItem, currency string, checkout *bool, o CartDrawerO
 			})
 		})
 	})
-	if send.Clicked() && len(items) > 0 {
-		*checkout = true
-		root.SetChanged()
-		sound.Play(sound.Open)
-		kit.Log("CartDrawer", "checkout", "items", len(items))
-	}
+	send.OnClick(func() {
+		if len(items) > 0 {
+			*checkout = true
+			root.SetChanged()
+			sound.Play(sound.Open)
+			kit.Log("CartDrawer", "checkout", "items", len(items))
+		}
+	})
 	return root, send
 }

@@ -75,15 +75,17 @@ func ColumnBrowser(label string, columns [][]string, selected *[]int) ui.Element
 							})
 						})
 						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-						if row.Clicked() && !on {
-							(*selected)[i] = j
-							for k := i + 1; k < len(*selected); k++ {
-								(*selected)[k] = -1
+						row.OnClick(func() {
+							if !on {
+								(*selected)[i] = j
+								for k := i + 1; k < len(*selected); k++ {
+									(*selected)[k] = -1
+								}
+								root.SetChanged()
+								sound.Play(sound.Select)
+								kit.Log("ColumnBrowser", "selected", "column", i, "index", j)
 							}
-							root.SetChanged()
-							sound.Play(sound.Select)
-							kit.Log("ColumnBrowser", "selected", "column", i, "index", j)
-						}
+						})
 					}
 				})
 			}

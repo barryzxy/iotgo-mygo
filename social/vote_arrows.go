@@ -49,12 +49,14 @@ func VoteArrows(score, vote *int, o VoteArrowsOptions) ui.Element {
 			}
 		})
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-		if b.Clicked() && ok {
-			*score, *vote = value, next
-			root.SetChanged()
-			sound.Play(sound.Tick)
-			kit.Log("VoteArrows", "voted", "vote", next, "score", value)
-		}
+		b.OnClick(func() {
+			if ok {
+				*score, *vote = value, next
+				root.SetChanged()
+				sound.Play(sound.Tick)
+				kit.Log("VoteArrows", "voted", "vote", next, "score", value)
+			}
+		})
 	}
 	root.Children(func() {
 		arrow(1, o.Up, "arrow-big-up", s.Palette.Accent)

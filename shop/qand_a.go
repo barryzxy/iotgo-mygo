@@ -115,9 +115,9 @@ func QandA(questions *[]Question, draft *string, o QandAOptions) (root, ask ui.E
 			})
 		}).Key("ask-form")
 	})
-	if in.Changed() {
+	in.OnChange(func() {
 		root.SetChanged()
-	}
+	})
 	if *pending != "" || ask.Clicked() {
 		text := *pending
 		if text == "" {

@@ -39,10 +39,10 @@ func ShippingForm(value *Shipping, speeds []Speed, o ShippingFormOptions) ui.Ele
 		ui.Text(o.Delivery).Style(style.FontWeight(600))
 		for _, s := range speeds {
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if choice.OptionCard(s.Name, s.Detail, s.Name, &value.Speed).Changed() {
+			choice.OptionCard(s.Name, s.Detail, s.Name, &value.Speed).OnChange(func() {
 				root.SetChanged()
 				kit.Log("ShippingForm", "speed")
-			}
+			})
 		}
 	})
 }
