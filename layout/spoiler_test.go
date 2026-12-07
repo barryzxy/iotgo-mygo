@@ -27,6 +27,7 @@ func TestSpoilerExpands(t *testing.T) {
 	}
 	settles(t, tt, "Spoiler open")
 	find(t, tt, "Show less")
+	quiet(t, tt)
 }
 
 // Content that fits shows whole, so no control appears.
@@ -41,4 +42,5 @@ func TestSpoilerFits(t *testing.T) {
 	if _, ok := tt.Find("Show more"); ok {
 		t.Error("fitting content should not show a toggle")
 	}
+	quiet(t, tt)
 }

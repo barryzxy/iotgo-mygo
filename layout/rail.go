@@ -20,23 +20,30 @@ func Rail(items []RailItem, active *int) ui.Element {
 	}
 	t := c.Theme()
 	slot, gap, pad := t.Space(10), t.Space(1), t.Space(2)
+	// The active index comes in as a plain pointer, which nothing can follow,
+	// so the rail keeps its own signal and hands the change back to the app.
+	sel := ui.NewSignal(*active)
+	ui.Watch(sel.Get, func(v, _ int) { *active = v })
 	root := ui.Column().Style(s.Width(slot+2*pad), s.Gap(gap), s.Padding(pad), s.Align(s.Center))
 	return root.Children(func() {
 		mark := ui.Box().Style(s.Position(s.Absolute), s.Left(0), s.Width(3), s.Height(slot), s.Radius(999), s.Background(s.Palette.Accent))
-		mark.Style(s.Top(ui.AnimateTo(func() float32 { return pad + float32(*active)*(slot+gap) }, ui.Snappy).Get))
+		// The slide is bound to the tween: an index read straight off the
+		// pointer is answered once, and the indicator would sit at the first
+		// slot for the life of the rail.
+		mark.Style(s.Top(ui.AnimateTo(func() float32 { return pad + float32(sel.Get())*(slot+gap) }, ui.Snappy).Get))
 		for i, it := range items {
 			idx, item := i, it
 			b := ui.ButtonBase().Key(i).Style(s.Width(slot), s.Height(slot), s.Radius(t.Radius)).Label(item.Label)
 			b.Style(
 				s.Background(func() s.Color {
-					if idx == *active {
+					if idx == sel.Get() {
 						return s.Palette.Accent.Alpha(0.12)
 					}
 					return s.Palette.Accent.Alpha(0)
 				}),
 				s.Hover(s.Background(s.Palette.SurfaceHover)),
 				s.TextColor(func() s.Color {
-					if idx == *active {
+					if idx == sel.Get() {
 						return s.Palette.Accent
 					}
 					return s.Palette.TextMuted
@@ -44,8 +51,10 @@ func Rail(items []RailItem, active *int) ui.Element {
 			)
 			kit.Press(b).Children(func() { ui.Icon(icon.Must(item.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 			kit.Click(b, sound.Tap, func() {
-				if idx != *active {
-					*active = idx
+				if idx != sel.Peek() {
+					sel.Set(idx)
+					// SetChanged is the app's notice, not a way of asking for a
+					// frame: what follows the signal is redrawn on its own.
 					root.SetChanged()
 					kit.Log("Rail", "selected", "index", idx)
 				}

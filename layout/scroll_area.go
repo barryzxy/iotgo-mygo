@@ -43,13 +43,9 @@ func ScrollArea(o ScrollAreaOptions, content func()) ui.Element {
 	if st == nil {
 		st = ui.NewScrollState()
 	}
-	used := func() []float32 {
-		if o.Horizontal {
-			return []float32{clampTo(st.X(), st.MaxX()), st.MaxX()}
-		}
-		return []float32{clampTo(st.Y(), st.MaxY()), st.MaxY()}
-	}
-	kit.Settle(root, used(), used)
+	// No settling loop is needed here: a scroll state is read reactively, so
+	// what follows it is drawn again as the user scrolls, which is what the
+	// shadows below do.
 	root.Children(func() {
 		view := ui.ScrollView()
 		if o.Horizontal {
@@ -88,9 +84,6 @@ func ScrollArea(o ScrollAreaOptions, content func()) ui.Element {
 	})
 	return root
 }
-
-// clampTo keeps a requested offset inside the extent laid out last frame.
-func clampTo(v, limit float32) float32 { return min(max(v, 0), limit) }
 
 // TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // wheelSideways sends a wheel notch sideways.

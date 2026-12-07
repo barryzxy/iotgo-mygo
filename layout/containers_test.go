@@ -30,6 +30,7 @@ func TestStackGapsAndResizes(t *testing.T) {
 	tt.Frame()
 	settles(t, tt, "Stack size")
 	find(t, tt, "Gamma")
+	quiet(t, tt)
 }
 
 func TestInlineWraps(t *testing.T) {
@@ -50,6 +51,7 @@ func TestInlineWraps(t *testing.T) {
 	if e.Y <= a.Y {
 		t.Error("items did not wrap")
 	}
+	quiet(t, tt)
 }
 
 func TestLayersOverlapAndFade(t *testing.T) {
@@ -61,6 +63,7 @@ func TestLayersOverlapAndFade(t *testing.T) {
 		t.Errorf("layers apart: %v %v", b, f)
 	}
 	panics(t, "Layers(nil)", func() { ui.Render(func() { Layers(nil) }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestCentered(t *testing.T) {
@@ -72,6 +75,7 @@ func TestCentered(t *testing.T) {
 	if abs(r.X+r.W/2-150) > 1 || abs(r.Y+r.H/2-100) > 1 {
 		t.Errorf("Mid at %v, not centered", r)
 	}
+	quiet(t, tt)
 }
 
 func TestContainerWidth(t *testing.T) {
@@ -95,6 +99,7 @@ func TestContainerWidth(t *testing.T) {
 	panics(t, "negative MaxWidth", func() {
 		ui.Render(func() { Container(ContainerOptions{MaxWidth: -1}, nil) }, 10, 10, 1)
 	})
+	quiet(t, tt)
 }
 
 // inked finds ink in a column span of pixels.
@@ -123,6 +128,7 @@ func TestSectionDividerGrows(t *testing.T) {
 	if !inked(tt, 280, title.Y+title.H, body.Y-1) {
 		t.Error("divider never reached the right edge")
 	}
+	quiet(t, tt)
 }
 
 func TestSurfaces(t *testing.T) {
@@ -153,6 +159,7 @@ func TestSurfaces(t *testing.T) {
 	if !near(tt.Image(), 60, 100, ui.DarkTheme().Surface) {
 		t.Error("Inset did not settle on the dark surface")
 	}
+	quiet(t, tt)
 }
 
 func TestCardLifts(t *testing.T) {
@@ -163,6 +170,7 @@ func TestCardLifts(t *testing.T) {
 	}, 300, 200)
 	movePtr(tt, 70, 50)
 	settles(t, tt, "Card lift")
+	quiet(t, tt)
 }
 
 func TestFrameClips(t *testing.T) {
@@ -181,6 +189,7 @@ func TestFrameClips(t *testing.T) {
 	if img := tt.Image(); near(img, 20, 20, th.Accent) || !near(img, 70, 50, th.Accent) {
 		t.Error("Frame did not clip its corner")
 	}
+	quiet(t, tt)
 }
 
 func TestAspectBox(t *testing.T) {
@@ -199,6 +208,7 @@ func TestAspectBox(t *testing.T) {
 		t.Error("AspectBox is not 300x150")
 	}
 	panics(t, "ratio 0", func() { ui.Render(func() { AspectBox(0, nil) }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestAppFrame(t *testing.T) {
@@ -214,6 +224,7 @@ func TestAppFrame(t *testing.T) {
 	if !inked(tt, mid(top), top.Y-2, top.Y+top.H+2) || !inked(tt, mid(st), st.Y-2, st.Y+st.H+2) {
 		t.Error("bars never arrived")
 	}
+	quiet(t, tt)
 }
 
 func TestHolyGrail(t *testing.T) {
@@ -241,6 +252,7 @@ func TestHolyGrail(t *testing.T) {
 		t.Error("aside still shown")
 	}
 	panics(t, "no Main", func() { ui.Render(func() { HolyGrail(HolyGrailSlots{}) }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestRejectsBadNumbers(t *testing.T) {

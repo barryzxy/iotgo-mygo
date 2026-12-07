@@ -26,7 +26,9 @@ func Stage(w, h float32, content func()) ui.Element {
 		return min(b.W/w, b.H/h)
 	}
 	scale := ui.AnimateTo(sz, ui.Snappy)
-	kit.Settle(root, []float32{scale.Get()}, func() []float32 { return []float32{scale.Get()} })
+	// Settle reads the tween as it paints, which follows nothing: the size
+	// below is what follows the scale as it moves.
+	kit.Settle(root, []float32{scale.Peek()}, func() []float32 { return []float32{scale.Peek()} })
 	return root.Children(func() {
 		ui.Box().Style(
 			style.Width(func() float32 { return w * scale.Get() }),

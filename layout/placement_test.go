@@ -64,7 +64,7 @@ func TestRail(t *testing.T) {
 	if home := find(t, tt, "Home"); abs(home.X-pad) > 0.5 {
 		t.Errorf("rail stretched, first slot at %v", home)
 	}
-	taps := count(sound.Tap)
+	taps := fresh(sound.Tap)
 	if err := tt.Click("Search"); err != nil {
 		t.Fatal(err)
 	}
@@ -72,6 +72,7 @@ func TestRail(t *testing.T) {
 	if active != 1 || changed != 1 || count(sound.Tap) != taps+1 {
 		t.Errorf("active %d, changed %d, cues %d", active, changed, count(sound.Tap)-taps)
 	}
+	quiet(t, tt)
 }
 
 func TestTiles(t *testing.T) {
@@ -89,6 +90,7 @@ func TestTiles(t *testing.T) {
 	}
 	movePtr(tt, one.X+one.W/2, one.Y+one.H/2)
 	settles(t, tt, "Tile lift")
+	quiet(t, tt)
 }
 
 func TestShowcase(t *testing.T) {
@@ -100,6 +102,7 @@ func TestShowcase(t *testing.T) {
 	if got := r.X + r.W/2; abs(got-150) > 1 {
 		t.Errorf("content center %v", got)
 	}
+	quiet(t, tt)
 }
 
 func TestRatio(t *testing.T) {
@@ -116,6 +119,7 @@ func TestRatio(t *testing.T) {
 	if after := find(t, tt, "B").X; after <= before {
 		t.Errorf("second column moved from %v to %v", before, after)
 	}
+	quiet(t, tt)
 }
 
 func TestResponsive(t *testing.T) {
@@ -137,6 +141,7 @@ func TestResponsive(t *testing.T) {
 	if b.Y <= a.Y {
 		t.Errorf("narrow items remained inline: %v %v", a, b)
 	}
+	quiet(t, tt)
 }
 
 func TestBreakpoint(t *testing.T) {
@@ -185,6 +190,7 @@ func TestBreakpoint(t *testing.T) {
 	if !tt.HasText("Wide") || tt.HasText("Regular") || !near(tt.Image(), 50, 50, th.Success) {
 		t.Errorf("wide texts %q", tt.Texts())
 	}
+	quiet(t, tt)
 }
 
 func TestStage(t *testing.T) {
@@ -205,6 +211,7 @@ func TestStage(t *testing.T) {
 	if !near(img, 390, 150, th.Accent) || !near(img, 10, 10, th.Surface) {
 		t.Error("content was not scaled and letterboxed")
 	}
+	quiet(t, tt)
 }
 
 func TestCorner(t *testing.T) {
@@ -218,6 +225,7 @@ func TestCorner(t *testing.T) {
 	if r.X < 150 || r.Y > 100 {
 		t.Errorf("badge at %v", r)
 	}
+	quiet(t, tt)
 }
 
 func TestFloat(t *testing.T) {
@@ -238,4 +246,5 @@ func TestFloat(t *testing.T) {
 	if abs(r.X-pos.Get()[0]) > 0.5 || abs(r.Y-pos.Get()[1]) > 0.5 {
 		t.Errorf("moved pin at %v", r)
 	}
+	quiet(t, tt)
 }

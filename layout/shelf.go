@@ -41,7 +41,7 @@ func Shelf(title string, o ShelfOptions, content func()) (root, seeAll ui.Elemen
 				ui.Text(o.Action)
 				arrow := ui.Icon(icon.Must("chevron-right")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				nudge := ui.AnimateTo(func() float32 { return 2 * unit(hot.Get()) }, ui.Snappy)
-				arrow.Style(s.X(nudge.Get()))
+				arrow.Style(s.X(nudge.Get))
 			})
 			kit.Click(seeAll, sound.Tap, func() {
 				kit.Log("Shelf", "see all")

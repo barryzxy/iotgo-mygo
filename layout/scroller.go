@@ -15,7 +15,8 @@ func Scroller(content func()) (root, back, forward ui.Element) {
 	t := c.Theme()
 	root = ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
 	st := ui.NewScrollState()
-	kit.Settle(root, []float32{st.X(), st.MaxX()}, func() []float32 { return []float32{st.X(), st.MaxX()} })
+	// A scroll state is read reactively, so the arrows below follow it on
+	// their own: nothing here needs a loop asking for the next frame.
 	root.Children(func() {
 		arrow := func(glyph, label string, off func() bool) ui.Element {
 			b := ui.Button("").Label(label).Disabled(off).Children(func() {
@@ -28,7 +29,6 @@ func Scroller(content func()) (root, back, forward ui.Element) {
 		view.Children(func() {
 			ui.Row().Style(s.Gap(t.Space(3))).Children(content)
 		})
-		kit.Settle(view, []float32{st.MaxX()}, func() []float32 { return []float32{st.MaxX()} })
 		forward = arrow("chevron-right", "Scroll forward", func() bool { return st.X() >= st.MaxX() })
 		kit.Click(back, sound.Tap, func() {
 			page := view.LayoutBounds().W

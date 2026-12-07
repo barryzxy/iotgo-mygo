@@ -27,4 +27,5 @@ func TestToolbarBuildsAndClicks(t *testing.T) {
 	if share != 1 {
 		t.Fatalf("Share clicks %d, want 1", share)
 	}
+	quiet(t, tt)
 }

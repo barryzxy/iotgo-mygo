@@ -36,4 +36,5 @@ func TestScrollBothTracksBothAxes(t *testing.T) {
 	if left >= right || top >= bottom {
 		t.Errorf("shadows did not swap ends: left %v right %v top %v bottom %v", left, right, top, bottom)
 	}
+	quiet(t, tt)
 }

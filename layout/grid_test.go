@@ -27,6 +27,7 @@ func TestMasonryFillsShortest(t *testing.T) {
 		t.Errorf("placement %v %v %v %v", i0, i1, i2, i3)
 	}
 	panics(t, "0 columns", func() { ui.Render(func() { Masonry(0, nil) }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestAutoGridColumns(t *testing.T) {
@@ -48,6 +49,7 @@ func TestAutoGridColumns(t *testing.T) {
 		t.Error("not 2 columns after resize")
 	}
 	panics(t, "minWidth 0", func() { ui.Render(func() { AutoGrid(0, nil) }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestBentoSpans(t *testing.T) {
@@ -67,6 +69,7 @@ func TestBentoSpans(t *testing.T) {
 	panics(t, "span 4 of 3", func() {
 		ui.Render(func() { Bento(3, []BentoTile{{Cols: 4}}) }, 10, 10, 1)
 	})
+	quiet(t, tt)
 }
 
 func TestClusterAligns(t *testing.T) {
@@ -77,6 +80,7 @@ func TestClusterAligns(t *testing.T) {
 		t.Errorf("Tail ends at %v", r.X+r.W)
 	}
 	panics(t, "Stretch", func() { ui.Render(func() { Cluster(s.Stretch, nil) }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestColumnsEqual(t *testing.T) {
@@ -98,6 +102,7 @@ func TestColumnsEqual(t *testing.T) {
 		t.Errorf("C1 at %v after a third column", x)
 	}
 	panics(t, "no items", func() { ui.Render(func() { Columns(nil) }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestMasonryReplacesWhenAnItemShrinks(t *testing.T) {
@@ -124,6 +129,7 @@ func TestMasonryReplacesWhenAnItemShrinks(t *testing.T) {
 	if find(t, tt, "I2").X != find(t, tt, "I0").X {
 		t.Error("I2 stayed beside I0 after I0 shrank")
 	}
+	quiet(t, tt)
 }
 
 func TestMasonrySettlesOnAnEmptyItem(t *testing.T) {
@@ -141,6 +147,7 @@ func TestMasonrySettlesOnAnEmptyItem(t *testing.T) {
 	if find(t, tt, "I2").Y >= find(t, tt, "I1").Y+20 {
 		t.Error("I2 did not move into the emptied column")
 	}
+	quiet(t, tt)
 }
 
 func TestMasonrySettlesAtZeroWidth(t *testing.T) {
@@ -153,4 +160,5 @@ func TestMasonrySettlesAtZeroWidth(t *testing.T) {
 	if framePending(tt) {
 		t.Error("zero-width Masonry kept rebuilding")
 	}
+	quiet(t, tt)
 }

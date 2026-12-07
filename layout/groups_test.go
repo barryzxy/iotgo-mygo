@@ -16,7 +16,7 @@ func TestShelf(t *testing.T) {
 	r := find(t, tt, "See all")
 	movePtr(tt, r.X+r.W/2, r.Y+r.H/2)
 	settles(t, tt, "Shelf hover")
-	taps := count(sound.Tap)
+	taps := fresh(sound.Tap)
 	if err := tt.Click("See all"); err != nil {
 		t.Fatal(err)
 	}
@@ -24,6 +24,7 @@ func TestShelf(t *testing.T) {
 		t.Errorf("see all tap cues %d", count(sound.Tap)-taps)
 	}
 	find(t, tt, "Album")
+	quiet(t, tt)
 }
 
 func TestIsland(t *testing.T) {
@@ -42,6 +43,7 @@ func TestIsland(t *testing.T) {
 	if find(t, tt, "Two").X <= find(t, tt, "One").X {
 		t.Error("new content did not join the pill")
 	}
+	quiet(t, tt)
 }
 
 func TestBoard(t *testing.T) {
@@ -57,6 +59,7 @@ func TestBoard(t *testing.T) {
 	if doing.X <= backlog.X || doing.Y != backlog.Y {
 		t.Errorf("columns at %v %v", backlog, doing)
 	}
+	quiet(t, tt)
 }
 
 func TestLadder(t *testing.T) {
@@ -68,6 +71,7 @@ func TestLadder(t *testing.T) {
 	if one.X+one.W >= two.X || two.Y <= one.Y {
 		t.Errorf("rows did not alternate: %v %v", one, two)
 	}
+	quiet(t, tt)
 }
 
 func TestGrouped(t *testing.T) {
@@ -92,6 +96,7 @@ func TestGrouped(t *testing.T) {
 	if tt.HasText("Second") || tt.HasText("Third") {
 		t.Errorf("removed rows remain: %q", tt.Texts())
 	}
+	quiet(t, tt)
 }
 
 func TestSheet(t *testing.T) {
@@ -100,6 +105,7 @@ func TestSheet(t *testing.T) {
 	}, 500, 300)
 	settles(t, tt, "Sheet arrival")
 	find(t, tt, "Letter")
+	quiet(t, tt)
 }
 
 func TestLayoutValidation(t *testing.T) {

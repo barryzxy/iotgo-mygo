@@ -20,8 +20,11 @@ func Collapsible(title string, open *bool, content func()) ui.Element {
 	ui.Watch(show.Get, func(v, _ bool) { *open = v })
 	root := ui.Column().Style(s.Width(s.Fill), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Radius(t.Radius), s.Overflow(s.Clip), ui.Animate(&ui.Transition{Animation: collapseSpring, Size: true}))
 	return root.Children(func() {
+		// The signal goes to the attribute itself: whether the header is open
+		// is asked again as it changes, which a read of it here would answer
+		// once and for all.
 		head := ui.ButtonBase().Style(s.Width(s.Fill), s.Justify(s.Start), s.Gap(t.Space(2)), s.Padding(theme.InsetRow.Pad()),
-			s.Background(s.Palette.Background), s.Hover(s.Background(s.Palette.SurfaceHover))).Expanded(show.Get())
+			s.Background(s.Palette.Background), s.Hover(s.Background(s.Palette.SurfaceHover))).Expanded(show)
 		head.Children(func() {
 			chevron := ui.Icon(icon.Must("chevron-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			turn := ui.AnimateTo(func() float32 { return -90 * unit(!show.Get()) }, ui.Snappy)

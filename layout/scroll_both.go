@@ -1,7 +1,6 @@
 package layout
 
 import (
-	"github.com/barryzxy/iotgo-mygo/kit"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -36,10 +35,8 @@ func ScrollBoth(o ScrollBothOptions, content func()) ui.Element {
 	if st == nil {
 		st = ui.NewScrollState()
 	}
-	used := func() []float32 {
-		return []float32{clampTo(st.X(), st.MaxX()), st.MaxX(), clampTo(st.Y(), st.MaxY()), st.MaxY()}
-	}
-	kit.Settle(root, used(), used)
+	// As with ScrollArea, the scroll state is followed rather than polled, so
+	// nothing here has to be settled into a repaint.
 	root.Children(func() {
 		view := ui.ScrollView().Style(s.Overflow(s.ScrollBoth), s.Width(s.Fill), s.Height(s.Fill)).TrackScroll(st)
 		if o.Gap != 0 {

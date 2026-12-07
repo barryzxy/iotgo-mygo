@@ -22,7 +22,7 @@ func AccordionItem(title string, open *bool, fn func()) ui.Element {
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		head := ui.ButtonBase().Style(s.Width(s.Fill), s.Justify(s.Start), s.Gap(t.Space(2)), s.Padding(theme.InsetRow.Pad()),
-			s.Background(s.Palette.Background), s.Hover(s.Background(s.Palette.SurfaceHover))).Expanded(show.Get())
+			s.Background(s.Palette.Background), s.Hover(s.Background(s.Palette.SurfaceHover))).Expanded(show)
 		head.Children(func() {
 			chevron := ui.Icon(icon.Must("chevron-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			chevron.Style(s.Rotate(ui.AnimateTo(func() float32 { return -90 * unit(!show.Get()) }, ui.Snappy).Get))

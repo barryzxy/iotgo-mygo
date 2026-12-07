@@ -22,4 +22,5 @@ func TestControlStackLeavesGap(t *testing.T) {
 	if got := b.Y - (a.Y + a.H); abs(got-want) > 0.5 {
 		t.Errorf("vertical gap %v, want %v", got, want)
 	}
+	quiet(t, tt)
 }

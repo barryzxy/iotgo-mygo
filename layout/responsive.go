@@ -17,9 +17,11 @@ func Responsive(minWidth float32, items []func()) ui.Element {
 	t := c.Theme()
 	root := ui.Box().Style(s.Width(s.Fill))
 	w := ui.NewSignal(float32(0))
-	kit.Settle(root, []float32{w.Get()}, func() []float32 {
+	// Both reads are Settle's own, made as the element paints: the width that
+	// decides the layout is followed by the binding further down.
+	kit.Settle(root, []float32{w.Peek()}, func() []float32 {
 		w.Set(root.LayoutBounds().W)
-		return []float32{w.Get()}
+		return []float32{w.Peek()}
 	})
 	wideItems := func(row bool) {
 		for i, it := range items {

@@ -13,6 +13,8 @@ func Inset(content func()) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	e := ui.Column().Style(s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad()), s.Radius(t.Radius))
-	surface := ui.AnimateColorTo(func() s.Color { return s.Palette.Surface }, ui.Smooth)
-	return e.Style(s.Background(func() s.Color { return surface.Get() })).Children(content)
+	// A palette token is resolved as it paints, which is what makes it follow
+	// the theme on its own: tweening towards it would read no signal at all,
+	// and a token blended by an animation goes to black.
+	return e.Style(s.Background(s.Palette.Surface)).Children(content)
 }

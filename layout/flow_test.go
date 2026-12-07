@@ -41,6 +41,7 @@ func TestCollapse(t *testing.T) {
 	}
 	settles(t, tt, "Collapse enter")
 	find(t, tt, "Body")
+	quiet(t, tt)
 }
 
 func TestReveal(t *testing.T) {
@@ -49,6 +50,7 @@ func TestReveal(t *testing.T) {
 	}, 300, 200)
 	settles(t, tt, "Reveal")
 	find(t, tt, "Revealed")
+	quiet(t, tt)
 }
 
 func TestDivider(t *testing.T) {
@@ -62,6 +64,7 @@ func TestDivider(t *testing.T) {
 	if !tt.HasText("or") {
 		t.Error("label missing")
 	}
+	quiet(t, tt)
 }
 
 func TestVDivider(t *testing.T) {
@@ -76,6 +79,7 @@ func TestVDivider(t *testing.T) {
 	if find(t, tt, "Right").X <= find(t, tt, "Left").X {
 		t.Error("divider disturbed the row")
 	}
+	quiet(t, tt)
 }
 
 func TestGutter(t *testing.T) {
@@ -102,6 +106,7 @@ func TestGutter(t *testing.T) {
 	tt.Frame()
 	settles(t, tt, "Gutter resize")
 	check()
+	quiet(t, tt)
 }
 
 func TestBar(t *testing.T) {
@@ -116,6 +121,7 @@ func TestBar(t *testing.T) {
 	if got := center.X + center.W/2; abs(got-200) > 1 {
 		t.Errorf("center at %v", got)
 	}
+	quiet(t, tt)
 }
 
 func TestPageHeader(t *testing.T) {
@@ -137,6 +143,7 @@ func TestPageHeader(t *testing.T) {
 	if !clicked {
 		t.Error("action slot did not click")
 	}
+	quiet(t, tt)
 }
 
 func TestPageFooter(t *testing.T) {
@@ -145,6 +152,7 @@ func TestPageFooter(t *testing.T) {
 	}, 300, 200)
 	settles(t, tt, "PageFooter")
 	find(t, tt, "Terms")
+	quiet(t, tt)
 }
 
 func TestPane(t *testing.T) {
@@ -153,16 +161,19 @@ func TestPane(t *testing.T) {
 	tt := ui.NewTester(func() {
 		root := Collapsible("Properties", &open, func() { ui.Box().Label("Width").Style(s.Width(100), s.Height(100)) }).
 			OnChange(func() { changed++ })
-		kit.Settle(root, []float32{height.Get()}, func() []float32 {
+		// Settle asks its reader as the element paints, and a Draw follows
+		// nothing: the height is peeked at, since it is the writing of it that
+		// has the pane drawn again.
+		kit.Settle(root, []float32{height.Peek()}, func() []float32 {
 			height.Set(root.LayoutBounds().H)
-			return []float32{height.Get()}
+			return []float32{height.Peek()}
 		})
 	}, 300, 200)
 	tt.Frame()
 	openHeight := height.Get()
 	header := find(t, tt, "Properties")
 	closedHeight := header.Y + header.H
-	taps := count(sound.Toggle)
+	taps := fresh(sound.Toggle)
 	if err := tt.Click("Properties"); err != nil {
 		t.Fatal(err)
 	}
@@ -186,4 +197,5 @@ func TestPane(t *testing.T) {
 		t.Errorf("reopen: open %v, changed %d", open, changed)
 	}
 	find(t, tt, "Width")
+	quiet(t, tt)
 }

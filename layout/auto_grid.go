@@ -18,9 +18,12 @@ func AutoGrid(minWidth float32, items []func()) ui.Element {
 	gap := c.Theme().Space(3)
 	root := ui.Box().Style(s.Width(s.Fill), s.Gap(gap))
 	w := ui.NewSignal(root.LayoutBounds().W)
-	kit.Settle(root, []float32{w.Get()}, func() []float32 {
+	// Settle compares a measurement against the last one it saw as the element
+	// paints: both sides are read once on purpose, since a Draw follows
+	// nothing and the column count below is what does the following.
+	kit.Settle(root, []float32{w.Peek()}, func() []float32 {
 		w.Set(root.LayoutBounds().W)
-		return []float32{w.Get()}
+		return []float32{w.Peek()}
 	})
 	return root.Style(s.Columns(func() style.TrackList {
 		width := w.Get()

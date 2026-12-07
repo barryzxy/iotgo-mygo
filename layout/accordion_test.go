@@ -37,4 +37,5 @@ func TestAccordion(t *testing.T) {
 	panics(t, "no open", func() {
 		ui.Render(func() { AccordionItem("x", nil, func() {}) }, 300, 200, 1)
 	})
+	quiet(t, tt)
 }

@@ -13,7 +13,8 @@ func StickyHeader(header, content func()) ui.Element {
 	t := c.Theme()
 	root := ui.Column().Style(s.Overflow(s.Clip))
 	st := ui.NewScrollState()
-	kit.Settle(root, []float32{st.Y()}, func() []float32 { return []float32{st.Y()} })
+	// The shadow below reads the scroll state, which is reactive: as the user
+	// scrolls the attribute is worked out again without a repaint loop.
 	return root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(theme.InsetBar.Pad()), s.Align(s.Center), s.Background(s.Palette.Background),
 			s.Shadow(func() s.BoxShadow {

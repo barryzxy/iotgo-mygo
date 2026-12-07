@@ -16,15 +16,18 @@ func Masonry(columns int, items []func()) ui.Element {
 	}
 	gap := c.Theme().Space(3)
 	root := ui.Box().Style(s.Width(s.Fill))
-	width := ui.NewSignal(float32(0))
+	// What a masonry lays out is what it measured, and a measurement is asked
+	// of the engine as the element paints rather than sent by a signal: these
+	// few are written from that pass, which is what OwnedWrite is for.
+	width := ui.NewSignal(float32(0)).OwnedWrite()
 	left := make([]*ui.Signal[float32], len(items))
 	top := make([]*ui.Signal[float32], len(items))
-	colW := ui.NewSignal(float32(0))
+	colW := ui.NewSignal(float32(0)).OwnedWrite()
 	used := make([]float32, len(items))
 	boxes := make([]ui.Element, len(items))
 	for i := range items {
-		left[i] = ui.NewSignal(float32(0))
-		top[i] = ui.NewSignal(float32(0))
+		left[i] = ui.NewSignal(float32(0)).OwnedWrite()
+		top[i] = ui.NewSignal(float32(0)).OwnedWrite()
 	}
 	root.Children(func() {
 		for i, item := range items {

@@ -33,6 +33,7 @@ func TestScrollAreaEdges(t *testing.T) {
 	if lum(tt.Image(), 290, 1) >= top {
 		t.Error("no top shadow once scrolled")
 	}
+	quiet(t, tt)
 }
 
 // The plain wheel moves a sideways area along its axis.
@@ -52,6 +53,7 @@ func TestScrollAreaHorizontalWheel(t *testing.T) {
 	if lum(tt.Image(), 1, 190) >= left {
 		t.Error("the wheel did not move the area sideways")
 	}
+	quiet(t, tt)
 }
 
 func TestScrollerPages(t *testing.T) {
@@ -62,7 +64,7 @@ func TestScrollerPages(t *testing.T) {
 			}
 		})
 	}, 400, 100)
-	taps := count(sound.Tap)
+	taps := fresh(sound.Tap)
 	if err := tt.Click("Scroll back"); err != nil {
 		t.Fatal(err)
 	}
@@ -80,6 +82,7 @@ func TestScrollerPages(t *testing.T) {
 	if x := find(t, tt, "Tile 5").X; x > x5-200 {
 		t.Errorf("Tile 5 moved from %v to %v, less than a page", x5, x)
 	}
+	quiet(t, tt)
 }
 
 func TestStickyHeaderStays(t *testing.T) {
@@ -97,6 +100,7 @@ func TestStickyHeaderStays(t *testing.T) {
 	if lum(tt.Image(), 290, int(below.Y)+2) >= shade {
 		t.Error("no header shadow once scrolled")
 	}
+	quiet(t, tt)
 }
 
 func TestScrollAreaEdgeFollowsContent(t *testing.T) {
@@ -114,6 +118,7 @@ func TestScrollAreaEdgeFollowsContent(t *testing.T) {
 	if lum(tt.Image(), 290, 198) >= flat {
 		t.Error("no bottom shadow once content overflows")
 	}
+	quiet(t, tt)
 }
 
 // State lets a host keep the offset between frames, e.g. across routes.
@@ -136,6 +141,8 @@ func TestScrollAreaExternalState(t *testing.T) {
 	if got := find(t, tt2, "Line 40").Y; got != kept {
 		t.Errorf("restored offset put Line 40 at %v, was %v", got, kept)
 	}
+	quiet(t, tt)
+	quiet(t, tt2)
 }
 
 // ScrollEdgeBar reserves Inset+Height and docks content.
@@ -160,4 +167,5 @@ func TestScrollEdgeBarExtentAndDock(t *testing.T) {
 	if find(t, tt, "Up").Y >= find(t, tt, "Down").Y {
 		t.Error("top bar not docked above the bottom bar")
 	}
+	quiet(t, tt)
 }

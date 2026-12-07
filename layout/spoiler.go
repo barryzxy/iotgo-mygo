@@ -10,8 +10,8 @@ import (
 
 // SpoilerOptions tune a Spoiler.
 type SpoilerOptions struct {
-	Expanded *bool
-	MaxHeight float32
+	Expanded             *bool
+	MaxHeight            float32
 	ShowLabel, HideLabel string
 }
 
@@ -30,9 +30,21 @@ func Spoiler(o SpoilerOptions, body func()) ui.Element {
 	}
 	height := ui.NewSignal(float32(0))
 	hot := ui.NewSignal(false)
-	kit.Settle(root, []float32{height.Get()}, func() []float32 { return []float32{height.Get()} })
+	kit.Settle(root, []float32{height.Peek()}, func() []float32 { return []float32{height.Peek()} })
 	return root.Children(func() {
 		view := ui.Column().Style(s.AlignSelf(s.Stretch), s.MinWidth(0), s.Align(s.Stretch), s.Overflow(s.Clip))
+		// A spoiler whose clipped body took the keyboard opens on its own, as
+		// it did back when the whole view was built again for every frame. A
+		// Draw is where a question about the present is asked again, and it is
+		// asked once only in the end, because `show` says what is settled.
+		view.Draw(func(p *ui.Painter, r ui.Rect) {
+			if !show.Peek() && view.FocusWithin() {
+				show.Set(true)
+				if o.Expanded != nil {
+					*o.Expanded = true
+				}
+			}
+		})
 		view.Style(s.MaxHeight(func() float32 {
 			h := height.Get()
 			switch {
@@ -44,17 +56,25 @@ func Spoiler(o SpoilerOptions, body func()) ui.Element {
 				return limit + max(h-limit, 0)*open.Get()
 			}
 		}))
-		if height.Get() > limit+spoilerSlack && open.Get() < 1 {
+		// The fade along the cut edge is a mask: a mask is set, not
+		// bound, so an effect says it again as the height or opening turns.
+		ui.Effect(func() {
+			h := height.Get()
+			op := open.Get()
+			if h <= limit+spoilerSlack || op >= 1 {
+				view.Mask()
+				return
+			}
 			black := s.RGB(0, 0, 0)
 			from := max(1-theme.Scale(theme.Effects().FadeEdge)/limit, 0)
 			view.Mask(ui.Mask{Image: ui.LinearGradient{Angle: 180, Stops: []ui.GradientStop{
-				{Color: black, At: from * (1 - open.Get())}, {Color: black.Alpha(open.Get()), At: 1},
+				{Color: black, At: from * (1 - op)}, {Color: black.Alpha(op), At: 1},
 			}}})
-		}
+		})
 		view.Children(func() {
 			ui.Column().Style(s.NoShrink(true), s.MinWidth(0), s.Align(s.Stretch)).
 				Draw(func(p *ui.Painter, r ui.Rect) {
-					was := height.Get()
+					was := height.Peek()
 					height.Set(r.H)
 					if (r.H > limit+spoilerSlack) != (was > limit+spoilerSlack) {
 						p.RepaintNext()
@@ -62,42 +82,36 @@ func Spoiler(o SpoilerOptions, body func()) ui.Element {
 				}).Children(body)
 		})
 		ui.Show(func() bool { return height.Get() > limit+spoilerSlack }, func() {
-		if !show.Get() && view.FocusWithin() {
-			show.Set(true)
-			if o.Expanded != nil {
-				*o.Expanded = true
-			}
-		}
-		label := func() string {
-			if show.Get() {
-				if o.HideLabel != "" {
-					return o.HideLabel
+			label := func() string {
+				if show.Get() {
+					if o.HideLabel != "" {
+						return o.HideLabel
+					}
+					return "Show less"
 				}
-				return "Show less"
-			}
-			if o.ShowLabel != "" {
-				return o.ShowLabel
-			}
-			return "Show more"
-		}
-		toggle := ui.ButtonBase().Style(s.AlignSelf(s.Start), s.Radius(t.Radius), s.Padding(t.Space(1)),
-			s.TextColor(func() s.Color {
-				if hot.Get() {
-					return s.Palette.AccentHover
+				if o.ShowLabel != "" {
+					return o.ShowLabel
 				}
-				return s.Palette.Accent
-			}),
-			s.Hover(s.Background(s.Palette.SurfaceHover)),
-		)
-		toggle.OnHover(func(in bool) { hot.Set(in) })
-		kit.Press(toggle).Label(label).Role(ui.RoleButton).Expanded(show.Get()).Controls(view).
-			Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
-		kit.Click(toggle, sound.Tap, func() {
-			show.Set(!show.Get())
-			if o.Expanded != nil {
-				*o.Expanded = show.Get()
+				return "Show more"
 			}
-		})
+			toggle := ui.ButtonBase().Style(s.AlignSelf(s.Start), s.Radius(t.Radius), s.Padding(t.Space(1)),
+				s.TextColor(func() s.Color {
+					if hot.Get() {
+						return s.Palette.AccentHover
+					}
+					return s.Palette.Accent
+				}),
+				s.Hover(s.Background(s.Palette.SurfaceHover)),
+			)
+			toggle.OnHover(func(in bool) { hot.Set(in) })
+			kit.Press(toggle).Label(label).Role(ui.RoleButton).Expanded(show).Controls(view).
+				Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
+			kit.Click(toggle, sound.Tap, func() {
+				show.Set(!show.Get())
+				if o.Expanded != nil {
+					*o.Expanded = show.Get()
+				}
+			})
 		})
 	})
 }

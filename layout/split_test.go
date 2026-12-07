@@ -20,7 +20,7 @@ func TestSplitPaneDrags(t *testing.T) {
 		SplitPane(&size, func() { ui.Text("Left") }, func() { ui.Text("Right") }).
 			OnChange(func() { changes++ }).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 400, 200)
-	cues := count(sound.Tick)
+	cues := fresh(sound.Tick)
 	movePtr(tt, 100, 100)
 	pressPtr(tt, 100, 100)
 	movePtr(tt, 130, 100)
@@ -44,6 +44,7 @@ func TestSplitPaneDrags(t *testing.T) {
 		t.Errorf("size %v, want clamp to %d", size, paneMin)
 	}
 	panics(t, "nil size", func() { ui.Render(func() { SplitPane(nil, nil, nil) }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestSplitStackDrags(t *testing.T) {
@@ -51,7 +52,7 @@ func TestSplitStackDrags(t *testing.T) {
 	tt := ui.NewTester(func() {
 		SplitStack(&size, func() { ui.Text("Top") }, func() { ui.Text("Bottom") }).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 300, 300)
-	cues := count(sound.Tick)
+	cues := fresh(sound.Tick)
 	movePtr(tt, 150, 80)
 	pressPtr(tt, 150, 80)
 	movePtr(tt, 150, 120)
@@ -70,6 +71,7 @@ func TestSplitStackDrags(t *testing.T) {
 	if want := 300 - 1 - float32(paneMin); size != want {
 		t.Errorf("size %v, want clamp to %v", size, want)
 	}
+	quiet(t, tt)
 }
 
 // splitPanes are two named boxes, so a test can read the panes' own rects
@@ -108,6 +110,7 @@ func TestSplitPaneKeepsChainedLimits(t *testing.T) {
 	if x := find(t, tt, "Second").X; x != 540 {
 		t.Errorf("second pane at %v, want 540", x)
 	}
+	quiet(t, tt)
 }
 
 func TestSplitPaneDoubleClickResets(t *testing.T) {
@@ -121,6 +124,7 @@ func TestSplitPaneDoubleClickResets(t *testing.T) {
 	if size != 220 {
 		t.Errorf("double-clicked: size %v, want the reset size, 220", size)
 	}
+	quiet(t, tt)
 }
 
 func TestSplitPaneDividerTakesKeys(t *testing.T) {
@@ -142,6 +146,7 @@ func TestSplitPaneDividerTakesKeys(t *testing.T) {
 	if info.Now != 320 || info.Step != 10 {
 		t.Errorf("the divider reads %v stepping %v, want 320 stepping 10", info.Now, info.Step)
 	}
+	quiet(t, tt)
 }
 
 func TestSplitPanePercentShares(t *testing.T) {
@@ -166,6 +171,7 @@ func TestSplitPanePercentShares(t *testing.T) {
 	panics(t, "negative share", func() {
 		ui.Render(func() { SplitPanePercent(&bad, nil, nil) }, 10, 10, 1)
 	})
+	quiet(t, tt)
 }
 
 func TestSplitStackPercentShares(t *testing.T) {
@@ -198,6 +204,7 @@ func TestSplitStackPercentShares(t *testing.T) {
 	panics(t, "nil share", func() {
 		ui.Render(func() { SplitStackPercent(nil, nil, nil) }, 10, 10, 1)
 	})
+	quiet(t, tt)
 }
 
 func TestSidebarLayoutToggles(t *testing.T) {
@@ -206,7 +213,7 @@ func TestSidebarLayoutToggles(t *testing.T) {
 		SidebarLayout(&open, func() { ui.Text("Side") }, func() { ui.Text("Main") }).
 			OnChange(func() { changes++ })
 	}, 600, 300)
-	before, toggles := find(t, tt, "Main").X, count(sound.Toggle)
+	before, toggles := find(t, tt, "Main").X, fresh(sound.Toggle)
 	if err := tt.Click("Toggle sidebar"); err != nil {
 		t.Fatal(err)
 	}
@@ -220,6 +227,7 @@ func TestSidebarLayoutToggles(t *testing.T) {
 		t.Errorf("main did not slide: %v, %v, %v", before, mid, after)
 	}
 	panics(t, "nil open", func() { ui.Render(func() { SidebarLayout(nil, nil, nil) }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestSplitPaneStillPressIsNoChange(t *testing.T) {
@@ -237,6 +245,7 @@ func TestSplitPaneStillPressIsNoChange(t *testing.T) {
 	if size != 100 || changes != 0 {
 		t.Errorf("still presses: size %v, %d changes", size, changes)
 	}
+	quiet(t, tt)
 }
 
 func TestSplitPaneNarrowKeepsMinimum(t *testing.T) {
@@ -251,6 +260,7 @@ func TestSplitPaneNarrowKeepsMinimum(t *testing.T) {
 	if size != paneMin {
 		t.Errorf("size %v, want %d", size, paneMin)
 	}
+	quiet(t, tt)
 }
 
 func TestSplitStackKeepsCallerKey(t *testing.T) {
@@ -269,4 +279,5 @@ func TestSplitStackKeepsCallerKey(t *testing.T) {
 	if ids["a"] != a || ids["b"] != b {
 		t.Errorf("ids moved with order: a %d→%d, b %d→%d", a, ids["a"], b, ids["b"])
 	}
+	quiet(t, tt)
 }

@@ -22,4 +22,5 @@ func TestBlockStackLeavesGap(t *testing.T) {
 	if got := b.Y - (a.Y + a.H); abs(got-want) > 0.5 {
 		t.Errorf("block gap %v, want %v", got, want)
 	}
+	quiet(t, tt)
 }
