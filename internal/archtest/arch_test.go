@@ -233,6 +233,7 @@ func TestRulesCatch(t *testing.T) {
 		{"handle type ok", "", head + "func A(e ui.Element) bool { return e.Valid() }\n", gone, 0},
 		// 静默变化：编得过，画面错。
 		{"silent color literal", "", styleHead + "func A() style.Attr { return style.Background(style.Color{R: 1, A: 1}) }\n", silent, 1},
+		{"silent color zero ok", "", styleHead + "func A(o style.Color) bool { return o == style.Color{} }\n", silent, 0},
 		{"silent rgb ok", "", styleHead + "func A() style.Attr { return style.Background(style.Hex(\"#fff\")) }\n", silent, 0},
 		{"silent palette mix", "", styleHead + "func A() style.Color { return style.Palette.Accent.Mix(style.Palette.Surface, 0.2) }\n", silent, 1},
 		{"silent palette alpha", "", styleHead + "func A() style.Color { return style.Palette.Accent.Alpha(0.2) }\n", silent, 0},

@@ -63,7 +63,7 @@ func isCategory(dir string) bool { t, ok := tiers[dir]; return ok && t >= 2 && t
 // 变成逼着人改回旧写作的噪声源。每扫平一个包就把它加进来。
 var migrated1_0 = map[string]bool{
 	"theme": true, "kit": true, "fx": true, "typography": true, "display": true,
-	"health": true, "input": true, "flow": true,
+	"button": true, "layout": true, "health": true, "input": true, "flow": true,
 }
 
 // checkImports enforces downward imports between module packages.
@@ -383,7 +383,9 @@ func checkSilent(fset *token.FileSet, f *ast.File) []string {
 		switch t := n.(type) {
 		case *ast.CompositeLit:
 			name, _ := selPath(t.Type)
-			if name == "style.Color" || name == "s.Color" {
+			// 只问写了字段的：那种字面量是「我要个颜色」，结果 set 标志为假、属性
+			// 把它当没设。空的那个相反，它就是「没设」本身，到处拿去当哨兵比。
+			if (name == "style.Color" || name == "s.Color") && len(t.Elts) > 0 {
 				bad = append(bad, fmt.Sprintf("%s: a style.Color literal is ignored by style attributes, build it with s.RGB/s.Hex",
 					fset.Position(t.Pos())))
 			}
