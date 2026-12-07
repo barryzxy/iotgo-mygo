@@ -81,13 +81,13 @@ func RecentNav(label string, r *ui.Router, open *bool, o RecentNavOptions) ui.El
 				for _, s := range list {
 					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(s.loc)
-					if kit.Clicked(checked(s.title, s.loc == now.loc, nil), sound.Tap) {
+					kit.Click(checked(s.title, s.loc == now.loc, nil), sound.Tap, func() {
 						*open = false
 						if s.loc != now.loc {
 							r.Push(s.loc)
 							moved("opened recent")
 						}
-					}
+					})
 				}
 			})
 		})

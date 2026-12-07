@@ -71,17 +71,17 @@ func BusinessHours(label string, week *[7]Hours, o BusinessHoursOptions) ui.Elem
 					from, to := base.Add(h.From), base.Add(h.To)
 					// TODO(mygo 1.0): ui.TimeInput takes a signal in 1.0, not a pointer: keep from in a *ui.Signal and pass it
 					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-					if kit.Changed(ui.TimeInput(&from).Label(fmt.Sprintf(o.From, names[d])), sound.Tick) {
+					kit.Change(ui.TimeInput(&from).Label(fmt.Sprintf(o.From, names[d])), sound.Tick, func() {
 						h.From = from.Sub(base)
 						edit(d, "from")
-					}
+					})
 					kit.Muted("–")
 					// TODO(mygo 1.0): ui.TimeInput takes a signal in 1.0, not a pointer: keep to in a *ui.Signal and pass it
 					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-					if kit.Changed(ui.TimeInput(&to).Label(fmt.Sprintf(o.To, names[d])), sound.Tick) {
+					kit.Change(ui.TimeInput(&to).Label(fmt.Sprintf(o.To, names[d])), sound.Tick, func() {
 						h.To = to.Sub(base)
 						edit(d, "to")
-					}
+					})
 				})
 			}).Key(d)
 		}

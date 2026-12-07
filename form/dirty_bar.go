@@ -22,11 +22,11 @@ func DirtyBar(dirty bool, o DirtyBarOptions) (root, discard, save ui.Element) {
 	root.Children(func() {
 		discard, save = bar(dirty, func() { ui.Text(o.Message).Style(s.FontWeight(500)) }, o.Discard, o.Save)
 	})
-	if kit.Clicked(discard, sound.Close) {
+	kit.Click(discard, sound.Close, func() {
 		kit.Log("DirtyBar", "discard")
-	}
-	if kit.Clicked(save, sound.Success) {
+	})
+	kit.Click(save, sound.Success, func() {
 		kit.Log("DirtyBar", "save")
-	}
+	})
 	return root, discard, save
 }

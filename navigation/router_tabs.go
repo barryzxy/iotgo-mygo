@@ -44,11 +44,11 @@ func RouterTabs(label string, r *ui.Router, pages []Page, page func(rt *ui.Route
 				underlined(parts.Tab(), p.Name, i == at, id, nil).Key(i)
 			}
 		})
-		if kit.Changed(list, sound.Select) {
+		kit.Change(list, sound.Select, func() {
 			r.Push(pages[active].Path)
 			root.SetChanged()
 			kit.Log("RouterTabs", "pushed", "index", active)
-		}
+		})
 		ui.Box().Style(s.Width(s.Fill), s.Overflow(s.Clip)).Children(func() {
 			body := ui.Column().Style(s.Width(s.Fill))
 			// Replays start from the shown value; jump first.

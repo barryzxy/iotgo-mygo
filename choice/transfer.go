@@ -67,9 +67,9 @@ func Transfer(left, right *[]string, o TransferOptions) ui.Element {
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					ui.Icon(icon.Must(arrow)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.TextColor(style.Palette.TextMuted), style.Opacity(row.AnimateTo("hint", unit(row.Hovered()), quick)))
 				})
-				if kit.Clicked(row, sound.Drop) {
+				kit.Click(row, sound.Drop, func() {
 					moved = item
-				}
+				})
 			}
 			if moved != "" {
 				*from = slices.DeleteFunc(slices.Clone(*from), func(s string) bool { return s == moved })

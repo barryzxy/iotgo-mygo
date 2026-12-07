@@ -49,12 +49,12 @@ func ListField(label string, items *[]string, o ListFieldOptions) ui.Element {
 				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				remove := ui.ButtonBase().Label("Remove "+o.Item).Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))
 				kit.Press(remove).Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
-				if kit.Clicked(remove, sound.Delete) {
+				kit.Click(remove, sound.Delete, func() {
 					*items = append((*items)[:i], (*items)[i+1:]...)
 					root.SetChanged()
 					kit.Log("ListField", "removed", "count", len(*items))
 					removed = true
-				}
+				})
 			})
 		}
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -64,10 +64,10 @@ func ListField(label string, items *[]string, o ListFieldOptions) ui.Element {
 			ui.Icon(icon.Must("plus")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			ui.Text(o.Add)
 		})
-		if kit.Clicked(add, sound.Pop) {
+		kit.Click(add, sound.Pop, func() {
 			*items = append(*items, "")
 			root.SetChanged()
 			kit.Log("ListField", "added", "count", len(*items))
-		}
+		})
 	})
 }

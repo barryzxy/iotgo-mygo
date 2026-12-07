@@ -58,11 +58,11 @@ func MultiDropdown(label string, options []string, selected *[]string) ui.Elemen
 					box(row, shown, false)
 					ui.Text(option).Style(s.SingleLine(true))
 				})
-				if kit.Changed(row, sound.Toggle) {
+				kit.Change(row, sound.Toggle, func() {
 					*selected = flip(*selected, option)
 					root.SetChanged()
 					kit.Log("MultiDropdown", "toggled", "count", len(*selected))
-				}
+				})
 			}
 		})
 	})

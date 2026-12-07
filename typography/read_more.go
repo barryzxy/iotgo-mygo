@@ -51,11 +51,11 @@ func ReadMore(text string, lines int, open *bool, o ReadMoreOptions) ui.Element 
 			button := ui.ButtonBase().Key("more").Style(s.AlignSelf(s.Start), s.Padding(t.Space(1), 0), s.TextColor(s.Palette.Accent)).
 				Transition(ui.ElementTransition{Exit: &ui.Motion{}})
 			kit.Press(button).Children(func() { ui.Text(o.Label) })
-			if kit.Clicked(button, sound.Tap) {
+			kit.Click(button, sound.Tap, func() {
 				*open = true
 				root.SetChanged()
 				kit.Log("ReadMore", "expanded")
-			}
+			})
 		}
 	})
 }

@@ -34,14 +34,14 @@ func Scroller(content func()) (root, back, forward ui.Element) {
 		})
 		forward = arrow("chevron-right", "Scroll forward", st.X >= st.MaxX)
 		page := view.LayoutBounds().W
-		if kit.Clicked(back, sound.Tap) {
+		kit.Click(back, sound.Tap, func() {
 			st.ScrollTo(max(0, st.X-page), 0, ui.Smooth)
 			kit.Log("Scroller", "back", "x", st.X)
-		}
-		if kit.Clicked(forward, sound.Tap) {
+		})
+		kit.Click(forward, sound.Tap, func() {
 			st.ScrollTo(min(st.MaxX, st.X+page), 0, ui.Smooth)
 			kit.Log("Scroller", "forward", "x", st.X)
-		}
+		})
 	})
 	return root, back, forward
 }

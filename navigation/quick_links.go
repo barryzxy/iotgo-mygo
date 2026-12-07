@@ -41,11 +41,11 @@ func QuickLinks(label string, links []NavItem, picked *int) ui.Element {
 					ui.Text(l.Label).Style(s.SingleLine(true))
 				})
 			})
-			if kit.Clicked(tile, sound.Tap) {
+			kit.Click(tile, sound.Tap, func() {
 				*picked = i
 				root.SetChanged()
 				kit.Log("QuickLinks", "picked", "index", i)
-			}
+			})
 		}
 	})
 }

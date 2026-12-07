@@ -55,11 +55,11 @@ func SlugField(title string, slug *string, locked *bool, o SlugFieldOptions) ui.
 				}
 				ui.Icon(icon.Must(name)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 			})
-			if kit.Clicked(lock, sound.Toggle) {
+			kit.Click(lock, sound.Toggle, func() {
 				*locked = !*locked
 				root.SetChanged()
 				kit.Log("SlugField", "locked", "locked", *locked)
-			}
+			})
 		})
 	})
 }

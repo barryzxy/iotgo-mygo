@@ -40,12 +40,12 @@ func DropdownButton(label string, items []string, open *bool, selected *int) ui.
 		ui.Column().Style(s.Gap(t.Space(1))).Children(func() {
 			for i, item := range items {
 				row := ui.Button(item).Style(s.Width(s.Fill), s.Justify(s.Start)).Key(i)
-				if kit.Clicked(row, sound.Tap) {
+				kit.Click(row, sound.Tap, func() {
 					*selected = i
 					*open = false
 					root.SetChanged()
 					kit.Log("DropdownButton", "selected", "index", i)
-				}
+				})
 			}
 		})
 	})

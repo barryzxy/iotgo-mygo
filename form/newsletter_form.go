@@ -51,11 +51,11 @@ func NewsletterForm(email *string, o NewsletterFormOptions) (root, subscribe ui.
 			subscribe = primary(o.Subscribe).Disabled(!emailPattern.MatchString(*email))
 		})
 	})
-	if kit.Clicked(subscribe, sound.Success) {
+	kit.Click(subscribe, sound.Success, func() {
 		*done = true
 		// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
 		c.AnimationFrame()
 		kit.Log("NewsletterForm", "subscribed")
-	}
+	})
 	return root, subscribe
 }

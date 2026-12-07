@@ -36,11 +36,11 @@ func AccordionItem(title string, open *bool, fn func()) ui.Element {
 			chevron.Style(s.Rotate(chevron.AnimateTo("turn", -90*unit(!*open), ui.Snappy)))
 			ui.Text(title).Style(s.FontWeight(s.Bold))
 		})
-		if kit.Clicked(head, sound.Toggle) {
+		kit.Click(head, sound.Toggle, func() {
 			*open = !*open
 			root.SetChanged()
 			kit.Log("AccordionItem", "toggled", "open", *open)
-		}
+		})
 		Collapse(*open, func() {
 			// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

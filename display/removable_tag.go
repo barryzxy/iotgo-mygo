@@ -34,11 +34,11 @@ func RemovableTag(text string, visible *bool) ui.Element {
 			ui.Text(text).Style(s.FontSize(t.Rem(0.85)))
 			close := ui.ButtonBase().Label("Remove " + text).Style(s.TextColor(s.Palette.TextMuted))
 			kit.Press(close).Children(func() { ui.Text("×") })
-			if kit.Clicked(close, sound.Delete) {
+			kit.Click(close, sound.Delete, func() {
 				*visible = false
 				root.SetChanged()
 				kit.Log("RemovableTag", "removed")
-			}
+			})
 		})
 	})
 }

@@ -55,9 +55,11 @@ func Select[T comparable](label string, o SelectOptions[T]) ui.Element {
 	} else {
 		root = listedSelect(label, o, text)
 	}
-	if kit.Changed(root, sound.Select) && o.Changed != nil {
-		o.Changed(*o.Selected)
-	}
+	kit.Change(root, sound.Select, func() {
+		if o.Changed != nil {
+			o.Changed(*o.Selected)
+		}
+	})
 	return root
 }
 

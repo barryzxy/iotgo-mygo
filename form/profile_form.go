@@ -95,8 +95,8 @@ func ProfileForm(value *Profile, o ProfileFormOptions) (root, save ui.Element) {
 		})
 		save = primary(o.Save).Disabled(blank(value.Name))
 	})
-	if kit.Clicked(save, sound.Success) {
+	kit.Click(save, sound.Success, func() {
 		kit.Log("ProfileForm", "saved", "links", len(value.Links))
-	}
+	})
 	return root, save
 }

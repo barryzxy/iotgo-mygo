@@ -29,10 +29,10 @@ func Toggle(label string, on *bool) ui.Element {
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(b.AnimateColor("fg", fg, ui.Snappy))).
 		Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
-	if kit.Clicked(b, sound.Toggle) {
+	kit.Click(b, sound.Toggle, func() {
 		*on = !*on
 		b.SetChanged()
 		kit.Log("Toggle", "toggled", "on", *on)
-	}
+	})
 	return b
 }

@@ -47,11 +47,11 @@ func PasswordField(label string, value *string, o PasswordFieldOptions) ui.Eleme
 				}
 				ui.Icon(icon.Must(name)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 			})
-			if kit.Clicked(button, sound.Toggle) {
+			kit.Click(button, sound.Toggle, func() {
 				*visible = !*visible
 				root.SetChanged()
 				kit.Log("PasswordField", "toggled", "visible", *visible)
-			}
+			})
 		})
 		score := passwordStrength(*value)
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

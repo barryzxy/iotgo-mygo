@@ -45,7 +45,7 @@ func DayToggles(label string, days *[7]bool, o DayTogglesOptions) ui.Element {
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			b.Style(s.Background(b.AnimateColor("bg", bg, quick))).Style(s.TextColor(b.AnimateColor("fg", fg, quick)))
 			kit.Press(b).Children(func() { ui.Text(o.Letters[i]).Style(s.FontWeight(s.Bold)) })
-			if kit.Changed(b, sound.Toggle) {
+			kit.Change(b, sound.Toggle, func() {
 				n := 0
 				for _, on := range days {
 					if on {
@@ -54,7 +54,7 @@ func DayToggles(label string, days *[7]bool, o DayTogglesOptions) ui.Element {
 				}
 				root.SetChanged()
 				kit.Log("DayToggles", "toggled", "count", n)
-			}
+			})
 		}
 	})
 }

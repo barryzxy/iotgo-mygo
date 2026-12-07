@@ -79,11 +79,11 @@ func EditTable(label string, cols []Column, rows [][]string, at *[2]int, o EditT
 				b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))).Children(func() {
 					ui.Text(rows[i][col]).Style(s.SingleLine(true))
 				})
-				if kit.Clicked(b, sound.Open) {
+				kit.Click(b, sound.Open, func() {
 					*at, *draft, *drafted = [2]int{i, col}, rows[i][col], [2]int{i, col}
 					root.SetChanged()
 					kit.Log("EditTable", "editing", "row", i, "column", col)
-				}
+				})
 			})
 		})
 	})

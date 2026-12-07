@@ -37,12 +37,12 @@ func TriCheck(label string, state *TriState) ui.Element {
 		box(root, shown == TriOn, shown == TriMixed)
 		ui.Text(label)
 	})
-	if kit.Changed(root, sound.Toggle) {
+	kit.Change(root, sound.Toggle, func() {
 		*state = TriOff
 		if on {
 			*state = TriOn
 		}
 		kit.Log("TriCheck", "toggled", "state", *state)
-	}
+	})
 	return root
 }

@@ -21,8 +21,8 @@ func Check(label string, checked *bool) ui.Element {
 		box(root, on, false)
 		ui.Text(label)
 	})
-	if kit.Changed(root, sound.Toggle) {
+	kit.Change(root, sound.Toggle, func() {
 		kit.Log("Check", "toggled", "on", *checked)
-	}
+	})
 	return root
 }

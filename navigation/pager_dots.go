@@ -33,8 +33,8 @@ func PagerDots(label string, page *int, n int, o PagerDotsOptions) ui.Element {
 			tab.Children(func() { pip(ui.Box(), i == shown) })
 		}
 	})
-	if kit.Changed(root, sound.Tick) {
+	kit.Change(root, sound.Tick, func() {
 		kit.Log("PagerDots", "picked", "index", *page)
-	}
+	})
 	return root
 }

@@ -60,11 +60,11 @@ func RecentColors(label string, colors []s.Color, value *s.Color, o RecentColors
 			b.Style(s.BorderWidth(2), s.BorderColor(b.AnimateColor("ring", ring, ui.Snappy))).Transition(slide).Children(func() {
 				swatch(col, size-t.Space(1)-4, size-t.Space(1)-4)
 			})
-			if kit.Clicked(b, sound.Select) {
+			kit.Click(b, sound.Select, func() {
 				*value = col
 				root.SetChanged()
 				kit.Log("RecentColors", "picked", "index", i)
-			}
+			})
 		}
 	})
 }

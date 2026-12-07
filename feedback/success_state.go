@@ -46,9 +46,9 @@ func SuccessState(title, text, action string) (root, act ui.Element) {
 		if action != "" {
 			// TODO(mygo 1.0): .Margin(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			act = button(action, true).Style(s.Margin(t.Space(2), 0, 0, 0))
-			if kit.Clicked(act, sound.Tap) {
+			kit.Click(act, sound.Tap, func() {
 				kit.Log("SuccessState", "action")
-			}
+			})
 		}
 	})
 	return root, act

@@ -21,8 +21,8 @@ func Mention(name string) ui.Element {
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	root.Style(s.Background(root.AnimateColor("bg", s.Palette.Accent.Alpha(0.1+0.1*unit(root.Hovered())), ui.Snappy)))
 	root.Children(func() { ui.Text("@"+name).Style(s.FontWeight(s.Bold), s.SingleLine(true)) })
-	if kit.Clicked(root, sound.Tap) {
+	kit.Click(root, sound.Tap, func() {
 		kit.Log("Mention", "opened")
-	}
+	})
 	return root
 }

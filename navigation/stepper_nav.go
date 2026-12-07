@@ -89,11 +89,13 @@ func StepperNav(label string, steps []Step, current *int) ui.Element {
 					})
 				})
 			})
-			if kit.Clicked(b, sound.Select) && i != *current {
-				*current = i
-				root.SetChanged()
-				kit.Log("StepperNav", "picked", "index", i)
-			}
+			kit.Click(b, sound.Select, func() {
+				if i != *current {
+					*current = i
+					root.SetChanged()
+					kit.Log("StepperNav", "picked", "index", i)
+				}
+			})
 		}
 	})
 }

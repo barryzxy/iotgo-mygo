@@ -58,12 +58,12 @@ func KeyValueField(rows *[]KeyValueRow, o KeyValueFieldOptions) ui.Element {
 				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				remove := ui.ButtonBase().Label("Remove row").Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))
 				kit.Press(remove).Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
-				if kit.Clicked(remove, sound.Delete) {
+				kit.Click(remove, sound.Delete, func() {
 					*rows = append((*rows)[:i], (*rows)[i+1:]...)
 					root.SetChanged()
 					kit.Log("KeyValueField", "removed", "count", len(*rows))
 					removed = true
-				}
+				})
 			})
 		}
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -73,10 +73,10 @@ func KeyValueField(rows *[]KeyValueRow, o KeyValueFieldOptions) ui.Element {
 			ui.Icon(icon.Must("plus")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			ui.Text(o.Add)
 		})
-		if kit.Clicked(add, sound.Pop) {
+		kit.Click(add, sound.Pop, func() {
 			*rows = append(*rows, KeyValueRow{})
 			root.SetChanged()
 			kit.Log("KeyValueField", "added", "count", len(*rows))
-		}
+		})
 	})
 }

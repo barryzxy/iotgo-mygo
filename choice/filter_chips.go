@@ -56,11 +56,11 @@ func FilterChips(label string, options []string, selected *[]string) ui.Element 
 					check.Style(s.Width(max(w, 0))).Style(ui.LiveOpacity(min(max(w/16, 0), 1)))
 					ui.Text(option).Style(s.SingleLine(true))
 				})
-				if kit.Changed(chip, sound.Toggle) {
+				kit.Change(chip, sound.Toggle, func() {
 					*selected = flip(*selected, option)
 					root.SetChanged()
 					kit.Log("FilterChips", "toggled", "count", len(*selected))
-				}
+				})
 			}
 		})
 	})

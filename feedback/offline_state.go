@@ -30,8 +30,8 @@ func OfflineState(o OfflineStateOptions) (root, retry ui.Element) {
 		k := i.Loop("pulse", 1600*time.Millisecond, ui.Bounce(ui.EaseInOut))
 		i.Style(ui.LiveOpacity(0.45 + 0.55*k))
 	})
-	if kit.Clicked(retry, sound.Tap) {
+	kit.Click(retry, sound.Tap, func() {
 		kit.Log("OfflineState", "retry")
-	}
+	})
 	return root, retry
 }

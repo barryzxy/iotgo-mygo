@@ -44,11 +44,11 @@ func ToggleLegend(label string, labels []string, series []Series, hidden *[]bool
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(sr.Name).Style(style.FontSize(t.Rem(0.8)))
 				})
-				if kit.Clicked(b, sound.Toggle) {
+				kit.Click(b, sound.Toggle, func() {
 					(*hidden)[s] = !off[s]
 					root.SetChanged()
 					kit.Log("ToggleLegend", "toggled", "series", s, "hidden", (*hidden)[s])
-				}
+				})
 			}
 		})
 	})

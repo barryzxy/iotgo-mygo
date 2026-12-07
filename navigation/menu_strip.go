@@ -36,11 +36,11 @@ func MenuStrip(label string, menus []LinkGroup, picked *[2]int, opened *int) ui.
 				ui.Column().Style(s.Width(t.Space(44)), s.Gap(t.Space(0.5))).Children(func() {
 					for i, l := range m.Links {
 						c.Key(i)
-						if kit.Clicked(row(l), sound.Tap) {
+						kit.Click(row(l), sound.Tap, func() {
 							*picked, open = [2]int{g, i}, false
 							root.SetChanged()
 							kit.Log("MenuStrip", "picked", "menu", g, "index", i)
-						}
+						})
 					}
 				})
 			})

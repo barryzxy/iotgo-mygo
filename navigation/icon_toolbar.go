@@ -47,11 +47,11 @@ func IconToolbar(label string, groups [][]NavItem, used *[2]int) ui.Element {
 				b.Style(s.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))).Children(func() {
 					ui.Icon(icon.Must(tool.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				})
-				if kit.Clicked(b, sound.Tap) {
+				kit.Click(b, sound.Tap, func() {
 					*used = [2]int{g, i}
 					root.SetChanged()
 					kit.Log("IconToolbar", "used", "group", g, "index", i)
-				}
+				})
 			}
 		}
 	})

@@ -28,11 +28,11 @@ func NavDropdown(label string, links []string, picked *int, open *bool) ui.Eleme
 				for i, l := range links {
 					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(i)
-					if kit.Clicked(row(l), sound.Tap) {
+					kit.Click(row(l), sound.Tap, func() {
 						*picked, *open = i, false
 						b.SetChanged()
 						kit.Log("NavDropdown", "picked", "index", i)
-					}
+					})
 				}
 			})
 		})

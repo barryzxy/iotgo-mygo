@@ -96,9 +96,9 @@ func Toaster(o ToasterOptions) ui.Element {
 					kit.Log("Toaster", "escaped")
 				}
 				keys.Children(func() {
-					if kit.Clicked(cross(parts.CloseButton().Label(o.Close)), sound.Close) {
+					kit.Click(cross(parts.CloseButton().Label(o.Close)), sound.Close, func() {
 						kit.Log("Toaster", "closed")
-					}
+					})
 					if toast.Action != "" {
 						// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
@@ -115,9 +115,9 @@ func Toaster(o ToasterOptions) ui.Element {
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 						a.Style(s.Background(a.AnimateColor("bg", bg, quick)))
 						kit.Press(a).Children(func() { ui.Text(toast.Action).Style(s.SingleLine(true)) })
-						if kit.Clicked(a, sound.Tap) {
+						kit.Click(a, sound.Tap, func() {
 							kit.Log("Toaster", "action")
-						}
+						})
 					}
 				})
 			})

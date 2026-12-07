@@ -80,11 +80,11 @@ func Agenda(label string, events []Event, picked *int, o AgendaOptions) ui.Eleme
 					ui.Text(e.Title)
 				})
 			})
-			if kit.Clicked(row, sound.Tap) {
+			kit.Click(row, sound.Tap, func() {
 				*picked = i
 				root.SetChanged()
 				kit.Log("Agenda", "picked", "index", i)
-			}
+			})
 		}
 	})
 }

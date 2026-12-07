@@ -31,11 +31,11 @@ func DismissibleAlert(tone Tone, title, body string, open *bool, o DismissibleAl
 			return
 		}
 		box := alertBox(tone, title, body, func() {
-			if kit.Clicked(closer(o.Close), sound.Close) {
+			kit.Click(closer(o.Close), sound.Close, func() {
 				*open = false
 				root.SetChanged()
 				kit.Log("DismissibleAlert", "closed")
-			}
+			})
 		}).Key("alert")
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0

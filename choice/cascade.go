@@ -71,11 +71,13 @@ func Cascade(label string, items []TreeItem, path *[]string) ui.Element {
 							ui.Icon(icon.Must("chevron-right")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 						}
 					})
-					if kit.Clicked(row, sound.Select) && it.Label != chosen {
-						*path = append(slices.Clone((*path)[:depth]), it.Label)
-						root.SetChanged()
-						kit.Log("Cascade", "chose", "depth", depth)
-					}
+					kit.Click(row, sound.Select, func() {
+						if it.Label != chosen {
+							*path = append(slices.Clone((*path)[:depth]), it.Label)
+							root.SetChanged()
+							kit.Log("Cascade", "chose", "depth", depth)
+						}
+					})
 				}
 			})
 			level = next

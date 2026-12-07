@@ -55,8 +55,8 @@ func ContactForm(value *Contact, o ContactFormOptions) (root, send ui.Element) {
 		ok := !blank(value.Name) && emailPattern.MatchString(value.Email) && !blank(value.Message)
 		send = primary(o.Send).Disabled(!ok)
 	})
-	if kit.Clicked(send, sound.Send) {
+	kit.Click(send, sound.Send, func() {
 		kit.Log("ContactForm", "send", "message", len(value.Message))
-	}
+	})
 	return root, send
 }

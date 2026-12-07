@@ -45,11 +45,13 @@ func Sitemap(label string, list []Node, picked *string) ui.Element {
 					text.Style(s.FontWeight(s.Bold))
 				}
 			})
-			if kit.Clicked(b, sound.Tap) && path != *picked {
-				*picked = path
-				root.SetChanged()
-				kit.Log("Sitemap", "picked", "depth", depth)
-			}
+			kit.Click(b, sound.Tap, func() {
+				if path != *picked {
+					*picked = path
+					root.SetChanged()
+					kit.Log("Sitemap", "picked", "depth", depth)
+				}
+			})
 			level(node.Children, path, depth+1)
 		}
 	}

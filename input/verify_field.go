@@ -72,14 +72,14 @@ func VerifyField(label string, code *string, o VerifyFieldOptions) ui.Element {
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			button := ui.ButtonBase().Label(label).Disabled(*sent).Style(s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText), ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Size: true}))
 			kit.Press(button).Children(func() { ui.Text(label).Style(s.SingleLine(true)).ContentTransition(ui.ContentTransition{}) })
-			if kit.Clicked(button, sound.Send) {
+			kit.Click(button, sound.Send, func() {
 				*sent = true
 				*due = c.Now().Add(o.Countdown)
 				// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 				c.After(o.Countdown)
 				root.SetChanged()
 				kit.Log("VerifyField", "sent")
-			}
+			})
 		})
 	})
 }

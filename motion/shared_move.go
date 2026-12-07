@@ -53,11 +53,11 @@ func SharedMove(items []string, open *int, detail func(i int), o SharedMoveOptio
 				}
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				kit.Press(row.Style(style.Background(bg))).Children(func() { ui.Text(s) })
-				if kit.Clicked(row, sound.Open) {
+				kit.Click(row, sound.Open, func() {
 					*open = i
 					root.SetChanged()
 					kit.Log("SharedMove", "opened", "index", i)
-				}
+				})
 			}
 			return
 		}
@@ -70,11 +70,11 @@ func SharedMove(items []string, open *int, detail func(i int), o SharedMoveOptio
 			ui.Text(items[i]).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(1.25)))
 			detail(i)
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if kit.Clicked(ui.Button(o.Back), sound.Close) {
+			kit.Click(ui.Button(o.Back), sound.Close, func() {
 				*open = -1
 				root.SetChanged()
 				kit.Log("SharedMove", "closed", "index", i)
-			}
+			})
 		})
 	})
 }

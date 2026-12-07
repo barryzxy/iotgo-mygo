@@ -47,12 +47,12 @@ func SpeedDial(open *bool, actions []SpeedDialAction, selected *int, o SpeedDial
 						ui.Icon(icon.Must(action.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 						ui.Text(action.Label).Style(s.SingleLine(true))
 					})
-				if kit.Clicked(b, sound.Tap) {
+				kit.Click(b, sound.Tap, func() {
 					*selected = i
 					*open = false
 					root.SetChanged()
 					kit.Log("SpeedDial", "selected", "index", i)
-				}
+				})
 			}
 		}
 		name := "plus"

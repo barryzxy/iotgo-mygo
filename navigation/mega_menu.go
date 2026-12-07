@@ -56,11 +56,11 @@ func MegaMenu(label string, gs []LinkGroup, picked *[2]int, open *bool) ui.Eleme
 						kit.Muted(grp.Title).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.Padding(t.Space(1), t.Space(3)))
 						for i, l := range grp.Links {
 							c.Key(i)
-							if kit.Clicked(row(l), sound.Tap) {
+							kit.Click(row(l), sound.Tap, func() {
 								*picked, *open = [2]int{g, i}, false
 								b.SetChanged()
 								kit.Log("MegaMenu", "picked", "group", g, "index", i)
-							}
+							})
 						}
 					}).Key(g)
 				}

@@ -27,8 +27,8 @@ func InlineForm(label string, value *string, o InlineFormOptions) (root, send ui
 		edited(root, ui.TextInput(value).Placeholder(o.Placeholder).Label(label).Style(s.Grow(1)))
 		send = primary(o.Submit).Disabled(blank(*value))
 	})
-	if kit.Clicked(send, sound.Send) {
+	kit.Click(send, sound.Send, func() {
 		kit.Log("InlineForm", "send", "length", len(*value))
-	}
+	})
 	return root, send
 }

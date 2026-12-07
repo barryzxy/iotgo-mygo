@@ -56,7 +56,7 @@ func FilterSearch(query *string, filters []string, selected *[]string, o FilterS
 					}
 					ui.Text(filter)
 				})
-				if kit.Clicked(chip, sound.Toggle) {
+				kit.Click(chip, sound.Toggle, func() {
 					if on {
 						*selected = slices.DeleteFunc(*selected, func(s string) bool { return s == filter })
 					} else {
@@ -64,7 +64,7 @@ func FilterSearch(query *string, filters []string, selected *[]string, o FilterS
 					}
 					root.SetChanged()
 					kit.Log("FilterSearch", "toggled", "count", len(*selected))
-				}
+				})
 			}
 		})
 	})

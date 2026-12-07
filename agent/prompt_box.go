@@ -74,9 +74,9 @@ func PromptBox(draft *string, model string, onSend func(text string), o PromptBo
 				Children(func() { ui.Icon(icon.Must("arrow-up")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 		})
 	})
-	if kit.Clicked(attach, sound.Tap) {
+	kit.Click(attach, sound.Tap, func() {
 		kit.Log("PromptBox", "attach")
-	}
+	})
 	text := *pending
 	*pending = ""
 	if text == "" && !blank && send.Clicked() {

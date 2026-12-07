@@ -47,11 +47,11 @@ func Harmony(label string, base s.Color, value *s.Color, o HarmonyOptions) ui.El
 					b.Style(s.BorderWidth(2), s.BorderColor(b.AnimateColor("ring", ring, ui.Snappy))).Children(func() {
 						swatch(col, size-t.Space(1)-4, size-t.Space(1)-4)
 					})
-					if kit.Clicked(b, sound.Select) {
+					kit.Click(b, sound.Select, func() {
 						*value = col
 						root.SetChanged()
 						kit.Log("Harmony", "picked", "row", g, "index", i)
-					}
+					})
 				}
 			}).Key(g)
 		}

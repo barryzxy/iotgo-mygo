@@ -26,9 +26,9 @@ func AnchorHeading(text, anchor string) (root, copyAnchor ui.Element) {
 		kit.Press(copyAnchor).Style(ui.LiveOpacity(copyAnchor.AnimateTo("show", target, ui.Snappy))).Children(func() {
 			ui.Text("#")
 		})
-		if kit.Clicked(copyAnchor, sound.Pop) {
+		kit.Click(copyAnchor, sound.Pop, func() {
 			c.WriteClipboard("#" + anchor)
-		}
+		})
 	})
 	return root, copyAnchor
 }

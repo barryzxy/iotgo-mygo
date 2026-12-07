@@ -61,8 +61,8 @@ func LoginBox(value *Login, o LoginBoxOptions) (root, submit ui.Element) {
 		ok := emailPattern.MatchString(value.Email) && value.Password != ""
 		submit = primary(o.Submit).Style(s.Width(s.Fill)).Disabled(!ok)
 	})
-	if kit.Clicked(submit, sound.Tap) {
+	kit.Click(submit, sound.Tap, func() {
 		kit.Log("LoginBox", "submit", "remember", value.Remember)
-	}
+	})
 	return root, submit
 }

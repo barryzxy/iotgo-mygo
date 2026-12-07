@@ -42,11 +42,11 @@ func ClearableField(label string, value *string, o ClearableFieldOptions) ui.Ele
 				kit.Arrive(kit.Press(clear), s.Transform{Scale: 0.5}, 0).Children(func() {
 					ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				})
-				if kit.Clicked(clear, sound.Close) {
+				kit.Click(clear, sound.Close, func() {
 					*value = ""
 					root.SetChanged()
 					kit.Log("ClearableField", "cleared")
-				}
+				})
 			}
 		})
 	})

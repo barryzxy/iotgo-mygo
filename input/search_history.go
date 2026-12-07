@@ -67,19 +67,19 @@ func SearchHistory(query *string, history *[]string, o SearchHistoryOptions) ui.
 					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					choose := ui.ButtonBase().Label("Use "+item).Style(style.Grow(1), style.Justify(style.Start), style.Padding(t.Space(1), t.Space(2)), style.TextColor(style.Palette.Text))
 					choose.Children(func() { ui.Text(item) })
-					if kit.Clicked(choose, sound.Select) {
+					kit.Click(choose, sound.Select, func() {
 						*query = item
 						root.SetChanged()
 						kit.Log("SearchHistory", "selected", "index", i)
-					}
+					})
 					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					remove := ui.ButtonBase().Label("Remove "+item).Style(style.Padding(t.Space(1)), style.TextColor(style.Palette.TextMuted))
 					remove.Children(func() { ui.Icon(icon.Must("x")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)) })
-					if kit.Clicked(remove, sound.Delete) {
+					kit.Click(remove, sound.Delete, func() {
 						*history = append((*history)[:i], (*history)[i+1:]...)
 						root.SetChanged()
 						kit.Log("SearchHistory", "removed", "count", len(*history))
-					}
+					})
 				})
 			}
 		})

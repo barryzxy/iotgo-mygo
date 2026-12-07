@@ -64,11 +64,11 @@ func OptionTiles(label string, tiles []Tile, selected *[]string) ui.Element {
 					ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				})
 			})
-			if kit.Changed(b, sound.Toggle) {
+			kit.Change(b, sound.Toggle, func() {
 				*selected = flip(*selected, tl.Label)
 				root.SetChanged()
 				kit.Log("OptionTiles", "toggled", "count", len(*selected))
-			}
+			})
 		}
 	})
 }

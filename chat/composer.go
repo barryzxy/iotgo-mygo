@@ -57,9 +57,9 @@ func Composer(draft *string, onSend func(text string), o ComposerOptions) (root,
 			Disabled(blank)
 		send.Style(s.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy))).Style(s.TextColor(s.Palette.AccentText)).Children(func() { ui.Icon(icon.Must("send")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 	})
-	if kit.Clicked(attach, sound.Tap) {
+	kit.Click(attach, sound.Tap, func() {
 		kit.Log("Composer", "attach")
-	}
+	})
 	text := *pending
 	*pending = ""
 	if text == "" && !blank && send.Clicked() {

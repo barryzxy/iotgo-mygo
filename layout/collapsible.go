@@ -36,11 +36,11 @@ func Collapsible(title string, open *bool, content func()) ui.Element {
 			chevron.Style(s.Rotate(chevron.AnimateTo("turn", -90*unit(!*open), ui.Snappy)))
 			ui.Text(title).Style(s.FontWeight(s.Bold))
 		})
-		if kit.Clicked(head, sound.Toggle) {
+		kit.Click(head, sound.Toggle, func() {
 			*open = !*open
 			root.SetChanged()
 			kit.Log("Collapsible", "toggled", "open", *open)
-		}
+		})
 		Collapse(*open, func() {
 			ui.Divider()
 			// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

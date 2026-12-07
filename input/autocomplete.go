@@ -47,14 +47,14 @@ func Autocomplete(label string, value *string, suggestions []string) ui.Element 
 			ui.Column().Style(s.Gap(t.Space(1))).Children(func() {
 				for i, item := range matches {
 					row := ui.Button(item).Style(s.Width(s.Fill), s.Justify(s.Start)).Key(i)
-					if kit.Clicked(row, sound.Select) {
+					kit.Click(row, sound.Select, func() {
 						*value = item
 						*lastQuery = item
 						*open = false
 						*dismissed = item
 						root.SetChanged()
 						kit.Log("Autocomplete", "selected", "index", i)
-					}
+					})
 				}
 			})
 		})

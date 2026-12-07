@@ -41,15 +41,15 @@ func Banner(message, action string, open *bool, o BannerOptions) (root, act ui.E
 			ui.Text(message).Style(s.Grow(1))
 			if action != "" {
 				act = button(action, true)
-				if kit.Clicked(act, sound.Tap) {
+				kit.Click(act, sound.Tap, func() {
 					kit.Log("Banner", "action")
-				}
+				})
 			}
-			if kit.Clicked(closer(o.Close), sound.Close) {
+			kit.Click(closer(o.Close), sound.Close, func() {
 				*open = false
 				root.SetChanged()
 				kit.Log("Banner", "closed")
-			}
+			})
 		})
 	})
 	return root, act

@@ -32,11 +32,11 @@ func AccordionNav(label string, gs []LinkGroup, picked *[2]int, opened *int) ui.
 					ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Transition(kit.Enter).Children(func() {
 						for i, l := range grp.Links {
 							c.Key(i)
-							if kit.Clicked(row(l), sound.Tap) {
+							kit.Click(row(l), sound.Tap, func() {
 								*picked = [2]int{g, i}
 								root.SetChanged()
 								kit.Log("AccordionNav", "picked", "group", g, "index", i)
-							}
+							})
 						}
 					})
 				})

@@ -17,8 +17,8 @@ func MenuButton(label string, build func(m *ui.Menu)) ui.Element {
 	b := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
 	b.Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 	b.Menu(build)
-	if kit.Clicked(b, sound.Open) {
+	kit.Click(b, sound.Open, func() {
 		kit.Log("MenuButton", "opened")
-	}
+	})
 	return b
 }

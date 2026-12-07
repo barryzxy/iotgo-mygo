@@ -27,10 +27,10 @@ func SkipLink(label string, target *ui.Handle) (link ui.Element) {
 			Accent), s.TextColor(s.Palette.
 			AccentText)))
 		link.Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
-		if kit.Clicked(link, sound.Tap) {
+		kit.Click(link, sound.Tap, func() {
 			target.Focus()
 			kit.Log("SkipLink", "jumped")
-		}
+		})
 	})
 	k := link.AnimateTo("open", unit(link.Focused()), ui.Snappy)
 	link.Style(ui.LiveOpacity(k))

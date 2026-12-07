@@ -52,15 +52,15 @@ func Wizard(steps []string, current *int, page func(i int), o WizardOptions) (ro
 				move(-1)
 			}
 			if at < len(steps)-1 {
-				if kit.Clicked(primary(o.Next), sound.Tap) {
+				kit.Click(primary(o.Next), sound.Tap, func() {
 					move(1)
-				}
+				})
 				return
 			}
 			finish = primary(o.Finish)
-			if kit.Clicked(finish, sound.Success) {
+			kit.Click(finish, sound.Success, func() {
 				kit.Log("Wizard", "finish", "steps", len(steps))
-			}
+			})
 		})
 	})
 	return root, finish

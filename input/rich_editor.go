@@ -44,11 +44,11 @@ func RichEditor(doc *richtext.Document) ui.Element {
 				kit.Press(button).Style(s.Background(button.AnimateColor("bg", bg, ui.Snappy))).Children(func() {
 					ui.Icon(icon.Must(action.icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				})
-				if kit.Clicked(button, sound.Toggle) {
+				kit.Click(button, sound.Toggle, func() {
 					action.run()
 					root.SetChanged()
 					kit.Log("RichEditor", "toggled", "action", action.label)
-				}
+				})
 			}
 		})
 		editor := richtext.Editor(doc).Fill().MinHeight(t.Rem(12))

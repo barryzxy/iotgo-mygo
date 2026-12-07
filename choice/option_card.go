@@ -41,8 +41,8 @@ func OptionCard(title, body, value string, selected *string) ui.Element {
 			}
 		})
 	})
-	if kit.Changed(root, sound.Select) {
+	kit.Change(root, sound.Select, func() {
 		kit.Log("OptionCard", "selected")
-	}
+	})
 	return root
 }

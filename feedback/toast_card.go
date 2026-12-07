@@ -59,14 +59,14 @@ func ToastCard(tone Tone, title, body string, o ToastCardOptions) (root, act, di
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Gap(t.Space(2)), s.Align(s.End)).Children(func() {
 			dismiss = closer(o.Close)
-			if kit.Clicked(dismiss, sound.Close) {
+			kit.Click(dismiss, sound.Close, func() {
 				kit.Log("ToastCard", "closed")
-			}
+			})
 			if o.Action != "" {
 				act = button(o.Action, false)
-				if kit.Clicked(act, sound.Tap) {
+				kit.Click(act, sound.Tap, func() {
 					kit.Log("ToastCard", "action")
-				}
+				})
 			}
 		})
 	})

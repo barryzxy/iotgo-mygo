@@ -179,10 +179,10 @@ func HotkeyInput(value *string, p HotkeyInputOptions) ui.Element {
 					btn.Children(func() {
 						ui.Icon(lucide.RotateCcw()).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
 					})
-					if kit.Clicked(btn, sound.Select) {
+					kit.Click(btn, sound.Select, func() {
 						*value = p.ResetValue
 						rec.invalid, rec.conflict = false, false
-					}
+					})
 				}
 				if p.AllowClear {
 					btn := kit.Press(ui.ButtonBase().Key("clear").
@@ -196,10 +196,10 @@ func HotkeyInput(value *string, p HotkeyInputOptions) ui.Element {
 					}
 					btn.Children(func() { ui.Icon(lucide.X()).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)) })
 					// 清空走 Close，与 search_field 的清除键同一个说法。
-					if kit.Clicked(btn, sound.Close) {
+					kit.Click(btn, sound.Close, func() {
 						*value = ""
 						rec.invalid, rec.conflict = false, false
-					}
+					})
 				}
 			})
 		})

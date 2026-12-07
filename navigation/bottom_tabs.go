@@ -39,11 +39,13 @@ func BottomTabs(label string, list []NavItem, active *int) ui.Element {
 					ui.Text(it.Label).Style(s.FontSize(t.Rem(0.75)), s.SingleLine(true))
 				})
 			})
-			if kit.Clicked(b, sound.Select) && i != *active {
-				*active = i
-				root.SetChanged()
-				kit.Log("BottomTabs", "picked", "index", i)
-			}
+			kit.Click(b, sound.Select, func() {
+				if i != *active {
+					*active = i
+					root.SetChanged()
+					kit.Log("BottomTabs", "picked", "index", i)
+				}
+			})
 		}
 	})
 	return root

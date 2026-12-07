@@ -47,9 +47,9 @@ func AlarmRow(label string, at time.Time, days *[7]bool, on *bool, o AlarmRowOpt
 		})
 		// TODO(mygo 1.0): ui.Switch takes a label in 1.0, as Checkbox does: ui.Switch(on, "Label")
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if kit.Changed(ui.Switch(on).Label(label), sound.Toggle) {
+		kit.Change(ui.Switch(on).Label(label), sound.Toggle, func() {
 			root.SetChanged()
 			kit.Log("AlarmRow", "switched", "on", *on)
-		}
+		})
 	})
 }

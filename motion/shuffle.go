@@ -35,7 +35,7 @@ func Shuffle(items []string, o ShuffleOptions) ui.Element {
 	slide := ui.ElementTransition{Animation: &ui.Snappy}
 	return root.Children(func() {
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if kit.Clicked(ui.Button(o.Label), sound.Swipe) {
+		kit.Click(ui.Button(o.Label), sound.Swipe, func() {
 			next := rand.Perm(len(items))
 			if slices.Equal(next, *order) {
 				next = append(next[1:], next[0])
@@ -43,7 +43,7 @@ func Shuffle(items []string, o ShuffleOptions) ui.Element {
 			*order = next
 			root.SetChanged()
 			kit.Log("Shuffle", "shuffled", "count", len(items))
-		}
+		})
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Gap(t.Space(1.5))).Children(func() {
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

@@ -21,8 +21,8 @@ func Switch(label string, on *bool) ui.Element {
 		track(shown)
 		ui.Text(label)
 	})
-	if kit.Changed(root, sound.Toggle) {
+	kit.Change(root, sound.Toggle, func() {
 		kit.Log("Switch", "toggled", "on", *on)
-	}
+	})
 	return root
 }

@@ -78,10 +78,10 @@ func CardControls(frozen, online *bool, limit *float64, currency string, o CardC
 					money(*limit, currency).Style(s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 				})
 				slider := ui.Slider(limit, 0, 10000).Label(o.Limit).Style(s.Width(s.Fill))
-				if kit.Changed(slider, sound.Tick) {
+				kit.Change(slider, sound.Tick, func() {
 					root.SetChanged()
 					kit.Log("CardControls", "limit", "value", *limit)
-				}
+				})
 			})
 		})
 	})

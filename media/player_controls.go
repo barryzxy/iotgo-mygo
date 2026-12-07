@@ -72,9 +72,9 @@ func PlayerControls(label string, playing, shuffle *bool, repeat *Repeat, o Play
 		if s == "next" {
 			b = next
 		}
-		if kit.Clicked(b, sound.Toggle) {
+		kit.Click(b, sound.Toggle, func() {
 			kit.Log("PlayerControls", s)
-		}
+		})
 	}
 	style := func(b ui.Element, on bool, glyph string) {
 		fg, bg := mygostyle.Palette.TextMuted, mygostyle.Palette.SurfaceHover.Alpha(unit(b.Hovered()))

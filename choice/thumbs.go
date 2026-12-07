@@ -60,7 +60,7 @@ func Thumbs(label string, value *int, o ThumbsOptions) ui.Element {
 					i.Style(s.ScaleX(k), s.ScaleY(k))
 				}
 			})
-			if kit.Clicked(b, sound.Select) {
+			kit.Click(b, sound.Select, func() {
 				*value = vote
 				if on {
 					*value = 0
@@ -68,7 +68,7 @@ func Thumbs(label string, value *int, o ThumbsOptions) ui.Element {
 				*runs++
 				root.SetChanged()
 				kit.Log("Thumbs", "voted", "value", *value)
-			}
+			})
 		}
 	})
 }

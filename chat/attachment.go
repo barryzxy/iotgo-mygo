@@ -39,8 +39,8 @@ func Attachment(name string, bytes int64) ui.Element {
 			typography.Bytes(bytes).Style(s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.TextMuted))
 		})
 	})
-	if kit.Clicked(root, sound.Tap) {
+	kit.Click(root, sound.Tap, func() {
 		kit.Log("Attachment", "opened", "bytes", bytes)
-	}
+	})
 	return root
 }

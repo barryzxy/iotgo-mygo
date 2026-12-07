@@ -40,11 +40,11 @@ func SidebarLayout(open *bool, side, main func()) ui.Element {
 			b := ui.Button("").Label("Toggle sidebar").Style(s.Margin(t.Space(2))).Children(func() {
 				ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 			})
-			if kit.Clicked(kit.Press(b), sound.Toggle) {
+			kit.Click(kit.Press(b), sound.Toggle, func() {
 				*open = !*open
 				root.SetChanged()
 				kit.Log("SidebarLayout", "toggled", "open", *open)
-			}
+			})
 			ui.Column().Style(s.Grow(1)).Children(main)
 		})
 	})

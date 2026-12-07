@@ -41,11 +41,11 @@ func WorkspaceSwitcher(label string, spaces []string, picked *int, open *bool) u
 				for i, name := range spaces {
 					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(i)
-					if kit.Clicked(checked(name, i == shown, func() { avatar(name) }), sound.Select) {
+					kit.Click(checked(name, i == shown, func() { avatar(name) }), sound.Select, func() {
 						*picked, *open = i, false
 						root.SetChanged()
 						kit.Log("WorkspaceSwitcher", "picked", "index", i)
-					}
+					})
 				}
 			})
 		})

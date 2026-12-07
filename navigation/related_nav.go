@@ -42,11 +42,11 @@ func RelatedNav(title string, links []string, picked *int) ui.Element {
 					ui.Icon(icon.Must("arrow-right")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent)).Style(s.Translate(k*nudge, 0))
 				})
 			})
-			if kit.Clicked(b, sound.Tap) {
+			kit.Click(b, sound.Tap, func() {
 				*picked = i
 				root.SetChanged()
 				kit.Log("RelatedNav", "picked", "index", i)
-			}
+			})
 		}
 	})
 }

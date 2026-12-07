@@ -21,10 +21,10 @@ func Beacon(label, tip string) ui.Element {
 	root := ui.ButtonBase().Label(label).Style(s.Width(d*2), s.Height(d*2)).Style(s.NoShrink(true))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	open := ui.Local(root, "open", func() bool { return false })
-	if kit.Clicked(root, sound.Open) {
+	kit.Click(root, sound.Open, func() {
 		*open = !*open
 		kit.Log("Beacon", "toggled", "open", *open)
-	}
+	})
 	root.Children(func() {
 		halo := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Bottom(0), s.Radius(999))
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)

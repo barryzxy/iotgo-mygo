@@ -39,9 +39,9 @@ func RangeSlider(label string, low, high *float64, lo, hi, step float64, o Range
 			kit.Numeric(fmt.Sprintf(o.Format, *high)).Style(s.TextColor(s.Palette.TextMuted))
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if kit.Changed(ui.RangeSlider(low, high, lo, reach(lo, hi, step), step).Label(label).Style(s.Width(s.Fill)), sound.Tick) {
+		kit.Change(ui.RangeSlider(low, high, lo, reach(lo, hi, step), step).Label(label).Style(s.Width(s.Fill)), sound.Tick, func() {
 			root.SetChanged()
 			kit.Log("RangeSlider", "changed", "low", *low, "high", *high)
-		}
+		})
 	})
 }

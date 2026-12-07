@@ -26,11 +26,11 @@ func ActionBar(dirty bool, o ActionBarOptions, content func()) (root, save, canc
 		layout.ScrollArea(layout.ScrollAreaOptions{}, content).Style(s.Grow(1))
 		cancel, save = bar(dirty, func() {}, o.Cancel, o.Save)
 	})
-	if kit.Clicked(save, sound.Success) {
+	kit.Click(save, sound.Success, func() {
 		kit.Log("ActionBar", "save")
-	}
-	if kit.Clicked(cancel, sound.Tap) {
+	})
+	kit.Click(cancel, sound.Tap, func() {
 		kit.Log("ActionBar", "cancel")
-	}
+	})
 	return root, save, cancel
 }

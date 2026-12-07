@@ -15,11 +15,11 @@ func Morph(label string, open *bool, content func()) ui.Element {
 	}
 	t := c.Theme()
 	root := ui.ButtonBase().Label(label)
-	if kit.Clicked(root, sound.Swipe) {
+	kit.Click(root, sound.Swipe, func() {
 		*open = !*open
 		root.SetChanged()
 		kit.Log("Morph", "toggled", "open", *open)
-	}
+	})
 	w, h, r := t.Space(12), t.Space(12), t.Space(6)
 	if *open {
 		w, h, r = t.Space(60), t.Space(30), t.Radius

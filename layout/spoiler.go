@@ -117,8 +117,8 @@ func Spoiler(o SpoilerOptions, body func()) ui.Element {
 		kit.Press(toggle).Style(s.TextColor(toggle.AnimateColor("fg", fg, ui.Snappy))).
 			Label(label).Role(ui.RoleButton).Expanded(*expanded).Controls(view).
 			Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
-		if kit.Clicked(toggle, sound.Tap) {
+		kit.Click(toggle, sound.Tap, func() {
 			*expanded = !*expanded
-		}
+		})
 	})
 }

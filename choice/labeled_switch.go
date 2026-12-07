@@ -58,8 +58,8 @@ func LabeledSwitch(label string, on *bool, o LabeledSwitchOptions) ui.Element {
 		})
 		ui.Text(label)
 	})
-	if kit.Changed(root, sound.Toggle) {
+	kit.Change(root, sound.Toggle, func() {
 		kit.Log("LabeledSwitch", "toggled", "on", *on)
-	}
+	})
 	return root
 }

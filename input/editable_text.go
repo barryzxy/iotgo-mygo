@@ -43,10 +43,10 @@ func inlineEdit(value *string, size float32, bold bool, placeholder string) ui.E
 			})
 			// The field opening is heard, matching every other surface that
 			// appears on a tap.
-			if kit.Clicked(button, sound.Open) {
+			kit.Click(button, sound.Open, func() {
 				*draft = *value
 				*editing = true
-			}
+			})
 			return
 		}
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -122,9 +122,9 @@ func (f *Frame) sideHead(room float32) {
 				label = "Toggle sidebar"
 			}
 			// One button holds the panel both ways, so it sounds like a flip.
-			if kit.Clicked(f.toggleButton(label, f.open), sound.Toggle) {
+			kit.Click(f.toggleButton(label, f.open), sound.Toggle, func() {
 				f.SetSideExpanded(!f.open)
-			}
+			})
 		}
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if f.options.SideHeader != nil {

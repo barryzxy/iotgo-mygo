@@ -44,8 +44,8 @@ func Pinned(sender, text string, o PinnedOptions) ui.Element {
 			ui.Text(text).Style(s.SingleLine(true), s.FontSize(t.Rem(0.9)))
 		})
 	})
-	if kit.Clicked(root, sound.Tap) {
+	kit.Click(root, sound.Tap, func() {
 		kit.Log("Pinned", "jumped")
-	}
+	})
 	return root
 }

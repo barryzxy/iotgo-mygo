@@ -49,8 +49,8 @@ func BugReport(value *Bug, severities []string, o BugReportOptions) (root, send,
 		edited(root, file)
 		send = primary(o.Send).Disabled(blank(value.Title) || blank(value.Steps))
 	})
-	if kit.Clicked(send, sound.Send) {
+	kit.Click(send, sound.Send, func() {
 		kit.Log("BugReport", "send", "steps", len(value.Steps), "attached", value.Attachment != "")
-	}
+	})
 	return root, send, attach
 }

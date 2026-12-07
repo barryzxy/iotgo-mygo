@@ -46,11 +46,13 @@ func Navbar(brand string, links []string, active *int, actions func()) ui.Elemen
 						}
 					})
 				})
-				if kit.Clicked(b, sound.Tap) && i != *active {
-					*active = i
-					root.SetChanged()
-					kit.Log("Navbar", "picked", "index", i)
-				}
+				kit.Click(b, sound.Tap, func() {
+					if i != *active {
+						*active = i
+						root.SetChanged()
+						kit.Log("Navbar", "picked", "index", i)
+					}
+				})
 			}
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

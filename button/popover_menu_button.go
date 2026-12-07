@@ -20,8 +20,8 @@ func PopoverMenuButton(label string, build func(m *ui.Menu), o PopoverMenuButton
 	b := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
 	b.Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 	b.PopoverMenuButton(build, o)
-	if kit.Clicked(b, sound.Open) {
+	kit.Click(b, sound.Open, func() {
 		kit.Log("PopoverMenuButton", "opened")
-	}
+	})
 	return b
 }

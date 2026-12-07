@@ -15,11 +15,11 @@ func FlipCard(label string, flipped *bool, front, back func()) ui.Element {
 	}
 	t := c.Theme()
 	root := ui.ButtonBase().Label(label)
-	if kit.Clicked(root, sound.Swipe) {
+	kit.Click(root, sound.Swipe, func() {
 		*flipped = !*flipped
 		root.SetChanged()
 		kit.Log("FlipCard", "flipped", "back", *flipped)
-	}
+	})
 	var target float32
 	if *flipped {
 		target = 180

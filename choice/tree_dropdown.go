@@ -73,10 +73,10 @@ func TreeDropdown(label string, items []TreeItem, selected *string, o TreeDropdo
 						// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 						chevron.Style(s.Rotate(chevron.AnimateTo("turn", 90*unit((*expanded)[it.Label]), ui.Snappy)))
 					})
-					if kit.Clicked(expand, sound.Tick) {
+					kit.Click(expand, sound.Tick, func() {
 						(*expanded)[it.Label] = !(*expanded)[it.Label]
 						kit.Log("TreeDropdown", "expanded", "open", (*expanded)[it.Label])
-					}
+					})
 				}
 				// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 				item := sel.Item(it.Label).Style(s.Grow(1))
@@ -91,8 +91,8 @@ func TreeDropdown(label string, items []TreeItem, selected *string, o TreeDropdo
 		panel(p)
 		optionList(func() { level(items, 0) })
 	})
-	if kit.Changed(root, sound.Select) {
+	kit.Change(root, sound.Select, func() {
 		kit.Log("TreeDropdown", "selected")
-	}
+	})
 	return root
 }

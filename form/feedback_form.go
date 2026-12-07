@@ -42,8 +42,8 @@ func FeedbackForm(value *Feedback, o FeedbackFormOptions) (root, send ui.Element
 		})
 		send = primary(o.Send).Disabled(value.Rating == 0)
 	})
-	if kit.Clicked(send, sound.Send) {
+	kit.Click(send, sound.Send, func() {
 		kit.Log("FeedbackForm", "send", "rating", value.Rating, "comment", len(value.Comment))
-	}
+	})
 	return root, send
 }

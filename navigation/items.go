@@ -62,10 +62,12 @@ func navList(component string, id uint64, list []NavItem, active *int, narrow fl
 				})
 			})
 		})
-		if kit.Clicked(b, sound.Select) && i != *active {
-			*active, picked = i, true
-			kit.Log(component, "picked", "index", i)
-		}
+		kit.Click(b, sound.Select, func() {
+			if i != *active {
+				*active, picked = i, true
+				kit.Log(component, "picked", "index", i)
+			}
+		})
 	}
 	return picked
 }

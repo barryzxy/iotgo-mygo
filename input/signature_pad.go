@@ -106,10 +106,10 @@ func SignaturePad(o SignaturePadOptions) ui.Element {
 			ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			ui.Text(o.Clear)
 		})
-		if kit.Clicked(clear, sound.Close) {
+		kit.Click(clear, sound.Close, func() {
 			*strokes = nil
 			root.SetChanged()
 			kit.Log("SignaturePad", "cleared")
-		}
+		})
 	})
 }

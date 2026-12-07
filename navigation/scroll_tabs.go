@@ -40,10 +40,10 @@ func ScrollTabs(label string, names []string, active *int, o ScrollTabsOptions) 
 	}
 	root.Children(func() {
 		back = arrow(o.Back, "chevron-left", st.X <= 0)
-		if kit.Clicked(back, sound.Tap) {
+		kit.Click(back, sound.Tap, func() {
 			st.ScrollTo(max(0, st.X-step), 0, ui.Smooth)
 			kit.Log("ScrollTabs", "scrolled", "dir", -1)
-		}
+		})
 		// 引擎的 root 是内层那条栏，宿主拿到的是外面这只 Row，所以只有这个门面
 		// 还得自己把变更标到 root 上。
 		// TODO(mygo 1.0): TabBar no longer takes a context: give the key to the element it makes with .Key
@@ -53,10 +53,10 @@ func ScrollTabs(label string, names []string, active *int, o ScrollTabsOptions) 
 			Layout:  func(bar ui.Element) { bar.Style(s.Grow(1)).Style(s.MinWidth(0)) },
 		})
 		forth = arrow(o.Forth, "chevron-right", st.X >= st.MaxX)
-		if kit.Clicked(forth, sound.Tap) {
+		kit.Click(forth, sound.Tap, func() {
 			st.ScrollTo(min(st.MaxX, st.X+step), 0, ui.Smooth)
 			kit.Log("ScrollTabs", "scrolled", "dir", 1)
-		}
+		})
 	})
 	if picked {
 		root.SetChanged()

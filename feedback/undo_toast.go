@@ -71,16 +71,16 @@ func UndoToast(message string, open *bool, o UndoToastOptions) (root, undo ui.El
 			})
 			ui.Text(message).Style(s.Grow(1))
 			undo = button(o.Undo, false)
-			if kit.Clicked(undo, sound.Tap) {
+			kit.Click(undo, sound.Tap, func() {
 				*open = false
 				root.SetChanged()
 				kit.Log("UndoToast", "undone")
-			}
-			if kit.Clicked(closer(o.Close), sound.Close) {
+			})
+			kit.Click(closer(o.Close), sound.Close, func() {
 				*open = false
 				root.SetChanged()
 				kit.Log("UndoToast", "closed")
-			}
+			})
 		})
 	})
 	return root, undo

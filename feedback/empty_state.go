@@ -47,8 +47,10 @@ func state(svg *ui.SVG, tint s.Color, title, text, action string, primary bool, 
 // EmptyState is icon, title, text and action rising in.
 func EmptyState(glyph, title, text, action string) (root, act ui.Element) {
 	root, act = state(icon.Must(glyph), s.Palette.TextMuted, title, text, action, true, nil)
-	if act.Valid() && kit.Clicked(act, sound.Tap) {
-		kit.Log("EmptyState", "action")
-	}
+	kit.Click(act, sound.Tap, func() {
+		if act.Valid() {
+			kit.Log("EmptyState", "action")
+		}
+	})
 	return root, act
 }

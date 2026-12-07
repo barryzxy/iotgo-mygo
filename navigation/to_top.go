@@ -40,10 +40,10 @@ func ToTop(label string, st *ui.ScrollState, o ToTopOptions) (root, up ui.Elemen
 		up.Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 8, Spread: 0, Color: kit.Shade(0.12)})).Children(func() {
 			ui.Icon(icon.Must("arrow-up")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 		})
-		if kit.Clicked(up, sound.Tap) {
+		kit.Click(up, sound.Tap, func() {
 			st.ScrollTo(st.X, 0, ui.Smooth)
 			kit.Log("ToTop", "scrolled up")
-		}
+		})
 	})
 	kit.Settle(root, []float32{unit(shown)}, func() []float32 { return []float32{unit(st.Y > o.After)} })
 	return root, up

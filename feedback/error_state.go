@@ -38,8 +38,8 @@ func ErrorState(message string, o ErrorStateOptions) (root, retry ui.Element) {
 		sound.Play(sound.Error)
 		kit.Log("ErrorState", "shown")
 	}
-	if kit.Clicked(retry, sound.Tap) {
+	kit.Click(retry, sound.Tap, func() {
 		kit.Log("ErrorState", "retry")
-	}
+	})
 	return root, retry
 }

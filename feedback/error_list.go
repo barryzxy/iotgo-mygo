@@ -66,10 +66,10 @@ func ErrorList(errors []FormError, o ErrorListOptions) ui.Element {
 				ui.Icon(icon.Must("arrow-right")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				ui.Text(e.Message).Style(s.Underline(true))
 			})
-			if kit.Clicked(b, sound.Tap) {
+			kit.Click(b, sound.Tap, func() {
 				e.Field.Focus()
 				kit.Log("ErrorList", "focused", "index", i)
-			}
+			})
 		}
 	})
 }

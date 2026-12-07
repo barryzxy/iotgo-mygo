@@ -70,11 +70,13 @@ func Steps(label string, steps []string, current *int) ui.Element {
 					ui.Text(name).Style(s.FontSize(t.Rem(0.85)), s.SingleLine(true), s.TextColor(b.AnimateColor("name", t.TextMuted.Mix(t.Text, unit(on)), ui.Snappy)))
 				})
 			})
-			if kit.Clicked(b, sound.Select) && i != *current {
-				*current = i
-				root.SetChanged()
-				kit.Log("Steps", "picked", "index", i)
-			}
+			kit.Click(b, sound.Select, func() {
+				if i != *current {
+					*current = i
+					root.SetChanged()
+					kit.Log("Steps", "picked", "index", i)
+				}
+			})
 		}
 	})
 }

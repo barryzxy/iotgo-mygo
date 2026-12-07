@@ -51,11 +51,11 @@ func CollapsibleNav(label string, list []NavItem, active *int, open *bool, o Col
 				ui.Text(name).Style(s.SingleLine(true), s.TextColor(s.Palette.TextMuted), s.Opacity(k))
 			})
 		})
-		if kit.Clicked(b, sound.Toggle) {
+		kit.Click(b, sound.Toggle, func() {
 			*open = !*open
 			root.SetChanged()
 			kit.Log("CollapsibleNav", "toggled", "open", *open)
-		}
+		})
 		if navList("CollapsibleNav", id, list, active, 1-k) {
 			root.SetChanged()
 		}

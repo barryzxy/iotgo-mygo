@@ -40,8 +40,8 @@ func ReplyQuote(sender, text string, o ReplyQuoteOptions) ui.Element {
 			kit.Muted(text).Style(s.SingleLine(true), s.FontSize(t.Rem(0.9)))
 		})
 	})
-	if kit.Clicked(root, sound.Tap) {
+	kit.Click(root, sound.Tap, func() {
 		kit.Log("ReplyQuote", "jumped")
-	}
+	})
 	return root
 }

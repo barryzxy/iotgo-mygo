@@ -50,11 +50,13 @@ func FloatingNav(label string, links []string, active *int, st *ui.ScrollState, 
 						return ui.Box().Style(s.Padding(theme.InsetBar.Pad())).Children(func() { ui.Text(l).Style(s.SingleLine(true)) })
 					})
 				})
-				if kit.Clicked(b, sound.Tap) && i != *active {
-					*active = i
-					root.SetChanged()
-					kit.Log("FloatingNav", "picked", "index", i)
-				}
+				kit.Click(b, sound.Tap, func() {
+					if i != *active {
+						*active = i
+						root.SetChanged()
+						kit.Log("FloatingNav", "picked", "index", i)
+					}
+				})
 			}
 		})
 	})

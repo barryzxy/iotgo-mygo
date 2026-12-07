@@ -42,9 +42,9 @@ func Sequence(run uint64, title, body string, o SequenceOptions) (root, action u
 		kit.Muted(body).Style(ui.LiveOpacity(b)).Style(s.Translate(0, (1-b)*rise))
 		// TODO(mygo 1.0): .Opacity(e) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		action = ui.Button(o.Action).Style(s.Opacity(e)).Style(s.Translate(0, (1-e)*rise))
-		if kit.Clicked(action, sound.Tap) {
+		kit.Click(action, sound.Tap, func() {
 			kit.Log("Sequence", "action")
-		}
+		})
 	})
 	return root, action
 }

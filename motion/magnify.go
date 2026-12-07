@@ -82,11 +82,11 @@ func Magnify(items []MagnifyItem, picked *int, o MagnifyOptions) ui.Element {
 				b.Style(style.ScaleX(k), style.ScaleY(k)).Children(func() {
 					ui.Icon(icon.Must(it.Icon)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx))
 				})
-				if kit.Clicked(b, sound.Tap) {
+				kit.Click(b, sound.Tap, func() {
 					*picked = i
 					root.SetChanged()
 					kit.Log("Magnify", "picked", "index", i)
-				}
+				})
 			}
 			if !o.Indicator {
 				add()

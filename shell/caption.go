@@ -38,18 +38,22 @@ func (f *Frame) captionButtons(height, inset float32) {
 	ui.Row().Key("caption").Style(s.Position(s.Absolute), s.Top(0), s.Right(0), s.Height(height), s.Align(s.Center), s.Gap(4), s.Padding(6, max(8, inset), 6, 0)).Children(func() {
 		// TODO(mygo 1.0): .Padding(t.Rem(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		down := f.captionButton("Minimize", "minus", glyph).Style(s.Padding(t.Rem(0.25), 0, 0, 0))
-		if kit.Clicked(down, sound.Tap) && f.host != nil {
-			f.host.Minimize()
-		}
+		kit.Click(down, sound.Tap, func() {
+			if f.host != nil {
+				f.host.Minimize()
+			}
+		})
 		name, label := "square", "Maximize"
 		if f.host != nil && f.host.IsMaximized() {
 			name, label = "copy", "Restore"
 		}
 		// The one button serves two states, so it sounds like a flip and not a tap.
 		toggle := f.captionButton(label, name, glyph).MaximizeButton()
-		if kit.Clicked(toggle, sound.Toggle) && f.host != nil {
-			f.host.ToggleMaximize()
-		}
+		kit.Click(toggle, sound.Toggle, func() {
+			if f.host != nil {
+				f.host.ToggleMaximize()
+			}
+		})
 		quit := f.captionButton("Close", "x", glyph)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
@@ -69,9 +73,11 @@ func (f *Frame) captionButtons(height, inset float32) {
 				p.Fill(r, s.RGB(232, 17, 35), t.Radius)
 			}
 		})
-		if kit.Clicked(quit, sound.Close) && f.host != nil {
-			f.host.Close()
-		}
+		kit.Click(quit, sound.Close, func() {
+			if f.host != nil {
+				f.host.Close()
+			}
+		})
 	})
 }
 

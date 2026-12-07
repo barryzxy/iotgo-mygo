@@ -117,16 +117,19 @@ func FindBar(open *bool, query *string, matches int, current *int, o FindBarOpti
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(count).Style(s.FontSize(t.Rem(0.85)), s.NoShrink(true))
 		}
-		if prev := findStepper(opt.Prev, "chevron-up", matches == 0); kit.Clicked(prev, sound.Tap) {
+		prev := findStepper(opt.Prev, "chevron-up", matches == 0)
+		kit.Click(prev, sound.Tap, func() {
 			step(-1)
-		}
-		if next := findStepper(opt.Next, "chevron-down", matches == 0); kit.Clicked(next, sound.Tap) {
+		})
+		next := findStepper(opt.Next, "chevron-down", matches == 0)
+		kit.Click(next, sound.Tap, func() {
 			step(1)
-		}
-		if done := findStepper(opt.Done, "x", false); kit.Clicked(done, sound.Close) {
+		})
+		done := findStepper(opt.Done, "x", false)
+		kit.Click(done, sound.Close, func() {
 			*open = false
 			root.SetChanged()
-		}
+		})
 	})
 	return root
 }

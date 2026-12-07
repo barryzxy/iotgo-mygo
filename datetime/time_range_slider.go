@@ -47,11 +47,11 @@ func TimeRangeSlider(label string, from, to *time.Duration, o TimeRangeSliderOpt
 		// TODO(mygo 1.0): ui.RangeSlider takes a signal in 1.0, not a pointer: keep lo in a *ui.Signal and pass it
 		// TODO(mygo 1.0): ui.RangeSlider takes a signal in 1.0, not a pointer: keep hi in a *ui.Signal and pass it
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if kit.Changed(ui.RangeSlider(&lo, &hi, 0, day.Minutes(), o.Step.Minutes()).Label(label).Style(s.Width(s.Fill)), sound.Tick) {
+		kit.Change(ui.RangeSlider(&lo, &hi, 0, day.Minutes(), o.Step.Minutes()).Label(label).Style(s.Width(s.Fill)), sound.Tick, func() {
 			*from, *to = onStep(lo, o.Step), onStep(hi, o.Step)
 			root.SetChanged()
 			kit.Log("TimeRangeSlider", "changed")
-		}
+		})
 		ui.Row().Style(s.Width(s.Fill), s.Justify(s.SpaceBetween)).Children(func() {
 			for h := 0; h <= 24; h += 6 {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

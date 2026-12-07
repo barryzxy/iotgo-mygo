@@ -47,11 +47,11 @@ func SwipeActions(actions []string, chosen *int, content func()) ui.Element {
 				}
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				kit.Press(b.Style(s.Background(bg))).Children(func() { ui.Text(a) })
-				if kit.Clicked(b, sound.Tap) {
+				kit.Click(b, sound.Tap, func() {
 					*chosen, *drag, *shut = i, ui.Point{}, true
 					root.SetChanged()
 					kit.Log("SwipeActions", "chose", "index", i)
-				}
+				})
 			}
 		})
 		front := ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.Background(s.Palette.Background)).Draggable(drag, ui.DraggableOptions{Axis: ui.Horizontal,

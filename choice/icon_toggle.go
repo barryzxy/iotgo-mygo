@@ -36,9 +36,9 @@ func iconToggle(component, label, off, on string, value *bool, lift float32) ui.
 		ui.Icon(glyphs[int(unit(shown))]).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{}).
 			AnimatePose(s.Transform{Y: -lift * unit(shown)}, ui.Bouncy)
 	})
-	if kit.Changed(b, sound.Toggle) {
+	kit.Change(b, sound.Toggle, func() {
 		kit.Log(component, "toggled", "on", *value)
-	}
+	})
 	return b
 }
 

@@ -50,8 +50,8 @@ func RetryIn(at time.Time, o RetryInOptions) ui.Element {
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	b.Style(s.Background(b.AnimateColor("bg", bg, quick)))
 	kit.Press(b).Children(func() { kit.Numeric(text).ContentTransition(ui.ContentTransition{Numeric: true, Down: true}) })
-	if kit.Clicked(b, sound.Tap) {
+	kit.Click(b, sound.Tap, func() {
 		kit.Log("RetryIn", "retry")
-	}
+	})
 	return b
 }

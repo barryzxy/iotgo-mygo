@@ -41,8 +41,8 @@ func InviteForm(emails *[]string, role *string, roles []string, o InviteFormOpti
 		FieldGroup(o.Role, FieldGroupOptions{}, func() { edited(root, choice.Dropdown(o.Role, roles, role)) })
 		send = primary(o.Send).Disabled(len(*emails) == 0 || bad)
 	})
-	if kit.Clicked(send, sound.Send) {
+	kit.Click(send, sound.Send, func() {
 		kit.Log("InviteForm", "send", "count", len(*emails))
-	}
+	})
 	return root, send
 }

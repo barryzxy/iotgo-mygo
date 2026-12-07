@@ -55,10 +55,10 @@ func Snooze(at *time.Time, o SnoozeOptions) ui.Element {
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2.5))).Children(func() {
 				glyph("calendar-days", 16).Style(s.TextColor(s.Palette.TextMuted))
 				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-				if kit.Changed(ui.DateInput(at).Label(o.Pick).Style(s.Grow(1)), sound.Select) {
+				kit.Change(ui.DateInput(at).Label(o.Pick).Style(s.Grow(1)), sound.Select, func() {
 					root.SetChanged()
 					kit.Log("Snooze", "picked")
-				}
+				})
 			})
 		})
 	})

@@ -127,14 +127,14 @@ func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 			tool.Children(func() {
 				ui.Icon(icon.Must(items[i].Icon)).Style(style.Width(18), style.Height(18)).Style(style.TextColor(fg))
 			})
-			if kit.Clicked(tool, sound.Tap) {
+			kit.Click(tool, sound.Tap, func() {
 				st.selected, st.open, st.toggled = i, false, c.Now()
 				holder.SetChanged()
 				kit.Log("RadialMenu", "pick", "index", i)
 				if o.OnPick != nil {
 					o.OnPick(i)
 				}
-			}
+			})
 		}
 
 		// TODO(mygo 1.0): .Left(cx - radialMenuButton/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -142,11 +142,11 @@ func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 		btn := kit.Press(ui.ButtonBase().Key("button").Label("Tool fan").Tooltip("Tool fan").
 			Style(style.Position(style.Absolute), style.Left(cx-radialMenuButton/2), style.Top(cy-radialMenuButton/2), style.Radius(radialMenuButton/2), style.Background(style.Palette.
 				Surface), style.Align(style.Center), style.Justify(style.Center)).Style(style.Width(radialMenuButton), style.Height(radialMenuButton)))
-		if kit.Clicked(btn, sound.Toggle) {
+		kit.Click(btn, sound.Toggle, func() {
 			st.open, st.toggled = !st.open, c.Now()
 			holder.SetChanged()
 			kit.Log("RadialMenu", "toggle", "open", st.open)
-		}
+		})
 		turn, press := unit(st.open), float32(0)
 		if !still {
 			turn = btn.Spring("crychic.radial.turn", unit(st.open), ui.SpringOptions{Duration: 380 * time.Millisecond, Bounce: 0.25})

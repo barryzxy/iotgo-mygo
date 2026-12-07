@@ -66,9 +66,9 @@ func segmentControl(component, label string, items []SegmentItem, selected *int,
 			})
 		}
 	})
-	if kit.Changed(root, sound.Select) {
+	kit.Change(root, sound.Select, func() {
 		kit.Log(component, "selected", "index", *selected)
-	}
+	})
 	return root
 }
 

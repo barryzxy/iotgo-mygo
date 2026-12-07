@@ -64,13 +64,13 @@ func triggerInput(label string, value *string, items []string, trigger byte, com
 			ui.Column().Style(s.Gap(t.Space(1))).Children(func() {
 				for i, item := range matches {
 					row := ui.Button(item).Style(s.Width(s.Fill), s.Justify(s.Start)).Key(i)
-					if kit.Clicked(row, sound.Select) {
+					kit.Click(row, sound.Select, func() {
 						*value = text[:start] + string(trigger) + item + " "
 						*open = false
 						*dismissed = token
 						root.SetChanged()
 						kit.Log(component, "selected", "index", i)
-					}
+					})
 				}
 			})
 		})

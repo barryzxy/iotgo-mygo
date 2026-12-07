@@ -50,11 +50,11 @@ func Snackbar(message, action string, open *bool) (root, act ui.Element) {
 			}
 			act.Style(s.Background(act.AnimateColor("bg", bg, quick))).Style(s.TextColor(t.Accent.Mix(ink, 0.35)))
 			kit.Press(act).Children(func() { ui.Text(action).Style(s.FontWeight(s.Bold)) })
-			if kit.Clicked(act, sound.Tap) {
+			kit.Click(act, sound.Tap, func() {
 				*open = false
 				root.SetChanged()
 				kit.Log("Snackbar", "action")
-			}
+			})
 		})
 	})
 	return root, act

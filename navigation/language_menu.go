@@ -38,11 +38,11 @@ func LanguageMenu(label string, langs []string, chosen *int, open *bool) ui.Elem
 				for i, lang := range langs {
 					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(i)
-					if kit.Clicked(checked(lang, i == shown, nil), sound.Select) {
+					kit.Click(checked(lang, i == shown, nil), sound.Select, func() {
 						*chosen, *open = i, false
 						root.SetChanged()
 						kit.Log("LanguageMenu", "chose", "index", i)
-					}
+					})
 				}
 			})
 		})

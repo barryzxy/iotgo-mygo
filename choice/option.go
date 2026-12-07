@@ -23,8 +23,8 @@ func Option(label, value string, selected *string) ui.Element {
 		dot(root, on)
 		ui.Text(label)
 	})
-	if kit.Changed(root, sound.Select) {
+	kit.Change(root, sound.Select, func() {
 		kit.Log("Option", "selected")
-	}
+	})
 	return root
 }

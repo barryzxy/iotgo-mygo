@@ -28,8 +28,8 @@ func Consent(terms string, agreed *bool, o ConsentOptions) (root, submit ui.Elem
 		edited(root, choice.Check(terms, agreed))
 		submit = primary(o.Submit).Disabled(!*agreed)
 	})
-	if kit.Clicked(submit, sound.Tap) {
+	kit.Click(submit, sound.Tap, func() {
 		kit.Log("Consent", "submit")
-	}
+	})
 	return root, submit
 }

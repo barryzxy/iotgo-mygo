@@ -62,11 +62,11 @@ func TOC(label string, headings []string, section func(i int), o TOCOptions) ui.
 						ui.Text(h).Style(s.SingleLine(true), s.Padding(t.Space(1), t.Space(2.5)))
 					})
 				})
-				if kit.Clicked(b, sound.Tap) {
+				kit.Click(b, sound.Tap, func() {
 					st.ScrollTo(0, min(tops()[i], st.MaxY), ui.Smooth)
 					root.SetChanged()
 					kit.Log("TOC", "jumped", "index", i)
-				}
+				})
 			}
 		})
 	})

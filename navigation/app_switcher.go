@@ -53,11 +53,11 @@ func AppSwitcher(label string, apps []NavItem, picked *int, open *bool) ui.Eleme
 							ui.Text(a.Label).Style(s.FontSize(t.Rem(0.8)), s.SingleLine(true))
 						})
 					})
-					if kit.Clicked(tile, sound.Select) {
+					kit.Click(tile, sound.Select, func() {
 						*picked, *open = i, false
 						root.SetChanged()
 						kit.Log("AppSwitcher", "picked", "index", i)
-					}
+					})
 				}
 			})
 		})

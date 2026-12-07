@@ -21,10 +21,10 @@ func DateInput(label string, date *time.Time) ui.Element {
 	return root.Children(func() {
 		ui.Field(label, func() {
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if kit.Changed(ui.DateInput(date), sound.Select) {
+			kit.Change(ui.DateInput(date), sound.Select, func() {
 				root.SetChanged()
 				kit.Log("DateInput", "picked")
-			}
+			})
 		})
 	})
 }

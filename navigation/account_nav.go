@@ -38,11 +38,11 @@ func AccountNav(name string, image *ui.Bitmap, items []string, picked *int, open
 				for i, item := range items {
 					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(i)
-					if kit.Clicked(row(item), sound.Tap) {
+					kit.Click(row(item), sound.Tap, func() {
 						*picked, *open = i, false
 						root.SetChanged()
 						kit.Log("AccountNav", "picked", "index", i)
-					}
+					})
 				}
 			})
 		})

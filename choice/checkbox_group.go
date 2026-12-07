@@ -38,14 +38,14 @@ func CheckboxGroup(labels []string, selected *[]string, o CheckboxGroupOptions) 
 			box(parent, n == len(labels), n > 0 && n < len(labels))
 			ui.Text(o.AllLabel).Style(s.FontWeight(s.Bold))
 		})
-		if kit.Changed(parent, sound.Toggle) {
+		kit.Change(parent, sound.Toggle, func() {
 			*selected = nil
 			if all {
 				*selected = slices.Clone(labels)
 			}
 			root.SetChanged()
 			kit.Log("CheckboxGroup", "all", "count", len(*selected))
-		}
+		})
 		// TODO(mygo 1.0): .PaddingStart(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingStart(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.PaddingStart(t.Space(6)), s.Gap(t.Space(2))).Children(func() {

@@ -39,10 +39,10 @@ func StepSlider(label string, value *float64, lo, hi, step float64, o StepSlider
 	return root.Children(func() {
 		s := ui.SliderBase(value, lo, reach(lo, hi, step), ui.SliderOptions{Step: step}).Label(label).Style(style.Width(style.Fill))
 		rail(s, fraction(*value, lo, hi), false, nil)
-		if kit.Changed(s, sound.Tick) {
+		kit.Change(s, sound.Tick, func() {
 			root.SetChanged()
 			kit.Log("StepSlider", "changed", "value", *value)
-		}
+		})
 		at := int(math.Round((*value - lo) / step))
 		// TODO(mygo 1.0): .Height(t.Space(7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .PaddingX(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingX(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

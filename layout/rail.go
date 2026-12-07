@@ -44,11 +44,13 @@ func Rail(items []RailItem, active *int) ui.Element {
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(b.AnimateColor("fg", fg, ui.Snappy)))
 			kit.Press(b).Children(func() { ui.Icon(icon.Must(it.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
-			if kit.Clicked(b, sound.Tap) && i != *active {
-				*active = i
-				root.SetChanged()
-				kit.Log("Rail", "selected", "index", i)
-			}
+			kit.Click(b, sound.Tap, func() {
+				if i != *active {
+					*active = i
+					root.SetChanged()
+					kit.Log("Rail", "selected", "index", i)
+				}
+			})
 		}
 	})
 }

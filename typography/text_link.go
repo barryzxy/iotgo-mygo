@@ -38,9 +38,9 @@ func link(label, url string, external bool) ui.Element {
 			arrow.Style(s.Translate(2*hover, 0))
 		}
 	})
-	if kit.Clicked(root, sound.Tap) {
+	kit.Click(root, sound.Tap, func() {
 		c.OpenURL(url)
-	}
+	})
 	return root
 }
 

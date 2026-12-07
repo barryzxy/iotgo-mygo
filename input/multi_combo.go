@@ -36,11 +36,11 @@ func MultiCombo(label string, chosen *[]string, options []string) ui.Element {
 						ui.Text(item)
 						remove := ui.ButtonBase().Label("Remove " + item).Style(s.TextColor(s.Palette.Accent))
 						kit.Press(remove).Children(func() { ui.Text("×") })
-						if kit.Clicked(remove, sound.Delete) {
+						kit.Click(remove, sound.Delete, func() {
 							*chosen = slices.Delete(*chosen, i, i+1)
 							root.SetChanged()
 							kit.Log("MultiCombo", "removed", "count", len(*chosen))
-						}
+						})
 					})
 				}
 			})

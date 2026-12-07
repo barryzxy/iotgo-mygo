@@ -53,11 +53,13 @@ func ButtonGroup(items []string, selected *int) ui.Element {
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			b.Style(s.Background(b.AnimateColor("bg", bg, ui.Snappy))).Style(s.TextColor(b.AnimateColor("fg", fg, ui.Snappy))).
 				Children(func() { ui.Text(item).Style(s.SingleLine(true)) })
-			if kit.Clicked(b, sound.Tap) && i != *selected {
-				*selected = i
-				root.SetChanged()
-				kit.Log("ButtonGroup", "selected", "index", i)
-			}
+			kit.Click(b, sound.Tap, func() {
+				if i != *selected {
+					*selected = i
+					root.SetChanged()
+					kit.Log("ButtonGroup", "selected", "index", i)
+				}
+			})
 		}
 	})
 }

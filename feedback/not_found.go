@@ -47,9 +47,9 @@ func NotFound(o NotFoundOptions) (root, home ui.Element) {
 		kit.Muted(o.Text).Style(s.TextAlign(s.Center))
 		// TODO(mygo 1.0): .Margin(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		home = button(o.Home, true).Style(s.Margin(t.Space(2), 0, 0, 0))
-		if kit.Clicked(home, sound.Tap) {
+		kit.Click(home, sound.Tap, func() {
 			kit.Log("NotFound", "home")
-		}
+		})
 	})
 	return root, home
 }

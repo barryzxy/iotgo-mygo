@@ -33,10 +33,10 @@ func Thumbs(label string, list []FileItem, zoom *float64, selected *int, o Thumb
 			ui.Row().Style(style.Width(t.Space(40)), style.NoShrink(true), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
 				ui.Icon(icon.Must("zoom-out")).Style(style.Width(theme.IconSizeSmallPx), style.Height(theme.IconSizeSmallPx)).Style(style.NoShrink(true), style.TextColor(style.Palette.TextMuted))
 				s := ui.Slider(zoom, 0.5, 2).Label(o.Zoom).Style(style.Grow(1))
-				if kit.Changed(s, sound.Tick) {
+				kit.Change(s, sound.Tick, func() {
 					root.SetChanged()
 					kit.Log("Thumbs", "zoom", "value", *zoom)
-				}
+				})
 				ui.Icon(icon.Must("zoom-in")).Style(style.Width(theme.IconSizeSmallPx), style.Height(theme.IconSizeSmallPx)).Style(style.NoShrink(true), style.TextColor(style.Palette.TextMuted))
 			})
 		})

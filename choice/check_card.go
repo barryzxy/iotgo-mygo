@@ -41,8 +41,8 @@ func CheckCard(title, body string, checked *bool) ui.Element {
 		})
 		box(root, on, false)
 	})
-	if kit.Changed(root, sound.Toggle) {
+	kit.Change(root, sound.Toggle, func() {
 		kit.Log("CheckCard", "toggled", "on", *checked)
-	}
+	})
 	return root
 }

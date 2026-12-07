@@ -42,10 +42,10 @@ func Clamp(text string, lines int, open *bool, o ClampOptions) ui.Element {
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		button := ui.ButtonBase().Style(s.AlignSelf(s.Start), s.Padding(t.Space(1), 0), s.TextColor(s.Palette.Accent))
 		kit.Press(button).Children(func() { ui.Text(label).ContentTransition(ui.ContentTransition{}) })
-		if kit.Clicked(button, sound.Toggle) {
+		kit.Click(button, sound.Toggle, func() {
 			*open = !*open
 			root.SetChanged()
 			kit.Log("Clamp", "toggled", "open", *open)
-		}
+		})
 	})
 }

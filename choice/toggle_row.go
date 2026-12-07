@@ -28,8 +28,8 @@ func ToggleRow(title, description string, on *bool) ui.Element {
 		})
 		track(shown)
 	})
-	if kit.Changed(root, sound.Toggle) {
+	kit.Change(root, sound.Toggle, func() {
 		kit.Log("ToggleRow", "toggled", "on", *on)
-	}
+	})
 	return root
 }

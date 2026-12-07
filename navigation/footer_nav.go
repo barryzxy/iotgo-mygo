@@ -31,11 +31,11 @@ func FooterNav(label string, gs []LinkGroup, picked *[2]int) ui.Element {
 					b.Style(s.TextColor(b.AnimateColor("fg", t.TextMuted.Mix(t.Text, unit(b.Hovered())), ui.Snappy))).Children(func() {
 						ui.Text(l).Style(s.SingleLine(true))
 					})
-					if kit.Clicked(b, sound.Tap) {
+					kit.Click(b, sound.Tap, func() {
 						*picked = [2]int{g, i}
 						root.SetChanged()
 						kit.Log("FooterNav", "picked", "group", g, "index", i)
-					}
+					})
 				}
 			})
 		}

@@ -48,9 +48,9 @@ func PaymentForm(value *Payment, o PaymentFormOptions) (root, pay ui.Element) {
 		})
 		pay = primary(o.Pay).Disabled(!payable(value))
 	})
-	if kit.Clicked(pay, sound.Success) {
+	kit.Click(pay, sound.Success, func() {
 		kit.Log("PaymentForm", "pay")
-	}
+	})
 	return root, pay
 }
 

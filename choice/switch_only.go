@@ -18,8 +18,8 @@ func SwitchOnly(label string, on *bool) ui.Element {
 	root.Children(func() {
 		track(shown)
 	})
-	if kit.Changed(root, sound.Toggle) {
+	kit.Change(root, sound.Toggle, func() {
 		kit.Log("SwitchOnly", "toggled", "on", *on)
-	}
+	})
 	return root
 }

@@ -56,8 +56,8 @@ func GroupedDropdown(label string, groups []DropdownGroup, selected *string) ui.
 			}
 		})
 	})
-	if kit.Changed(root, sound.Select) {
+	kit.Change(root, sound.Select, func() {
 		kit.Log("GroupedDropdown", "selected")
-	}
+	})
 	return root
 }

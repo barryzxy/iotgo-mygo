@@ -53,18 +53,18 @@ func SortMenu(label string, keys []string, key *int, desc, open *bool, o SortMen
 				for i, k := range keys {
 					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(i)
-					if kit.Clicked(checked(k, i == shownKey, nil), sound.Select) {
+					kit.Click(checked(k, i == shownKey, nil), sound.Select, func() {
 						*key = i
 						pick("key", i)
-					}
+					})
 				}
 				ui.Box().Key("rule").Style(s.Width(s.Fill), s.Height(1), s.Background(s.Palette.Border))
 				for i, name := range []string{o.Ascending, o.Descending} {
 					c.Key(fmt.Sprint("dir", i))
-					if kit.Clicked(checked(name, shownDesc == (i == 1), nil), sound.Select) {
+					kit.Click(checked(name, shownDesc == (i == 1), nil), sound.Select, func() {
 						*desc = i == 1
 						pick("direction", i)
-					}
+					})
 				}
 			})
 		})

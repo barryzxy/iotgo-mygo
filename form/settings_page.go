@@ -250,11 +250,13 @@ func catButton(root ui.Element, cat SettingsCategory, category *string) {
 			ui.Text(cat.Title).Style(s.Grow(1), s.SingleLine(true))
 		})
 	})
-	if kit.Clicked(b, sound.Select) && !on {
-		*category = cat.ID
-		root.SetChanged()
-		kit.Log("SettingsPage", "category", cat.ID)
-	}
+	kit.Click(b, sound.Select, func() {
+		if !on {
+			*category = cat.ID
+			root.SetChanged()
+			kit.Log("SettingsPage", "category", cat.ID)
+		}
+	})
 }
 
 // picked returns the category bound to id.
