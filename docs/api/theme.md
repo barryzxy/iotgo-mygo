@@ -158,6 +158,10 @@ Out 是离开动画：比进入更短、先慢后快，让人不必等它走完�
 
 Paint 把某层投影画到元素上，按从低到高的顺序叠加。
 
+### `PaletteOf(t *ui.Theme) Colors`
+
+PaletteOf 是 Palette 的无上下文版：宿主把主题接在手里而非在一帧构建里
+
 ### `ProfileByName(name string) Profile, bool`
 
 ProfileByName 按 id 找一档，找不到返回 false。

@@ -218,11 +218,19 @@ SidebarLayout puts a side column by main; side springs open.
 
 ### `SplitPane(c *ui.Context, size *float32; first func(); second func())`
 
-SplitPane sets two panes side by side; *size is width.
+SplitPane sets two panes side by side; *size is the first's width in DIPs.
+
+### `SplitPanePercent(c *ui.Context, share *float32; first func(); second func())`
+
+SplitPanePercent is SplitPane with *share the first pane's share of the
 
 ### `SplitStack(c *ui.Context, size *float32; first func(); second func())`
 
-SplitStack holds two panes stacked; *size is the first's height.
+SplitStack holds two panes stacked; *size is the first's height in DIPs.
+
+### `SplitStackPercent(c *ui.Context, share *float32; first func(); second func())`
+
+SplitStackPercent is SplitStack with *share the first pane's share of the
 
 ### `Spoiler(c *ui.Context, o SpoilerOptions; body func())`
 

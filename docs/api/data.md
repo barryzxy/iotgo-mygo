@@ -370,7 +370,7 @@ VirtualList builds rows in view; chosen may be nil.
 
 ### `type TotalsRowOptions { Total string (Total heads the first column.) }`
 
-### `type TreeOptions { Expand string (Expand names the arrow; it takes the name.); Tap func(key string) (Tap hands a folder row's click to the host. A browser wants that); RowPadding theme.Inset (RowPadding is the row's inset. A tree is denser than a list, so the); RowHeight float32 (RowHeight pins a row; zero lets the content decide.); Height float32 (Height of the whole tree; zero gives the default.); State *ui.ListState (State keeps the scroll, the row identity and the cursor in the host,); KeepAccent bool (KeepAccent paints the chosen row in the accent whatever holds the); Empty func(c *ui.Context) (Empty draws the column when there is no row at all. Saying why is the) }`
+### `type TreeOptions { Expand string (Expand names the arrow; it takes the name.); Tap func(key string) (Tap hands a folder row's click to the host. A browser wants that); Drag func(key string) any (Drag names the value a row carries when the pointer drags it out;); Takes func(key string, v any) bool (Takes says whether a row accepts a value: it gates both the row's); Drop func(key string, v any) (Drop hands the host a value let go over one of its rows. The row); Menu func(key string) func(m *ui.Menu) (Menu returns the context menu of one row, which the secondary click); RowPadding theme.Inset (RowPadding is the row's inset. A tree is denser than a list, so the); RowHeight float32 (RowHeight pins a row; zero lets the content decide.); Height float32 (Height of the whole tree; zero gives the default.); State *ui.ListState (State keeps the scroll, the row identity and the cursor in the host,); KeepAccent bool (KeepAccent paints the chosen row in the accent whatever holds the); Empty func(c *ui.Context) (Empty draws the column when there is no row at all. Saying why is the) }`
 
 ### `type TreeRow { Cells []string; Children []TreeRow }`
 
@@ -380,7 +380,7 @@ VirtualList builds rows in view; chosen may be nil.
 
 ### `type VersionListOptions { Restore, Current string (Restore names the button; Current marks the live one.) }`
 
-### `type VirtualListOptions { Height float32 (Height of the list; zero gives the default.); State *ui.ListState (State keeps the list's own scroll, row identity and selection in the); RowPadding theme.Inset (RowPadding overrides the per-row inset (default theme.InsetRow).); KeepAccent bool (KeepAccent paints the chosen row in the accent whatever holds the) }`
+### `type VirtualListOptions { Height float32 (Height of the list; zero gives the default.); State *ui.ListState (State keeps the list's own scroll, row identity and selection in the); RowPadding theme.Inset (RowPadding overrides the per-row inset (default theme.InsetRow).); KeepAccent bool (KeepAccent paints the chosen row in the accent whatever holds the); DragRows func(rows []int) any (DragRows lets a row be dragged out of the list, as Element.Drag) }`
 
 ## 常量
 

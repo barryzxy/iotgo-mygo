@@ -26,12 +26,50 @@ func (s *seeder) glyph(a at) string {
 }
 
 // when 按名字给过去或将来的时刻：倒计时要未来，"needs a past start" 要过去。
+//
+// 同一列表里的时刻要递增：datetime.Agenda、devtools.Deploys 这类校验喊的是
+// 「sorted order」，三条相同或乱序的过去时刻直接让卡片占位。a.el 每加一条就
+// 往后推三天，既是过去又严格递增。过去式的字段名（started、createdAt）取词干
+// 匹配，整词匹配认不得它们。
 func (s *seeder) when(a at) time.Time {
 	ps := parts(a.hint)
-	if has(ps, "start", "since", "from", "sent", "created", "last", "born", "begin", "launch") {
-		return time.Now().AddDate(0, 0, -(a.pick()%9 + 1))
+	if hasStem(ps, "start", "begin", "began", "since", "from", "sent", "creat", "last",
+		"born", "birth", "launch", "join", "expir", "finish", "read", "updat", "close", "complet") {
+		return time.Now().AddDate(0, 0, -(30 - a.el*3))
 	}
-	return time.Now().Add(time.Duration(a.pick()%7+1) * 24 * time.Hour)
+	return time.Now().AddDate(0, 0, a.pick()%7+1+a.el)
+}
+
+// hasStem 按词前缀匹配：字段名普遍写作 started、createdAt、sentAt，整词匹配
+// 认不得这些时态与后缀。只在「时间词干」这类宽口径场景用，页码规则一类仍走 has。
+func hasStem(ps []string, ws ...string) bool {
+	for _, p := range ps {
+		for _, w := range ws {
+			if strings.HasPrefix(p, w) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// text 造字符串参数，顺带照顾具名字符串枚举：`type GlowMode string` 这类字段
+// 反射直接 Set 一个裸 string 会报 "value of type string is not assignable"，
+// 整张卡片就没了。能数出常量族时按库的命名约定给档位名，画出来才是合法档位。
+func (s *seeder) text(t reflect.Type, a at) reflect.Value {
+	// 先问「这一位是不是从列表里选」：选中的文本必须与列表里那一项逐字相同，
+	// 重新造一个只会让 slices.Contains 校验把卡片拦在占位上。
+	if v, ok := s.choice(a); ok && !s.wantsIcon(a) {
+		return reflect.ValueOf(v).Convert(t)
+	}
+	v := s.str(a)
+	// 已经学到要填图标名的位不抢：那边非法定档位的报错比枚举常量有用。
+	if t.Name() != "" && t.PkgPath() != "" && !s.wantsIcon(a) {
+		if name, ok := enumText(t, a); ok {
+			v = name
+		}
+	}
+	return reflect.ValueOf(v).Convert(t)
 }
 
 // wantsIcon 问「这一位是不是被学到要填图标名」。图标名只能靠组件自己报，
@@ -52,6 +90,17 @@ func (s *seeder) str(a at) string {
 	}
 	if s.wantsIcon(a) || has(ps, "icon", "glyph", "lucide") {
 		out := s.glyph(a)
+		s.texts[out] = append(s.texts[out], a.path)
+		return out
+	}
+	// 收件人那几位要邮箱形状：mail.Recipients 拿 net/mail.ParseAddress 逐条校验，
+	// "Alpha" 与带空格后缀的 "Alpha 2" 都过不了，所以序号写进本地部分后直接返回。
+	if a.dep == 0 && has(ps, "to", "cc", "bcc", "recipients", "emails", "invites", "attendees") {
+		out := "demo"
+		if a.el > 0 {
+			out += strconv.Itoa(a.el + 1)
+		}
+		out += "@example.com"
 		s.texts[out] = append(s.texts[out], a.path)
 		return out
 	}
@@ -235,41 +284,43 @@ func (s *seeder) pointer(t reflect.Type, a at) (reflect.Value, bool) {
 	}
 	// 选择型指针优先从 pool 取值；pool 还没建好时加进 pending 延迟填充
 	// （form.AddressForm 的 country *string 排在 countries []string 前面）。
+	// 自由文本位（搜索词、草稿、名字）不等 pool：给它列表里的名字反而不过校验。
 	switch et := t.Elem(); et.Kind() {
 	case reflect.String:
 		pv := reflect.New(et)
-		if len(s.pool) > 0 {
-			pv.Elem().SetString(s.pool[0])
-		} else {
-			ptr := pv.Interface().(*string)
-			s.pending = append(s.pending, func() {
-				if len(s.pool) > 0 {
-					*ptr = s.pool[0]
-				}
-			})
+		el := pv.Elem()
+		switch {
+		case s.freeText(a):
+			el.SetString(s.str(a))
+		case len(s.pool) > 0:
+			el.SetString(s.pool[0])
+		default:
+			s.await(a, func(pool []string) { el.SetString(pool[0]) },
+				func() { el.SetString(s.str(a)) })
 		}
 		s.app.holds[key] = pv.Interface()
 		return pv, true
 	case reflect.Slice:
 		if et.Elem().Kind() == reflect.String {
 			pv := reflect.New(et)
-			if len(s.pool) > 0 {
-				take := s.pool
-				if len(take) > 2 {
-					take = take[:2]
+			el := pv.Elem()
+			switch {
+			case len(s.pool) > 0:
+				el.Set(strSlice(et, s.pool[:s.take(a, len(s.pool))]))
+			case s.freeText(a):
+				v, ok := s.value(et, a)
+				if !ok {
+					return reflect.Value{}, false
 				}
-				pv.Elem().Set(reflect.ValueOf(take))
-			} else {
-				slc := pv.Interface().(*[]string)
-				s.pending = append(s.pending, func() {
-					if len(s.pool) > 0 {
-						take := s.pool
-						if len(take) > 2 {
-							take = take[:2]
+				el.Set(v)
+			default:
+				s.await(a,
+					func(pool []string) { el.Set(strSlice(et, pool[:s.take(a, len(pool))])) },
+					func() {
+						if v, ok := s.value(et, a); ok {
+							el.Set(v)
 						}
-						*slc = append([]string(nil), take...)
-					}
-				})
+					})
 			}
 			s.app.holds[key] = pv.Interface()
 			return pv, true
@@ -289,35 +340,57 @@ func (s *seeder) pointer(t reflect.Type, a at) (reflect.Value, bool) {
 	return pv, true
 }
 
+// strSlice 把一串样例文本变成 t 要的切片类型：[]string 直接给，[]Choice 这类具名
+// 元素得逐个 SetString，否则 reflect 会说 "[]string is not assignable"。
+func strSlice(t reflect.Type, list []string) reflect.Value {
+	sv := reflect.MakeSlice(t, len(list), len(list))
+	for i, v := range list {
+		sv.Index(i).SetString(v)
+	}
+	return sv
+}
+
 // slice 造列表参数。三到五个元素足够看出效果；数值序列给一条正弦，图表才有形状。
 //
-// 字符串列表造完后存进 s.pool，供后续 *string 指针取值（choice 包要求
-// selected ∈ items）；chart 包的数值序列长度对齐 poolN（pies 要求 len(vs)==len(names)）。
+// 长度不再固定：库里的下一类校验是「每项一个值」（Equalizer 的 gains 对 bands、
+// Ratio 的 weights 对 items、HeatTable 的 values 对 rows），列数与项数不同就整卡
+// 占位。所以数值列表优先用 poolN（刚造过的那串长度），没造过则用签名里第一个
+// 非数值列表的计划长度（listN），两者都没有才给 8 条。
+//
+// 字符串列表造完后存进 pool（见 seedpool.go）；结构体列表则一边造一边把每项的
+// 名字补进 pool，这样排在后面的元素才引用得到排在它之前的那一项（Traces 的父 span）。
 func (s *seeder) slice(t reflect.Type, a at) (reflect.Value, bool) {
 	if a.dep >= 4 {
 		return reflect.MakeSlice(t, 0, 0), true
 	}
 	ps := parts(a.hint)
 	kind := t.Elem().Kind()
+	numeric := kind == reflect.Float32 || kind == reflect.Float64 ||
+		kind == reflect.Int || kind == reflect.Int8 || kind == reflect.Int16 ||
+		kind == reflect.Int32 || kind == reflect.Int64 ||
+		kind == reflect.Uint || kind == reflect.Uint8 || kind == reflect.Uint16 ||
+		kind == reflect.Uint32 || kind == reflect.Uint64
 	n := 3
 	switch {
 	case has(ps, "days", "week", "weekday", "hours"):
 		n = 7
-	case kind == reflect.Float32 || kind == reflect.Float64:
-		if s.poolN > 0 && strings.HasPrefix(s.key, "chart.") {
-			n = s.poolN // chart.pies 要求 len(vs)==len(names)
-			if n < 2 {
-				n = 2 // 除零保护：real(n-1) 不能是 0
-			}
-		} else {
-			n = 8
-		}
+	case numeric && s.poolN > 0:
+		n = max(2, s.poolN) // 除零保护：real(n-1) 不能是 0
+	case numeric && s.listN > 0:
+		n = max(2, s.listN)
+	case numeric:
+		n = 8
 	}
+	// structish 的列表要把每项的名字逐条记进 local，供同一列表里的
+	// parent/prev 回查；pool 到造完才顶替，不然嵌套的数值列就按半截名单对齐。
+	structish := kind == reflect.Struct || (kind == reflect.Ptr && t.Elem().Kind() == reflect.Struct)
+	outer := s.local
+	var idents []string
 	sv := reflect.MakeSlice(t, n, n)
 	for i := 0; i < n; i++ {
 		ea := elem(a, i)
 		if kind == reflect.Float32 || kind == reflect.Float64 {
-			// 图表、进度、波形都吃序列：chart 包按 8..72 给一条正弦才看得出峰谷，
+			// 图表、进度、波形都吃序列：chart 包按 40..72 给一条正弦才看得出峰谷，
 			// 其余包的序列落在 0 到 1 之间——媒体波形、留存矩阵那类校验写死了区间。
 			if strings.HasPrefix(s.key, "chart.") {
 				sv.Index(i).SetFloat(40 + 32*math.Sin(float64(i)/float64(n)*2*math.Pi+float64(a.n)))
@@ -326,24 +399,30 @@ func (s *seeder) slice(t reflect.Type, a at) (reflect.Value, bool) {
 			}
 			continue
 		}
+		s.local = append([]string(nil), idents...)
 		v, ok := s.value(t.Elem(), ea)
 		if !ok {
+			s.local = outer
 			return reflect.Value{}, false
 		}
 		sv.Index(i).Set(v)
+		if structish {
+			if name := ident(sv.Index(i)); name != "" {
+				idents = append(idents, name)
+			}
+		}
 	}
-	// 字符串列表存 pool：后续 *string/*[]string 从这里取选中值；
-	// 同时填充之前排在 pool 前面的指针。
+	s.local = outer
+	// 字符串列表存 pool：后续 *string/*[]string 从这里取选中值；结构体列表
+	// 则用刚收集的名字，它们就是「项」对外的身份。
 	if kind == reflect.String {
 		pool := make([]string, n)
 		for i := 0; i < n; i++ {
 			pool[i] = sv.Index(i).String()
 		}
-		s.pool, s.poolN = pool, n
-		for _, fn := range s.pending {
-			fn()
-		}
-		s.pending = nil
+		s.remember(a, pool)
+	} else if len(idents) > 0 {
+		s.remember(a, idents)
 	}
 	return sv, true
 }

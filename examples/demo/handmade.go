@@ -176,8 +176,21 @@ var (
 	handSmithWave    bool // 驻波：沿实轴铺电压包络，开关在 Labels.StandingWave
 	handSmithQuality bool // Q 值圆：一族过短路点与开路点的弧，开关在 Labels.Quality
 	handSmithThin    bool // 两端降密：轴两头挤成墨墙的圆与弧不再画，开关在 Grid.Thin
-	handSmithPrint   bool // 印刷配色：阻抗网画棕、导纳网画蓝，两张网同粗细
+	handSmithScheme  int  // 配色方案：0 跟主题，1..4 是库里四套印刷墨色，点一下换下一套
 )
+
+// handSmithSchemeNames 是按钮上那几个字，顺序照 Schemes 给的那四套，头一档是
+// 「没说方案」。示例不调 T()，所以这里直接写中文。
+var handSmithSchemeNames = []string{"跟随主题", "仪器标准", "均衡清爽", "学术低调", "极简单色"}
+
+// handSmithSchemeName 是当前那档的名字，越界收到「跟随主题」：存下来的序号活得比
+// 写它的那一轮久，示例也不能因为一个陌生的数就画不出来。
+func handSmithSchemeName() string {
+	if handSmithScheme < 0 || handSmithScheme >= len(handSmithSchemeNames) {
+		return handSmithSchemeNames[0]
+	}
+	return handSmithSchemeNames[handSmithScheme]
+}
 
 // handSmith 演示圆图交给宿主的两个跨帧量：View 记读数与盘面尺寸，OnPick 在松手
 // 或回车那一刻把阻抗送回来。三列外圈刻度与分档细网格都开着，就是印刷图那张的
@@ -186,9 +199,9 @@ var (
 // 换成自己的翻译。转半圈是导纳图的读法：盘面、刻度、读数一个都没变，只是图倒
 // 过来拿。其余几个开关是同一张图能加的几层读数：网格换档、Q 值圆、驻波包络，
 // 它们都只是往 Labels 与 Grid 里写值，页面不需要为它们另画任何东西。其中两档是
-// 同一件事的两侧：Grid.Thin 管轴两头那圈挤成墨墙的线，Palette 管两条网的墨色
-// ——调色板可以只说它想改的那几个颜色，剩下的仍跟随主题，所以「印刷配色」只需
-// 递进 Ring 与 Admittance 两个值，盘面与刻度不必抄一份。
+// 同一件事的两侧：Grid.Thin 管轴两头那圈挤成墨墙的线，Scheme 管一张印刷图的五
+// 个角色该用什么墨色——方案只说它接管的那几色，盘面、刻度与数字仍跟主题，所以
+// 「换一套配色」不必抄一份主题的颜色，也不必怕深色窗口上看不见深墨。
 func handSmith(c *ui.Context) {
 	t := c.Theme()
 	ui.Column(c).FillWidth().Grow(1).MinHeight(0).Children(func() {
@@ -202,7 +215,9 @@ func handSmith(c *ui.Context) {
 			})
 			handToggle(c, "细致网格", handSmithFine, func() { handSmithFine = !handSmithFine })
 			handToggle(c, "两端降密", handSmithThin, func() { handSmithThin = !handSmithThin })
-			handToggle(c, "印刷配色", handSmithPrint, func() { handSmithPrint = !handSmithPrint })
+			handToggle(c, "配色："+handSmithSchemeName(), handSmithScheme != 0, func() {
+				handSmithScheme = (handSmithScheme + 1) % len(handSmithSchemeNames)
+			})
 			handToggle(c, "Q 值圆", handSmithQuality, func() { handSmithQuality = !handSmithQuality })
 			handToggle(c, "驻波", handSmithWave, func() { handSmithWave = !handSmithWave })
 			typography.Caption(c, "读数 "+smithchart.FormatZ(handSmithZ)).TextColor(t.TextMuted)
@@ -216,12 +231,13 @@ func handSmith(c *ui.Context) {
 		if handSmithFine {
 			grid.Density = smithchart.DensityFine
 		}
-		// 印刷机的两张网是两色一线：电阻与电抗一色，电导与电纳另一色，粗细同一条。
-		// 第二张网要看得见才谈得上配色，所以这一档顺手把它铺上。
+		// 四套方案是四套墨色而不是四种画法：Scheme.Palette 把扫频、导纳网、驻波圆、
+		// 等 Q 圆与标记点一次说定，导纳网顺带细一档，剩下的仍交给主题。第二张网要
+		// 看得见才谈得上配色，所以选了方案就顺手把它铺上。
 		var pal *smithchart.Palette
-		if handSmithPrint {
+		if s := smithchart.Scheme(handSmithScheme); s != 0 {
 			grid.Admittance = true
-			given := smithchart.Palette{Ring: ui.Hex("#a85a2a"), Admittance: ui.Hex("#2f6fb3")}
+			given := s.Palette(t)
 			pal = &given
 		}
 		smithchart.Chart(c, smithchart.Props{

@@ -54,25 +54,46 @@ func init() {
 
 // enumSuffixes 是常量命名里常见的类型后缀：PresenceStatus 的档位叫 PresenceOnline，
 // DockSide 的档位叫 DockLeft。去掉后缀得到的前缀就能数出档位数量。
-var enumSuffixes = []string{"Status", "Side", "Spot", "Kind", "Level", "Condition", "Variant", "Mode", "State", "Size", "Type"}
+var enumSuffixes = []string{"Status", "Side", "Spot", "Kind", "Level", "Condition", "Variant", "Mode", "State", "Size", "Type", "Direction", "Position"}
+
+// enumBase 削掉类型名尾缀，得到常量族的共同前缀。
+func enumBase(name string) string {
+	for _, cut := range enumSuffixes {
+		if len(name) > len(cut) && strings.HasSuffix(name, cut) {
+			return strings.TrimSuffix(name, cut)
+		}
+	}
+	return name
+}
 
 // enumCount 数出一个具名整数类型有几档。目录里的常量行是唯一线索；数不出来就返回
 // 0，调用方固定取第一档——iota 的第一档永远合法。
 func enumCount(t reflect.Type) int {
-	base, list := t.Name(), constNames[shortPkg(t.PkgPath())]
-	for _, cut := range enumSuffixes {
-		if len(base) > len(cut) && strings.HasSuffix(base, cut) {
-			base = strings.TrimSuffix(base, cut)
-			break
-		}
-	}
+	base := enumBase(t.Name())
 	n := 0
-	for _, name := range list {
+	for _, name := range constNames[shortPkg(t.PkgPath())] {
 		if len(name) > len(base) && strings.HasPrefix(name, base) {
 			n++
 		}
 	}
 	return n
+}
+
+// enumText 从常量名里推一个具名字符串枚举的合法值。库里的约定是常量值等于
+// 去掉类型前缀后的小写名（GlowRotate = "rotate"、BlurTop = "top"），所以目录里
+// 数得出常量族就照着推；数不出来返回 false，交回普通样例文本。
+func enumText(t reflect.Type, a at) (string, bool) {
+	base := enumBase(t.Name())
+	var got []string
+	for _, name := range constNames[shortPkg(t.PkgPath())] {
+		if len(name) > len(base) && strings.HasPrefix(name, base) {
+			got = append(got, strings.ToLower(name[len(base):]))
+		}
+	}
+	if len(got) == 0 {
+		return "", false
+	}
+	return got[a.pick()%len(got)], true
 }
 
 // shortPkg 把反射给出的全路径收成包名，用来对齐目录里的 pkg 列。

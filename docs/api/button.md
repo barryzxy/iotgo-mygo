@@ -158,7 +158,7 @@ ShimmerButton sweeps a sheen across itself in a loop.
 
 ### `ShortcutButton(c *ui.Context, label string; keys string; o ShortcutButtonOptions)`
 
-ShortcutButton shows a hotkey on the button and fires on click or that key.
+ShortcutButton is a Button that also fires on its own key.
 
 ### `SlideConfirm(c *ui.Context, label string; o SlideConfirmOptions)`
 
@@ -218,7 +218,7 @@ VoiceButton toggles recording and pulses rings while on.
 
 ## 类型
 
-### `type ButtonOptions { Variant ButtonVariant (Variant picks the surface treatment.); Icon string (Icon names a leading kebab glyph.); Busy bool (Busy spins, swallows clicks and eases its width.); Disabled bool (Disabled greys the button out.); Full bool (Full stretches the button across its row.); Dense bool (Dense trims the padding for toolbars.) }`
+### `type ButtonOptions { Variant ButtonVariant (Variant picks the surface treatment.); Icon string (Icon names a leading kebab glyph.); Busy bool (Busy spins, swallows clicks and eases its width.); Disabled bool (Disabled greys the button out.); Full bool (Full stretches the button across its row.); Dense bool (Dense trims the padding for toolbars.); Keys string (Keys 是动作的键串（"mod+s"、"f1"）。裸单键贴在脸左上角，看见就能按；) }`
 
 ### `type ButtonVariant { uint8 }`
 
@@ -232,7 +232,7 @@ VoiceButton toggles recording and pulses rings while on.
 
 ### `type HoldDeleteOptions { Hold time.Duration (Hold is how long the press must last to fire; zero uses 1.5s.); Rewind float32 (Rewind is how fast the fill drains when released, 0..100; zero uses 60.); Shake float32 (Shake is how hard the icon trembles near the end, 0..100; zero uses 50.); Corner float32 (Corner is the pill radius; zero uses 20.); Label string (Label overrides the idle text; empty uses "Delete".) }`
 
-### `type IconButtonOptions { Flat bool (Flat drops the border and fades in on hover.); Dense bool (Dense shrinks the square hit target for a crowded row.); Size float32 (Size sets the square's edge in DIP.); Active bool (Active keeps the accent tint while chosen.) }`
+### `type IconButtonOptions { Flat bool (Flat drops the border and fades in on hover.); Dense bool (Dense shrinks the square hit target for a crowded row.); Size float32 (Size sets the square's edge in DIP.); Active bool (Active keeps the accent tint while chosen.); Keys string (Keys 是动作的键串（"mod+s"、"f1"）。方格的脸归图标，键帽无论什么键形都不) }`
 
 ### `type LikeButtonOptions { Label string (Label names the action.) }`
 
@@ -242,7 +242,7 @@ VoiceButton toggles recording and pulses rings while on.
 
 ### `type PopoverMenuButtonOptions { ui.PopoverMenuButtonOptions }`
 
-### `type ShortcutButtonOptions { Disabled bool (Disabled blocks click and shortcut activation.); Platform hotkey.Platform (Platform 决定 mod 映射与键名显示；零值 HotkeyAuto 读取当前 OS。); Variant hotkey.Variant (Variant 选择键帽样式；零值 Filled。) }`
+### `type ShortcutButtonOptions { Disabled bool (Disabled blocks click and shortcut activation.); Platform hotkey.Platform (Platform 决定 mod 映射与键名显示；零值 HotkeyAuto 读取当前 OS。) }`
 
 ### `type SlideConfirmOptions { Width float32 (Width is the track width in DIPs.) }`
 

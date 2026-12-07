@@ -74,6 +74,10 @@ EmojiPicker is a searchable grid of emoji by group.
 
 FeedbackWidget is a round button opening a form.
 
+### `FloatingDialog(c *ui.Context, title string; open *bool; at *ui.Point; o FloatingDialogOptions; content func())`
+
+FloatingDialog is a titled card the pointer can drag anywhere over the page.
+
 ### `FloatingPanel(c *ui.Context, title string; at *ui.Point; o FloatingPanelOptions; content func())`
 
 FloatingPanel drags anywhere and springs back inside.
@@ -230,6 +234,8 @@ WhatsNew pages through new features in a modal.
 
 ### `type FeedbackWidgetOptions { Label, Title, Placeholder, Send string }`
 
+### `type FloatingDialogOptions { Close string (Close names the close button.); Width float32 (Width is the panel width; the theme's cap when zero.); MaxHeight float32 (MaxHeight caps the body; the theme's when zero.) }`
+
 ### `type FloatingPanelOptions { Height float32 (Height is the area's height; zero gives the default.) }`
 
 ### `type FullscreenModalOptions { Close string (Close names the close button.) }`
@@ -246,7 +252,7 @@ WhatsNew pages through new features in a modal.
 
 ### `type MiniPlayerOptions { Play, Pause string }`
 
-### `type ModalOptions { Close string (Close names the close button.); Width float32 (Width is the panel's cap; the theme's when zero.); Confirm string (Confirm labels the dialog's action button.); Danger bool (Danger paints that button in the danger tone.); Confirmed func() (Confirmed runs when that button closes the dialog.); Footer func() (Footer replaces the default button row.) }`
+### `type ModalOptions { Close string (Close names the close button.); Width float32 (Width is the panel's cap; the theme's when zero.); Confirm string (Confirm labels the dialog's action button.); Danger bool (Danger paints that button in the danger tone.); Confirmed func() (Confirmed runs when that button closes the dialog.); Footer func() (Footer replaces the default button row.); KeepOpen bool (KeepOpen holds the dialog up when a click on the dim would put it) }`
 
 ### `type Notice { Title, Text string; Unread bool }`
 

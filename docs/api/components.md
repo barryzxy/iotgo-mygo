@@ -4,6 +4,17 @@
 
 ## 组件
 
+### `ActionButton(c *ui.Context, b *hotkey.Bindings; id string; o ActionButtonOptions)`
+
+ActionButton 画一个表驱动的动作按钮：标签、键串、禁用态、点击要做的事，
+
+```go
+btn := components.ActionButton(c, a.bindings, "comm.toggle", components.ActionButtonOptions{
+	Variant: button.ButtonSolid, Icon: "plug",
+})
+btn.Grow(1)
+```
+
 ### `HoldDanger(c *ui.Context, key string; label string; armedLabel string; armedAt *time.Time; disabled bool; busy bool; tip string)`
 
 HoldDanger 是需要两段式确认的高危按钮，确认那一次返回 true。
@@ -63,6 +74,10 @@ FormatHotkey 把 (ui.Modifiers, ui.Key) 格式化为 Hotkey 接受的标准字�
 HotkeyBinding 把 "mod+shift+k" 解析为 (ui.Modifiers, ui.Key, bool)。
 
 ## 类型
+
+### `type ActionButtonOptions { Variant button.ButtonVariant (Variant 选表面处理，零值与 button.Button 同口径（实心强调色）。); Icon string (Icon 是前置图标的 kebab 名。图标不顶替文字：无障碍名仍是动作的 Label。); Disabled bool (Disabled 是表之外的临时禁用，例如这一页还没就绪、上一次的活儿还没完。); Busy bool (Busy 转圈并吞掉点击，脸上的角标同时让位给 spinner。); Full bool (Full 让按钮铺满所在行。); Dense bool (Dense 用工具条的紧凑内衬。); Tip string (Tip 是补充说明，多用来交代为什么不能点。动作绑了键时，它排在) }`
+
+### `type ChooseWords { Placeholder string; Empty string }`
 
 ### `type HotkeyInputOptions { Words *HotkeyInputWords (Words 注入界面文案；nil 时使用内置英文 fallback。); Placeholder string (Placeholder 是没有快捷键时的占位文字；Words 非 nil 时由 Words.Placeholder 覆盖。); ResetValue string (ResetValue 是"恢复默认"目标值；空字符串隐藏恢复按钮。); AllowClear bool (AllowClear 在值非空时显示清空按钮。); Conflicts []string (Conflicts 是已占用的快捷键列表，录制时命中这些值触发 OnConflict 而不写入 value。); OnConflict func(keys string) (OnConflict 在快捷键冲突时调用，传入被拒绝的键串。); Platform HotkeyPlatform (Platform 控制键名风格和 mod 映射。); Disabled bool (Disabled 禁用录制，不允许改变 value。) }`
 

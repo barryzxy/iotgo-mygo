@@ -79,9 +79,21 @@ type seeder struct {
 	// （slices.Contains），图表要求每个标签有一个值，各造一套必然对不上。
 	pool  []string
 	poolN int
+	// listN 是「签名里第一个非数值列表的计划长度」：layout.Ratio 的 weights 排在
+	// items 前面，只能从类型表里提前看到后面那串会有几条。
+	listN int
+	// pools 按参数名给每串列表留档，结构体字段才能指名要哪一串（见 seedpool.go）。
+	pools map[string][]string
+	// local 是「正在造的这串结构体列表」已造好的那几项：父项、上一条只能从这里
+	// 往前找。不能顺手顶掉 pool，否则嵌套的数值列表会按半截的名单对齐。
+	local []string
 	// pending 是「等 pool 填了再说」的回调列表：form 组件的 *string 在 []string 前面，
 	// 生成指针时 pool 还没建好，延迟到 slice() 设置 pool 后统一赋值。
 	pending []func()
+	// orphan 是 pending 的兜底：整张卡造完仍然没有列表可挑时（签名里只有指针参数，
+	// 或那串列表压根没造出来），空串会让选择型校验直接拒收，不如给一个真文本。
+	// 与 pending 不同，它跨结构体生效——Options 里的 *string 也该在走投无路时有值。
+	orphan []func()
 }
 
 // at 是取参一路往下走的上下文：名字、取样序号、切片内序号、深度与路径。
@@ -104,6 +116,7 @@ func newSeeder(a *App, c *ui.Context, w comp, i int, anchor ui.Element) *seeder 
 		names: names, types: types,
 		iconed: a.iconed[w.pkg+"."+w.name],
 		texts:  map[string][]string{},
+		pools:  map[string][]string{},
 	}
 	// Pager 与 Pagination 的页码从 1 数，PageIndicator、PagerDots 与 Paginated
 	// 从 0 数；上游两套都有，区别只在签名里有没有一个整数 pages。
@@ -115,7 +128,24 @@ func newSeeder(a *App, c *ui.Context, w comp, i int, anchor ui.Element) *seeder 
 			s.hasBound = true
 		}
 	}
+	s.listN = plannedList(names, types)
 	return s
+}
+
+// plannedList 扫一遍参数类型表，找第一个非数值列表并算出 slice 会给它几条。
+// 数值列表（[]float64、[]int）不算：它们自己就是要被对齐的那一边。
+func plannedList(names, types []string) int {
+	for k, ty := range types {
+		et := strings.TrimPrefix(ty, "[]")
+		if !strings.HasPrefix(ty, "[]") || isIntType(et) {
+			continue
+		}
+		if k < len(names) && has(parts(names[k]), "days", "week", "weekday", "hours") {
+			return 7
+		}
+		return 3
+	}
+	return 0
 }
 
 // argAt 取第 j 个实参（1 起，0 是 c）的上下文。
@@ -272,7 +302,9 @@ func (s *seeder) value(t reflect.Type, a at) (reflect.Value, bool) {
 	}
 	switch t.Kind() {
 	case reflect.String:
-		return reflect.ValueOf(s.str(a)), true
+		// 走 text 而不是直接 ValueOf(str)：具名字符串枚举（motion.BlurDirection、
+		// fx.GlowMode）Set 裸 string 会当场 panic。
+		return s.text(t, a), true
 	case reflect.Bool:
 		// 顶层开关给 on 才看得出状态；切片里的 bool 只有第一条为真，因为
 		// shop.Tracking 这类校验要求「已完成的排在前面」。

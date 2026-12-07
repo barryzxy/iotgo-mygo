@@ -114,7 +114,7 @@ C	button	RefreshButton	label string; refreshing bool	RefreshButton spins its ico
 C	button	RippleButton	label string	RippleButton grows a ripple from the press point.	string
 C	button	ShareButton	label string; targets []string; selected *int	ShareButton opens share targets with an open cue.	string
 C	button	ShimmerButton	label string	ShimmerButton sweeps a sheen across itself in a loop.	string
-C	button	ShortcutButton	label string; keys string; o ShortcutButtonOptions	ShortcutButton shows a hotkey on the button and fires on click or that key.	string
+C	button	ShortcutButton	label string; keys string; o ShortcutButtonOptions	ShortcutButton is a Button that also fires on its own key.	string
 C	button	SlideConfirm	label string; o SlideConfirmOptions	SlideConfirm confirms only when its thumb reaches the end.	string
 C	button	Soft	label string	Soft is an accent-tinted button with animated hover and press.	string
 C	button	Solid	label string	Solid is an accent button with animated hover and press.	string
@@ -274,8 +274,8 @@ C	choice	Rating	label string; value *int; o RatingOptions	Rating is StarRating u
 C	choice	SearchDropdown	label string; options []string; selected *string; o SearchDropdownOptions	SearchDropdown is a select whose popup filters as you type.	string
 C	choice	Segmented	label string; labels []string; selected *int	Segmented is Segments under MyGo's native name; both stay in sync.	string
 C	choice	Segments	label string; labels []string; selected *int	Segments is a segmented control whose thumb slides.	string
-C	choice	Slider	label string; value *float64; lo float64; hi float64; o SliderOptions	Slider is ValueSlider under MyGo's native name; both stay in sync.	string
 C	choice	SizeChoice	label string; sizes []string; unavailable []string; selected *string	SizeChoice is size boxes; unavailable ones are struck through.	string
+C	choice	Slider	label string; value *float64; lo float64; hi float64; o SliderOptions	Slider is ValueSlider under MyGo's native name; both stay in sync.	string
 C	choice	SlotPicker	label string; slots []string; taken []string; selected *string	SlotPicker is time slot chips; taken ones dim.	string
 C	choice	StarRating	label string; value *int; o StarRatingOptions	StarRating is previewing stars; the chosen star bounces.	string
 C	choice	StepSlider	label string; value *float64; lo float64; hi float64; step float64; o StepSliderOptions	StepSlider is a stepped slider with tick marks and labels.	string
@@ -354,6 +354,7 @@ C	color	RecentColors	label string; colors []ui.Color; value *ui.Color; o RecentC
 C	color	ShadePad	label string; value *ui.Color	ShadePad sets saturation across and value up.	string
 C	color	SwatchGrid	label string; colors []ui.Color; value *ui.Color; o SwatchGridOptions	SwatchGrid picks one of its colors; the chosen one rings.	string
 C	color	ThemePreview	label string; th *ui.Theme	ThemePreview draws a small window in th; colors animate.	string
+C	components	ActionButton	b *hotkey.Bindings; id string; o ActionButtonOptions	ActionButton 画一个表驱动的动作按钮：标签、键串、禁用态、点击要做的事，	*hotkey.Bindings
 C	components	HoldDanger	key string; label string; armedLabel string; armedAt *time.Time; disabled bool; busy bool; tip string	HoldDanger 是需要两段式确认的高危按钮，确认那一次返回 true。	string
 C	components	Hotkey	keys string; p HotkeyOptions	Hotkey 将以 "+" 连接的快捷键字符串（如 "mod+shift+k"）渲染成键帽行。	string
 C	components	HotkeyInput	value *string; p HotkeyInputOptions	HotkeyInput 录制键盘快捷键并写入 *value，格式与 Hotkey 一致（如 "mod+shift+k"）。	*string
@@ -440,7 +441,7 @@ C	data	DataCards	label string; entries []Entry; chosen *int	DataCards lays recor
 C	data	DensitySwitch	label string; d *Density; o DensitySwitchOptions	DensitySwitch picks compact, default or roomy rows.	string
 C	data	DiffList	label string; items []DiffItem; o DiffListOptions	DiffList marks added, removed and changed items.	string
 C	data	DiffTable	label string; cols []Column; rows []DiffRow; o DiffTableOptions	DiffTable tints rows by change, striking old values.	string
-C	data	DirTree	label string; dirs []Dir; open *ui.Selection[string]; chosen *string; o DirTreeOptions	DirTree is a folder tree; paths join with "/".	string
+C	data	DirTree	label string; dirs []Dir; open *ui.Selection[string]; chosen *string; o DirTreeOptions	DirTree is a folder tree; paths join with "/". It is a Tree whose rows	string
 C	data	EditTable	label string; cols []Column; rows [][]string; at *[2]int; o EditTableOptions	EditTable edits cells in place; at is -1, -1 idle.	string
 C	data	EmptyTable	label string; cols []Column; text string; action string; o EmptyTableOptions	EmptyTable is a table head over a message and action.	string
 C	data	ExpandTable	label string; cols []Column; n int; open *ui.Selection[int]; cell func(row col int); detail func(row int); o ExpandTableOptions	ExpandTable rows open a springing detail row.	string
@@ -448,6 +449,7 @@ C	data	ExportMenu	label string; exports []Export; chosen *int; open *bool	Export
 C	data	Facets	label string; facets []Facet; chosen *ui.Selection[string]	Facets checks options; chosen holds "title/label".	string
 C	data	Feed	label string; posts []Post	Feed shows cards newest first; new ones slide in.	string
 C	data	FilterBuilder	label string; fields []string; ops []string; rs *[]Rule; o FilterBuilderOptions	FilterBuilder edits rules; rows enter and leave.	string
+C	data	GridTable	label string; state *ui.ListState; cols []ui.TableColumn; n int; cell func(row col int); o GridTableOptions	GridTable is the data grid: the kernel's ui.Table in the library's frame.	string
 C	data	GridView	label string; tiles []Tile; chosen *int; o GridViewOptions	GridView is a ui.GridView of chosen tiles.	string
 C	data	GroupedList	label string; groups []Group; chosen *[2]int; o GroupedListOptions	GroupedList pins group titles; chosen is group, item.	string
 C	data	HeatTable	label string; rows []string; cols []string; values [][]float64; o HeatTableOptions	HeatTable tints cells by value; tints animate.	string
@@ -479,6 +481,7 @@ C	data	TableToolbar	label string; query *string; d *Density; o TableToolbarOptio
 C	data	TagCloud	label string; tags []Tag; chosen *int	TagCloud sizes words by weight.	string
 C	data	TimelineList	label string; moments []Moment	TimelineList lays dated rows on a line; they stagger in.	string
 C	data	TotalsRow	label string; cols []Column; sums []int64; o TotalsRowOptions	TotalsRow is a footer of column sums; digits roll.	string
+C	data	Tree	label string; items []Item; open *ui.Selection[string]; chosen *string; o TreeOptions	Tree is a folder tree that scrolls: rows flatten depth-first, a folder's	string
 C	data	TreeTable	label string; cols []Column; rows []TreeRow; open *ui.Selection[string]; o TreeTableOptions	TreeTable is an outline table; paths join with "/".	string
 C	data	VersionList	label string; versions []Version; current *int; o VersionListOptions	VersionList lists versions; restoring makes one current.	string
 C	data	VirtualList	label string; n int; chosen *int; row func(i int); o VirtualListOptions	VirtualList builds rows in view; chosen may be nil.	string
@@ -785,6 +788,7 @@ C	finance	Wallet	coins []Coin; currency string; sent *int; o WalletOptions	Walle
 C	finance	Watchlist	items []WatchItem; currency string; selected *int; o WatchlistOptions	Watchlist lists symbols with sparklines and change; cue Select.	[]WatchItem
 C	flag	Gallery		Gallery 画一排内置国旗，每面带国家名做无障碍名与 tooltip。	
 C	flow	DevToolsPanel	st *EditorState; o DevToolsPanelOptions	DevToolsPanel is the floating inspector: viewport, selection, change log.	*EditorState
+C	flow	Diagram	props DiagramProps	Diagram shows a screen as a native component: one call in the app's own	DiagramProps
 C	flow	EditorControls	st *EditorState; o EditorControlsOptions	EditorControls is a floating strip that zooms, fits, and rolls the graph.	*EditorState
 C	flow	NodeEditor	label string; g *FlowGraph; o NodeEditorOptions	NodeEditor draws g on a pan-zoom canvas you can edit.	string
 C	flow	NodeSearch	st *EditorState; o NodeSearchOptions	NodeSearch is the Ctrl+K palette that finds a node and centers it.	*EditorState
@@ -964,7 +968,10 @@ C	home	Speaker	name string; tr Track; playing *bool; volume *float64; o SpeakerO
 C	home	Sprinklers	zones []Zone; running *string; o SprinklersOptions	Sprinklers runs one zone with a countdown; cue Toggle.	[]Zone
 C	home	Thermostat	name string; target *float64; current float64; o ThermostatOptions	Thermostat dials a target temperature; cue Tick.	string
 C	home	Vacuum	name string; state *VacuumState; battery float64; o VacuumOptions	Vacuum starts and docks a robot vacuum; cue Tap.	string
+C	hotkey	Badge	anchor ui.Element; keys string; p Options	Badge 把裸键帽浮到 anchor 的左上角，角对角，因此它整颗落在控件的脸里：	ui.Element
 C	hotkey	Caps	keys string; p Options	Caps 将以 "+" 连接的快捷键字符串渲染成键帽行，供组件与示例直接绘制。	string
+C	hotkey	Float	anchor ui.Element; keys string; p Options	Float 把组合键键帽浮到 anchor 下方，仅在揭示态出现。走 ui.Overlay 而不参与	ui.Element
+C	hotkey	Revealed		Revealed 报告此刻是否处于揭示态：揭示键被按住，且焦点不在吃文本的控件上	
 C	icon	Gallery		Gallery 画一组内置 Lucide 图标，每个带图标名做无障碍名与 tooltip。	
 C	icon	View	svg *ui.SVG	View draws an SVG the caller already holds, e.g. a brand mark.	*ui.SVG
 C	input	AddressField	value *Address; o AddressFieldOptions	AddressField edits street, city, region and postal code.	*Address
@@ -1003,6 +1010,7 @@ C	input	MultiCombo	label string; chosen *[]string; options []string	MultiCombo a
 C	input	NameField	given *string; family *string; o NameFieldOptions	NameField edits given and family names in one row.	*string
 C	input	NoteInput	value *string; placeholder string	NoteInput is a borderless text area with a fading placeholder.	*string
 C	input	NumberField	label string; value *float64; o NumberFieldOptions	NumberField has arrows, keys and rolling digits.	string
+C	input	NumberInput	label string; value *float64; o NumberInputOptions	NumberInput types a number, and steps it by arrow or key.	string
 C	input	OTPInput	value *string; length int; o OTPInputOptions	OTPInput is n digit boxes with paste and completion cues.	*string
 C	input	PasswordField	label string; value *string; o PasswordFieldOptions	PasswordField masks input, reveals it and shows strength.	string
 C	input	PercentField	label string; value *float64	PercentField is a percent suffix clamped from zero to 100.	string
@@ -1082,8 +1090,10 @@ C	layout	Sheet	content func()	Sheet is a centered paper page; it rises in.	func(
 C	layout	Shelf	title string; o ShelfOptions; content func()	Shelf is a titled sideways row with a see-all link.	string
 C	layout	Showcase	content func()	Showcase centers content on a surface stage; content scales in.	func()
 C	layout	SidebarLayout	open *bool; side func(); main func()	SidebarLayout puts a side column by main; side springs open.	*bool
-C	layout	SplitPane	size *float32; first func(); second func()	SplitPane sets two panes side by side; *size is width.	*float32
-C	layout	SplitStack	size *float32; first func(); second func()	SplitStack holds two panes stacked; *size is the first's height.	*float32
+C	layout	SplitPane	size *float32; first func(); second func()	SplitPane sets two panes side by side; *size is the first's width in DIPs.	*float32
+C	layout	SplitPanePercent	share *float32; first func(); second func()	SplitPanePercent is SplitPane with *share the first pane's share of the	*float32
+C	layout	SplitStack	size *float32; first func(); second func()	SplitStack holds two panes stacked; *size is the first's height in DIPs.	*float32
+C	layout	SplitStackPercent	share *float32; first func(); second func()	SplitStackPercent is SplitStack with *share the first pane's share of the	*float32
 C	layout	Spoiler	o SpoilerOptions; body func()	Spoiler cuts body at MaxHeight, fading its last lines out, and adds a	SpoilerOptions
 C	layout	Stack	gap float32; content func()	Stack is a column gapped in theme units; size animates.	float32
 C	layout	Stage	w float32; h float32; content func()	Stage scales fixed-size content to fit, letterboxed; scale springs.	float32
@@ -1368,6 +1378,7 @@ C	overlay	Drawer	title string; open *bool; o DrawerOptions; content func()	Drawe
 C	overlay	DropOverlay	files *[]string; o DropOverlayOptions; content func()	DropOverlay veils content while files drag over it.	*[]string
 C	overlay	EmojiPicker	label string; groups []EmojiGroup; chosen *string; o EmojiPickerOptions	EmojiPicker is a searchable grid of emoji by group.	string
 C	overlay	FeedbackWidget	text *string; open *bool; o FeedbackWidgetOptions	FeedbackWidget is a round button opening a form.	*string
+C	overlay	FloatingDialog	title string; open *bool; at *ui.Point; o FloatingDialogOptions; content func()	FloatingDialog is a titled card the pointer can drag anywhere over the page.	string
 C	overlay	FloatingPanel	title string; at *ui.Point; o FloatingPanelOptions; content func()	FloatingPanel drags anywhere and springs back inside.	string
 C	overlay	FullscreenModal	title string; open *bool; o FullscreenModalOptions; content func()	FullscreenModal fills the window and slides up.	string
 C	overlay	HoverCard	label string; anchor ui.Element; content func()	HoverCard shows a card while anchor or card is hovered.	string
@@ -1625,9 +1636,14 @@ F	flow	AutoLayout	dir LayoutDir; boxes []LayoutBox; edges [][2]string; rankGap f
 F	flow	Bezier	from Pt; to Pt; → Pt, Pt	Bezier returns control points for a horizontal cubic edge.	Pt, Pt
 F	flow	CubicAt	p0 Pt; c1 Pt; c2 Pt; p1 Pt; t float64; → Pt	CubicAt evaluates a cubic curve at t within [0,1].	Pt
 F	flow	Default	→ Camera	Default returns a camera at natural scale.	Camera
-F	flow	DefaultPalette	→ []NodeTemplate	DefaultPalette returns the ready-made templates a node editor can offer.	[]NodeTemplate
+F	flow	DefaultLabels	→ Labels	DefaultLabels are the English words a screen falls back on when the app	Labels
+F	flow	DefaultPalette	t *ui.Theme; → Palette	DefaultPalette takes the theme's colors and adds what a theme has no word	Palette
 F	flow	InRect	p Pt; min Pt; max Pt; → bool	InRect reports whether p lies inside the box bounds.	bool
+F	flow	LoadDoc	data []byte; → *Doc, error	LoadDoc reads a screen out of the JSON its file holds. What it returns has	*Doc, error
 F	flow	LoadJSON	data []byte; → *FlowGraph, error	LoadJSON decodes a document saved by SaveJSON into a fresh editable graph.	*FlowGraph, error
+F	flow	New	name string; width float32; height float32; → *Builder	New starts a screen of the given size in the screen's own units. The size	*Builder
+F	flow	NodeTemplates	→ []NodeTemplate	NodeTemplates returns the ready-made templates a node editor can offer.	[]NodeTemplate
+F	flow	PointAt	x float32; y float32; → Port	PointAt is a port at a place on the canvas rather than on a node.	Port
 F	flow	PresetDataPipeline	→ *FlowGraph	PresetDataPipeline returns an extract-transform-load line whose edges carry	*FlowGraph
 F	flow	PresetDatabaseSchema	→ *FlowGraph	PresetDatabaseSchema returns a foreign-key graph: two fact tables and the	*FlowGraph
 F	flow	Route	kind EdgeKind; from Pt; to Pt; steps int; → []Pt	Route returns the polyline for one edge of a kind.	[]Pt
@@ -1637,7 +1653,15 @@ F	fuzzy	NewRecency	→ *Recency	NewRecency makes an empty tracker.	*Recency
 F	fuzzy	Score	query string; text string; → float64, []int, bool	Score matches query as a subsequence of text.	float64, []int, bool
 F	fuzzy	Search	items []Item; query string; → []Hit	Search ranks items by query; empty keeps order.	[]Hit
 F	hotkey	Binding	keys string; platform Platform; → ui.Modifiers, ui.Key, bool	Binding 把 "mod+shift+k" 解析为 (ui.Modifiers, ui.Key, bool)。	ui.Modifiers, ui.Key, bool
+F	hotkey	EditsField	key ui.Key; → bool	EditsField 报告一个裸键落在「正在打字」的焦点上时，会不会动到那个字段。	bool
 F	hotkey	Format	mods ui.Modifiers; key ui.Key; platform Platform; → string, bool	Format 把按下时的 (ui.Modifiers, ui.Key) 格式化为标准字符串（如 "mod+shift+k"）。	string, bool
+F	hotkey	IsBare	keys string; → bool	IsBare 报告键串是否为无修饰单键。裸键的派发要额外的文本焦点守卫，见 Bindings。	bool
+F	hotkey	Kind	keys string; → Shape	Kind 判定键串的键形。Auto 平台足够：mod 展开成 Ctrl 还是 ⌘ 不改变键形。	Shape
+F	hotkey	NewBindings	actions ...Action; → *Bindings	NewBindings 按给定顺序建表。同 ID 重复出现时后写的覆盖前写的。	*Bindings
+F	hotkey	Plain	keys string; platform Platform; → string	Plain 把键串渲染成一行纯文本（Other 上 "Ctrl+Shift+K"，Apple 上 "⇧⌘K"），	string
+F	hotkey	RevealMods	→ ui.Modifiers	RevealMods 返回当前的揭示键。	ui.Modifiers
+F	hotkey	SetRevealMods	m ui.Modifiers; → 	SetRevealMods 换掉揭示键（如让给 Cmd，或设 0 关掉悬浮揭示）。	
+F	hotkey	Tip	label string; keys string; platform Platform; → string	Tip 把动作名与键串拼成一行 tooltip（「保存 (Ctrl+S)」）。没录键时只给动作名：	string
 F	icon	Filled	name string; → *ui.SVG	Filled returns a filled Lucide icon by name.	*ui.SVG
 F	icon	Must	name string; → *ui.SVG	Must returns the icon named name; it panics when missing.	*ui.SVG
 F	icon	Names	→ []string	Names lists every icon name in order.	[]string
@@ -1666,14 +1690,36 @@ F	shell	NewSidebar	o SidebarOptions; → *Frame	NewSidebar opens a window with t
 F	shell	NewWindow	o WindowOptions; → *Frame	NewWindow opens a plain window. It hides the standard title bar, keeps the	*Frame
 F	smithchart	AllLabels	→ Labels	AllLabels is the chart with everything it can write written, which is what	Labels
 F	smithchart	At	angle float64; magnitude float64; → Gamma	At is the place on the chart a reflection coefficient of that size at that	Gamma
+F	smithchart	BuildMatchWaypoints	load Z; steps []MatchStep; samplesPerStep int; → []Z	BuildMatchWaypoints walks the steps from a load and samples each leg along the	[]Z
+F	smithchart	ComputeMatchAdvice	load Z; z0 float64; freqHz float64; opts MatchOptions; → MatchAdvice	ComputeMatchAdvice lists L, pi, and T ways to match load to MatchZ0 at z0 ohms.	MatchAdvice
 F	smithchart	DefaultPalette	t *ui.Theme; → Palette	DefaultPalette takes the theme's colors and adds what a theme has no word	Palette
+F	smithchart	DefaultQ	→ []float64	DefaultQ is the set of qualities a chart asked for none draws: the ones a	[]float64
 F	smithchart	DefaultReactance	→ []float64		[]float64
 F	smithchart	DefaultResistance	→ []float64	DefaultResistance and DefaultReactance are the rings a chart whose caller	[]float64
+F	smithchart	DenormalizeZ	z Z; z0 float64; → float64	DenormalizeZ multiplies normalized Z by z0.	float64
 F	smithchart	FineReactance	→ []float64	FineReactance is the same ladder for the arcs, one for each side of the axis.	[]float64
 F	smithchart	FineResistance	→ []float64	FineResistance is the resistance ladder the dense net is drawn for: hundredths	[]float64
+F	smithchart	FormatFarad	f float64; ok bool; → string	FormatFarad writes a capacitance for a match step readout.	string
 F	smithchart	FormatGamma	g Gamma; → string	FormatGamma writes a reflection coefficient as the second line of a	string
+F	smithchart	FormatHenry	h float64; ok bool; → string	FormatHenry writes an inductance for a match step readout.	string
+F	smithchart	FormatReferenceZ0	z0 float64; → string	FormatReferenceZ0 writes the chart's reference impedance caption.	string
+F	smithchart	FormatReturnLoss	g Gamma; → string	FormatReturnLoss writes return loss in dB the way an instrument labels it.	string
+F	smithchart	FormatVSWR	g Gamma; → string	FormatVSWR writes the standing-wave ratio at g.	string
+F	smithchart	FormatWavelengths	v float64; → string	FormatWavelengths writes a rim figure with the chart's own minus sign.	string
 F	smithchart	FormatZ	z Z; → string	FormatZ writes an impedance as a chart's figure has it, with the	string
+F	smithchart	FormatZOhms	z Z; z0 float64; → string	FormatZOhms writes normalized Z as physical R+jX at reference z0 (ohms).	string
 F	smithchart	FromZ	z Z; → Gamma	FromZ is the reflection coefficient of an impedance: (z − 1) / (z + 1).	Gamma
+F	smithchart	GammaMagFromPowerRatio	pRef float64; pFwd float64; → float64, bool	GammaMagFromPowerRatio is |Γ| from reflected and forward power (linear watts).	float64, bool
+F	smithchart	GammaMagFromVSWR	vswr float64; → float64, bool	GammaMagFromVSWR is |Γ| implied by a standing-wave ratio (≥ 1).	float64, bool
+F	smithchart	InsideUnitDisk	z Z; → bool	InsideUnitDisk says whether a normalized impedance belongs on the chart.	bool
+F	smithchart	MatchPathTrace	waypoints []Z; pal Palette; → Trace	MatchPathTrace is the purple path an app shows after the operator picks a solution.	Trace
+F	smithchart	NormalizeZ	rOhm float64; xOhm float64; z0 float64; → Z, bool	NormalizeZ divides physical R+jX by z0. z0 must be positive.	Z, bool
+F	smithchart	PaletteForExport	opt PictureOptions; → Palette	PaletteForExport builds the palette a PictureWithOptions frame will paint with.	Palette
+F	smithchart	Picture	width int; height int; props Props; → image.Image	Picture paints one chart frame into a bitmap of the given size. Props.View may	image.Image
+F	smithchart	PictureWithOptions	width int; height int; props Props; opt PictureOptions; → image.Image	PictureWithOptions renders one frame with export theme and optional scale.	image.Image
+F	smithchart	PreparePictureProps	props Props; opt PictureOptions; → Props	PreparePictureProps copies props for export: no picker, palette from options.	Props
+F	smithchart	QCircle	q float64; → Arc, bool	QCircle is the arc of places whose quality factor is q - the reactance	Arc, bool
+F	smithchart	QLabel	q float64; → Gamma	QLabel is where a quality's arc is numbered: its own top, where the arc	Gamma
 F	smithchart	ReactanceLabel	x float64; → Gamma	ReactanceLabel is where a reactance arc is numbered: at the end of it away	Gamma
 F	smithchart	ReactanceRing	x float64; → Arc, bool	ReactanceRing is the arc of points whose impedance has that imaginary	Arc, bool
 F	smithchart	ResistanceLabel	r float64; → Gamma	ResistanceLabel is where a resistance ring is numbered: where it crosses	Gamma
@@ -1681,9 +1727,19 @@ F	smithchart	ResistanceRing	r float64; → Circle, bool	ResistanceRing is the ci
 F	smithchart	RimDegrees	step float64; label float64; → []RimMark	RimDegrees is the angle of the reflection coefficient, round the edge: a	[]RimMark
 F	smithchart	RimTicks	step float64; label float64; → []RimMark	RimTicks are the marks of the wavelengths-toward-generator scale: a half	[]RimMark
 F	smithchart	RimTicksLoad	step float64; label float64; → []RimMark	RimTicksLoad is the same scale read the other way about, toward the load:	[]RimMark
+F	smithchart	Schemes	→ []Scheme	Schemes is every scheme the chart carries, in the order a caller should offer	[]Scheme
+F	smithchart	StandingWaveAt	g Gamma; wavelengths float64; → float64	StandingWaveAt is how large the voltage stands so many wavelengths from the	float64
+F	smithchart	SweepTrace	points []Z; freqHz []float64; pal Palette; → Trace	SweepTrace builds a frequency-tinted trace with direction arrows.	Trace
+F	smithchart	TrailTrace	points []Z; pal Palette; → Trace	TrailTrace is a sweep line through trail points, using the palette trace ink.	Trace
 F	smithchart	VSWRCircle	v float64; → Circle, bool	VSWRCircle is the ring of points standing that much of a reflection off the	Circle, bool
+F	smithchart	ValidLoadZ	z Z; → bool	ValidLoadZ says whether a normalized impedance is a passive load the chart	bool
+F	smithchart	WattsFromDBm	dBm float64; → float64	WattsFromDBm converts dBm to linear watts.	float64
 F	smithchart	WavelengthsToGenerator	g Gamma; → float64	WavelengthsToGenerator is what the chart's outer scale reads at that place:	float64
 F	smithchart	WavelengthsToLoad	g Gamma; → float64	WavelengthsToLoad is the same ring of numbers read the other way about,	float64
+F	smithchart	ZFromForwardReflectDBm	pFwdDBm float64; pRefDBm float64; phaseRad float64; z0 float64; → Z, bool	ZFromForwardReflectDBm is the dBm form of ZFromForwardReflectWatts.	Z, bool
+F	smithchart	ZFromForwardReflectWatts	pFwd float64; pRef float64; phaseRad float64; z0 float64; → Z, bool	ZFromForwardReflectWatts builds normalized Z from forward/reflected power,	Z, bool
+F	smithchart	ZFromReflectCoeff	mag float64; phaseRad float64; → Z	ZFromReflectCoeff maps |Γ| and phase (radians, anticlockwise from +Re) to Z.	Z
+F	smithchart	ZFromVSWRPhase	vswr float64; phaseRad float64; → Z, bool	ZFromVSWRPhase builds Z from VSWR and reflection phase when magnitude alone	Z, bool
 F	sound	Cues	→ []Cue	Cues lists every cue in order.	[]Cue
 F	sound	Enabled	→ bool	Enabled reports whether cues play.	bool
 F	sound	Pieces	→ []Piece	Pieces lists every drum piece in order.	[]Piece
@@ -1712,6 +1768,7 @@ F	theme	MonoFont	→ string	MonoFont 返回等宽字体栈；配置里没有通�
 F	theme	Motion	→ MotionTokens	Motion 返回发布中的动效 token（时长已按 instant 归一）。	MotionTokens
 F	theme	Out	kind MotionKind; → ui.Animation	Out 是离开动画：比进入更短、先慢后快，让人不必等它走完。	ui.Animation
 F	theme	Paint	el ui.Element; c *ui.Context; layer Layer; → ui.Element	Paint 把某层投影画到元素上，按从低到高的顺序叠加。	ui.Element
+F	theme	PaletteOf	t *ui.Theme; → Colors	PaletteOf 是 Palette 的无上下文版：宿主把主题接在手里而非在一帧构建里	Colors
 F	theme	ProfileByName	name string; → Profile, bool	ProfileByName 按 id 找一档，找不到返回 false。	Profile, bool
 F	theme	Profiles	→ []Profile	Profiles 返回内置主题档，按展示顺序；返回副本防外部改写。	[]Profile
 F	theme	SansFont	→ string	SansFont 返回正文字体栈；未配置时留空，让 MyGo 用系统的 UI 字体。	string
@@ -1911,9 +1968,23 @@ K	files	UploadNone	UploadAction
 K	files	Viewer	PermissionRole		
 K	finance	Above	AlertDirection		
 K	finance	Below			
+K	flow	ArrowAlways		ArrowAlways draws one at To whatever the flow.	
+K	flow	ArrowAuto	ArrowMode	ArrowAuto draws one at To when the link flows: the zero value.	
+K	flow	ArrowBoth		ArrowBoth draws them at both ends.	
+K	flow	ArrowNever		ArrowNever draws none.	
+K	flow	DefaultHistory			
+K	flow	DocSchemaVersion			
 K	flow	EdgeBezier			
 K	flow	EdgeStep			
 K	flow	EdgeStraight	EdgeKind		
+K	flow	FindingOverlap		FindingOverlap is two nodes drawn partly on top of each other.	
+K	flow	FindingSlantHoriz	FindingKind	FindingSlantHoriz is a pipe between two side ports whose stages are	
+K	flow	FindingSlantVert		FindingSlantVert is a lead between two top or bottom ports whose	
+K	flow	FlowBackward		FlowBackward runs them the other way.	
+K	flow	FlowForward		FlowForward runs dashes from From to To.	
+K	flow	FlowGlow		FlowGlow runs a bright head with a fading tail along the pipe, the	
+K	flow	FlowNone	FlowKind	FlowNone leaves the link a still pipe: the zero value.	
+K	flow	FlowPulse		FlowPulse sends one dash back and forth, as a check or an interlock	
 K	flow	GridCross			
 K	flow	GridDots			
 K	flow	GridLines			
@@ -1925,10 +1996,40 @@ K	flow	NodeBase	NodeVariant
 K	flow	NodeGroup			
 K	flow	PortInput	PortKind		
 K	flow	PortOutput			
+K	flow	QualityBad			
+K	flow	QualityForced			
+K	flow	QualityGood	uint8		
+K	flow	QualityMasked			
+K	flow	QualityUncertain			
+K	flow	RouteOrthogonal		RouteOrthogonal runs along the axes with rounded corners, for a pipe	
+K	flow	RouteStraight	RouteKind	RouteStraight joins the two ports as the crow flies: the zero value,	
+K	flow	RowBracket		RowBracket sets them side by side under a branch line, each taking an	
+K	flow	RowGrid		RowGrid spreads them over as many columns as fit, as the "external,	
+K	flow	RowIndicator	RowKind	RowIndicator is a label with a state dot: the zero value.	
+K	flow	RowStack	RowLayout	RowStack puts one row under the next, the label at the start and its	
+K	flow	RowText		RowText is a label with a text value, or the label alone.	
+K	flow	RowTrend		RowTrend is a RowValue with the recent shape of its number drawn	
+K	flow	RowValue		RowValue is a label with a number, by the row's Format and Unit.	
+K	flow	ShapeCircle		ShapeCircle is an ellipse filling the box.	
+K	flow	ShapeDiamond		ShapeDiamond is a rhombus, for switches and decisions.	
+K	flow	ShapeGroup		ShapeGroup is a light frame around sub-items, with its title on top.	
+K	flow	ShapePath		ShapePath draws SVG path data, for symbols no primitive covers: an	
+K	flow	ShapeRect	ShapeKind	ShapeRect is a plain rectangle: the zero value, so a node that says	
+K	flow	ShapeRectRound		ShapeRectRound is a rectangle with the palette's corner radius.	
+K	flow	ShapeTrapezoid		ShapeTrapezoid is narrow at the right, as a filter or a horn.	
+K	flow	ShapeTriangle		ShapeTriangle points right, as an amplifier stage.	
+K	flow	ShapeTriangleUp		ShapeTriangleUp points up.	
 K	flow	SideBottom			
-K	flow	SideLeft	PortSide		
+K	flow	SideCenter		SideCenter is the middle, for a lead that comes out of nowhere.	
+K	flow	SideLeft	Side		
 K	flow	SideRight			
 K	flow	SideTop			
+K	flow	StateAlarm		StateAlarm is a condition the operator must act on.	
+K	flow	StateFault		StateFault is something broken: a blown stage, a bad conversion.	
+K	flow	StateOff		StateOff is de-energised, idle: dim.	
+K	flow	StateOn		StateOn is running as it should.	
+K	flow	StateUnknown	State	StateUnknown is no value, or one too old to trust: drawn grey.	
+K	flow	StateWarn		StateWarn is running outside its comfortable range.	
 K	form	Failed			
 K	form	Pending	Outcome		
 K	form	Succeeded			
@@ -1970,6 +2071,9 @@ K	hotkey	Borderless		Borderless 以纯文字展示，无边框无背景。
 K	hotkey	Filled	Variant	Filled 用半透明背景填充键帽。	
 K	hotkey	Other		Other 强制非 Apple 风格（Ctrl Alt Shift）。	
 K	hotkey	Outlined		Outlined 绘制键帽边框。	
+K	hotkey	ShapeBare		ShapeBare 是无修饰的单键（f1、1、n）。一个键帽约二十 DIP，放得进按钮脸。	
+K	hotkey	ShapeChord		ShapeChord 是带修饰的组合键（mod+s、mod+shift+k）。三五个键帽近一百 DIP，	
+K	hotkey	ShapeNone	Shape	ShapeNone 是空串或解析不出键：不显示，也不占用按键。	
 K	layout	CornerBottomLeft			
 K	layout	CornerBottomRight			
 K	layout	CornerTopLeft	CornerSpot		
@@ -2019,10 +2123,12 @@ K	motion	ShimmerBand	TextShimmerVariant	ShimmerBand slides a bright clipped band
 K	motion	ShimmerWave		ShimmerWave brightens, lifts and scales each glyph as a wave passes.	
 K	motion	Start			
 K	motion	Top			
+K	navigation	TabJustifyAround			
 K	navigation	TabJustifyAuto	TabJustify	TabJustifyAuto keeps each bar's own spread.	
 K	navigation	TabJustifyBetween			
 K	navigation	TabJustifyCenter			
 K	navigation	TabJustifyEnd			
+K	navigation	TabJustifyEvenly			
 K	navigation	TabJustifyFill			
 K	navigation	TabJustifyStart			
 K	navigation	TabLookBar			
@@ -2069,6 +2175,30 @@ K	shop	Payment
 K	shop	Placed	OrderStage		
 K	shop	Shipped			
 K	shop	Shipping			
+K	smithchart	DensityCoarse		DensityCoarse keeps only the rings a hand can point at - the matched	
+K	smithchart	DensityFine		DensityFine is the ladder a measurement is read off, named as well as	
+K	smithchart	DensityOff		DensityOff draws none of the family at all. It is a ladder rather than	
+K	smithchart	DensityStandard	Density	DensityStandard is what a printed chart names: the rings a reading is	
+K	smithchart	MatchImpossible	MatchStatus		
+K	smithchart	MatchMatched	MatchStatus		
+K	smithchart	MatchOK	MatchStatus		
+K	smithchart	MatchSeriesC	MatchElementKind		
+K	smithchart	MatchSeriesL	MatchElementKind		
+K	smithchart	MatchShuntC	MatchElementKind		
+K	smithchart	MatchShuntL	MatchElementKind		
+K	smithchart	MatchTopologyL	MatchTopology		
+K	smithchart	MatchTopologyPi	MatchTopology		
+K	smithchart	MatchTopologyT	MatchTopology		
+K	smithchart	SchemeAcademic		SchemeAcademic is a journal figure: near-black ink for the line the paper	
+K	smithchart	SchemeBalanced		SchemeBalanced is the one a slide wants: hues far enough apart to be told	
+K	smithchart	SchemeInstrument	Scheme	SchemeInstrument is the instrument's own screen: deep blue for the	
+K	smithchart	SchemeMono		SchemeMono is what survives a photocopier: four grays, and the hierarchy	
+K	smithchart	StyleDashDot		StyleDashDot is the alternate curve's own: a dash, a gap, a dot, a gap.	
+K	smithchart	StyleDashed		StyleDashed is the reference line's style, a dash and a gap of one length	
+K	smithchart	StyleDotted		StyleDotted is nothing but dots, the faintest line a chart can ask a stroke	
+K	smithchart	StyleLongDash		StyleLongDash is the same broken line with the dash stretched, which is how	
+K	smithchart	StyleSolid		StyleSolid is the whole line: the grid, and the sweep laid over it.	
+K	smithchart	StyleUnset	Style	StyleUnset is a line nobody styled, told as the role's own default.	
 K	sound	Clap			
 K	sound	Close			
 K	sound	Delete			
@@ -2288,19 +2418,19 @@ T	ansi	Palette	[256]ui.Color
 T	ansi	Run	Text string; Style Style		
 T	ansi	Style	FG, BG ui.Color (Zero alpha in FG or BG means the terminal default.); Bold bool; Faint bool; Italic bool; Under bool; Reverse bool; Strike bool		
 T	brand	Brand	ID, Name, Docs string		
-T	button	ButtonOptions	Variant ButtonVariant (Variant picks the surface treatment.); Icon string (Icon names a leading kebab glyph.); Busy bool (Busy spins, swallows clicks and eases its width.); Disabled bool (Disabled greys the button out.); Full bool (Full stretches the button across its row.); Dense bool (Dense trims the padding for toolbars.)		
+T	button	ButtonOptions	Variant ButtonVariant (Variant picks the surface treatment.); Icon string (Icon names a leading kebab glyph.); Busy bool (Busy spins, swallows clicks and eases its width.); Disabled bool (Disabled greys the button out.); Full bool (Full stretches the button across its row.); Dense bool (Dense trims the padding for toolbars.); Keys string (Keys 是动作的键串（"mod+s"、"f1"）。裸单键贴在脸左上角，看见就能按；)		
 T	button	ButtonVariant	uint8		
 T	button	ConfirmButtonOptions	Prompt string (Prompt labels the armed state.)		
 T	button	ExpandButtonOptions	Label string (Label names the action.)		
 T	button	FollowButtonOptions	Follow, Following string (Follow and Following label the two states.)		
 T	button	HoldButtonOptions	Duration time.Duration (Duration is the required hold time.)		
 T	button	HoldDeleteOptions	Hold time.Duration (Hold is how long the press must last to fire; zero uses 1.5s.); Rewind float32 (Rewind is how fast the fill drains when released, 0..100; zero uses 60.); Shake float32 (Shake is how hard the icon trembles near the end, 0..100; zero uses 50.); Corner float32 (Corner is the pill radius; zero uses 20.); Label string (Label overrides the idle text; empty uses "Delete".)		
-T	button	IconButtonOptions	Flat bool (Flat drops the border and fades in on hover.); Dense bool (Dense shrinks the square hit target for a crowded row.); Size float32 (Size sets the square's edge in DIP.); Active bool (Active keeps the accent tint while chosen.)		
+T	button	IconButtonOptions	Flat bool (Flat drops the border and fades in on hover.); Dense bool (Dense shrinks the square hit target for a crowded row.); Size float32 (Size sets the square's edge in DIP.); Active bool (Active keeps the accent tint while chosen.); Keys string (Keys 是动作的键串（"mod+s"、"f1"）。方格的脸归图标，键帽无论什么键形都不)		
 T	button	LikeButtonOptions	Label string (Label names the action.)		
 T	button	LoadingButtonOptions	Icon string (Icon is the idle glyph, gone once spinning.); Variant ButtonVariant (Variant swaps the quiet surface for another.); Full bool (Full stretches the button across its row.); Dense bool (Dense trims the padding for toolbars.)		
 T	button	PlayButtonOptions	Label string (Label names the action.)		
 T	button	PopoverMenuButtonOptions	ui.PopoverMenuButtonOptions		
-T	button	ShortcutButtonOptions	Disabled bool (Disabled blocks click and shortcut activation.); Platform hotkey.Platform (Platform 决定 mod 映射与键名显示；零值 HotkeyAuto 读取当前 OS。); Variant hotkey.Variant (Variant 选择键帽样式；零值 Filled。)		
+T	button	ShortcutButtonOptions	Disabled bool (Disabled blocks click and shortcut activation.); Platform hotkey.Platform (Platform 决定 mod 映射与键名显示；零值 HotkeyAuto 读取当前 OS。)		
 T	button	SlideConfirmOptions	Width float32 (Width is the track width in DIPs.)		
 T	button	SortDirection	int		
 T	button	SpeedDialAction	Label, Icon string		
@@ -2522,6 +2652,8 @@ T	color	PaletteOptions	Steps int (Steps counts shades from light to dark; 9 when
 T	color	RGBFieldsOptions	Names [3]string (Names label the red, green and blue inputs.)		
 T	color	RecentColorsOptions	Max int (Max caps the swatches shown; 8 when zero.); Empty string (Empty shows before any color is chosen.)		
 T	color	SwatchGridOptions	Columns int (Columns per row; 8 when zero.); Names []string (Names name the swatches; their hex when empty.)		
+T	components	ActionButtonOptions	Variant button.ButtonVariant (Variant 选表面处理，零值与 button.Button 同口径（实心强调色）。); Icon string (Icon 是前置图标的 kebab 名。图标不顶替文字：无障碍名仍是动作的 Label。); Disabled bool (Disabled 是表之外的临时禁用，例如这一页还没就绪、上一次的活儿还没完。); Busy bool (Busy 转圈并吞掉点击，脸上的角标同时让位给 spinner。); Full bool (Full 让按钮铺满所在行。); Dense bool (Dense 用工具条的紧凑内衬。); Tip string (Tip 是补充说明，多用来交代为什么不能点。动作绑了键时，它排在)		
+T	components	ChooseWords	Placeholder string; Empty string		
 T	components	HotkeyInputOptions	Words *HotkeyInputWords (Words 注入界面文案；nil 时使用内置英文 fallback。); Placeholder string (Placeholder 是没有快捷键时的占位文字；Words 非 nil 时由 Words.Placeholder 覆盖。); ResetValue string (ResetValue 是"恢复默认"目标值；空字符串隐藏恢复按钮。); AllowClear bool (AllowClear 在值非空时显示清空按钮。); Conflicts []string (Conflicts 是已占用的快捷键列表，录制时命中这些值触发 OnConflict 而不写入 value。); OnConflict func(keys string) (OnConflict 在快捷键冲突时调用，传入被拒绝的键串。); Platform HotkeyPlatform (Platform 控制键名风格和 mod 映射。); Disabled bool (Disabled 禁用录制，不允许改变 value。)		
 T	components	HotkeyInputWords	Placeholder string (Placeholder 是没有快捷键时显示的文字（如"按下按键录制快捷键"）。); Reset string (Reset 是恢复默认按钮的无障碍名称（如"恢复默认"）。); Clear string (Clear 是清空按钮的无障碍名称（如"清空快捷键"）。); ConflictTip string (ConflictTip 是快捷键冲突时的提示文字（如"与其他快捷键冲突"）。); InvalidTip string (InvalidTip 是无效输入时的提示文字（如"需要修饰键与普通键组合"）。)		
 T	components	HotkeyOptions	hotkey.Options		
@@ -2646,11 +2778,13 @@ T	data	Facet	Title string; Options []FacetOption
 T	data	FacetOption	Label string; Count int		
 T	data	Feature	Name string; Has []bool		
 T	data	FilterBuilderOptions	Add string; Field, Op, Value, Remove string (Rule part names; each takes the rule number.)		
+T	data	GridTableOptions	Empty string (Empty shows under the header while there are no rows.); Fill bool (Fill takes the room the table is offered rather than the height its); Picked func(row int) (Picked reports the row chosen in this frame.); Sorted func() (Sorted reports the header the rows now follow.); Submitted func(row int) (Submitted reports Enter or a double click on the chosen row.)		
 T	data	GridViewOptions	Height float32 (Height of the list; zero gives the default.)		
 T	data	Group	Title string; Items []string		
 T	data	GroupedListOptions	Height float32 (Height of the list; zero gives the default.)		
 T	data	HeatTableOptions	Format string (Format prints a value; "%g" when empty.)		
 T	data	InventoryOptions	Low float64 (Low turns bars red; zero gives 0.2.); Of string (Of takes the count and capacity.)		
+T	data	Item	Key string (Key names the row to the host. Open and chosen hold keys, so it has); Name string (Name is the row text. Unlike Key it may hold anything, slashes and); Folder bool (Folder marks a row that can open. A leaf spares the arrow's slot so); Kids bool (Kids says the folder holds rows the host left out of this frame. A); Count int (Count is the small number after the name: items held, entries found.); ShowCount bool (ShowCount prints it. Folders usually do; leaves say nothing.); Icon string (Icon is a kebab name. Empty picks folder, or file, by kind.); Trailing func(c *ui.Context) (Trailing draws what the host wants after the name: a badge, a time, a); Children []Item (Children are the rows one level down, in whatever order the host)		
 T	data	JSONTreeOptions	Expand string (Expand names an arrow; it takes the key.)		
 T	data	KVTableOptions	Copy string (Copy takes the key.)		
 T	data	Lane	Title string; Cards []string		
@@ -2685,11 +2819,12 @@ T	data	TableToolbarOptions	Search, Filters, Columns, Density string; Densities [
 T	data	Tag	Text string; Weight float64		
 T	data	Tile	Label, Icon string		
 T	data	TotalsRowOptions	Total string (Total heads the first column.)		
+T	data	TreeOptions	Expand string (Expand names the arrow; it takes the name.); Tap func(key string) (Tap hands a folder row's click to the host. A browser wants that); Drag func(key string) any (Drag names the value a row carries when the pointer drags it out;); Takes func(key string, v any) bool (Takes says whether a row accepts a value: it gates both the row's); Drop func(key string, v any) (Drop hands the host a value let go over one of its rows. The row); Menu func(key string) func(m *ui.Menu) (Menu returns the context menu of one row, which the secondary click); RowPadding theme.Inset (RowPadding is the row's inset. A tree is denser than a list, so the); RowHeight float32 (RowHeight pins a row; zero lets the content decide.); Height float32 (Height of the whole tree; zero gives the default.); State *ui.ListState (State keeps the scroll, the row identity and the cursor in the host,); KeepAccent bool (KeepAccent paints the chosen row in the accent whatever holds the); Empty func(c *ui.Context) (Empty draws the column when there is no row at all. Saying why is the)		
 T	data	TreeRow	Cells []string; Children []TreeRow		
 T	data	TreeTableOptions	Expand string (Expand takes the row's first cell.); Height float32 (Height scrolls the rows within it; zero shows them all.)		
 T	data	Version	Name, When, Note string		
 T	data	VersionListOptions	Restore, Current string (Restore names the button; Current marks the live one.)		
-T	data	VirtualListOptions	Height float32 (Height of the list; zero gives the default.); State *ui.ListState (State keeps the list's own scroll, row identity and selection in the); RowPadding theme.Inset (RowPadding overrides the per-row inset (default theme.InsetRow).); KeepAccent bool (KeepAccent paints the chosen row in the accent whatever holds the)		
+T	data	VirtualListOptions	Height float32 (Height of the list; zero gives the default.); State *ui.ListState (State keeps the list's own scroll, row identity and selection in the); RowPadding theme.Inset (RowPadding overrides the per-row inset (default theme.InsetRow).); KeepAccent bool (KeepAccent paints the chosen row in the accent whatever holds the); DragRows func(rows []int) any (DragRows lets a row be dragged out of the list, as Element.Drag)		
 T	datetime	AgeOptions	Unit string (Unit follows the number; "years" when empty.)		
 T	datetime	AgendaOptions	Empty string (Empty shows when there are no events.)		
 T	datetime	AlarmRowOptions	Days choice.DayTogglesOptions (Days names the day toggles.)		
@@ -3003,29 +3138,59 @@ T	finance	WalletOptions	Title, Send, SendFor, Sent string
 T	finance	WatchItem	Symbol, Name string; Price, Change float64; Points []float64		
 T	finance	WatchlistOptions	Title string		
 T	flag	Country	Code, Name, Region string		
+T	flow	ArrowMode	int		
+T	flow	Box	X float32; Y float32; W float32; H float32		
+T	flow	Builder	doc *Doc; nIdx int; lIdx int; first error		
 T	flow	Camera	Pan Pt (Pan is the screen-space translation.); Zoom float64 (Zoom is the scale factor; one is natural size.)		
 T	flow	DevToolsPanelOptions	Graph *FlowGraph (Graph supplies node counts for the summary line.); Show *bool (Show gates the panel; its × button clears the flag.); Change func() (Change runs when the panel closes.)		
+T	flow	DiagramProps	Doc *Doc (Doc is the screen. A nil one shows an empty canvas rather than); Palette *Palette (Palette is the screen's colors and measures; nil takes the theme's.); Resolver Resolver (Resolver answers for a tag as the screen builds. Values is what the); Values Snapshot; View *View (View is where the zoom, the pan and the choice live. The app keeps); Options ViewOptions (Options is what the operator may do to the screen.); OnNodeClick func( NodeRef) (OnNodeClick takes the node the pointer chose, and OnNodeHover the); OnNodeHover func( NodeRef,  bool); OnLinkClick func( LinkRef) (OnLinkClick takes the pipe the pointer chose, where the pipes are); Tooltip func( Node) string (Tooltip is what a node says about itself when the pointer waits on); Labels Labels (Labels are the words the screen itself reads out: the states, the); Change func() (Change runs after the screen moved of its own accord, which today)		
+T	flow	Doc	Name string (Name titles the screen, for its accessibility description.); Width float32 (Width and Height are the screen's units, the box a view fits itself); Height float32; Background string (Background is the canvas color; empty follows the palette.); Nodes []Node; Links []Link; hist *History[[]byte] (hist remembers the states an editor passed through on the way here. It)		
 T	flow	EdgeKind	int		
 T	flow	EditorChange	Kind string (Kind is the action: "add", "link", "move", "undo"...); Target string (Target names the node or edge the action touched.); Detail string (Detail carries a short human-readable tail.)		
-T	flow	EditorControlsOptions	Graph *FlowGraph (Graph lets undo, redo, and fit roll this graph; nil hides them.); ZoomStep float64 (ZoomStep scales one click, as React Flow's default 1.2.); Change func() (Change runs after any button lands its camera move.)		
+T	flow	EditorControlsOptions	Graph *FlowGraph (Graph lets undo, redo, and fit roll this graph; nil hides them.); Labels Labels (Labels are the words the squares name themselves with, for a screen); ZoomStep float64 (ZoomStep scales one click, as React Flow's default 1.2.); Change func() (Change runs after any button lands its camera move.)		
 T	flow	EditorState	editState		
+T	flow	Finding	Kind FindingKind; Nodes []string (Nodes are the node IDs involved, and Link what joins them, empty for); Link string; Delta float32 (Delta is how far off it is, in the screen's units: for a slant the)		
+T	flow	FindingKind	int		
 T	flow	FlowEdge	From, To string; Label string; Color ui.Color; SourcePort string; TargetPort string; Animated bool		
 T	flow	FlowGraph	Nodes []FlowNode; Edges []FlowEdge; hist *History[flowSnapshot]		
-T	flow	FlowNode	ID string (ID is stable and unique; ports link by it.); Label string (Label is the text drawn in the box.); X, Y, W, H float64 (X, Y are the world top-left; W, H the size.); In, Out bool (In and Out give the node an input, output port.); Status theme.Status (Status is the node's live state; Neutral draws no indicator.); Busy bool (Busy marks Status as still running, so its dot gets a ring.); Ports []Port (Ports, when set, replaces the In/Out handles with named sockets on); Variant NodeVariant (Variant sets the node's visual role; Base is the ordinary box.); Subtitle string (Subtitle is a dimmer second line drawn under the label.); Accent ui.Color (Accent tints the node's fill; its zero value inherits the surface.); Fields []NodeField (Fields are optional label/value rows packed under the label.)		
+T	flow	FlowKind	int		
+T	flow	FlowNode	ID string (ID is stable and unique; ports link by it.); Label string (Label is the text drawn in the box.); X, Y, W, H float64 (X, Y are the world top-left; W, H the size.); In, Out bool (In and Out give the node an input, output port.); Status theme.Status (Status is the node's live state; Neutral draws no indicator.); Busy bool (Busy marks Status as still running, so its dot gets a ring.); Ports []Socket (Ports, when set, replaces the In/Out handles with named sockets on); Variant NodeVariant (Variant sets the node's visual role; Base is the ordinary box.); Subtitle string (Subtitle is a dimmer second line drawn under the label.); Accent ui.Color (Accent tints the node's fill; its zero value inherits the surface.); Fields []NodeField (Fields are optional label/value rows packed under the label.)		
 T	flow	GridKind	int		
 T	flow	History	past []T; future []T; limit int		
+T	flow	Labels	Off string (Off, Running, Warning, Alarm and Fault name what a tag says a part); Running string; Warning string; Alarm string; Fault string; NoData string; Forced string; Masked string; ZoomIn string; ZoomOut string; Fit string; Undo string; Redo string; Minimap string (Minimap is the overview floated beside the canvas, named for what it)		
 T	flow	LayoutBox	ID string (ID keys the node so edges can reference it and callers map back.); W, H float64 (W, H are the box size, used to stack ranks without overlap.)		
 T	flow	LayoutDir	int		
+T	flow	Link	ID string (ID is optional; it names the link for nothing but a screen's own); From Port; To Port; Via []Point (Via are places the link runs through, in the screen's units; given); Route RouteKind; Flow FlowKind; Tag string (Tag is what says whether the link is live; empty means live); Style LinkStyle		
+T	flow	LinkRef	Link Link; At Point		
+T	flow	LinkStyle	Color string; Live string; Width float32; Dash []float32; Arrows ArrowMode		
+T	flow	Node	ID string (ID names the node, unique in the Doc: it is the element's key and); Shape ShapeKind (Shape is its outline; SVG and SVGBox matter only for ShapePath.); SVG string (SVG is path data, as an SVG's d attribute, for ShapePath.); SVGBox Box (SVGBox is the range that data is drawn in, which the view maps onto); Box Box; Title string (Title is the component's name. It may hold newlines, as a narrow); TitleSize float32 (TitleSize is its text size in the screen's units; zero uses the); Rows []Row (Rows are the labels and states listed inside it.); RowLayout RowLayout (RowLayout is how those rows sit.); Tag string (Tag is where the node's own state comes from; a row with no tag of); Style Style; Hidden bool (Hidden leaves out the node, its rows and every link at it.)		
 T	flow	NodeEditorOptions	Height float32 (Height caps the view; zero lets it fill the parent.); EdgeKind EdgeKind (EdgeKind routes the links; straight by default.); Background ui.Color (Background is the canvas color; zero uses the surface.); Grid GridKind (Grid paints a lattice under the nodes; GridNone leaves it plain.); Change func() (Change runs on the UI thread after an edit lands.); Controls func(c *ui.Context, st *EditorState) (Controls builds floating panels over the canvas, as React Flow's)		
 T	flow	NodeField	Label string; Value string		
+T	flow	NodeRef	ID string; Title string; Shape ShapeKind; Box Box; Tag string		
 T	flow	NodeSearchOptions	Graph *FlowGraph (Graph supplies the nodes the query filters.); Show *bool (Show gates the palette; the × button and a pick clear it.); Limit int (Limit caps the result rows; zero means eight.); Change func() (Change runs after a node is picked.)		
-T	flow	NodeTemplate	Kind string (Kind is the stable id behind the spawned node's prefix.); Title string (Title is the box label and palette row text.); Subtitle string (Subtitle is the dimmer second line.); Badge string (Badge is a short tag drawn at the row's right edge.); Accent ui.Color (Accent tints both the palette bar and the node fill.); Status theme.Status (Status seeds the node's live indicator.); Variant NodeVariant (Variant sets the node's visual role.); In, Out bool (In and Out give the spawned node legacy handles when Ports is empty.); Ports []Port (Ports, when set, replaces the handles with named sockets.); Fields []NodeField (Fields are starter label/value rows packed under the label.)		
+T	flow	NodeTemplate	Kind string (Kind is the stable id behind the spawned node's prefix.); Title string (Title is the box label and palette row text.); Subtitle string (Subtitle is the dimmer second line.); Badge string (Badge is a short tag drawn at the row's right edge.); Accent ui.Color (Accent tints both the palette bar and the node fill.); Status theme.Status (Status seeds the node's live indicator.); Variant NodeVariant (Variant sets the node's visual role.); In, Out bool (In and Out give the spawned node legacy handles when Ports is empty.); Ports []Socket (Ports, when set, replaces the handles with named sockets.); Fields []NodeField (Fields are starter label/value rows packed under the label.)		
 T	flow	NodeToolbarOptions	Graph *FlowGraph (Graph locates the node the editor currently selects.); Gap float32 (Gap is the DIPs between node top and toolbar bottom edge.)		
 T	flow	NodeVariant	int		
-T	flow	Port	ID string (ID is unique within the node and referenced by FlowEdge ends.); Kind PortKind (Kind marks the socket as an input or an output.); Side PortSide (Side is the node edge the socket sits on.)		
+T	flow	Palette	Canvas ui.Color (Canvas is behind the whole screen, NodeFill the face of a node and); NodeFill ui.Color; NodeBorder ui.Color; Pipe ui.Color (Pipe is a dead line, PipeLive one that carries, PipeAlarm one whose); PipeLive ui.Color; PipeAlarm ui.Color; Flow ui.Color; Grid ui.Color (Grid tiles the canvas when it is not transparent.); Text ui.Color; TextMuted ui.Color; Accent ui.Color; StateOn ui.Color (The state colors, for dots and for a node whose tag says that much.); StateOff ui.Color; StateWarn ui.Color; StateAlarm ui.Color; StateFault ui.Color; StateUnknown ui.Color; DotBorder ui.Color (DotBorder outlines a state dot, so a dark dot shows on a dark face.); NodeRadius float32 (Measures, in the screen's units.); BorderWidth float32; PipeWidth float32; TitleSize float32; RowSize float32; DotSize float32; Stub float32 (Stub is how far a pipe leaves its port before it turns.); Corner float32 (Corner is the largest radius a pipe's bend takes.); Arrow float32 (Arrow is the length of an arrowhead.); PortSize float32 (PortSize is the side of the square drawn over a pipe's end when the); GridStep float32 (GridStep and GridLine are the spacing and the weight of a canvas's); GridLine float32		
+T	flow	Point	X float32; Y float32		
+T	flow	Port	Node string (Node is a node's ID, and Side where on it the link starts.); Side Side; At *Point (At is a place on the canvas, for a)		
 T	flow	PortKind	int		
-T	flow	PortSide	int		
+T	flow	PortSide	Side		
 T	flow	Pt	X, Y float64		
+T	flow	Resolver	func(tag string) (Value, bool)		
+T	flow	RouteKind	int		
+T	flow	Row	Label string; Tag string (Tag is where its value comes from; empty falls back to the node's.); Kind RowKind; Unit string; Format string (Format is a float verb for a RowValue, such as "%.1f".); Trend []float64 (Trend is the shape a RowTrend's number has been making, oldest first.); Style Style		
+T	flow	RowKind	int		
+T	flow	RowLayout	int		
+T	flow	ShapeKind	int		
+T	flow	Side	int		
+T	flow	Snapshot	map[string]Value		
+T	flow	Socket	ID string (ID is unique within the node and referenced by FlowEdge ends.); Kind PortKind (Kind marks the socket as an input or an output.); Side PortSide (Side is the node edge the socket sits on.)		
+T	flow	State	int		
+T	flow	Style	Fill string; Border string; Text string; Radius float32; BorderWidth float32		
+T	flow	Value	State State; Number float64; Text string; Valid bool; Quality uint8 (Quality is how much of this value to believe, of the numbers above.); Updated time.Time (Updated is when the source last said this; a value older than the)		
+T	flow	View	Zoom float32 (Zoom is how many window DIPs one unit of the screen is drawn at. Zero); Scroll ui.ScrollState (Scroll is where the canvas is scrolled. The scroll container writes); Selected string (Selected is the node the operator chose and Hovered the one the); Hovered string; fit, at float32 (fit is the factor that shows the whole screen at the size the canvas); want, easeFrom float32 (want is the factor the operator asked for, and easeFrom the one the); easeStart time.Time; reveal string (reveal is the node asked to come into view, until a frame shows it.); pan *Point (pan is a drag in progress: where the pointer took hold of the canvas,); panStart Point; press *Point (press is where the canvas took hold of the pointer, in its own DIPs,); look bool (look is the overview being held: its moves follow the pointer instead); keys ui.Handle (keys is the screen's own handle, which is what the zoom and the fit)		
+T	flow	ViewOptions	EnableZoom bool (EnableZoom adds the buttons that make the screen larger or smaller.); EnablePan bool (EnablePan lets the pointer drag the screen around, and leaves the); ShowFitButton bool (ShowFitButton adds the button that draws the whole screen at once.); EnableHistory bool (EnableHistory adds the two ways to roll the screen back and forth, the); EnableMinimap bool (EnableMinimap floats the whole screen at the canvas's far corner from); ShowPorts bool (ShowPorts squares the two ends of every pipe, so a screen being laid); MinZoom float32 (MinZoom and MaxZoom bound the zoom, and ZoomStep is how much a press); MaxZoom float32; ZoomStep float32; StaleAfter time.Duration (StaleAfter is how old a value may be before the screen shows it as)		
 T	flow	ZoomSelectOptions	Graph *FlowGraph (Graph powers the Best Fit entry; without it the entry is dropped.); Open *bool (Open gates the popup; the host flips it from its trigger button.); Change func() (Change runs after a level lands on the camera.)		
 T	form	ActionBarOptions	Save, Cancel string (Save and Cancel are button copy.)		
 T	form	AddressFormOptions	Country string (Country labels the select; Address labels the rows.); Address input.AddressFieldOptions		
@@ -3224,8 +3389,11 @@ T	home	Track	Title, Artist string; Art *ui.Bitmap
 T	home	VacuumOptions	Room, Start, Dock, Battery string; States [3]string		
 T	home	VacuumState	int		
 T	home	Zone	Name string; Minutes int		
-T	hotkey	Options	Variant Variant (Variant 选择键帽样式。); Compact bool (Compact 将所有按键合并进一个键帽。); Platform Platform (Platform 决定键名风格；Auto 读取当前 OS。)		
+T	hotkey	Action	ID string (ID 是稳定标识（"save"、"comm"），键位覆盖表以它为键，勿用文案当键。); Group string (Group 是清单与设置页里的分组标题（"会话"、"屏幕"）。空则单组。); Label string (Label 是动作名，进 tooltip、无障碍名与快捷键清单。); Hint string (Hint 是一句话说明，可空；清单里跟在动作名之后。); Default string (Default 是出厂键串（"mod+s"、"f1"），空表示默认不绑键。); Enabled func() bool (Enabled 报告此刻该不该做这个动作：派发端拿它决定听不听键，ActionButton); Run func() (Run 是动作本体。它改宿主状态即可，重绘由按键所在的那一帧带走。); Repeat bool (Repeat 允许按键自动重复连续触发（步进、滚动类）。零值 false：)		
+T	hotkey	Bindings	order []Action; index map[string]int; overrides map[string]string		
+T	hotkey	Options	Variant Variant (Variant 选择键帽样式。); Compact bool (Compact 将所有按键合并进一个键帽。); Platform Platform (Platform 决定键名风格；Auto 读取当前 OS。); Color ui.Color (Color 是键帽文字色，零值沿用主题的次要色。画在实心按钮脸上时); FontSize float32 (FontSize 是键帽字号，零值用 12。角标要贴在控件的角上、不跟标签抢地方，); Tight bool (Tight 去掉键帽自己的内衬与最小宽度，让文字贴住键帽的左上角。)		
 T	hotkey	Platform	int		
+T	hotkey	Shape	uint8		
 T	hotkey	Variant	int		
 T	input	Address	Street, City, Region, Postal string		
 T	input	AddressFieldOptions	Street, City, Region, Postal string (Street, City, Region and Postal are row labels.)		
@@ -3258,6 +3426,7 @@ T	input	MarkdownEditorOptions	Placeholder string (Placeholder is caller copy.)
 T	input	MaskedFieldOptions	Label, Placeholder string (Label and Placeholder are caller copy.)		
 T	input	NameFieldOptions	Given, Family string (Given and Family are placeholder copy.)		
 T	input	NumberFieldOptions	Min, Max, Step float64 (Min, Max and Step bound keyboard changes.)		
+T	input	NumberInputOptions	Min, Max, Step float64 (Min, Max and Step bound what is typed and what an arrow moves by.); NoStepper bool (NoStepper drops the arrows, for a cell with no room for them.); Placeholder string (Placeholder is what an empty field shows; caller copy.); Suffix string (Suffix is a unit painted inside the box, after the number.)		
 T	input	OTPInputOptions	Label string (Label names the hidden input.)		
 T	input	PasswordFieldOptions	Placeholder string (Placeholder is caller copy.)		
 T	input	PhoneFieldOptions	CountryCode, Placeholder string (CountryCode and Placeholder are caller copy.)		
@@ -3270,7 +3439,7 @@ T	input	SearchHistoryOptions	Placeholder, Empty string (Placeholder and Empty ar
 T	input	SignaturePadOptions	Width, Height float32 (Width and Height size the pad; Clear labels its action.); Clear string		
 T	input	SlugFieldOptions	Label string (Label is caller copy.)		
 T	input	TemplateFieldOptions	Placeholder, Insert string (Placeholder and Insert are caller copy.)		
-T	input	TextAreaOptions	MinLines, MaxLines int (MinLines and MaxLines bound height; zero is 3-8.); Placeholder string		
+T	input	TextAreaOptions	MinLines, MaxLines int (MinLines and MaxLines bound height; zero is 3-8.); Placeholder string; Buffer *ui.TextBuffer (Buffer edits lines in place of value.)		
 T	input	TextFieldOptions	Placeholder, Help, Error string (Placeholder, Help and Error are caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name inside the field.); Buffer *ui.TextBuffer (Buffer edits indexed text in place of value.); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.)		
 T	input	TextInputOptions	Placeholder string (Placeholder is what an empty field shows; caller copy.); LeadingIcon string (LeadingIcon is a kebab icon name painted inside the field. It is); ReadOnly bool (ReadOnly keeps the text selectable and copyable but out of reach.)		
 T	input	TokenFieldOptions	Placeholder string (Placeholder is caller copy.)		
@@ -3566,7 +3735,7 @@ T	navigation	ScrollTabsOptions	Back, Forth string (Back and Forth name the arrow
 T	navigation	SortMenuOptions	Ascending, Descending string		
 T	navigation	Step	Title, Detail string		
 T	navigation	TOCOptions	Title string (Title heads the list of headings.)		
-T	navigation	TabBarOptions	Look TabLook (Look chooses how the chosen tab is marked.); Placement TabPlacement (Placement is the edge the bar runs along.); Justify TabJustify (Justify spreads the tabs along the bar.); Overflow TabOverflow (Overflow is the policy for tabs that do not fit.); Size TabSize (Size scales padding and glyphs.); Gap *float32 (Gap spaces the tabs apart; the theme's when nil.); ScrollState *ui.ScrollState (ScrollState shares the strip's offset with the caller.); KeepScrollbars bool (KeepScrollbars leaves the overflow bar on screen.); Closable bool (Closable puts a close button on every tab.); Addable bool (Addable puts an add button past the tabs.); AddDisabled bool (AddDisabled greys the add button out.); NoSlide bool (NoSlide paints the mark in place instead of gliding.); TabStyle func(tab ui.Element, index int, selected bool) (TabStyle styles one tab after the look is set.); Layout func(root ui.Element) (Layout sizes the bar's root.); TabLayout func(tab ui.Element, i int) (TabLayout lays out one tab.); Prefix, Suffix func(c *ui.Context) (Prefix and Suffix flank the whole strip.); Leading, Trailing func(c *ui.Context, i int, size float32) (Leading and Trailing flank one tab.); Menu func(i int) func( *ui.Menu) (Menu is a tab's context menu.); BeforeLeave func(from to int) bool (BeforeLeave vetoes a switch the user asked for.); Changed func(i int) (Changed runs once a switch was taken.); Closed func(i int) (Closed runs with the tab the user asked to close.); Added func() (Added runs when the add button was taken.); Close, Add, More string (Close, Add and More name the operation buttons.)		
+T	navigation	TabBarOptions	Label string (Label is the tablist's accessible name; blank leaves it unnamed.); Look TabLook (Look chooses how the chosen tab is marked.); Placement TabPlacement (Placement is the edge the bar runs along.); Justify TabJustify (Justify spreads the tabs along the bar.); Overflow TabOverflow (Overflow is the policy for tabs that do not fit.); Size TabSize (Size scales padding and glyphs.); Gap *float32 (Gap spaces the tabs apart; the theme's when nil.); ScrollState *ui.ScrollState (ScrollState shares the strip's offset with the caller.); KeepScrollbars bool (KeepScrollbars leaves the overflow bar on screen.); Closable bool (Closable puts a close button on every tab.); Addable bool (Addable puts an add button past the tabs.); AddDisabled bool (AddDisabled greys the add button out.); NoSlide bool (NoSlide paints the mark in place instead of gliding.); TabStyle func(tab ui.Element, index int, selected bool) (TabStyle styles one tab after the look is set.); Layout func(root ui.Element) (Layout sizes the bar's root.); TabLayout func(tab ui.Element, i int) (TabLayout lays out one tab.); Prefix, Suffix func(c *ui.Context) (Prefix and Suffix flank the whole strip.); Leading, Trailing func(c *ui.Context, i int, size float32) (Leading and Trailing flank one tab.); Menu func(i int) func( *ui.Menu) (Menu is a tab's context menu.); BeforeLeave func(from to int) bool (BeforeLeave vetoes a switch the user asked for.); Changed func(i int) (Changed runs once a switch was taken.); Closed func(i int) (Closed runs with the tab the user asked to close.); Added func() (Added runs when the add button was taken.); Close, Add, More string (Close, Add and More name the operation buttons.)		
 T	navigation	TabItem	Label string (Label names the tab and is its accessible name.); Icon string (Icon is a kebab icon name before the label.); Badge string (Badge counts beside the label.); Tooltip string (Tooltip is the hover text; Label when blank.); Disabled bool (Disabled keeps the tab out of reach.); NoClose bool (NoClose leaves this tab without a close button.)		
 T	navigation	TabJustify	uint8		
 T	navigation	TabLook	uint8		
@@ -3595,6 +3764,7 @@ T	overlay	EmojiGroup	Title string; Emoji []Emoji
 T	overlay	EmojiPickerOptions	Empty string (Empty shows when search finds nothing.)		
 T	overlay	Feature	Icon, Title, Text string		
 T	overlay	FeedbackWidgetOptions	Label, Title, Placeholder, Send string		
+T	overlay	FloatingDialogOptions	Close string (Close names the close button.); Width float32 (Width is the panel width; the theme's cap when zero.); MaxHeight float32 (MaxHeight caps the body; the theme's when zero.)		
 T	overlay	FloatingPanelOptions	Height float32 (Height is the area's height; zero gives the default.)		
 T	overlay	FullscreenModalOptions	Close string (Close names the close button.)		
 T	overlay	InspectorOptions	Close string (Close names the close button.)		
@@ -3603,7 +3773,7 @@ T	overlay	LockOverlayOptions	Text, Unlock string
 T	overlay	MentionMenuOptions	Empty string (Empty shows when no one matches.)		
 T	overlay	MenuItem	Label, Icon, Keys, Group string; Disabled bool		
 T	overlay	MiniPlayerOptions	Play, Pause string		
-T	overlay	ModalOptions	Close string (Close names the close button.); Width float32 (Width is the panel's cap; the theme's when zero.); Confirm string (Confirm labels the dialog's action button.); Danger bool (Danger paints that button in the danger tone.); Confirmed func() (Confirmed runs when that button closes the dialog.); Footer func() (Footer replaces the default button row.)		
+T	overlay	ModalOptions	Close string (Close names the close button.); Width float32 (Width is the panel's cap; the theme's when zero.); Confirm string (Confirm labels the dialog's action button.); Danger bool (Danger paints that button in the danger tone.); Confirmed func() (Confirmed runs when that button closes the dialog.); Footer func() (Footer replaces the default button row.); KeepOpen bool (KeepOpen holds the dialog up when a click on the dim would put it)		
 T	overlay	Notice	Title, Text string; Unread bool		
 T	overlay	NoticeGroup	Title string; Notices []Notice		
 T	overlay	NotificationPanelOptions	Empty string (Empty shows when there are no notices.)		
@@ -3792,15 +3962,28 @@ T	shop	VariantsOptions	Color, Size, Stock string
 T	shop	WishlistOptions	Save, Saved string		
 T	smithchart	Arc	CX, CY, R float64; From, To float64		
 T	smithchart	Circle	CX, CY, R float64		
+T	smithchart	Density	int		
 T	smithchart	Gamma	Re, Im float64		
-T	smithchart	Grid	Resistance []float64 (Resistance and Reactance are the values each family is drawn for, in); Reactance []float64		
-T	smithchart	Labels	Rings bool (Rings writes the wavelengths toward the generator round the edge, and); RimLoad bool (RimLoad adds the second column of the same scale, the wavelengths); RimDegrees bool; Resistance bool (Resistance numbers each ring where it crosses the axis, and); Reactance bool; FineGrid bool (FineGrid is the one thing in here that writes no figure: the dense net)		
-T	smithchart	Palette	Disk ui.Color (Disk is the face of the chart and Edge the rim it stops at.); Edge ui.Color; Ring ui.Color (Ring is the grid's own line and Axis the real axis drawn over it,); Axis ui.Color; Fine ui.Color (Fine is the dense net drawn under the named grid, paler than it so); Tick ui.Color (Tick is the rim's scale and Text the figures that name the rings.); Text ui.Color; Small ui.Color; Trace ui.Color (Trace is a measurement's line and Mark the point on it. Readout is); Mark ui.Color; Readout ui.Color; VSWR ui.Color; RingWidth float32 (Measures, in DIPs.); EdgeWidth float32; TraceWidth float32; MarkWidth float32; TickWidth float32; FineWidth float32; TextSize float32 (TextSize numbers the rings and Small the rim's scale, whose figures); SmallSize float32; Dot float32 (Dot is how large a point's mark is across.); RimTick float32 (RimTick and RimTickMajor are how far the rim's marks reach past the); RimTickMajor float32; RimReach float32 (RimReach is how far the first column of the rim's numbers is written); RimGap float32		
+T	smithchart	Grid	Density Density (Density picks the ladder each family is drawn with, for a caller that); Resistance []float64 (Resistance and Reactance are the values each family is drawn for, in); Reactance []float64; Admittance bool (Admittance draws the conductance and susceptance net over the); AdmittanceDensity Density; Conductance []float64 (Conductance and Susceptance are the values the second net's two families are); Susceptance []float64; Thin bool (Thin cuts the crowded ends out of every ladder the chart draws, the named)		
+T	smithchart	Labels	Rings bool (Rings writes the wavelengths toward the generator round the edge, and); RimLoad bool (RimLoad adds the second column of the same scale, the wavelengths); RimDegrees bool; Resistance bool (Resistance numbers each ring where it crosses the axis, and); Reactance bool; Conductance bool (Conductance and Susceptance number the second net's rings and arcs, in); Susceptance bool; FineGrid bool (FineGrid is the one thing in here that writes no figure: the dense net); Axis bool (Axis is the line of no reactance, drawn from the short circuit to the); Coordinates bool (Coordinates squares the disk with the other coordinate line: the places); Quality bool (Quality rings the disk with the arcs of equal Q, each through the short); StandingWave bool (StandingWave lays the voltage of the standing wave along the axis, the)		
+T	smithchart	MatchAdvice	Status MatchStatus; Message string; Load Z; Solutions []MatchSolution; Qualitative []string		
+T	smithchart	MatchElementKind	string		
+T	smithchart	MatchOptions	Topologies []MatchTopology; QDelta float64; PathSamples int		
+T	smithchart	MatchSolution	ID string; Topology MatchTopology; Title string; Steps []MatchStep; PathHint string; DesignQ float64; Waypoints []Z; Score float64		
+T	smithchart	MatchStatus	string		
+T	smithchart	MatchStep	Kind MatchElementKind; Normalized float64; Henry float64; Farad float64; HaveHenry bool; HaveFarad bool; Label string; SmithHint string		
+T	smithchart	MatchTopology	string		
+T	smithchart	Palette	Disk ui.Color (Disk is the face of the chart and Edge the rim it stops at.); Edge ui.Color; Ring ui.Color (Ring is the grid's own line and Axis the real axis drawn over it,); Axis ui.Color; Fine ui.Color (Fine is the dense net drawn under the named grid, paler than it so); Tick ui.Color (Tick is the rim's scale and Text the figures that name the rings.); Text ui.Color; Small ui.Color; Trace ui.Color (Trace is a measurement's line and Mark the point on it. Readout is); Mark ui.Color; Readout ui.Color; VSWR ui.Color; Match ui.Color (Match is the path from a pinned load to the centre along a match network,); Admittance ui.Color (Admittance is the second net's line: the conductance and susceptance); Quality ui.Color (Quality is the arcs of equal Q, and Wave the standing wave laid along); Wave ui.Color; AdmittanceStyle Style (The three styles are how a chart tells its reference curves apart where a); VSWRStyle Style; QualityStyle Style; MatchStyle Style; RingWidth float32 (Measures, in DIPs.); EdgeWidth float32; TraceWidth float32; MarkWidth float32; TickWidth float32; FineWidth float32; AdmittanceWidth float32 (AdmittanceWidth is the second net's stroke. Left unsaid it is the impedance); TextSize float32 (TextSize numbers the rings and Small the rim's scale, whose figures); SmallSize float32; Dot float32 (Dot is how large a point's mark is across.); RimTick float32 (RimTick and RimTickMajor are how far the rim's marks reach past the); RimTickMajor float32; RimReach float32 (RimReach is how far the first column of the rim's numbers is written); RimGap float32; WaveReach float32 (WaveReach is how far the standing wave reaches off the axis, as a share)		
+T	smithchart	PictureOptions	Scheme Scheme (Scheme picks a fixed printed palette. Zero keeps the theme/default palette); LightPaper bool (LightPaper uses a white chart face and dark ink suited to print/PDF.); Scale float32 (Scale is device pixels per DIP; zero means 1.)		
 T	smithchart	Point	Z Z; Name string (Name is what the caller calls it, written beside it: the chart knows); Color ui.Color (Color is the dot's own, where the caller has one to keep; left out,); VSWR bool (VSWR rings the chart through the point, which is what makes a standing)		
-T	smithchart	Props	Grid Grid; Labels Labels; Points []Point; Traces []Trace; View *View (View is the app's own memory of the chart: the reading the pointer is); Palette *Palette (Palette is the chart's look; left out, it follows the window's theme.); Label string (Label names the chart to assistive technology, in the app's language,); Rotate float64 (Rotate turns the whole chart about its centre, in degrees, clockwise as); OnPick func( Z) (OnPick is called with the impedance the pointer let go of, or the one)		
+T	smithchart	Props	Grid Grid; Labels Labels; Points []Point; Traces []Trace; View *View (View is the app's own memory of the chart: the reading the pointer is); Palette *Palette (Palette is the chart's look; left out, it follows the window's theme.); Label string (Label names the chart to assistive technology, in the app's language,); Rotate float64 (Rotate turns the whole chart about its centre, in degrees, clockwise as); Scale float64 (Scale is how much of the box the disk is given: one, or nothing said,); Snap Snap (Snap says what the pointer is pulled onto: the sweep it is passing over,); OnPick func( Z) (OnPick is called with the impedance the pointer let go of, or the one); ReferenceZ0 float64 (ReferenceZ0 is the system impedance in ohms. When positive it is written)		
 T	smithchart	RimMark	Angle float64; Label string		
-T	smithchart	Trace	Name string; Points []Z; Color ui.Color		
-T	smithchart	View	Picked Z (Picked is where the pointer or the keys last put the reading, and); Shown bool; gamma Gamma; held bool; disk disk; keys ui.Handle		
+T	smithchart	Scheme	uint8		
+T	smithchart	Snap	Trace bool (Trace pulls the pointer onto the sweep it is passing over, at a place on); Grid bool (Grid pulls the pointer onto the crossing of two named curves, which is)		
+T	smithchart	Style	uint8		
+T	smithchart	Trace	Name string; Points []Z; Color ui.Color; Style Style; FreqHz []float64 (FreqHz gives each point's frequency (Hz). When FreqGradient is set and); FreqGradient bool (FreqGradient tints the sweep along FreqHz.); Arrows bool (Arrows draws direction chevrons along the sweep.); ArrowEvery int (ArrowEvery is how many segments between arrows; zero means about eight per sweep.)		
+T	smithchart	Trail	Max int (Max is how many points to keep; zero means smithTrailDefaultMax.); MinGap float64 (MinGap is the least |Δz| before another sample is kept; zero uses default.); MinInterval time.Duration (MinInterval is the shortest time between samples at the same place; zero); pts []Z; at time.Time		
+T	smithchart	View	Picked Z (Picked is where the pointer or the keys last put the reading, and); Shown bool; gamma Gamma; held bool; disk disk; pal Palette (pal is the look the last frame was painted with, kept beside the disk it); keys ui.Handle		
 T	smithchart	Z	R, X float64		
 T	social	Badge	ID, Name, Icon, Detail string		
 T	social	BookmarkOptions	Save, Saved string		
