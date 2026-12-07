@@ -14,8 +14,8 @@ type MentionMenuOptions struct {
 	Empty string
 }
 
-// MentionMenu pops people matching query under the caller's field.
-func MentionMenu(label string, field ui.Element, query string, people []string, chosen *int, open *bool, o MentionMenuOptions) ui.Element {
+// MentionMenu pops people matching the query binding under the caller's field.
+func MentionMenu(label string, field ui.Element, query func() string, people []string, chosen *int, open *bool, o MentionMenuOptions) ui.Element {
 	if label == "" || len(people) == 0 || chosen == nil || open == nil || *chosen < -1 || *chosen >= len(people) {
 		panic(fmt.Sprintf("overlay: MentionMenu %q needs people, a choice or -1, and open", label))
 	}
@@ -26,13 +26,15 @@ func MentionMenu(label string, field ui.Element, query string, people []string, 
 	}
 	def(&o.Empty, "No one found")
 	root := ui.Box()
-	suggest(root, field, label, query, len(people), func(i int) string { return people[i] }, func(int) string { return "user" }, open,
+	var openSig *ui.Signal[bool]
+	openSig = suggest(root, field, label, query, len(people), func(i int) string { return people[i] }, func(int) string { return "user" }, open,
 		func(i int) {
-			*chosen, *open = i, false
+			*chosen = i
+			openSig.Set(false)
 			root.SetChanged()
 			sound.Play(sound.Select)
 			kit.Log("MentionMenu", "chose", "index", i)
 		}, o.Empty)
-	moved(root, *open, "MentionMenu")
+	moved(openSig, "MentionMenu", nil, nil)
 	return root
 }

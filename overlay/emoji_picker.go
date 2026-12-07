@@ -21,13 +21,11 @@ type EmojiGroup struct {
 
 // EmojiPickerOptions tune an EmojiPicker.
 type EmojiPickerOptions struct {
-	// Empty shows when search finds nothing.
 	Empty string
 }
 
 // EmojiPicker is a searchable grid of emoji by group.
 func EmojiPicker(label string, groups []EmojiGroup, chosen *string, o EmojiPickerOptions) ui.Element {
-	c := ui.Current()
 	if label == "" || len(groups) == 0 || chosen == nil {
 		panic(fmt.Sprintf("overlay: EmojiPicker %q needs groups and a choice", label))
 	}
@@ -45,19 +43,14 @@ func EmojiPicker(label string, groups []EmojiGroup, chosen *string, o EmojiPicke
 		}
 	}
 	def(&o.Empty, "No emoji found")
-	t := c.Theme()
-	// TODO(mygo 1.0): .Width(t.Space(80)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Current().Theme()
+	query := ui.NewSignal("")
 	root := ui.Column().Style(style.Width(t.Space(80)), style.Gap(t.Space(2)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	query := ui.Local(root, "query", func() string { return "" })
 	shown := *chosen
-	root.Children(func() {
-		ui.SearchField(query).Label(label).Style(style.Width(style.Fill))
-		q := strings.ToLower(strings.TrimSpace(*query))
-		// TODO(mygo 1.0): .MaxHeight(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// The grid lists the groups that match, so it is rebuilt from the query
+	// instead of being laid out once at the first keystroke.
+	grid := func(q string) {
 		ui.ScrollView().Style(style.Width(style.Fill), style.MaxHeight(t.Space(64))).Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 				found := false
 				for g, grp := range groups {
@@ -71,30 +64,22 @@ func EmojiPicker(label string, groups []EmojiGroup, chosen *string, o EmojiPicke
 						continue
 					}
 					found = true
-					ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1))).Children(func() {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1))).Key(grp.Title).Children(func() {
 						kit.Muted(grp.Title).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.75)))
-						// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(style.Wrap(true), style.Gap(t.Space(0.5))).FocusGroup(ui.Horizontal).Children(func() {
 							for _, e := range hits {
-								b := kit.Press(ui.ButtonBase().Label(e.Name).Tooltip(e.Name).Style(style.Width(t.Space(9)), style.Height(t.Space(9))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius))).Key(e.Name)
-								// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-								bg := style.Palette.SurfaceHover.Alpha(unit(b.Hovered()))
-								if e.Char == shown {
-									bg = style.Palette.Accent.Alpha(0.16)
+								b := kit.Press(ui.ButtonBase().Label(e.Name).Tooltip(e.Name).Style(style.Width(t.Space(9)), style.Height(t.Space(9)), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius))).Key(e.Name)
+								bHot := wireHover(b)
+								bg := func() style.Color {
+									if e.Char == shown {
+										return style.Palette.Accent.Alpha(0.16)
+									}
+									return style.Palette.SurfaceHover.Alpha(unit(bHot.Get()))
 								}
-								// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-								// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-								b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return bg }, ui.Snappy).Get)).Children(func() {
-									// TODO(mygo 1.0): .FontSize(t.Rem(1.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-									glyph := ui.Text(e.Char).Style(style.FontSize(t.Rem(1.3)))
-									// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-									// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-									s := 1 + 0.2*glyph.AnimateTo("grow", unit(b.Hovered()), ui.Bouncy)
-									// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-									glyph.Style(style.ScaleX(s), style.ScaleY(s))
+								grow := ui.AnimateTo(func() float32 { return unit(bHot.Get()) }, ui.Bouncy)
+								b.Style(style.Background(ui.AnimateColorTo(bg, ui.Snappy).Get)).Children(func() {
+									ui.Text(e.Char).Style(style.FontSize(t.Rem(1.3)), style.ScaleX(func() float32 { return 1 + 0.2*grow.Get() }), style.ScaleY(func() float32 { return 1 + 0.2*grow.Get() }))
 								})
-								// TODO(mygo 1.0): this handler changes *chosen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 								b.OnClick(func() {
 									*chosen = e.Char
 									root.SetChanged()
@@ -103,15 +88,17 @@ func EmojiPicker(label string, groups []EmojiGroup, chosen *string, o EmojiPicke
 								})
 							}
 						})
-					}).Key(grp.Title)
+					})
 				}
 				if !found {
-					// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-					kit.Muted(c.Key("empty"), o.Empty).Style(style.Padding(t.Space(3))).Transition(kit.Enter)
+					kit.Muted(o.Empty).Style(style.Padding(t.Space(3)), kit.Enter).Key("empty")
 				}
 			})
 		})
+	}
+	root.Children(func() {
+		ui.SearchField(query).Label(label).Style(style.Width(style.Fill))
+		ui.DynamicOn(query.Get, func(raw string) { grid(strings.ToLower(strings.TrimSpace(raw))) })
 	})
 	return root
 }

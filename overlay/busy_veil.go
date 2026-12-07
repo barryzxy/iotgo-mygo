@@ -8,8 +8,11 @@ import (
 )
 
 // BusyVeil covers content with a spinner and message while busy.
-func BusyVeil(busy bool, message string, content func()) ui.Element {
+func BusyVeil(busy *ui.Signal[bool], message string, content func()) ui.Element {
 	c := ui.Current()
+	if busy == nil {
+		panic("overlay: BusyVeil needs busy")
+	}
 	if message == "" || content == nil {
 		panic("overlay: BusyVeil needs a message and content")
 	}
@@ -25,6 +28,6 @@ func BusyVeil(busy bool, message string, content func()) ui.Element {
 			ui.Text(message).Style(s.TextColor(s.Palette.TextMuted))
 		})
 	})
-	moved(root, busy, "BusyVeil")
+	moved(busy, "BusyVeil", nil, nil)
 	return root
 }

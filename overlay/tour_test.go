@@ -22,12 +22,10 @@ func TestTour(t *testing.T) {
 	steps := []TourStep{{"Name it", "Type a name."}, {"Save it", "Keep your work."}}
 	tt := ui.NewTester(func() {
 		ui.Column().Style(style.Padding(40), style.Gap(200)).Children(func() {
-			a := ui.ButtonBase().Label("Name field").Size(120, 32)
-			b := ui.ButtonBase().Label("Save button").Size(120, 32)
+			a := ui.ButtonBase().Label("Name field").Style(style.Width(120), style.Height(32))
+			b := ui.ButtonBase().Label("Save button").Style(style.Width(120), style.Height(32))
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if Tour("Intro", []ui.Element{a, b}, steps, &step, &open, TourOptions{}).Changed() {
-				changed++
-			}
+			Tour("Intro", []ui.Element{a, b}, steps, &step, &open, TourOptions{}).OnChange(func() { changed++ })
 		})
 	}, 600, 600)
 	settles(t, tt, "Tour")
@@ -36,8 +34,8 @@ func TestTour(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "Next")
-	if step != 1 || !tt.FramePending() {
-		t.Fatalf("next: step %d, moving %v", step, tt.FramePending())
+	if step != 1 || !tt.FrameRequested() {
+		t.Fatalf("next: step %d, moving %v", step, tt.FrameRequested())
 	}
 	settles(t, tt, "next")
 	if lit(t, tt, "Name field") || !lit(t, tt, "Save button") {
@@ -67,7 +65,7 @@ func TestPreviewPane(t *testing.T) {
 	key = 2
 	tt.Frame()
 	// Texts leaves out the page fading away.
-	if !tt.HasText("Item 2") || !tt.FramePending() {
+	if !tt.HasText("Item 2") || !tt.FrameRequested() {
 		t.Fatalf("no cross-fade: %q", tt.Texts())
 	}
 	settles(t, tt, "cross-fade")

@@ -36,29 +36,24 @@ func SessionTimeout(deadline time.Time, open *bool, o SessionTimeoutOptions) (ro
 	left := deadline.Sub(now)
 	if *open && left <= 0 {
 		*open = false
-		root.SetChanged()
 		kit.Log("SessionTimeout", "expired")
 	}
 	secs := int64((left + time.Second - 1) / time.Second)
-	if *open {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(left - time.Duration(secs-1)*time.Second)
+	if *open && left > 0 {
+		c.After(left-time.Duration(secs-1)*time.Second, func() { root.SetChanged() })
 	}
 	shut := func(why string) {
 		*open = false
-		root.SetChanged()
 		sound.Play(sound.Tap)
 		kit.Log("SessionTimeout", why)
 	}
 	// TODO(mygo 1.0): Dismissed() is gone: overlays close by their open signal
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if dialog(open, t.Space(90), o.Title, nil, func() {
+	openSig := dialog(root, open, t.Space(90), o.Title, nil, func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-			clock := ui.Icon(icon.Must("timer")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Warning))
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-			clock.Style(s.Rotate(12 * (clock.Loop("tick", time.Second, ui.Bounce(ui.EaseInOut)) - 0.5)))
+			tick := ui.Loop(time.Second, ui.Bounce(ui.EaseInOut))
+			ui.Icon(icon.Must("timer")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx), s.TextColor(s.Palette.Warning), s.Rotate(func() float32 { return 12 * (tick.Get() - 0.5) }))
 			// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(o.Title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)))
 		})
@@ -74,11 +69,8 @@ func SessionTimeout(deadline time.Time, open *bool, o SessionTimeoutOptions) (ro
 				shut("stayed")
 			})
 		})
-	}).Dismissed() {
-		root.SetChanged()
-	}
-	if opened, _ := moved(root, *open, "SessionTimeout"); opened {
-		sound.Play(sound.Warning)
-	}
+	})
+	onClosed(openSig, func() { root.SetChanged() })
+	moved(openSig, "SessionTimeout", func() { sound.Play(sound.Warning) }, nil)
 	return root, stay, leave
 }

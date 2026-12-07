@@ -23,7 +23,8 @@ func Paywall(title, text string, o PaywallOptions, content func()) (root, upgrad
 	def(&o.Upgrade, "Upgrade")
 	t := c.Theme()
 	root = ui.Box()
-	cover(root, true, t.Space(1), content, func() {
+	// A paywall stays shut: only the upgrade path leaves it, so the flag holds.
+	cover(root, ui.NewSignal(true), t.Space(1), content, func() {
 		card(title, text, "sparkles", func() {
 			upgrade = primary(o.Upgrade, s.Palette.Accent, s.Palette.AccentText)
 			upgrade.OnClick(func() {

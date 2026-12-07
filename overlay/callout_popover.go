@@ -22,17 +22,16 @@ func CalloutPopover(anchor ui.Element, open *bool, tone feedback.Tone, title, te
 	t := c.Theme()
 	ink, glyph := toned(t, tone)
 	root := ui.Box()
+	openSig := hostOpen(root, open)
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if ui.PopoverBase(anchor, open, func(panel ui.Element) {
+	ui.PopoverBase(anchor, openSig, func(panel ui.Element) {
 		panel.Style(s.Margin(t.Space(2), 0, 0, 0)).Style(s.Origin(0.5, 0))
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(panel, s.Transform{Scale: 0.92}, 0)
 		// TODO(mygo 1.0): .Width(t.Space(76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(t.Space(76)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)}), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(title).Children(func() {
 			// TODO(mygo 1.0): .Width(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			edge := ui.Box().Style(s.Width(t.Space(1)), s.Height(s.Fill), s.Background(ink))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(edge, s.Transform{}, 120*time.Millisecond)
 			// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -48,11 +47,8 @@ func CalloutPopover(anchor ui.Element, open *bool, tone feedback.Tone, title, te
 				}
 			})
 		})
-	}).Dismissed() {
-		root.SetChanged()
-	}
-	if opened, _ := moved(root, *open, "CalloutPopover"); opened {
-		sound.Play(sound.Open)
-	}
+	})
+	onClosed(openSig, func() { root.SetChanged() })
+	moved(openSig, "CalloutPopover", func() { sound.Play(sound.Open) }, nil)
 	return root
 }

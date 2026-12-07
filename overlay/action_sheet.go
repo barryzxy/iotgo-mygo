@@ -31,18 +31,16 @@ func ActionSheet(title string, actions []MenuItem, chosen *int, open *bool, o Ac
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		return b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(b.Hovered())) }, ui.Snappy).Get))
+		rowHot := wireHover(b)
+		return b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(rowHot.Get())) }, ui.Snappy).Get))
 	}
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if side(open, title, bottom(), s.Transform{Y: t.Space(60)}, func() {
+	openSig := side(root, open, title, bottom(), s.Transform{Y: t.Space(60)}, func() {
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(title).Style(s.FontSize(t.Rem(0.8)), s.AlignSelf(s.Center))
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical).Children(func() {
 			for i, a := range actions {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				b := row(a.Label)
+				b := row(a.Label).Key(i)
 				b.Children(func() {
 					if a.Icon != "" {
 						ui.Icon(icon.Must(a.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
@@ -66,9 +64,7 @@ func ActionSheet(title string, actions []MenuItem, chosen *int, open *bool, o Ac
 			root.SetChanged()
 			sound.Play(sound.Close)
 		})
-	}) {
-		root.SetChanged()
-	}
-	moved(root, *open, "ActionSheet")
+	}, func() { root.SetChanged() })
+	moved(openSig, "ActionSheet", nil, nil)
 	return root
 }

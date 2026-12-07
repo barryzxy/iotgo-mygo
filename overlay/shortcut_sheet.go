@@ -50,11 +50,10 @@ func ShortcutSheet(title string, groups []ShortcutGroup, open *bool, o ShortcutS
 	root := ui.Box()
 	// TODO(mygo 1.0): Dismissed() is gone: overlays close by their open signal
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if dialog(open, t.Space(150), title, nil, func() {
+	openSig := dialog(root, open, t.Space(150), title, nil, func() {
 		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		heading(title, o.Close).OnClick(func() {
 			*open = false
-			root.SetChanged()
 		})
 		// TODO(mygo 1.0): .MaxHeight(t.Space(110)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.ScrollView().Style(style.Width(style.Fill), style.MaxHeight(t.Space(110))).Children(func() {
@@ -62,7 +61,6 @@ func ShortcutSheet(title string, groups []ShortcutGroup, open *bool, o ShortcutS
 			ui.Row().Style(style.Width(style.Fill), style.Wrap(true), style.Gap(t.Space(6))).Children(func() {
 				for g, grp := range groups {
 					col := ui.Column().Style(style.Width(t.Space(60)), style.Gap(t.Space(2))).Key(g)
-					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 					kit.Arrive(col, style.Transform{Y: t.Space(2)}, time.Duration(g)*40*time.Millisecond).Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Muted(grp.Title).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.75)))
@@ -72,7 +70,7 @@ func ShortcutSheet(title string, groups []ShortcutGroup, open *bool, o ShortcutS
 								// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Row().Style(style.Gap(t.Space(1))).Children(func() {
 									for _, k := range s.Keys {
-										typography.Kbd(k, false)
+										typography.Kbd(k, nil)
 									}
 								})
 							}).Key(i)
@@ -81,14 +79,8 @@ func ShortcutSheet(title string, groups []ShortcutGroup, open *bool, o ShortcutS
 				}
 			})
 		})
-	}).Dismissed() {
-		root.SetChanged()
-	}
-	switch opened, closed := moved(root, *open, "ShortcutSheet"); {
-	case opened:
-		sound.Play(sound.Open)
-	case closed:
-		sound.Play(sound.Close)
-	}
+	})
+	onClosed(openSig, func() { root.SetChanged() })
+	moved(openSig, "ShortcutSheet", func() { sound.Play(sound.Open) }, func() { sound.Play(sound.Close) })
 	return root
 }

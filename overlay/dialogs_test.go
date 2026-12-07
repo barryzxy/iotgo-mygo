@@ -12,14 +12,12 @@ func TestModal(t *testing.T) {
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if Modal("Settings", &open, ModalOptions{}, func() { ui.Text("Body") }).Changed() {
-			changed++
-		}
+		Modal("Settings", &open, ModalOptions{}, func() { ui.Text("Body") }).OnChange(func() { changed++ })
 	}, 600, 400)
 	before := baseline()
 	open = true
 	tt.Frame()
-	if !tt.HasText("Body") || !tt.FramePending() {
+	if !tt.HasText("Body") || !tt.FrameRequested() {
 		t.Fatalf("did not scale in: %q", tt.Texts())
 	}
 	settles(t, tt, "Modal")
@@ -42,12 +40,8 @@ func TestConfirmAndDangerDialogs(t *testing.T) {
 	open, yes, changed := true, 0, 0
 	tt := ui.NewTester(func() {
 		root, confirm := ConfirmDialog("Publish?", "Everyone will see it.", &open, ConfirmDialogOptions{})
-		if root.Changed() {
-			changed++
-		}
-		if confirm.Clicked() {
-			yes++
-		}
+		root.OnChange(func() { changed++ })
+		confirm.OnClick(func() { yes++ })
 	}, 600, 400)
 	click(t, tt, "Confirm")
 	if open || yes != 1 {
@@ -75,9 +69,8 @@ func TestConfirmAndDangerDialogs(t *testing.T) {
 
 	open, yes = false, 0
 	td := ui.NewTester(func() {
-		if _, confirm := DangerDialog("Delete project?", "This cannot be undone.", &open, DangerDialogOptions{}); confirm.Clicked() {
-			yes++
-		}
+		_, confirm := DangerDialog("Delete project?", "This cannot be undone.", &open, DangerDialogOptions{})
+		confirm.OnClick(func() { yes++ })
 	}, 600, 400)
 	before = baseline()
 	open = true
@@ -92,9 +85,8 @@ func TestConfirmAndDangerDialogs(t *testing.T) {
 func TestPromptDialog(t *testing.T) {
 	value, open, changed := "old", false, 0
 	tt := ui.NewTester(func() {
-		if root, _ := PromptDialog("Rename", &value, &open, PromptDialogOptions{}); root.Changed() {
-			changed++
-		}
+		root, _ := PromptDialog("Rename", &value, &open, PromptDialogOptions{})
+		root.OnChange(func() { changed++ })
 	}, 600, 400)
 	open = true
 	tt.Frame()
@@ -135,7 +127,7 @@ func TestFullscreenModal(t *testing.T) {
 	before := baseline()
 	open = true
 	tt.Frame()
-	if !tt.HasText("Canvas") || !tt.FramePending() {
+	if !tt.HasText("Canvas") || !tt.FrameRequested() {
 		t.Fatalf("did not slide up: %q", tt.Texts())
 	}
 	settles(t, tt, "FullscreenModal")
@@ -154,14 +146,12 @@ func TestWhatsNew(t *testing.T) {
 	fs := []Feature{{"sparkles", "Themes", "Pick a look."}, {"zap", "Speed", "Twice as fast."}, {"bell", "Alerts", "Hear about it."}}
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if WhatsNew("What's new", fs, &page, &open, WhatsNewOptions{}).Changed() {
-			changed++
-		}
+		WhatsNew("What's new", fs, &page, &open, WhatsNewOptions{}).OnChange(func() { changed++ })
 	}, 600, 400)
 	before := baseline()
 	click(t, tt, "Next")
-	if page != 1 || !tt.FramePending() {
-		t.Fatalf("page %d, sliding %v", page, tt.FramePending())
+	if page != 1 || !tt.FrameRequested() {
+		t.Fatalf("page %d, sliding %v", page, tt.FrameRequested())
 	}
 	click(t, tt, "Back")
 	click(t, tt, "Next")

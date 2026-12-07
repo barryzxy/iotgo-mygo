@@ -44,13 +44,10 @@ func Modal(title string, open *bool, o ModalOptions, content func()) ui.Element 
 	}
 	root := ui.Box()
 	var dimmed bool
-	// TODO(mygo 1.0): Dismissed() is gone: overlays close by their open signal
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if dialog(open, width, title, &dimmed, func() {
-		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	var openSig *ui.Signal[bool]
+	openSig = dialog(root, open, width, title, &dimmed, func() {
 		heading(title, o.Close).OnClick(func() {
-			*open = false
-			root.SetChanged()
+			openSig.Set(false)
 		})
 		content()
 		switch {
@@ -63,8 +60,7 @@ func Modal(title string, open *bool, o ModalOptions, content func()) ui.Element 
 			}
 			ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(func() {
 				primary(o.Confirm, tone, s.Palette.AccentText).OnClick(func() {
-					*open = false
-					root.SetChanged()
+					openSig.Set(false)
 					if o.Danger {
 						sound.Play(sound.Delete)
 					} else {
@@ -76,22 +72,15 @@ func Modal(title string, open *bool, o ModalOptions, content func()) ui.Element 
 				})
 			})
 		}
-	}).Dismissed() {
+	})
+	onClosed(openSig, func() {
 		if o.KeepOpen && dimmed {
-			// The kernel took the press on the dim as a close; putting *open back is
-			// how this frame says to keep one. Nothing is reported and no cue plays,
-			// because as far as this frame goes the dialog never went away. The
-			// Escape key is not that press, so it still puts the dialog away.
-			*open = true
+			dimmed = false
+			openSig.Set(true)
 		} else {
 			root.SetChanged()
 		}
-	}
-	switch opened, closed := moved(root, *open, "Modal"); {
-	case opened:
-		sound.Play(sound.Open)
-	case closed:
-		sound.Play(sound.Close)
-	}
+	})
+	wireMoved(openSig, "Modal")
 	return root
 }

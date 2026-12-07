@@ -16,10 +16,10 @@ func PopoverCard(anchor ui.Element, open *bool, content func()) ui.Element {
 	}
 	t := c.Theme()
 	root := ui.Box()
+	openSig := hostOpen(root, open)
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if ui.PopoverBase(anchor, open, func(panel ui.Element) {
+	ui.PopoverBase(anchor, openSig, func(panel ui.Element) {
 		panel.Style(s.Margin(t.Space(2.5), 0, 0, 0)).Style(s.Origin(0.5, 0))
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(panel, s.Transform{Scale: 0.9}, 0)
 		ui.Column().Style(s.Align(s.Center)).Children(func() {
 			// TODO(mygo 1.0): .Margin(-t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -31,11 +31,8 @@ func PopoverCard(anchor ui.Element, open *bool, content func()) ui.Element {
 			ui.Column().Style(s.Width(t.Space(72)), s.Padding(theme.InsetCard.Pad()), s.Gap(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 				Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Children(content)
 		})
-	}).Dismissed() {
-		root.SetChanged()
-	}
-	if opened, _ := moved(root, *open, "PopoverCard"); opened {
-		sound.Play(sound.Open)
-	}
+	})
+	onClosed(openSig, func() { root.SetChanged() })
+	moved(openSig, "PopoverCard", func() { sound.Play(sound.Open) }, nil)
 	return root
 }

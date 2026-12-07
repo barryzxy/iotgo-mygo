@@ -3,7 +3,6 @@ package overlay
 import (
 	"fmt"
 
-	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -35,21 +34,13 @@ func Drawer(title string, open *bool, o DrawerOptions, content func()) ui.Elemen
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		return ui.Column().Style(s.Width(w), s.Height(s.Fill), s.Padding(theme.InsetSection.Pad()), s.Gap(t.Space(3)))
 	}
-	if side(open, title, place, s.Transform{X: from}, func() {
-		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	var openSig *ui.Signal[bool]
+	openSig = side(root, open, title, place, s.Transform{X: from}, func() {
 		heading(title, o.Close).OnClick(func() {
-			*open = false
-			root.SetChanged()
+			openSig.Set(false)
 		})
 		content()
-	}) {
-		root.SetChanged()
-	}
-	switch opened, closed := moved(root, *open, "Drawer"); {
-	case opened:
-		sound.Play(sound.Open)
-	case closed:
-		sound.Play(sound.Close)
-	}
+	}, func() { root.SetChanged() })
+	wireMoved(openSig, "Drawer")
 	return root
 }

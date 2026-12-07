@@ -4,12 +4,13 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // formatTrigger is a caller-built trigger with a visible area to click.
 func formatTrigger() ui.Element {
-	return ui.ButtonBase().Label("Format").Size(100, 32).Children(func() {
+	return ui.ButtonBase().Label("Format").Style(style.Width(100), style.Height(32)).Children(func() {
 		ui.Text("Format")
 	})
 }

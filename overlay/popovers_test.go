@@ -14,15 +14,13 @@ func TestCalloutPopover(t *testing.T) {
 	th := ui.LightTheme()
 	open, changed := false, 0
 	tt := ui.NewTester(func() {
-		a := ui.ButtonBase().Label("Tip").Size(80, 32)
+		a := ui.ButtonBase().Label("Tip").Style(s.Width(80), s.Height(32))
 		// TODO(mygo 1.0): this handler changes open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		a.OnClick(func() {
 			open = !open
 		})
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if CalloutPopover(a, &open, feedback.ToneDanger, "Careful", "This cannot be undone.").Changed() {
-			changed++
-		}
+		CalloutPopover(a, &open, feedback.ToneDanger, "Careful", "This cannot be undone.").OnChange(func() { changed++ })
 	}, 500, 400)
 	before := baseline()
 	click(t, tt, "Tip")
@@ -67,14 +65,13 @@ func TestInfoPopover(t *testing.T) {
 func TestConfirmPopover(t *testing.T) {
 	open, yes := false, 0
 	tt := ui.NewTester(func() {
-		a := ui.ButtonBase().Label("Delete file").Size(120, 32)
+		a := ui.ButtonBase().Label("Delete file").Style(s.Width(120), s.Height(32))
 		// TODO(mygo 1.0): this handler changes open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		a.OnClick(func() {
 			open = !open
 		})
-		if _, y := ConfirmPopover(a, &open, ConfirmPopoverOptions{Question: "Delete it?"}); y.Clicked() {
-			yes++
-		}
+		_, y := ConfirmPopover(a, &open, ConfirmPopoverOptions{Question: "Delete it?"})
+		y.OnClick(func() { yes++ })
 	}, 500, 400)
 	before := baseline()
 	click(t, tt, "Delete file")
@@ -120,16 +117,24 @@ func TestSelectMenu(t *testing.T) {
 }
 
 func TestMentionMenu(t *testing.T) {
-	text, chosen, open := "", -1, false
-	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep text in a *ui.Signal and pass it
-		field := ui.TextInput(&text).Label("Message").Style(s.Width(300))
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if field.Changed() && strings.HasSuffix(text, "@") {
-			open = true
+	textSig := ui.NewSignal("")
+	chosen, open := -1, false
+	// The menu reads query as a binding, so typing moves its list.
+	query := func() string {
+		text := textSig.Get()
+		if i := strings.LastIndex(text, "@"); i >= 0 {
+			return text[i+1:]
 		}
-		q := text[strings.LastIndex(text, "@")+1:]
-		MentionMenu("People", field, q, []string{"Ada", "Adam", "Bob"}, &chosen, &open, MentionMenuOptions{})
+		return ""
+	}
+	tt := ui.NewTester(func() {
+		field := ui.TextInputBase(textSig).Label("Message").Style(s.Width(300))
+		field.OnChange(func() {
+			if strings.HasSuffix(textSig.Get(), "@") {
+				open = true
+			}
+		})
+		MentionMenu("People", field, query, []string{"Ada", "Adam", "Bob"}, &chosen, &open, MentionMenuOptions{})
 	}, 500, 400)
 	click(t, tt, "Message")
 	tt.Type("hi @")
@@ -154,42 +159,43 @@ func TestMentionMenu(t *testing.T) {
 	tt.Frame()
 	tt.Key(0, ui.KeyEscape)
 	tt.Frame()
-	if open || !strings.HasSuffix(text, " @") {
-		t.Errorf("Escape: open %v, text %q", open, text)
+	if open || !strings.HasSuffix(textSig.Get(), " @") {
+		t.Errorf("Escape: open %v, text %q", open, textSig.Get())
 	}
 }
 
 func TestSlashMenu(t *testing.T) {
-	text, chosen, open := "", -1, false
+	textSig := ui.NewSignal("")
+	chosen, open := -1, false
 	commands := []MenuItem{{"Heading", "heading", "", "", false}, {"Image", "image", "", "", false}, {"Table", "table", "", "", false}}
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep text in a *ui.Signal and pass it
-		field := ui.TextInput(&text).Label("Note").Style(s.Width(300))
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if field.Changed() && strings.HasPrefix(text, "/") {
-			open = true
-		}
-		SlashMenu("Blocks", field, strings.TrimPrefix(text, "/"), commands, &chosen, &open, SlashMenuOptions{})
+		field := ui.TextInputBase(textSig).Label("Note").Style(s.Width(300))
+		field.OnChange(func() {
+			if strings.HasPrefix(textSig.Get(), "/") {
+				open = true
+			}
+		})
+		SlashMenu("Blocks", field, func() string { return strings.TrimPrefix(textSig.Get(), "/") }, commands, &chosen, &open, SlashMenuOptions{})
 	}, 500, 400)
 	click(t, tt, "Note")
 	tt.Type("/ta")
 	tt.Frame()
 	r := find(t, tt, "Table")
 	// A press sliding off a row keeps typing here.
-	tt.Press(r.X+r.W/2, r.Y+r.H/2)
-	tt.Move(r.X+r.W/2, r.Y-40)
-	tt.Release(r.X+r.W/2, r.Y-40)
+	tt.Press(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y - 40})
+	tt.Release(ui.Point{X: r.X + r.W/2, Y: r.Y - 40})
 	tt.Frame()
 	tt.Type("b")
 	tt.Frame()
-	if text != "/tab" || !open {
-		t.Fatalf("slid-off press: text %q, open %v", text, open)
+	if textSig.Get() != "/tab" || !open {
+		t.Fatalf("slid-off press: text %q, open %v", textSig.Get(), open)
 	}
 	tt.Key(0, ui.KeyBackspace)
 	tt.Frame()
 	before := baseline()
 	r = find(t, tt, "Table")
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+	tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Frame()
 	if chosen != 2 || open {
 		t.Fatalf("click: chosen %d, open %v", chosen, open)
@@ -197,7 +203,7 @@ func TestSlashMenu(t *testing.T) {
 	cues(t, before, sound.Select)
 	tt.Type("x")
 	tt.Frame()
-	if text != "/tax" {
-		t.Errorf("the field lost focus to the menu: %q", text)
+	if textSig.Get() != "/tax" {
+		t.Errorf("the field lost focus to the menu: %q", textSig.Get())
 	}
 }

@@ -13,9 +13,7 @@ func TestAlertDialog(t *testing.T) {
 		root := AlertDialog("Keep this work?", "It is lost if you don't save.",
 			&open, AlertDialogOptions{Buttons: []string{"Discard", "Save"},
 				OnChosen: func(i int) { chosen = i }})
-		if root.Changed() {
-			changed++
-		}
+		root.OnChange(func() { changed++ })
 	}, 600, 400)
 	before := baseline()
 	click(t, tt, "Save")

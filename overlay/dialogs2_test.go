@@ -15,9 +15,7 @@ func TestShortcutSheet(t *testing.T) {
 	open, changed := false, 0
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if ShortcutSheet("Shortcuts", groups, &open, ShortcutSheetOptions{}).Changed() {
-			changed++
-		}
+		ShortcutSheet("Shortcuts", groups, &open, ShortcutSheetOptions{}).OnChange(func() { changed++ })
 	}, 700, 500)
 	before := baseline()
 	open = true
@@ -44,10 +42,8 @@ func TestStepDialog(t *testing.T) {
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if StepDialog("Checkout", []string{"Name", "Plan", "Pay"}, &step, &open, func(i int) { ui.Text(fmt.Sprint("Page ", i)) },
-			StepDialogOptions{Count: "Paso %d de %d"}).Changed() {
-			changed++
-		}
+		StepDialog("Checkout", []string{"Name", "Plan", "Pay"}, &step, &open, func(i int) { ui.Text(fmt.Sprint("Page ", i)) },
+			StepDialogOptions{Count: "Paso %d de %d"}).OnChange(func() { changed++ })
 	}, 600, 500)
 	settles(t, tt, "dialog")
 	if !tt.HasText("Paso 1 de 3") || !tt.HasText("Page 0") {
@@ -56,8 +52,8 @@ func TestStepDialog(t *testing.T) {
 	before := baseline()
 	click(t, tt, "Back")
 	click(t, tt, "Next")
-	if step != 1 || !tt.FramePending() {
-		t.Fatalf("Next: step %d, sliding %v", step, tt.FramePending())
+	if step != 1 || !tt.FrameRequested() {
+		t.Fatalf("Next: step %d, sliding %v", step, tt.FrameRequested())
 	}
 	settles(t, tt, "slide")
 	click(t, tt, "Next")
@@ -72,9 +68,8 @@ func TestStepDialog(t *testing.T) {
 func TestRenameDialog(t *testing.T) {
 	name, open, changed := "report.pdf", false, 0
 	tt := ui.NewTester(func() {
-		if root, _ := RenameDialog("Rename file", &name, &open, RenameDialogOptions{}); root.Changed() {
-			changed++
-		}
+		root, _ := RenameDialog("Rename file", &name, &open, RenameDialogOptions{})
+		root.OnChange(func() { changed++ })
 	}, 600, 400)
 	open = true
 	tt.Frame()
@@ -98,12 +93,8 @@ func TestSessionTimeout(t *testing.T) {
 	before := baseline()
 	tt := ui.NewTester(func() {
 		root, stay, _ := SessionTimeout(deadline, &open, SessionTimeoutOptions{})
-		if stay.Clicked() {
-			stays++
-		}
-		if root.Changed() {
-			changed++
-		}
+		stay.OnClick(func() { stays++ })
+		root.OnChange(func() { changed++ })
 	}, 600, 400)
 	if !tt.HasText("You will be signed out in 5 s.") {
 		t.Fatalf("start %q", tt.Texts())
@@ -117,7 +108,7 @@ func TestSessionTimeout(t *testing.T) {
 		t.Fatalf("stay: open %v, stays %d", open, stays)
 	}
 	cues(t, before, sound.Warning, sound.Tap)
-	deadline, open = tt.Now().Add(2*time.Second), true
+	deadline, open = time.Now().Add(2*time.Second), true
 	tt.Frame()
 	tt.Advance(3 * time.Second)
 	if open || changed != 2 {
@@ -132,9 +123,8 @@ func TestFeedbackWidget(t *testing.T) {
 	text, open, sent := "", false, 0
 	tt := ui.NewTester(func() {
 		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Justify(s.End), s.Padding(16)).Children(func() {
-			if _, send := FeedbackWidget(&text, &open, FeedbackWidgetOptions{}); send.Clicked() {
-				sent++
-			}
+			_, send := FeedbackWidget(&text, &open, FeedbackWidgetOptions{})
+			send.OnClick(func() { sent++ })
 		})
 	}, 600, 500)
 	before := baseline()
@@ -166,14 +156,12 @@ func TestAskReportsCloses(t *testing.T) {
 			} else {
 				root, _ = PromptDialog("Rename file", &value, &open, PromptDialogOptions{})
 			}
-			if root.Changed() {
-				changed++
-			}
+			root.OnChange(func() { changed++ })
 		}, 600, 400)
 		closes := []func(){
 			func() { click(t, tt, "Cancel") },
 			func() { tt.Key(0, ui.KeyEscape); tt.Frame() },
-			func() { tt.ClickAt(5, 5); tt.Frame() },
+			func() { tt.ClickAt(ui.Point{X: 5, Y: 5}); tt.Frame() },
 		}
 		for i, shut := range closes {
 			open = true

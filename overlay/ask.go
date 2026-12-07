@@ -14,8 +14,7 @@ import (
 // asking is how a one-line dialog reads and sends.
 type asking struct {
 	component, title, label, cancel, submit string
-	// rename selects the name's stem and needs a change.
-	rename bool
+	rename                                  bool
 }
 
 // ask is a one-line dialog submitting a draft.
@@ -23,48 +22,60 @@ func ask(a asking, value *string, open *bool) (root, send ui.Element) {
 	c := ui.Current()
 	t := c.Theme()
 	root = ui.Box()
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	draft := ui.Local(root, "draft", func() string { return *value })
-	was := ui.NewSignal[bool](false)
-	opening := *open && !was.Peek()
-	if opening {
-		*draft = *value
+	draft := ui.NewSignal(*value)
+	submitOK := func() bool {
+		d := strings.TrimSpace(draft.Peek())
+		return d != "" && (!a.rename || d != *value)
 	}
-	was.Set(*open)
-	// TODO(mygo 1.0): Dismissed() is gone: overlays close by their open signal
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if dialog(open, t.Space(100), a.title, nil, func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	doSubmit := func() {
+		*value = draft.Get()
+		root.SetChanged()
+		sound.Play(sound.Success)
+		kit.Log(a.component, "submitted", "length", len(*value))
+	}
+	openSig := dialog(root, open, t.Space(100), a.title, nil, func() {
 		ui.Text(a.title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)))
-		field := ui.TextInput(draft).Label(a.label).Style(s.Width(s.Fill)).AutoFocus()
-		if opening && a.rename {
-			end := utf8.RuneCountInString(*draft)
-			if dot := strings.LastIndex(*draft, "."); dot > 0 {
-				end = utf8.RuneCountInString((*draft)[:dot])
+		inp := ui.TextInputBase(draft)
+		inp.Label(a.label)
+		if a.rename {
+			// The selection marks the name being renamed, which is the host's
+			// value the draft starts from rather than whatever a cancelled
+			// session left behind.
+			end := utf8.RuneCountInString(*value)
+			if dot := strings.LastIndex(*value, "."); dot > 0 {
+				end = utf8.RuneCountInString((*value)[:dot])
 			}
-			field.SetTextSelection(0, end)
+			inp.SetTextSelection(0, end)
 		}
-		ok := strings.TrimSpace(*draft) != "" && (!a.rename || *draft != *value)
-		submitted := false
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		inp.AutoFocus()
+		inp.OnSubmit(func() {
+			if submitOK() {
+				*open = false
+				doSubmit()
+			}
+		})
+		inp.Style(s.Width(s.Fill))
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Justify(s.End)).Children(func() {
 			button.Ghost(a.cancel).OnClick(func() {
 				*open = false
-				root.SetChanged()
 			})
-			send = primary(a.submit, s.Palette.Accent, s.Palette.AccentText).Disabled(!ok)
-			// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-			submitted = ok && (send.Clicked() || field.Submitted())
+			send = primary(a.submit, s.Palette.Accent, s.Palette.AccentText).Disabled(func() bool { return !submitOK() })
+			send.OnClick(func() {
+				if submitOK() {
+					*open = false
+					doSubmit()
+				}
+			})
 		})
-		if submitted {
-			*value, *open = *draft, false
-			root.SetChanged()
-			sound.Play(sound.Success)
-			kit.Log(a.component, "submitted", "length", len(*value))
+	})
+	// Each opening starts from what the host holds now: the draft is the dialog's
+	// own, so a cancelled session never leaks into the next one.
+	ui.Watch(openSig.Get, func(v, _ bool) {
+		if v {
+			draft.Set(*value)
 		}
-	}).Dismissed() {
-		root.SetChanged()
-	}
-	moved(root, *open, a.component)
+	})
+	onClosed(openSig, func() { root.SetChanged() })
+	moved(openSig, a.component, nil, nil)
 	return root, send
 }

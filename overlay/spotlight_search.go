@@ -17,13 +17,11 @@ type ResultGroup struct {
 
 // SpotlightSearchOptions tune a SpotlightSearch.
 type SpotlightSearchOptions struct {
-	// Empty shows when nothing matches.
 	Empty string
 }
 
 // SpotlightSearch is a large centered search with grouped results.
 func SpotlightSearch(label string, groups []ResultGroup, chosen *[2]int, open *bool, o SpotlightSearchOptions) ui.Element {
-	c := ui.Current()
 	if label == "" || len(groups) == 0 || chosen == nil || open == nil {
 		panic(fmt.Sprintf("overlay: SpotlightSearch %q needs groups, a choice and open", label))
 	}
@@ -37,24 +35,22 @@ func SpotlightSearch(label string, groups []ResultGroup, chosen *[2]int, open *b
 		}
 	}
 	def(&o.Empty, "No results")
-	t := c.Theme()
+	t := ui.Current().Theme()
 	root := ui.Box()
-	query := searchText(root, *open)
-	// TODO(mygo 1.0): Dismissed() is gone: overlays close by their open signal
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if dialog(open, t.Space(150), label, nil, func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(1.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		field := ui.SearchField(query).Label(label).Style(s.Width(s.Fill), s.FontSize(t.Rem(1.3)))
-		results(root, field, *query, len(flat), func(i int) string { return groups[flat[i][0]].Results[flat[i][1]] },
+	openSig := hostOpen(root, open)
+	st := newSearchState(openSig, nil)
+	openSigDialog := dialog(root, open, t.Space(150), label, nil, func() {
+		field := ui.SearchField(st.q)
+		field.Label(label).Style(s.Width(s.Fill), s.FontSize(t.Rem(1.3)))
+		results(root, field, st, len(flat), func(i int) string { return groups[flat[i][0]].Results[flat[i][1]] },
 			func(i int) string { return groups[flat[i][0]].Title }, nil, func(i int) {
-				*chosen, *open = flat[i], false
-				root.SetChanged()
+				*chosen = flat[i]
+				openSig.Set(false)
 				sound.Play(sound.Select)
 				kit.Log("SpotlightSearch", "chose", "group", flat[i][0], "index", flat[i][1])
 			}, o.Empty, nil)
-	}).Dismissed() {
-		root.SetChanged()
-	}
-	moved(root, *open, "SpotlightSearch")
+	})
+	onClosed(openSigDialog, func() { root.SetChanged() })
+	moved(openSig, "SpotlightSearch", nil, nil)
 	return root
 }

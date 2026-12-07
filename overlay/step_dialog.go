@@ -42,7 +42,7 @@ func StepDialog(title string, steps []string, step *int, open *bool, page func(i
 	}
 	// TODO(mygo 1.0): Dismissed() is gone: overlays close by their open signal
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if dialog(open, t.Space(110), title, nil, func() {
+	openSig := dialog(root, open, t.Space(110), title, nil, func() {
 		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(title).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(1.1)))
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -82,14 +82,12 @@ func StepDialog(title string, steps []string, step *int, open *bool, page func(i
 			// TODO(mygo 1.0): primary no longer takes a context: give the key to the element it makes with .Key
 			primary(o.Done, style.Palette.Accent, style.Palette.AccentText).OnClick(func() {
 				*open = false
-				root.SetChanged()
 				sound.Play(sound.Tick)
 				kit.Log("StepDialog", "done")
 			})
 		})
-	}).Dismissed() {
-		root.SetChanged()
-	}
-	moved(root, *open, "StepDialog")
+	})
+	onClosed(openSig, func() { root.SetChanged() })
+	moved(openSig, "StepDialog", nil, nil)
 	return root
 }

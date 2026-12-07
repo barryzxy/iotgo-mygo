@@ -13,21 +13,19 @@ func TestDrawer(t *testing.T) {
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if Drawer("Filters", &open, DrawerOptions{}, func() { ui.Text("Price") }).Changed() {
-			changed++
-		}
+		Drawer("Filters", &open, DrawerOptions{}, func() { ui.Text("Price") }).OnChange(func() { changed++ })
 	}, 800, 500)
 	before := baseline()
 	open = true
 	tt.Frame()
-	if !tt.HasText("Price") || !tt.FramePending() {
+	if !tt.HasText("Price") || !tt.FrameRequested() {
 		t.Fatalf("did not slide in: %q", tt.Texts())
 	}
 	settles(t, tt, "Drawer")
 	if r := find(t, tt, "Filters"); r.X < 400 {
 		t.Errorf("not at the end: %+v", r)
 	}
-	tt.ClickAt(40, 250)
+	tt.ClickAt(ui.Point{X: 40, Y: 250})
 	tt.Frame()
 	if open || changed != 1 {
 		t.Fatalf("outside click: open %v, changed %d", open, changed)
@@ -48,9 +46,7 @@ func TestBottomSheet(t *testing.T) {
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if BottomSheet("Details", &open, &snap, BottomSheetOptions{}, func() { ui.Text("Notes") }).Changed() {
-			changed++
-		}
+		BottomSheet("Details", &open, &snap, BottomSheetOptions{}, func() { ui.Text("Notes") }).OnChange(func() { changed++ })
 	}, 600, 700)
 	settles(t, tt, "BottomSheet")
 	low := find(t, tt, "Notes").Y
@@ -61,24 +57,24 @@ func TestBottomSheet(t *testing.T) {
 		t.Fatalf("Up: snap %d, notes at %v (was %v)", snap, find(t, tt, "Notes").Y, low)
 	}
 	r := find(t, tt, "Details")
-	tt.Press(r.X+r.W/2, r.Y+r.H/2)
+	tt.Press(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0)
 	for i := 1; i <= 8; i++ {
 		tt.Advance(16 * time.Millisecond)
-		tt.Move(r.X+r.W/2, r.Y+r.H/2+float32(i)*15)
+		tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2 + float32(i)*15})
 	}
 	tt.Advance(300 * time.Millisecond)
-	tt.Release(r.X+r.W/2, r.Y+r.H/2+120)
+	tt.Release(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2 + 120})
 	settles(t, tt, "dragged down")
 	if snap != 0 || !open {
 		t.Fatalf("drag: snap %d, open %v", snap, open)
 	}
 	r = find(t, tt, "Details")
-	tt.Press(r.X+r.W/2, r.Y+r.H/2)
+	tt.Press(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0)
 	for i := 1; i <= 8; i++ {
 		tt.Advance(16 * time.Millisecond)
-		tt.Move(r.X+r.W/2, r.Y+r.H/2+float32(i)*40)
+		tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2 + float32(i)*40})
 	}
-	tt.Release(r.X+r.W/2, r.Y+r.H/2+320)
+	tt.Release(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2 + 320})
 	settles(t, tt, "dragged away")
 	if open || changed != 3 {
 		t.Errorf("close: open %v, changed %d", open, changed)
@@ -98,7 +94,7 @@ func TestTopSheet(t *testing.T) {
 	before := baseline()
 	open = true
 	tt.Frame()
-	if !tt.HasText("Query") || !tt.FramePending() {
+	if !tt.HasText("Query") || !tt.FrameRequested() {
 		t.Fatalf("did not drop: %q", tt.Texts())
 	}
 	settles(t, tt, "TopSheet")
@@ -119,14 +115,12 @@ func TestInspector(t *testing.T) {
 	tt := ui.NewTester(func() {
 		ui.Text("Canvas")
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Inspector("Layer", props, &open, InspectorOptions{}).Changed() {
-			changed++
-		}
+		Inspector("Layer", props, &open, InspectorOptions{}).OnChange(func() { changed++ })
 	}, 800, 500)
 	before := baseline()
 	open = true
 	tt.Frame()
-	if !tt.HasText("240") || !tt.FramePending() {
+	if !tt.HasText("240") || !tt.FrameRequested() {
 		t.Fatalf("did not slide in: %q", tt.Texts())
 	}
 	settles(t, tt, "Inspector")

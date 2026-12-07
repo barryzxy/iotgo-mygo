@@ -51,18 +51,16 @@ func NotificationPanel(label string, groups []NoticeGroup, open *bool, o Notific
 	def(&o.Empty, "You're all caught up")
 	t := c.Theme()
 	root := ui.Box().Style(s.AlignSelf(s.Start))
+	openSig := hostOpen(root, open)
 	root.Children(func() {
-		bell := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.Width(t.Space(9)), s.Height(t.Space(9))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).Expanded(*open)
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		bell.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(*open || bell.Hovered())) }, ui.Snappy).Get)).Children(func() {
+		bell := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.Width(t.Space(9)), s.Height(t.Space(9)), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).Expanded(openSig)
+		bellHot := wireHover(bell)
+		bell.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(openSig.Get() || bellHot.Get())) }, ui.Snappy).Get)).Children(func() {
 			ui.Icon(icon.Must("bell")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			if unread > 0 {
 				badge := ui.Box().Style(s.Position(s.Absolute), s.Top(t.Space(0.5)), s.InsetEnd(t.Space(0.5)), s.Padding(0, t.Space(1)), s.Radius(999), s.Background(s.Palette.
 					Danger), s.TextColor(s.Palette.
 					AccentText), s.FontSize(t.Rem(0.65))).Key("count")
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(badge, s.Transform{Scale: 0.4}, 0).Children(func() {
 					kit.Numeric(strconv.Itoa(unread)).Style(s.FontWeight(s.Bold)).ContentTransition(ui.ContentTransition{Numeric: true})
 				})
@@ -70,13 +68,12 @@ func NotificationPanel(label string, groups []NoticeGroup, open *bool, o Notific
 		})
 		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		bell.OnClick(func() {
-			*open = !*open
+			openSig.Set(!openSig.Get())
 			root.SetChanged()
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if ui.PopoverBase(bell, open, func(panel ui.Element) {
+		ui.PopoverBase(bell, openSig, func(panel ui.Element) {
 			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Width(t.Space(84))).Style(s.Padding(theme.InsetCard.Pad())).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(0.5, 0))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Children(func() {
@@ -107,12 +104,9 @@ func NotificationPanel(label string, groups []NoticeGroup, open *bool, o Notific
 					}
 				}
 			})
-		}).Dismissed() {
-			root.SetChanged()
-		}
+		})
+		onClosed(openSig, func() { root.SetChanged() })
 	})
-	if opened, _ := moved(root, *open, "NotificationPanel"); opened {
-		sound.Play(sound.Open)
-	}
+	moved(openSig, "NotificationPanel", func() { sound.Play(sound.Open) }, nil)
 	return root
 }

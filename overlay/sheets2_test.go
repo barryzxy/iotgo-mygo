@@ -5,17 +5,18 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // pull drags from a point in frame steps, then releases.
 func pull(tt *ui.Tester, x, y, dx, dy float32, steps int) {
-	tt.Press(x, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
 	for i := 1; i <= steps; i++ {
-		tt.Move(x+dx*float32(i)/float32(steps), y+dy*float32(i)/float32(steps))
+		tt.MoveTo(ui.Point{X: x + dx*float32(i)/float32(steps), Y: y + dy*float32(i)/float32(steps)})
 		tt.Advance(16 * time.Millisecond)
 	}
-	tt.Release(x+dx, y+dy)
+	tt.Release(ui.Point{X: x + dx, Y: y + dy})
 	tt.Frame()
 }
 
@@ -24,9 +25,7 @@ func TestShareSheet(t *testing.T) {
 	chosen, open, changed := -1, true, 0
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if ShareSheet("Share", "https://crychic.dev/a", targets, &chosen, &open, ShareSheetOptions{}).Changed() {
-			changed++
-		}
+		ShareSheet("Share", "https://crychic.dev/a", targets, &chosen, &open, ShareSheetOptions{}).OnChange(func() { changed++ })
 	}, 500, 500)
 	settles(t, tt, "sheet")
 	before := baseline()
@@ -76,11 +75,9 @@ func TestMiniPlayer(t *testing.T) {
 	playing, changed := false, 0
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if MiniPlayer("Song", "Band", &playing, 0.5, MiniPlayerOptions{}).Changed() {
-			changed++
-		}
+		MiniPlayer("Song", "Band", &playing, 0.5, MiniPlayerOptions{}).OnChange(func() { changed++ })
 	}, 400, 200)
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Fatal("no slide up")
 	}
 	settles(t, tt, "player")
@@ -110,9 +107,7 @@ func TestFloatingPanel(t *testing.T) {
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if FloatingPanel("Tools", &at, FloatingPanelOptions{Height: 300}, func() { ui.Text("Brush") }).Changed() {
-			changed++
-		}
+		FloatingPanel("Tools", &at, FloatingPanelOptions{Height: 300}, func() { ui.Text("Brush") }).OnChange(func() { changed++ })
 	}, 400, 300)
 	settles(t, tt, "panel")
 	r := find(t, tt, "Brush")
@@ -135,9 +130,7 @@ func TestPiPBox(t *testing.T) {
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if PiPBox("Call", &corner, PiPBoxOptions{Height: 300}, func() { ui.Text("Ada") }).Changed() {
-			changed++
-		}
+		PiPBox("Call", &corner, PiPBoxOptions{Height: 300}, func() { ui.Text("Ada") }).OnChange(func() { changed++ })
 	}, 400, 300)
 	settles(t, tt, "box")
 	before := baseline()
@@ -162,23 +155,19 @@ func TestSheetStack(t *testing.T) {
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if SheetStack(titles, &depth, func(i int) {
+		SheetStack(titles, &depth, func(i int) {
 			ui.Text(titles[i] + " body")
-			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-			if i+1 < len(titles) && ui.ButtonBase().Label("Deeper "+titles[i]).Size(120, 32).Clicked() {
-				depth++
-			}
-		}, SheetStackOptions{}).Changed() {
-			changed++
-		}
+			btn := ui.ButtonBase().Label("Deeper "+titles[i]).Style(style.Width(120), style.Height(32))
+			btn.OnClick(func() { depth++ })
+		}, SheetStackOptions{}).OnChange(func() { changed++ })
 	}, 500, 600)
 	before := baseline()
 	depth = 1
 	tt.Frame()
 	settles(t, tt, "first sheet")
 	click(t, tt, "Deeper Settings")
-	if depth != 2 || !tt.FramePending() {
-		t.Fatalf("push: depth %d, moving %v", depth, tt.FramePending())
+	if depth != 2 || !tt.FrameRequested() {
+		t.Fatalf("push: depth %d, moving %v", depth, tt.FrameRequested())
 	}
 	settles(t, tt, "second sheet")
 	if !tt.HasText("Account body") {

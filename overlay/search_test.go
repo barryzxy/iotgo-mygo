@@ -53,9 +53,7 @@ func TestSpotlightSearch(t *testing.T) {
 	chosen, open, changed := [2]int{-1, -1}, true, 0
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if SpotlightSearch("Search", groups, &chosen, &open, SpotlightSearchOptions{}).Changed() {
-			changed++
-		}
+		SpotlightSearch("Search", groups, &chosen, &open, SpotlightSearchOptions{}).OnChange(func() { changed++ })
 	}, 800, 600)
 	if !tt.HasText("Files") || !tt.HasText("People") {
 		t.Fatalf("groups %q", tt.Texts())
@@ -83,13 +81,11 @@ func TestLightbox(t *testing.T) {
 	at, open, changed := 0, true, 0
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Lightbox("Photos", imgs, []string{"Beach", "Hills"}, &at, &open, LightboxOptions{}).Changed() {
-			changed++
-		}
+		Lightbox("Photos", imgs, []string{"Beach", "Hills"}, &at, &open, LightboxOptions{}).OnChange(func() { changed++ })
 	}, 800, 600)
 	before := baseline()
 	click(t, tt, "Next")
-	if at != 1 || !tt.FramePending() || !tt.HasText("Hills") {
+	if at != 1 || !tt.FrameRequested() || !tt.HasText("Hills") {
 		t.Fatalf("next: at %d, %q", at, tt.Texts())
 	}
 	settles(t, tt, "slide")

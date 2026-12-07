@@ -5,12 +5,13 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // anchor is a toggle button for a test overlay.
 func anchor(label string, open *bool) ui.Element {
-	b := ui.ButtonBase().Label(label).Size(100, 32).Children(func() { ui.Text(label) })
+	b := ui.ButtonBase().Label(label).Style(style.Width(100), style.Height(32)).Children(func() { ui.Text(label) })
 	// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	b.OnClick(func() {
 		*open = !*open
@@ -24,13 +25,11 @@ func TestPopoverCardAndQuickView(t *testing.T) {
 		a := anchor("Info", &open)
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if PopoverCard(a, &open, func() { ui.Text("Details") }).Changed() {
-			changed++
-		}
+		PopoverCard(a, &open, func() { ui.Text("Details") }).OnChange(func() { changed++ })
 	}, 600, 400)
 	before := baseline()
 	click(t, tt, "Info")
-	if !tt.HasText("Details") || !tt.FramePending() {
+	if !tt.HasText("Details") || !tt.FrameRequested() {
 		t.Fatalf("did not scale in: %q", tt.Texts())
 	}
 	settles(t, tt, "PopoverCard")
@@ -60,29 +59,29 @@ func TestPopoverCardAndQuickView(t *testing.T) {
 
 func TestHoverCardAndRichTooltip(t *testing.T) {
 	tt := ui.NewTester(func() {
-		a := ui.Box().Label("Ada").Size(100, 32).Children(func() { ui.Text("Ada") })
+		a := ui.Box().Label("Ada").Style(style.Width(100), style.Height(32)).Children(func() { ui.Text("Ada") })
 		HoverCard("Profile", a, func() { ui.Text("Mathematician") })
 	}, 600, 400)
 	if tt.HasText("Mathematician") {
 		t.Fatal("shown before hover")
 	}
 	r := find(t, tt, "Ada")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Frame()
-	if !tt.HasText("Mathematician") || !tt.FramePending() {
+	if !tt.HasText("Mathematician") || !tt.FrameRequested() {
 		t.Fatalf("hover did not fade it in: %q", tt.Texts())
 	}
 	settles(t, tt, "HoverCard")
 	card := find(t, tt, "Profile")
 	// Cross the gap in steps, a frame apart.
 	for _, y := range []float32{r.Y + r.H + 2, r.Y + r.H + 5, card.Y + card.H/2} {
-		tt.Move(card.X+card.W/2, y)
+		tt.MoveTo(ui.Point{X: card.X + card.W/2, Y: y})
 		tt.Advance(16 * time.Millisecond)
 	}
 	if !tt.HasText("Mathematician") {
 		t.Fatal("left on its way into the card")
 	}
-	tt.Move(590, 390)
+	tt.MoveTo(ui.Point{X: 590, Y: 390})
 	tt.Frame()
 	if !tt.HasText("Mathematician") {
 		t.Fatal("went before its grace")
@@ -93,11 +92,11 @@ func TestHoverCardAndRichTooltip(t *testing.T) {
 	}
 
 	tr := ui.NewTester(func() {
-		a := ui.ButtonBase().Label("Share").Size(100, 32)
+		a := ui.ButtonBase().Label("Share").Style(style.Width(100), style.Height(32))
 		RichTooltip(a, "Share", "Send a link to others")
 	}, 600, 400)
 	r = find(t, tr, "Share")
-	tr.Move(r.X+r.W/2, r.Y+r.H/2)
+	tr.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tr.Advance(time.Second)
 	if !tr.HasText("Send a link to others") {
 		t.Fatalf("tip did not show: %q", tr.Texts())
@@ -109,11 +108,11 @@ func TestHoverCardAndRichTooltip(t *testing.T) {
 	panics(t, "no text", func() { render(func() { RichTooltip(ui.Box(), "x", "") }) })
 	// Most icon buttons have one line to say and no heading to put on it.
 	plain := ui.NewTester(func() {
-		a := ui.ButtonBase().Label("Fold").Size(100, 32)
+		a := ui.ButtonBase().Label("Fold").Style(style.Width(100), style.Height(32))
 		RichTooltip(a, "", "Fold the list away")
 	}, 600, 400)
 	r = find(t, plain, "Fold")
-	plain.Move(r.X+r.W/2, r.Y+r.H/2)
+	plain.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	plain.Advance(time.Second)
 	if !plain.HasText("Fold the list away") {
 		t.Fatalf("a tip with no title did not show: %q", plain.Texts())
@@ -128,13 +127,11 @@ func TestHoverCardAndRichTooltip(t *testing.T) {
 func TestCoachmark(t *testing.T) {
 	open, changed := true, 0
 	tt := ui.NewTester(func() {
-		a := ui.ButtonBase().Label("Export").Size(100, 32)
+		a := ui.ButtonBase().Label("Export").Style(style.Width(100), style.Height(32))
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Coachmark(a, "New: export", "Save as PDF here.", &open, CoachmarkOptions{}).Changed() {
-			changed++
-		}
+		Coachmark(a, "New: export", "Save as PDF here.", &open, CoachmarkOptions{}).OnChange(func() { changed++ })
 	}, 600, 400)
-	if !tt.HasText("Save as PDF here.") || !tt.FramePending() {
+	if !tt.HasText("Save as PDF here.") || !tt.FrameRequested() {
 		t.Fatalf("tip %q", tt.Texts())
 	}
 	before := baseline()
@@ -171,9 +168,7 @@ func TestMenuAndContextMenu(t *testing.T) {
 	list := []MenuItem{{"Rename", "pencil", "F2", "", false}, {"Delete", "trash-2", "", "", false}}
 	chosen, open, changed := -1, false, 0
 	tt := ui.NewTester(func() {
-		if Menu("Actions", list, &chosen, &open).Changed() {
-			changed++
-		}
+		Menu("Actions", list, &chosen, &open).OnChange(func() { changed++ })
 	}, 600, 400)
 	before := baseline()
 	click(t, tt, "Actions")
@@ -188,7 +183,7 @@ func TestMenuAndContextMenu(t *testing.T) {
 
 	chosen, open = -1, false
 	tc := ui.NewTester(func() {
-		target := ui.ButtonBase().Label("File").Size(120, 40)
+		target := ui.ButtonBase().Label("File").Style(style.Width(120), style.Height(40))
 		ContextMenu("File actions", target, list, &chosen, &open)
 	}, 600, 400)
 	before = baseline()

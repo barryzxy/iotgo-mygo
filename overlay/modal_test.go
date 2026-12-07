@@ -35,11 +35,9 @@ func TestModalConfirm(t *testing.T) {
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if Modal("Profile", &open, ModalOptions{Confirm: "Save", Confirmed: func() { done++ }}, func() {
+		Modal("Profile", &open, ModalOptions{Confirm: "Save", Confirmed: func() { done++ }}, func() {
 			ui.Text("Body")
-		}).Changed() {
-			changed++
-		}
+		}).OnChange(func() { changed++ })
 	}, 600, 400)
 	before := baseline()
 	open = true
@@ -91,9 +89,7 @@ func TestModalKeepOpen(t *testing.T) {
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if Modal("Draft", &open, ModalOptions{KeepOpen: true}, func() { ui.Text("Body") }).Changed() {
-			changed++
-		}
+		Modal("Draft", &open, ModalOptions{KeepOpen: true}, func() { ui.Text("Body") }).OnChange(func() { changed++ })
 	}, 600, 400)
 	before := baseline()
 	open = true
@@ -103,7 +99,7 @@ func TestModalKeepOpen(t *testing.T) {
 		t.Fatal("the panel is a dialog that assistive technology cannot name")
 	}
 	// A press on the dim asks nothing: the half-typed form stays up.
-	tt.ClickAt(10, 10)
+	tt.ClickAt(ui.Point{X: 10, Y: 10})
 	tt.Frame()
 	if !open || !tt.HasText("Body") || changed != 0 {
 		t.Fatalf("a press on the dim put a kept dialog away: open %v, changed %d", open, changed)

@@ -4,6 +4,7 @@ package overlay
 import (
 	"fmt"
 	"math"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/feedback"
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -14,16 +15,169 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// moved reports open turning on or off.
-func moved(root ui.Element, open bool, component string) (opened, closed bool) {
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	was := ui.NewSignal[bool](false)
-	opened, closed = open && !was.Peek(), !open && was.Peek()
-	was.Set(open)
-	if opened || closed {
-		kit.Log(component, "open", open)
+// ptrString mirrors host *string in a signal so bound widgets stay reactive.
+func ptrString(ptr *string) *ui.Signal[string] {
+	if ptr == nil {
+		panic("overlay: nil string state")
 	}
-	return opened, closed
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
+	return sig
+}
+
+// ptrPoint mirrors host *ui.Point in a signal for draggable panels.
+func ptrPoint(ptr *ui.Point) *ui.Signal[ui.Point] {
+	if ptr == nil {
+		panic("overlay: nil point")
+	}
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ ui.Point) { *ptr = v })
+	return sig
+}
+
+// ptrBool mirrors host *bool in a signal so bound widgets stay reactive.
+func ptrBool(ptr *bool) *ui.Signal[bool] {
+	if ptr == nil {
+		panic("overlay: nil bool state")
+	}
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
+	return sig
+}
+
+// pullHostOpen mirrors *open into openSig on the ui clock; DrawOver misses empty roots.
+func pullHostOpen(root ui.Element, open *bool, openSig *ui.Signal[bool]) {
+	if open == nil || openSig == nil {
+		return
+	}
+	c := ui.Current()
+	var tick func()
+	tick = func() {
+		if openSig.Peek() != *open {
+			openSig.Set(*open)
+		}
+		c.After(16*time.Millisecond, tick)
+	}
+	c.After(0, tick)
+}
+
+// bindOpen keeps openSig, *open, and root's OnChange aligned.
+func bindOpen(root ui.Element, open *bool, openSig *ui.Signal[bool]) {
+	root.Style(s.Width(s.Fill), s.Height(s.Fill))
+	pullHostOpen(root, open, openSig)
+}
+
+// hostOpen mirrors a host flag the host may well flip from its own handler: the
+// signal drives the widgets, and the ui-clock poll brings the host's writes
+// back. A view runs once now, so without the poll an overlay would never hear
+// the app decide to show it.
+func hostOpen(root ui.Element, open *bool) *ui.Signal[bool] {
+	if open == nil {
+		panic("overlay: nil open state")
+	}
+	openSig := ptrBool(open)
+	pullHostOpen(root, open, openSig)
+	return openSig
+}
+
+// hostInt mirrors a host *int the way hostOpen mirrors a flag: the signal drives
+// the widget, and the poll brings the host's own writes back in.
+func hostInt(root ui.Element, count *int) *ui.Signal[int] {
+	if count == nil {
+		panic("overlay: nil count state")
+	}
+	sig := ui.NewSignal(*count)
+	ui.Watch(sig.Get, func(v, _ int) { *count = v })
+	c := ui.Current()
+	var tick func()
+	tick = func() {
+		if sig.Peek() != *count {
+			sig.Set(*count)
+		}
+		c.After(16*time.Millisecond, tick)
+	}
+	c.After(0, tick)
+	return sig
+}
+
+// followHost watches what a view used to re-read every frame: a host
+// pointer, a box's size once layout settles. It runs apply when that moves.
+// Writing a signal from here is allowed, unlike in a body that runs once.
+func followHost[T comparable](get func() T, apply func(v, was T)) {
+	c := ui.Current()
+	seen := ui.NewSignal(get())
+	var tick func()
+	tick = func() {
+		if v := get(); v != seen.Peek() {
+			seen.Set(v)
+		}
+		c.After(16*time.Millisecond, tick)
+	}
+	c.After(0, tick)
+	ui.Watch(seen.Get, apply)
+}
+
+// wireHostChange notifies root when openSig transitions (user or host).
+func wireHostChange(root ui.Element, openSig *ui.Signal[bool]) {
+	ui.Watch(openSig.Get, func(v, was bool) {
+		if v != was {
+			root.SetChanged()
+		}
+	})
+}
+
+// wireMoved plays default open/close cues when openSig changes.
+func wireMoved(openSig *ui.Signal[bool], component string) {
+	ui.Watch(openSig.Get, func(v, was bool) {
+		switch {
+		case v && !was:
+			sound.Play(sound.Open)
+			kit.Log(component, "open", true)
+		case was && !v:
+			sound.Play(sound.Close)
+			kit.Log(component, "open", false)
+		}
+	})
+}
+
+// moved cues each way openSig moves and logs it, the 1.0 shape of the old
+// per-frame moved(root, *open, …) comparison. A nil cue stays silent: some
+// overlays only ever sound their opening. The first pass counts as a move from
+// closed, which is what the old ui.Local seed of false did.
+func moved(openSig *ui.Signal[bool], component string, onOpen, onClose func()) {
+	if openSig == nil {
+		return
+	}
+	ui.Watch(openSig.Get, func(v, was bool) {
+		switch {
+		case v && !was:
+			if onOpen != nil {
+				onOpen()
+			}
+			kit.Log(component, "open", true)
+		case was && !v:
+			if onClose != nil {
+				onClose()
+			}
+			kit.Log(component, "open", false)
+		}
+	})
+}
+
+// wireHover tracks pointer hover for animated styles.
+func wireHover(e ui.Element) *ui.Signal[bool] {
+	h := ui.NewSignal(false)
+	e.OnHover(h.Set)
+	return h
+}
+
+// onClosed runs fn when open transitions from true to false.
+func onClosed(open *ui.Signal[bool], fn func()) {
+	ui.Watch(open.Get, func(v, was bool) {
+		if was && !v {
+			fn()
+		}
+	})
 }
 
 // dialog shows a styled panel over a dim while open, under the name assistive
@@ -31,33 +185,28 @@ func moved(root ui.Element, open bool, component string) (opened, closed bool) {
 // away under a press on the dim: the kernel folds that press and the Escape
 // key into one dismissal, and a dialog holding a half-typed form tells the two
 // apart - the key puts a dialog away, the click need not.
-func dialog(open *bool, width float32, name string, dimmed *bool, body func()) ui.Element {
+func dialog(root ui.Element, open *bool, width float32, name string, dimmed *bool, body func()) *ui.Signal[bool] {
 	c := ui.Current()
 	t := c.Theme()
-	base := ui.DialogBase(open, func(backdrop, panel ui.Element) {
+	openSig := ptrBool(open)
+	bindOpen(root, open, openSig)
+	ui.DialogBase(openSig, func(backdrop, panel ui.Element) {
 		backdrop.OnClick(func() {
 			if dimmed != nil {
 				*dimmed = true
 			}
 		})
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(backdrop.Style(s.Background(kit.Shade(0.4))), s.Transform{}, 0)
 		panel.Style(s.Width(s.Fill)).Style(s.MaxWidth(width)).Style(s.Padding(theme.InsetSection.Pad())).Style(s.Radius(t.Radius * 1.5)).Style(s.Background(s.Palette.Background)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.24)}))
 		if name != "" {
 			panel.Label(name)
 		}
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
-		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Children(body)
 	})
-	// The dim press and the key are the dismissal no button sound covers: the
-	// panel came down without choosing anything, so it says so here. A caller
-	// holding dimmed judges that press itself, and sounds its own going away.
-	if base.Dismissed() && dimmed == nil {
-		sound.Play(sound.Close)
-	}
-	return base
+	// The kernel stays silent: every overlay picks its own cues through moved,
+	// as it did when the view ran per frame.
+	return openSig
 }
 
 // heading is a title row with a close button.
@@ -69,7 +218,8 @@ func heading(title, closeLabel string) (shut ui.Element) {
 		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)), s.Grow(1), s.SingleLine(true))
 		shut = kit.Press(ui.ButtonBase().Label(closeLabel).Tooltip(closeLabel).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)))
-		shut.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(shut.Hovered())) }, ui.Snappy).Get)).Children(func() {
+		shutHot := wireHover(shut)
+		shut.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(shutHot.Get())) }, ui.Snappy).Get)).Children(func() {
 			ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 		})
 	})
@@ -82,33 +232,32 @@ func primary(label string, tone, ink s.Color) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(2), t.Space(4)), s.Radius(t.Radius)))
-	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	return b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return tone.Mix(ink, 0.12*unit(b.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(ink)).
+	bHot := wireHover(b)
+	return b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return tone.Mix(ink, 0.12*unit(bHot.Get())) }, ui.Snappy).Get)).Style(s.TextColor(ink)).
 		Children(func() { ui.Text(label).Style(s.FontWeight(s.Bold), s.SingleLine(true)) })
 }
 
 // side runs an overlay panel with a backdrop while open.
-func side(open *bool, label string, place func(back ui.Element) ui.Element, from s.Transform, body func()) (closed bool) {
-	if !*open {
-		return false
-	}
-	ui.Overlay(func() {
-		back := ui.Row().Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Right(0), s.Bottom(0)).Modal()
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		kit.Arrive(back.Style(s.Background(kit.Shade(0.3))), s.Transform{}, 0)
-		back.Children(func() {
-			panel := place(back).Background(s.Palette.Background).Role(ui.RoleDialog).Label(label).Style(s.Shadow(s.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.24)}))
-			kit.Arrive(panel, from, 0).Children(body)
-			if panel.PressedOutside() || back.OverlayShortcut(0, ui.KeyEscape) {
-				*open, closed = false, true
-			}
+func side(root ui.Element, open *bool, label string, place func(back ui.Element) ui.Element, from s.Transform, body func(), onDismiss func()) *ui.Signal[bool] {
+	openSig := ptrBool(open)
+	bindOpen(root, open, openSig)
+	dismiss := func() { openSig.Set(false) }
+	ui.Show(openSig, func() {
+		ui.Overlay(func() {
+			back := ui.Row().Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Right(0), s.Bottom(0)).Modal()
+			back.OnShortcut(0, ui.KeyEscape, dismiss)
+			kit.Arrive(back.Style(s.Background(kit.Shade(0.3))), s.Transform{}, 0)
+			back.Children(func() {
+				panel := place(back).Style(s.Background(s.Palette.Background)).Role(ui.RoleDialog).Label(label).Style(s.Shadow(s.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.24)}))
+				panel.OnPressOutside(dismiss)
+				kit.Arrive(panel, from, 0).Children(body)
+			})
 		})
 	})
-	return closed
+	if onDismiss != nil {
+		onClosed(openSig, onDismiss)
+	}
+	return openSig
 }
 
 // bottom places a side panel on the window's bottom edge.
@@ -130,10 +279,8 @@ func quiet(label string) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius)))
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	return b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(b.Hovered())) }, ui.Snappy).Get)).
+	bHot := wireHover(b)
+	return b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(bHot.Get())) }, ui.Snappy).Get)).
 		Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 }
 
@@ -145,30 +292,36 @@ func entries(items []MenuItem, on int, pick func(i int)) {
 	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Column().Style(s.Width(t.Space(60)), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical).Children(func() {
 		for i, it := range items {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
 			if it.Group != "" && (i == 0 || items[i-1].Group != it.Group) {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(it.Group).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(600), s.Padding(t.Space(1), 0, 0, 0))
 			}
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			b := kit.Press(ui.ButtonBase().Label(it.Label).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius)).Checked(i == on))
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			bg := s.Palette.SurfaceHover.Alpha(unit(b.Hovered()))
-			if i == on {
-				bg = s.Palette.Accent.Alpha(0.12)
-			}
+			b := kit.Press(ui.ButtonBase().Label(it.Label).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius)).Checked(i == on)).Key(i)
+			bHot := wireHover(b)
 			ink := s.Palette.Text
 			if it.Disabled {
 				// A row that cannot run keeps its place and loses its colour: the
 				// menu says what the app can do, and shows which of it is out of
 				// reach right now rather than pretending the action never existed.
-				bg, ink = s.Palette.Surface, s.Palette.TextMuted.Alpha(0.6)
+				ink = s.Palette.TextMuted.Alpha(0.6)
+			}
+			// The row's colour follows the pointer, so it is read inside the
+			// binding rather than folded into a colour made once.
+			bg := func() s.Color {
+				switch {
+				case it.Disabled:
+					return s.Palette.Surface
+				case i == on:
+					return s.Palette.Accent.Alpha(0.12)
+				default:
+					return s.Palette.SurfaceHover.Alpha(unit(bHot.Get()))
+				}
 			}
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Disabled(it.Disabled).Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Children(func() {
+			b.Disabled(it.Disabled).Style(s.Background(ui.AnimateColorTo(bg, ui.Snappy).Get)).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				n := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
 				if it.Icon != "" {
@@ -256,16 +409,13 @@ func toned(t *ui.Theme, tone feedback.Tone) (s.Color, string) {
 	panic("overlay: unknown tone")
 }
 
-// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
-// opening focuses its bound field when open turns true.
-func opening(root ui.Element, open bool) *ui.Handle {
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	field := ui.Local(root, "field", func() ui.Handle { return ui.Handle{} })
-	asked := ui.NewSignal[bool](false)
-	if open && !asked.Peek() {
-		// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
-		field.Focus()
-	}
-	asked.Set(open)
-	return field
+// wireOpenFocus focuses field once each time open becomes true.
+func wireOpenFocus(open *ui.Signal[bool], field interface{ Focus(...ui.FocusOptions) }) {
+	asked := ui.NewSignal(false)
+	ui.Watch(open.Get, func(v, _ bool) {
+		if v && !asked.Peek() {
+			field.Focus()
+		}
+		asked.Set(v)
+	})
 }

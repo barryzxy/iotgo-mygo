@@ -13,12 +13,12 @@ func TestTourKeepsFocusInside(t *testing.T) {
 	steps := []TourStep{{"Name it", ""}, {"Save it", ""}}
 	tt := ui.NewTester(func() {
 		ui.Column().Style(s.Padding(40), s.Gap(200)).Children(func() {
-			a := ui.ButtonBase().Label("Name field").Size(120, 32)
+			a := ui.ButtonBase().Label("Name field").Style(s.Width(120), s.Height(32))
 			// TODO(mygo 1.0): this handler changes hits, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			a.OnClick(func() {
 				hits++
 			})
-			b := ui.ButtonBase().Label("Save button").Size(120, 32)
+			b := ui.ButtonBase().Label("Save button").Style(s.Width(120), s.Height(32))
 			Tour("Intro", []ui.Element{a, b}, steps, &step, &open, TourOptions{})
 		})
 	}, 600, 600)
@@ -49,16 +49,16 @@ func TestContextMenuStaysInWindow(t *testing.T) {
 	list := []MenuItem{{"Rename", "", "", "", false}, {"Delete", "", "", "", false}}
 	chosen, open := -1, false
 	tt := ui.NewTester(func() {
-		target := ui.ButtonBase().Label("Canvas").Size(600, 400)
+		target := ui.ButtonBase().Label("Canvas").Style(s.Width(600), s.Height(400))
 		ContextMenu("Canvas actions", target, list, &chosen, &open)
 	}, 600, 400)
-	tt.RightClickAt(590, 390)
+	tt.RightClickAt(ui.Point{X: 590, Y: 390})
 	settles(t, tt, "corner menu")
 	r := find(t, tt, "Canvas actions")
 	if r.X < 0 || r.Y < 0 || r.X+r.W > 600 || r.Y+r.H > 400 || r.W < 60 || r.H < 60 {
 		t.Fatalf("menu at %+v, not whole inside the window", r)
 	}
-	tt.RightClickAt(100, 100)
+	tt.RightClickAt(ui.Point{X: 100, Y: 100})
 	settles(t, tt, "moved menu")
 	if r := find(t, tt, "Canvas actions"); !open || r.X < 95 || r.X > 110 || r.Y < 95 || r.Y > 110 {
 		t.Fatalf("right click again: open %v, menu at %+v", open, r)

@@ -67,6 +67,7 @@ var migrated1_0 = map[string]bool{
 	"feedback": true, "choice": true, "diagram": true, "smithchart": true,
 	"motion": true,
 	"social": true,
+	"overlay": true,
 }
 
 // checkImports enforces downward imports between module packages.
