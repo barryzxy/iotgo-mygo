@@ -10,8 +10,8 @@ import (
 )
 
 // narrow puts a view in a 320-DIP column.
-func narrow(view func(c *ui.Context)) func(c *ui.Context) {
-	return padded(func() { ui.Column().Style(s.Width(320)).Children(func() { view() }) })
+func narrow(view func()) func() {
+	return padded(func() { ui.Column().Style(s.Width(320)).Children(view) })
 }
 
 func TestKeysStayInside(t *testing.T) {
@@ -21,18 +21,20 @@ func TestKeysStayInside(t *testing.T) {
 		}
 	}()
 	ui.Render(func() {
-		c := ui.Current()
 		ui.Column().Children(func() {
 			for i := range 2 {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
-				Providers([]string{"Google"}, new(string), ProvidersOptions{})
-				ui.Text("Footer")
+				idx := i
+				ui.Column().Key(idx).Children(func() {
+					Providers([]string{"Google"}, new(string), ProvidersOptions{})
+					ui.Text("Footer")
+				})
 			}
 			for i := range 2 {
-				c.Key(10 + i)
-				SignUp(&SignUpValue{}, SignUpOptions{})
-				ui.Text("Footer")
+				idx := 10 + i
+				ui.Column().Key(idx).Children(func() {
+					SignUp(&SignUpValue{}, SignUpOptions{})
+					ui.Text("Footer")
+				})
 			}
 		})
 	}, 600, 1200, 1)
@@ -83,13 +85,13 @@ func clear(t *testing.T, tt *ui.Tester, text, action string) {
 }
 
 func TestPlanBorderAnimates(t *testing.T) {
-	current, change := false, false
+	current, change := ui.NewSignal(false), false
 	plan := Plan{Name: "Studio", Price: "$24"}
 	tt := ui.NewTester(padded(func() { PlanCard(plan, current, &change, PlanCardOptions{}) }), 500, 400)
 	settles(t, tt)
-	current = true
+	current.Set(true)
 	tt.Frame()
-	if !tt.FramePending() {
+	if !tt.FrameRequested() && !tt.Animating() {
 		t.Error("current border snapped instead of animating")
 	}
 }

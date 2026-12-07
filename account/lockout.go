@@ -23,54 +23,60 @@ func Lockout(from, until time.Time, o LockoutOptions) ui.Element {
 	def(&o.Wait, "Try again in")
 	def(&o.Ready, "You can try again now")
 	t := c.Theme()
-	now := c.Now()
-	left := max(0, until.Sub(now))
-	// Whole seconds from Unix times: Sub saturates past 292 years.
-	secs := until.Unix() - now.Unix()
-	frac := time.Duration((until.Nanosecond() - now.Nanosecond() + 1e9) % 1e9)
-	if until.Nanosecond() > now.Nanosecond() {
-		secs++
-	}
-	secs = max(0, secs)
-	if left > 0 {
-		if frac == 0 {
-			frac = time.Second
-		}
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(min(left, frac+time.Millisecond))
-	}
 	total := until.Unix() - from.Unix()
-	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(6), t.Space(5)), s.Align(s.Center)).Role(ui.RoleStatus)
-	root.Children(func() {
-		locked := secs > 0
-		ink, mark := s.Palette.Danger, "lock"
-		if !locked {
-			ink, mark = s.Palette.Success, "lock-open"
+	secsLeft := func() int64 {
+		now := ui.Current().Now()
+		s := until.Unix() - now.Unix()
+		if until.Nanosecond() > now.Nanosecond() {
+			s++
 		}
-		halo := ui.Box().Style(s.Width(t.Space(16)), s.Height(t.Space(16))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.1)), s.TextColor(ink)).Key(locked)
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-		kit.Arrive(halo, s.Transform{Scale: 0.6, Rotate: -12}, 0).Children(func() { glyph(mark, 28) })
-		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Text(o.Title).Style(s.FontSize(t.Rem(1.1)), s.FontWeight(s.Bold), s.TextAlign(s.Center))
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		kit.Muted(o.Note).Style(s.FontSize(t.Rem(0.85)), s.Wrap(true), s.TextAlign(s.Center))
-		if !locked {
-			note("circle-check", o.Ready, s.Palette.Success).Key("ready")
+		return max(0, s)
+	}
+	secs := ui.NewSignal(secsLeft())
+	var schedule func()
+	schedule = func() {
+		cur := ui.Current()
+		left := secsLeft()
+		secs.Set(left)
+		root.SetChanged()
+		if left <= 0 {
 			return
 		}
-		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Muted(o.Wait).Style(s.FontSize(t.Rem(0.78)))
-			parts := fmt.Sprintf("%02d:%02d", secs/60%60, secs%60)
-			if secs >= 3600 {
-				parts = fmt.Sprintf("%d:%02d:%02d", secs/3600, secs/60%60, secs%60)
-			}
-			// TODO(mygo 1.0): .FontSize(t.Rem(1.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Numeric(parts).Style(s.FontSize(t.Rem(1.8)), s.FontWeight(s.Bold), s.Font("monospace"), s.NoShrink(true))
-			meter(float32(float64(secs)/float64(total)), s.Palette.Danger)
-		}).Key("wait")
+		step := time.Second
+		if time.Duration(left)*time.Second < step {
+			step = time.Duration(left) * time.Second
+		}
+		if step < time.Millisecond {
+			step = time.Millisecond
+		}
+		cur.After(step, func() { schedule() })
+	}
+	schedule()
+	root.Children(func() {
+		ui.Text(o.Title).Style(s.FontSize(t.Rem(1.1)), s.FontWeight(s.Bold), s.TextAlign(s.Center))
+		kit.Muted(o.Note).Style(s.FontSize(t.Rem(0.85)), s.Wrap(true), s.TextAlign(s.Center))
+		ui.Show(func() bool { return secs.Get() == 0 }, func() {
+			halo := ui.Box().Style(s.Width(t.Space(16)), s.Height(t.Space(16))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Success.Alpha(0.1)), s.TextColor(s.Palette.Success))
+			kit.Arrive(halo, s.Transform{Scale: 0.6, Rotate: -12}, 0).Children(func() { glyph("lock-open", 28) })
+			note("circle-check", o.Ready, s.Palette.Success).Key("ready")
+		})
+		ui.Show(func() bool { return secs.Get() > 0 }, func() {
+			halo := ui.Box().Style(s.Width(t.Space(16)), s.Height(t.Space(16))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Danger.Alpha(0.1)), s.TextColor(s.Palette.Danger))
+			kit.Arrive(halo, s.Transform{Scale: 0.6, Rotate: -12}, 0).Children(func() { glyph("lock", 28) })
+			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+				kit.Muted(o.Wait).Style(s.FontSize(t.Rem(0.78)))
+				kit.Numeric(func() string {
+					left := secs.Get()
+					parts := fmt.Sprintf("%02d:%02d", left/60%60, left%60)
+					if left >= 3600 {
+						parts = fmt.Sprintf("%d:%02d:%02d", left/3600, left/60%60, left%60)
+					}
+					return parts
+				}).Style(s.FontSize(t.Rem(1.8)), s.FontWeight(s.Bold), s.Font("monospace"), s.NoShrink(true))
+				meter(float32(float64(secs.Get())/float64(total)), s.Palette.Danger)
+			}).Key("wait")
+		})
 	})
 	return root
 }

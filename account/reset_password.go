@@ -68,10 +68,9 @@ func ResetPassword(value *ResetValue, o ResetPasswordOptions) (root, submit ui.E
 				text.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get))
 			})
 			confirm := field(o.Confirm, "lock-keyhole", &value.Confirm, true)
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if password.Changed() || confirm.Changed() {
-				root.SetChanged()
-			}
+			refresh := func() { root.SetChanged() }
+			password.OnChange(refresh)
+			confirm.OnChange(refresh)
 			if value.Confirm != "" && value.Confirm != value.Password {
 				note("circle-alert", o.Mismatch, style.Palette.Danger).Key("mismatch")
 			}

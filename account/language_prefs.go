@@ -31,15 +31,12 @@ func LanguagePrefs(languages []string, lang *string, regions []string, region *s
 	root := card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5))).Role(ui.RoleGroup)
 	root.Children(func() {
 		head("languages", o.Title, "")
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("language")
-		if picker(o.Language, "languages", languages, lang) {
-			root.SetChanged()
-		}
-		c.Key("region")
-		if picker(o.Region, "globe", regions, region) {
-			root.SetChanged()
-		}
+		ui.Column().Key("language").Children(func() {
+			picker(o.Language, "languages", languages, lang, func() { root.SetChanged() })
+		})
+		ui.Column().Key("region").Children(func() {
+			picker(o.Region, "globe", regions, region, func() { root.SetChanged() })
+		})
 		ui.Column().Style(s.Width(s.Fill)).Children(func() {
 			kit.Arrive(kit.Muted(fmt.Sprintf(o.Note, *region)).Style(s.FontSize(t.Rem(0.78)), s.Wrap(true), s.Width(s.Fill)), s.Transform{}, 0).Key(*region)
 		}).Key("note")
@@ -48,21 +45,21 @@ func LanguagePrefs(languages []string, lang *string, regions []string, region *s
 }
 
 // picker is a captioned trigger opening a choice list.
-func picker(caption, mark string, choices []string, value *string) bool {
+func picker(caption, mark string, choices []string, value *string, onChange func()) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	changed := false
 	col := ui.Column().Style(s.Width(s.Fill))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	open := ui.Local(col, "open", func() bool { return false })
+	open := ui.NewSignal(false)
 	col.Children(func() {
 		var trigger ui.Element
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(1))).Children(func() {
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			trigger = kit.Press(ui.ButtonBase().Label(caption).Style(s.RowStart(2), s.ColumnStart(1), s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius)).Expanded(*open))
-			trigger.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(trigger.Hovered())) }, ui.Snappy).Get))
-			trigger.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(*open)) }, ui.Snappy).Get))
+			trigger = kit.Press(ui.ButtonBase().Label(caption).Style(s.RowStart(2), s.ColumnStart(1), s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius)).Expanded(open))
+			triggerHot := wireHover(trigger)
+			trigger.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(triggerHot.Get())) }, ui.Snappy).Get))
+			trigger.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(open.Get())) }, ui.Snappy).Get))
 			trigger.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
@@ -72,37 +69,35 @@ func picker(caption, mark string, choices []string, value *string) bool {
 					chev := glyph("chevron-down", 16).Style(s.TextColor(s.Palette.TextMuted))
 					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-					chev.Rotate(180 * chev.AnimateTo("turn", unit(*open), ui.Snappy))
+					chev.Style(s.Rotate(ui.AnimateTo(func() float32 { return 180 * unit(open.Get()) }, ui.Snappy).Get))
 				})
 			})
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(caption).Style(s.RowStart(1), s.ColumnStart(1), s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.TextColor(s.Palette.TextMuted))
 		})
 		trigger.OnClick(func() {
-			*open = !*open
-			if *open {
+			open.Set(!open.Get())
+			if open.Get() {
 				sound.Play(sound.Open)
 				kit.Log("LanguagePrefs", "opened")
 			}
 		})
 		ui.PopoverBase(trigger, open, func(panel ui.Element) {
 			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.MinWidth(t.Space(60))).Style(s.Padding(t.Space(1))).Style(s.Gap(t.Space(0.5))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(0.5, 0))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
 			// TODO(mygo 1.0): .MaxHeight(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(t.Space(64)), s.Gap(t.Space(0.5))).Role(ui.RoleMenu).Children(func() {
 				for i, ch := range choices {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(ch)
 					on := ch == *value
 					// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					item := kit.Press(ui.ButtonBase().Label(ch).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).
-						Role(ui.RoleMenuItem).Checked(on))
+						Role(ui.RoleMenuItem).Checked(on)).Key(ch)
+					itemHot := wireHover(item)
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					item.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(item.Hovered())) }, ui.Snappy).Get))
+					item.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(itemHot.Get())) }, ui.Snappy).Get))
 					item.Children(func() {
 						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
@@ -114,10 +109,12 @@ func picker(caption, mark string, choices []string, value *string) bool {
 					})
 					// TODO(mygo 1.0): this handler changes *open, *value, changed, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 					item.OnClick(func() {
-						*open = false
-						if !on {
+						open.Set(false)
+						if *value != ch {
 							*value = ch
-							changed = true
+							if onChange != nil {
+								onChange()
+							}
 							sound.Play(sound.Select)
 							kit.Log("LanguagePrefs", "selected", "index", i)
 						}
@@ -126,5 +123,5 @@ func picker(caption, mark string, choices []string, value *string) bool {
 			})
 		})
 	})
-	return changed
+	return col
 }

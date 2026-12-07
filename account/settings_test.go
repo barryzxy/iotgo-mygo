@@ -11,9 +11,7 @@ func TestDangerZoneReportsCommandsOnly(t *testing.T) {
 	action, changes := "", 0
 	tt := ui.NewTester(padded(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if DangerZone("kiln-co", &action, DangerZoneOptions{}).Changed() {
-			changes++
-		}
+		DangerZone("kiln-co", &action, DangerZoneOptions{}).OnChange(func() { changes++ })
 	}), 500, 600)
 	settles(t, tt)
 	click(t, tt, "Transfer kiln-co")

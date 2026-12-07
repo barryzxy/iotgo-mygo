@@ -29,11 +29,10 @@ func AvatarEditor(image *ui.ImageSource, change *bool, o AvatarEditorOptions) ui
 		frame.Children(func() {
 			face := ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Radius(999), s.Overflow(s.Clip), s.Align(s.Center), s.Justify(s.Center), s.Background(s.Palette.Accent.Alpha(0.12)), s.TextColor(s.Palette.Accent), s.BorderWidth(t.Space(0.75)), s.BorderColor(s.Palette.
 				Background)).Key(*image != nil)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(face, s.Transform{Scale: 0.8}, 0).Children(func() {
 				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if *image != nil {
-					ui.Image(*image).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
+					ui.Image(func() ui.ImageSource { return *image }).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 				} else {
 					glyph("user-round", 32)
 				}

@@ -35,19 +35,21 @@ func Privacy(settings *[]Setting, o PrivacyOptions) ui.Element {
 	def(&o.Title, "Privacy")
 	t := c.Theme()
 	root := card().Role(ui.RoleGroup)
+	gen := listGen()
 	root.Children(func() {
 		kit.CardHead("shield", o.Title, nil)
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(style.Width(style.Fill), style.Padding(t.Space(1.5)))
 		list.Children(func() {
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+			ui.DynamicOn(gen.Get, func(int) {
 			for i, s := range *settings {
 				row := kit.Press(ui.ButtonBase().Label(s.Title).Style(style.Width(style.Fill), style.Padding(t.Space(2.5), t.Space(2)), style.Radius(t.Radius)).
 					Role(ui.RoleSwitch).Checked(s.On)).Key(s.ID)
+				rowHot := wireHover(row)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Background.Mix(t.SurfaceHover, unit(row.Hovered())) }, ui.Snappy).Get))
+				row.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Background.Mix(t.SurfaceHover, unit(rowHot.Get())) }, ui.Snappy).Get))
 				kit.Stagger(list, row, i).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(func() {
@@ -66,17 +68,25 @@ func Privacy(settings *[]Setting, o PrivacyOptions) ui.Element {
 							kit.Muted(s.Detail).Style(style.FontSize(t.Rem(0.75)), style.Wrap(true), style.Width(style.Fill))
 						})
 						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						track(s.On, row.Hovered())
+						track(s.On, rowHot.Get())
 					})
 				})
 				// TODO(mygo 1.0): this handler changes (*settings)[i].On, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 				row.OnClick(func() {
-					(*settings)[i].On = !s.On
+					id := s.ID
+					for j := range *settings {
+						if (*settings)[j].ID == id {
+							(*settings)[j].On = !(*settings)[j].On
+							break
+						}
+					}
+					bumpList(gen)
 					root.SetChanged()
 					sound.Play(sound.Toggle)
-					kit.Log("Privacy", "toggled", "index", i, "on", !s.On)
+					kit.Log("Privacy", "toggled", "id", id)
 				})
 			}
+			})
 		})
 	})
 	return root

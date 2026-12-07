@@ -36,9 +36,9 @@ func ForgotPassword(email *string, o ForgotPasswordOptions) (root, send ui.Eleme
 			root.SetChanged()
 		})
 		send = primary(o.Send, "send").Style(s.Width(s.Fill)).Disabled(!validEmail(*email))
-		if sent.Peek() {
+		ui.Show(sent.Get, func() {
 			note("mail-check", o.Sent, s.Palette.Success).Key("sent")
-		}
+		})
 	})
 	send.OnClick(func() {
 		if validEmail(*email) {

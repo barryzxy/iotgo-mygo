@@ -48,7 +48,7 @@ func TestTeamListsKeepIdentity(t *testing.T) {
 }
 
 func TestTeamRepeatsPanic(t *testing.T) {
-	cases := map[string]func(c *ui.Context){
+	cases := map[string]func(){
 		"PaymentMethods": func() {
 			k := Card{ID: "a", Brand: "Visa", Last4: "4242", Expiry: "1/28"}
 			PaymentMethods([]Card{k, k}, new(string), PaymentMethodsOptions{})
@@ -100,8 +100,8 @@ func TestTeamRepeatsPanic(t *testing.T) {
 		OrgSwitcher([]Org{{ID: "a", Name: "Kiln", Plan: "Free"}}, &cur, OrgSwitcherOptions{})
 	})
 	panics(t, "ready without a URL", func() {
-		s := ExportReady
-		DataExport(&s, 1, DataExportOptions{})
+		s := ui.NewSignal(ExportReady)
+		DataExport(s, 1, DataExportOptions{})
 	})
 }
 
@@ -159,17 +159,17 @@ func TestDangerZoneNeedsTypedName(t *testing.T) {
 }
 
 func TestDataExportAndMenus(t *testing.T) {
-	status := ExportIdle
+	status := ui.NewSignal(ExportIdle)
 	tt := ui.NewTester(padded(func() {
-		DataExport(&status, 0.4, DataExportOptions{URL: "https://kiln.co/x.zip"})
+		DataExport(status, 0.4, DataExportOptions{URL: "https://kiln.co/x.zip"})
 	}), 500, 400)
 	settles(t, tt)
 	click(t, tt, "Request export")
 	tt.Advance(time.Second)
-	if status != ExportPreparing || !exact(tt, "40%") {
-		t.Fatalf("preparing: %v %q", status, tt.Texts())
+	if status.Get() != ExportPreparing || !exact(tt, "40%") {
+		t.Fatalf("preparing: %v %q", status.Get(), tt.Texts())
 	}
-	status = ExportReady
+	status.Set(ExportReady)
 	tt.Frame()
 	settles(t, tt)
 	click(t, tt, "Download ZIP")

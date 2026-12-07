@@ -32,7 +32,6 @@ func Passkey(added *bool, o PasskeyOptions) ui.Element {
 			ink = s.Palette.Success
 		}
 		halo := ui.Box().Style(s.Width(t.Space(18)), s.Height(t.Space(18))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.08))).Key(*added)
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(halo, s.Transform{Scale: 0.7}, 0).Children(func() {
 			// TODO(mygo 1.0): .Background(ink.Alpha(0.16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			disc := ui.Box().Style(s.Width(t.Space(12)), s.Height(t.Space(12))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.16)), s.TextColor(ink))

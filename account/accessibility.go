@@ -5,7 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
-	"github.com/egoist/mygo/style"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -45,7 +45,8 @@ func Accessibility(value *A11y, o AccessibilityOptions) ui.Element {
 			on                *bool
 		}{{o.Motion, o.MotionNote, "move", &value.ReduceMotion}, {o.Contrast, o.ContrastNote, "contrast", &value.HighContrast}} {
 			b := kit.Press(ui.ButtonBase().Label(row.title).Style(s.Width(s.Fill), s.Padding(t.Space(2), 0), s.Radius(t.Radius)).
-				Role(ui.RoleSwitch).Checked(*row.on)).Key(k)
+				Role(ui.RoleSwitch).Checked(func() bool { return *row.on })).Key(k)
+			bHot := wireHover(b)
 			b.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
@@ -59,10 +60,10 @@ func Accessibility(value *A11y, o AccessibilityOptions) ui.Element {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(row.title).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Width(s.Fill))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						kit.Muted(row.note).Style(style.FontSize(t.Rem(0.75)), style.Wrap(true), style.Width(style.Fill))
+						kit.Muted(row.note).Style(s.FontSize(t.Rem(0.75)), s.Wrap(true), s.Width(s.Fill))
 					})
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					track(*row.on, b.Hovered())
+					track(*row.on, bHot.Get())
 				})
 			})
 			// TODO(mygo 1.0): this handler changes *row.on, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
@@ -82,23 +83,24 @@ func Accessibility(value *A11y, o AccessibilityOptions) ui.Element {
 					on := value.TextSize == i
 					// TODO(mygo 1.0): .Height(t.Space(11)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Size, i+1)).Style(s.Grow(1), s.Basis(0), s.Height(t.Space(11)), s.Radius(t.Radius)).Checked(on))
+					bHot := wireHover(b)
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
-						return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.08), unit(on))
+					b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+						return t.Background.Mix(t.SurfaceHover, unit(bHot.Get())).Mix(s.Palette.Accent.Alpha(0.08), unit(on))
 					}, ui.Snappy).Get))
 					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-					b.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
+					b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-					b.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.TextMuted.Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
+					b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
 					b.Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.75 + 0.2*float32(i))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(o.Glyph).Style(s.FontSize(t.Rem(0.75+0.2*float32(i))), s.FontWeight(s.Bold), s.NoShrink(true))
 					})
 					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					b.OnClick(func() {
-						if !on {
+						if value.TextSize != i {
 							value.TextSize = i
 							root.SetChanged()
 							sound.Play(sound.Toggle)
@@ -110,7 +112,7 @@ func Accessibility(value *A11y, o AccessibilityOptions) ui.Element {
 			sample := ui.Text(o.Sample).Style(s.Width(s.Fill))
 			// TODO(mygo 1.0): .FontSize is an attribute now: put s.FontSize(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			sample.Style(style.FontSize(ui.AnimateTo(func() float32 { return t.Rem(0.8 + 0.15*float32(value.TextSize)) }, ui.Smooth).Get))
+			sample.Style(s.FontSize(ui.AnimateTo(func() float32 { return t.Rem(0.8 + 0.15*float32(value.TextSize)) }, ui.Smooth).Get))
 		}).Key("size")
 	})
 	return root

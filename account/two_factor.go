@@ -28,6 +28,13 @@ func TwoFactor(code *string, resent *int, verified *bool, o TwoFactorOptions) (r
 	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = card().Style(style.Gap(t.Space(4)), style.Padding(t.Space(5))).Role(ui.RoleGroup)
+	verifiedNow := ui.NewSignal(*verified)
+	ui.Watch(func() bool { return *verified }, func(on, _ bool) {
+		if on != verifiedNow.Get() {
+			verifiedNow.Set(on)
+			root.SetChanged()
+		}
+	})
 	root.Children(func() {
 		head("smartphone", o.Title, o.Subtitle)
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -40,12 +47,15 @@ func TwoFactor(code *string, resent *int, verified *bool, o TwoFactorOptions) (r
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5))).Children(func() {
 				for i := range 6 {
-					filled := i < len(*code) && (*code)[i] >= '0' && (*code)[i] <= '9'
 					// TODO(mygo 1.0): .Height(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					pip := ui.Box().Style(style.Grow(1), style.Height(t.Space(1)), style.Radius(999))
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					pip.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Accent, unit(filled)) }, ui.Snappy).Get))
+					pip.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+						c := *code
+						filled := i < len(c) && c[i] >= '0' && c[i] <= '9'
+						return t.SurfaceHover.Mix(t.Accent, unit(filled))
+					}, ui.Snappy).Get))
 				}
 			})
 		})
@@ -62,10 +72,11 @@ func TwoFactor(code *string, resent *int, verified *bool, o TwoFactorOptions) (r
 				}
 			})
 			valid := sixDigits(*code)
-			verify = primary(o.Verify, "shield-check").Style(style.Grow(1)).Disabled(!valid || *verified)
+			verify = primary(o.Verify, "shield-check").Style(style.Grow(1)).Disabled(func() bool { return !sixDigits(*code) || *verified })
 			verify.OnClick(func() {
 				if valid && !*verified {
 					*verified = true
+					verifiedNow.Set(true)
 					verify.SetChanged()
 					root.SetChanged()
 					sound.Play(sound.Success)
@@ -73,9 +84,9 @@ func TwoFactor(code *string, resent *int, verified *bool, o TwoFactorOptions) (r
 				}
 			})
 		})
-		if *verified {
+		ui.Show(verifiedNow.Get, func() {
 			note("circle-check", o.Verified, style.Palette.Success).Key("verified")
-		}
+		})
 	})
 	return root, verify
 }

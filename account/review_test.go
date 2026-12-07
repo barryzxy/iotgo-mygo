@@ -11,7 +11,7 @@ func TestResetRejectsShortMixedPassword(t *testing.T) {
 	sent := false
 	tt := ui.NewTester(padded(func() {
 		_, submit := ResetPassword(&value, ResetPasswordOptions{})
-		sent = sent || submit.Changed()
+		submit.OnChange(func() { sent = true })
 	}), 500, 350)
 	settles(t, tt)
 	if err := tt.Click("Reset password"); err != nil {
@@ -48,7 +48,7 @@ func TestSignInSubmitKeepsFocusOnError(t *testing.T) {
 	value := Credentials{Email: "ana@example.com", Password: "password"}
 	action, message := "", ""
 	tt := ui.NewTester(padded(func() {
-		SignIn(&value, nil, &action, SignInOptions{Error: message})
+		SignIn(&value, nil, &action, SignInOptions{ErrorLive: &message})
 	}), 500, 400)
 	settles(t, tt)
 	click(t, tt, "Sign in")
@@ -62,7 +62,8 @@ func TestSignInSubmitKeepsFocusOnError(t *testing.T) {
 func TestPlanButtonKeepsFocusOnFeatureInsert(t *testing.T) {
 	change := false
 	plan := Plan{Name: "Pro", Price: "$10"}
-	tt := ui.NewTester(padded(func() { PlanCard(plan, true, &change, PlanCardOptions{}) }), 500, 350)
+	cur := ui.NewSignal(true)
+	tt := ui.NewTester(padded(func() { PlanCard(plan, cur, &change, PlanCardOptions{}) }), 500, 350)
 	settles(t, tt)
 	click(t, tt, "Change plan")
 	plan.Features = append(plan.Features, "New feature")
@@ -78,12 +79,12 @@ func TestBackupCodesIdentityDuringReorder(t *testing.T) {
 	tt := ui.NewTester(padded(func() { BackupCodes(codes, &copied, BackupCodesOptions{}) }), 500, 250)
 	settles(t, tt)
 	r, _ := tt.Find("code-A")
-	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	pt := ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
+	tt.PressButton(pt, 0, 1)
 	tt.Frame()
 	codes[0], codes[1] = codes[1], codes[0]
 	tt.Frame()
-	tt.Release(x, y)
+	tt.ReleaseButton(pt, 0)
 	tt.Frame()
 	if tt.Clipboard() == "code-B" {
 		t.Error("reordered press copied the wrong code")

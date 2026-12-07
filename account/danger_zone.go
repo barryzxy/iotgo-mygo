@@ -37,8 +37,8 @@ func DangerZone(account string, action *string, o DangerZoneOptions) ui.Element 
 	// TODO(mygo 1.0): .Border(s.Palette.Danger.Alpha(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.BorderWidth(1), s.BorderColor(s.Palette.Danger.Alpha(0.5))).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	armed := ui.Local(root, "armed", func() bool { return false })
-	typed := ui.Local(root, "typed", func() string { return "" })
+	armed := ui.NewSignal(false)
+	typed := ui.NewSignal("")
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -80,49 +80,44 @@ func DangerZone(account string, action *string, o DangerZoneOptions) ui.Element 
 		})
 		ui.Box().Style(s.Width(s.Fill), s.Height(1), s.Background(s.Palette.Border))
 		row(o.Delete, o.DeleteNote, func() {
-			b := outline(fmt.Sprintf(o.Label, o.DeleteAction, account), o.DeleteAction, "trash-2", s.Palette.Danger).Disabled(*armed)
+			b := outline(fmt.Sprintf(o.Label, o.DeleteAction, account), o.DeleteAction, "trash-2", s.Palette.Danger).Disabled(armed.Get())
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			b.OnClick(func() {
-				if !*armed {
-					*armed, *typed = true, ""
+				if !armed.Get() {
+					armed.Set(true)
+					typed.Set("")
 					sound.Play(sound.Warning)
 					kit.Log("DangerZone", "armed")
 				}
 			})
 		})
-		if !*armed {
-			return
-		}
-		panel := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3), t.Space(4), t.Space(4), t.Space(4)), s.Background(s.Palette.
-			Danger.Alpha(0.05))).Key("confirm")
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-		kit.Arrive(panel, s.Transform{Y: -t.Space(2)}, 0).Children(func() {
-			field(fmt.Sprintf(o.Confirm, account), "keyboard", typed, false)
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Justify(s.End)).Children(func() {
-				cancel := outline(o.Cancel, o.Cancel, "", s.Palette.Text)
-				// TODO(mygo 1.0): this handler changes *armed, *typed, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-				cancel.OnClick(func() {
-					*armed, *typed = false, ""
-					sound.Play(sound.Close)
-					kit.Log("DangerZone", "cancelled")
-				})
-				ok := *typed == account
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				forever := kit.Press(ui.ButtonBase().Label(o.Forever).Style(s.Padding(t.Space(2), t.Space(3.5)), s.Radius(t.Radius)).Disabled(!ok))
-				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				forever.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Danger.Mix(t.Text, 0.15*unit(forever.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).Children(func() { content(o.Forever, "trash-2") })
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				forever.OnClick(func() {
-					if ok {
-						*action, *armed, *typed = "delete", false, ""
-						root.SetChanged()
-						sound.Play(sound.Delete)
-						kit.Log("DangerZone", "deleted")
-					}
+		ui.Show(func() bool { return armed.Get() }, func() {
+			panel := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3), t.Space(4), t.Space(4), t.Space(4)), s.Background(s.Palette.
+				Danger.Alpha(0.05))).Key("confirm")
+			kit.Arrive(panel, s.Transform{Y: -t.Space(2)}, 0).Children(func() {
+				fieldSignal(fmt.Sprintf(o.Confirm, account), "keyboard", typed, false)
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Justify(s.End)).Children(func() {
+					cancel := outline(o.Cancel, o.Cancel, "", s.Palette.Text)
+					cancel.OnClick(func() {
+						armed.Set(false)
+						typed.Set("")
+						sound.Play(sound.Close)
+						kit.Log("DangerZone", "cancelled")
+					})
+					forever := kit.Press(ui.ButtonBase().Label(o.Forever).Style(s.Padding(t.Space(2), t.Space(3.5)), s.Radius(t.Radius)).
+						Disabled(func() bool { return typed.Get() != account }))
+					foreverHot := wireHover(forever)
+					forever.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Danger.Mix(t.Text, 0.15*unit(foreverHot.Get())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).Children(func() { content(o.Forever, "trash-2") })
+					forever.OnClick(func() {
+						if typed.Get() == account {
+							*action = "delete"
+							armed.Set(false)
+							typed.Set("")
+							root.SetChanged()
+							sound.Play(sound.Delete)
+							kit.Log("DangerZone", "deleted")
+						}
+					})
 				})
 			})
 		})

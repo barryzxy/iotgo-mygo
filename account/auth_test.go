@@ -11,7 +11,7 @@ import (
 
 func exact(tt *ui.Tester, s string) bool { return slices.Contains(tt.Texts(), s) }
 
-func panics(t *testing.T, want string, view func(c *ui.Context)) {
+func panics(t *testing.T, want string, view func()) {
 	t.Helper()
 	defer func() {
 		if r := recover(); r == nil || !strings.Contains(fmt.Sprint(r), want) {
@@ -28,11 +28,11 @@ func swapUnderPress(t *testing.T, tt *ui.Tester, name string, reorder func()) {
 	if !ok {
 		t.Fatalf("%q missing: %q", name, tt.Texts())
 	}
-	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	pt := ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
+	tt.PressButton(pt, 0, 1)
 	reorder()
 	tt.Frame()
-	tt.Release(x, y)
+	tt.ReleaseButton(pt, 0)
 	tt.Frame()
 }
 
@@ -65,7 +65,7 @@ func TestAccountListsKeepIdentity(t *testing.T) {
 }
 
 func TestAccountRepeatsPanic(t *testing.T) {
-	cases := map[string]func(c *ui.Context){
+	cases := map[string]func(){
 		"Providers": func() { Providers([]string{"Google", "Google"}, new(string), ProvidersOptions{}) },
 		"SignIn": func() {
 			SignIn(&Credentials{}, []string{"Apple", "Apple"}, new(string), SignInOptions{})
@@ -138,7 +138,11 @@ func TestNotesClearOnEdit(t *testing.T) {
 	if !exact(tt, "We sent a confirmation link to maya@kiln.studio.") {
 		t.Fatalf("no sent note: %q", tt.Texts())
 	}
-	next = "maya@kiln.shop"
+	click(t, tt, "New email")
+	for range len("maya@kiln.studio") {
+		tt.Key(0, ui.KeyBackspace)
+	}
+	tt.Type("maya@kiln.shop")
 	tt.Frame()
 	if tt.HasText("We sent a confirmation link") {
 		t.Error("ChangeEmail kept its note for another address")
@@ -166,7 +170,7 @@ func TestProfileBioLimit(t *testing.T) {
 	saved := false
 	tt := ui.NewTester(padded(func() {
 		_, save := ProfileSettings(&profile, ProfileSettingsOptions{})
-		saved = saved || save.Changed()
+		save.OnChange(func() { saved = true })
 	}), 500, 600)
 	settles(t, tt)
 	if err := tt.Click("Save"); err != nil {
@@ -176,7 +180,11 @@ func TestProfileBioLimit(t *testing.T) {
 	if saved || !exact(tt, "161/160") {
 		t.Errorf("over-limit bio saved %v: %q", saved, tt.Texts())
 	}
-	profile.Bio = "Potter"
+	click(t, tt, "Bio")
+	for range 161 {
+		tt.Key(0, ui.KeyBackspace)
+	}
+	tt.Type("Potter")
 	tt.Frame()
 	click(t, tt, "Save")
 	if !saved || !exact(tt, "Profile saved") {

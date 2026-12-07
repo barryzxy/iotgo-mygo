@@ -28,9 +28,9 @@ func MagicLink(email string, resent *int, o MagicLinkOptions) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(6), t.Space(5)), s.Align(s.Center))
+	resentN := ui.NewSignal(*resent)
 	root.Children(func() {
 		env := ui.Box().Style(s.Width(t.Space(16)), s.Height(t.Space(16))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.1)), s.TextColor(s.Palette.Accent)).Key(*resent)
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(env, s.Transform{Y: -t.Space(3), Scale: 0.7, Rotate: -8}, 0).Children(func() {
 			kit.Arrive(glyph("mail-check", 32), s.Transform{Scale: 0.5}, 150*time.Millisecond)
 		})
@@ -48,15 +48,15 @@ func MagicLink(email string, resent *int, o MagicLinkOptions) ui.Element {
 		b.OnClick(func() {
 			if *resent < math.MaxInt {
 				*resent++
+				resentN.Set(*resent)
 				root.SetChanged()
 				sound.Play(sound.Send)
 				kit.Log("MagicLink", "resent", "count", *resent)
 			}
 		})
-		if *resent > 0 {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Muted(fmt.Sprintf(o.Again, *resent)).Style(s.FontSize(t.Rem(0.75)))
-		}
+		ui.Show(func() bool { return resentN.Get() > 0 }, func() {
+			kit.Muted(fmt.Sprintf(o.Again, resentN.Get())).Style(s.FontSize(t.Rem(0.75)))
+		})
 	})
 	return root
 }

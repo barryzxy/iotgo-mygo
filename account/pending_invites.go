@@ -41,24 +41,28 @@ func PendingInvites(invites *[]Invite, o PendingInvitesOptions) ui.Element {
 	def(&o.Label, "%s %s")
 	t := c.Theme()
 	root := card().Role(ui.RoleList)
-	revoke := -1
+	gen := listGen()
 	root.Children(func() {
 		kit.CardHead("mail", o.Title, func() { kit.Chip(fmt.Sprint(len(*invites)), s.Palette.Accent) })
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5)))
 		list.Children(func() {
+			ui.DynamicOn(gen.Get, func(int) {
 			if len(*invites) == 0 {
 				empty("mail-check", o.Empty)
 			}
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, inv := range *invites {
-				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius)).
-					Transition(rowExit).Key(inv.ID)
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius), rowExit).Key(inv.ID)
+				rowHot := wireHover(row)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(row.Hovered())) }, ui.Snappy).Get))
+				row.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+					return t.Background.Mix(t.SurfaceHover, unit(rowHot.Get()))
+				}, ui.Snappy).Get))
 				kit.Stagger(list, row, i).Children(func() {
 					tile("mail", s.Palette.Accent, t.Space(9))
 					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -74,45 +78,49 @@ func PendingInvites(invites *[]Invite, o PendingInvitesOptions) ui.Element {
 							kit.Muted(inv.Sent).Style(s.FontSize(t.Rem(0.75)), s.MinWidth(0), s.SingleLine(true))
 						})
 					})
-					done := inv.Resent
 					text, mark := o.Resend, "rotate-cw"
-					if done {
+					if inv.Resent {
 						text, mark = o.Resent, "check"
 					}
-					send := outline(fmt.Sprintf(o.Label, o.Resend, inv.Email), text, mark, s.Palette.Text).Disabled(done)
-					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+					send := outline(fmt.Sprintf(o.Label, o.Resend, inv.Email), text, mark, s.Palette.Text).Disabled(inv.Resent)
 					send.OnClick(func() {
-						if !done {
-							(*invites)[i].Resent = true
-							root.SetChanged()
-							sound.Play(sound.Send)
-							kit.Log("PendingInvites", "resent", "index", i)
+						id := inv.ID
+						for j := range *invites {
+							if (*invites)[j].ID == id && !(*invites)[j].Resent {
+								(*invites)[j].Resent = true
+								bumpList(gen)
+								root.SetChanged()
+								sound.Play(sound.Send)
+								kit.Log("PendingInvites", "resent", "id", id)
+								break
+							}
 						}
 					})
 					cut := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Label, o.Revoke, inv.Email)).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).
 						Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+					cutHot := wireHover(cut)
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					cut.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-						return s.Palette.Danger.Alpha(0).Mix(s.Palette.Danger.Alpha(0.12), unit(cut.Hovered()))
+						return s.Palette.Danger.Alpha(0).Mix(s.Palette.Danger.Alpha(0.12), unit(cutHot.Get()))
 					}, ui.Snappy).Get))
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					cut.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Danger, unit(cut.Hovered())) }, ui.Snappy).Get))
+					cut.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Danger, unit(cutHot.Get())) }, ui.Snappy).Get))
 					cut.Children(func() { glyph("x", 16) })
 					// TODO(mygo 1.0): this handler changes revoke, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 					cut.OnClick(func() {
-						revoke = i
+						id := inv.ID
+						*invites = slices.DeleteFunc(slices.Clone(*invites), func(x Invite) bool { return x.ID == id })
+						bumpList(gen)
+						root.SetChanged()
+						sound.Play(sound.Delete)
+						kit.Log("PendingInvites", "revoked", "count", len(*invites))
 					})
 				})
 			}
+			})
 		})
 	})
-	if revoke >= 0 {
-		*invites = slices.Delete(slices.Clone(*invites), revoke, revoke+1)
-		root.SetChanged()
-		sound.Play(sound.Delete)
-		kit.Log("PendingInvites", "revoked", "count", len(*invites))
-	}
 	return root
 }

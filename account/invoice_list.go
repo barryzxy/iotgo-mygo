@@ -47,10 +47,14 @@ func InvoiceList(invoices []Invoice, downloaded *string, o InvoiceListOptions) u
 		list.Children(func() {
 			for i, inv := range invoices {
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius)).Key(inv.ID)
+				rowHot := wireHover(row)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(row.Hovered())) }, ui.Snappy).Get))
+				row.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+					return t.Background.Mix(t.SurfaceHover, unit(rowHot.Get()))
+				}, ui.Snappy).Get))
 				kit.Stagger(list, row, i).Children(func() {
 					tile("file-text", s.Palette.Accent, t.Space(9))
 					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -72,19 +76,18 @@ func InvoiceList(invoices []Invoice, downloaded *string, o InvoiceListOptions) u
 					})
 					done := *downloaded == inv.ID
 					b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Label, o.Download, inv.Number)).Role(ui.RoleLink).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+					bHot := wireHover(b)
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())) }, ui.Snappy).Get))
+					b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(bHot.Get())) }, ui.Snappy).Get))
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Accent, unit(b.Hovered())).Mix(t.Success, unit(done)) }, ui.Snappy).Get))
+					b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Accent, unit(bHot.Get())).Mix(t.Success, unit(done)) }, ui.Snappy).Get))
 					b.Children(func() {
-						c.Key(done)
 						mark := "download"
 						if done {
 							mark = "check"
 						}
-						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 						kit.Arrive(glyph(mark, 16), s.Transform{Y: -t.Space(1)}, 0)
 					})
 					// TODO(mygo 1.0): this handler changes *downloaded, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function

@@ -39,24 +39,24 @@ func DevicesList(devices *[]Device, o DevicesListOptions) ui.Element {
 	def(&o.Label, "%s %s")
 	t := c.Theme()
 	root := card().Role(ui.RoleList)
-	remove := -1
+	gen := listGen()
 	root.Children(func() {
 		kit.CardHead("laptop", o.Title, func() { kit.Chip(fmt.Sprint(len(*devices)), s.Palette.Accent) })
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5)))
 		list.Children(func() {
+			ui.DynamicOn(gen.Get, func(int) {
 			if len(*devices) == 0 {
 				empty("laptop", o.Empty)
 			}
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, d := range *devices {
-				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius)).
-					Transition(rowExit).Key(d.ID)
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(row.Hovered())) }, ui.Snappy).Get))
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius), rowExit).Key(d.ID)
+				rowHot := wireHover(row)
+				row.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					return t.Background.Mix(t.SurfaceHover, unit(rowHot.Get()))
+				}, ui.Snappy).Get))
 				kit.Stagger(list, row, i).Children(func() {
 					mark := d.Icon
 					def(&mark, "laptop")
@@ -70,26 +70,23 @@ func DevicesList(devices *[]Device, o DevicesListOptions) ui.Element {
 					})
 					b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Label, o.Remove, d.Name)).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).
 						Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
-					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Danger.Alpha(0).Mix(s.Palette.Danger.Alpha(0.12), unit(b.Hovered())) }, ui.Snappy).Get))
-					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Danger, unit(b.Hovered())) }, ui.Snappy).Get))
+					bHot := wireHover(b)
+					b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Danger.Alpha(0).Mix(s.Palette.Danger.Alpha(0.12), unit(bHot.Get())) }, ui.Snappy).Get))
+					b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Danger, unit(bHot.Get())) }, ui.Snappy).Get))
 					b.Children(func() { glyph("trash-2", 16) })
 					// TODO(mygo 1.0): this handler changes remove, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 					b.OnClick(func() {
-						remove = i
+						id := d.ID
+						*devices = slices.DeleteFunc(slices.Clone(*devices), func(x Device) bool { return x.ID == id })
+						bumpList(gen)
+						root.SetChanged()
+						sound.Play(sound.Delete)
+						kit.Log("DevicesList", "removed", "count", len(*devices))
 					})
 				})
 			}
+			})
 		})
 	})
-	if remove >= 0 {
-		*devices = slices.Delete(slices.Clone(*devices), remove, remove+1)
-		root.SetChanged()
-		sound.Play(sound.Delete)
-		kit.Log("DevicesList", "removed", "count", len(*devices))
-	}
 	return root
 }

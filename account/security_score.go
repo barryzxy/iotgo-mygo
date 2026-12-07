@@ -55,11 +55,11 @@ func SecurityScore(score int, steps []SecurityStep, o SecurityScoreOptions) ui.E
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(4)), style.Align(style.Center), style.Padding(t.Space(4))).Children(func() {
 			dial := ui.Box().Style(style.Width(t.Space(22)), style.Height(t.Space(22))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-			grow := dial.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+			grow := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			fill := grow * dial.AnimateTo("score", float32(score)/100, ui.Smooth)
+			fill := grow.Get() * ui.AnimateTo(func() float32 { return float32(score) / 100 }, ui.Smooth).Get()
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			col := dial.AnimateColor("ink", ink, ui.Snappy)
+			col := ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get()
 			dial.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/2-t.Space(1)
 				p.StrokePath(arc(cx, cy, rad, 1), t.Space(1.75), style.Palette.SurfaceHover)
@@ -92,12 +92,10 @@ func SecurityScore(score int, steps []SecurityStep, o SecurityScoreOptions) ui.E
 			for i, step := range steps {
 				row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center), style.Padding(t.Space(2)), style.Radius(t.Radius)).Key(i)
 				kit.Stagger(list, row, i).Children(func() {
-					c.Key(step.Done)
 					mark, tint := "circle", style.Palette.TextMuted
 					if step.Done {
 						mark, tint = "circle-check", style.Palette.Success
 					}
-					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 					kit.Arrive(glyph(mark, 18).Style(style.TextColor(tint)), style.Transform{Scale: 0.5}, 0)
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					title := ui.Text(step.Title).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0))

@@ -37,11 +37,12 @@ func RoleSelect(label string, roles []Role, chosen *string) ui.Element {
 		for i, r := range roles {
 			on := *chosen == r.Name
 			b := kit.Press(ui.ButtonBase().Label(r.Name).Style(s.Width(s.Fill), s.Padding(t.Space(3)), s.Radius(t.Radius)).Checked(on)).Key(r.Name)
+			bHot := wireHover(b)
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-				return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.06), unit(on))
+				return t.Background.Mix(t.SurfaceHover, unit(bHot.Get())).Mix(s.Palette.Accent.Alpha(0.06), unit(on))
 			}, ui.Snappy).Get))
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
@@ -69,7 +70,7 @@ func RoleSelect(label string, roles []Role, chosen *string) ui.Element {
 					ring.Children(func() {
 						dot := ui.Box().Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5))).Style(s.Radius(999), s.Background(s.Palette.Accent))
 						// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-						k := dot.AnimateTo("dot", unit(on), ui.Bouncy)
+						k := ui.AnimateTo(func() float32 { return unit(on) }, ui.Bouncy).Get()
 						// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 						dot.Style(s.ScaleX(k), s.ScaleY(k))
 					})
@@ -77,7 +78,7 @@ func RoleSelect(label string, roles []Role, chosen *string) ui.Element {
 			})
 			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			b.OnClick(func() {
-				if !on {
+				if *chosen != r.Name {
 					*chosen = r.Name
 					root.SetChanged()
 					sound.Play(sound.Select)

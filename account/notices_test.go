@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func panicsWith(t *testing.T, want string, view func(c *ui.Context)) {
+func panicsWith(t *testing.T, want string, view func()) {
 	t.Helper()
 	defer func() {
 		if r := recover(); r == nil || !strings.Contains(fmt.Sprint(r), want) {
@@ -25,9 +25,7 @@ func TestAccessibility(t *testing.T) {
 	changes := 0
 	tt := ui.NewTester(padded(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Accessibility(&v, AccessibilityOptions{}).Changed() {
-			changes++
-		}
+		Accessibility(&v, AccessibilityOptions{}).OnChange(func() { changes++ })
 	}), 420, 520)
 	settles(t, tt)
 	before := baseline()
@@ -55,9 +53,8 @@ func TestAccessibility(t *testing.T) {
 func TestSignOut(t *testing.T) {
 	clicks := 0
 	tt := ui.NewTester(padded(func() {
-		if _, in := SignOut("Maya Chen", SignOutOptions{}); in.Clicked() {
-			clicks++
-		}
+		_, in := SignOut("Maya Chen", SignOutOptions{})
+		in.OnChange(func() { clicks++ })
 	}), 420, 400)
 	settles(t, tt)
 	if !tt.HasText("You're signed out") || !tt.HasText("See you soon, Maya Chen.") {
@@ -76,9 +73,7 @@ func TestVerifyBanner(t *testing.T) {
 	resent, changes := 0, 0
 	tt := ui.NewTester(padded(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if VerifyBanner("maya@kiln.co", &resent, VerifyBannerOptions{}).Changed() {
-			changes++
-		}
+		VerifyBanner("maya@kiln.co", &resent, VerifyBannerOptions{}).OnChange(func() { changes++ })
 	}), 520, 300)
 	settles(t, tt)
 	if !tt.HasText("Verify maya@kiln.co to keep your account secure.") || tt.HasText("Email sent") {

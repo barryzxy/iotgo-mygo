@@ -40,24 +40,28 @@ func Sessions(sessions *[]Session, o SessionsOptions) ui.Element {
 	def(&o.Label, "%s %s")
 	t := c.Theme()
 	root := card().Role(ui.RoleList)
-	remove := -1
+	gen := listGen()
 	root.Children(func() {
 		kit.CardHead("monitor-smartphone", o.Title, func() { kit.Chip(fmt.Sprint(len(*sessions)), style.Palette.Accent) })
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(0.5)), style.Padding(t.Space(1.5)))
 		list.Children(func() {
+			ui.DynamicOn(gen.Get, func(int) {
 			if len(*sessions) == 0 {
 				empty("monitor-smartphone", o.Empty)
 			}
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, s := range *sessions {
-				row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center), style.Padding(t.Space(2)), style.Radius(t.Radius)).
-					Transition(rowExit).Key(s.ID)
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center), style.Padding(t.Space(2)), style.Radius(t.Radius), rowExit).Key(s.ID)
+				rowHot := wireHover(row)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Background.Mix(t.SurfaceHover, unit(row.Hovered())) }, ui.Snappy).Get))
+				row.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+					return t.Background.Mix(t.SurfaceHover, unit(rowHot.Get()))
+				}, ui.Snappy).Get))
 				kit.Stagger(list, row, i).Children(func() {
 					mark := s.Icon
 					def(&mark, "monitor")
@@ -88,17 +92,17 @@ func Sessions(sessions *[]Session, o SessionsOptions) ui.Element {
 					b := outline(fmt.Sprintf(o.Label, o.SignOut, s.Device), o.SignOut, "log-out", style.Palette.Danger)
 					// TODO(mygo 1.0): this handler changes remove, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 					b.OnClick(func() {
-						remove = i
+						id := s.ID
+						*sessions = slices.DeleteFunc(slices.Clone(*sessions), func(x Session) bool { return x.ID == id })
+						bumpList(gen)
+						root.SetChanged()
+						sound.Play(sound.Close)
+						kit.Log("Sessions", "signedOut", "count", len(*sessions))
 					})
 				})
 			}
+			})
 		})
 	})
-	if remove >= 0 {
-		*sessions = slices.Delete(slices.Clone(*sessions), remove, remove+1)
-		root.SetChanged()
-		sound.Play(sound.Close)
-		kit.Log("Sessions", "signedOut", "count", len(*sessions))
-	}
 	return root
 }

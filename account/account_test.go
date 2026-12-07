@@ -15,7 +15,7 @@ func TestSignIn(t *testing.T) {
 	sent := false
 	tt := ui.NewTester(padded(func() {
 		_, submit := SignIn(&value, []string{"Google"}, &action, SignInOptions{})
-		sent = sent || submit.Changed()
+		submit.OnChange(func() { sent = true })
 	}), 500, 450)
 	settles(t, tt)
 	before := baseline()
@@ -28,15 +28,16 @@ func TestSignIn(t *testing.T) {
 
 func TestSignInError(t *testing.T) {
 	value := Credentials{}
-	action, message := "", ""
+	action := ""
+	message := ui.NewSignal("")
 	tt := ui.NewTester(padded(func() {
-		SignIn(&value, nil, &action, SignInOptions{Error: message})
+		SignIn(&value, nil, &action, SignInOptions{ErrorSignal: message})
 	}), 500, 400)
 	settles(t, tt)
 	before := baseline()
-	message = "Invalid credentials"
+	message.Set("Invalid credentials")
 	tt.Frame()
-	if !tt.HasText(message) {
+	if !tt.HasText("Invalid credentials") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	cues(t, before, sound.Error)
@@ -47,7 +48,7 @@ func TestSignUp(t *testing.T) {
 	sent := false
 	tt := ui.NewTester(padded(func() {
 		_, submit := SignUp(&value, SignUpOptions{})
-		sent = sent || submit.Changed()
+		submit.OnChange(func() { sent = true })
 	}), 500, 400)
 	settles(t, tt)
 	before := baseline()
@@ -62,7 +63,7 @@ func TestForgotPassword(t *testing.T) {
 	email, sent := "ana@example.com", false
 	tt := ui.NewTester(padded(func() {
 		_, send := ForgotPassword(&email, ForgotPasswordOptions{})
-		sent = sent || send.Changed()
+		send.OnChange(func() { sent = true })
 	}), 500, 220)
 	settles(t, tt)
 	before := baseline()
@@ -78,7 +79,7 @@ func TestResetPassword(t *testing.T) {
 	sent := false
 	tt := ui.NewTester(padded(func() {
 		_, submit := ResetPassword(&value, ResetPasswordOptions{})
-		sent = sent || submit.Changed()
+		submit.OnChange(func() { sent = true })
 	}), 500, 350)
 	settles(t, tt)
 	before := baseline()
@@ -117,7 +118,7 @@ func TestTwoFactor(t *testing.T) {
 	code, resent, verified, reported := "123456", 0, false, false
 	tt := ui.NewTester(padded(func() {
 		_, verify := TwoFactor(&code, &resent, &verified, TwoFactorOptions{})
-		reported = reported || verify.Changed()
+		verify.OnChange(func() { reported = true })
 	}), 500, 250)
 	settles(t, tt)
 	before := baseline()
@@ -181,7 +182,7 @@ func TestProfileSettings(t *testing.T) {
 	profile, saved := Profile{Name: "Ana", Handle: "@ana"}, false
 	tt := ui.NewTester(padded(func() {
 		_, save := ProfileSettings(&profile, ProfileSettingsOptions{})
-		saved = saved || save.Changed()
+		save.OnChange(func() { saved = true })
 	}), 500, 400)
 	settles(t, tt)
 	before := baseline()
@@ -209,7 +210,7 @@ func TestChangeEmail(t *testing.T) {
 	email, sent := "ana@example.com", false
 	tt := ui.NewTester(padded(func() {
 		_, verify := ChangeEmail(&email, ChangeEmailOptions{})
-		sent = sent || verify.Changed()
+		verify.OnChange(func() { sent = true })
 	}), 500, 180)
 	settles(t, tt)
 	before := baseline()
@@ -225,7 +226,7 @@ func TestChangePassword(t *testing.T) {
 	sent := false
 	tt := ui.NewTester(padded(func() {
 		_, submit := ChangePassword(&value, ChangePasswordOptions{})
-		sent = sent || submit.Changed()
+		submit.OnChange(func() { sent = true })
 	}), 500, 300)
 	settles(t, tt)
 	before := baseline()
@@ -264,7 +265,8 @@ func TestAPIKeys(t *testing.T) {
 func TestPlanCard(t *testing.T) {
 	change := false
 	plan := Plan{Name: "Pro", Price: "$10", Features: []string{"All"}}
-	tt := ui.NewTester(padded(func() { PlanCard(plan, true, &change, PlanCardOptions{}) }), 500, 350)
+	cur := ui.NewSignal(true)
+	tt := ui.NewTester(padded(func() { PlanCard(plan, cur, &change, PlanCardOptions{}) }), 500, 350)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Change plan")

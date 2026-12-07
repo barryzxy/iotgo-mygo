@@ -38,14 +38,20 @@ func Welcome(slides []Slide, page *int, o WelcomeOptions) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(style.Gap(t.Space(4)), style.Padding(t.Space(6), t.Space(5), t.Space(5), t.Space(5)), style.Align(style.Center))
+	pg := ui.NewSignal(*page)
+	ui.Effect(func() {
+		if pg.Get() != *page {
+			pg.Set(*page)
+		}
+	})
 	root.Children(func() {
+		ui.DynamicOn(pg.Get, func(p int) {
 		mark, title, text, ink := "party-popper", o.Done, o.DoneNote, style.Palette.Success
-		if *page < len(slides) {
-			s := slides[*page]
+		if p < len(slides) {
+			s := slides[p]
 			mark, title, text, ink = s.Icon, s.Title, s.Text, style.Palette.Accent
 		}
-		face := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Key(*page)
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		face := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Key(p)
 		kit.Arrive(face, style.Transform{X: t.Space(6)}, 0).Children(func() {
 			// TODO(mygo 1.0): .Background(ink.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			halo := ui.Box().Style(style.Width(t.Space(18)), style.Height(t.Space(18))).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.Background(ink.Alpha(0.1)), style.TextColor(ink))
@@ -62,21 +68,20 @@ func Welcome(slides []Slide, page *int, o WelcomeOptions) ui.Element {
 				d := ui.Box().Style(style.Height(t.Space(2)), style.Radius(999))
 				// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				d.Style(style.Width(ui.AnimateTo(func() float32 { return t.Space(2) + t.Space(4)*unit(i == *page) }, ui.Snappy).Get))
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				d.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Accent, unit(i <= *page)) }, ui.Snappy).Get))
+				d.Style(style.Width(ui.AnimateTo(func() float32 { return t.Space(2) + t.Space(4)*unit(i == p) }, ui.Snappy).Get))
+				d.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Accent, unit(i <= p)) }, ui.Snappy).Get))
 			}
 		}).Key("dots")
-		if *page == len(slides) {
+		if p == len(slides) {
 			return
 		}
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
-			last := *page == len(slides)-1
+			last := p == len(slides)-1
 			if !last {
 				skip := outline(o.Skip, o.Skip, "", style.Palette.TextMuted)
 				skip.OnClick(func() {
 					*page = len(slides)
+					pg.Set(len(slides))
 					root.SetChanged()
 					sound.Play(sound.Tap)
 					kit.Log("Welcome", "skipped")
@@ -90,11 +95,13 @@ func Welcome(slides []Slide, page *int, o WelcomeOptions) ui.Element {
 			// TODO(mygo 1.0): this handler changes *page, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			next.OnClick(func() {
 				*page++
+				pg.Set(*page)
 				root.SetChanged()
 				sound.Play(sound.Tap)
 				kit.Log("Welcome", "page", "index", *page)
 			})
 		}).Key("actions")
+		})
 	})
 	return root
 }
