@@ -43,6 +43,7 @@ func Mood(week []MoodDay, mood *int, o MoodOptions) ui.Element {
 		def(&o.Names[i], n)
 	}
 	t := c.Theme()
+	sel := ptrInt(mood)
 	inks := [5]s.Color{s.Palette.Danger, s.Palette.Warning, s.Palette.TextMuted, s.Palette.Accent, s.Palette.Success}
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -76,31 +77,25 @@ func Mood(week []MoodDay, mood *int, o MoodOptions) ui.Element {
 		pick := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5))).Role(ui.RoleRadioGroup)
 		pick.Children(func() {
 			for i, name := range o.Names {
-				on := *mood == i
-				b := kit.Press(ui.ButtonBase().Label(name).Role(ui.RoleRadio).Checked(on).Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Direction(s.Vertical), s.Align(s.Center), s.Justify(s.Center), s.Gap(t.Space(1)), s.Padding(t.Space(2), 0), s.Radius(t.Radius))).Key(i)
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+				b := kit.Press(ui.ButtonBase().Label(name).Role(ui.RoleRadio).Checked(func() bool { return sel.Get() == i }).Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Direction(s.Vertical), s.Align(s.Center), s.Justify(s.Center), s.Gap(t.Space(1)), s.Padding(t.Space(2), 0), s.Radius(t.Radius))).Key(i)
+				hot := wireHover(b)
 				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-					return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(inks[i].Alpha(0.14), unit(on))
+					return t.Background.Mix(t.SurfaceHover, unit(hot.Get())).Mix(inks[i].Alpha(0.14), unit(sel.Get() == i))
 				}, ui.Snappy).Get))
-				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(inks[i], unit(on)) }, ui.Snappy).Get))
-				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-				b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(inks[i], unit(on)) }, ui.Snappy).Get))
+				b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(inks[i], unit(sel.Get() == i)) }, ui.Snappy).Get))
+				b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(inks[i], unit(sel.Get() == i)) }, ui.Snappy).Get))
 				b.Children(func() {
 					g := glyph(moodFaces[i], 26)
-					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-					k := g.AnimateTo("pop", 1+0.2*unit(on), ui.Bouncy)
-					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-					g.Scale(k, k)
+					// 选中弹一下：动画值做成一条 ui.AnimateTo，缩放交给 LivePose 跟着它重绘，
+					// 不再像旧写法那样把动画挂在元素上。
+					pop := ui.AnimateTo(func() float32 { return 1 + 0.2*unit(sel.Get() == i) }, ui.Bouncy)
+					g.Style(ui.LivePose(ui.AnimatedPose{Scale: pop}))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.66)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(name).Style(s.FontSize(t.Rem(0.66)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 				})
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				b.OnClick(func() {
-					if !on {
-						*mood = i
+					if sel.Get() != i {
+						sel.Set(i)
 						root.SetChanged()
 						sound.Play(sound.Select)
 						kit.Log("Mood", "picked", "mood", i)

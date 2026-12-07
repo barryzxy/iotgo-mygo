@@ -26,6 +26,7 @@ func BodyMap(region *int, o BodyMapOptions) ui.Element {
 	for i, n := range [...]string{"Head", "Chest", "Abdomen", "Right arm", "Left arm", "Right leg", "Left leg"} {
 		def(&o.Names[i], n)
 	}
+	sel := ptrInt(region)
 	t := c.Theme()
 	u := t.Space(1)
 	// Front view: the person's right is the viewer's left.
@@ -42,22 +43,16 @@ func BodyMap(region *int, o BodyMapOptions) ui.Element {
 		figure := ui.Box().Style(style.Width(44*u), style.Height(70*u)).Style(style.NoShrink(true)).Role(ui.RoleRadioGroup)
 		figure.Children(func() {
 			for i, s := range shapes {
-				on := *region == i
-				b := kit.Press(ui.ButtonBase().Label(o.Names[i]).Role(ui.RoleRadio).Checked(on).Style(style.Position(style.Absolute), style.Left(s[0]*u), style.Top(s[1]*u), style.Radius(min(s[4]*u, 999))).Style(style.Width(s[2]*u), style.Height(s[3]*u))).Key(i)
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+				b := kit.Press(ui.ButtonBase().Label(o.Names[i]).Role(ui.RoleRadio).Checked(func() bool { return sel.Get() == i }).Style(style.Position(style.Absolute), style.Left(s[0]*u), style.Top(s[1]*u), style.Radius(min(s[4]*u, 999))).Style(style.Width(s[2]*u), style.Height(s[3]*u))).Key(i)
+				hot := wireHover(b)
 				b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
-					return t.SurfaceHover.Mix(t.Border, unit(b.Hovered())).Mix(style.Palette.Danger.Alpha(0.75), unit(on))
+					return t.SurfaceHover.Mix(t.Border, unit(hot.Get())).Mix(style.Palette.Danger.Alpha(0.75), unit(sel.Get() == i))
 				}, ui.Snappy).Get))
-				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-				b.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Danger, unit(on)) }, ui.Snappy).Get))
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				b.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Danger, unit(sel.Get() == i)) }, ui.Snappy).Get))
 				kit.Arrive(b, style.Transform{Scale: 0.8}, 0)
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				b.OnClick(func() {
-					if !on {
-						*region = i
+					if sel.Get() != i {
+						sel.Set(i)
 						root.SetChanged()
 						sound.Play(sound.Select)
 						kit.Log("BodyMap", "picked", "region", i)
@@ -65,14 +60,16 @@ func BodyMap(region *int, o BodyMapOptions) ui.Element {
 				})
 			}
 		})
-		c.Key(*region)
-		if *region >= 0 {
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(kit.Chip(o.Names[*region], style.Palette.Danger), style.Transform{Scale: 0.7}, 0)
-		} else {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Muted(o.Prompt).Style(style.FontSize(t.Rem(0.78)), style.NoShrink(true))
-		}
+		// 选中的区名要跟着换，芯片又是纯文本参数，所以按 sel 重建整块，
+		// 而不是像旧写法那样靠 c.Key(*region) 让上层重装配。
+		ui.DynamicOn(sel.Get, func(r int) {
+			if r >= 0 {
+				kit.Arrive(kit.Chip(o.Names[r], style.Palette.Danger), style.Transform{Scale: 0.7}, 0).Key(r)
+			} else {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Prompt).Style(style.FontSize(t.Rem(0.78)), style.NoShrink(true))
+			}
+		})
 	})
 	return root
 }
