@@ -110,7 +110,7 @@ func Stories(label string, n int, at *int, slide func(i int), o StoriesOptions) 
 						p = fill.Keyframes(*since, []ui.Keyframe{{Value: 0}, {At: o.Every, Value: 1}})
 					}
 					// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
-					fill.WidthPercent(100 * p)
+					fill.Style(s.Width(s.Percent(100 * p)))
 				})
 			}
 		})

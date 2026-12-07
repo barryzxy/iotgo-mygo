@@ -80,7 +80,7 @@ func Whiteboard(notes *[]StickyNote) ui.Element {
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			card.AnimatePose(style.Transform{Scale: 1 + 0.03*unit(held)}, ui.Snappy)
 			// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
-			card.Shadow(0, 1+3*lift, 3+9*lift, 0, kit.Shade(0.06+0.08*lift))
+			card.Style(style.Shadow(style.BoxShadow{X: 0, Y: 1 + 3*lift, Blur: 3 + 9*lift, Spread: 0, Color: kit.Shade(0.06 + 0.08*lift)}))
 			card.Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(note.Text).Style(style.FontSize(t.Rem(0.8)), style.Width(style.Fill))

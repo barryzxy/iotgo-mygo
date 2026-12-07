@@ -50,7 +50,7 @@ func FeedbackWidget(text *string, open *bool, o FeedbackWidgetOptions) (root, se
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if ui.PopoverBase(b, open, func(panel ui.Element) {
-			panel.Style(s.Margin(0, 0, t.Space(2), 0)).Style(s.Width(t.Space(80))).Style(s.Padding(theme.InsetCard.Pad())).Style(s.Gap(t.Space(3))).Radius(t.Radius*1.5).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Shadow(0, 12, 32, 0, kit.Shade(0.24)).TransformOrigin(1, 1)
+			panel.Style(s.Margin(0, 0, t.Space(2), 0)).Style(s.Width(t.Space(80))).Style(s.Padding(theme.InsetCard.Pad())).Style(s.Gap(t.Space(3))).Style(s.Radius(t.Radius*1.5)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.24)})).Style(s.Origin(1, 1))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(panel, s.Transform{Scale: 0.92}, 0)
 			ui.Text(o.Title).Style(s.FontWeight(s.Bold))

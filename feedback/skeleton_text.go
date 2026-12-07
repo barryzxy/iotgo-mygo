@@ -19,7 +19,7 @@ func SkeletonText(lines int) ui.Element {
 			line := ui.Box().Style(s.Height(t.Space(3)), s.Width(s.Percent(100))).Key(i)
 			if i == lines-1 && lines > 1 {
 				// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
-				line.WidthPercent(60)
+				line.Style(s.Width(s.Percent(60)))
 			}
 			sheen(line, t.Space(1.5))
 		}

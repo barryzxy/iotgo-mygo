@@ -26,7 +26,7 @@ func ListItem(title, subtitle string, o ListItemOptions, trailing func()) ui.Ele
 	} else {
 		root = ui.Row().Style(s.Width(s.Fill))
 	}
-	root.Style(s.Gap(t.Space(3))).Style(s.Padding(theme.InsetRow.Pad())).Radius(t.Radius)
+	root.Style(s.Gap(t.Space(3))).Style(s.Padding(theme.InsetRow.Pad())).Style(s.Radius(t.Radius))
 	bg := s.Palette.Background.Alpha(0)
 	if root.Hovered() {
 		bg = s.Palette.SurfaceHover

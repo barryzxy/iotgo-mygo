@@ -64,7 +64,7 @@ func PlayingCard(k Card, up *bool, o PlayingCardOptions) ui.Element {
 	// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	b.Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Shadow(0, 1+3*hover, 3+6*hover, 0, s.Palette.Text.Alpha(0.08+0.06*hover))
+	b.Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1 + 3*hover, Blur: 3 + 6*hover, Spread: 0, Color: s.Palette.Text.Alpha(0.08 + 0.06*hover)}))
 	b.Children(func() {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(*shown)

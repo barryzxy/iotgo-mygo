@@ -154,7 +154,7 @@ func tabOperation(button ui.Element, sym tabSymbol, label string, cfg tabsConfig
 	c := ui.Current()
 	t := c.Theme()
 	size, ink := tabOperationSize(cfg), s.Palette.TextMuted
-	button.Style(s.Width(size), s.Height(size)).Style(s.Shrink(0)).Radius(t.Radius).Label(label).Tooltip(label)
+	button.Style(s.Width(size), s.Height(size)).Style(s.Shrink(0)).Style(s.Radius(t.Radius)).Label(label).Tooltip(label)
 	if button.Hovered() {
 		button.Style(s.Background(s.Palette.Text.Alpha(.08)))
 	}

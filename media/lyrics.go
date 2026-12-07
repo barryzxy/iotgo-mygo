@@ -70,7 +70,7 @@ func Lyrics(label string, lines []Line, pos time.Duration, o LyricsOptions) ui.E
 				}
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 				// TODO(mygo 1.0): a transform's origin is an attribute in 1.0 (s.Origin(x, y), fractions of the box, its center when not set)
-				row.TransformOrigin(0, 0.5).AnimatePose(pose, ui.Snappy)
+				row.Style(s.Origin(0, 0.5)).AnimatePose(pose, ui.Snappy)
 			}
 		})
 	})

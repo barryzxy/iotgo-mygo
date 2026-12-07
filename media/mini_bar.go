@@ -45,6 +45,6 @@ func MiniBar(track Track, playing *bool, pos time.Duration, o MiniBarOptions) ui
 		line := ui.Box().Style(s.Height(t.Space(0.5)), s.Background(s.Palette.Accent))
 		// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		line.WidthPercent(100 * line.AnimateTo("done", float32(pos.Seconds()/track.Length.Seconds()), ui.Snappy))
+		line.Style(s.Width(s.Percent(100 * line.AnimateTo("done", float32(pos.Seconds()/track.Length.Seconds()), ui.Snappy))))
 	})
 }

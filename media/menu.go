@@ -45,7 +45,7 @@ func menu(trigger ui.Element, component, label string, names []string, at *int, 
 	shown := *at
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if ui.PopoverBase(trigger, open, func(panel ui.Element) {
-		panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.MinWidth(t.Space(36))).Style(s.Padding(t.Space(1))).Radius(t.Radius).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Shadow(0, t.Space(2), t.Space(6), 0, kit.Shade(0.16)).TransformOrigin(0, 0).Role(ui.RoleMenu).
+		panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.MinWidth(t.Space(36))).Style(s.Padding(t.Space(1))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: t.Space(2), Blur: t.Space(6), Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(0, 0)).Role(ui.RoleMenu).
 			Label(label)
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)

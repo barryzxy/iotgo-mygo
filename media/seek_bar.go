@@ -54,7 +54,7 @@ func SeekBar(label string, pos *time.Duration, buffered, total time.Duration, o 
 				b := ui.Box().Style(style.Position(style.Absolute), style.InsetStart(0), style.Top(y), style.Height(h), style.Radius(999), style.Background(style.Palette.TextMuted.Alpha(0.35)))
 				// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				b.WidthPercent(100 * b.AnimateTo("buffered", float32(buffered.Seconds()/total.Seconds()), ui.Snappy))
+				b.Style(style.Width(style.Percent(100 * b.AnimateTo("buffered", float32(buffered.Seconds()/total.Seconds()), ui.Snappy))))
 				// TODO(mygo 1.0): .Top(y) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Height(h) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .WidthPercent(100 * played) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.WidthPercent(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

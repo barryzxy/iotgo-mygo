@@ -57,7 +57,7 @@ func Ranking(label string, items *[]string) ui.Element {
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			row.Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(row.AnimateColor("edge", edge, quick))).Shadow(0, 1, 3, 0, kit.Shade(0.06))
+			row.Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(row.AnimateColor("edge", edge, quick))).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)}))
 			// TODO(mygo 1.0): Dragging() is gone: use .OnDragging(func(bool) { … })
 			if row.Dragging() {
 				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state

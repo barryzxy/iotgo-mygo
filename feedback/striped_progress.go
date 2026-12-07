@@ -25,11 +25,11 @@ func StripedProgress(label string, value float64) ui.Element {
 		fill := ui.Box().Style(s.Position(s.Absolute), s.InsetStart(0), s.Top(0), s.Bottom(0), s.Radius(h/2), s.Background(s.Palette.Accent), s.Overflow(s.Clip))
 		// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		fill.WidthPercent(fill.AnimateTo("w", v*100, ui.Smooth)).Children(func() {
+		fill.Style(s.Width(s.Percent(fill.AnimateTo("w", v*100, ui.Smooth)))).Children(func() {
 			period := h * 2 * 1.4142
 			// TODO(mygo 1.0): .Left(-period) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): stripes are a gradient in 1.0: ui.GradientFill(ui.Stripes{Color, Width, Gap, Angle})
-			band := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Left(-period), s.Right(0)).Stripes(s.Palette.AccentText.Alpha(0.22), h, h, 45)
+			band := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Bottom(0), s.Left(-period), s.Right(0)).Style(ui.GradientFill(ui.Stripes{Color: s.Palette.AccentText.Alpha(0.22), Width: h, Gap: h, Angle: 45}))
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 			band.Style(s.Translate(band.Loop("run", 700*time.Millisecond, ui.Linear)*period, 0))

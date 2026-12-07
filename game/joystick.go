@@ -63,8 +63,7 @@ func Joystick(x, y *float32, o JoystickOptions) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		k.Style(s.Background(k.AnimateColor("bg", t.Accent.Mix(t.AccentHover, max(lift, unit(k.Hovered()))), ui.Snappy))).
-			Shadow(0, 1+3*lift, 3+6*lift, 0, s.Palette.Text.Alpha(0.12+0.08*lift))
+		k.Style(s.Background(k.AnimateColor("bg", t.Accent.Mix(t.AccentHover, max(lift, unit(k.Hovered()))), ui.Snappy))).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1 + 3*lift, Blur: 3 + 6*lift, Spread: 0, Color: s.Palette.Text.Alpha(0.12 + 0.08*lift)}))
 		root.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			cx, cy := r.X+r.W/2, r.Y+r.H/2
 			p.FillPath(ring(cx, cy, r.W/2), s.Palette.SurfaceHover)

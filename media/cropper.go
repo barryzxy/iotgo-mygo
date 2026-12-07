@@ -110,7 +110,7 @@ func Cropper(label string, image *ui.Bitmap, crop *Crop, o CropperOptions) ui.El
 	}
 	k := *crop
 	pct := func(v float64) float32 { return float32(v * 100) }
-	frame.LeftPercent(pct(k.X)).TopPercent(pct(k.Y)).WidthPercent(pct(k.W)).HeightPercent(pct(k.H))
+	frame.Style(s.Left(s.Percent(pct(k.X)))).Style(s.Top(s.Percent(pct(k.Y)))).Style(s.Width(s.Percent(pct(k.W)))).Style(s.Height(s.Percent(pct(k.H))))
 	shades[0].Left(0).Right(0).Top(0).HeightPercent(pct(k.Y))
 	shades[1].Left(0).Right(0).TopPercent(pct(k.Y + k.H)).Bottom(0)
 	shades[2].Left(0).TopPercent(pct(k.Y)).HeightPercent(pct(k.H)).WidthPercent(pct(k.X))

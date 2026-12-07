@@ -36,7 +36,7 @@ func Beacon(label, tip string) ui.Element {
 		ui.Box().Style(s.Width(d), s.Height(d)).Style(s.Radius(999), s.Background(s.Palette.Accent), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.Background))
 	})
 	ui.PopoverBase(root, open, func(p ui.Element) {
-		p.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.MaxWidth(t.Space(60))).Style(s.Padding(theme.InsetRow.Pad())).Radius(t.Radius).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Shadow(0, 6, 20, 0, kit.Shade(0.18))
+		p.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.MaxWidth(t.Space(60))).Style(s.Padding(theme.InsetRow.Pad())).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: 0, Color: kit.Shade(0.18)}))
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(p, s.Transform{Y: -t.Space(1), Scale: 0.96}, 0)
 		ui.Text(tip)

@@ -30,7 +30,7 @@ func UnderlineField(label string, value *string, o UnderlineFieldOptions) ui.Ele
 			ui.Box().Style(s.Position(s.Absolute), s.Bottom(0), s.Left(0), s.Right(0), s.Height(1), s.Background(s.Palette.Border))
 			// TODO(mygo 1.0): .Height(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): a transform's origin is an attribute in 1.0 (s.Origin(x, y), fractions of the box, its center when not set)
-			line := ui.Box().Style(s.Position(s.Absolute), s.Bottom(0), s.Left(0), s.Right(0), s.Height(t.Space(0.5)), s.Background(s.Palette.Accent)).TransformOrigin(0.5, 0.5)
+			line := ui.Box().Style(s.Position(s.Absolute), s.Bottom(0), s.Left(0), s.Right(0), s.Height(t.Space(0.5)), s.Background(s.Palette.Accent)).Style(s.Origin(0.5, 0.5))
 			target := float32(0)
 			if in.Focused() {
 				target = 1

@@ -54,10 +54,10 @@ func ToolbarDynamic(query *string, o ToolbarDynamicOptions) ui.Element {
 		Border), s.Overflow(s.Clip))
 	if t.Dark {
 		// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
-		pill.Shadow(0, 2, 10, -2, s.RGB(0, 0, 0).Alpha(0.40))
+		pill.Style(s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 10, Spread: -2, Color: s.RGB(0, 0, 0).Alpha(0.40)}))
 	} else {
 		// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
-		pill.Shadow(0, 2, 10, -2, s.RGB(9, 9, 11).Alpha(0.07))
+		pill.Style(s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 10, Spread: -2, Color: s.RGB(9, 9, 11).Alpha(0.07)}))
 	}
 
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup

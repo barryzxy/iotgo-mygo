@@ -48,7 +48,7 @@ func trigger(b ui.Element, open bool, width float32, content func()) ui.Element 
 	if width > 0 {
 		floor = min(floor, width)
 	}
-	b.Style(s.Justify(s.SpaceBetween)).Style(s.MinWidth(floor)).Style(s.Gap(t.Space(2))).Style(s.Padding(theme.ControlPadY(), t.Space(3))).Radius(t.Radius).Style(s.Background(b.AnimateColor("face", face, quick))).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+	b.Style(s.Justify(s.SpaceBetween)).Style(s.MinWidth(floor)).Style(s.Gap(t.Space(2))).Style(s.Padding(theme.ControlPadY(), t.Space(3))).Style(s.Radius(t.Radius)).Style(s.Background(b.AnimateColor("face", face, quick))).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 	if width > 0 {
 		b.Style(s.Width(width))
 	}
@@ -65,8 +65,7 @@ func trigger(b ui.Element, open bool, width float32, content func()) ui.Element 
 func panel(p ui.Element) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	p.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Padding(t.Space(1))).Radius(t.Radius+2).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
-		Shadow(0, 6, 20, 0, kit.Shade(0.18))
+	p.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Padding(t.Space(1))).Style(s.Radius(t.Radius+2)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: 0, Color: kit.Shade(0.18)}))
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(p, s.Transform{Y: -4, Scale: 0.96}, 0)
 }
@@ -86,7 +85,7 @@ func entry(item ui.Element, label string, chosen, hot bool) ui.Element {
 	if hot {
 		bg, fg = s.Palette.Accent, s.Palette.AccentText
 	}
-	item.Style(s.Gap(t.Space(2))).Style(s.Padding(t.Space(1.5), t.Space(2.5))).Radius(t.Radius).Style(s.Background(item.AnimateColor("bg", bg, quick))).Style(s.TextColor(fg))
+	item.Style(s.Gap(t.Space(2))).Style(s.Padding(t.Space(1.5), t.Space(2.5))).Style(s.Radius(t.Radius)).Style(s.Background(item.AnimateColor("bg", bg, quick))).Style(s.TextColor(fg))
 	return item.Children(func() {
 		ui.Text(label).Style(s.SingleLine(true), s.Grow(1))
 		check := ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))

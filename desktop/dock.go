@@ -46,7 +46,7 @@ func Dock(apps []DockApp, opened *string) ui.Element {
 	root.Children(func() {
 		now := -1
 		for i, a := range apps {
-			b := ui.ButtonBase().Label(a.Name).Style(s.Direction(s.Vertical), s.Align(s.Center), s.Justify(s.Start)).Style(s.Width(t.Space(11)), s.Height(t.Space(13))).TransformOrigin(0.5, 1).Key(strconv.Quote(a.Name))
+			b := ui.ButtonBase().Label(a.Name).Style(s.Direction(s.Vertical), s.Align(s.Center), s.Justify(s.Start)).Style(s.Width(t.Space(11)), s.Height(t.Space(13))).Style(s.Origin(0.5, 1)).Key(strconv.Quote(a.Name))
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			if b.Hovered() {
 				now = i

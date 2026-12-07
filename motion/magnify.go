@@ -75,8 +75,7 @@ func Magnify(items []MagnifyItem, picked *int, o MagnifyOptions) ui.Element {
 			// add builds the button under whatever element is currently open.
 			add := func() {
 				// TODO(mygo 1.0): a transform's origin is an attribute in 1.0 (s.Origin(x, y), fractions of the box, its center when not set)
-				b := ui.ButtonBase().Label(it.Label).Style(style.Width(size), style.Height(size)).Style(style.Radius(t.Radius), style.Align(style.Center), style.Justify(style.Center)).
-					TransformOrigin(0.5, 1).Tooltip(it.Label)
+				b := ui.ButtonBase().Label(it.Label).Style(style.Width(size), style.Height(size)).Style(style.Radius(t.Radius), style.Align(style.Center), style.Justify(style.Center)).Style(style.Origin(0.5, 1)).Tooltip(it.Label)
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				k := b.AnimateTo("scale", s, ui.Snappy)
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did

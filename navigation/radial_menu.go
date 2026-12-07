@@ -123,9 +123,7 @@ func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 			// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Absolute is an attribute now: put s.Absolute(…) in the element's Style, given a signal or a function of the state
-			tool.Style(style.Position(style.Absolute)).Style(style.Left(x-radialMenuTool/2)).Style(style.Top(y-radialMenuTool/2)).Style(style.Width(radialMenuTool), style.Height(radialMenuTool)).
-				Radius(radialMenuTool/2).Style(style.Background(bg)).Style(style.Align(style.Center), style.Justify(style.Center)).Style(style.ScaleX(s), style.ScaleY(s)).Style(ui.LiveOpacity(clampf(k*1.4, 0, 1))).
-				Shadow(0, 4, 12, 0, kit.Shade(0.06))
+			tool.Style(style.Position(style.Absolute)).Style(style.Left(x-radialMenuTool/2)).Style(style.Top(y-radialMenuTool/2)).Style(style.Width(radialMenuTool), style.Height(radialMenuTool)).Style(style.Radius(radialMenuTool/2)).Style(style.Background(bg)).Style(style.Align(style.Center), style.Justify(style.Center)).Style(style.ScaleX(s), style.ScaleY(s)).Style(ui.LiveOpacity(clampf(k*1.4, 0, 1))).Style(style.Shadow(style.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.06)}))
 			tool.Children(func() {
 				ui.Icon(icon.Must(items[i].Icon)).Style(style.Width(18), style.Height(18)).Style(style.TextColor(fg))
 			})

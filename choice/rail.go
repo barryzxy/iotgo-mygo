@@ -44,30 +44,30 @@ func rail(s ui.Element, frac float32, vertical bool, extra func(knob ui.Element)
 				// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
-				fill.Style(style.Bottom(0)).Style(style.Left(x)).Style(style.Width(h)).HeightPercent(frac * 100)
+				fill.Style(style.Bottom(0)).Style(style.Left(x)).Style(style.Width(h)).Style(style.Height(style.Percent(frac * 100)))
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 				// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .BottomPercent is an attribute now: put s.BottomPercent(…) in the element's Style, given a signal or a function of the state
-				knob.BottomPercent(frac * 100).Style(style.Left((side - kw) / 2)).Style(style.Translate(0, kh/2))
+				knob.Style(style.Bottom(style.Percent(frac * 100))).Style(style.Left((side - kw) / 2)).Style(style.Translate(0, kh/2))
 			} else {
 				y := (side - h) / 2
 				// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .End is an attribute now: put s.End(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Start is an attribute now: put s.Start(…) in the element's Style, given a signal or a function of the state
-				tr.Start(0).End(0).Style(style.Top(y)).Style(style.Height(h))
+				tr.Style(style.InsetStart(0)).Style(style.InsetEnd(0)).Style(style.Top(y)).Style(style.Height(h))
 				// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Start is an attribute now: put s.Start(…) in the element's Style, given a signal or a function of the state
-				fill.Start(0).Style(style.Top(y)).Style(style.Height(h)).WidthPercent(frac * 100)
+				fill.Style(style.InsetStart(0)).Style(style.Top(y)).Style(style.Height(h)).Style(style.Width(style.Percent(frac * 100)))
 				dx := -kw / 2
 				if rtl {
 					dx = kw / 2
 				}
 				// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .StartPercent is an attribute now: put s.StartPercent(…) in the element's Style, given a signal or a function of the state
-				knob.StartPercent(frac * 100).Style(style.Top((side - kh) / 2)).Style(style.Translate(dx, 0))
+				knob.Style(style.InsetStart(style.Percent(frac * 100))).Style(style.Top((side - kh) / 2)).Style(style.Translate(dx, 0))
 			}
 			pose := style.Transform{}
 			if held {

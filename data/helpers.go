@@ -458,7 +458,7 @@ func menu(root, b ui.Element, component, label string, actions []Action, open *b
 	}
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if ui.PopoverBase(b, open, func(panel ui.Element) {
-		panel.Style(style.Margin(t.Space(1), 0, 0, 0)).Style(style.Width(t.Space(48))).Style(style.Padding(t.Space(1))).Radius(t.Radius).Style(style.Background(style.Palette.Background)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Shadow(0, t.Space(2), t.Space(6), 0, kit.Shade(0.16)).TransformOrigin(1, 0).Role(ui.RoleMenu).Label(label)
+		panel.Style(style.Margin(t.Space(1), 0, 0, 0)).Style(style.Width(t.Space(48))).Style(style.Padding(t.Space(1))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Background)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Style(style.Shadow(style.BoxShadow{X: 0, Y: t.Space(2), Blur: t.Space(6), Spread: 0, Color: kit.Shade(0.16)})).Style(style.Origin(1, 0)).Role(ui.RoleMenu).Label(label)
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(panel, style.Transform{Scale: 0.95}, 0)
 		ui.Column().Style(style.Width(style.Fill)).FocusGroup(ui.Vertical).Children(func() {
@@ -503,7 +503,7 @@ func bar(label string, frac float32, ink style.Color) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		fill.Style(style.Background(fill.AnimateColor("ink", ink, ui.Snappy))).WidthPercent(100 * grow * fill.AnimateTo("w", frac, ui.Smooth))
+		fill.Style(style.Background(fill.AnimateColor("ink", ink, ui.Snappy))).Style(style.Width(style.Percent(100 * grow * fill.AnimateTo("w", frac, ui.Smooth))))
 	})
 }
 

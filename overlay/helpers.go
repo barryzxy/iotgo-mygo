@@ -40,7 +40,7 @@ func dialog(open *bool, width float32, name string, dimmed *bool, body func()) u
 		}
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(backdrop.Style(s.Background(kit.Shade(0.4))), s.Transform{}, 0)
-		panel.Style(s.Width(s.Fill)).Style(s.MaxWidth(width)).Style(s.Padding(theme.InsetSection.Pad())).Radius(t.Radius*1.5).Style(s.Background(s.Palette.Background)).Shadow(0, 12, 32, 0, kit.Shade(0.24))
+		panel.Style(s.Width(s.Fill)).Style(s.MaxWidth(width)).Style(s.Padding(theme.InsetSection.Pad())).Style(s.Radius(t.Radius * 1.5)).Style(s.Background(s.Palette.Background)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.24)}))
 		if name != "" {
 			panel.Label(name)
 		}
@@ -99,7 +99,7 @@ func side(open *bool, label string, place func(back ui.Element) ui.Element, from
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		kit.Arrive(back.Style(s.Background(kit.Shade(0.3))), s.Transform{}, 0)
 		back.Children(func() {
-			panel := place(back).Background(s.Palette.Background).Role(ui.RoleDialog).Label(label).Shadow(0, 12, 32, 0, kit.Shade(0.24))
+			panel := place(back).Background(s.Palette.Background).Role(ui.RoleDialog).Label(label).Style(s.Shadow(s.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.24)}))
 			kit.Arrive(panel, from, 0).Children(body)
 			if panel.PressedOutside() || back.OverlayShortcut(0, ui.KeyEscape) {
 				*open, closed = false, true

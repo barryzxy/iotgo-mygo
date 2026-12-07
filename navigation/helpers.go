@@ -69,7 +69,7 @@ func pip(e ui.Element, on bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	k := e.AnimateTo("on", unit(on), ui.Snappy)
-	return e.Style(s.Width(t.Space(2)+k*t.Space(4)), s.Height(t.Space(2))).Radius(999).Style(s.Background(t.Border.Mix(t.Accent, k)))
+	return e.Style(s.Width(t.Space(2)+k*t.Space(4)), s.Height(t.Space(2))).Style(s.Radius(999)).Style(s.Background(t.Border.Mix(t.Accent, k)))
 }
 
 func unit(on bool) float32 {

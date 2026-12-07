@@ -63,7 +63,7 @@ func SelectMenu(label string, options []string, chosen *int, open *bool, o Selec
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if ui.PopoverBase(trigger, open, func(panel ui.Element) {
-			panel.Style(style.Margin(t.Space(1), 0, 0, 0)).Style(style.Width(t.Space(64))).Style(style.Padding(t.Space(1))).Style(style.Gap(t.Space(1))).Radius(t.Radius).Style(style.Background(style.Palette.Background)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(0.5, 0)
+			panel.Style(style.Margin(t.Space(1), 0, 0, 0)).Style(style.Width(t.Space(64))).Style(style.Padding(t.Space(1))).Style(style.Gap(t.Space(1))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Background)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Style(style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(style.Origin(0.5, 0))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(panel, style.Transform{Scale: 0.95}, 0)
 			// A plain input: SearchField's wrapper cannot take focus.

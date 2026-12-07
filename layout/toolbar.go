@@ -22,6 +22,6 @@ func Toolbar(fn func()) ui.Element {
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
-	bar.Style(s.Width(s.Fill)).Radius(t.Radius).Style(s.Background(s.Palette.Surface)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Padding(theme.InsetBar.Pad()))
+	bar.Style(s.Width(s.Fill)).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Surface)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Padding(theme.InsetBar.Pad()))
 	return bar
 }

@@ -100,7 +100,7 @@ func MapCanvas(view *View, pins []MapPin, o MapCanvasOptions) ui.Element {
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				b.Style(s.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy)))
 				// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
-				b.Shadow(0, 1, 3, 0, kit.Shade(0.1)).Children(func() { glyph(mark, 16) })
+				b.Style(s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.1)})).Children(func() { glyph(mark, 16) })
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if b.Clicked() && next != view.Zoom {
 					view.Zoom = next

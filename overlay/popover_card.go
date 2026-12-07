@@ -18,7 +18,7 @@ func PopoverCard(anchor ui.Element, open *bool, content func()) ui.Element {
 	root := ui.Box()
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if ui.PopoverBase(anchor, open, func(panel ui.Element) {
-		panel.Style(s.Margin(t.Space(2.5), 0, 0, 0)).TransformOrigin(0.5, 0)
+		panel.Style(s.Margin(t.Space(2.5), 0, 0, 0)).Style(s.Origin(0.5, 0))
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(panel, s.Transform{Scale: 0.9}, 0)
 		ui.Column().Style(s.Align(s.Center)).Children(func() {

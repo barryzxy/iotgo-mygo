@@ -23,6 +23,6 @@ func Progress(label string, value float64) ui.Element {
 		fill := ui.Box().Style(s.Position(s.Absolute), s.InsetStart(0), s.Top(0), s.Bottom(0), s.Radius(rad), s.Background(s.Palette.Accent))
 		// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		fill.WidthPercent(fill.AnimateTo("w", v*100, ui.Smooth))
+		fill.Style(s.Width(s.Percent(fill.AnimateTo("w", v*100, ui.Smooth))))
 	})
 }

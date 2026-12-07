@@ -186,7 +186,7 @@ func Tree(label string, items []Item, open *ui.Selection[string], chosen *string
 					over, held := ui.DragOver[any](row)
 					wants := func(v any) bool { return o.Takes == nil || o.Takes(it.Key, v) }
 					if held && wants(over) {
-						row.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Accent)).Radius(t.Radius)
+						row.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Accent)).Style(s.Radius(t.Radius))
 					}
 					// The kernel hands a value to the innermost row asking for
 					// its type, so a row's own refusal is checked here: the drag

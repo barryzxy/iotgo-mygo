@@ -46,8 +46,7 @@ func SheetStack(titles []string, depth *int, page func(i int), o SheetStackOptio
 				for i := range *depth {
 					under := float32(*depth - 1 - i)
 					sheet := ui.Column().Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Top(t.Space(16)), style.Bottom(0), style.Padding(t.Space(5)), style.Gap(t.Space(3)), style.Radius(t.Radius*2), style.Background(style.Palette.
-						Background), style.Shadow(style.BoxShadow{X: 0, Y: -4, Blur: 24, Spread: 0, Color: kit.Shade(0.2)})).Role(ui.RoleDialog).Label(titles[i]).
-						TransformOrigin(0.5, 0).Disabled(under > 0).Transition(ui.ElementTransition{Duration: 220 * time.Millisecond, Exit: &ui.Motion{Y: t.Space(100)}}).Key(i)
+						Background), style.Shadow(style.BoxShadow{X: 0, Y: -4, Blur: 24, Spread: 0, Color: kit.Shade(0.2)})).Role(ui.RoleDialog).Label(titles[i]).Style(style.Origin(0.5, 0)).Disabled(under > 0).Transition(ui.ElementTransition{Duration: 220 * time.Millisecond, Exit: &ui.Motion{Y: t.Space(100)}}).Key(i)
 					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 					s := 1 - 0.05*sheet.AnimateTo("scale", under, ui.Snappy)
 					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did

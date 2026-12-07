@@ -34,7 +34,7 @@ func segmentControl(component, label string, items []SegmentItem, selected *int,
 	id, r := root.ID(), t.Radius-t.Space(0.5)
 	root.Children(func() {
 		for i, item := range items {
-			seg := parts.Segment().Label(item.Label).Radius(r).Key(item.Label)
+			seg := parts.Segment().Label(item.Label).Style(s.Radius(r)).Key(item.Label)
 			if iconOnly {
 				seg.Tooltip(item.Label)
 			}

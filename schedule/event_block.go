@@ -36,7 +36,7 @@ func EventBlock(event *Event) ui.Element {
 	root.Style(s.Background(root.AnimateColor("bg", ink.Alpha(0.14).Mix(ink.Alpha(0.24), unit(*held || root.Hovered())), ui.Snappy)))
 	if *held {
 		// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
-		root.Shadow(0, 6, 16, 0, kit.Shade(0.14))
+		root.Style(s.Shadow(s.BoxShadow{X: 0, Y: 6, Blur: 16, Spread: 0, Color: kit.Shade(0.14)}))
 	}
 	root.Draw(func(p *ui.Painter, r ui.Rect) { p.Fill(ui.Rect{X: r.X, Y: r.Y, W: t.Space(1), H: r.H}, ink, 0) })
 	root.Children(func() {

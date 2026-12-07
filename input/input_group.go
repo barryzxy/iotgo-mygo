@@ -26,12 +26,12 @@ func InputGroup(labels []string, values []*string, actionLabel string) (root, ac
 				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
-				field.Style(s.BorderWidth(1, 0, 1, 1)).Style(s.BorderColor(s.Palette.Border)).Radius(t.Radius, 0, 0, t.Radius)
+				field.Style(s.BorderWidth(1, 0, 1, 1)).Style(s.BorderColor(s.Palette.Border)).Style(s.Radius(t.Radius, 0, 0, t.Radius))
 			} else {
 				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
-				field.Style(s.BorderWidth(1, 0, 1, 0)).Style(s.BorderColor(s.Palette.Border)).Radius(0)
+				field.Style(s.BorderWidth(1, 0, 1, 0)).Style(s.BorderColor(s.Palette.Border)).Style(s.Radius(0))
 			}
 			changed(root, field)
 		}

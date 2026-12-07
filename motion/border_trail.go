@@ -77,8 +77,7 @@ func BorderTrail(o BorderTrailOptions, content func()) ui.Element {
 	// TODO(mygo 1.0): a border's gradient is an attribute in 1.0 (ui.BorderGradient(ui.ConicGradient{…}))
 	// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-	root.Radius(o.Radius).Style(s.BorderWidth(o.BorderWidth)).
-		BorderConicGradient(ui.ConicGradient{Stops: stops, Angle: angle}).Style(s.Background(bg)).Style(s.Overflow(s.Clip))
+	root.Style(s.Radius(o.Radius)).Style(s.BorderWidth(o.BorderWidth)).Style(ui.BorderGradient(ui.ConicGradient{Stops: stops, Angle: angle})).Style(s.Background(bg)).Style(s.Overflow(s.Clip))
 	root.Children(func() {
 		// TODO(mygo 1.0): .Padding(o.Padding) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Percent(100)), s.Padding(o.Padding)).Children(content)

@@ -35,7 +35,7 @@ func Signal(label string, strength int) ui.Element {
 				// TODO(mygo 1.0): .HeightPercent is an attribute now: put s.HeightPercent(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-				lit.HeightPercent(lit.AnimateTo("lit", 100*unit(i < strength), a) * lit.Keyframes("rise", grow, ui.KeyframeOptions{Delay: a.Delay}))
+				lit.Style(s.Height(s.Percent(lit.AnimateTo("lit", 100*unit(i < strength), a) * lit.Keyframes("rise", grow, ui.KeyframeOptions{Delay: a.Delay}))))
 			})
 		}
 	})

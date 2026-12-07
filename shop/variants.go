@@ -77,7 +77,7 @@ func Variants(colors, sizes []VariantStock, color, size *int, o VariantsOptions)
 							// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
 							// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 							// TODO(mygo 1.0): .MinWidth is an attribute now: put s.MinWidth(…) in the element's Style, given a signal or a function of the state
-							b.Style(style.MinWidth(t.Space(11))).Style(style.Padding(t.Space(1.5), t.Space(3))).Radius(t.Radius)
+							b.Style(style.MinWidth(t.Space(11))).Style(style.Padding(t.Space(1.5), t.Space(3))).Style(style.Radius(t.Radius))
 						}
 						// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)

@@ -24,5 +24,5 @@ func ConicBorder(content func()) ui.Element {
 	}
 	turn := 360 * phase(root, 6*time.Second)
 	// TODO(mygo 1.0): a border's gradient is an attribute in 1.0 (ui.BorderGradient(ui.ConicGradient{…}))
-	return root.BorderConicGradient(ui.ConicGradient{Angle: turn, Stops: stops, Oklab: true}).Children(content)
+	return root.Style(ui.BorderGradient(ui.ConicGradient{Angle: turn, Stops: stops, Oklab: true})).Children(content)
 }

@@ -84,7 +84,7 @@ func closer(label string) ui.Element { return cross(ui.ButtonBase().Label(label)
 func cross(b ui.Element) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	b.Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Radius(t.Radius).Style(s.TextColor(s.Palette.TextMuted))
+	b.Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.Radius(t.Radius)).Style(s.TextColor(s.Palette.TextMuted))
 	bg := s.Color{}
 	if b.Hovered() {
 		bg = s.Palette.Text.Alpha(0.08)

@@ -59,8 +59,7 @@ func Funnel(label string, names []string, vs []float64, at *int, o FunnelOptions
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-					b.Style(s.Background(b.AnimateColor("ink", ink, ui.Snappy))).
-						WidthPercent(100 * g * b.AnimateTo("w", float32(v/vs[0]), ui.Snappy)).Children(func() {
+					b.Style(s.Background(b.AnimateColor("ink", ink, ui.Snappy))).Style(s.Width(s.Percent(100 * g * b.AnimateTo("w", float32(v/vs[0]), ui.Snappy)))).Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(names[i]).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(s.Palette.AccentText), s.NoWrap(true))
 					})

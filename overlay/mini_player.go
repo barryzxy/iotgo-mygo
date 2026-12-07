@@ -70,7 +70,7 @@ func MiniPlayer(title, artist string, playing *bool, progress float32, o MiniPla
 			bar := ui.Box().Style(s.Height(s.Fill), s.Background(s.Palette.Accent))
 			// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			bar.WidthPercent(100 * bar.AnimateTo("p", progress, ui.Smooth))
+			bar.Style(s.Width(s.Percent(100 * bar.AnimateTo("p", progress, ui.Smooth))))
 		})
 	})
 	return root

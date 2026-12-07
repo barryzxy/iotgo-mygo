@@ -28,7 +28,7 @@ func StickyHeader(header, content func()) ui.Element {
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		a := head.AnimateTo("shadow", target, ui.Snappy)
 		// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
-		head.Shadow(0, 1, 4, 0, kit.Shade(0.1*a)).Children(header)
+		head.Style(s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 4, Spread: 0, Color: kit.Shade(0.1 * a)})).Children(header)
 		ui.ScrollView().Style(s.Grow(1), s.Basis(0)).TrackScroll(st).Children(content)
 	})
 }

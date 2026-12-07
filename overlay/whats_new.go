@@ -74,7 +74,7 @@ func WhatsNew(title string, features []Feature, page *int, open *bool, o WhatsNe
 					k := dot.AnimateTo("on", unit(i == shown), ui.Snappy)
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-					dot.Style(s.Width(t.Space(2)+k*t.Space(4)), s.Height(t.Space(2))).Radius(999).Style(s.Background(t.Border.Mix(t.Accent, k)))
+					dot.Style(s.Width(t.Space(2)+k*t.Space(4)), s.Height(t.Space(2))).Style(s.Radius(999)).Style(s.Background(t.Border.Mix(t.Accent, k)))
 				}
 			})
 			// TODO(mygo 1.0): quiet no longer takes a context: give the key to the element it makes with .Key

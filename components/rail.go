@@ -183,7 +183,7 @@ func NavChildRow(key, label, note string, selected bool) ui.Element {
 func NavMarkRow(el ui.Element, marked bool) {
 	c := ui.Current()
 	if marked {
-		el.Radius(c.Theme().Radius).Style(s.Background(s.Palette.Text.Alpha(.1)))
+		el.Style(s.Radius(c.Theme().Radius)).Style(s.Background(s.Palette.Text.Alpha(.1)))
 	}
 }
 

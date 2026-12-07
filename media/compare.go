@@ -56,11 +56,11 @@ func Compare(label string, before, after *ui.Bitmap, split *float64, o CompareOp
 			if k == 0 {
 				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Start is an attribute now: put s.Start(…) in the element's Style, given a signal or a function of the state
-				tag.Start(t.Space(2)).Style(ui.LiveOpacity(tag.AnimateTo("seen", unit(*split > 0.15), ui.Snappy)))
+				tag.Style(style.InsetStart(t.Space(2))).Style(ui.LiveOpacity(tag.AnimateTo("seen", unit(*split > 0.15), ui.Snappy)))
 			} else {
 				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .End is an attribute now: put s.End(…) in the element's Style, given a signal or a function of the state
-				tag.End(t.Space(2)).Style(ui.LiveOpacity(tag.AnimateTo("seen", unit(*split < 0.85), ui.Snappy)))
+				tag.Style(style.InsetEnd(t.Space(2))).Style(ui.LiveOpacity(tag.AnimateTo("seen", unit(*split < 0.85), ui.Snappy)))
 			}
 		}
 	})

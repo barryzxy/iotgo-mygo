@@ -22,21 +22,21 @@ func ButtonGroup(items []string, selected *int) ui.Element {
 			case len(items) == 1:
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-				b.Radius(t.Radius).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+				b.Style(s.Radius(t.Radius)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 			case i == 0:
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-				b.Radius(t.Radius, 0, 0, t.Radius).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+				b.Style(s.Radius(t.Radius, 0, 0, t.Radius)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 			case i == len(items)-1:
 				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-				b.Radius(0, t.Radius, t.Radius, 0).Style(s.BorderWidth(1, 0, 1, 1)).Style(s.BorderColor(s.Palette.Border))
+				b.Style(s.Radius(0, t.Radius, t.Radius, 0)).Style(s.BorderWidth(1, 0, 1, 1)).Style(s.BorderColor(s.Palette.Border))
 			default:
 				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-				b.Radius(0).Style(s.BorderWidth(1, 0, 1, 1)).Style(s.BorderColor(s.Palette.Border))
+				b.Style(s.Radius(0)).Style(s.BorderWidth(1, 0, 1, 1)).Style(s.BorderColor(s.Palette.Border))
 			}
 			bg, fg := s.Palette.Background, s.Palette.Text
 			// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer

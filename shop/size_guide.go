@@ -66,7 +66,7 @@ func SizeGuide(rows []SizeRow, open *bool, o SizeGuideOptions) ui.Element {
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if ui.PopoverBase(b, open, func(panel ui.Element) {
-			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Width(t.Space(72))).Style(s.Padding(t.Space(2))).Radius(t.Radius).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(0.5, 0)
+			panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.Width(t.Space(72))).Style(s.Padding(t.Space(2))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(0.5, 0))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(panel, s.Transform{Scale: 0.95, Y: -t.Space(1)}, 0)
 			cells := func(bg s.Color, bold bool, values ...string) ui.Element {

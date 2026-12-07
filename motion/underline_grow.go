@@ -23,6 +23,6 @@ func UnderlineGrow(text string) ui.Element {
 		line := ui.Box().Style(s.Position(s.Absolute), s.InsetStart(0), s.Bottom(0), s.Height(t.Space(0.5)), s.Radius(t.Space(0.25)), s.Background(s.Palette.Accent))
 		// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		line.WidthPercent(line.AnimateTo("grow", 100*unit(on), ui.Snappy))
+		line.Style(s.Width(s.Percent(line.AnimateTo("grow", 100*unit(on), ui.Snappy))))
 	})
 }

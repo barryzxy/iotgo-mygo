@@ -57,7 +57,7 @@ func Turntable(label string, art *ui.Bitmap, playing bool, o TurntableOptions) u
 		// TODO(mygo 1.0): .Height(d * 0.72) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): a transform's origin is an attribute in 1.0 (s.Origin(x, y), fractions of the box, its center when not set)
 		arm := ui.Box().Style(style.Position(style.Absolute), style.Right(pad+t.Space(1)), style.Top(pad), style.Width(t.Space(1.5)), style.Height(d*0.72), style.Radius(999), style.Background(style.Palette.
-			TextMuted)).TransformOrigin(0.5, 0)
+			TextMuted)).Style(style.Origin(0.5, 0))
 		arm.AnimatePose(style.Transform{Rotate: 26 * unit(playing)}, ui.Bouncy).Children(func() {
 			// TODO(mygo 1.0): .Left(-t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Radius(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

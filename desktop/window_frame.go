@@ -21,7 +21,7 @@ func WindowFrame(title string, o WindowFrameOptions, body func()) ui.Element {
 	root := window().Role(ui.RoleGroup).Label(title)
 	if o.Inactive {
 		// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
-		root.Shadow(0, 2, 8, 0, s.Palette.Text.Alpha(0.08))
+		root.Style(s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 8, Spread: 0, Color: s.Palette.Text.Alpha(0.08)}))
 	}
 	return root.Children(func() {
 		titleBar(title, !o.Inactive, nil)

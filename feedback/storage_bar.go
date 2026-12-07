@@ -63,7 +63,7 @@ func StorageBar(label string, parts []StoragePart, total float64, o StorageBarOp
 				g := seg.Keyframes("grow", grow, ui.KeyframeOptions{Delay: a.Delay})
 				// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				seg.WidthPercent(seg.AnimateTo("w", float32(p.Size/total)*100, a) * g)
+				seg.Style(s.Width(s.Percent(seg.AnimateTo("w", float32(p.Size/total)*100, a) * g)))
 			}
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

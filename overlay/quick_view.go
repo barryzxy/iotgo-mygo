@@ -26,7 +26,7 @@ func QuickView(anchor ui.Element, title string, open *bool, o QuickViewOptions, 
 	root := ui.Box()
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if ui.PopoverBase(anchor, open, func(panel ui.Element) {
-		panel.AttachTo(anchor, s.AnchorCenter, s.AnchorCenter).Style(s.Width(t.Space(90))).Style(s.Padding(t.Space(4))).Radius(t.Radius*1.5).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Shadow(0, 12, 32, 0, kit.Shade(0.2))
+		panel.AttachTo(anchor, s.AnchorCenter, s.AnchorCenter).Style(s.Width(t.Space(90))).Style(s.Padding(t.Space(4))).Style(s.Radius(t.Radius*1.5)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: 0, Color: kit.Shade(0.2)}))
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(panel, s.Transform{Scale: 0.85}, 0)
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

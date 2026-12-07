@@ -73,8 +73,7 @@ func MorphingPopover(open *bool, triggerLabel string, content func(), o Morphing
 				Mass:      orFloat(o.Mass, 0.65),
 			}), 0, 1)
 		}
-		panel.Style(s.Width(o.Width)).Radius(o.Radius).Style(s.Background(s.Palette.Surface)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Padding(14)).
-			Shadow(0, 12, 32, -8, shadowInk(t)).
+		panel.Style(s.Width(o.Width)).Style(s.Radius(o.Radius)).Style(s.Background(s.Palette.Surface)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Padding(14)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 12, Blur: 32, Spread: -8, Color: shadowInk(t)})).
 			Style(ui.LiveOpacity(p)).Style(s.ScaleX(0.90+0.10*p), s.ScaleY(0.90+0.10*p)).Style(s.Translate(0, (1-p)*-6)).
 			Children(func() {
 				if content != nil {

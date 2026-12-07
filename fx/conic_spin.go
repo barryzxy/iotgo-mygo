@@ -18,5 +18,5 @@ func ConicSpin(content func()) ui.Element {
 	}
 	turn := 360 * phase(root, 10*time.Second)
 	// TODO(mygo 1.0): .ConicGradient is an attribute now: put s.ConicGradient(…) in the element's Style, given a signal or a function of the state
-	return root.ConicGradient(ui.ConicGradient{Angle: turn, Stops: stops, Oklab: true}).Children(content)
+	return root.Style(ui.GradientFill(ui.ConicGradient{Angle: turn, Stops: stops, Oklab: true})).Children(content)
 }

@@ -78,32 +78,28 @@ func ProgressiveBlur(media func(), overlay func(), o ProgressiveBlurOptions) ui.
 				// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-				layer.Style(s.Top(0)).Style(s.Left(0)).Style(s.Right(0)).HeightPercent(span).
-					LinearGradient(ui.LinearGradient{Angle: 180, From: tint.Alpha(alpha), To: s.Transparent})
+				layer.Style(s.Top(0)).Style(s.Left(0)).Style(s.Right(0)).Style(s.Height(s.Percent(span))).Style(ui.GradientFill(ui.LinearGradient{Angle: 180, From: tint.Alpha(alpha), To: s.Transparent}))
 			case BlurLeft:
 				// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-				layer.Style(s.Top(0)).Style(s.Bottom(0)).Style(s.Left(0)).WidthPercent(span).
-					LinearGradient(ui.LinearGradient{Angle: 90, From: tint.Alpha(alpha), To: s.Transparent})
+				layer.Style(s.Top(0)).Style(s.Bottom(0)).Style(s.Left(0)).Style(s.Width(s.Percent(span))).Style(ui.GradientFill(ui.LinearGradient{Angle: 90, From: tint.Alpha(alpha), To: s.Transparent}))
 			case BlurRight:
 				// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-				layer.Style(s.Top(0)).Style(s.Bottom(0)).Style(s.Right(0)).WidthPercent(span).
-					LinearGradient(ui.LinearGradient{Angle: 270, From: tint.Alpha(alpha), To: s.Transparent})
+				layer.Style(s.Top(0)).Style(s.Bottom(0)).Style(s.Right(0)).Style(s.Width(s.Percent(span))).Style(ui.GradientFill(ui.LinearGradient{Angle: 270, From: tint.Alpha(alpha), To: s.Transparent}))
 			default:
 				// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .HeightPercent is an attribute now: put s.HeightPercent(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
-				layer.Style(s.Bottom(0)).Style(s.Left(0)).Style(s.Right(0)).HeightPercent(span).
-					LinearGradient(ui.LinearGradient{Angle: 0, From: tint.Alpha(alpha), To: s.Transparent})
+				layer.Style(s.Bottom(0)).Style(s.Left(0)).Style(s.Right(0)).Style(s.Height(s.Percent(span))).Style(ui.GradientFill(ui.LinearGradient{Angle: 0, From: tint.Alpha(alpha), To: s.Transparent}))
 			}
 		}
 		if overlay == nil {

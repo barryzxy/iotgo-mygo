@@ -133,7 +133,7 @@ func fieldIn(frame ui.Element, label, mark string, value *string) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	var in ui.Element
-	frame.Style(style.Gap(t.Space(2))).Style(style.Align(style.Center)).Style(style.Padding(t.Space(2), t.Space(3))).Radius(999).Style(style.Background(style.Palette.Background))
+	frame.Style(style.Gap(t.Space(2))).Style(style.Align(style.Center)).Style(style.Padding(t.Space(2), t.Space(3))).Style(style.Radius(999)).Style(style.Background(style.Palette.Background))
 	frame.Style(style.BorderWidth(1), style.BorderColor(frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy)))
 	frame.Children(func() {
 		glyph(mark, 16).Style(style.TextColor(style.Palette.TextMuted))

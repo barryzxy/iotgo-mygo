@@ -75,8 +75,7 @@ func Hand(cards []Card, picked *int, o HandOptions) ui.Element {
 			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))).
-				Shadow(0, 1+3*lift, 3+6*lift, 0, s.Palette.Text.Alpha(0.08+0.06*lift))
+			b.Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(b.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1 + 3*lift, Blur: 3 + 6*lift, Spread: 0, Color: s.Palette.Text.Alpha(0.08 + 0.06*lift)}))
 			b.Children(func() { face(k, w) })
 			// TODO(mygo 1.0): this handler changes *picked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			b.OnClick(func() {

@@ -296,15 +296,15 @@ func tabConfigureList(list ui.Element, room ui.Rect, cfg tabsConfig) {
 	if cfg.axis.vertical() {
 		list.Style(style.Direction(style.Vertical)).FocusGroup(ui.Vertical).Style(style.Width(style.Fill))
 		if cfg.just == justifyFill || cfg.tabLayout != nil || cfg.flow == flowWrap {
-			list.HeightPercent(100)
+			list.Style(style.Height(style.Percent(100)))
 		} else if !cfg.compactAdd() {
-			list.MinHeightPercent(100)
+			list.Style(style.MinHeight(style.Percent(100)))
 		}
 	} else {
 		if cfg.just == justifyFill || cfg.tabLayout != nil || cfg.flow == flowWrap {
-			list.WidthPercent(100)
+			list.Style(style.Width(style.Percent(100)))
 		} else if !cfg.compactAdd() {
-			list.MinWidthPercent(100)
+			list.Style(style.MinWidth(style.Percent(100)))
 		}
 	}
 	if cfg.flow == flowScroll && !cfg.compactAdd() {
@@ -330,7 +330,7 @@ func tabConfigureList(list ui.Element, room ui.Rect, cfg tabsConfig) {
 		list.Wrap()
 	}
 	if cfg.look == lookSegment {
-		list.Style(style.Padding(t.Space(.5))).Radius(t.Radius).Style(style.Background(style.Palette.Text.Alpha(.06)))
+		list.Style(style.Padding(t.Space(.5))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Text.Alpha(.06)))
 	}
 }
 
@@ -339,7 +339,7 @@ func tabConfigureItem(tab ui.Element, i int, cfg tabsConfig) {
 	c := ui.Current()
 	t := c.Theme()
 	scale := cfg.scale()
-	tab.Style(style.Padding(t.Space(1.5)*scale, t.Space(3)*scale)).Style(style.Gap(t.Space(1.5))).Radius(t.Radius).Style(style.Shrink(0)).Style(style.Align(style.Center)).Style(style.Justify(style.Center))
+	tab.Style(style.Padding(t.Space(1.5)*scale, t.Space(3)*scale)).Style(style.Gap(t.Space(1.5))).Style(style.Radius(t.Radius)).Style(style.Shrink(0)).Style(style.Align(style.Center)).Style(style.Justify(style.Center))
 	if cfg.just == justifyFill {
 		tab.Style(style.Grow(1)).Style(style.Basis(0)).Style(style.Shrink(1)).Style(style.MinWidth(0)).Style(style.MinHeight(0))
 	}
@@ -387,11 +387,11 @@ func tabBuildMore(s *tabsState, items []tabItem, cfg tabsConfig) {
 	tabOperation(m.Trigger, tabMoreSym, cfg.words.More, cfg)
 	m.Popup(func(panel ui.Element) {
 		t := c.Theme()
-		panel.Style(style.Padding(t.Space(1))).Radius(t.Radius).Style(style.Background(style.Palette.Surface)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border))
+		panel.Style(style.Padding(t.Space(1))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Surface)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 		ui.ScrollView().Key("menu-scroll").Style(style.MaxHeight(320), style.MinWidth(160)).Children(func() {
 			for i, item := range items {
 				entry := m.CheckItem(s.shadow == i).Disabled(item.Disabled).
-					Label(fmt.Sprintf("%s: %s", cfg.words.More, item.Label)).Style(style.Padding(t.Space(1.5), t.Space(2))).Radius(t.Radius).Key(i)
+					Label(fmt.Sprintf("%s: %s", cfg.words.More, item.Label)).Style(style.Padding(t.Space(1.5), t.Space(2))).Style(style.Radius(t.Radius)).Key(i)
 				if entry.Highlighted() {
 					entry.Style(style.Background(style.Palette.Text.Alpha(.08)))
 				}

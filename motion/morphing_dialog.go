@@ -82,8 +82,7 @@ func MorphingDialog(open *bool, triggerCard func(), body func(), o MorphingDialo
 			}), 0, 1)
 		}
 		backdrop.Style(s.Background(s.RGB(9, 9, 11).Alpha(0.56 * p)))
-		panel.Style(s.Width(o.ModalWidth)).MaxWidthPercent(92).Radius(o.Radius+4).Style(s.Background(s.Palette.Surface)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Overflow(s.Clip)).
-			Shadow(0, 24, 60, -12, shadowInk(t)).
+		panel.Style(s.Width(o.ModalWidth)).Style(s.MaxWidth(s.Percent(92))).Style(s.Radius(o.Radius+4)).Style(s.Background(s.Palette.Surface)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Overflow(s.Clip)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 24, Blur: 60, Spread: -12, Color: shadowInk(t)})).
 			Style(ui.LiveOpacity(p)).Style(s.ScaleX(0.84+0.16*p), s.ScaleY(0.84+0.16*p)).Style(s.Translate(0, (1-p)*22)).
 			Children(func() {
 				ui.Box().Style(s.Width(s.Percent(100))).Children(func() {

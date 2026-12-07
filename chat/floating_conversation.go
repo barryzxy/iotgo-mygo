@@ -119,7 +119,7 @@ func jump(label string, height float32, s *ConversationState) {
 	// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-	b.Style(style.BorderWidth(0), style.BorderColor(style.Transparent)).Style(style.TextColor(style.Palette.Text)).Shadow(0, 1, 2, 0, shadow).
+	b.Style(style.BorderWidth(0), style.BorderColor(style.Transparent)).Style(style.TextColor(style.Palette.Text)).Style(style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 2, Spread: 0, Color: shadow})).
 		Material(glass.Glass{Style: glass.Regular, Tint: tint, Interactive: true}).
 		Children(func() {
 			ui.Icon(icon.Must("arrow-down")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx))

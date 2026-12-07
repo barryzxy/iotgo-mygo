@@ -207,7 +207,7 @@ func eventBox(e Event, loc *time.Location, b ui.Element, on bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	ink := inks(t)[e.Tint]
-	b.Style(style.Padding(t.Space(0.75), t.Space(1), t.Space(0.75), t.Space(1.5))).Radius(t.Space(1)).Style(style.Overflow(style.Clip)).Style(style.Align(style.Stretch)).Style(style.TextColor(ink.Mix(t.Text, 0.35)))
+	b.Style(style.Padding(t.Space(0.75), t.Space(1), t.Space(0.75), t.Space(1.5))).Style(style.Radius(t.Space(1))).Style(style.Overflow(style.Clip)).Style(style.Align(style.Stretch)).Style(style.TextColor(ink.Mix(t.Text, 0.35)))
 	b.Style(style.Background(b.AnimateColor("bg", ink.Alpha(0.14).Mix(ink.Alpha(0.26), unit(on || b.Hovered())), ui.Snappy)))
 	b.Draw(func(p *ui.Painter, r ui.Rect) { p.Fill(ui.Rect{X: r.X, Y: r.Y, W: t.Space(0.75), H: r.H}, ink, 0) })
 	return b.Children(func() {

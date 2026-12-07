@@ -43,7 +43,7 @@ func ContextMenu(label string, target ui.Element, list []MenuItem, chosen *int, 
 			panel := ui.Box().AttachTo(point, s.AnchorBottomRight, s.AnchorTopLeft).Style(s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.
 				Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 				Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).
-				Role(ui.RoleMenu).Label(label).TransformOrigin(0, 0)
+				Role(ui.RoleMenu).Label(label).Style(s.Origin(0, 0))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(panel, s.Transform{Scale: 0.95}, 0).Children(func() {
 				entries(list, shown, func(i int) {

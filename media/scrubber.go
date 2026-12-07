@@ -98,7 +98,7 @@ func Scrubber(label string, frames []*ui.Bitmap, pos *time.Duration, total time.
 			// TODO(mygo 1.0): .Opacity(lane.AnimateTo("seen", unit(shown), ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): a transform's origin is an attribute in 1.0 (s.Origin(x, y), fractions of the box, its center when not set)
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			card := ui.Column().Style(style.Position(style.Absolute), style.Left(left), style.Top(0), style.Width(pw), style.Gap(t.Space(1)), style.Align(style.Center), style.Opacity(lane.AnimateTo("seen", unit(shown), ui.Snappy))).TransformOrigin(0.5, 1)
+			card := ui.Column().Style(style.Position(style.Absolute), style.Left(left), style.Top(0), style.Width(pw), style.Gap(t.Space(1)), style.Align(style.Center), style.Opacity(lane.AnimateTo("seen", unit(shown), ui.Snappy))).Style(style.Origin(0.5, 1))
 			card.AnimatePose(style.Transform{Scale: 1 - 0.06*(1-unit(shown))}, ui.Snappy).Children(func() {
 				ui.Box().Style(style.Width(pw), style.Height(ph)).Style(style.Radius(t.Radius), style.Overflow(style.Clip), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Surface)).Children(func() {
 					ui.Image(frame).Fit(ui.Cover).Style(style.Width(style.Fill), style.Height(style.Fill))

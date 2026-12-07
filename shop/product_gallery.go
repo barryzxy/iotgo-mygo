@@ -54,8 +54,7 @@ func ProductGallery(images []*ui.Bitmap, selected *int, o ProductGalleryOptions)
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					b.Style(s.Background(b.AnimateColor("bg", s.Palette.Background.Alpha(0.75+0.25*unit(b.Hovered())), ui.Snappy))).
-						Shadow(0, 1, 3, 0, kit.Shade(0.08))
+					b.Style(s.Background(b.AnimateColor("bg", s.Palette.Background.Alpha(0.75+0.25*unit(b.Hovered())), ui.Snappy))).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.08)}))
 					return b.Children(func() { ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 				}
 				prev = arrow(o.Previous, "chevron-left", *selected == 0)
