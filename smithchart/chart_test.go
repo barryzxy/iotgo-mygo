@@ -434,4 +434,6 @@ func TestChartPicture(t *testing.T) {
 	}, 560, 480)
 	tt.Frame()
 	saveShot(t, dir, "smithchart-full.png", tt.Image())
+	quiet(t, tt)
+
 }

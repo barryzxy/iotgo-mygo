@@ -270,6 +270,8 @@ func TestZoomedChartKeepsItsPaintInsideItsBox(t *testing.T) {
 			}
 		}
 	}
+	quiet(t, tt)
+
 }
 
 // A picture of the whole shelf of options, for a person to look at: the second
@@ -341,4 +343,6 @@ func TestChartPictureOfEveryOption(t *testing.T) {
 	tt.SetDark(true)
 	tt.Frame()
 	saveShot(t, dir, "smithchart-plain.png", tt.Image())
+	quiet(t, tt)
+
 }

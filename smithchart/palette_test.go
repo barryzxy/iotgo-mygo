@@ -118,6 +118,8 @@ func TestAPartialPaletteStillDrawsAWholeChart(t *testing.T) {
 	if n := painted(img, 0, 0, 320, 320, theme.Text); n == 0 {
 		t.Error("the figures a partial palette said nothing about were not drawn at all")
 	}
+	quiet(t, tt)
+
 }
 
 // Both nets take RingWidth until a second stroke is asked for, which is what the two
@@ -197,4 +199,6 @@ func TestADrawnPaletteIsTheOneTheChartPaints(t *testing.T) {
 	if given.Disk != d.Disk || given.VSWRStyle != d.VSWRStyle {
 		t.Errorf("a drawn palette moved what nobody named: %+v against %+v", given, d)
 	}
+	quiet(t, tt)
+
 }

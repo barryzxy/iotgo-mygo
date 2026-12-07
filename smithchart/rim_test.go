@@ -324,6 +324,8 @@ func TestRimClosesItsGraduationWithACircle(t *testing.T) {
 	if n := paintedBlend(img, cx+at-14, cy-3, 10, 7, pal.Tick, white); n > 0 {
 		t.Errorf("%d pixels of scale colour stand inside the enclosing circle", n)
 	}
+	quiet(t, tt)
+
 }
 
 // hasColumn says whether every column the first set writes is written by the
