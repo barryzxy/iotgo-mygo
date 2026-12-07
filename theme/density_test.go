@@ -24,7 +24,7 @@ func TestDensityFactorOrder(t *testing.T) {
 // 开启密度后控件高度随之收放，且比例落在该档的倍数上。
 func TestDensityScalesHeight(t *testing.T) {
 	defer Use(Default())
-	tester := func(fn func(c *ui.Context)) {
+	tester := func(fn func()) {
 		ui.NewTesterWith(func() { fn(); ui.Box() }, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)}).Frame()
 	}
 	var md, compact float32

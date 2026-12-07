@@ -76,13 +76,15 @@ func TestForFollowsPreferences(t *testing.T) {
 	accent := style.RGB(22, 119, 255)
 	var got *ui.Theme
 	tt := ui.NewTesterWith(func() {
-		got = For(Options{Accent: &accent, ThinScrollbars: true})
-		ui.Box()
+		ui.Box().DrawOver(func(*ui.Painter, ui.Rect) {
+			got = For(Options{Accent: &accent, ThinScrollbars: true})
+		})
 	}, 240, 120, ui.TesterOptions{Now: time.Unix(0, 0)})
 	tt.Frame()
 	font := got.FontSize
 	tt.SetDark(true)
 	tt.SetPreferences(ui.Preferences{TextScale: 1.5, HighContrast: true})
+	tt.Frame()
 	if !got.Dark || got.FontSize != font*1.5 || got.Accent != accent || got.Focus.A != 255 {
 		t.Fatal("用户明暗、字号或高对比度偏好丢失")
 	}
@@ -90,6 +92,7 @@ func TestForFollowsPreferences(t *testing.T) {
 		t.Fatal("缩细滑块同时缩坏了命中区")
 	}
 	tt.SetDark(false)
+	tt.Frame()
 	if got.Dark || got.Accent != accent {
 		t.Fatal("切回亮色后未正确更新主题")
 	}

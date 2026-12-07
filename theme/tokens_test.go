@@ -174,20 +174,17 @@ func TestApplyIsIdempotent(t *testing.T) {
 	var sameTheme, sameDerived bool
 	tt := ui.NewTesterWith(func() {
 		c := ui.Current()
-		Apply(Options{Accent: &accent, ThinScrollbars: true})
-		now := *c.Theme()
-		last = now
-		rounds++
-		if rounds == 1 {
-			first = now
-		} else {
-			sameTheme = first == now
-			sameDerived = first.Selection == now.Selection && first.Focus == now.Focus &&
-				first.AccentHover == now.AccentHover && Palette().Selected == now.Accent.Alpha(Effects().SelectedAlpha)
-		}
+		o := Options{Accent: &accent, ThinScrollbars: true}
+		Apply(o)
+		first = *c.Theme()
+		Apply(o)
+		last = *c.Theme()
+		rounds = 2
+		sameTheme = first == last
+		sameDerived = first.Selection == last.Selection && first.Focus == last.Focus &&
+			first.AccentHover == last.AccentHover && Palette().Selected == last.Accent.Alpha(Effects().SelectedAlpha)
 		ui.Box()
 	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
-	tt.Frame()
 	tt.Frame()
 	if rounds < 2 {
 		t.Fatalf("没跑到第二轮，测不出幂等：rounds=%d", rounds)

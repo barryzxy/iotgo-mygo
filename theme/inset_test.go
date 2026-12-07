@@ -8,7 +8,7 @@ import (
 )
 
 // insetFrame 跑一帧把 Context 交给断言；内边距档位只在有主题时才算得出来。
-func insetFrame(t *testing.T, fn func(c *ui.Context)) {
+func insetFrame(t *testing.T, fn func()) {
 	t.Helper()
 	ui.NewTesterWith(func() {
 		fn()

@@ -8,7 +8,7 @@ import (
 )
 
 // controlFrame 跑一帧把 Context 交给断言；控件度量只在有主题时才算得出来。
-func controlFrame(t *testing.T, fn func(c *ui.Context)) {
+func controlFrame(t *testing.T, fn func()) {
 	t.Helper()
 	ui.NewTesterWith(func() {
 		fn()
