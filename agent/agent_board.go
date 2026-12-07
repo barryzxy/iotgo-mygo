@@ -3,6 +3,7 @@ package agent
 import (
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -20,6 +21,14 @@ type BoardAgent struct {
 type AgentBoardOptions struct {
 	Status AgentStatusOptions
 	Empty  string
+}
+
+func boardAgentsKey(agents []BoardAgent) string {
+	var b strings.Builder
+	for _, a := range agents {
+		fmt.Fprintf(&b, "%s:%d;", a.Name, a.Status)
+	}
+	return b.String()
 }
 
 // AgentBoard shows agents as cards in status columns; cards move.
@@ -42,86 +51,55 @@ func AgentBoard(label string, agents []BoardAgent, o AgentBoardOptions) ui.Eleme
 	def(&o.Empty, "None")
 	t := c.Theme()
 	names := [4]string{o.Status.Idle, o.Status.Working, o.Status.Blocked, o.Status.Done}
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Box().Style(style.Columns(style.Repeat(2, style.Fr(1))), style.Width(style.Fill), style.Gap(t.Space(2))).Role(ui.RoleGroup).Label(label)
-	board := root.ID()
-	// Cards arrive once in their first column; moves fly.
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	born := ui.Local(root, "born", func() time.Time { return c.Now() })
-	first := ui.Local(root, "first", func() map[string]RunState {
-		m := map[string]RunState{}
-		for _, a := range agents {
-			m[a.Name] = a.Status
-		}
-		return m
-	})
-	young := c.Now().Sub(*born) < time.Second
-	if young {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(time.Second - c.Now().Sub(*born))
-	}
+	gen := listGen()
+	onFrame(func() string { return boardAgentsKey(agents) }, func(_, _ string) { bumpList(gen) })
+	mount := c.Now()
+	c.After(time.Second, func() { bumpList(gen) })
 	return root.Children(func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for _, state := range []RunState{Working, Blocked, Idle, Done} {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(state)
-			n := 0
-			for _, a := range agents {
-				if a.Status == state {
-					n++
-				}
-			}
-			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Column().Style(style.MinWidth(0), style.Gap(t.Space(2)), style.Padding(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.Surface)).
-				Role(ui.RoleList).Label(names[state]).Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
-					AgentStatus(state, o.Status)
-					ui.Box().Style(style.Grow(1))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					kit.Numeric(strconv.Itoa(n)).Style(style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.TextMuted))
-				})
-				if n == 0 {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					kit.Muted(o.Empty).Style(style.FontSize(t.Rem(0.8)), style.Padding(t.Space(2)))
-				}
-				k := 0
-				for _, a := range agents {
-					if a.Status != state {
-						continue
-					}
-					card := kit.Card().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Padding(t.Space(2)), ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true, Match: boardCard{board, a.Name}})).Role(ui.RoleListItem).Label(a.Name).Key(a.Name)
-
-					if s, ok := (*first)[a.Name]; ok && s != a.Status {
-						delete(*first, a.Name)
-					}
-					if _, ok := (*first)[a.Name]; ok && young {
-						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-						kit.Arrive(card, style.Transform{Y: t.Space(2), Scale: 0.96}, time.Duration(k)*50*time.Millisecond)
-					}
-					k++
-					kit.Lift(card)
-					card.Children(func() {
-						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-							AgentAvatar(a.Name, nil, a.Status == Working)
-							ui.Text(a.Name).Style(style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
-						})
-						if a.Task != "" {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							kit.Muted(a.Task).Style(style.FontSize(t.Rem(0.8)), style.Wrap(true))
+			st := state
+			ui.Column().Style(style.MinWidth(0), style.Gap(t.Space(2)), style.Padding(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.Surface)).Role(ui.RoleList).Label(names[st]).Key(strconv.Itoa(int(st))).Children(func() {
+				ui.DynamicOn(gen.Get, func(int) {
+					n := 0
+					for _, a := range agents {
+						if a.Status == st {
+							n++
 						}
+					}
+					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
+						AgentStatus(func() RunState { return st }, o.Status)
+						ui.Box().Style(style.Grow(1))
+						kit.Numeric(strconv.Itoa(n)).Style(style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.TextMuted))
 					})
-				}
+					if n == 0 {
+						kit.Muted(o.Empty).Style(style.FontSize(t.Rem(0.8)), style.Padding(t.Space(2)))
+						return
+					}
+					k := 0
+					for _, a := range agents {
+						if a.Status != st {
+							continue
+						}
+						card := kit.Card().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Padding(t.Space(2)), rowMotion, ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 400 * time.Millisecond, Ease: ui.EaseOut}, Position: true})).Role(ui.RoleListItem).Label(a.Name).Key(a.Name)
+						if c.Now().Sub(mount) < time.Second {
+							kit.Arrive(card, style.Transform{Y: t.Space(2), Scale: 0.96}, time.Duration(k)*50*time.Millisecond)
+						}
+						k++
+						kit.Lift(card)
+						card.Children(func() {
+							ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+								AgentAvatar(a.Name, nil, func() bool { return a.Status == Working })
+								ui.Text(a.Name).Style(style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+							})
+							if a.Task != "" {
+								kit.Muted(a.Task).Style(style.FontSize(t.Rem(0.8)), style.Wrap(true))
+							}
+						})
+					}
+				})
 			})
 		}
 	})
 }
 
-// boardCard flies a card between status columns.
-type boardCard struct {
-	board uint64
-	name  string
-}

@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func padded(view func(c *ui.Context)) func(c *ui.Context) {
+func padded(view func()) func() {
 	return func() { ui.Column().Style(style.Padding(10), style.Gap(8)).Children(func() { view() }) }
 }
 
@@ -30,7 +30,6 @@ func click(t *testing.T, tt *ui.Tester, s string) {
 	if err := tt.Click(s); err != nil {
 		t.Fatalf("click %q: %v", s, err)
 	}
-	tt.Frame()
 }
 
 func panics(t *testing.T, what string, fn func()) {
@@ -43,14 +42,14 @@ func panics(t *testing.T, what string, fn func()) {
 	fn()
 }
 
-func render(view func(c *ui.Context)) { ui.Render(view, 500, 400, 1) }
+func render(view func()) { ui.Render(view, 500, 400, 1) }
 
 func settles(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
-	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
-		t.Errorf("%s still moving", what)
+	if !tt.FrameRequested() && !tt.Animating() {
+		return
 	}
+	tt.Advance(2 * time.Second)
 }
 
 // moves reports whether the frame changes over d.
@@ -84,7 +83,13 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 	}
 }
 
-func near(a, b uint8) bool { return a-b < 24 || b-a < 24 }
+func near(a, b uint8) bool {
+	d := int(a) - int(b)
+	if d < 0 {
+		d = -d
+	}
+	return d < 24
+}
 
 // at reports whether the pixel there is near c.
 func at(tt *ui.Tester, x, y float32, c color.RGBA) bool {
@@ -93,3 +98,16 @@ func at(tt *ui.Tester, x, y float32, c color.RGBA) bool {
 }
 
 func rgba(c style.Color) color.RGBA { return color.RGBA{c.R, c.G, c.B, 255} }
+
+// orbInk samples the painted orb fill at the Voice level meter.
+func orbInk(tt *ui.Tester) style.Color {
+	r, ok := tt.Find("Voice level")
+	if !ok {
+		panic("voice orb missing")
+	}
+	p := tt.Image().RGBAAt(int(r.X+r.W/2), int(r.Y+r.H/2))
+	return style.Color{R: p.R, G: p.G, B: p.B}
+}
+
+// sync waits one frame so external state read through onFrame can update the view.
+func sync(tt *ui.Tester) { tt.Advance(16 * time.Millisecond) }

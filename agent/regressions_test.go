@@ -22,7 +22,6 @@ func TestAgentBoardColumnsAndFlight(t *testing.T) {
 			t.Fatalf("columns overlap: %v %v", a, b)
 		}
 		agents[0].Status = Blocked
-		tt.Frame()
 		tt.Advance(16 * time.Millisecond)
 		if n := dark(tt, a); n < 20 {
 			t.Errorf("after %v: card left its column at once: %d dark pixels where it was", settle, n)
@@ -42,7 +41,7 @@ func TestSearchStepsLabelsLikeKeys(t *testing.T) {
 			t.Error("duplicate labels did not panic")
 		}
 	}()
-	SearchSteps(nil, "Search", []SearchStep{{Label: "Reading"}, {Label: "Reading"}})
+	render(func() { SearchSteps("Search", []SearchStep{{Label: "Reading"}, {Label: "Reading"}}) })
 }
 
 // dark counts near-black text pixels inside r.

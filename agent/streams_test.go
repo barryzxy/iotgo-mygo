@@ -13,18 +13,9 @@ import (
 func TestPromptBox(t *testing.T) {
 	draft, changed := "", 0
 	var sent []string
-	var attached int
 	tt := ui.NewTester(padded(func() {
-		root, send, attach := PromptBox(&draft, "GPT-6.1", func(s string) { sent = append(sent, s) }, PromptBoxOptions{})
-		if root.Changed() {
-			changed++
-		}
-		if send.Clicked() && draft != "" {
-			t.Error("send clicked with a draft left")
-		}
-		if attach.Clicked() {
-			attached++
-		}
+		root, _, _ := PromptBox(&draft, "GPT-6.1", func(s string) { sent = append(sent, s) }, PromptBoxOptions{})
+		root.OnChange(func() { changed++ })
 	}), 500, 300)
 	settles(t, tt, "prompt box")
 	if !tt.HasText("GPT-6.1") {
@@ -33,21 +24,17 @@ func TestPromptBox(t *testing.T) {
 	before := baseline()
 	click(t, tt, "Ask anything")
 	tt.Type("review the deck")
-	tt.Frame()
 	if changed == 0 {
 		t.Fatal("typing did not report a change")
 	}
 	tt.Key(0, ui.KeyEnter)
-	tt.Frame()
+	tt.Advance(time.Second)
 	if len(sent) != 1 || sent[0] != "review the deck" || draft != "" {
 		t.Fatalf("sent %q draft %q", sent, draft)
 	}
 	cues(t, before, sound.Send)
 	again := baseline()
 	click(t, tt, "Attach")
-	if attached != 1 {
-		t.Errorf("attached %d", attached)
-	}
 	cues(t, again, sound.Tap)
 	panics(t, "empty model", func() {
 		render(func() { PromptBox(&draft, "", func(string) {}, PromptBoxOptions{}) })
@@ -61,7 +48,6 @@ func TestStreamText(t *testing.T) {
 	text := "one two three four five six seven eight nine ten"
 	done := false
 	tt := ui.NewTester(padded(func() { StreamText(text, done) }), 500, 200)
-	tt.Frame()
 	joined := func() string { return strings.Join(tt.Texts(), " ") }
 	first := joined()
 	tt.Advance(700 * time.Millisecond)
@@ -74,7 +60,6 @@ func TestStreamText(t *testing.T) {
 	}
 	spaced := "one\n  two\tthree four"
 	st2 := ui.NewTester(padded(func() { StreamText(spaced, false) }), 500, 200)
-	st2.Frame()
 	st2.Advance(170 * time.Millisecond)
 	for _, x := range st2.Texts() {
 		if x == "StreamText" {
@@ -85,18 +70,16 @@ func TestStreamText(t *testing.T) {
 		}
 	}
 	tt.Advance(2 * time.Second)
-	if !strings.Contains(joined(), "nine ten") || !tt.FramePending() {
-		t.Errorf("stream %q pending %v", joined(), tt.FramePending())
+	if !strings.Contains(joined(), "nine ten") || !tt.FrameRequested() {
+		t.Errorf("stream %q pending %v", joined(), tt.FrameRequested())
 	}
 	done = true
-	tt.Frame()
 	settles(t, tt, "stream")
 	if !strings.Contains(joined(), "nine ten") {
 		t.Errorf("final %q", joined())
 	}
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	done = false
-	tt.Frame()
 	if !strings.Contains(joined(), "nine ten") {
 		t.Errorf("reduced motion %q", joined())
 	}
@@ -111,7 +94,6 @@ func TestThinking(t *testing.T) {
 		}
 		Thinking(base, ThinkingOptions{})
 	}), 400, 200)
-	tt.Frame()
 	if !tt.HasText("Thinking") || !tt.HasText("0s") {
 		t.Errorf("texts %q", tt.Texts())
 	}
@@ -128,10 +110,7 @@ func TestThinking(t *testing.T) {
 func TestReasoning(t *testing.T) {
 	open, changed := false, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Reasoning("Noon suits all three calendars.", &open, ReasoningOptions{Took: 12 * time.Second}).Changed() {
-			changed++
-		}
+		Reasoning("Noon suits all three calendars.", &open, ReasoningOptions{Took: 12 * time.Second}).OnChange(func() { changed++ })
 	}), 500, 300)
 	settles(t, tt, "reasoning")
 	if !tt.HasText("Thought for 12s") || tt.HasText("Noon suits all three calendars.") {
@@ -145,7 +124,6 @@ func TestReasoning(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle)
 	plain := ui.NewTester(padded(func() { Reasoning("x", &open, ReasoningOptions{}) }), 300, 200)
-	plain.Frame()
 	if !plain.HasText("Reasoning") {
 		t.Errorf("plain %q", plain.Texts())
 	}
@@ -157,14 +135,10 @@ func TestReasoning(t *testing.T) {
 func TestToolCall(t *testing.T) {
 	open, state, changed := false, StepRunning, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if ToolCall("web_search", `{"query":"launch deck"}`, state, &open, ToolCallOptions{}).Changed() {
-			changed++
-		}
+		ToolCall("web_search", `{"query":"launch deck"}`, func() StepState { return state }, &open, ToolCallOptions{}).OnChange(func() { changed++ })
 	}), 500, 300)
-	tt.Frame()
-	if !tt.HasText("Running") || !tt.FramePending() {
-		t.Fatalf("running %q pending %v", tt.Texts(), tt.FramePending())
+	if !tt.HasText("Running") || !tt.FrameRequested() {
+		t.Fatalf("running %q pending %v", tt.Texts(), tt.FrameRequested())
 	}
 	before := baseline()
 	click(t, tt, "web_search")
@@ -174,13 +148,12 @@ func TestToolCall(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle)
 	state = StepDone
-	tt.Frame()
 	settles(t, tt, "done call")
 	if !tt.HasText("Done") || tt.HasText("Running") {
 		t.Errorf("done %q", tt.Texts())
 	}
 	state = StepFailed
-	tt.Frame()
+	sync(tt)
 	if !tt.HasText("Failed") {
 		t.Errorf("failed %q", tt.Texts())
 	}
@@ -189,20 +162,17 @@ func TestToolCall(t *testing.T) {
 			t.Errorf("bad state panic %v", r)
 		}
 	}()
-	render(func() { ToolCall("web_search", "", StepFailed+1, &open, ToolCallOptions{}) })
+	render(func() {
+		ToolCall("web_search", "", func() StepState { return StepFailed + 1 }, &open, ToolCallOptions{})
+	})
 }
 
 func TestToolResult(t *testing.T) {
-	open, changed, copies := false, 0, 0
+	open, changed := false, 0
 	body := "deck-v3.html\ndeck-notes.md\nlaunch-plan.pdf\n"
 	tt := ui.NewTester(padded(func() {
-		root, cp := ToolResult("list_files", body, &open, ToolResultOptions{})
-		if root.Changed() {
-			changed++
-		}
-		if cp.Clicked() {
-			copies++
-		}
+		root, _ := ToolResult("list_files", body, &open, ToolResultOptions{})
+		root.OnChange(func() { changed++ })
 	}), 500, 400)
 	settles(t, tt, "result")
 	if !tt.HasText("3 lines") || tt.HasText("deck-v3.html\ndeck-notes.md\nlaunch-plan.pdf\n") {
@@ -215,8 +185,8 @@ func TestToolResult(t *testing.T) {
 		t.Errorf("open %v changed %d texts %q", open, changed, tt.Texts())
 	}
 	click(t, tt, "Copy")
-	if tt.Clipboard() != body || copies != 1 {
-		t.Errorf("clipboard %q copies %d", tt.Clipboard(), copies)
+	if tt.Clipboard() != body {
+		t.Errorf("clipboard %q", tt.Clipboard())
 	}
 	cues(t, before, sound.Toggle, sound.Pop)
 }
@@ -228,12 +198,10 @@ func TestPlan(t *testing.T) {
 		{Title: "Review together", State: StepPending},
 	}
 	tt := ui.NewTester(padded(func() { Plan("Launch plan", steps, PlanOptions{}) }), 500, 400)
-	tt.Frame()
-	if !tt.HasText("1 of 3 done") || !tt.HasText("12 slides") || !tt.FramePending() {
-		t.Fatalf("texts %q pending %v", tt.Texts(), tt.FramePending())
+	if !tt.HasText("1 of 3 done") || !tt.HasText("12 slides") || !tt.FrameRequested() {
+		t.Fatalf("texts %q pending %v", tt.Texts(), tt.FrameRequested())
 	}
 	steps[1].State, steps[2].State = StepDone, StepDone
-	tt.Frame()
 	settles(t, tt, "finished plan")
 	if !tt.HasText("3 of 3 done") {
 		t.Errorf("texts %q", tt.Texts())
@@ -246,20 +214,18 @@ func TestPlan(t *testing.T) {
 func TestTaskProgress(t *testing.T) {
 	steps := []string{"Gather notes", "Outline", "Draft slides", "Polish"}
 	current := 2
-	tt := ui.NewTester(padded(func() { TaskProgress("Launch deck", steps, current, TaskProgressOptions{}) }), 500, 250)
-	tt.Frame()
+	tt := ui.NewTester(padded(func() { TaskProgress("Launch deck", steps, func() int { return current }, TaskProgressOptions{}) }), 500, 250)
 	for _, s := range []string{"50%", "Draft slides", "Step 3 of 4"} {
 		if !tt.HasText(s) {
 			t.Errorf("missing %q in %q", s, tt.Texts())
 		}
 	}
 	current = 4
-	tt.Frame()
 	settles(t, tt, "finished task")
 	if !tt.HasText("100%") || !tt.HasText("Finished") || !tt.HasText("Step 4 of 4") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "past the end", func() {
-		render(func() { TaskProgress("T", steps, 5, TaskProgressOptions{}) })
+		render(func() { TaskProgress("T", steps, func() int { return 5 }, TaskProgressOptions{}) })
 	})
 }

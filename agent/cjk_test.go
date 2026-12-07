@@ -15,7 +15,6 @@ func TestStreamTextUnspacedScripts(t *testing.T) {
 		"きょうはいい天気ですね。コーヒーを飲みましょう。",
 	} {
 		tt := ui.NewTester(padded(func() { StreamText(text, false) }), 600, 200)
-		tt.Frame()
 		shown, steps, biggest := 0, 0, 0
 		for range 400 {
 			tt.Advance(16 * time.Millisecond)

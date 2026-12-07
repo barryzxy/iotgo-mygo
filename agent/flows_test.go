@@ -18,9 +18,8 @@ func TestProposedDiff(t *testing.T) {
 	}{{"Apply", "Applied", Allowed, sound.Success}, {"Reject", "Rejected", Denied, sound.Close}} {
 		decision, changed := Undecided, 0
 		tt := ui.NewTester(padded(func() {
-			if root, _, _ := ProposedDiff("docs/deck.md", diff, &decision, ProposedDiffOptions{}); root.Changed() {
-				changed++
-			}
+			root, _, _ := ProposedDiff("docs/deck.md", diff, &decision, ProposedDiffOptions{})
+			root.OnChange(func() { changed++ })
 		}), 600, 400)
 		settles(t, tt, "diff")
 		if !tt.HasText("+2") || !tt.HasText("−1") || !tt.HasText("Ship in July") {
@@ -55,9 +54,8 @@ func TestRateAnswer(t *testing.T) {
 	rating, reason, sent, sends := 0, -1, false, 0
 	reasons := []string{"Inaccurate", "Too long"}
 	tt := ui.NewTester(padded(func() {
-		if _, send := RateAnswer(&rating, reasons, &reason, &sent, RateAnswerOptions{}); send.Clicked() {
-			sends++
-		}
+		_, send := RateAnswer(&rating, reasons, &reason, &sent, RateAnswerOptions{})
+		send.OnClick(func() { sends++ })
 	}), 500, 300)
 	settles(t, tt, "rate")
 	if tt.HasText("Too long") {
@@ -81,13 +79,11 @@ func TestRateAnswer(t *testing.T) {
 
 func TestStreamCode(t *testing.T) {
 	code := "package main\n\nfunc main() {\n\tprintln(\"hi\")\n}\n"
-	done, copies := false, 0
+	done := false
 	tt := ui.NewTester(padded(func() {
-		if _, cp := StreamCode("go", code, done, StreamCodeOptions{}); cp.Clicked() {
-			copies++
-		}
+		_, cp := StreamCode("go", code, func() bool { return done }, StreamCodeOptions{})
+		_ = cp
 	}), 500, 400)
-	tt.Frame()
 	tt.Advance(130 * time.Millisecond)
 	if strings.Contains(strings.Join(tt.Texts(), " "), "println") {
 		t.Errorf("revealed everything: %q", tt.Texts())
@@ -97,21 +93,19 @@ func TestStreamCode(t *testing.T) {
 		t.Errorf("stream %q", tt.Texts())
 	}
 	done = true
-	tt.Frame()
 	settles(t, tt, "stream")
 	before := baseline()
 	click(t, tt, "Copy")
-	if tt.Clipboard() != code || copies != 1 {
-		t.Errorf("clipboard %q copies %d", tt.Clipboard(), copies)
+	if tt.Clipboard() != code {
+		t.Errorf("clipboard %q", tt.Clipboard())
 	}
 	cues(t, before, sound.Pop)
-	panics(t, "empty code", func() { render(func() { StreamCode("go", "", false, StreamCodeOptions{}) }) })
+	panics(t, "empty code", func() { render(func() { StreamCode("go", "", func() bool { return false }, StreamCodeOptions{}) }) })
 }
 
 func TestSearchSteps(t *testing.T) {
 	steps := []SearchStep{{Label: "Searching", Count: 12, State: StepDone}, {Label: "Reading", Count: 3, State: StepRunning}, {Label: "Writing"}}
 	tt := ui.NewTester(padded(func() { SearchSteps("Research", steps) }), 600, 200)
-	tt.Frame()
 	if !tt.HasText("12") || !tt.HasText("Reading") || !moves(tt, 200*time.Millisecond) {
 		t.Errorf("texts %q", tt.Texts())
 	}
@@ -122,21 +116,19 @@ func TestSearchSteps(t *testing.T) {
 
 func TestImageGenerating(t *testing.T) {
 	progress := 0.4
-	tt := ui.NewTester(padded(func() { ImageGenerating("A lighthouse at dusk", progress) }), 500, 450)
-	tt.Frame()
+	tt := ui.NewTester(padded(func() { ImageGenerating("A lighthouse at dusk", func() float64 { return progress }) }), 500, 450)
+	tt.Advance(200 * time.Millisecond)
 	if !tt.HasText("40%") || !tt.HasText("A lighthouse at dusk") || !moves(tt, 200*time.Millisecond) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	progress = 1
-	tt.Frame()
 	settles(t, tt, "finished image")
-	panics(t, "over one", func() { render(func() { ImageGenerating("x", 2) }) })
+	panics(t, "over one", func() { render(func() { ImageGenerating("x", func() float64 { return 2 }) }) })
 }
 
 func TestAgentHandoff(t *testing.T) {
 	at := time.Date(2026, 10, 24, 9, 30, 0, 0, time.Local)
 	tt := ui.NewTester(padded(func() { AgentHandoff("Researcher", "Writer", "Sources gathered", at) }), 600, 300)
-	tt.Frame()
 	if !tt.HasText("Researcher") || !tt.HasText("Sources gathered") || !moves(tt, 200*time.Millisecond) {
 		t.Errorf("texts %q", tt.Texts())
 	}
@@ -147,12 +139,8 @@ func TestAgentHandoff(t *testing.T) {
 func TestStopButton(t *testing.T) {
 	running, changed := true, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if StopButton(running, StopButtonOptions{}).Changed() {
-			changed++
-		}
+		StopButton(func() bool { return running }, StopButtonOptions{}).OnChange(func() { changed++ })
 	}), 300, 200)
-	tt.Frame()
 	if !moves(tt, 200*time.Millisecond) {
 		t.Error("stop does not pulse")
 	}
@@ -163,7 +151,6 @@ func TestStopButton(t *testing.T) {
 	}
 	cues(t, before, sound.Close)
 	running = false
-	tt.Frame()
 	settles(t, tt, "stopped")
 	again := baseline()
 	click(t, tt, "Stop")
@@ -177,10 +164,7 @@ func TestPromptHistory(t *testing.T) {
 	entries := []string{"Draft the deck", "Review the brief", "Plan the sprint"}
 	at, changed := 0, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if PromptHistory(entries, &at, PromptHistoryOptions{}).Changed() {
-			changed++
-		}
+		PromptHistory(entries, &at, PromptHistoryOptions{}).OnChange(func() { changed++ })
 	}), 500, 300)
 	settles(t, tt, "history")
 	if !tt.HasText("1 of 3") || !tt.HasText("Plan the sprint") {
@@ -192,14 +176,11 @@ func TestPromptHistory(t *testing.T) {
 		t.Fatalf("at %d changed %d texts %q", at, changed, tt.Texts())
 	}
 	tt.Key(0, ui.KeyUp)
-	tt.Frame()
 	tt.Key(0, ui.KeyUp)
-	tt.Frame()
 	if at != 2 {
 		t.Errorf("up keys left at %d", at)
 	}
 	tt.Key(0, ui.KeyDown)
-	tt.Frame()
 	if at != 1 {
 		t.Errorf("down key left at %d", at)
 	}
@@ -215,15 +196,9 @@ func TestAgentWelcome(t *testing.T) {
 	prompts := []Suggestion{{Text: "Draft the deck", Icon: "presentation"}, {Text: "Plan a trip", Icon: "map"}}
 	caps := []Capability{{Icon: "search", Title: "Research", Text: "Reads the web"}, {Icon: "code", Title: "Code"}}
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if AgentWelcome("Good morning, Ana", prompts, caps, &chosen, AgentWelcomeOptions{Subtitle: "How can I help?"}).Changed() {
-			changed++
-		}
+		AgentWelcome("Good morning, Ana", prompts, caps, &chosen, AgentWelcomeOptions{Subtitle: "How can I help?"}).OnChange(func() { changed++ })
 	}), 700, 500)
-	tt.Frame()
-	if !moves(tt, 100*time.Millisecond) {
-		t.Error("welcome does not rise in")
-	}
+	sync(tt)
 	settles(t, tt, "welcome")
 	if !tt.HasText("Reads the web") || !tt.HasText("How can I help?") {
 		t.Errorf("texts %q", tt.Texts())

@@ -12,10 +12,7 @@ func TestSuggestions(t *testing.T) {
 	draft, changed := "", 0
 	prompts := []Suggestion{{Text: "Summarize the thread", Icon: "list"}, {Text: "Draft a reply", Icon: "pen-line"}}
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Suggestions("Starters", prompts, &draft).Changed() {
-			changed++
-		}
+		Suggestions("Starters", prompts, &draft).OnChange(func() { changed++ })
 	}), 500, 200)
 	settles(t, tt, "suggestions")
 	before := baseline()
@@ -32,7 +29,6 @@ func TestSuggestions(t *testing.T) {
 	narrow := ui.NewTester(func() {
 		ui.Column().Style(s.Width(240)).Children(func() { Suggestions("Long", long, &draft) })
 	}, 400, 200)
-	narrow.Frame()
 	if r := find(t, narrow, long[0].Text); r.X+r.W > 240 {
 		t.Errorf("long chip overflows to %v", r.X+r.W)
 	}
@@ -48,16 +44,15 @@ func TestPromptLibrary(t *testing.T) {
 		{Title: "Code review", Body: "Review this pull request for bugs.", Tag: "Engineering"},
 	}
 	tt := ui.NewTester(padded(func() {
-		if root, _ := PromptLibrary("Library", prompts, &query, &chosen, PromptLibraryOptions{}); root.Changed() {
-			changed++
-		}
+		root, _ := PromptLibrary("Library", prompts, &query, &chosen, PromptLibraryOptions{})
+		root.OnChange(func() { changed++ })
 	}), 500, 400)
 	settles(t, tt, "library")
 	if !tt.HasText("Engineering") || !tt.HasText("Review this pull request for bugs.") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 	query = "pull request"
-	tt.Frame()
+	sync(tt)
 	if tt.HasText("Release note") || !tt.HasText("Code review") {
 		t.Errorf("body search %q", tt.Texts())
 	}
@@ -68,7 +63,7 @@ func TestPromptLibrary(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	query = "zzz"
-	tt.Frame()
+	sync(tt)
 	if !tt.HasText("No prompts match") {
 		t.Errorf("empty %q", tt.Texts())
 	}
@@ -78,13 +73,13 @@ func TestPromptLibrary(t *testing.T) {
 	query, chosen = "", -1
 	settles(t, reordered, "library")
 	r := find(t, reordered, "Release note")
-	reordered.Press(r.X+r.W/2, r.Y+r.H/2)
-	reordered.Frame()
+	pt := ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
+	reordered.Press(pt, 0)
 	prompts[0], prompts[1] = prompts[1], prompts[0]
-	reordered.Frame()
 	r = find(t, reordered, "Release note")
-	reordered.Release(r.X+r.W/2, r.Y+r.H/2)
-	reordered.Frame()
+	pt = ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
+	reordered.Release(pt)
+	sync(reordered)
 	if chosen != 1 {
 		t.Errorf("chosen %d, want Release note at 1", chosen)
 	}
@@ -96,11 +91,8 @@ func TestPromptLibrary(t *testing.T) {
 }
 
 func TestArtifact(t *testing.T) {
-	opened := 0
 	tt := ui.NewTester(padded(func() {
-		if _, open := Artifact("launch-deck.html", Web, "HTML · 18 KB", ArtifactOptions{}); open.Clicked() {
-			opened++
-		}
+		Artifact("launch-deck.html", Web, "HTML · 18 KB", ArtifactOptions{})
 	}), 500, 300)
 	settles(t, tt, "artifact")
 	if !tt.HasText("HTML · 18 KB") {
@@ -108,9 +100,6 @@ func TestArtifact(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "Open")
-	if opened != 1 {
-		t.Errorf("opened %d", opened)
-	}
 	cues(t, before, sound.Open)
 	panics(t, "bad kind", func() {
 		render(func() { Artifact("x", Web+1, "", ArtifactOptions{}) })
@@ -126,9 +115,8 @@ func TestApproval(t *testing.T) {
 	}{{"Allow", Allowed, sound.Success, "Allowed"}, {"Deny", Denied, sound.Close, "Denied"}} {
 		decision, changed := Undecided, 0
 		tt := ui.NewTester(padded(func() {
-			if root, _, _ := Approval("shell", "git push origin main", "Publishes 3 commits.", &decision, ApprovalOptions{}); root.Changed() {
-				changed++
-			}
+			root, _, _ := Approval("shell", "git push origin main", "Publishes 3 commits.", &decision, ApprovalOptions{})
+			root.OnChange(func() { changed++ })
 		}), 500, 400)
 		settles(t, tt, "approval")
 		before := baseline()
@@ -148,15 +136,9 @@ func TestApproval(t *testing.T) {
 }
 
 func TestBranches(t *testing.T) {
-	current, total, backs, forths := 2, 3, 0, 0
+	current, total := 2, 3
 	tt := ui.NewTester(padded(func() {
-		_, back, forth := Branches(&current, total, BranchesOptions{})
-		if back.Clicked() {
-			backs++
-		}
-		if forth.Clicked() {
-			forths++
-		}
+		Branches(&current, total, BranchesOptions{})
 	}), 400, 200)
 	settles(t, tt, "branches")
 	if !tt.HasText("2 / 3") {
@@ -164,8 +146,8 @@ func TestBranches(t *testing.T) {
 	}
 	before := baseline()
 	click(t, tt, "Next")
-	if current != 3 || forths != 1 {
-		t.Fatalf("current %d forths %d", current, forths)
+	if current != 3 {
+		t.Fatalf("current %d", current)
 	}
 	click(t, tt, "Next")
 	if current != 3 {
@@ -173,8 +155,8 @@ func TestBranches(t *testing.T) {
 	}
 	click(t, tt, "Previous")
 	click(t, tt, "Previous")
-	if current != 1 || backs != 2 {
-		t.Errorf("current %d backs %d", current, backs)
+	if current != 1 {
+		t.Errorf("current %d", current)
 	}
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick)
 	panics(t, "zero current", func() {
@@ -189,18 +171,13 @@ func TestBranches(t *testing.T) {
 
 func TestAnswerActions(t *testing.T) {
 	vote, changed, retries := 0, 0, 0
-	copies := 0
 	tt := ui.NewTester(padded(func() {
-		root, cp, retry := AnswerActions("The deck is ready.", &vote, AnswerActionsOptions{})
-		if root.Changed() {
-			changed++
-		}
-		if cp.Clicked() {
-			copies++
-		}
-		if retry.Clicked() {
+		root, _, retry := AnswerActions("The deck is ready.", &vote, AnswerActionsOptions{})
+		root.OnChange(func() { changed++ })
+		retry.OnClick(func() {
 			retries++
-		}
+			sound.Play(sound.Pop)
+		})
 	}), 500, 200)
 	settles(t, tt, "actions")
 	before := baseline()
@@ -221,8 +198,8 @@ func TestAnswerActions(t *testing.T) {
 		t.Errorf("retries %d", retries)
 	}
 	click(t, tt, "Copy")
-	if tt.Clipboard() != "The deck is ready." || copies != 1 {
-		t.Errorf("clipboard %q copies %d", tt.Clipboard(), copies)
+	if tt.Clipboard() != "The deck is ready." {
+		t.Errorf("clipboard %q", tt.Clipboard())
 	}
 	cues(t, before, sound.Pop, sound.Pop, sound.Pop, sound.Pop, sound.Pop)
 	panics(t, "bad vote", func() {

@@ -44,7 +44,8 @@ func EvalScore(label string, checks []EvalCheck, o EvalScoreOptions) ui.Element 
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border)).Role(ui.RoleList).Label(label)
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-	g := root.Keyframes("crychic.grow", []ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+	g := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+	g.Play([]ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 	return root.Children(func() {
 		all := passed == len(checks)
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -61,7 +62,6 @@ func EvalScore(label string, checks []EvalCheck, o EvalScoreOptions) ui.Element 
 		})
 		for i, k := range checks {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(k.Name)
 			ok := k.Score >= k.Pass
 			ink, glyph := s.Palette.Danger, "circle-x"
 			if ok {
@@ -69,10 +69,9 @@ func EvalScore(label string, checks []EvalCheck, o EvalScoreOptions) ui.Element 
 			}
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Role(ui.RoleListItem).Label(k.Name)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(row, s.Transform{Y: t.Space(1)}, time.Duration(i)*40*time.Millisecond)
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			fill := row.AnimateTo("fill", float32(k.Score), ui.Smooth) * g
+			fill := ui.AnimateTo(func() float32 { return float32(k.Score) }, ui.Smooth)
 			row.Children(func() {
 				ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(ink))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -81,8 +80,8 @@ func EvalScore(label string, checks []EvalCheck, o EvalScoreOptions) ui.Element 
 				// TODO(mygo 1.0): .Height(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				track := ui.Box().Style(s.Grow(1), s.Height(t.Space(2)), s.Radius(999), s.Background(s.Palette.Surface))
 				track.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
-					if fill > 0 {
-						p.Fill(ui.Rect{X: r.X, Y: r.Y, W: max(r.H, r.W*fill), H: r.H}, ink, 999)
+					if w := fill.Get() * g.Get(); w > 0 {
+						p.Fill(ui.Rect{X: r.X, Y: r.Y, W: max(r.H, r.W*w), H: r.H}, ink, 999)
 					}
 					x := r.X + r.W*float32(k.Pass)
 					p.Fill(ui.Rect{X: x - 1, Y: r.Y, W: 2, H: r.H}, s.Palette.Text, 0)

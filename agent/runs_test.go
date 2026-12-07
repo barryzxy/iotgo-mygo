@@ -2,6 +2,7 @@ package agent
 
 import (
 	"testing"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
@@ -14,10 +15,7 @@ func testSource() Source {
 func TestCitation(t *testing.T) {
 	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Citation(2, testSource()).Changed() {
-			changed++
-		}
+		Citation(2, testSource()).OnChange(func() { changed++ })
 	}), 400, 200)
 	settles(t, tt, "citation")
 	if !tt.HasText("2") {
@@ -36,10 +34,7 @@ func TestCitation(t *testing.T) {
 func TestSourceCard(t *testing.T) {
 	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if SourceCard(1, testSource()).Changed() {
-			changed++
-		}
+		SourceCard(1, testSource()).OnChange(func() { changed++ })
 	}), 400, 300)
 	settles(t, tt, "source")
 	for _, s := range []string{"mygo.egoist.dev", "M", "Rows, columns and grids."} {
@@ -59,10 +54,7 @@ func TestModelPicker(t *testing.T) {
 	selected, changed := 0, 0
 	models := []Model{{Name: "Opus", Description: "Deep reasoning", Speed: "Slow", Cost: "$$$"}, {Name: "Haiku", Speed: "Fast", Cost: "$"}}
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if ModelPicker("Models", models, &selected).Changed() {
-			changed++
-		}
+		ModelPicker("Models", models, &selected).OnChange(func() { changed++ })
 	}), 500, 300)
 	settles(t, tt, "picker")
 	if !tt.HasText("Deep reasoning") || !tt.HasText("$$$") {
@@ -91,13 +83,13 @@ func TestModelPickerKeepsIdentityOnReorder(t *testing.T) {
 	tt := ui.NewTester(padded(func() { ModelPicker("Models", models, &selected) }), 500, 300)
 	settles(t, tt, "picker")
 	r := find(t, tt, "Opus")
-	tt.Press(r.X+r.W/2, r.Y+r.H/2)
-	tt.Frame()
+	pt := ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
+	tt.PressButton(pt, 0, 1)
 	models[0], models[1] = models[1], models[0]
-	tt.Frame()
 	r = find(t, tt, "Opus")
-	tt.Release(r.X+r.W/2, r.Y+r.H/2)
-	tt.Frame()
+	pt = ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
+	tt.ReleaseButton(pt, 0)
+	sync(tt)
 	if selected != 1 {
 		t.Errorf("selected %d, want Opus at 1", selected)
 	}
@@ -105,30 +97,29 @@ func TestModelPickerKeepsIdentityOnReorder(t *testing.T) {
 
 func TestTokenCount(t *testing.T) {
 	used := 1200
-	tt := ui.NewTester(padded(func() { TokenCount(used, 4000, TokenCountOptions{}) }), 400, 200)
+	tt := ui.NewTester(padded(func() { TokenCount(func() int { return used }, 4000, TokenCountOptions{}) }), 400, 200)
 	settles(t, tt, "tokens")
 	if !tt.HasText("2800 left") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	used = 4500
-	tt.Frame()
+	tt.Advance(time.Second)
 	settles(t, tt, "over")
 	if !tt.HasText("500 over") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	panics(t, "zero limit", func() { render(func() { TokenCount(1, 0, TokenCountOptions{}) }) })
-	panics(t, "inexact count", func() { render(func() { TokenCount(exact+1, exact, TokenCountOptions{}) }) })
+	panics(t, "zero limit", func() { render(func() { TokenCount(func() int { return 1 }, 0, TokenCountOptions{}) }) })
+	panics(t, "inexact count", func() { render(func() { TokenCount(func() int { return exact + 1 }, exact, TokenCountOptions{}) }) })
 }
 
 func TestContextMeter(t *testing.T) {
 	used := 90_000
-	tt := ui.NewTester(padded(func() { ContextMeter(used, 200_000, ContextMeterOptions{}) }), 400, 200)
+	tt := ui.NewTester(padded(func() { ContextMeter(func() int { return used }, 200_000, ContextMeterOptions{}) }), 400, 200)
 	settles(t, tt, "meter")
 	if !tt.HasText("45%") || !tt.HasText("90k of 200k tokens") || tt.HasText("Older messages will be summarized") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	used = 170_000
-	tt.Frame()
 	settles(t, tt, "near full")
 	if !tt.HasText("85%") || !tt.HasText("Older messages will be summarized") {
 		t.Errorf("texts %q", tt.Texts())
@@ -136,7 +127,7 @@ func TestContextMeter(t *testing.T) {
 	if short(950) != "950" || short(12_400) != "12.4k" || short(1_000_000) != "1M" {
 		t.Errorf("short %q %q %q", short(950), short(12_400), short(1_000_000))
 	}
-	panics(t, "over limit", func() { render(func() { ContextMeter(3, 2, ContextMeterOptions{}) }) })
+	panics(t, "over limit", func() { render(func() { ContextMeter(func() int { return 3 }, 2, ContextMeterOptions{}) }) })
 }
 
 func TestCostMeter(t *testing.T) {
