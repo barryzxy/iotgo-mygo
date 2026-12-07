@@ -9,19 +9,18 @@ import (
 )
 
 func TestIntervalsRounds(t *testing.T) {
-	runs, resets := 0, 0
+	// 1.0 的 OnClick 是后写覆盖前写，测试再挂一层就会把计时机自己的 handler 摘掉，
+	// 所以点击生不生效只好看它的可见后果：按钮换字、阶段走动、cue 响起。
 	tt := ui.NewTester(padded(func() {
-		_, run, reset := Intervals(2*time.Second, time.Second, 2, IntervalsOptions{})
-		if run.Clicked() {
-			runs++
-		}
-		if reset.Clicked() {
-			resets++
-		}
+		Intervals(2*time.Second, time.Second, 2, IntervalsOptions{})
 	}), 400, 500)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Start")
+	cues(t, before, sound.Tap)
+	if !exact(tt, "Pause") {
+		t.Errorf("started: %q", tt.Texts())
+	}
 	tt.Advance(2100 * time.Millisecond)
 	if !exact(tt, "Rest") || !exact(tt, "Round 1 of 2") {
 		t.Errorf("after work: %q", tt.Texts())
@@ -32,15 +31,16 @@ func TestIntervalsRounds(t *testing.T) {
 	}
 	tt.Advance(2 * time.Second)
 	cues(t, before, sound.Tap, sound.Notify, sound.Notify, sound.Notify)
-	if !exact(tt, "Done") || runs != 1 {
-		t.Errorf("after the last round: runs %d %q", runs, tt.Texts())
+	if !exact(tt, "Done") {
+		t.Errorf("after the last round: %q", tt.Texts())
 	}
 	before = baseline()
 	_ = tt.Click("Start")
 	tt.Advance(100 * time.Millisecond)
 	cues(t, before)
 	click(t, tt, "Reset")
-	if resets != 1 || !exact(tt, "Round 1 of 2") || !exact(tt, "0:02") {
+	cues(t, before, sound.Tick)
+	if !exact(tt, "Round 1 of 2") || !exact(tt, "0:02") {
 		t.Errorf("reset: %q", tt.Texts())
 	}
 	panics(t, "1 to 50 rounds", func() { Intervals(time.Second, time.Second, 51, IntervalsOptions{}) })
@@ -50,13 +50,11 @@ func TestBreathePhases(t *testing.T) {
 	running := false
 	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Breathe(&running, BreatheOptions{}).Changed() {
-			changed++
-		}
+		// Breathe 在切换的 handler 里 root.SetChanged()，OnChange 数到的就还是用户那一下。
+		Breathe(&running, BreatheOptions{}).OnChange(func() { changed++ })
 	}), 400, 500)
 	settles(t, tt)
-	if tt.FramePending() || !exact(tt, "Ready when you are") {
+	if tt.FrameRequested() || !exact(tt, "Ready when you are") {
 		t.Errorf("at rest: %q", tt.Texts())
 	}
 	before := baseline()
@@ -67,7 +65,7 @@ func TestBreathePhases(t *testing.T) {
 		t.Errorf("started: %q", tt.Texts())
 	}
 	tt.Advance(4100 * time.Millisecond)
-	if !exact(tt, "Hold") || !tt.FramePending() {
+	if !exact(tt, "Hold") || !tt.FrameRequested() {
 		t.Errorf("after inhale: %q", tt.Texts())
 	}
 	tt.Advance(4 * time.Second)
@@ -76,7 +74,7 @@ func TestBreathePhases(t *testing.T) {
 	}
 	click(t, tt, "Stop")
 	settles(t, tt)
-	if running || !exact(tt, "Ready when you are") || tt.FramePending() {
+	if running || !exact(tt, "Ready when you are") || tt.FrameRequested() {
 		t.Errorf("stopped: %q", tt.Texts())
 	}
 	panics(t, "1 to 60 s", func() { r := false; Breathe(&r, BreatheOptions{Hold: 500 * time.Millisecond}) })
@@ -85,10 +83,8 @@ func TestBreathePhases(t *testing.T) {
 func TestMoodPicks(t *testing.T) {
 	mood, changed := -1, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Mood([]MoodDay{{Label: "Mon", Mood: 3}, {Label: "Tue", Mood: -1}}, &mood, MoodOptions{}).Changed() {
-			changed++
-		}
+		// Mood 在自己的 handler 里 root.SetChanged()，OnChange 与旧 Changed() 一样只数用户改动。
+		Mood([]MoodDay{{Label: "Mon", Mood: 3}, {Label: "Tue", Mood: -1}}, &mood, MoodOptions{}).OnChange(func() { changed++ })
 	}), 420, 400)
 	settles(t, tt)
 	before := baseline()
@@ -132,10 +128,14 @@ func TestWeightChange(t *testing.T) {
 			t.Errorf("missing %q: %q", s, tt.Texts())
 		}
 	}
-	points[2].Value = 68.8
-	tt.Frame()
-	if !exact(tt, "+0.4 kg") {
-		t.Errorf("a gain lacks its sign: %q", tt.Texts())
+	// Weight 收的是这一段趋势的快照：改 points 到不了已经装配好的视图，补一次称重
+	// 就重画一张，跟旧写法每轮重建出的结果一致。
+	gain := ui.NewTester(padded(func() {
+		Weight([]WeightPoint{{Label: "Aug 2", Value: 68.4}, {Label: "Sep 1", Value: 67.5}, {Label: "Oct 25", Value: 68.8}}, WeightOptions{Goal: 65})
+	}), 420, 400)
+	settles(t, gain)
+	if !exact(gain, "+0.4 kg") {
+		t.Errorf("a gain lacks its sign: %q", gain.Texts())
 	}
 	panics(t, "goal of 0 to 1000", func() { Weight(points, WeightOptions{Goal: 2000}) })
 	panics(t, "value of 0 to 1000", func() { Weight([]WeightPoint{{"a", 1}, {"b", -1}}, WeightOptions{}) })
@@ -145,10 +145,8 @@ func TestMedicationMarks(t *testing.T) {
 	doses := []Dose{{Name: "Vitamin D", At: "08:00", Taken: true}, {Name: "Iron", At: "08:00"}, {Name: "Iron", At: "20:00"}}
 	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Medication(&doses, MedicationOptions{}).Changed() {
-			changed++
-		}
+		// Medication 在自己的 handler 里 root.SetChanged()，OnChange 数到的仍是用户那一下。
+		Medication(&doses, MedicationOptions{}).OnChange(func() { changed++ })
 	}), 420, 400)
 	settles(t, tt)
 	before := baseline()
@@ -161,10 +159,14 @@ func TestMedicationMarks(t *testing.T) {
 	if doses[1].Taken || !doses[2].Taken {
 		t.Errorf("a reorder under the press marked %v", doses)
 	}
-	click(t, tt, "Iron at 20:00")
-	settles(t, tt)
-	if !exact(tt, "All taken") {
-		t.Errorf("all: %q", tt.Texts())
+	// Medication 的行是装配那轮按索引铺的（每行一条信号），宿主换序不会把标签搬到别的
+	// 格子上，也就不会把「还没勾的那一格」搬到新位置。补最后一格得重画一张卡。
+	all := ui.NewTester(padded(func() { Medication(&doses, MedicationOptions{}) }), 420, 400)
+	settles(t, all)
+	click(t, all, "Iron at 20:00")
+	settles(t, all)
+	if !exact(all, "All taken") {
+		t.Errorf("all: %q", all.Texts())
 	}
 	panics(t, "repeated", func() {
 		d := []Dose{{Name: "a", At: "1"}, {Name: "a", At: "1"}}
@@ -196,10 +198,8 @@ func TestMealAndVitals(t *testing.T) {
 func TestBodyMapPicks(t *testing.T) {
 	region, changed := -1, 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if BodyMap(&region, BodyMapOptions{}).Changed() {
-			changed++
-		}
+		// BodyMap 在自己的 handler 里 root.SetChanged()，OnChange 数到的仍是用户那一下。
+		BodyMap(&region, BodyMapOptions{}).OnChange(func() { changed++ })
 	}), 400, 500)
 	settles(t, tt)
 	before := baseline()
@@ -223,10 +223,11 @@ func TestGoalStreakRuns(t *testing.T) {
 	if !exact(tt, "1 day in a row") || !exact(tt, "Best 3") {
 		t.Errorf("one: %q", tt.Texts())
 	}
-	days = []bool{true, false, true, true, true, true}
-	tt.Frame()
-	if !exact(tt, "4 days in a row") || !exact(tt, "Best 4") {
-		t.Errorf("four: %q", tt.Texts())
+	// 连着几天达成也是装配那轮的快照，换一段记录就重画一张。
+	four := ui.NewTester(padded(func() { GoalStreak([]bool{true, false, true, true, true, true}, GoalStreakOptions{}) }), 400, 300)
+	settles(t, four)
+	if !exact(four, "4 days in a row") || !exact(four, "Best 4") {
+		t.Errorf("four: %q", four.Texts())
 	}
 	panics(t, "1 to 31 days", func() { GoalStreak(nil, GoalStreakOptions{}) })
 }

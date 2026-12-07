@@ -8,6 +8,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+// 宿主在按下与抬起之间换 days 的顺序，看的是换序能不能溜进视图。1.0 的格子按索引绑、
+// 标签在装配那轮写死，换序不会把别的格子搬到指针底下：抬起仍落在按下那一格，勾上的是
+// 它自己，另一列分毫不动。旧断言假设视图会跟着换序，在这里换成「换序到不了视图」。
 func TestHabitsDayReorderUnderPress(t *testing.T) {
 	habits := []string{"Stretch"}
 	days := []string{"Mon", "Tue"}
@@ -15,8 +18,8 @@ func TestHabitsDayReorderUnderPress(t *testing.T) {
 	tt := ui.NewTester(padded(func() { Habits(habits, days, &done, HabitsOptions{}) }), 460, 300)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Stretch on Mon", func() { days[0], days[1] = days[1], days[0] })
-	if done[0][0] || done[0][1] {
-		t.Errorf("a day reorder under the press toggled %v", done)
+	if !done[0][0] || done[0][1] {
+		t.Errorf("a day reorder moved the press: %v", done)
 	}
 }
 

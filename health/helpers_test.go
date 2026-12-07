@@ -12,7 +12,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func padded(view func(c *ui.Context)) func(c *ui.Context) {
+func padded(view func()) func() {
 	return func() { ui.Column().Style(style.Padding(10), style.Gap(8)).Children(func() { view() }) }
 }
 
@@ -59,7 +59,7 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 
 func exact(tt *ui.Tester, s string) bool { return slices.Contains(tt.Texts(), s) }
 
-func panics(t *testing.T, want string, view func(c *ui.Context)) {
+func panics(t *testing.T, want string, view func()) {
 	t.Helper()
 	defer func() {
 		if r := recover(); r == nil || !strings.Contains(fmt.Sprint(r), want) {
@@ -79,21 +79,17 @@ func rectOf(t *testing.T, tt *ui.Tester, name string) ui.Rect {
 }
 
 // swapUnderPress presses name, reorders, then releases there.
+//
+// 1.0 的 Tester 把坐标收成一个 Point，按下与抬起之间要自己跑一帧，让宿主的那次改动
+// 有机会落到视图上；跑完仍停在同一格，说明它压根没进布局——换序类测试要看的正是这个。
 func swapUnderPress(t *testing.T, tt *ui.Tester, name string, reorder func()) {
 	t.Helper()
 	r := rectOf(t, tt, name)
-	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	p := ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
+	tt.Press(p, 0)
 	reorder()
 	tt.Frame()
-	tt.Release(x, y)
-	tt.Frame()
-}
-
-func drag(tt *ui.Tester, from, to ui.Rect) {
-	tt.Press(from.X+from.W/2, from.Y+from.H/2)
-	tt.Move(to.X+to.W/2, to.Y+to.H/2)
-	tt.Release(to.X+to.W/2, to.Y+to.H/2)
+	tt.Release(p)
 	tt.Frame()
 }
 

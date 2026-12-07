@@ -25,7 +25,9 @@ func TestActivityRingsLegend(t *testing.T) {
 }
 
 func TestStepsGoal(t *testing.T) {
-	steps := 7840
+	// 步数是设备随时推进的活读数，得挂在信号上传进去：1.0 的视图只装配一轮，改普通
+	// 变量到不了卡片，达标那一刻也就没有东西可换。
+	steps := ui.NewSignal(7840)
 	tt := ui.NewTester(padded(func() {
 		Steps(steps, 10000, StepsOptions{Week: []int{9120, 12030}, Days: []string{"Fri", "Sat"}})
 	}), 400, 400)
@@ -33,7 +35,7 @@ func TestStepsGoal(t *testing.T) {
 	if !exact(tt, "7,840") || !exact(tt, "2,160 to go") || !exact(tt, "Sat") {
 		t.Errorf("under goal: %q", tt.Texts())
 	}
-	steps = 10000
+	steps.Set(10000)
 	tt.Frame()
 	settles(t, tt)
 	if !exact(tt, "Goal reached") {
@@ -44,13 +46,15 @@ func TestStepsGoal(t *testing.T) {
 }
 
 func TestHeartRateZones(t *testing.T) {
-	bpm := 72
+	// 腕带每几秒报一次心率，所以 bpm 挂在信号上：数值、区间字样与拍速都由它派生。
+	bpm := ui.NewSignal(72)
 	tt := ui.NewTester(padded(func() { HeartRate(bpm, []int{64, 124, 72}, HeartRateOptions{}) }), 400, 400)
 	settles(t, tt)
-	if !tt.FramePending() || !exact(tt, "Resting") || !exact(tt, "64–124 bpm") {
-		t.Errorf("resting: pending %v %q", tt.FramePending(), tt.Texts())
+	// 拍速是一条 RepeatForever 的 Keyframes，只要卡片在跑就一直索要帧。
+	if !tt.FrameRequested() || !exact(tt, "Resting") || !exact(tt, "64–124 bpm") {
+		t.Errorf("resting: pending %v %q", tt.FrameRequested(), tt.Texts())
 	}
-	bpm = 150
+	bpm.Set(150)
 	tt.Frame()
 	if !exact(tt, "Cardio") {
 		t.Errorf("150 bpm: %q", tt.Texts())
@@ -77,10 +81,9 @@ func TestWaterGlasses(t *testing.T) {
 	glasses := 5
 	changed := 0
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Water(&glasses, 8, WaterOptions{}).Changed() {
-			changed++
-		}
+		// Water 在自己的 handler 里 root.SetChanged()，挂上的 OnChange 就与旧 frame 的
+		// Changed() 一样只数用户改动，不数宿主写指针。
+		Water(&glasses, 8, WaterOptions{}).OnChange(func() { changed++ })
 	}), 400, 400)
 	settles(t, tt)
 	before := baseline()
@@ -91,8 +94,11 @@ func TestWaterGlasses(t *testing.T) {
 	if glasses != 7 || changed != 3 || !exact(tt, "1,750 of 2,000 ml") {
 		t.Errorf("glasses %d changed %d: %q", glasses, changed, tt.Texts())
 	}
-	glasses = 12
-	tt.Frame()
+	// 上限得由点满来验：ptrInt 只把信号抄给宿主，直接写 glasses 到不了按钮的夹取。点到 12
+	// 之后加号进 Disabled，再点会返回错误，那一下只用来确认杯数不再往上走。
+	for range 5 {
+		click(t, tt, "Add a glass")
+	}
 	_ = tt.Click("Add a glass")
 	tt.Frame()
 	if glasses != 12 {
@@ -102,13 +108,14 @@ func TestWaterGlasses(t *testing.T) {
 }
 
 func TestCaloriesLeftAndOver(t *testing.T) {
-	eaten := 1640
+	// 记一顿饭就该动一次环，所以 eaten 是信号；burned 与 goal 是这一屏的常量。
+	eaten := ui.NewSignal(1640)
 	tt := ui.NewTester(padded(func() { Calories(eaten, 430, 2100, CaloriesOptions{}) }), 420, 300)
 	settles(t, tt)
 	if !exact(tt, "890 left") {
 		t.Errorf("left: %q", tt.Texts())
 	}
-	eaten = 3430
+	eaten.Set(3430)
 	tt.Frame()
 	if !exact(tt, "900 over") {
 		t.Errorf("over: %q", tt.Texts())
@@ -139,11 +146,14 @@ func TestWorkoutStats(t *testing.T) {
 			t.Errorf("missing %q: %q", w, tt.Texts())
 		}
 	}
-	s = Session{Kind: "Yoga", Icon: "flower", When: s.When, Minutes: 75}
-	tt.Frame()
-	settles(t, tt)
-	if !exact(tt, "1:15") || exact(tt, "Pace") || exact(tt, "Avg heart rate") {
-		t.Errorf("yoga: %q", tt.Texts())
+	// Workout 收的是这一条记录的快照：它不会自己变成另一条记录，所以换一次运动就另起
+	// 一个 tester 重画，而不是改宿主变量指望视图跟上。
+	yoga := ui.NewTester(padded(func() {
+		Workout(Session{Kind: "Yoga", Icon: "flower", When: s.When, Minutes: 75}, WorkoutOptions{})
+	}), 420, 500)
+	settles(t, yoga)
+	if !exact(yoga, "1:15") || exact(yoga, "Pace") || exact(yoga, "Avg heart rate") {
+		t.Errorf("yoga: %q", yoga.Texts())
 	}
 	panics(t, "1 to 1440 minutes", func() {
 		Workout(Session{Kind: "a", Icon: "b", When: s.When, Minutes: 30, Kilometers: 0.005}, WorkoutOptions{})
@@ -151,19 +161,20 @@ func TestWorkoutStats(t *testing.T) {
 }
 
 func TestCycleDays(t *testing.T) {
-	day := 12
+	// 跨到明天，指针、区间字样和「还有几天」都得自己走，所以 day 挂在信号上。
+	day := ui.NewSignal(12)
 	tt := ui.NewTester(padded(func() { Cycle(day, 28, CycleOptions{}) }), 400, 500)
 	settles(t, tt)
 	if !exact(tt, "Day 12") || !exact(tt, "Fertile") || !exact(tt, "Period in 17 days") {
 		t.Errorf("day 12: %q", tt.Texts())
 	}
-	day = 28
+	day.Set(28)
 	tt.Frame()
 	settles(t, tt)
 	if !exact(tt, "Period tomorrow") || !exact(tt, "Luteal") {
 		t.Errorf("day 28: %q", tt.Texts())
 	}
-	day = 2
+	day.Set(2)
 	tt.Frame()
 	settles(t, tt)
 	if !exact(tt, "Period") {
