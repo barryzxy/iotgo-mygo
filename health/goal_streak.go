@@ -46,7 +46,6 @@ func GoalStreak(days []bool, o GoalStreakOptions) ui.Element {
 				ink = s.Palette.TextMuted
 			}
 			flame := tile("flame", ink, t.Space(12))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(flame, s.Transform{Scale: 0.5, Rotate: -20}, 0)
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
@@ -83,7 +82,6 @@ func GoalStreak(days []bool, o GoalStreakOptions) ui.Element {
 					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 					d.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 				}
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(d, s.Transform{Scale: 0.3}, time.Duration(i)*25*time.Millisecond)
 			}
 		})

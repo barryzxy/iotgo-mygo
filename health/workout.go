@@ -43,6 +43,7 @@ func Workout(s Session, o WorkoutOptions) ui.Element {
 		def(&o.Units[i], u)
 	}
 	t := c.Theme()
+	num := numbers()
 	type stat struct{ name, value, unit, mark string }
 	stats := []stat{{o.Time, fmt.Sprint(s.Minutes), o.Units[0], "timer"}}
 	if s.Minutes >= 60 {
@@ -53,7 +54,7 @@ func Workout(s Session, o WorkoutOptions) ui.Element {
 		stats = append(stats, stat{o.Distance, fmt.Sprintf("%.2f", s.Kilometers), o.Units[2], "route"},
 			stat{o.Pace, fmt.Sprintf("%d'%02d\"", pace/60, pace%60), o.Units[3], "gauge"})
 	}
-	stats = append(stats, stat{o.Energy, number(s.Calories), o.Units[4], "flame"})
+	stats = append(stats, stat{o.Energy, num(s.Calories), o.Units[4], "flame"})
 	if s.HeartRate > 0 {
 		stats = append(stats, stat{o.Heart, fmt.Sprint(s.HeartRate), o.Units[5], "heart"})
 	}
@@ -63,7 +64,6 @@ func Workout(s Session, o WorkoutOptions) ui.Element {
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(func() {
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(tile(s.Icon, style.Palette.Success, t.Space(11)), style.Transform{Scale: 0.6, Rotate: -15}, 0)
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {

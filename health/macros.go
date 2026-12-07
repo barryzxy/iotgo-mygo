@@ -53,7 +53,6 @@ func Macros(macros [3]Macro, o MacrosOptions) ui.Element {
 				}
 				share := float64(m.Grams) * kcal[i] / energy
 				seg := ui.Box().Style(s.Grow(float32(share)), s.Basis(0), s.Height(s.Fill), s.Radius(999), s.Background(inks[i])).Key(i)
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(seg, s.Transform{}, 0)
 			}
 		})

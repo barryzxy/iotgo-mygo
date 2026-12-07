@@ -55,8 +55,9 @@ func BMI(kg, meters float64, o BMIOptions) ui.Element {
 		})
 		// TODO(mygo 1.0): .Height(t.Space(7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		scale := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(7)))
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		x := scale.AnimateTo("at", pos, ui.Bouncy)
+		// 指针位置由 kg/m 算出，是值参数，装完就不会再变。旧写法的 scale.AnimateTo 首帧
+		// 直接返回目标（v0.11 建通道即定位），只有之后数据变了才弹，这里连补间带索要重绘
+		// 的 Effect 一并去掉，绘制里直接用 pos。
 		scale.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			bar := r.H * 0.4
 			y := r.Y + r.H - bar
@@ -65,7 +66,7 @@ func BMI(kg, meters float64, o BMIOptions) ui.Element {
 				b := float32((cuts[i+1] - 15) / 25)
 				p.Fill(ui.Rect{X: r.X + r.W*a + 1, Y: y, W: r.W*(b-a) - 2, H: bar}, inks[i].Alpha(0.75), bar/2)
 			}
-			mx := r.X + r.W*max(0, min(1, x))
+			mx := r.X + r.W*max(0, min(1, pos))
 			var tip ui.Path
 			tip.MoveTo(mx-t.Space(1.5), r.Y).LineTo(mx+t.Space(1.5), r.Y).LineTo(mx, y-t.Space(0.5))
 			p.FillPath(tip.Close(), s.Palette.Text)

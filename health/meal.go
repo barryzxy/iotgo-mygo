@@ -37,6 +37,7 @@ func Meal(d Dish, o MealOptions) ui.Element {
 		def(&o.Names[i], n)
 	}
 	t := c.Theme()
+	num := numbers()
 	inks := [3]s.Color{s.Palette.Accent, s.Palette.Warning, t.Danger.Mix(t.Warning, 0.4)}
 	grams := [3]int{d.Protein, d.Carbs, d.Fat}
 	root := card().Style(s.Overflow(s.Clip)).Role(ui.RoleGroup)
@@ -46,7 +47,9 @@ func Meal(d Dish, o MealOptions) ui.Element {
 		band := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(30)), s.Overflow(s.Clip), s.Background(s.Palette.Warning.Alpha(0.14)))
 		band.Children(func() {
 			if d.Photo != nil {
-				ui.Image(d.Photo).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
+				// ui.Image 收 *Bitmap/*SVG/纹理，或「给出 ImageSource 的函数/信号」：
+				// Dish.Photo 是接口字段，只能包成取值函数传进去。
+				ui.Image(func() ui.ImageSource { return d.Photo }).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 			} else {
 				ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.TextColor(s.Palette.Warning)).Children(func() { glyph("utensils", 36) })
 			}
@@ -74,7 +77,7 @@ func Meal(d Dish, o MealOptions) ui.Element {
 				ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.NoShrink(true), s.TextColor(s.Palette.Danger)).Children(func() {
 					glyph("flame", 14)
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					kit.Numeric(fmt.Sprintf(o.Kcal, number(d.Calories))).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
+					kit.Numeric(fmt.Sprintf(o.Kcal, num(d.Calories))).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

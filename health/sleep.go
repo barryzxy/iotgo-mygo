@@ -70,7 +70,6 @@ func Sleep(spans []SleepSpan, o SleepOptions) ui.Element {
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(func() {
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(tile("moon", style.Palette.Accent, t.Space(11)), style.Transform{Scale: 0.6, Rotate: -20}, 0)
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
@@ -82,14 +81,14 @@ func Sleep(spans []SleepSpan, o SleepOptions) ui.Element {
 		})
 		// TODO(mygo 1.0): .Height(t.Space(28)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		chart := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(28)))
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-		k := chart.Keyframes("draw", []ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+		// 描图进度是一次性入场，做一次、绘制里 Peek。
+		k := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 		chart.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			lane := r.H / 4
 			for i := range 4 {
 				p.Line(r.X, r.Y+lane*float32(i+1), r.X+r.W, r.Y+lane*float32(i+1), 1, style.Palette.Border.Alpha(0.6))
 			}
-			p.Clip(ui.Rect{X: r.X, Y: r.Y, W: r.W * k, H: r.H}, 0, func() {
+			p.Clip(ui.Rect{X: r.X, Y: r.Y, W: r.W * k.Peek(), H: r.H}, 0, func() {
 				at := 0
 				for _, s := range spans {
 					x := r.X + r.W*float32(at)/float32(total)
@@ -99,6 +98,8 @@ func Sleep(spans []SleepSpan, o SleepOptions) ui.Element {
 				}
 			})
 		}))
+		// Draw 不跟踪，那 900ms 的逐帧靠 Effect 索要重绘。
+		ui.Effect(func() { k.Get(); chart.Repaint() })
 		if !o.Start.IsZero() {
 			ui.Row().Style(style.Width(style.Fill), style.Justify(style.SpaceBetween)).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.66)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
