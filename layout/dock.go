@@ -20,64 +20,58 @@ const (
 
 var dockSpring = ui.Snappy
 
+func dockMotion(x, y float32) s.Attr {
+	return s.Of(
+		s.Enter(s.Translate(x, y)),
+		s.Exit(s.Translate(x, y)),
+		ui.Animate(&ui.Transition{Animation: dockSpring, Pose: true}),
+	)
+}
+
 // Dock slides an open panel from its parent's side.
-func Dock(side DockSide, open bool, content func()) ui.Element {
-	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-	root, from := ui.Box().Style(s.Position(s.Absolute)).PassThrough(true), ui.Motion{Opacity: 1}
+func Dock(side DockSide, open func() bool, content func()) ui.Element {
+	t := ui.Current().Theme()
 	w, h := t.Rem(16), t.Rem(12)
+	root := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Bottom(0)).PassThrough(true)
+	var enterX, enterY float32
 	switch side {
 	case DockLeft:
-		// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-		root.Style(s.Top(0)).Style(s.Bottom(0)).Style(s.Left(0)).Style(s.Width(w))
-		from.X = -w
+		enterX = -w
 	case DockRight:
-		// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-		root.Style(s.Top(0)).Style(s.Bottom(0)).Style(s.Right(0)).Style(s.Width(w))
-		from.X = w
+		enterX = w
 	case DockTop:
-		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
-		root.Style(s.Top(0)).Style(s.Left(0)).Style(s.Right(0)).Style(s.Height(h))
-		from.Y = -h
+		enterY = -h
 	case DockBottom:
-		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
-		root.Style(s.Bottom(0)).Style(s.Left(0)).Style(s.Right(0)).Style(s.Height(h))
-		from.Y = h
+		enterY = h
 	default:
 		panic("layout: Dock side out of range")
 	}
+	panel := func() ui.Element {
+		p := ui.Column().Key("panel").Style(s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad()), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border),
+			s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.1)}), dockMotion(enterX, enterY))
+		p.Children(content)
+		return p
+	}
 	return root.Children(func() {
-		if !open {
-			return
-		}
-		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		panel := ui.Column().Key("panel").Style(s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad()), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
-			Border), s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.1)}))
-		if from.X != 0 {
-			// TODO(mygo 1.0): .FillHeight is an attribute now: put s.FillHeight(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
-			panel.Style(s.Width(w)).Style(s.Height(s.Fill))
-		} else {
-			// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
-			panel.Style(s.Height(h)).Style(s.Width(s.Fill))
-		}
-		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-		// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-		panel.Transition(ui.ElementTransition{Animation: &dockSpring, Enter: &from, Exit: &from}).Children(content)
+		ui.Show(open, func() {
+			switch side {
+			case DockLeft:
+				ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch)).Children(func() {
+					panel().Style(s.Width(w), s.Height(s.Fill))
+				})
+			case DockRight:
+				ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill), s.Justify(s.End), s.Align(s.Stretch)).Children(func() {
+					panel().Style(s.Width(w), s.Height(s.Fill))
+				})
+			case DockTop:
+				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch)).Children(func() {
+					panel().Style(s.Width(s.Fill), s.Height(h))
+				})
+			case DockBottom:
+				ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Position(s.Relative)).Children(func() {
+					panel().Style(s.Position(s.Absolute), s.Left(0), s.Right(0), s.Bottom(0), s.Height(h))
+				})
+			}
+		})
 	})
 }

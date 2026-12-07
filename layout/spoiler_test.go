@@ -2,6 +2,7 @@ package layout
 
 import (
 	"testing"
+	"time"
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -15,7 +16,9 @@ func TestSpoilerExpands(t *testing.T) {
 			ui.Box().Style(s.Width(s.Fill), s.Height(300))
 		})
 	}, 300, 400)
+	settles(t, tt, "Spoiler measure")
 	find(t, tt, "Show more")
+	tt.Advance(time.Second / 5)
 	if err := tt.Click("Show more"); err != nil {
 		t.Fatal(err)
 	}

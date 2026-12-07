@@ -42,6 +42,5 @@ func Corner(spot CornerSpot, content func()) ui.Element {
 	default:
 		panic("layout: Corner spot out of range")
 	}
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(b, s.Transform{Scale: 0.9}, 0).Children(content)
 }

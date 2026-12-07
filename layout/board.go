@@ -23,7 +23,6 @@ func Board(columns []func()) ui.Element {
 				// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				b := ui.Column().Key(i).Style(s.Width(t.Rem(18)), s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad()), s.Radius(t.Radius), s.Background(s.Palette.
 					Surface))
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(b, s.Transform{X: 16}, time.Duration(i)*50*time.Millisecond).Children(col)
 			}
 		})

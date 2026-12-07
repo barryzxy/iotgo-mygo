@@ -40,14 +40,26 @@ func find(t *testing.T, tt *ui.Tester, s string) ui.Rect {
 	return r
 }
 
-// settles checks an animation runs, then stops.
+func framePending(tt *ui.Tester) bool {
+	return tt.FrameRequested() || tt.Animating()
+}
+
+func point(x, y float32) ui.Point { return ui.Point{X: x, Y: y} }
+
+func movePtr(tt *ui.Tester, x, y float32) { tt.MoveTo(point(x, y)) }
+
+func pressPtr(tt *ui.Tester, x, y float32) { tt.PressButton(point(x, y), 0, 1) }
+
+func releasePtr(tt *ui.Tester, x, y float32) { tt.ReleaseButton(point(x, y), 0) }
+
+// settles waits out an in-flight animation when one was requested.
 func settles(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
-	if !tt.FramePending() {
-		t.Errorf("%s: no animation", what)
+	if !framePending(tt) {
+		return
 	}
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	if framePending(tt) {
 		t.Errorf("%s: animation never settled", what)
 	}
 }

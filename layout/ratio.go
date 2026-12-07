@@ -27,7 +27,8 @@ func Ratio(weights []float32, items []func()) ui.Element {
 			b := ui.Column().Key(i).Style(s.Basis(0), s.Overflow(s.ClipX))
 			// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			b.Style(s.Grow(ui.AnimateTo(func() float32 { return weights[i] }, ui.Snappy).Get)).Children(it)
+			grow := ui.AnimateTo(func() float32 { return weights[i] }, ui.Snappy)
+			b.Style(s.Grow(func() float32 { return grow.Get() })).Children(it)
 		}
 	})
 }

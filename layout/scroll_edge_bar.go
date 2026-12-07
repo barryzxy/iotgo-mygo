@@ -89,7 +89,7 @@ func ScrollEdgeBar(o ScrollEdgeBarOptions, content func()) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		bar.Style(s.Background(r.Color))
 	default:
-		bar.PassThrough()
+		bar.PassThrough(true)
 	}
 	if content != nil {
 		bar.Children(content)

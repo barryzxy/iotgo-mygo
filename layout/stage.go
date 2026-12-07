@@ -13,18 +13,25 @@ func Stage(w, h float32, content func()) ui.Element {
 		panic("layout: Stage size must be finite and positive")
 	}
 	t := c.Theme()
-	root := ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Center), style.Overflow(style.Clip), style.Radius(t.Radius), style.Background(style.Palette.Surface))
-	r := root.LayoutBounds()
-	kit.Settle(root, []float32{r.W, r.H}, func() []float32 { b := root.LayoutBounds(); return []float32{b.W, b.H} })
-	k := float32(1)
-	if r.W > 0 && r.H > 0 {
-		k = min(r.W/w, r.H/h)
+	root := ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Grow(1), style.Basis(0), style.Align(style.Center), style.Justify(style.Center), style.Overflow(style.Clip), style.Radius(t.Radius), style.Background(style.Palette.Surface))
+	sz := func() float32 {
+		b := root.LayoutBounds()
+		if b.W <= 0 || b.H <= 0 {
+			win := ui.Current().Size().Get()
+			if win.Width > 0 && win.Height > 0 {
+				return min(win.Width/w, win.Height/h)
+			}
+			return 1
+		}
+		return min(b.W/w, b.H/h)
 	}
+	scale := ui.AnimateTo(sz, ui.Snappy)
+	kit.Settle(root, []float32{scale.Get()}, func() []float32 { return []float32{scale.Get()} })
 	return root.Children(func() {
-		b := ui.Box().Style(style.Width(w), style.Height(h)).Style(style.NoShrink(true))
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		s := b.AnimateTo("k", k, ui.Snappy)
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		b.Style(style.ScaleX(s), style.ScaleY(s)).Children(content)
+		ui.Box().Style(
+			style.Width(func() float32 { return w * scale.Get() }),
+			style.Height(func() float32 { return h * scale.Get() }),
+			style.NoShrink(true),
+		).Children(content)
 	})
 }

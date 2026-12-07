@@ -10,39 +10,33 @@ import (
 )
 
 func TestShelf(t *testing.T) {
-	clicked := 0
 	tt := ui.NewTester(func() {
-		_, seeAll := Shelf("Recent", ShelfOptions{}, func() { ui.Text("Album") })
-		if seeAll.Clicked() {
-			clicked++
-		}
+		Shelf("Recent", ShelfOptions{}, func() { ui.Text("Album") })
 	}, 400, 200)
 	r := find(t, tt, "See all")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	movePtr(tt, r.X+r.W/2, r.Y+r.H/2)
 	settles(t, tt, "Shelf hover")
 	taps := count(sound.Tap)
 	if err := tt.Click("See all"); err != nil {
 		t.Fatal(err)
 	}
-	if clicked != 1 || count(sound.Tap) != taps+1 {
-		t.Errorf("clicked %d, cues %d", clicked, count(sound.Tap)-taps)
+	if count(sound.Tap) != taps+1 {
+		t.Errorf("see all tap cues %d", count(sound.Tap)-taps)
 	}
 	find(t, tt, "Album")
 }
 
 func TestIsland(t *testing.T) {
-	two := false
+	two := ui.NewSignal(false)
 	tt := ui.NewTester(func() {
 		ui.Column().Style(s.Align(s.Start)).Children(func() {
 			Island(func() {
 				ui.Text("One")
-				if two {
-					ui.Text("Two")
-				}
+				ui.Show(two.Get, func() { ui.Text("Two") })
 			})
 		})
 	}, 300, 200)
-	two = true
+	two.Set(true)
 	tt.Frame()
 	settles(t, tt, "Island resize")
 	if find(t, tt, "Two").X <= find(t, tt, "One").X {
@@ -77,27 +71,22 @@ func TestLadder(t *testing.T) {
 }
 
 func TestGrouped(t *testing.T) {
-	n := 2
+	n := ui.NewSignal(2)
+	rows := []func(){
+		func() { ui.Text("First") },
+		func() { ui.Text("Second") },
+		func() { ui.Text("Third") },
+	}
 	tt := ui.NewTester(func() {
-		Grouped([]func(){
-			func() { ui.Text("First") },
-			func() {
-				if n >= 2 {
-					ui.Text("Second")
-				}
-			},
-			func() {
-				if n >= 3 {
-					ui.Text("Third")
-				}
-			},
-		}[:n])
+		ui.DynamicOn(n.Get, func(count int) {
+			Grouped(rows[:count])
+		})
 	}, 300, 200)
-	n = 3
+	n.Set(3)
 	tt.Frame()
 	settles(t, tt, "Grouped enter")
 	find(t, tt, "Third")
-	n = 1
+	n.Set(1)
 	tt.Frame()
 	settles(t, tt, "Grouped exit")
 	if tt.HasText("Second") || tt.HasText("Third") {
@@ -117,7 +106,7 @@ func TestLayoutValidation(t *testing.T) {
 	nan, inf := float32(math.NaN()), float32(math.Inf(1))
 	none := func() {}
 	items := []RailItem{{Icon: "house", Label: "Home"}}
-	cases := map[string]func(c *ui.Context){
+	cases := map[string]func(){
 		"Gutter negative":     func() { Gutter(-1) },
 		"Gutter NaN":          func() { Gutter(nan) },
 		"Tiles zero":          func() { Tiles(0, nil) },
@@ -130,13 +119,13 @@ func TestLayoutValidation(t *testing.T) {
 		"Responsive Inf":      func() { Responsive(inf, nil) },
 		"Stage zero":          func() { Stage(0, 10, none) },
 		"Stage NaN":           func() { Stage(10, nan, none) },
-		"Float NaN":           func() { Float(nan, 0, none) },
-		"Float Inf":           func() { Float(0, inf, none) },
+		"Float NaN":           func() { Float(func() float32 { return nan }, func() float32 { return 0 }, none) },
+		"Float Inf":           func() { Float(func() float32 { return 0 }, func() float32 { return inf }, none) },
 		"Collapsible nil":     func() { Collapsible("Collapsible", nil, none) },
 		"Rail empty":          func() { Rail(nil, new(int)) },
 		"Rail nil":            func() { Rail(items, nil) },
 		"Rail out of range":   func() { i := 1; Rail(items, &i) },
-		"Dock invalid side":   func() { Dock(DockSide(9), true, none) },
+		"Dock invalid side":   func() { Dock(DockSide(9), func() bool { return true }, none) },
 		"Corner invalid spot": func() { Corner(CornerSpot(9), none) },
 	}
 	for what, build := range cases {

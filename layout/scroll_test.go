@@ -21,14 +21,14 @@ func lines(n int) func() {
 
 func TestScrollAreaEdges(t *testing.T) {
 	tt := ui.NewTester(func() {
-		ScrollArea(ScrollAreaOptions{}, lines(60)).Size(300, 200)
+		ScrollArea(ScrollAreaOptions{}, lines(60)).Style(s.Width(300), s.Height(200))
 	}, 300, 200)
 	tt.Advance(time2s)
 	top, bottom := lum(tt.Image(), 290, 1), lum(tt.Image(), 290, 198)
 	if bottom >= top {
 		t.Fatal("no bottom shadow while content continues")
 	}
-	tt.Scroll(150, 100, 0, 200)
+	tt.Scroll(ui.Point{X: 150, Y: 100}, 0, 200)
 	tt.Advance(time2s)
 	if lum(tt.Image(), 290, 1) >= top {
 		t.Error("no top shadow once scrolled")
@@ -40,14 +40,14 @@ func TestScrollAreaHorizontalWheel(t *testing.T) {
 	tt := ui.NewTester(func() {
 		ScrollArea(ScrollAreaOptions{Horizontal: true}, func() {
 			ui.Row().Children(lines(60))
-		}).Size(300, 200)
+		}).Style(s.Width(300), s.Height(200))
 	}, 300, 200)
 	tt.Advance(time2s)
 	left, right := lum(tt.Image(), 1, 190), lum(tt.Image(), 290, 190)
 	if right >= left {
 		t.Fatal("no right shadow while content continues")
 	}
-	tt.Scroll(150, 190, 0, 200)
+	tt.Scroll(ui.Point{X: 150, Y: 190}, 0, 200)
 	tt.Advance(time2s)
 	if lum(tt.Image(), 1, 190) >= left {
 		t.Error("the wheel did not move the area sideways")
@@ -55,16 +55,12 @@ func TestScrollAreaHorizontalWheel(t *testing.T) {
 }
 
 func TestScrollerPages(t *testing.T) {
-	forward := 0
 	tt := ui.NewTester(func() {
-		_, _, fwd := Scroller(func() {
+		Scroller(func() {
 			for i := range 12 {
-				ui.Column().Size(90, 40).Children(func() { ui.Textf("Tile %d", i) })
+				ui.Column().Style(s.Width(90), s.Height(40)).Children(func() { ui.Textf("Tile %d", i) })
 			}
 		})
-		if fwd.Clicked() {
-			forward++
-		}
 	}, 400, 100)
 	taps := count(sound.Tap)
 	if err := tt.Click("Scroll back"); err != nil {
@@ -78,8 +74,8 @@ func TestScrollerPages(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Advance(time2s)
-	if count(sound.Tap) != taps+1 || forward != 1 {
-		t.Errorf("forward arrow: %d cues, caller saw %d clicks", count(sound.Tap)-taps, forward)
+	if count(sound.Tap) != taps+1 {
+		t.Errorf("forward arrow: %d cues", count(sound.Tap)-taps)
 	}
 	if x := find(t, tt, "Tile 5").X; x > x5-200 {
 		t.Errorf("Tile 5 moved from %v to %v, less than a page", x5, x)
@@ -88,12 +84,12 @@ func TestScrollerPages(t *testing.T) {
 
 func TestStickyHeaderStays(t *testing.T) {
 	tt := ui.NewTester(func() {
-		StickyHeader(func() { ui.Text("Head") }, lines(60)).Size(300, 200)
+		StickyHeader(func() { ui.Text("Head") }, lines(60)).Style(s.Width(300), s.Height(200))
 	}, 300, 200)
 	tt.Advance(time2s)
 	y, below := find(t, tt, "Head").Y, find(t, tt, "Line 0")
 	shade := lum(tt.Image(), 290, int(below.Y)+2)
-	tt.Scroll(150, 150, 0, 300)
+	tt.Scroll(ui.Point{X: 150, Y: 150}, 0, 300)
 	tt.Advance(time2s)
 	if find(t, tt, "Head").Y != y {
 		t.Error("header moved with the scroll")
@@ -104,13 +100,15 @@ func TestStickyHeaderStays(t *testing.T) {
 }
 
 func TestScrollAreaEdgeFollowsContent(t *testing.T) {
-	n := 3
+	n := ui.NewSignal(3)
 	tt := ui.NewTester(func() {
-		ScrollArea(ScrollAreaOptions{}, lines(n)).Size(300, 200)
+		ui.DynamicOn(n.Get, func(count int) {
+			ScrollArea(ScrollAreaOptions{}, lines(count)).Style(s.Width(300), s.Height(200))
+		})
 	}, 300, 200)
 	tt.Advance(time2s)
 	flat := lum(tt.Image(), 290, 198)
-	n = 60
+	n.Set(60)
 	tt.Frame()
 	tt.Advance(time2s)
 	if lum(tt.Image(), 290, 198) >= flat {
@@ -121,15 +119,15 @@ func TestScrollAreaEdgeFollowsContent(t *testing.T) {
 // State lets a host keep the offset between frames, e.g. across routes.
 func TestScrollAreaExternalState(t *testing.T) {
 	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	var st ui.ScrollState
+	st := ui.NewScrollState()
 	area := func() {
-		ScrollArea(ScrollAreaOptions{State: &st}, lines(60)).Size(300, 200)
+		ScrollArea(ScrollAreaOptions{State: st}, lines(60)).Style(s.Width(300), s.Height(200))
 	}
 	tt := ui.NewTester(area, 300, 200)
-	tt.Scroll(150, 100, 0, 200)
+	tt.Scroll(ui.Point{X: 150, Y: 100}, 0, 200)
 	tt.Advance(time2s)
-	if st.Y <= 0 {
-		t.Fatalf("external state stayed at %v after scrolling", st.Y)
+	if st.Y() <= 0 {
+		t.Fatalf("external state stayed at %v after scrolling", st.Y())
 	}
 	kept := find(t, tt, "Line 40").Y
 	// A fresh frame reuses the state instead of its own local copy.

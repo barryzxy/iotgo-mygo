@@ -22,7 +22,7 @@ func TestToolbarBuildsAndClicks(t *testing.T) {
 	// The bar exposes itself as a named toolbar and keeps its controls reachable.
 	find(t, tt, "Bold")
 	r := find(t, tt, "Share")
-	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+	tt.ClickAt(point(r.X+r.W/2, r.Y+r.H/2))
 	tt.Frame()
 	if share != 1 {
 		t.Fatalf("Share clicks %d, want 1", share)

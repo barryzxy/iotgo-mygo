@@ -21,7 +21,7 @@ func Divider(o DividerOptions) ui.Element {
 		hair := func(key string) {
 			line := ui.Box().Key(key).Style(s.Grow(1), s.Basis(0), s.Height(1), s.Background(s.Palette.Border))
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			line.Style(s.ScaleX(grow(line)), s.ScaleY(1))
+			line.Style(growScaleX(), s.ScaleY(1))
 		}
 		hair("start")
 		if o.Label != "" {

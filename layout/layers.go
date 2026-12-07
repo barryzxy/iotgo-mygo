@@ -24,7 +24,6 @@ func Layers(layers []func()) ui.Element {
 				// TODO(mygo 1.0): .Absolute is an attribute now: put s.Absolute(…) in the element's Style, given a signal or a function of the state
 				b.Style(s.Position(s.Absolute)).Style(s.Top(0)).Style(s.Right(0)).Style(s.Bottom(0)).Style(s.Left(0))
 			}
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(b, s.Transform{}, time.Duration(i)*80*time.Millisecond).Children(l)
 		}
 	})

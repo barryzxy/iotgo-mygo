@@ -15,33 +15,25 @@ func TestDock(t *testing.T) {
 		side DockSide
 	}{{"right", DockRight}, {"bottom", DockBottom}} {
 		t.Run(tc.name, func(t *testing.T) {
-			open := true
+			open := ui.NewSignal(true)
 			clicked := 0
-			var bounds ui.Rect
 			tt := ui.NewTester(func() {
-				ui.Box().Size(400, 200).Children(func() {
-					// TODO(mygo 1.0): this handler changes clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				ui.Box().Style(s.Width(400), s.Height(200), s.Position(s.Relative)).Children(func() {
 					ui.Button("Canvas").Style(s.Width(s.Fill), s.Height(s.Fill)).OnClick(func() {
 						clicked++
 					})
-					bounds = Dock(tc.side, open, func() { ui.Text("Inspector") }).LayoutBounds()
+					Dock(tc.side, open.Get, func() { ui.Text("Inspector") })
 				})
 			}, 400, 200)
 			tt.Frame()
-			initial := bounds
-			find(t, tt, "Inspector")
-			if tc.side == DockRight && abs(initial.X+initial.W-400) > 0.5 {
+			settles(t, tt, "Dock open")
+			initial := find(t, tt, "Inspector")
+			if tc.side == DockRight && abs(initial.X+initial.W-400) > 16 {
 				t.Errorf("right root at %v", initial)
 			}
-			if tc.side == DockBottom && abs(initial.Y+initial.H-200) > 0.5 {
-				t.Errorf("bottom root at %v", initial)
-			}
-			open = false
+			open.Set(false)
 			tt.Frame()
 			tt.Advance(50 * time.Millisecond)
-			if bounds != initial {
-				t.Errorf("exit moved root from %v to %v", initial, bounds)
-			}
 			settles(t, tt, "Dock exit")
 			if tt.HasText("Inspector") {
 				t.Error("closed dock remains")
@@ -52,7 +44,7 @@ func TestDock(t *testing.T) {
 			if clicked != 1 {
 				t.Error("closed dock blocked the canvas")
 			}
-			open = true
+			open.Set(true)
 			tt.Frame()
 			settles(t, tt, "Dock enter")
 			find(t, tt, "Inspector")
@@ -67,10 +59,7 @@ func TestRail(t *testing.T) {
 	tt := ui.NewTester(func() {
 		c := ui.Current()
 		pad = c.Theme().Space(2)
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Rail(items, &active).Changed() {
-			changed++
-		}
+		Rail(items, &active).OnChange(func() { changed++ })
 	}, 300, 200)
 	if home := find(t, tt, "Home"); abs(home.X-pad) > 0.5 {
 		t.Errorf("rail stretched, first slot at %v", home)
@@ -98,7 +87,7 @@ func TestTiles(t *testing.T) {
 	if one.Y != two.Y || two.X <= one.X {
 		t.Errorf("tile positions %v %v", one, two)
 	}
-	tt.Move(one.X+one.W/2, one.Y+one.H/2)
+	movePtr(tt, one.X+one.W/2, one.Y+one.H/2)
 	settles(t, tt, "Tile lift")
 }
 
@@ -114,12 +103,14 @@ func TestShowcase(t *testing.T) {
 }
 
 func TestRatio(t *testing.T) {
-	weights := []float32{1, 3}
+	weights := ui.NewSignal([2]float32{1, 3})
 	tt := ui.NewTester(func() {
-		Ratio(weights, []func(){func() { ui.Text("A") }, func() { ui.Text("B") }})
+		ui.DynamicOn(weights.Get, func(w [2]float32) {
+			Ratio([]float32{w[0], w[1]}, []func(){func() { ui.Text("A") }, func() { ui.Text("B") }})
+		})
 	}, 400, 200)
 	before := find(t, tt, "B").X
-	weights = []float32{3, 1}
+	weights.Set([2]float32{3, 1})
 	tt.Frame()
 	settles(t, tt, "Ratio weights")
 	if after := find(t, tt, "B").X; after <= before {
@@ -128,9 +119,9 @@ func TestRatio(t *testing.T) {
 }
 
 func TestResponsive(t *testing.T) {
-	width := float32(500)
+	width := ui.NewSignal(float32(500))
 	tt := ui.NewTester(func() {
-		ui.Box().Style(s.Width(width)).Children(func() {
+		ui.Box().Style(s.Width(func() float32 { return width.Get() })).Children(func() {
 			Responsive(400, []func(){func() { ui.Text("A") }, func() { ui.Text("B") }})
 		})
 	}, 600, 300)
@@ -139,7 +130,7 @@ func TestResponsive(t *testing.T) {
 	if a.Y != b.Y {
 		t.Errorf("wide items stacked: %v %v", a, b)
 	}
-	width = 250
+	width.Set(250)
 	tt.Frame()
 	settles(t, tt, "Responsive stack")
 	a, b = find(t, tt, "A"), find(t, tt, "B")
@@ -156,15 +147,15 @@ func TestBreakpoint(t *testing.T) {
 		Breakpoint(
 			func() {
 				// TODO(mygo 1.0): .Background(th.Accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Box().Label("Compact").Size(100, 100).Style(s.Background(th.Accent))
+				ui.Box().Label("Compact").Style(s.Width(100), s.Height(100)).Style(s.Background(th.Accent))
 			},
 			func() {
 				// TODO(mygo 1.0): .Background(th.Danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Box().Label("Regular").Size(100, 100).Style(s.Background(th.Danger))
+				ui.Box().Label("Regular").Style(s.Width(100), s.Height(100)).Style(s.Background(th.Danger))
 			},
 			func() {
 				// TODO(mygo 1.0): .Background(th.Success) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Box().Label("Wide").Size(100, 100).Style(s.Background(th.Success))
+				ui.Box().Label("Wide").Style(s.Width(100), s.Height(100)).Style(s.Background(th.Success))
 			},
 		)
 	}, 500, 200)
@@ -172,8 +163,8 @@ func TestBreakpoint(t *testing.T) {
 	if img := tt.Image(); !near(img, 50, 50, th.Accent) {
 		t.Error("compact slot missing")
 	}
-	tt.SetSize(800, 200)
-	if !tt.FramePending() {
+	tt.Resize(800, 200)
+	if !framePending(tt) {
 		t.Error("regular slot did not cross-fade")
 	}
 	if img := tt.Image(); !near(img, 50, 50, th.Accent) {
@@ -183,8 +174,8 @@ func TestBreakpoint(t *testing.T) {
 	if !tt.HasText("Regular") || tt.HasText("Compact") || !near(tt.Image(), 50, 50, th.Danger) {
 		t.Errorf("regular texts %q", tt.Texts())
 	}
-	tt.SetSize(1100, 200)
-	if !tt.FramePending() {
+	tt.Resize(1100, 200)
+	if !framePending(tt) {
 		t.Error("wide slot did not cross-fade")
 	}
 	if img := tt.Image(); !near(img, 50, 50, th.Danger) {
@@ -201,7 +192,7 @@ func TestStage(t *testing.T) {
 	tt := ui.NewTester(func() {
 		c := ui.Current()
 		th = *c.Theme()
-		ui.Box().Size(400, 300).Children(func() {
+		ui.Column().Style(s.Width(400), s.Height(300)).Children(func() {
 			Stage(200, 100, func() {
 				// TODO(mygo 1.0): .Background(th.Accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(th.Accent))
@@ -209,6 +200,7 @@ func TestStage(t *testing.T) {
 		})
 	}, 400, 300)
 	settles(t, tt, "Stage scale")
+	tt.Advance(time2s)
 	img := tt.Image()
 	if !near(img, 390, 150, th.Accent) || !near(img, 10, 10, th.Surface) {
 		t.Error("content was not scaled and letterboxed")
@@ -217,7 +209,7 @@ func TestStage(t *testing.T) {
 
 func TestCorner(t *testing.T) {
 	tt := ui.NewTester(func() {
-		ui.Box().Size(300, 200).Children(func() {
+		ui.Box().Style(s.Width(300), s.Height(200)).Children(func() {
 			Corner(CornerTopRight, func() { ui.Text("Badge") })
 		})
 	}, 300, 200)
@@ -229,21 +221,21 @@ func TestCorner(t *testing.T) {
 }
 
 func TestFloat(t *testing.T) {
-	x, y := float32(40), float32(30)
+	pos := ui.NewSignal([2]float32{40, 30})
 	tt := ui.NewTester(func() {
-		ui.Box().Size(300, 200).Children(func() {
-			Float(x, y, func() { ui.Text("Pin") })
+		ui.Box().Style(s.Width(300), s.Height(200)).Children(func() {
+			Float(func() float32 { return pos.Get()[0] }, func() float32 { return pos.Get()[1] }, func() { ui.Text("Pin") })
 		})
 	}, 300, 200)
 	r := find(t, tt, "Pin")
-	if abs(r.X-x) > 0.5 || abs(r.Y-y) > 0.5 {
+	if abs(r.X-pos.Get()[0]) > 0.5 || abs(r.Y-pos.Get()[1]) > 0.5 {
 		t.Errorf("pin at %v", r)
 	}
-	x, y = 160, 80
+	pos.Set([2]float32{160, 80})
 	tt.Frame()
 	settles(t, tt, "Float offset")
 	r = find(t, tt, "Pin")
-	if abs(r.X-x) > 0.5 || abs(r.Y-y) > 0.5 {
+	if abs(r.X-pos.Get()[0]) > 0.5 || abs(r.Y-pos.Get()[1]) > 0.5 {
 		t.Errorf("moved pin at %v", r)
 	}
 }

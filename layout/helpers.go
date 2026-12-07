@@ -4,6 +4,7 @@ import (
 	"math"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,18 +19,20 @@ func unit(b bool) float32 {
 	return 0
 }
 
-// grow eases 0 to 1 after first build.
-func grow(e ui.Element) float32 {
-	return e.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 200 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
-}
-
 var collapseSpring = ui.Snappy
 
-// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 // collapseMotion springs a box's height in and out.
-var collapseMotion = ui.ElementTransition{
-	Animation: &collapseSpring,
-	Enter:     &ui.Motion{Collapse: true, Opacity: 1},
-	Exit:      &ui.Motion{Collapse: true, Opacity: 1},
+var collapseMotion = s.Of(
+	s.Exit(s.Collapse(true)),
+	ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Size: true}),
+)
+
+func growScaleX() s.Attr {
+	grow := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 200 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+	return s.ScaleX(func() float32 { return grow.Get() })
+}
+
+func growScaleY() s.Attr {
+	grow := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 200 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+	return s.ScaleY(func() float32 { return grow.Get() })
 }

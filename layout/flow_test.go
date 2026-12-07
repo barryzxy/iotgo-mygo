@@ -4,24 +4,27 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestCollapse(t *testing.T) {
-	open := true
-	height := float32(0)
+	open := ui.NewSignal(true)
+	var root ui.Element
 	tt := ui.NewTester(func() {
-		height = Collapse(open, func() { ui.Box().Label("Body").Size(100, 100) }).LayoutBounds().H
+		root = Collapse(open.Get, func() { ui.Box().Label("Body").Style(s.Width(100), s.Height(100)) })
 	}, 300, 200)
 	tt.Frame()
+	height := root.LayoutBounds().H
 	if height != 100 {
 		t.Fatalf("open height %v", height)
 	}
-	open = false
+	open.Set(false)
 	tt.Frame()
 	tt.Advance(50 * time.Millisecond)
+	height = root.LayoutBounds().H
 	if height <= 0 || height >= 100 {
 		t.Errorf("closing height jumped to %v", height)
 	}
@@ -29,9 +32,10 @@ func TestCollapse(t *testing.T) {
 	if tt.HasText("Body") {
 		t.Error("closed content remains")
 	}
-	open = true
+	open.Set(true)
 	tt.Frame()
 	tt.Advance(50 * time.Millisecond)
+	height = root.LayoutBounds().H
 	if height <= 0 || height >= 100 {
 		t.Errorf("opening height jumped to %v", height)
 	}
@@ -120,8 +124,7 @@ func TestPageHeader(t *testing.T) {
 		PageHeader("Projects", PageHeaderOptions{
 			Subtitle: "All projects",
 			Actions: func() {
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				clicked = ui.Button("New").Clicked() || clicked
+				ui.Button("New").OnClick(func() { clicked = true })
 			},
 		})
 	}, 500, 200)
@@ -146,17 +149,17 @@ func TestPageFooter(t *testing.T) {
 
 func TestPane(t *testing.T) {
 	open, changed := true, 0
-	height := float32(0)
+	height := ui.NewSignal(float32(0))
 	tt := ui.NewTester(func() {
-		root := Collapsible("Properties", &open, func() { ui.Box().Label("Width").Size(100, 100) })
-		height = root.LayoutBounds().H
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if root.Changed() {
-			changed++
-		}
+		root := Collapsible("Properties", &open, func() { ui.Box().Label("Width").Style(s.Width(100), s.Height(100)) }).
+			OnChange(func() { changed++ })
+		kit.Settle(root, []float32{height.Get()}, func() []float32 {
+			height.Set(root.LayoutBounds().H)
+			return []float32{height.Get()}
+		})
 	}, 300, 200)
 	tt.Frame()
-	openHeight := height
+	openHeight := height.Get()
 	header := find(t, tt, "Properties")
 	closedHeight := header.Y + header.H
 	taps := count(sound.Toggle)
@@ -164,8 +167,8 @@ func TestPane(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Advance(50 * time.Millisecond)
-	if height <= closedHeight || height >= openHeight {
-		t.Errorf("closing pane height jumped to %v, want %v to %v", height, closedHeight, openHeight)
+	if h := height.Get(); h <= closedHeight || h >= openHeight {
+		t.Errorf("closing pane height jumped to %v, want %v to %v", h, closedHeight, openHeight)
 	}
 	settles(t, tt, "Collapsible close")
 	if open || changed != 1 || count(sound.Toggle) != taps+1 || tt.HasText("Width") {
@@ -175,8 +178,8 @@ func TestPane(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Advance(50 * time.Millisecond)
-	if height <= closedHeight || height >= openHeight {
-		t.Errorf("opening pane height jumped to %v, want %v to %v", height, closedHeight, openHeight)
+	if h := height.Get(); h <= closedHeight || h >= openHeight {
+		t.Errorf("opening pane height jumped to %v, want %v to %v", h, closedHeight, openHeight)
 	}
 	settles(t, tt, "Collapsible open")
 	if !open || changed != 2 || count(sound.Toggle) != taps+2 {

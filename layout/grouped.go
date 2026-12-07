@@ -14,7 +14,7 @@ func Grouped(rows []func()) ui.Element {
 		Children(func() {
 			for i, row := range rows {
 				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-				ui.Column().Key(i).Style(s.Width(s.Fill)).Transition(collapseMotion).Children(func() {
+				ui.Column().Key(i).Style(s.Width(s.Fill), collapseMotion).Children(func() {
 					if i > 0 {
 						ui.Box().Style(s.Width(s.Fill), s.Height(1), s.Background(s.Palette.Border))
 					}

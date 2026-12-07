@@ -12,36 +12,38 @@ import (
 // the room that cannot show it. SplitLimits, SplitReset and SplitGap are
 // chained by the call site, so the face keeps only what a layout cannot:
 // the bad-value panic, and the log of a size the host was told to remember.
-func SplitPane(size *float32, first, second func()) ui.Element {
+func SplitPane(size *float32, first, second func()) *ui.SplitElement {
 	return pane("SplitPane", size, first, second, false, false)
 }
 
 // pane is the split behind the four faces, told apart by the axis and by
 // whether *size is read as DIPs or as a share of the room.
-func pane(name string, size *float32, first, second func(), vertical, percent bool) ui.Element {
+func pane(name string, size *float32, first, second func(), vertical, percent bool) *ui.SplitElement {
 	if size == nil || !finite(*size) || *size < 0 {
 		panic("layout: " + name + " needs a finite, non-negative size")
 	}
-	var root ui.Element
+	sig := ui.NewSignal(*size)
+	ui.Watch(sig.Get, func(v, _ float32) { *size = v })
+	var root *ui.SplitElement
 	switch {
 	case vertical && percent:
-		root = ui.SplitVerticalPercent(size, first, second)
+		root = ui.SplitVerticalPercent(sig, first, second)
 	case vertical:
-		root = ui.SplitVertical(size, first, second)
+		root = ui.SplitVertical(sig, first, second)
 	case percent:
-		root = ui.SplitPercent(size, first, second)
+		root = ui.SplitPercent(sig, first, second)
 	default:
-		root = ui.Split(size, first, second)
+		root = ui.Split(sig, first, second)
 	}
-	return logged(root, name, size)
+	logged(root, name, size)
+	return root
 }
 
 // logged keeps the audit trail of a divider that moved. The face plays no cue:
 // the kernel's handle is not ours to watch, and a drag commits nothing until
 // the pointer lets go, which this build cannot see.
-func logged(root ui.Element, name string, size *float32) ui.Element {
+func logged(root *ui.SplitElement, name string, size *float32) {
 	root.OnChange(func() {
 		kit.Log(name, "resized", "size", *size)
 	})
-	return root
 }

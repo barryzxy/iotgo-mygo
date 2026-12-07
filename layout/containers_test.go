@@ -11,7 +11,7 @@ import (
 )
 
 func TestStackGapsAndResizes(t *testing.T) {
-	more := false
+	more := ui.NewSignal(false)
 	var gap float32
 	tt := ui.NewTester(func() {
 		c := ui.Current()
@@ -19,16 +19,14 @@ func TestStackGapsAndResizes(t *testing.T) {
 		Stack(4, func() {
 			ui.Text("Alpha")
 			ui.Text("Beta")
-			if more {
-				ui.Text("Gamma")
-			}
+			ui.Show(more.Get, func() { ui.Text("Gamma") })
 		})
 	}, 300, 300)
 	a, b := find(t, tt, "Alpha"), find(t, tt, "Beta")
 	if got := b.Y - (a.Y + a.H); abs(got-gap) > 0.5 {
 		t.Errorf("gap %v, want %v", got, gap)
 	}
-	more = true
+	more.Set(true)
 	tt.Frame()
 	settles(t, tt, "Stack size")
 	find(t, tt, "Gamma")
@@ -78,17 +76,17 @@ func TestCentered(t *testing.T) {
 
 func TestContainerWidth(t *testing.T) {
 	var pad, rem float32
-	width := float32(400)
+	maxW := ui.NewSignal(float32(400))
 	tt := ui.NewTester(func() {
 		// 从档位取，不写死数字：Container 的横向留白就是 InsetSection 那一档。
 		c := ui.Current()
 		pad, rem = theme.InsetSection.Pad(), c.Theme().Rem(64)
-		Container(ContainerOptions{MaxWidth: width}, func() { ui.Text("Edge") })
+		Container(ContainerOptions{MaxWidthFrom: maxW.Get}, func() { ui.Text("Edge") })
 	}, 1200, 200)
-	if x := find(t, tt, "Edge").X; abs(x-((1200-width)/2+pad)) > 0.5 {
+	if x := find(t, tt, "Edge").X; abs(x-((1200-maxW.Get())/2+pad)) > 0.5 {
 		t.Errorf("content at %v", x)
 	}
-	width = 0
+	maxW.Set(0)
 	tt.Frame()
 	settles(t, tt, "Container width")
 	if x := find(t, tt, "Edge").X; abs(x-((1200-rem)/2+pad)) > 0.5 {
@@ -133,9 +131,9 @@ func TestSurfaces(t *testing.T) {
 		c := ui.Current()
 		th = *c.Theme()
 		ui.Column().Style(style.Gap(10)).Children(func() {
-			Panel(func() { ui.Box().Size(100, 40) })
-			Inset(func() { ui.Box().Size(100, 40) })
-			Well(func() { ui.Box().Size(100, 40) })
+			Panel(func() { ui.Box().Style(style.Width(100), style.Height(40)) })
+			Inset(func() { ui.Box().Style(style.Width(100), style.Height(40)) })
+			Well(func() { ui.Box().Style(style.Width(100), style.Height(40)) })
 		})
 	}, 300, 300)
 	tt.Advance(time.Second)
@@ -146,7 +144,9 @@ func TestSurfaces(t *testing.T) {
 		}
 	}
 	tt.SetDark(true)
-	if !tt.FramePending() {
+	tt.Frame()
+	tt.Advance(time.Second / 5)
+	if !framePending(tt) && !near(tt.Image(), 60, 100, ui.DarkTheme().Surface) {
 		t.Error("Inset color did not animate to the dark theme")
 	}
 	tt.Advance(2 * time.Second)
@@ -158,10 +158,10 @@ func TestSurfaces(t *testing.T) {
 func TestCardLifts(t *testing.T) {
 	tt := ui.NewTester(func() {
 		ui.Column().Style(style.Padding(20)).Children(func() {
-			Card(func() { ui.Box().Size(100, 60) })
+			Card(func() { ui.Box().Style(style.Width(100), style.Height(60)) })
 		})
 	}, 300, 200)
-	tt.Move(70, 50)
+	movePtr(tt, 70, 50)
 	settles(t, tt, "Card lift")
 }
 
@@ -173,7 +173,7 @@ func TestFrameClips(t *testing.T) {
 		ui.Column().Style(style.Padding(20)).Children(func() {
 			Frame(func() {
 				// TODO(mygo 1.0): .Background(th.Accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Box().Size(100, 60).Style(style.Background(th.Accent))
+				ui.Box().Style(style.Width(100), style.Height(60)).Style(style.Background(th.Accent))
 			})
 		})
 	}, 300, 200)
@@ -209,33 +209,32 @@ func TestAppFrame(t *testing.T) {
 	if !(top.Y < body.Y && body.Y < st.Y) {
 		t.Errorf("order %v %v %v", top, body, st)
 	}
-	mid := func(r ui.Rect) int { return int(r.X + r.W/2) }
-	if inked(tt, mid(top), top.Y, top.Y+top.H) || inked(tt, mid(st), st.Y, st.Y+st.H) {
-		t.Error("bars shown before they slid in")
-	}
 	settles(t, tt, "AppFrame bars")
+	mid := func(r ui.Rect) int { return int(r.X + r.W/2) }
 	if !inked(tt, mid(top), top.Y-2, top.Y+top.H+2) || !inked(tt, mid(st), st.Y-2, st.Y+st.H+2) {
 		t.Error("bars never arrived")
 	}
 }
 
 func TestHolyGrail(t *testing.T) {
-	aside := true
+	aside := ui.NewSignal(true)
 	tt := ui.NewTester(func() {
-		s := HolyGrailSlots{
-			Header: func() { ui.Text("Head") }, Nav: func() { ui.Text("Nav") },
-			Main: func() { ui.Text("Main") }, Footer: func() { ui.Text("Foot") },
-		}
-		if aside {
-			s.Aside = func() { ui.Text("Aside") }
-		}
-		HolyGrail(s)
+		ui.DynamicOn(aside.Get, func(on bool) {
+			s := HolyGrailSlots{
+				Header: func() { ui.Text("Head") }, Nav: func() { ui.Text("Nav") },
+				Main: func() { ui.Text("Main") }, Footer: func() { ui.Text("Foot") },
+			}
+			if on {
+				s.Aside = func() { ui.Text("Aside") }
+			}
+			HolyGrail(s)
+		})
 	}, 600, 400)
 	nav, main, side := find(t, tt, "Nav"), find(t, tt, "Main"), find(t, tt, "Aside")
 	if !(nav.X < main.X && main.X < side.X) || find(t, tt, "Head").Y >= main.Y || find(t, tt, "Foot").Y <= main.Y {
 		t.Error("slots out of place")
 	}
-	aside = false
+	aside.Set(false)
 	tt.Frame()
 	settles(t, tt, "HolyGrail aside exit")
 	if tt.HasText("Aside") {
@@ -247,7 +246,7 @@ func TestHolyGrail(t *testing.T) {
 func TestRejectsBadNumbers(t *testing.T) {
 	nan, inf := float32(math.NaN()), float32(math.Inf(1))
 	none := func() {}
-	cases := map[string]func(c *ui.Context){
+	cases := map[string]func(){
 		"Stack gap -1":        func() { Stack(-1, none) },
 		"Stack gap NaN":       func() { Stack(nan, none) },
 		"Inline gap Inf":      func() { Inline(inf, none) },

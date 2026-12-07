@@ -31,7 +31,6 @@ func Bar(start, center, end func()) ui.Element {
 				// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 				slot.Style(s.Grow(1)).Style(s.Basis(0)).Style(s.Justify(s.End))
 			}
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(slot, s.Transform{}, time.Duration(i)*60*time.Millisecond)
 			if fill != nil {
 				slot.Children(fill)

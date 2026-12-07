@@ -4,20 +4,20 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestScrollBothTracksBothAxes(t *testing.T) {
-	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	var st ui.ScrollState
+	st := ui.NewScrollState()
 	tt := ui.NewTester(func() {
-		ScrollBoth(ScrollBothOptions{State: &st}, func() {
-			ui.Box().Size(900, 700)
-		}).Size(200, 160)
+		ScrollBoth(ScrollBothOptions{State: st}, func() {
+			ui.Box().Style(s.Width(900), s.Height(700))
+		}).Style(s.Width(200), s.Height(160))
 	}, 200, 160)
 	tt.Advance(time2s)
-	if st.MaxX <= 0 || st.MaxY <= 0 {
-		t.Fatalf("maxX %v maxY %v, want both axes scrollable", st.MaxX, st.MaxY)
+	if st.MaxX() <= 0 || st.MaxY() <= 0 {
+		t.Fatalf("maxX %v maxY %v, want both axes scrollable", st.MaxX(), st.MaxY())
 	}
 	left, right := lum(tt.Image(), 1, 80), lum(tt.Image(), 198, 80)
 	top, bottom := lum(tt.Image(), 100, 1), lum(tt.Image(), 100, 158)
@@ -25,11 +25,11 @@ func TestScrollBothTracksBothAxes(t *testing.T) {
 		t.Errorf("no edge shadows: left %v right %v top %v bottom %v", left, right, top, bottom)
 	}
 	for range 8 {
-		tt.Scroll(100, 80, 400, 400)
+		tt.Scroll(ui.Point{X: 100, Y: 80}, 400, 400)
 		tt.Advance(time.Second)
 	}
-	if st.X < st.MaxX-1 || st.Y < st.MaxY-1 {
-		t.Errorf("offsets %v %v, want both at the end %v %v", st.X, st.Y, st.MaxX, st.MaxY)
+	if st.X() < st.MaxX()-1 || st.Y() < st.MaxY()-1 {
+		t.Errorf("offsets %v %v, want both at the end %v %v", st.X(), st.Y(), st.MaxX(), st.MaxY())
 	}
 	left, right = lum(tt.Image(), 1, 80), lum(tt.Image(), 198, 80)
 	top, bottom = lum(tt.Image(), 100, 1), lum(tt.Image(), 100, 158)
