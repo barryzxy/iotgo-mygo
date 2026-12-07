@@ -186,6 +186,160 @@ func checkThemeInstall(fset *token.FileSet, f *ast.File) []string {
 	return bad
 }
 
+// placementPending 是标准立起来之前就把 Center/End 写在件根上的 12 处。它们把宿主的放置权
+// 抢在手里（宿主想让空态贴边也拉不动），但收口要连着看画面：空态族带着 MaxWidth 自报
+// Center，静默删掉就把每一个空态从画面中间挪到左上角，得同时改 demo 与两仓的宿主写法。
+// 清单只减不增——还清一处必须从这里划掉，新写的件根由 checkPlacement 直接拦住。
+//
+// 库里另外三十多处 AlignSelf(Center/End) 不在册上：它们写在件自己的 Children 里，是件的
+// 内部版式，不是对宿主说话，本来就不归这条规矩管。
+var placementPending = map[string]bool{
+	"agent/citation.go": true, "chat/helpers.go": true, "content/helpers.go": true,
+	"desktop/helpers.go": true, "feedback/empty_state.go": true, "feedback/not_found.go": true,
+	"feedback/success_state.go": true, "files/select_bar.go": true, "mail/helpers.go": true,
+	"marketing/helpers.go": true, "overlay/feedback_widget.go": true, "social/helpers.go": true,
+}
+
+// checkPlacement 守住交叉轴的三方裁决：件可以自报 Start 说「我是脸」，铺满由件的配置
+// 说，居中与靠右由宿主链在返回值上说。件的根自报 Center/End 是最后一件抢权的事——
+// MyGo 里没有「跟随父容器又保持内容尺寸」的第三种状态（alignAuto 在交叉轴解析为
+// Stretch，而 Element 不暴露 parent 与 align，件无从探测宿主），所以件一旦替宿主定了
+// 居中，宿主就再也改不回来，除非绕回包裹层那种更坏的做法。
+//
+// 只判件根：`expr` 自己或它那条链上直接调了 AlignSelf(Center/End)，且这条链落进本函数
+// 返回的元素里。Children 闭包是件的内部版式，那里怎么居中都不算越界，故整棵跳过。
+func checkPlacement(fset *token.FileSet, f *ast.File) []string {
+	var bad []string
+	for _, d := range f.Decls {
+		fn, ok := d.(*ast.FuncDecl)
+		if !ok || fn.Body == nil {
+			continue
+		}
+		returned := returnedNames(fn)
+		ast.Inspect(fn.Body, func(n ast.Node) bool {
+			if _, isLit := n.(*ast.FuncLit); isLit {
+				return false // 闭包里建的是件的内部元素，不归这条规矩管
+			}
+			switch s := n.(type) {
+			case *ast.AssignStmt:
+				for i, lh := range s.Lhs {
+					id, ok := lh.(*ast.Ident)
+					if !ok || !returned[id.Name] || i >= len(s.Rhs) {
+						continue
+					}
+					bad = append(bad, claims(fset, s.Rhs[i])...)
+				}
+				return false
+			case *ast.ReturnStmt:
+				for _, r := range s.Results {
+					if id, ok := r.(*ast.Ident); ok && returned[id.Name] {
+						continue // 赋值那趟已经判过
+					}
+					bad = append(bad, claims(fset, r)...)
+				}
+				return false
+			case *ast.ExprStmt:
+				// 建好之后再补一句 root.AlignSelf(ui.Center)：链式的根落在返回件上，
+				// 和写在同一条链里是一回事，得一样判得住。
+				if id := chainRoot(s.X); id != nil && returned[id.Name] {
+					bad = append(bad, claims(fset, s.X)...)
+				}
+				return false
+			}
+			return true
+		})
+	}
+	return bad
+}
+
+// gatePlacement 把债务清单挡在规则前面：记在册的文件这次先放行，但它们一旦还清就必须
+// 从册上划掉，新写的件则直接受 checkPlacement 管。
+func gatePlacement(file string, findings []string) []string {
+	if !placementPending[file] {
+		return findings
+	}
+	if len(findings) == 0 {
+		return []string{file + ": its root claims are gone, drop it from placementPending"}
+	}
+	return nil
+}
+
+// returnedNames collects the identifiers a function hands back, named results included:
+// the claim to judge is the one on the element the host actually receives.
+func returnedNames(fn *ast.FuncDecl) map[string]bool {
+	out := map[string]bool{}
+	if fn.Type.Results != nil {
+		for _, r := range fn.Type.Results.List {
+			for _, n := range r.Names {
+				out[n.Name] = true
+			}
+		}
+	}
+	ast.Inspect(fn.Body, func(n ast.Node) bool {
+		if _, isLit := n.(*ast.FuncLit); isLit {
+			return false
+		}
+		s, ok := n.(*ast.ReturnStmt)
+		if !ok {
+			return true
+		}
+		for _, r := range s.Results {
+			if id, ok := r.(*ast.Ident); ok {
+				out[id.Name] = true
+			}
+		}
+		return true
+	})
+	return out
+}
+
+// chainRoot walks a call chain down to the identifier it started from, which is
+// how a statement like root.AlignSelf(ui.Center) is traced back to the root.
+func chainRoot(expr ast.Expr) *ast.Ident {
+	for {
+		switch e := expr.(type) {
+		case *ast.Ident:
+			return e
+		case *ast.CallExpr:
+			sel, ok := e.Fun.(*ast.SelectorExpr)
+			if !ok {
+				return nil
+			}
+			expr = sel.X
+		case *ast.SelectorExpr:
+			expr = e.X
+		default:
+			return nil
+		}
+	}
+}
+
+// claims reports the cross-axis claims on this expression's own chain.
+func claims(fset *token.FileSet, expr ast.Expr) []string {
+	var bad []string
+	ast.Inspect(expr, func(n ast.Node) bool {
+		if _, isLit := n.(*ast.FuncLit); isLit {
+			return false
+		}
+		call, ok := n.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+		sel, ok := call.Fun.(*ast.SelectorExpr)
+		if !ok || sel.Sel.Name != "AlignSelf" || len(call.Args) != 1 {
+			return true
+		}
+		arg, ok := call.Args[0].(*ast.SelectorExpr)
+		if !ok || arg.Sel.Name != "Center" && arg.Sel.Name != "End" {
+			return true
+		}
+		bad = append(bad, fmt.Sprintf("%s: a component root claims %s across its host; the host says so with AlignSelf",
+			fset.Position(call.Pos()), arg.Sel.Name))
+		return true
+	})
+	return bad
+}
+
 // checkComponents enforces one component per file and its signature.
 func checkComponents(file string, f *ast.File) []string {
 	var bad []string

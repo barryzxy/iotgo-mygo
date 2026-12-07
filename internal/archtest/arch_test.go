@@ -107,6 +107,9 @@ func TestGoRules(t *testing.T) {
 				// 而 tier 1 之下没有外观件可管。
 				bad = append(bad, checkAxes(fset, f)...)
 				bad = append(bad, checkThemeInstall(fset, f)...)
+				// 放置：探测器只管交到宿主手里那个根，历史债务由 gatePlacement 挡着，
+				// 还清一处就得从册上划掉。
+				bad = append(bad, gatePlacement(rel, checkPlacement(fset, f))...)
 			}
 		}
 		for _, b := range bad {
@@ -194,6 +197,14 @@ func TestRulesCatch(t *testing.T) {
 		// 视图装主题：类目包里不许，下一帧 shell 会盖回来，症状是偶发的颜色不对。
 		{"view sets theme", "", head + "func A(c *ui.Context) { c.SetTheme(nil) }\n", themeInstall, 1},
 		{"view reads theme", "", head + "func A(c *ui.Context) ui.Element { return ui.Box(c).Background(c.Theme().Surface) }\n", themeInstall, 0},
+		// 放置：件根只许自报 Start（我是脸），Center/End 是替宿主定的版式。
+		{"root claims center", "button/a.go", head + "func A(c *ui.Context) ui.Element { return ui.Row(c).AlignSelf(ui.Center) }\n", placement, 1},
+		{"root claims end", "button/a.go", head + "func A(c *ui.Context) ui.Element { r := ui.Row(c).AlignSelf(ui.End); return r }\n", placement, 1},
+		{"root claims after build", "button/a.go", head + "func A(c *ui.Context) ui.Element { r := ui.Row(c); r.AlignSelf(ui.End); return r }\n", placement, 1},
+		{"root claims start", "button/a.go", head + "func A(c *ui.Context) ui.Element { return ui.Row(c).AlignSelf(ui.Start) }\n", placement, 0},
+		// 件在自己的 Children 里居中是内部版式，不是抢宿主的放置权。
+		{"inner claims center", "button/a.go", head + "func A(c *ui.Context) ui.Element { return ui.Row(c).Children(func() { ui.Box(c).AlignSelf(ui.Center) }) }\n", placement, 0},
+		{"other element claims", "button/a.go", head + "func A(c *ui.Context) ui.Element { ui.Row(c).AlignSelf(ui.Center); return ui.Box(c) }\n", placement, 0},
 	}
 	for _, tc := range cases {
 		fset, f := parse(t, tc.src)
@@ -218,6 +229,8 @@ func axes(fset *token.FileSet, f *ast.File, _ string) []string { return checkAxe
 func themeInstall(fset *token.FileSet, f *ast.File, _ string) []string {
 	return checkThemeInstall(fset, f)
 }
+
+func placement(fset *token.FileSet, f *ast.File, _ string) []string { return checkPlacement(fset, f) }
 
 func TestSnake(t *testing.T) {
 	for in, want := range map[string]string{"Stack": "stack", "KPIGrid": "kpi_grid", "Base64Tool": "base64_tool",

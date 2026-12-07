@@ -1,0 +1,90 @@
+package button
+
+import (
+	"testing"
+
+	"github.com/egoist/mygo/ui"
+)
+
+// TestFaceKeepsItsOwnCrossSize checks the face does not stretch where MyGo would
+// have it: a container that never named AlignItems resolves alignAuto to Stretch,
+// so the AlignSelf(Start) the parts claim is what keeps a button a button in a
+// plain column and its height in a plain row. Drop that claim and every toolbar's
+// face fills the line.
+func TestFaceKeepsItsOwnCrossSize(t *testing.T) {
+	var face, host, inRow ui.Rect
+	tt := ui.NewTester(func(c *ui.Context) {
+		col := ui.Column(c).Width(360).Gap(8)
+		col.Children(func() {
+			b := Button(c, "Continue", ButtonOptions{})
+			face, host = b.LayoutBounds(), col.LayoutBounds()
+		})
+		row := ui.Row(c).Height(120).Gap(8)
+		row.Children(func() {
+			inRow = Button(c, "Continue", ButtonOptions{}).LayoutBounds()
+		})
+	}, 420, 320)
+	tt.Frame()
+	tt.Frame()
+	if face.W >= host.W-20 {
+		t.Errorf("a plain button widened to %v of the column's %v: the face no longer keeps its content size", face.W, host.W)
+	}
+	if inRow.H >= 100 {
+		t.Errorf("a button in a row grew to %v of the row's 120: the face let the line stretch it", inRow.H)
+	}
+	if inRow.W < face.W-0.5 || inRow.W > face.W+0.5 {
+		t.Errorf("the same label measured %v wide in a row, %v in a column", inRow.W, face.W)
+	}
+}
+
+// TestHostAlignSelfOutvotesTheFace holds the host's half of the placement deal. A
+// host's AlignItems cannot move a claimed face - that is MyGo's order, AlignSelf
+// overrides it. So centering a button means saying so on the element handed
+// back. Remove the claim, or hide the face in a placer, and that bound lands
+// back on the start edge.
+func TestHostAlignSelfOutvotesTheFace(t *testing.T) {
+	var host, plain, told, full ui.Rect
+	tt := ui.NewTester(func(c *ui.Context) {
+		col := ui.Column(c).Width(360).Gap(8).AlignItems(ui.Center)
+		col.Children(func() {
+			plain = Button(c, "Plain", ButtonOptions{}).LayoutBounds()
+			told = Button(c, "Plain", ButtonOptions{}).AlignSelf(ui.Center).LayoutBounds()
+			full = Button(c, "Full", ButtonOptions{Full: true}).LayoutBounds()
+			host = col.LayoutBounds()
+		})
+	}, 420, 240)
+	tt.Frame()
+	tt.Frame()
+	if plain.X > host.X+0.5 {
+		t.Errorf("a centered host moved the face to x %v from %v: the face is meant to keep its own size until the host says otherwise", plain.X, host.X)
+	}
+	if told.X <= host.X+20 {
+		t.Errorf("the host's AlignSelf(Center) left the face at x %v of %v: a claim the host cannot outvote is the host having no say", told.X, host.X)
+	}
+	if full.W < host.W-0.5 {
+		t.Errorf("Full reached %v, not the column's %v", full.W, host.W)
+	}
+}
+
+// TestFaceStaysTheHostsChild keeps the face itself in the host's line. Wrapping it
+// in a placer of the library's own would answer the host's AlignItems neatly and
+// steal the host's Grow at the same time: chained on the returned element it would
+// fall inside the placer, across the wrong axis. This is the test that says so.
+func TestFaceStaysTheHostsChild(t *testing.T) {
+	var face, row ui.Rect
+	tt := ui.NewTester(func(c *ui.Context) {
+		r := ui.Row(c).Width(360).Height(60)
+		r.Children(func() {
+			b := Button(c, "Continue", ButtonOptions{}).Grow(1).MinWidth(0)
+			face, row = b.LayoutBounds(), r.LayoutBounds()
+		})
+	}, 420, 200)
+	tt.Frame()
+	tt.Frame()
+	if face.W < row.W-0.5 {
+		t.Errorf("Grow(1) reached %v of the row's %v: the face is no longer the child the host lays out", face.W, row.W)
+	}
+	if face.H >= row.H-0.5 {
+		t.Errorf("the row's Grow also stretched the face to %v of %v: it grew across the axis", face.H, row.H)
+	}
+}

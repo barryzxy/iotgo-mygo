@@ -14,6 +14,12 @@ import (
 // The face keeps a border's one DIP even where the variant paints none: a
 // field and a drop-down draw that DIP, and without it the three land on
 // different lines in the same toolbar row.
+//
+// The AlignSelf is load-bearing, not the default: MyGo stretches children
+// across a container that left AlignItems unset, so without it a button in a
+// plain column comes out a bar. A host wanting it elsewhere chains AlignSelf
+// onto the face, which outvotes this claim - that is the host's say,
+// and Full is how a face crosses its host.
 func textBase(c *ui.Context, label string) ui.Element {
 	t := c.Theme()
 	return kit.Press(ui.ButtonBase(c).Label(label).AlignSelf(ui.Start).Gap(t.Space(1.5)).

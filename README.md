@@ -53,7 +53,7 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
 | button / input / choice / form / overlay / feedback / display / data / chart | 通用控件与展示族：按钮、字段、分段与开关、表单装配、浮层、反馈、徽标统计、表格列表、图表 | MyGo + theme |
 | [components](components/) | 本库独有件：`qrcode`、`hotkey`、`hotkey_input` | MyGo（qrcode 另用 rsc.io/qr） |
 | [diagram](diagram/) | Mermaid 图 | MyGo + pele-go |
-| [smithchart](smithchart/) | 史密斯圆图：阻抗/反射系数盘面、三列外圈刻度、分档细网格、整图旋转（导纳读法）、指针取值与读屏 | MyGo |
+| [smithchart](smithchart/) | 史密斯圆图：阻抗/反射系数盘面、三列外圈刻度、分档细网格、整图旋转（导纳读法）、指针取值与读屏、四套印刷/投影配色方案与线型双重编码 | MyGo |
 | 其余 28 个领域包 | account agent chat code color content dashboard datetime desktop devtools files finance fx game geo health home learn mail marketing media motion navigation project schedule shop social sound | MyGo + theme |
 
 ## 组件边界口径
@@ -82,7 +82,7 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
 
 ## 版式约定
 
-下面三条是**跨包**契约，改任何一侧都要同时想另一侧；两侧各有一个回归测试守着。
+下面几条是**跨包**契约，改任何一侧都要同时想另一侧；两侧各有一个回归测试守着。
 
 ### 工具条脸等高
 
@@ -157,6 +157,32 @@ mygo.NewWindow(mygo.WindowOptions{Content: ui.View(func(c *ui.Context) {
 
 守卫：`form/settings_page_test.go` 的 `TestSettingsPageStackedRow`（竖排控件必须落在
 文字下方，平排仍在右侧同行）与 `TestSettingsPageRailReadsApart`（采样两栏像素，底色不同）。
+
+### 交叉轴的三方裁决
+
+MyGo 的交叉轴只有两种表态：件自报 `AlignSelf`（按 `ui` 的文档，它 **overriding the parent's
+`AlignItems`**），或不自报——而 `alignAuto` 在布局里解析为 `Stretch`。库里**没有**「跟随父容器
+又保持内容尺寸」的第三种状态：`Element` 不暴露 parent 与 align，件无从探测宿主写了什么。
+所以放置权按三方切分，而不是指望某个默认值通吃：
+
+- **件只声明自己是脸还是面**。脸（按钮、图标钮、徽章、chip）的根自报 `AlignSelf(ui.Start)`，
+  在裸容器里保持内容尺寸、贴起始边——这就是「默认就能看」；面（输入框、文本、卡片、空态区）
+  不自报，跟随宿主，裸列里铺满正是它们要的。判定标准是「这张脸有没有自己的边界」，不是包名。
+- **铺满是件的意愿，走件的配置**：`button.ButtonOptions.Full`（`AlignSelf(ui.Stretch)` +
+  `FillWidth()`）。宿主在纵列上链 `Grow(1)` 是误用——纵向容器里 `Grow` 长的是高度，当年
+  「保存按钮撑成一坨」就是这么来的。
+- **居中与靠右是宿主的版式，链在返回值上说**：`btn.AlignSelf(ui.Center)` 后写覆盖，天然赢过
+  件的默认（实测：Center 列里件停在 x=0，宿主补这句就落到 x=150）。两仓 `ui_kit.badge` 里那句
+  `.AlignSelf(ui.Center)` 是这条口径的正确写法，不是打补丁。
+
+红线只有一条：**件的根不得自报 `Center`/`End`**。那是件替宿主定版式，宿主反过来改不回来，
+只能绕回包裹层那种更坏的做法——包裹层会把宿主链在返回值上的 `Grow`/`MinWidth` 收到另一根轴
+上去。件在自己的 `Children` 闭包里怎么居中都不算越界，那是件的内部版式。同理禁止用
+`Margin(_, ui.Auto)` 让位：auto 边距会压过 `AlignSelf`，件于是永远居中，比自报更僵。
+
+守卫：`internal/archtest` 的 `checkPlacement`（件根自报 Center/End 即判红，历史 12 处记在
+`placementPending`，只减不增）与 `button/place_test.go`（脸保持内容尺寸、`Full` 铺满、
+宿主 `AlignSelf` 覆盖件的默认——掉任何一条，两仓的侧卡与登录页就会重新排不齐）。
 
 ## 运行示例
 
