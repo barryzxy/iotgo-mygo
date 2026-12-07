@@ -35,22 +35,24 @@ func Revealed() bool {
 //
 // anchor 只在当前绘制轮里有效，所以必须与控件同帧调用，不要存到下一帧。
 func Float(anchor ui.Element, keys string, p Options) {
-	c := ui.Current()
-	if !Revealed() || Kind(keys) != ShapeChord || anchor == (ui.Element{}) {
+	if Kind(keys) != ShapeChord || anchor == (ui.Element{}) {
 		return
 	}
-	t := c.Theme()
-	bg, fg := s.Palette.Inverse, s.Palette.InverseText
-	if bg == (s.Color{}) {
-		bg, fg = s.Palette.Text, s.Palette.Background
-	}
-	if p.Color == (s.Color{}) {
-		p.Color = fg
-	}
-	// 1.0 的 AttachTo 把面板摆在 anchor 的一侧，原来的 .Margin(t.Space(1)) 做的是同一件事
-	// ——它就是两侧的那道缝，所以收进 Placement.Offset，不再挂在键帽的样式上（挂在样式上
-	// 会把键帽本身撑大，缝也就不只是缝了）。
-	ui.AttachTo(anchor, ui.Placement{Side: ui.SideBottom, Offset: t.Space(1)}, func(ui.Element) {
-		Caps(keys, p).Style(s.Padding(2, 0, 2, 0), s.Radius(t.Radius), s.Background(bg), s.TextColor(fg))
+	ui.Show(func() bool { return Revealed() }, func() {
+		c := ui.Current()
+		t := c.Theme()
+		bg, fg := s.Palette.Inverse, s.Palette.InverseText
+		if bg == (s.Color{}) {
+			bg, fg = s.Palette.Text, s.Palette.Background
+		}
+		if p.Color == (s.Color{}) {
+			p.Color = fg
+		}
+		// 1.0 的 AttachTo 把面板摆在 anchor 的一侧，原来的 .Margin(t.Space(1)) 做的是同一件事
+		// ——它就是两侧的那道缝，所以收进 Placement.Offset，不再挂在键帽的样式上（挂在样式上
+		// 会把键帽本身撑大，缝也就不只是缝了）。
+		ui.AttachTo(anchor, ui.Placement{Side: ui.SideBottom, Offset: t.Space(1)}, func(ui.Element) {
+			Caps(keys, p).Style(s.Padding(2, 0, 2, 0), s.Radius(t.Radius), s.Background(bg), s.TextColor(fg))
+		})
 	})
 }

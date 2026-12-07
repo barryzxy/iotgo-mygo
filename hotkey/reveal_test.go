@@ -12,7 +12,8 @@ import (
 func TestFloatAppearsOnlyWhileRevealed(t *testing.T) {
 	tt := ui.NewTester(func() {
 		ui.Row().Style(s.Padding(24)).Children(func() {
-			Float(ui.ButtonBase().Label("Open"), "mod+shift+o", Options{Variant: Outlined})
+			open := ui.ButtonBase().Label("Open")
+			Float(open, "mod+shift+o", Options{Variant: Outlined})
 		})
 	}, 320, 240)
 	tt.Frame()
@@ -38,7 +39,10 @@ func TestFloatAppearsOnlyWhileRevealed(t *testing.T) {
 // 裸单键不走浮旗：它该画在控件脸上，看见就是按得到，再浮一层只是噪声。
 func TestFloatSkipsBareKeys(t *testing.T) {
 	tt := ui.NewTester(func() {
-		Float(ui.ButtonBase().Label("Open"), "f1", Options{Variant: Outlined})
+		ui.Row().Children(func() {
+			open := ui.ButtonBase().Label("Open")
+			Float(open, "f1", Options{Variant: Outlined})
+		})
 	}, 320, 240)
 	tt.Frame()
 	tt.HoldModifiers(ui.Alt)
