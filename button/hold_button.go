@@ -27,22 +27,22 @@ func HoldButton(label string, o HoldButtonOptions) ui.Element {
 	t := c.Theme()
 	b := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface), s.Overflow(s.Clip))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	fired := ui.Local(b, "fired", func() bool { return false })
-	wasPressed := ui.Local(b, "wasPressed", func() bool { return false })
+	fired := ui.NewSignal[bool](false)
+	wasPressed := ui.NewSignal[bool](false)
 	started := ui.Local(b, "started", func() time.Time { return time.Time{} })
 	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
 	pressed := b.Pressed()
-	if pressed && !*wasPressed {
+	if pressed && !wasPressed.Peek() {
 		*started = c.Now()
-		*fired = false
+		fired.Set(false)
 	}
-	*wasPressed = pressed
+	wasPressed.Set(pressed)
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	p := b.AnimateTo("hold", unit(pressed), ui.Animation{Duration: o.Duration, Ease: ui.Linear})
-	if pressed && !*fired {
+	if pressed && !fired.Peek() {
 		elapsed := c.Now().Sub(*started)
 		if elapsed >= o.Duration {
-			*fired = true
+			fired.Set(true)
 			sound.Play(sound.Success)
 			b.SetChanged()
 			kit.Log("HoldButton", "completed")

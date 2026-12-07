@@ -46,10 +46,10 @@ func AudioPlayer(label string, clip Clip, pos *time.Duration, playing *bool, o A
 		Border)).Label(label)
 	now := c.Now()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	beat := ui.Local(root, "beat", func() int { return -1 })
+	beat := ui.NewSignal[int](-1)
 	sing := func() {
-		if i := min(int(*pos/clip.Beat), len(clip.Notes)-1); i != *beat {
-			*beat = i
+		if i := min(int(*pos/clip.Beat), len(clip.Notes)-1); i != beat.Peek() {
+			beat.Set(i)
 			if hz := clip.Notes[i]; hz > 0 {
 				sound.PlayNote(hz)
 			}
@@ -58,7 +58,7 @@ func AudioPlayer(label string, clip Clip, pos *time.Duration, playing *bool, o A
 	// track follows *playing whichever control changed it.
 	track := func() {
 		if advance(root, now, pos, total, playing, "AudioPlayer") {
-			*beat = -1
+			beat.Set(-1)
 		}
 	}
 	track()
@@ -77,7 +77,7 @@ func AudioPlayer(label string, clip Clip, pos *time.Duration, playing *bool, o A
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		SeekBar(o.Seek, pos, total, total, SeekBarOptions{Step: clip.Beat}).Style(s.Grow(1)).OnChange(func() {
 			root.SetChanged()
-			*beat = -1
+			beat.Set(-1)
 			if *playing {
 				sing()
 			}

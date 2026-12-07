@@ -33,7 +33,7 @@ func Invite(link string, contacts []User, invited *map[string]bool, o InviteOpti
 	t := c.Theme()
 	root = card().Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	copied := ui.Local(root, "copied", func() string { return "" })
+	copied := ui.NewSignal[string]("")
 	root.Children(func() {
 		kit.CardHead("user-plus", o.Title, nil)
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -48,7 +48,7 @@ func Invite(link string, contacts []User, invited *map[string]bool, o InviteOpti
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(link).Style(s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.Text), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			})
-			done := *copied == link
+			done := copied.Peek() == link
 			label, mark := o.Copy, "copy"
 			if done {
 				label, mark = o.Copied, "check"
@@ -65,7 +65,7 @@ func Invite(link string, contacts []User, invited *map[string]bool, o InviteOpti
 			})
 			copy.OnClick(func() {
 				c.WriteClipboard(link)
-				*copied = link
+				copied.Set(link)
 				copy.SetChanged()
 				sound.Play(sound.Pop)
 				kit.Log("Invite", "copied")

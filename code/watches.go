@@ -50,7 +50,7 @@ func Watches(label string, watches *[]Watch, o WatchesOptions) ui.Element {
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	draft := ui.Local(root, "draft", func() string { return "" })
-	pending := ui.Local(root, "pending", func() string { return "" })
+	pending := ui.NewSignal[string]("")
 	delAt := -1
 	var add ui.Element
 	root.Children(func() {
@@ -111,7 +111,7 @@ func Watches(label string, watches *[]Watch, o WatchesOptions) ui.Element {
 					return false
 				}
 				if expr := strings.TrimSpace(k.Text()); expr != "" {
-					*pending = expr
+					pending.Set(expr)
 					k.SetText("")
 				}
 				return true
@@ -132,8 +132,8 @@ func Watches(label string, watches *[]Watch, o WatchesOptions) ui.Element {
 			}
 		}
 	})
-	if expr := *pending; expr != "" {
-		*pending = ""
+	if expr := pending.Peek(); expr != "" {
+		pending.Set("")
 		addWatch(root, watches, expr)
 	}
 	if delAt >= 0 {

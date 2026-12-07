@@ -44,7 +44,7 @@ func ProfileSettings(profile *Profile, o ProfileSettingsOptions) (root, save ui.
 	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5))).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	saved := ui.Local(root, "saved", func() bool { return false })
+	saved := ui.NewSignal[bool](false)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
@@ -88,7 +88,7 @@ func ProfileSettings(profile *Profile, o ProfileSettingsOptions) (root, save ui.
 			})
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if name.Changed() || handle.Changed() || bio.Changed() {
-				*saved = false
+				saved.Set(false)
 				root.SetChanged()
 			}
 		})
@@ -96,7 +96,7 @@ func ProfileSettings(profile *Profile, o ProfileSettingsOptions) (root, save ui.
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
-				if *saved {
+				if saved.Peek() {
 					note("circle-check", o.Saved, s.Palette.Success).Key("saved")
 				}
 			})
@@ -104,7 +104,7 @@ func ProfileSettings(profile *Profile, o ProfileSettingsOptions) (root, save ui.
 		})
 		save.OnClick(func() {
 			if valid {
-				*saved = true
+				saved.Set(true)
 				save.SetChanged()
 				root.SetChanged()
 				sound.Play(sound.Success)

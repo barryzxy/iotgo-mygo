@@ -28,10 +28,10 @@ func CartIcon(count int, o CartIconOptions) ui.Element {
 	t := c.Theme()
 	root := ui.Box().Style(style.Columns(style.Repeat(1, style.Fr(1))), style.AlignSelf(style.Start)).Style(style.Width(t.Space(11)), style.Height(t.Space(11))).Role(ui.RoleGroup).Label(fmt.Sprintf(o.Items, o.Label, count))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	last := ui.Local(root, "last", func() int { return count })
+	last := ui.NewSignal[int](count)
 	bumped := ui.Local(root, "bumped", func() time.Time { return time.Time{} })
-	if count != *last {
-		*last = count
+	if count != last.Peek() {
+		last.Set(count)
 		*bumped = c.Now()
 	}
 	big := c.Now().Sub(*bumped) < bumpTime

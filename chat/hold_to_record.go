@@ -28,9 +28,9 @@ func HoldToRecord(label string, recording *bool, onCancel func(), o HoldToRecord
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center)).Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	held := ui.Local(root, "held", func() bool { return false })
+	held := ui.NewSignal[bool](false)
 	slid := ui.Local(root, "slid", func() float32 { return 0 })
-	cancelled := ui.Local(root, "cancelled", func() bool { return false })
+	cancelled := ui.NewSignal[bool](false)
 	var btn ui.Element
 	root.Children(func() {
 		btn = kit.Press(ui.ButtonBase().Label(label).Tooltip(o.Hint).Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999)).
@@ -50,7 +50,7 @@ func HoldToRecord(label string, recording *bool, onCancel func(), o HoldToRecord
 	})
 	btn.HandleInput(func(ev ui.InputEvent) bool {
 		if ev.Kind == ui.InputPointerDown && ev.Button == 0 {
-			*held = true
+			held.Set(true)
 		}
 		return false
 	})
@@ -59,21 +59,21 @@ func HoldToRecord(label string, recording *bool, onCancel func(), o HoldToRecord
 		*slid += dy
 	}
 	switch {
-	case *held && !*recording && !*cancelled:
+	case held.Peek() && !*recording && !cancelled.Peek():
 		*recording = true
 		*slid = 0
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("HoldToRecord", "recording", true)
-	case *held && *recording && !*cancelled && *slid < -t.Space(14):
-		*cancelled = true
+	case held.Peek() && *recording && !cancelled.Peek() && *slid < -t.Space(14):
+		cancelled.Set(true)
 		*recording = false
 		onCancel()
 		root.SetChanged()
 		sound.Play(sound.Close)
 		kit.Log("HoldToRecord", "cancelled")
-	case *held && !down:
-		*held = false
+	case held.Peek() && !down:
+		held.Set(false)
 		*slid = 0
 		if *recording {
 			*recording = false
@@ -81,7 +81,7 @@ func HoldToRecord(label string, recording *bool, onCancel func(), o HoldToRecord
 			sound.Play(sound.Toggle)
 			kit.Log("HoldToRecord", "recording", false)
 		}
-		*cancelled = false
+		cancelled.Set(false)
 	}
 	return root
 }

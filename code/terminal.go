@@ -33,9 +33,9 @@ func Terminal(label string, lines []string, o TerminalOptions) ui.Element {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	state := ui.Local(root, "list", func() ui.ListState { return ui.ListState{FollowEnd: true, FollowAnimation: &ui.Smooth} })
-	seen := ui.Local(root, "seen", func() int { return len(lines) })
-	from := *seen
-	*seen = len(lines)
+	seen := ui.NewSignal[int](len(lines))
+	from := seen.Peek()
+	seen.Set(len(lines))
 	root.Children(func() {
 		termChrome(label, fg)
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

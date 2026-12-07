@@ -86,7 +86,7 @@ func Whiteboard(notes *[]StickyNote) ui.Element {
 				ui.Text(note.Text).Style(style.FontSize(t.Rem(0.8)), style.Width(style.Fill))
 			})
 			// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-			moved := ui.Local(card, "moved", func() bool { return false })
+			moved := ui.NewSignal[bool](false)
 			if held {
 				if used[0] > 0 && used[1] > 0 && (dx != 0 || dy != 0) {
 					x := max(0, min(xLimit, (*notes)[i].X+float64(dx)/float64(used[0])))
@@ -94,11 +94,11 @@ func Whiteboard(notes *[]StickyNote) ui.Element {
 					if x != (*notes)[i].X || y != (*notes)[i].Y {
 						(*notes)[i].X, (*notes)[i].Y = x, y
 						root.SetChanged()
-						*moved = true
+						moved.Set(true)
 					}
 				}
-			} else if *moved {
-				*moved = false
+			} else if moved.Peek() {
+				moved.Set(false)
 				sound.Play(sound.Drop)
 				kit.Log("Whiteboard", "moved", "id", note.ID)
 			}

@@ -14,10 +14,10 @@ func FieldError(message string) ui.Element {
 	t := c.Theme()
 	root := ui.Column().Style(s.Width(s.Fill))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	shown := ui.Local(root, "shown", func() string { return "" })
+	shown := ui.NewSignal[string]("")
 	runs := ui.Local(root, "runs", func() uint64 { return 0 })
-	if message != *shown {
-		*shown = message
+	if message != shown.Peek() {
+		shown.Set(message)
 		*runs++
 	}
 	return root.Children(func() {

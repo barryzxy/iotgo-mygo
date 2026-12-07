@@ -58,9 +58,9 @@ func WordRotate(words []string, o WordRotateOptions) ui.Element {
 		c.After(start.Add(time.Duration(n+1) * o.Every).Sub(c.Now()))
 	}
 	i := n % len(words)
-	last := ui.Local(root, "last", func() int { return n })
-	if n != *last {
-		*last = n
+	last := ui.NewSignal[int](n)
+	if n != last.Peek() {
+		last.Set(n)
 		kit.Log("WordRotate", "rotated", "index", i)
 		root.SetChanged()
 	}

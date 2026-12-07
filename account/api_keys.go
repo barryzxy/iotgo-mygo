@@ -41,8 +41,8 @@ func APIKeys(keys *[]APIKey, o APIKeysOptions) ui.Element {
 	t := c.Theme()
 	root := card().Role(ui.RoleList)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	copied := ui.Local(root, "copied", func() string { return "" })
-	copiedSecret := ui.Local(root, "copiedSecret", func() string { return "" })
+	copied := ui.NewSignal[string]("")
+	copiedSecret := ui.NewSignal[string]("")
 	root.Children(func() {
 		live := 0
 		for _, key := range *keys {
@@ -92,7 +92,7 @@ func APIKeys(keys *[]APIKey, o APIKeysOptions) ui.Element {
 						kit.Chip(o.Revoked, s.Palette.Danger)
 						return
 					}
-					done := *copied == key.ID && *copiedSecret == key.Secret
+					done := copied.Peek() == key.ID && copiedSecret.Peek() == key.Secret
 					text, mark := o.Copy, "copy"
 					if done {
 						text, mark = o.Copied, "check"
@@ -110,8 +110,8 @@ func APIKeys(keys *[]APIKey, o APIKeysOptions) ui.Element {
 					// TODO(mygo 1.0): this handler changes *copied, *copiedSecret, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 					copyButton.OnClick(func() {
 						c.WriteClipboard(key.Secret)
-						*copied = key.ID
-						*copiedSecret = key.Secret
+						copied.Set(key.ID)
+						copiedSecret.Set(key.Secret)
 						root.SetChanged()
 						sound.Play(sound.Pop)
 						kit.Log("APIKeys", "copied", "index", i)

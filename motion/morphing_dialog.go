@@ -70,9 +70,9 @@ func MorphingDialog(open *bool, triggerCard func(), body func(), o MorphingDialo
 
 	ui.DialogBase(state, func(backdrop, panel ui.Element) {
 		// Prime at zero so the first open frame scales up rather than popping.
-		st := ui.Local(panel, "crychic.mdlg.init", func() bool { return false })
-		if !*st {
-			*st = true
+		st := ui.NewSignal[bool](false)
+		if !st.Peek() {
+			st.Set(true)
 			panel.Jump("crychic.mdlg.p", 0)
 		}
 		p := float32(1)
@@ -107,9 +107,9 @@ func MorphingDialog(open *bool, triggerCard func(), body func(), o MorphingDialo
 	})
 	// The card tap, the glyph, a backdrop press and the host all move this one
 	// flag, so the chime rides the edge instead of any single way of moving it.
-	was := ui.Local(trigger, "crychic.mdlg.was", func() bool { return false })
-	if *was != *state {
-		*was = *state
+	was := ui.NewSignal[bool](false)
+	if was.Peek() != *state {
+		was.Set(*state)
 		if *state {
 			sound.Play(sound.Open)
 		} else {

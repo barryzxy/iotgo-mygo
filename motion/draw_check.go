@@ -21,9 +21,9 @@ func DrawCheck(label string, run uint64) ui.Element {
 	d, w := t.Space(12), t.Space(1)
 	root := ui.Box().Style(s.Width(d), s.Height(d)).Style(s.NoShrink(true)).Role(ui.RoleImage).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	played := ui.Local(root, "played", func() uint64 { return run })
-	if run != *played {
-		*played = run
+	played := ui.NewSignal[uint64](run)
+	if run != played.Peek() {
+		played.Set(run)
 		sound.Play(sound.Success)
 		kit.Log("DrawCheck", "drawn", "run", run)
 	}

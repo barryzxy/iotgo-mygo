@@ -18,19 +18,19 @@ func ScrollReveal(n int, row func(i int)) ui.Element {
 		for i := range n {
 			w := ui.Box().Key(i)
 			// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-			seen := ui.Local(w, "seen", func() bool { return false })
+			seen := ui.NewSignal[bool](false)
 			// TODO(mygo 1.0): .InView takes ui.InViewOptions{Amount, Margin} and returns a ui.Reader[bool] in 1.0: read it with Get in a binding
 			if w.InView() {
-				*seen = true
+				seen.Set(true)
 			}
-			if !*seen {
+			if !seen.Peek() {
 				kit.Settle(w, []float32{0}, func() []float32 {
 					// TODO(mygo 1.0): .InView takes ui.InViewOptions{Amount, Margin} and returns a ui.Reader[bool] in 1.0: read it with Get in a binding
 					return []float32{unit(w.InView())}
 				})
 			}
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			k := w.AnimateTo("in", unit(*seen), ui.Smooth)
+			k := w.AnimateTo("in", unit(seen.Peek()), ui.Smooth)
 			w.Children(func() {
 				// TODO(mygo 1.0): .Opacity(k) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did

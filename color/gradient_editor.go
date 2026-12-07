@@ -70,16 +70,16 @@ func handle(root ui.Element, stops *[]ui.GradientStop, i int, w, hs float32, nam
 	b := ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Left(s.At*w), style.Radius(999), style.BorderWidth(2), style.BorderColor(style.Palette.Text), style.Cursor(style.CursorGrab)).Style(style.Width(hs), style.Height(hs)).
 		Focusable().Role(ui.RoleSlider).Label(fmt.Sprintf(name, s.At*100)).Range(0, 1, float64(s.At))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	held := ui.Local(b, "held", func() bool { return false })
+	held := ui.NewSignal[bool](false)
 	moved := false
 	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 	if dx, _, ok := b.Dragged(); ok {
-		*held = true
+		held.Set(true)
 		if dx != 0 {
 			s.At, moved = max(0, min(s.At+dx/w, 1)), true
 		}
-	} else if *held {
-		*held = false
+	} else if held.Peek() {
+		held.Set(false)
 		sound.Play(sound.Drop)
 		kit.Log("GradientEditor", "dropped", "stop", i)
 	}
@@ -97,7 +97,7 @@ func handle(root ui.Element, stops *[]ui.GradientStop, i int, w, hs float32, nam
 		root.SetChanged()
 	}
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	k := 1 + 0.2*b.AnimateTo("grip", unit(*held), ui.Snappy)
+	k := 1 + 0.2*b.AnimateTo("grip", unit(held.Peek()), ui.Snappy)
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)

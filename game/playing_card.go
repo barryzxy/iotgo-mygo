@@ -46,11 +46,11 @@ func PlayingCard(k Card, up *bool, o PlayingCardOptions) ui.Element {
 		width = 1
 	}
 	// The shown face turns over once the card is edge-on.
-	shown := ui.Local(b, "shown", func() bool { return *up })
-	if *shown != *up {
+	shown := ui.NewSignal[bool](*up)
+	if shown.Peek() != *up {
 		gone := c.Now().Sub(*flipAt)
 		if gone >= 210*time.Millisecond || c.Preferences().ReduceMotion {
-			*shown = *up
+			shown.Set(*up)
 		} else {
 			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(210*time.Millisecond - gone)
@@ -67,8 +67,8 @@ func PlayingCard(k Card, up *bool, o PlayingCardOptions) ui.Element {
 	b.Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1 + 3*hover, Blur: 3 + 6*hover, Spread: 0, Color: s.Palette.Text.Alpha(0.08 + 0.06*hover)}))
 	b.Children(func() {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(*shown)
-		if *shown {
+		c.Key(shown.Peek())
+		if shown.Peek() {
 			face(k, w)
 		} else {
 			back()

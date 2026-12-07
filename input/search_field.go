@@ -31,7 +31,7 @@ func SearchField(value *string, o SearchFieldOptions) ui.Element {
 		Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	cleared := ui.Local(root, "cleared", func() bool { return false })
+	cleared := ui.NewSignal[bool](false)
 	return root.Children(func() {
 		ui.Icon(icon.Must("search")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -41,11 +41,11 @@ func SearchField(value *string, o SearchFieldOptions) ui.Element {
 				return false
 			}
 			k.SetText("")
-			*cleared = true
+			cleared.Set(true)
 			return true
 		})
-		if *cleared {
-			*cleared = false
+		if cleared.Peek() {
+			cleared.Set(false)
 			root.SetChanged()
 			sound.Play(sound.Close)
 			kit.Log("SearchField", "cleared")

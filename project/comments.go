@@ -39,7 +39,7 @@ func Comments(comments *[]Comment, draft *string, o CommentsOptions) (root, send
 	t := c.Theme()
 	root = card()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pending := ui.Local(root, "pending", func() string { return "" })
+	pending := ui.NewSignal[string]("")
 	root.Children(func() {
 		kit.CardHead("messages-square", o.Title, func() { kit.Chip(fmt.Sprint(len(*comments)), s.Palette.TextMuted) })
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -95,7 +95,7 @@ func Comments(comments *[]Comment, draft *string, o CommentsOptions) (root, send
 					if k.Key != ui.KeyEnter || strings.TrimSpace(k.Text()) == "" {
 						return false
 					}
-					*pending = strings.TrimSpace(k.Text())
+					pending.Set(strings.TrimSpace(k.Text()))
 					k.SetText("")
 					return true
 				})
@@ -114,8 +114,8 @@ func Comments(comments *[]Comment, draft *string, o CommentsOptions) (root, send
 			send.Children(func() { glyph("send", 14) })
 		})
 	})
-	if *pending != "" || send.Clicked() {
-		text := *pending
+	if pending.Peek() != "" || send.Clicked() {
+		text := pending.Peek()
 		if text == "" {
 			text = strings.TrimSpace(*draft)
 		}
@@ -127,7 +127,7 @@ func Comments(comments *[]Comment, draft *string, o CommentsOptions) (root, send
 			sound.Play(sound.Send)
 			kit.Log("Comments", "sent", "runes", utf8.RuneCountInString(text))
 		}
-		*pending = ""
+		pending.Set("")
 	}
 	return root, send
 }

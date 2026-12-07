@@ -16,18 +16,18 @@ func inlineEdit(value *string, size float32, bold bool, placeholder string) ui.E
 	t := c.Theme()
 	root := ui.Box().Style(s.Width(s.Fill))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	editing := ui.Local(root, "editing", func() bool { return false })
+	editing := ui.NewSignal[bool](false)
 	draft := ui.Local(root, "draft", func() string { return *value })
-	saved := ui.Local(root, "saved", func() bool { return false })
+	saved := ui.NewSignal[bool](false)
 	return root.Children(func() {
-		if *saved {
-			*saved = false
+		if saved.Peek() {
+			saved.Set(false)
 			root.SetChanged()
 			sound.Play(sound.Success)
 			kit.Log("EditableText", "saved", "count", len([]rune(*value)))
 		}
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if !*editing {
+		if !editing.Peek() {
 			text := *value
 			if text == "" {
 				text = placeholder
@@ -45,7 +45,7 @@ func inlineEdit(value *string, size float32, bold bool, placeholder string) ui.E
 			// appears on a tap.
 			kit.Click(button, sound.Open, func() {
 				*draft = *value
-				*editing = true
+				editing.Set(true)
 			})
 			return
 		}
@@ -56,12 +56,12 @@ func inlineEdit(value *string, size float32, bold bool, placeholder string) ui.E
 			case ui.KeyEnter:
 				*draft = k.Text()
 				*value = *draft
-				*editing = false
-				*saved = true
+				editing.Set(false)
+				saved.Set(true)
 				return true
 			case ui.KeyEscape:
 				*draft = *value
-				*editing = false
+				editing.Set(false)
 				// Back to the read view without a save: Close, not Success.
 				sound.Play(sound.Close)
 				return true

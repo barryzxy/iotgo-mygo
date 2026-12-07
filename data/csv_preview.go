@@ -33,9 +33,9 @@ func CSVPreview(label, text string, header *bool, o CSVPreviewOptions) ui.Elemen
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Role(ui.RoleGroup).Label(label)
 	recs, err := csv.NewReader(strings.NewReader(text)).ReadAll()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	last := ui.Local(root, "text", func() string { return "" })
-	if text != *last {
-		*last = text
+	last := ui.NewSignal[string]("")
+	if text != last.Peek() {
+		last.Set(text)
 		kit.Log("CSVPreview", "parsed", "rows", len(recs), "failed", err != nil)
 	}
 	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)

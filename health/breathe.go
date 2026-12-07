@@ -50,13 +50,13 @@ func Breathe(running *bool, o BreatheOptions) ui.Element {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	since := ui.Local(root, "since", func() time.Time { return c.Now() })
 	starts := ui.Local(root, "starts", func() int { return 0 })
-	was := ui.Local(root, "was", func() bool { return false })
+	was := ui.NewSignal[bool](false)
 	now := c.Now()
-	if *running && !*was {
+	if *running && !was.Peek() {
 		*since = now
 		*starts++
 	}
-	*was = *running
+	was.Set(*running)
 	word, left := o.Ready, time.Duration(0)
 	if *running {
 		in := now.Sub(*since) % total

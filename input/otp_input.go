@@ -20,7 +20,7 @@ func codeInput(label string, value *string, length int, masked, success bool) ui
 	t := c.Theme()
 	root := ui.Box().Style(s.AlignSelf(s.Start))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	wasFull := ui.Local(root, "full", func() bool { return utf8.RuneCountInString(*value) == length })
+	wasFull := ui.NewSignal[bool](utf8.RuneCountInString(*value) == length)
 	return root.Children(func() {
 		in := ui.TextInput(value).Label(label).Style(s.Position(s.Absolute), s.Width(s.Fill), s.Height(s.Fill), s.Opacity(0)).Key("field")
 		if masked {
@@ -43,10 +43,10 @@ func codeInput(label string, value *string, length int, masked, success bool) ui
 			}
 		}
 		full := utf8.RuneCountInString(*value) == length
-		if success && changedNow && full && !*wasFull {
+		if success && changedNow && full && !wasFull.Peek() {
 			sound.Play(sound.Success)
 		}
-		*wasFull = full
+		wasFull.Set(full)
 		runes := []rune(*value)
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2))).Children(func() {

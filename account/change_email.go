@@ -27,7 +27,7 @@ func ChangeEmail(email *string, o ChangeEmailOptions) (root, verify ui.Element) 
 	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5))).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	sent := ui.Local(root, "sent", func() string { return "" })
+	sent := ui.NewSignal[string]("")
 	root.Children(func() {
 		head("mail", o.Title, o.Current)
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -41,13 +41,13 @@ func ChangeEmail(email *string, o ChangeEmailOptions) (root, verify ui.Element) 
 			})
 			verify = primary(o.Verify, "send").Disabled(!validEmail(*email))
 		})
-		if *sent != "" && *sent == *email {
-			note("mail-check", fmt.Sprintf(o.Sent, *sent), s.Palette.Success).Key("sent")
+		if sent.Peek() != "" && sent.Peek() == *email {
+			note("mail-check", fmt.Sprintf(o.Sent, sent.Peek()), s.Palette.Success).Key("sent")
 		}
 	})
 	verify.OnClick(func() {
 		if validEmail(*email) {
-			*sent = *email
+			sent.Set(*email)
 			verify.SetChanged()
 			root.SetChanged()
 			sound.Play(sound.Send)

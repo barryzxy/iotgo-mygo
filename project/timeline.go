@@ -63,14 +63,14 @@ func Timeline(tasks *[]TimelineTask, o TimelineOptions) ui.Element {
 				// TODO(mygo 1.0): .Height(t.Space(7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				track := ui.Box().Style(s.Grow(1), s.MinWidth(0), s.Height(t.Space(7)), s.Radius(t.Radius), s.Overflow(s.Clip), s.Cursor(s.CursorResizeEW))
 				// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-				moved := ui.Local(track, "moved", func() bool { return false })
+				moved := ui.NewSignal[bool](false)
 				// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 				dx, _, held := track.Dragged()
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				track.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(0.5).Mix(t.SurfaceHover, unit(track.Hovered())) }, ui.Snappy).Get))
-				fill := track.AnimateColor("ink", ink.Alpha(0.7).Mix(ink, unit(held || *moved)), ui.Snappy)
+				fill := track.AnimateColor("ink", ink.Alpha(0.7).Mix(ink, unit(held || moved.Peek())), ui.Snappy)
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				lo := track.AnimateTo("lo", float32(task.Start), ui.Snappy)
 				hi := track.AnimateTo("hi", float32(task.End), ui.Snappy)
@@ -95,11 +95,11 @@ func Timeline(tasks *[]TimelineTask, o TimelineOptions) ui.Element {
 						if next != (*tasks)[i].End {
 							(*tasks)[i].End = next
 							root.SetChanged()
-							*moved = true
+							moved.Set(true)
 						}
 					}
-				} else if *moved {
-					*moved = false
+				} else if moved.Peek() {
+					moved.Set(false)
 					sound.Play(sound.Tick)
 					kit.Log("Timeline", "resized", "index", i)
 				}

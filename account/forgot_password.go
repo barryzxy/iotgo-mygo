@@ -26,23 +26,23 @@ func ForgotPassword(email *string, o ForgotPasswordOptions) (root, send ui.Eleme
 	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5))).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	sent := ui.Local(root, "sent", func() bool { return false })
+	sent := ui.NewSignal[bool](false)
 	root.Children(func() {
 		head("key-round", o.Title, o.Subtitle)
 		in := field(o.Email, "mail", email, false)
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		in.OnChange(func() {
-			*sent = false
+			sent.Set(false)
 			root.SetChanged()
 		})
 		send = primary(o.Send, "send").Style(s.Width(s.Fill)).Disabled(!validEmail(*email))
-		if *sent {
+		if sent.Peek() {
 			note("mail-check", o.Sent, s.Palette.Success).Key("sent")
 		}
 	})
 	send.OnClick(func() {
 		if validEmail(*email) {
-			*sent = true
+			sent.Set(true)
 			send.SetChanged()
 			root.SetChanged()
 			sound.Play(sound.Send)

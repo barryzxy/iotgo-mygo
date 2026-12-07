@@ -26,13 +26,13 @@ func DragCreate(start, end *time.Time, created *bool, o DragCreateOptions) ui.El
 	root := ui.Row().Style(s.Width(s.Fill), s.Height(2*hourH), s.Gap(t.Space(2)), s.Cursor(s.CursorGrab)).Role(ui.RoleGroup).Label(o.Label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	visualY := ui.Local(root, "visualY", func() float32 { return 0 })
-	moved := ui.Local(root, "moved", func() bool { return false })
+	moved := ui.NewSignal[bool](false)
 	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 	_, dy, held := root.Dragged()
 	if held {
 		*visualY += dy
 		if dy != 0 {
-			*moved = true
+			moved.Set(true)
 			*end = start.Add(time.Duration(float32(*visualY)/hourH) * time.Hour)
 		}
 	}
@@ -82,8 +82,8 @@ func DragCreate(start, end *time.Time, created *bool, o DragCreateOptions) ui.El
 			})
 		})
 	})
-	if !held && *moved {
-		*moved = false
+	if !held && moved.Peek() {
+		moved.Set(false)
 		*visualY = 0
 		if end.After(*start) {
 			*created = true

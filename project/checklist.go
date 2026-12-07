@@ -75,7 +75,7 @@ func Checklist(items *[]ChecklistItem, o ChecklistOptions) ui.Element {
 				// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				for i, item := range *items {
 					row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1)), s.Radius(t.Radius)).Key(item.ID)
-					last := ui.Local(row, "last", func() string { return item.Title })
+					last := ui.NewSignal[string](item.Title)
 					kit.Stagger(rows, row, i).Children(func() {
 						// TODO(mygo 1.0): .Radius(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						box := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Toggle, item.Title)).Style(s.Width(t.Space(5)), s.Height(t.Space(5))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Space(1.25))).Checked(item.Done))
@@ -113,16 +113,16 @@ func Checklist(items *[]ChecklistItem, o ChecklistOptions) ui.Element {
 						// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 						if edit.Changed() {
 							if strings.TrimSpace((*items)[i].Title) == "" {
-								(*items)[i].Title = *last
+								(*items)[i].Title = last.Peek()
 								kit.Log("Checklist", "empty rejected")
 							} else {
-								*last = (*items)[i].Title
+								last.Set((*items)[i].Title)
 								root.SetChanged()
 								sound.Play(sound.Pop)
 								kit.Log("Checklist", "edited", "index", i)
 							}
 						} else {
-							*last = (*items)[i].Title
+							last.Set((*items)[i].Title)
 						}
 					})
 				}

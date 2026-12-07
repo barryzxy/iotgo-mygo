@@ -42,34 +42,34 @@ func Pomodoro(o PomodoroOptions) ui.Element {
 	resting := ui.Local(root, "resting", func() bool { return false })
 	running := ui.Local(root, "running", func() bool { return false })
 	ends := ui.Local(root, "ends", func() time.Time { return time.Time{} })
-	left := ui.Local(root, "left", func() time.Duration { return o.Work })
+	left := ui.NewSignal[time.Duration](o.Work)
 	now := c.Now()
 	if *running {
 		// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md
-		*left = max(ends.Sub(now), 0)
-		if *left == 0 {
+		left.Set(max(ends.Sub(now), 0))
+		if left.Peek() == 0 {
 			*resting = !*resting
-			*left = o.Work
+			left.Set(o.Work)
 			if *resting {
-				*left = o.Break
+				left.Set(o.Break)
 			}
-			*ends = now.Add(*left)
+			*ends = now.Add(left.Peek())
 			sound.Play(sound.Notify)
 			root.SetChanged()
 			kit.Log("Pomodoro", "switched", "resting", *resting)
 		}
 		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(min(*left, *left%time.Second+time.Millisecond))
+		c.After(min(left.Peek(), left.Peek()%time.Second+time.Millisecond))
 	}
 	phase, span, tint := o.Focus, o.Work, s.Palette.Accent
 	if *resting {
 		phase, span, tint = o.Rest, o.Break, s.Palette.Success
 	}
 	return root.Children(func() {
-		ring(float32(*left)/float32(span), tint, func() {
+		ring(float32(left.Peek())/float32(span), tint, func() {
 			ui.Column().Style(s.Align(s.Center)).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(1.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				kit.Numeric(clock(*left)).Style(s.FontSize(t.Rem(1.75)), s.FontWeight(600))
+				kit.Numeric(clock(left.Peek())).Style(s.FontSize(t.Rem(1.75)), s.FontWeight(600))
 				kit.Muted(phase).ContentTransition(ui.ContentTransition{})
 			})
 		})
@@ -82,7 +82,7 @@ func Pomodoro(o PomodoroOptions) ui.Element {
 				kit.Log("Pomodoro", "paused")
 			})
 		} else if button.Solid(o.Start).Clicked() {
-			*ends, *running = now.Add(*left), true
+			*ends, *running = now.Add(left.Peek()), true
 			root.SetChanged()
 			kit.Log("Pomodoro", "started")
 		}

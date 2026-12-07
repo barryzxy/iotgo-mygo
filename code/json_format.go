@@ -39,7 +39,7 @@ func JSONFormat(label string, text *string, o JSONFormatOptions) (root, format, 
 	t := c.Theme()
 	root = kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	bad := ui.Local(root, "bad", func() string { return "" })
+	bad := ui.NewSignal[string]("")
 	root.Children(func() {
 		kit.CardHead("braces", label, func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -56,11 +56,11 @@ func JSONFormat(label string, text *string, o JSONFormatOptions) (root, format, 
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			ui.TextArea(text).Lines(4, 10).Label(o.Text).Style(s.Font("monospace"), s.Width(s.Fill)).OnChange(func() {
-				*bad = ""
+				bad.Set("")
 				edited(root, "JSONFormat")
 			})
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if *bad != "" {
+			if bad.Peek() != "" {
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Background(s.Palette.Danger.Alpha(0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -69,7 +69,7 @@ func JSONFormat(label string, text *string, o JSONFormatOptions) (root, format, 
 					Transition(kit.Enter).Children(func() {
 					ui.Icon(icon.Must("circle-x")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.NoShrink(true), s.TextColor(s.Palette.Danger))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Text(*bad).Style(s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.Danger), s.Grow(1), s.MinWidth(0))
+					ui.Text(bad.Peek()).Style(s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.Danger), s.Grow(1), s.MinWidth(0))
 				})
 			}
 			ui.Row().Style(s.Gap(t.Space(2))).Children(func() {
@@ -90,7 +90,7 @@ func JSONFormat(label string, text *string, o JSONFormatOptions) (root, format, 
 			}
 		}
 		if err != nil {
-			*bad = o.FormatError(err)
+			bad.Set(o.FormatError(err))
 			root.SetChanged()
 			sound.Play(sound.Error)
 			kit.Log("JSONFormat", "invalid")
@@ -107,7 +107,7 @@ func JSONFormat(label string, text *string, o JSONFormatOptions) (root, format, 
 			panic(fmt.Sprintf("code: JSONFormat cannot reshape validated JSON: %v", err))
 		}
 		*text = out.String()
-		*bad = ""
+		bad.Set("")
 		root.SetChanged()
 		sound.Play(sound.Success)
 		kit.Log("JSONFormat", "reshaped", "pretty", pretty)

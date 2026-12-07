@@ -32,19 +32,19 @@ func HealthBar(hp, most int, o HealthBarOptions) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1.5))).Role(ui.RoleMeter).Label(o.Label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	prev := ui.Local(root, "prev", func() float32 { return share })
+	prev := ui.NewSignal[float32](share)
 	held := ui.Local(root, "held", func() float32 { return share })
 	hit := ui.Local(root, "hit", func() time.Time { return time.Time{} })
 	now := c.Now()
-	if share < *prev {
+	if share < prev.Peek() {
 		// The trail holds where the bar was, then drains.
-		*held = max(*held, *prev)
+		*held = max(*held, prev.Peek())
 		if now.Sub(*hit) > 450*time.Millisecond {
-			*held = *prev
+			*held = prev.Peek()
 		}
 		*hit = now
 	}
-	*prev = share
+	prev.Set(share)
 	trail := share
 	if wait := 450*time.Millisecond - now.Sub(*hit); wait > 0 {
 		trail = *held

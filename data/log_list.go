@@ -54,9 +54,9 @@ func LogList(label string, lines []LogLine, o LogListOptions) ui.Element {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.Local(root, "list", func() ui.ListState { return ui.ListState{FollowEnd: true, FollowAnimation: &ui.Smooth} })
-	seen := ui.Local(root, "seen", func() int { return 0 })
-	from := *seen
-	*seen = len(lines)
+	seen := ui.NewSignal[int](0)
+	from := seen.Peek()
+	seen.Set(len(lines))
 	root.Children(func() {
 		ui.List(list, len(lines), func(i int) {
 			l := lines[i]

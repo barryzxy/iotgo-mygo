@@ -17,9 +17,9 @@ import (
 // moved reports open turning on or off.
 func moved(root ui.Element, open bool, component string) (opened, closed bool) {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	was := ui.Local(root, "open", func() bool { return false })
-	opened, closed = open && !*was, !open && *was
-	*was = open
+	was := ui.NewSignal[bool](false)
+	opened, closed = open && !was.Peek(), !open && was.Peek()
+	was.Set(open)
 	if opened || closed {
 		kit.Log(component, "open", open)
 	}
@@ -261,11 +261,11 @@ func toned(t *ui.Theme, tone feedback.Tone) (s.Color, string) {
 func opening(root ui.Element, open bool) *ui.Handle {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	field := ui.Local(root, "field", func() ui.Handle { return ui.Handle{} })
-	asked := ui.Local(root, "asked", func() bool { return false })
-	if open && !*asked {
+	asked := ui.NewSignal[bool](false)
+	if open && !asked.Peek() {
 		// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
 		field.Focus()
 	}
-	*asked = open
+	asked.Set(open)
 	return field
 }

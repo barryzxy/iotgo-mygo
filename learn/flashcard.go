@@ -40,11 +40,11 @@ func Flashcard(front, back string, flipped *bool, o FlashcardOptions) ui.Element
 		width = 1
 	}
 	// The shown side turns over once the card is edge-on.
-	shown := ui.Local(b, "shown", func() bool { return *flipped })
-	if *shown != *flipped {
+	shown := ui.NewSignal[bool](*flipped)
+	if shown.Peek() != *flipped {
 		gone := c.Now().Sub(*flipAt)
 		if gone >= 180*time.Millisecond || c.Preferences().ReduceMotion {
-			*shown = *flipped
+			shown.Set(*flipped)
 		} else {
 			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(180*time.Millisecond - gone)
@@ -54,7 +54,7 @@ func Flashcard(front, back string, flipped *bool, o FlashcardOptions) ui.Element
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	hover := b.AnimateTo("hover", unit(b.Hovered()), ui.Snappy)
 	ink := s.Palette.Accent
-	if *shown {
+	if shown.Peek() {
 		ink = s.Palette.Success
 	}
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
@@ -63,12 +63,12 @@ func Flashcard(front, back string, flipped *bool, o FlashcardOptions) ui.Element
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(ink.Alpha(0.06), unit(*shown)) }, ui.Snappy).Get)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(ink, 0.5*unit(*shown)+0.3*hover) }, ui.Snappy).Get)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1 + 3*hover, Blur: 3 + 6*hover, Spread: 0, Color: s.Palette.Text.Alpha(0.06 + 0.05*hover)}))
+	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(ink.Alpha(0.06), unit(shown.Peek())) }, ui.Snappy).Get)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(ink, 0.5*unit(shown.Peek())+0.3*hover) }, ui.Snappy).Get)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1 + 3*hover, Blur: 3 + 6*hover, Spread: 0, Color: s.Palette.Text.Alpha(0.06 + 0.05*hover)}))
 	b.Children(func() {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key(*shown)
+		c.Key(shown.Peek())
 		side, body, mark := o.Question, front, "circle-help"
-		if *shown {
+		if shown.Peek() {
 			side, body, mark = o.Answer, back, "lightbulb"
 		}
 		// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

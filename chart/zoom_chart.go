@@ -60,23 +60,23 @@ func ZoomChart(label string, labels []string, series []Series, from, to *int, o 
 			Role(ui.RoleSlider).Label(o.Brush).Value(labels[a] + "–" + labels[b])
 		w := box.LayoutBounds().W
 		kit.Settle(box, []float32{w}, func() []float32 { return []float32{box.LayoutBounds().W} })
-		brush := ui.Local(box, "anchor", func() int { return -1 })
+		brush := ui.NewSignal[int](-1)
 		// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
 		x, _, _ := box.PointerPosition()
 		// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 		if _, _, held := box.Dragged(); held && w > 0 {
 			i := max(0, min(n-1, int(math.Round(float64(x/w*float32(n-1))))))
-			if *brush < 0 {
-				*brush = i
+			if brush.Peek() < 0 {
+				brush.Set(i)
 			}
-			lo, hi := min(*brush, i), max(*brush, i)
+			lo, hi := min(brush.Peek(), i), max(brush.Peek(), i)
 			if lo == hi {
 				hi = min(n-1, lo+1)
 				lo = hi - 1
 			}
 			set(lo, hi)
 		} else {
-			*brush = -1
+			brush.Set(-1)
 		}
 		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 		switch {

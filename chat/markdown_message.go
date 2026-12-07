@@ -25,13 +25,13 @@ func MarkdownMessage(m Message) ui.Element {
 	}
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	md := ui.Local(root, "md", func() *markdown.Options { return &markdown.Options{} })
-	anchor := ui.Local(root, "anchor", func() string { return "" })
+	anchor := ui.NewSignal[string]("")
 	left := ui.Local(root, "left", func() int { return 0 })
-	done := ui.Local(root, "done", func() bool { return false })
+	done := ui.NewSignal[bool](false)
 	(*md).OnLink = func(url string) {
 		switch {
 		case strings.HasPrefix(url, "#"):
-			*anchor = strings.ToLower(url[1:])
+			anchor.Set(strings.ToLower(url[1:]))
 			*left = 2
 			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(time.Millisecond)
@@ -73,7 +73,7 @@ func MarkdownMessage(m Message) ui.Element {
 	(*md).Block = func(d *parser.Document, i int) bool {
 		c := ui.Current()
 		b := d.Block(i)
-		if *anchor == "" || b.Kind != parser.Heading || b.Level < 1 || b.Level > 6 {
+		if anchor.Peek() == "" || b.Kind != parser.Heading || b.Level < 1 || b.Level > 6 {
 			return false
 		}
 		hs := th.Headings[b.Level-1]
@@ -94,8 +94,8 @@ func MarkdownMessage(m Message) ui.Element {
 				ui.Box().Style(s.Width(s.Fill), s.Height(1), s.Background(th.Rule))
 			}
 		})
-		if markdown.Slug(text) == *anchor && !*done {
-			*done = true
+		if markdown.Slug(text) == anchor.Peek() && !done.Peek() {
+			done.Set(true)
 			// TODO(mygo 1.0): .ScrollIntoView takes ui.ScrollIntoViewOptions{Align: …} in 1.0 (zero: as little as shows it) and returns nothing
 			h.ScrollIntoView()
 			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
@@ -105,14 +105,14 @@ func MarkdownMessage(m Message) ui.Element {
 	}
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
-	*done = false
+	done.Set(false)
 	out := root.Children(func() {
 		markdown.View(m.Text, *md)
 	})
-	if *anchor != "" {
+	if anchor.Peek() != "" {
 		*left--
 		if *left <= 0 {
-			*anchor = ""
+			anchor.Set("")
 			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(time.Millisecond)
 		}

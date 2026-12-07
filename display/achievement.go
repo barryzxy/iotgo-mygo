@@ -22,10 +22,10 @@ func Achievement(name, iconName string, unlocked bool) ui.Element {
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Padding(theme.InsetChip.Pad()), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border), s.Overflow(s.Clip))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	was := ui.Local(root, "was", func() bool { return unlocked })
+	was := ui.NewSignal[bool](unlocked)
 	run := ui.Local(root, "run", func() uint64 { return 0 })
-	if unlocked != *was {
-		*was = unlocked
+	if unlocked != was.Peek() {
+		was.Set(unlocked)
 		if unlocked {
 			(*run)++
 		}

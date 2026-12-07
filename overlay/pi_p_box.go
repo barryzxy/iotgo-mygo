@@ -32,7 +32,7 @@ func PiPBox(label string, corner *int, o PiPBoxOptions, content func()) ui.Eleme
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	drag := ui.Local(root, "drag", func() ui.Point { return ui.Point{} })
 	synced := ui.Local(root, "synced", func() [3]float32 { return [3]float32{-1} })
-	held := ui.Local(root, "held", func() bool { return false })
+	held := ui.NewSignal[bool](false)
 	area := root.LayoutBounds()
 	kit.Settle(root, []float32{area.W, area.H}, func() []float32 {
 		a := root.LayoutBounds()
@@ -59,7 +59,7 @@ func PiPBox(label string, corner *int, o PiPBoxOptions, content func()) ui.Eleme
 		return best
 	}
 	key := [3]float32{float32(*corner), room.W, room.H}
-	if !*held && key != *synced {
+	if !held.Peek() && key != *synced {
 		*drag, *synced = spot(*corner), key
 	}
 	land := func(i int) {
@@ -76,7 +76,7 @@ func PiPBox(label string, corner *int, o PiPBoxOptions, content func()) ui.Eleme
 		box.Draggable(drag, ui.DraggableOptions{Snap: nearest, Bounds: &room, Animation: ui.Bouncy}).Children(content)
 		// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 		if _, _, down := box.Dragged(); down {
-			*held = true
+			held.Set(true)
 		}
 		to := *corner
 		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
@@ -93,8 +93,8 @@ func PiPBox(label string, corner *int, o PiPBoxOptions, content func()) ui.Eleme
 		if to != *corner {
 			land(to)
 		}
-		if *held && kit.Resting(box) {
-			*held = false
+		if held.Peek() && kit.Resting(box) {
+			held.Set(false)
 			for i := range 4 {
 				if *drag == spot(i) && i != *corner {
 					land(i)

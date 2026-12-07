@@ -17,8 +17,8 @@ func RippleButton(label string) ui.Element {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	x := ui.Local(root, "x", func() float32 { return 0 })
 	y := ui.Local(root, "y", func() float32 { return 0 })
-	armed := ui.Local(root, "armed", func() bool { return false })
-	activated := ui.Local(root, "activated", func() bool { return false })
+	armed := ui.NewSignal[bool](false)
+	activated := ui.NewSignal[bool](false)
 	run := ui.Local(root, "run", func() uint64 { return 0 })
 	bounds := root.LayoutBounds()
 	kit.Settle(root, []float32{bounds.W, bounds.H}, func() []float32 {
@@ -30,18 +30,18 @@ func RippleButton(label string) ui.Element {
 		// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
 		switch ev.Kind {
 		case ui.InputPointerDown:
-			if ev.Button == 0 && !*armed {
-				*armed = true
+			if ev.Button == 0 && !armed.Peek() {
+				armed.Set(true)
 				*x, *y = ev.X, ev.Y
 				return true
 			}
 		case ui.InputPointerMove:
-			return *armed
+			return armed.Peek()
 		case ui.InputPointerUp:
-			if *armed {
-				*armed = false
+			if armed.Peek() {
+				armed.Set(false)
 				if ev.X >= 0 && ev.Y >= 0 && ev.X <= bounds.W && ev.Y <= bounds.H {
-					*activated = true
+					activated.Set(true)
 				}
 				return true
 			}
@@ -49,12 +49,12 @@ func RippleButton(label string) ui.Element {
 		return false
 	})
 	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-	if root.Clicked() || *activated {
-		if !*activated {
+	if root.Clicked() || activated.Peek() {
+		if !activated.Peek() {
 			*x, *y = bounds.W/2, bounds.H/2
 		}
-		*activated = false
-		*armed = false
+		activated.Set(false)
+		armed.Set(false)
 		(*run)++
 		sound.Play(sound.Tap)
 	}

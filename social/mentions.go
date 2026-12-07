@@ -35,7 +35,7 @@ func Mentions(text *string, users []User, selected *string, o MentionsOptions) u
 	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5))).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pendingCaret := ui.Local(root, "pendingCaret", func() int { return -1 })
+	pendingCaret := ui.NewSignal[int](-1)
 	// The caret outlives focus, which a suggestion click takes.
 	lastCaret := ui.Local(root, "lastCaret", func() int { return -1 })
 	root.Children(func() {
@@ -48,9 +48,9 @@ func Mentions(text *string, users []User, selected *string, o MentionsOptions) u
 		field.Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			in = ui.TextAreaBase(text).Placeholder(o.Placeholder).Lines(2, 4).Label(o.Placeholder).Style(s.Width(s.Fill), s.FontSize(t.Rem(0.9)))
-			if *pendingCaret >= 0 {
-				in.Focus().SetTextSelection(*pendingCaret, *pendingCaret)
-				*pendingCaret = -1
+			if pendingCaret.Peek() >= 0 {
+				in.Focus().SetTextSelection(pendingCaret.Peek(), pendingCaret.Peek())
+				pendingCaret.Set(-1)
 			}
 			in.OnChange(func() {
 				root.SetChanged()
@@ -103,8 +103,8 @@ func Mentions(text *string, users []User, selected *string, o MentionsOptions) u
 				b.OnClick(func() {
 					head := before[:at] + "@" + handle + " "
 					*text = head + strings.TrimLeft(after, " ")
-					*pendingCaret = utf8.RuneCountInString(head)
-					*lastCaret = *pendingCaret
+					pendingCaret.Set(utf8.RuneCountInString(head))
+					*lastCaret = pendingCaret.Peek()
 					*selected = user.ID
 					root.SetChanged()
 					sound.Play(sound.Select)

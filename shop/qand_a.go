@@ -37,7 +37,7 @@ func QandA(questions *[]Question, draft *string, o QandAOptions) (root, ask ui.E
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pending := ui.Local(root, "pending", func() string { return "" })
+	pending := ui.NewSignal[string]("")
 	mark := func(letter string, ink s.Color) {
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Width(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -101,7 +101,7 @@ func QandA(questions *[]Question, draft *string, o QandAOptions) (root, ask ui.E
 				if k.Key != ui.KeyEnter || strings.TrimSpace(k.Text()) == "" {
 					return false
 				}
-				*pending = strings.TrimSpace(k.Text())
+				pending.Set(strings.TrimSpace(k.Text()))
 				k.SetText("")
 				return true
 			})
@@ -118,8 +118,8 @@ func QandA(questions *[]Question, draft *string, o QandAOptions) (root, ask ui.E
 	in.OnChange(func() {
 		root.SetChanged()
 	})
-	if *pending != "" || ask.Clicked() {
-		text := *pending
+	if pending.Peek() != "" || ask.Clicked() {
+		text := pending.Peek()
 		if text == "" {
 			text = strings.TrimSpace(*draft)
 		}
@@ -131,7 +131,7 @@ func QandA(questions *[]Question, draft *string, o QandAOptions) (root, ask ui.E
 			sound.Play(sound.Send)
 			kit.Log("QandA", "asked", "runes", utf8.RuneCountInString(text))
 		}
-		*pending = ""
+		pending.Set("")
 	}
 	return root, ask
 }

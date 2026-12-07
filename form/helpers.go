@@ -98,17 +98,17 @@ func entry(label, problem string, build func() ui.Element) ui.Element {
 	c := ui.Current()
 	box := ui.Column().Style(style.Width(style.Fill))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	left := ui.Local(box, "left", func() bool { return false })
-	was := ui.Local(box, "focused", func() bool { return false })
+	left := ui.NewSignal[bool](false)
+	was := ui.NewSignal[bool](false)
 	return box.Children(func() {
-		FieldGroup(label, FieldGroupOptions{Error: when(*left, problem)}, func() {
+		FieldGroup(label, FieldGroupOptions{Error: when(left.Peek(), problem)}, func() {
 			in := build()
-			if *was && !in.Focused() && !*left {
-				*left = true
+			if was.Peek() && !in.Focused() && !left.Peek() {
+				left.Set(true)
 				// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
 				c.AnimationFrame()
 			}
-			*was = in.Focused()
+			was.Set(in.Focused())
 		})
 	})
 }

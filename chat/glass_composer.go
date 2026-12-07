@@ -58,7 +58,7 @@ func GlassComposer(l *FloatingConversationState, draft *string, onSend func(text
 	root := ui.Column().Style(s.Width(s.Fill), s.MinWidth(0), s.NoShrink(true))
 	blank := strings.TrimSpace(*draft) == ""
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pending := ui.Local(root, "pending", func() string { return "" })
+	pending := ui.NewSignal[string]("")
 	var stop, send ui.Element
 	root.Children(func() {
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -74,7 +74,7 @@ func GlassComposer(l *FloatingConversationState, draft *string, onSend func(text
 						return false
 					}
 					if text := strings.TrimSpace(k.Text()); text != "" {
-						*pending = text
+						pending.Set(text)
 						k.SetText("")
 					}
 					return true
@@ -130,12 +130,12 @@ func GlassComposer(l *FloatingConversationState, draft *string, onSend func(text
 		kit.Log("GlassComposer", "stopped")
 	})
 	send.OnClick(func() {
-		*pending = strings.TrimSpace(*draft)
+		pending.Set(strings.TrimSpace(*draft))
 		*draft = ""
 		root.SetChanged()
 	})
-	if text := *pending; text != "" {
-		*pending = ""
+	if text := pending.Peek(); text != "" {
+		pending.Set("")
 		onSend(text)
 		root.SetChanged()
 		sound.Play(sound.Send)

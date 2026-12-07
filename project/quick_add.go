@@ -31,8 +31,8 @@ func QuickAdd(title *string, due *time.Time, created *bool, o QuickAddOptions) (
 	// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = card().Style(s.Gap(t.Space(2)), s.Padding(t.Space(2.5)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pending := ui.Local(root, "pending", func() bool { return false })
-	note := ui.Local(root, "note", func() string { return "" })
+	pending := ui.NewSignal[bool](false)
+	note := ui.NewSignal[string]("")
 	parsed := parseQuickDue(c.Now(), *title)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -48,7 +48,7 @@ func QuickAdd(title *string, due *time.Time, created *bool, o QuickAddOptions) (
 					if k.Key != ui.KeyEnter || strings.TrimSpace(k.Text()) == "" {
 						return false
 					}
-					*pending = true
+					pending.Set(true)
 					return true
 				})
 				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
@@ -56,7 +56,7 @@ func QuickAdd(title *string, due *time.Time, created *bool, o QuickAddOptions) (
 				field.Style(s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(in.Focused())) }, ui.Snappy).Get))
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 				in.OnChange(func() {
-					*note = ""
+					note.Set("")
 					root.SetChanged()
 				})
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
@@ -90,7 +90,7 @@ func QuickAdd(title *string, due *time.Time, created *bool, o QuickAddOptions) (
 			})
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if *note != "" {
+		if note.Peek() != "" {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(0, t.Space(1)), s.TextColor(s.Palette.Success))
@@ -98,19 +98,19 @@ func QuickAdd(title *string, due *time.Time, created *bool, o QuickAddOptions) (
 			kit.Arrive(row, s.Transform{Y: t.Space(1)}, 0).Children(func() {
 				glyph("circle-check", 14)
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Text(*note).Style(s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+				ui.Text(note.Peek()).Style(s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			})
 		}
 	})
-	if *pending || add.Clicked() {
-		*pending = false
+	if pending.Peek() || add.Clicked() {
+		pending.Set(false)
 		*due = parseQuickDue(c.Now(), *title)
 		*created = true
 		when := o.NoDue
 		if !due.IsZero() {
 			when = fmt.Sprintf(o.Due, due.Format(o.DateFormat))
 		}
-		*note = fmt.Sprintf(o.Added, when)
+		note.Set(fmt.Sprintf(o.Added, when))
 		add.SetChanged()
 		root.SetChanged()
 		sound.Play(sound.Pop)

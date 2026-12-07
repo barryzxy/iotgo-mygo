@@ -28,8 +28,8 @@ func TokenField(tags *[]string, draft *string, o TokenFieldOptions) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pending := ui.Local(root, "pending", func() int { return 0 })
-	pendingText := ui.Local(root, "pendingText", func() string { return "" })
+	pending := ui.NewSignal[int](0)
+	pendingText := ui.NewSignal[string]("")
 	add := func(text string) {
 		tag := strings.TrimSpace(text)
 		if tag == "" {
@@ -73,24 +73,24 @@ func TokenField(tags *[]string, draft *string, o TokenFieldOptions) ui.Element {
 		in.OnTextKey(func(k ui.TextKey) bool {
 			switch {
 			case k.Key == ui.KeyEnter:
-				*pendingText = k.Text()
+				pendingText.Set(k.Text())
 				k.SetText("")
-				*pending = 1
+				pending.Set(1)
 				return true
 			case k.Key == ui.KeyBackspace && k.Text() == "":
-				*pending = 2
+				pending.Set(2)
 				return true
 			default:
 				return false
 			}
 		})
-		if *pending == 1 {
-			add(*pendingText)
-			*pendingText = ""
-		} else if *pending == 2 {
+		if pending.Peek() == 1 {
+			add(pendingText.Peek())
+			pendingText.Set("")
+		} else if pending.Peek() == 2 {
 			remove()
 		}
-		*pending = 0
+		pending.Set(0)
 		if changed(root, in) && strings.HasSuffix(*draft, ",") {
 			add(strings.TrimSuffix(*draft, ","))
 		}

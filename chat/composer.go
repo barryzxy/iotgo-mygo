@@ -33,7 +33,7 @@ func Composer(draft *string, onSend func(text string), o ComposerOptions) (root,
 		Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pending := ui.Local(root, "pending", func() string { return "" })
+	pending := ui.NewSignal[string]("")
 	blank := strings.TrimSpace(*draft) == ""
 	root.Children(func() {
 		attach = round(o.Attach, "paperclip")
@@ -43,7 +43,7 @@ func Composer(draft *string, onSend func(text string), o ComposerOptions) (root,
 				return false
 			}
 			if text := strings.TrimSpace(k.Text()); text != "" {
-				*pending = text
+				pending.Set(text)
 				k.SetText("")
 			}
 			return true
@@ -60,8 +60,8 @@ func Composer(draft *string, onSend func(text string), o ComposerOptions) (root,
 	kit.Click(attach, sound.Tap, func() {
 		kit.Log("Composer", "attach")
 	})
-	text := *pending
-	*pending = ""
+	text := pending.Peek()
+	pending.Set("")
 	if text == "" && !blank && send.Clicked() {
 		text = strings.TrimSpace(*draft)
 		*draft = ""

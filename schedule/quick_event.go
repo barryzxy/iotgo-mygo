@@ -29,7 +29,7 @@ func QuickEvent(title *string, created *bool, o QuickEventOptions) (root, create
 	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = card().Style(s.Gap(t.Space(2)), s.Padding(t.Space(3)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pending := ui.Local(root, "pending", func() bool { return false })
+	pending := ui.NewSignal[bool](false)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -42,7 +42,7 @@ func QuickEvent(title *string, created *bool, o QuickEventOptions) (root, create
 				if k.Key != ui.KeyEnter || strings.TrimSpace(k.Text()) == "" {
 					return false
 				}
-				*pending = true
+				pending.Set(true)
 				return true
 			})
 			// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
@@ -80,8 +80,8 @@ func QuickEvent(title *string, created *bool, o QuickEventOptions) (root, create
 			ui.Text(text).Style(s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 		})
 	})
-	if *pending || create.Clicked() {
-		*pending = false
+	if pending.Peek() || create.Clicked() {
+		pending.Set(false)
 		*created = true
 		create.SetChanged()
 		root.SetChanged()

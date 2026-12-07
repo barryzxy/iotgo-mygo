@@ -22,14 +22,14 @@ func AlphaSlider(label string, value *style.Color) ui.Element {
 	// TODO(mygo 1.0): .PaddingX(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingX(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	s := ui.SliderBase(&a, 0, 1, ui.SliderOptions{Step: 0.01}).Label(label).Style(style.Width(t.Space(64)), style.Height(t.Space(6)), style.Padding(0, pad, 0, pad))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	step := ui.Local(s, "step", func() int { return int(value.A) / 13 })
+	step := ui.NewSignal[int](int(value.A) / 13)
 	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 	_, _, held := s.Dragged()
 	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 	s.OnChange(func() {
 		value.A = uint8(a*255 + 0.5)
-		if n := int(value.A) / 13; !held || n != *step {
-			*step = n
+		if n := int(value.A) / 13; !held || n != step.Peek() {
+			step.Set(n)
 			sound.Play(sound.Tick)
 			kit.Log("AlphaSlider", "moved", "step", n)
 		}

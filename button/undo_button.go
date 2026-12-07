@@ -28,11 +28,11 @@ func UndoButton(label string, o UndoButtonOptions) ui.Element {
 
 	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	done := ui.Local(root, "done", func() bool { return false })
+	done := ui.NewSignal[bool](false)
 	started := ui.Local(root, "started", func() time.Time { return c.Now() })
-	root.Disabled(*done)
+	root.Disabled(done.Peek())
 	progress := float32(0)
-	if !*done {
+	if !done.Peek() {
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 		progress = root.Keyframes("drain", []ui.Keyframe{{Value: 1}, {At: o.Duration, Value: 0, Ease: ui.Linear}})
 		if remaining := o.Duration - c.Now().Sub(*started); remaining > 0 {
@@ -42,12 +42,12 @@ func UndoButton(label string, o UndoButtonOptions) ui.Element {
 	}
 	// TODO(mygo 1.0): this handler changes *done, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	root.OnClick(func() {
-		*done = true
+		done.Set(true)
 		sound.Play(sound.Close)
 		kit.Log("UndoButton", "undone")
 	})
-	if !*done && c.Now().Sub(*started) >= o.Duration {
-		*done = true
+	if !done.Peek() && c.Now().Sub(*started) >= o.Duration {
+		done.Set(true)
 		root.SetChanged()
 		kit.Log("UndoButton", "committed")
 	}

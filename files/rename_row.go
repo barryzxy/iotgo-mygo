@@ -28,7 +28,7 @@ func RenameRow(name *string) ui.Element {
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	last := ui.Local(root, "last", func() string { return *name })
+	last := ui.NewSignal[string](*name)
 	saved := ui.Local(root, "saved", func() time.Time { return time.Time{} })
 	glow := c.Now().Sub(*saved) < flash
 	if glow {
@@ -44,17 +44,17 @@ func RenameRow(name *string) ui.Element {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if edit.Changed() {
 			if strings.TrimSpace(*name) == "" {
-				*name = *last
+				*name = last.Peek()
 				kit.Log("RenameRow", "empty rejected")
 			} else {
-				*last = *name
+				last.Set(*name)
 				*saved = c.Now()
 				root.SetChanged()
 				sound.Play(sound.Success)
 				kit.Log("RenameRow", "renamed", "runes", utf8.RuneCountInString(*name))
 			}
 		} else {
-			*last = *name
+			last.Set(*name)
 		}
 		mark := ui.Icon(icon.Must("pencil")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
 		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state

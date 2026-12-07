@@ -282,14 +282,14 @@ func flash(e ui.Element, run int) float32 {
 // struck reports a pointer press on e, once per press.
 func struck(e ui.Element) bool {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	hit := ui.Local(e, "struck", func() bool { return false })
+	hit := ui.NewSignal[bool](false)
 	e.HandleInput(func(ev ui.InputEvent) bool {
 		if ev.Kind == ui.InputPointerDown && ev.Button == 0 {
-			*hit = true
+			hit.Set(true)
 		}
 		return false
 	})
-	was := *hit
-	*hit = false
+	was := hit.Peek()
+	hit.Set(false)
 	return was
 }

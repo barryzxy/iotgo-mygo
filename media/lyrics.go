@@ -42,7 +42,7 @@ func Lyrics(label string, lines []Line, pos time.Duration, o LyricsOptions) ui.E
 	// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.ScrollView().Style(s.Width(s.Fill), s.Height(o.Height)).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	last := ui.Local(root, "line", func() int { return -2 })
+	last := ui.NewSignal[int](-2)
 	var lit ui.Element
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -74,8 +74,8 @@ func Lyrics(label string, lines []Line, pos time.Duration, o LyricsOptions) ui.E
 			}
 		})
 	})
-	if now != *last {
-		*last = now
+	if now != last.Peek() {
+		last.Set(now)
 		if now >= 0 {
 			lit.ScrollIntoView()
 		}

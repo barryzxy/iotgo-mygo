@@ -31,12 +31,12 @@ func ErrorOverlay(title, detail string, open *bool, o ErrorOverlayOptions, conte
 	t := c.Theme()
 	root := ui.Box().Style(s.Width(s.Fill), s.Overflow(s.Clip), s.Radius(t.Radius))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	height := ui.Local(root, "height", func() float32 { return 0 })
+	height := ui.NewSignal[float32](0)
 	if !*open {
-		*height = 0
+		height.Set(0)
 	}
 	// TODO(mygo 1.0): .MinHeight is an attribute now: put s.MinHeight(…) in the element's Style, given a signal or a function of the state
-	root.Style(s.MinHeight(*height + t.Space(4)))
+	root.Style(s.MinHeight(height.Peek() + t.Space(4)))
 	var shut ui.Element
 	root.Children(func() {
 		// Content gets its own scope beside the overlay's keys.
@@ -90,9 +90,9 @@ func ErrorOverlay(title, detail string, open *bool, o ErrorOverlayOptions, conte
 			}
 		})
 		// The root settles: the panel's exit copy outlives this pass.
-		kit.Settle(root, []float32{*height}, func() []float32 { return []float32{panel.LayoutBounds().H} })
+		kit.Settle(root, []float32{height.Peek()}, func() []float32 { return []float32{panel.LayoutBounds().H} })
 		if h := panel.LayoutBounds().H; h > 0 {
-			*height = h
+			height.Set(h)
 		}
 	})
 	shut.OnClick(func() {

@@ -39,7 +39,7 @@ func Lock(name string, locked *bool, o LockOptions) ui.Element {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	since := ui.Local(root, "since", func() time.Time { return time.Time{} })
 	presses := ui.Local(root, "presses", func() int { return 0 })
-	held := ui.Local(root, "held", func() bool { return false })
+	held := ui.NewSignal[bool](false)
 	done := ui.Local(root, "done", func() bool { return false })
 	root.Children(func() {
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.92)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -56,11 +56,11 @@ func Lock(name string, locked *bool, o LockOptions) ui.Element {
 		_, _, down := b.Dragged()
 		// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
 		pressed := b.Pressed()
-		if down && !*held {
+		if down && !held.Peek() {
 			*since, *done = now, false
 			*presses++
 		}
-		*held = down
+		held.Set(down)
 		if down && !pressed {
 			*done = true
 		}

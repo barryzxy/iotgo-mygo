@@ -30,7 +30,7 @@ func SheetStack(titles []string, depth *int, page func(i int), o SheetStackOptio
 	t := c.Theme()
 	root := ui.Box()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	last := ui.Local(root, "depth", func() int { return 0 })
+	last := ui.NewSignal[int](0)
 	pop := func() {
 		*depth--
 		root.SetChanged()
@@ -65,13 +65,13 @@ func SheetStack(titles []string, depth *int, page func(i int), o SheetStackOptio
 		})
 	}
 	switch {
-	case *depth > *last:
+	case *depth > last.Peek():
 		sound.Play(sound.Open)
 		kit.Log("SheetStack", "depth", "count", *depth)
-	case *depth < *last:
+	case *depth < last.Peek():
 		sound.Play(sound.Close)
 		kit.Log("SheetStack", "depth", "count", *depth)
 	}
-	*last = *depth
+	last.Set(*depth)
 	return root
 }

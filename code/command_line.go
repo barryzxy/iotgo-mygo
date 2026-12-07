@@ -48,12 +48,12 @@ func CommandLine(label string, history []Command, draft *string, onRun func(cmd 
 	// TODO(mygo 1.0): .TextColor(fg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(bg), s.TextColor(fg), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)})).Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pending := ui.Local(root, "pending", func() string { return "" })
+	pending := ui.NewSignal[string]("")
 	recall := ui.Local(root, "recall", func() int { return -1 })
 	if *recall >= len(history) {
 		*recall = len(history) - 1
 	}
-	moved := ui.Local(root, "moved", func() bool { return false })
+	moved := ui.NewSignal[bool](false)
 	blank := strings.TrimSpace(*draft) == ""
 	root.Children(func() {
 		termChrome(label, fg)
@@ -88,25 +88,25 @@ func CommandLine(label string, history []Command, draft *string, onRun func(cmd 
 				switch {
 				case k.Key == ui.KeyEnter && k.Mods == 0:
 					if text := strings.TrimSpace(k.Text()); text != "" {
-						*pending = text
+						pending.Set(text)
 						k.SetText("")
 					}
 					return true
 				case k.Key == ui.KeyUp && k.Mods == 0 && len(history) > 0:
 					if *recall < len(history)-1 {
 						*recall++
-						*moved = true
+						moved.Set(true)
 						k.SetText(history[len(history)-1-*recall].Text)
 					}
 					return true
 				case k.Key == ui.KeyDown && k.Mods == 0:
 					if *recall > 0 {
 						*recall--
-						*moved = true
+						moved.Set(true)
 						k.SetText(history[len(history)-1-*recall].Text)
 					} else if *recall == 0 {
 						*recall = -1
-						*moved = true
+						moved.Set(true)
 						k.SetText("")
 					}
 					return true
@@ -117,14 +117,14 @@ func CommandLine(label string, history []Command, draft *string, onRun func(cmd 
 			send.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(send.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).Children(func() { ui.Icon(icon.Must("play")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
 		}).Key("prompt")
 	})
-	if *moved {
-		*moved = false
+	if moved.Peek() {
+		moved.Set(false)
 		root.SetChanged()
 		sound.Play(sound.Tick)
 		kit.Log("CommandLine", "recalled")
 	}
-	text := *pending
-	*pending = ""
+	text := pending.Peek()
+	pending.Set("")
 	if text == "" && !blank && send.Clicked() {
 		text = strings.TrimSpace(*draft)
 		*draft = ""

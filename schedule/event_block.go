@@ -26,15 +26,15 @@ func EventBlock(event *Event) ui.Element {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	dragY := ui.Local(root, "dragY", func() float32 { return 0 })
 	visualY := ui.Local(root, "visualY", func() float32 { return 0 })
-	moved := ui.Local(root, "moved", func() bool { return false })
-	held := ui.Local(root, "held", func() bool { return false })
+	moved := ui.NewSignal[bool](false)
+	held := ui.NewSignal[bool](false)
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-	root.AnimatePose(s.Transform{Y: *visualY, Scale: 1 + 0.02*unit(*held)}, ui.Snappy)
+	root.AnimatePose(s.Transform{Y: *visualY, Scale: 1 + 0.02*unit(held.Peek())}, ui.Snappy)
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.14).Mix(ink.Alpha(0.24), unit(*held || root.Hovered())) }, ui.Snappy).Get))
-	if *held {
+	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.14).Mix(ink.Alpha(0.24), unit(held.Peek() || root.Hovered())) }, ui.Snappy).Get))
+	if held.Peek() {
 		// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
 		root.Style(s.Shadow(s.BoxShadow{X: 0, Y: 6, Blur: 16, Spread: 0, Color: kit.Shade(0.14)}))
 	}
@@ -58,7 +58,7 @@ func EventBlock(event *Event) ui.Element {
 	})
 	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 	_, dy, drag := root.Dragged()
-	*held = drag
+	held.Set(drag)
 	if drag {
 		*dragY += dy
 		*visualY += dy
@@ -67,14 +67,14 @@ func EventBlock(event *Event) ui.Element {
 			delta := time.Duration(steps) * time.Hour
 			event.Start, event.End = event.Start.Add(delta), event.End.Add(delta)
 			*dragY -= float32(steps) * t.Space(12)
-			*moved = true
+			moved.Set(true)
 			root.SetChanged()
 		}
 	} else {
 		*dragY = 0
 		*visualY = 0
-		if *moved {
-			*moved = false
+		if moved.Peek() {
+			moved.Set(false)
 			sound.Play(sound.Drop)
 			kit.Log("EventBlock", "moved", "start", event.Start.Format("15:04"))
 		}

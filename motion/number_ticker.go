@@ -32,21 +32,21 @@ func NumberTicker(value float64, o NumberTickerOptions) ui.Element {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	from := ui.Local(root, "from", func() float64 { return o.From })
 	to := ui.Local(root, "to", func() float64 { return value })
-	shown := ui.Local(root, "shown", func() float64 { return o.From })
+	shown := ui.NewSignal[float64](o.From)
 	if value != *to {
-		*from, *to = *shown, value
+		*from, *to = shown.Peek(), value
 	}
 	return root.Children(func() {
 		w := ui.Box().Key(*to)
-		*shown = *to
+		shown.Set(*to)
 		if *from != *to {
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 			if k := w.Keyframes("crychic.count", count); k < 1 {
-				*shown = *from + (*to-*from)*float64(k)
+				shown.Set(*from + (*to-*from)*float64(k))
 			}
 		}
 		w.Children(func() {
-			ui.Text(renderNumber(o.Format, *shown, o.Group)).Style(style.FontFeatures("tnum")).
+			ui.Text(renderNumber(o.Format, shown.Peek(), o.Group)).Style(style.FontFeatures("tnum")).
 				Label(renderNumber(o.Format, *to, o.Group))
 		})
 	})

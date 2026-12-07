@@ -35,7 +35,7 @@ func ChangePassword(value *PasswordChange, o ChangePasswordOptions) (root, submi
 	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5))).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	done := ui.Local(root, "done", func() bool { return false })
+	done := ui.NewSignal[bool](false)
 	root.Children(func() {
 		head("lock-keyhole", o.Title, "")
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -44,7 +44,7 @@ func ChangePassword(value *PasswordChange, o ChangePasswordOptions) (root, submi
 			newPassword := field(o.New, "lock-keyhole", &value.New, true)
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if current.Changed() || newPassword.Changed() {
-				*done = false
+				done.Set(false)
 				root.SetChanged()
 			}
 		})
@@ -75,12 +75,12 @@ func ChangePassword(value *PasswordChange, o ChangePasswordOptions) (root, submi
 		})
 		valid := value.Current != "" && long && different
 		submit = primary(o.Submit, "").Style(s.Width(s.Fill)).Disabled(!valid)
-		if *done {
+		if done.Peek() {
 			note("circle-check", o.Changed, s.Palette.Success).Key("done")
 		}
 		submit.OnClick(func() {
 			if valid {
-				*done = true
+				done.Set(true)
 				submit.SetChanged()
 				root.SetChanged()
 				sound.Play(sound.Success)

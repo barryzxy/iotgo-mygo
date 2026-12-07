@@ -25,7 +25,7 @@ func Wheel(label string, items []string, selected *int) ui.Element {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	off := ui.Local(root, "off", func() ui.Point { return ui.Point{Y: -float32(*selected) * row} })
 	last := ui.Local(root, "last", func() int { return *selected })
-	tick := ui.Local(root, "tick", func() int { return *selected })
+	tick := ui.NewSignal[int](*selected)
 	user := ui.Local(root, "user", func() bool { return false })
 	spin := ui.Local(root, "spin", func() float32 { return 0 })
 	// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
@@ -74,8 +74,8 @@ func Wheel(label string, items []string, selected *int) ui.Element {
 		shown := col.DragOffset().Y
 		// TODO(mygo 1.0): Dragging() is gone: use .OnDragging(func(bool) { … })
 		*user = *user || col.Dragging()
-		if i := at(shown); i != *tick {
-			*tick = i
+		if i := at(shown); i != tick.Peek() {
+			tick.Set(i)
 			if *user {
 				sound.Play(sound.Tick)
 			}

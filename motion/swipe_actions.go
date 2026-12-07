@@ -29,9 +29,9 @@ func SwipeActions(actions []string, chosen *int, content func()) ui.Element {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	drag := ui.Local(root, "drag", func() ui.Point { return ui.Point{} })
 	shut := ui.Local(root, "shut", func() bool { return true })
-	was := ui.Local(root, "open", func() float32 { return open })
-	if *was != open {
-		*was = open
+	was := ui.NewSignal[float32](open)
+	if was.Peek() != open {
+		was.Set(open)
 		if !*shut {
 			*drag = ui.Point{X: open}
 		}

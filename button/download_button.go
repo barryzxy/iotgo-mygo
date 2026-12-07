@@ -20,11 +20,11 @@ func progressButton(label string, progress float64) ui.Element {
 	t := c.Theme()
 	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface), s.Overflow(s.Clip))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	done := ui.Local(root, "done", func() bool { return false })
+	done := ui.NewSignal[bool](false)
 	if progress < 1 {
-		*done = false
-	} else if !*done {
-		*done = true
+		done.Set(false)
+	} else if !done.Peek() {
+		done.Set(true)
 		sound.Play(sound.Success)
 	}
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)

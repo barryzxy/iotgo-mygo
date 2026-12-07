@@ -42,7 +42,7 @@ func Dock(apps []DockApp, opened *string) ui.Element {
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(4)}, 0)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	hover := ui.Local(root, "hover", func() int { return -1 })
+	hover := ui.NewSignal[int](-1)
 	root.Children(func() {
 		now := -1
 		for i, a := range apps {
@@ -52,8 +52,8 @@ func Dock(apps []DockApp, opened *string) ui.Element {
 				now = i
 			}
 			target := float32(1)
-			if *hover >= 0 {
-				switch d := max(i-*hover, *hover-i); d {
+			if hover.Peek() >= 0 {
+				switch d := max(i-hover.Peek(), hover.Peek()-i); d {
 				case 0:
 					target = 1.35
 				case 1:
@@ -97,8 +97,8 @@ func Dock(apps []DockApp, opened *string) ui.Element {
 				kit.Log("Dock", "opened", "index", i)
 			})
 		}
-		if now != *hover {
-			*hover = now
+		if now != hover.Peek() {
+			hover.Set(now)
 			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(time.Millisecond)
 		}

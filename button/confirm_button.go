@@ -24,11 +24,11 @@ func ConfirmButton(label string, o ConfirmButtonOptions) ui.Element {
 
 	b := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Size: true}))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	armed := ui.Local(b, "armed", func() bool { return false })
+	armed := ui.NewSignal[bool](false)
 	until := ui.Local(b, "until", func() time.Time { return time.Time{} })
-	if *armed {
+	if armed.Peek() {
 		if !c.Now().Before(*until) {
-			*armed = false
+			armed.Set(false)
 			kit.Log("ConfirmButton", "disarmed")
 		} else {
 			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
@@ -38,13 +38,13 @@ func ConfirmButton(label string, o ConfirmButtonOptions) ui.Element {
 	}
 	// TODO(mygo 1.0): this handler changes *armed, *until, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	b.OnClick(func() {
-		if *armed {
-			*armed = false
+		if armed.Peek() {
+			armed.Set(false)
 			sound.Play(sound.Delete)
 			b.SetChanged()
 			kit.Log("ConfirmButton", "confirmed")
 		} else {
-			*armed = true
+			armed.Set(true)
 			*until = c.Now().Add(3 * time.Second)
 			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(3 * time.Second)
@@ -53,7 +53,7 @@ func ConfirmButton(label string, o ConfirmButtonOptions) ui.Element {
 		}
 	})
 	bg, fg, text := s.Palette.Surface, s.Palette.Text, label
-	if *armed {
+	if armed.Peek() {
 		bg, fg, text = s.Palette.Danger, s.Palette.AccentText, o.Prompt
 	}
 	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state

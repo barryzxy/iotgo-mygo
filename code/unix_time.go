@@ -46,16 +46,16 @@ func UnixTime(label string, epoch *int64, o UnixTimeOptions) (root, now ui.Eleme
 	last := ui.Local(root, "last", func() int64 { return *epoch })
 	epochText := ui.Local(root, "epochText", func() string { return strconv.FormatInt(*epoch, 10) })
 	dateText := ui.Local(root, "dateText", func() string { return timeUnix(*epoch, layout) })
-	bad := ui.Local(root, "bad", func() string { return "" })
+	bad := ui.NewSignal[string]("")
 	if *epoch != *last {
 		*last = *epoch
 		*epochText = strconv.FormatInt(*epoch, 10)
 		*dateText = timeUnix(*epoch, layout)
-		*bad = ""
+		bad.Set("")
 	}
 	set := func(v int64, event string) {
 		*epoch, *last = v, v
-		*bad = ""
+		bad.Set("")
 		root.SetChanged()
 		sound.Play(sound.Tick)
 		kit.Log("UnixTime", event)
@@ -73,7 +73,7 @@ func UnixTime(label string, epoch *int64, o UnixTimeOptions) (root, now ui.Eleme
 						// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 						if ui.TextInput(epochText).Label(o.Epoch).Style(style.Font("monospace"), style.Width(style.Fill)).Changed() {
 							if v, err := strconv.ParseInt(strings.TrimSpace(*epochText), 10, 64); err != nil {
-								*bad = o.BadNumber
+								bad.Set(o.BadNumber)
 								root.SetChanged()
 							} else {
 								*dateText = timeUnix(v, layout)
@@ -88,7 +88,7 @@ func UnixTime(label string, epoch *int64, o UnixTimeOptions) (root, now ui.Eleme
 						// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 						if ui.TextInput(dateText).Label(o.Date).Style(style.Font("monospace"), style.Width(style.Fill)).Changed() {
 							if v, err := parseTime(layout, strings.TrimSpace(*dateText)); err != nil {
-								*bad = o.BadDate
+								bad.Set(o.BadDate)
 								root.SetChanged()
 							} else {
 								*epochText = strconv.FormatInt(v, 10)
@@ -99,13 +99,13 @@ func UnixTime(label string, epoch *int64, o UnixTimeOptions) (root, now ui.Eleme
 				})
 			})
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if *bad != "" {
+			if bad.Peek() != "" {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				ui.Row().Key("bad").Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Transition(kit.Enter).Children(func() {
 					ui.Icon(icon.Must("circle-x")).Style(style.Width(theme.IconSizeSmallPx), style.Height(theme.IconSizeSmallPx)).Style(style.TextColor(style.Palette.Danger))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Text(*bad).Style(style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.Danger))
+					ui.Text(bad.Peek()).Style(style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.Danger))
 				})
 				return
 			}

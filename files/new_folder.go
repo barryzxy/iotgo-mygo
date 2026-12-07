@@ -34,7 +34,7 @@ func NewFolder(name *string, o NewFolderOptions) (root, create ui.Element) {
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, style.Transform{Y: t.Space(1)}, 0)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pending := ui.Local(root, "pending", func() bool { return false })
+	pending := ui.NewSignal[bool](false)
 	valid := func() bool {
 		s := strings.TrimSpace(*name)
 		return s != "" && !strings.ContainsAny(s, `/\`)
@@ -52,7 +52,7 @@ func NewFolder(name *string, o NewFolderOptions) (root, create ui.Element) {
 				if k.Key != ui.KeyEnter || k.Mods != 0 {
 					return false
 				}
-				*pending = true
+				pending.Set(true)
 				return true
 			})
 			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
@@ -76,8 +76,8 @@ func NewFolder(name *string, o NewFolderOptions) (root, create ui.Element) {
 			})
 		}
 	})
-	submit := *pending || create.Clicked()
-	*pending = false
+	submit := pending.Peek() || create.Clicked()
+	pending.Set(false)
 	if submit && valid() {
 		create.SetChanged()
 		root.SetChanged()

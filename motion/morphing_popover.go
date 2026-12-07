@@ -60,9 +60,9 @@ func MorphingPopover(open *bool, triggerLabel string, content func(), o Morphing
 
 	ui.PopoverBase(trigger, state, func(panel ui.Element) {
 		// Prime the spring at zero on the first frame so it morphs in.
-		st := ui.Local(panel, "crychic.mpop.init", func() bool { return false })
-		if !*st {
-			*st = true
+		st := ui.NewSignal[bool](false)
+		if !st.Peek() {
+			st.Set(true)
 			panel.Jump("crychic.mpop.p", 0)
 		}
 		p := float32(1)
@@ -83,9 +83,9 @@ func MorphingPopover(open *bool, triggerLabel string, content func(), o Morphing
 	})
 	// The tap, the host and a dismissal all land on this one flag, so the
 	// chime rides the edge instead of any single way of moving it.
-	was := ui.Local(trigger, "crychic.mpop.was", func() bool { return false })
-	if *was != *state {
-		*was = *state
+	was := ui.NewSignal[bool](false)
+	if was.Peek() != *state {
+		was.Set(*state)
 		if *state {
 			sound.Play(sound.Open)
 		} else {

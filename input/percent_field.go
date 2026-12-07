@@ -21,7 +21,7 @@ func PercentField(label string, value *float64) ui.Element {
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	text := ui.Local(root, "text", func() string { return strconv.FormatFloat(*value, 'f', -1, 64) })
-	step := ui.Local(root, "step", func() int { return 0 })
+	step := ui.NewSignal[int](0)
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
 		row := ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
@@ -30,11 +30,11 @@ func PercentField(label string, value *float64) ui.Element {
 			in := ui.TextInputBase(text).Style(s.Grow(1), s.Padding(t.Space(2), 0, t.Space(2), t.Space(3))).Label(label)
 			in.OnTextKey(func(k ui.TextKey) bool {
 				if k.Key == ui.KeyUp {
-					*step = 1
+					step.Set(1)
 					return true
 				}
 				if k.Key == ui.KeyDown {
-					*step = -1
+					step.Set(-1)
 					return true
 				}
 				return false
@@ -51,9 +51,9 @@ func PercentField(label string, value *float64) ui.Element {
 					}
 				}
 			}
-			if *step != 0 {
-				next := min(100, max(0, *value+float64(*step)))
-				*step = 0
+			if step.Peek() != 0 {
+				next := min(100, max(0, *value+float64(step.Peek())))
+				step.Set(0)
 				if next != *value {
 					*value = next
 					*text = strconv.FormatFloat(*value, 'f', -1, 64)

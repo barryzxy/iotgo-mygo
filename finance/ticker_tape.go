@@ -30,12 +30,12 @@ func TickerTape(items []TickerItem, currency string) ui.Element {
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 	phase := root.Loop("tape", 12*time.Second, ui.Linear)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	cycle := ui.Local(root, "cycle", func() float32 { return 0 })
+	cycle := ui.NewSignal[float32](0)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		row := ui.Row().Style(s.Gap(t.Space(6)), s.Align(s.Center), s.Padding(0, t.Space(3)), s.Height(s.Fill)).Style(s.Translate(-float32(phase)*(*cycle), 0))
+		row := ui.Row().Style(s.Gap(t.Space(6)), s.Align(s.Center), s.Padding(0, t.Space(3)), s.Height(s.Fill)).Style(s.Translate(-float32(phase)*(cycle.Peek()), 0))
 		var first, second ui.Element
 		row.Children(func() {
 			for repeat := range 2 {
@@ -73,7 +73,7 @@ func TickerTape(items []TickerItem, currency string) ui.Element {
 			return []float32{second.LayoutBounds().X - first.LayoutBounds().X}
 		})
 		if distance > 0 {
-			*cycle = distance
+			cycle.Set(distance)
 		}
 	})
 	return root

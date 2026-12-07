@@ -30,15 +30,15 @@ func CallScreen(caller string, started time.Time, ended *bool, o CallScreenOptio
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	frozen := ui.Local(root, "elapsed", func() time.Duration { return c.Now().Sub(started).Truncate(time.Second) })
-	wasEnded := ui.Local(root, "wasEnded", func() bool { return *ended })
+	frozen := ui.NewSignal[time.Duration](c.Now().Sub(started).Truncate(time.Second))
+	wasEnded := ui.NewSignal[bool](*ended)
 	elapsed := c.Now().Sub(started).Truncate(time.Second)
-	if *ended && !*wasEnded {
-		*frozen = elapsed
+	if *ended && !wasEnded.Peek() {
+		frozen.Set(elapsed)
 	}
-	*wasEnded = *ended
+	wasEnded.Set(*ended)
 	if *ended {
-		elapsed = *frozen
+		elapsed = frozen.Peek()
 	}
 	if !*ended {
 		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn

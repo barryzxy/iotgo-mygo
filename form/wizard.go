@@ -27,16 +27,16 @@ func Wizard(steps []string, current *int, page func(i int), o WizardOptions) (ro
 	// TODO(mygo 1.0): .Gap(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(5)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	dir := ui.Local(root, "dir", func() float32 { return 1 })
+	dir := ui.NewSignal[float32](1)
 	move := func(by int) {
 		*current += by
-		*dir = float32(by)
+		dir.Set(float32(by))
 		root.SetChanged()
 		kit.Log("Wizard", "step", "index", *current)
 	}
 	root.Children(func() {
 		StepHeader(steps, *current)
-		at, shift := *current, *dir*t.Space(8)
+		at, shift := *current, dir.Peek()*t.Space(8)
 		ui.Box().Style(s.Width(s.Fill), s.Overflow(s.Clip)).Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0

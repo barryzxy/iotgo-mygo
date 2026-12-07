@@ -20,8 +20,8 @@ func triggerInput(label string, value *string, items []string, trigger byte, com
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	open := ui.Local(root, "open", func() bool { return false })
-	dismissed := ui.Local(root, "dismissed", func() string { return "" })
-	lastToken := ui.Local(root, "lastToken", func() string { return "" })
+	dismissed := ui.NewSignal[string]("")
+	lastToken := ui.NewSignal[string]("")
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -40,9 +40,9 @@ func triggerInput(label string, value *string, items []string, trigger byte, com
 		if active {
 			token = text[start:]
 		}
-		if token != *lastToken {
-			*dismissed = ""
-			*lastToken = token
+		if token != lastToken.Peek() {
+			dismissed.Set("")
+			lastToken.Set(token)
 		}
 		var matches []string
 		if active {
@@ -52,12 +52,12 @@ func triggerInput(label string, value *string, items []string, trigger byte, com
 				}
 			}
 		}
-		if active && len(matches) > 0 && *dismissed != token {
+		if active && len(matches) > 0 && dismissed.Peek() != token {
 			*open = true
 		} else if !active {
 			*open = false
-			*dismissed = ""
-			*lastToken = ""
+			dismissed.Set("")
+			lastToken.Set("")
 		}
 		panel := ui.Popover(in, open, func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -67,7 +67,7 @@ func triggerInput(label string, value *string, items []string, trigger byte, com
 					kit.Click(row, sound.Select, func() {
 						*value = text[:start] + string(trigger) + item + " "
 						*open = false
-						*dismissed = token
+						dismissed.Set(token)
 						root.SetChanged()
 						kit.Log(component, "selected", "index", i)
 					})
@@ -76,7 +76,7 @@ func triggerInput(label string, value *string, items []string, trigger byte, com
 		})
 		if panel.Dismissed() {
 			*open = false
-			*dismissed = token
+			dismissed.Set(token)
 		}
 	})
 }

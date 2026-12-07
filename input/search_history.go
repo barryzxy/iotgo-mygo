@@ -33,7 +33,7 @@ func SearchHistory(query *string, history *[]string, o SearchHistoryOptions) ui.
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pending := ui.Local(root, "pending", func() bool { return false })
+	pending := ui.NewSignal[bool](false)
 	return root.Children(func() {
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		in := ui.TextInput(query).Placeholder(o.Placeholder).Style(style.Width(style.Fill), style.Padding(t.Space(2), t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
@@ -41,11 +41,11 @@ func SearchHistory(query *string, history *[]string, o SearchHistoryOptions) ui.
 			if k.Key != ui.KeyEnter || k.Text() == "" {
 				return false
 			}
-			*pending = true
+			pending.Set(true)
 			return true
 		})
-		if *pending {
-			*pending = false
+		if pending.Peek() {
+			pending.Set(false)
 			*history = append([]string{*query}, slices.DeleteFunc(*history, func(s string) bool { return s == *query })...)
 			root.SetChanged()
 			sound.Play(sound.Pop)

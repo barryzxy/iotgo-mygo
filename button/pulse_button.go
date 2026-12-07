@@ -14,13 +14,13 @@ func PulseButton(label string) ui.Element {
 	t := c.Theme()
 	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	clicked := ui.Local(root, "clicked", func() bool { return false })
+	clicked := ui.NewSignal[bool](false)
 	// TODO(mygo 1.0): this handler changes *clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	root.OnClick(func() {
-		*clicked = true
+		clicked.Set(true)
 		sound.Play(sound.Tap)
 	})
-	if !*clicked {
+	if !clicked.Peek() {
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 		phase := root.Loop("pulse", time.Second, ui.Linear)
 		pulse := phase * 2

@@ -26,12 +26,12 @@ func still() bool { c := ui.Current(); return c.Preferences().ReduceMotion }
 // onChange plays frames whenever run leaves its first value.
 func onChange(e ui.Element, run uint64, frames []ui.Keyframe) float32 {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	first := ui.Local(e, "crychic.first", func() uint64 { return run })
-	moved := ui.Local(e, "crychic.moved", func() bool { return false })
-	if run != *first {
-		*moved = true
+	first := ui.NewSignal[uint64](run)
+	moved := ui.NewSignal[bool](false)
+	if run != first.Peek() {
+		moved.Set(true)
 	}
-	if !*moved {
+	if !moved.Peek() {
 		return frames[0].Value
 	}
 	return e.Keyframes("crychic.change", frames, ui.KeyframeOptions{Run: run})
@@ -143,7 +143,7 @@ func marquee(vertical bool, v float32, content func()) ui.Element {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	offset := ui.Local(root, "offset", func() float32 { return 0 })
 	last := ui.Local(root, "last", func() time.Time { return time.Time{} })
-	cycle := ui.Local(root, "cycle", func() float32 { return 0 })
+	cycle := ui.NewSignal[float32](0)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	paused := root.Hovered() || still()
 	return root.Children(func() {
@@ -151,7 +151,7 @@ func marquee(vertical bool, v float32, content func()) ui.Element {
 		if vertical {
 			track = ui.Column()
 		}
-		used := []float32{*cycle, along(root.LayoutBounds(), vertical)}
+		used := []float32{cycle.Peek(), along(root.LayoutBounds(), vertical)}
 		n := 2
 		if used[0] > gap && used[1] > 0 {
 			n = max(2, int(math.Ceil(float64(used[1]/used[0])))+1)
@@ -171,7 +171,7 @@ func marquee(vertical bool, v float32, content func()) ui.Element {
 		read := func() []float32 {
 			return []float32{along(one.LayoutBounds(), vertical) + gap, along(root.LayoutBounds(), vertical)}
 		}
-		*cycle = read()[0]
+		cycle.Set(read()[0])
 		kit.Settle(track, used, read)
 		now := c.Now()
 		if used[0] > gap {

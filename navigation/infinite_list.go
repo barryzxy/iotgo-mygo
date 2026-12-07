@@ -27,8 +27,8 @@ func InfiniteList(label string, count int, loading bool, item func(i int), more 
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 	st := ui.Local(root, "scroll", func() ui.ScrollState { return ui.ScrollState{} })
-	asked := ui.Local(root, "asked", func() int { return -1 })
-	laid := ui.Local(root, "laid", func() int { return -1 })
+	asked := ui.NewSignal[int](-1)
+	laid := ui.NewSignal[int](-1)
 	root.TrackScroll(st)
 	var body ui.Element
 	root.Children(func() {
@@ -49,15 +49,15 @@ func InfiniteList(label string, count int, loading bool, item func(i int), more 
 	})
 	// Paint follows the layout of the final build.
 	body.DrawOver(func(*ui.Painter, ui.Rect) {
-		if *laid != count {
-			*laid = count
+		if laid.Peek() != count {
+			laid.Set(count)
 			// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 			c.Invalidate()
 		}
 	})
 	measured := body.LayoutBounds().H
-	if measured > 0 && *laid == count && !loading && count != *asked && st.MaxY-st.Y < t.Space(30) {
-		*asked = count
+	if measured > 0 && laid.Peek() == count && !loading && count != asked.Peek() && st.MaxY-st.Y < t.Space(30) {
+		asked.Set(count)
 		kit.Log("InfiniteList", "more", "count", count)
 		more()
 		c.Invalidate()

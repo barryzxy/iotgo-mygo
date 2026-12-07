@@ -46,7 +46,7 @@ func AvatarUpload(label string, image *ui.Bitmap, f *Framing, o AvatarUploadOpti
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.Gap(t.Space(3)), s.Align(s.Center)).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	moved := ui.Local(root, "moved", func() bool { return false })
+	moved := ui.NewSignal[bool](false)
 	root.Children(func() {
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		view := kit.Arrive(ui.Box().Style(s.Width(sz), s.Height(sz)).Style(s.Radius(t.Radius), s.Overflow(s.Clip)).Focusable().Label(o.Pan), s.Transform{Scale: 0.96}, 0)
@@ -72,10 +72,10 @@ func AvatarUpload(label string, image *ui.Bitmap, f *Framing, o AvatarUploadOpti
 				y += float64(dy) / sy
 			}
 			if set(x, y) {
-				*moved = true
+				moved.Set(true)
 			}
-		} else if *moved {
-			*moved = false
+		} else if moved.Peek() {
+			moved.Set(false)
 			sound.Play(sound.Tick)
 			kit.Log("AvatarUpload", "panned", "x", f.X, "y", f.Y)
 		}

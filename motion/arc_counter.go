@@ -30,9 +30,9 @@ func ArcCounter(label string, value, total float64, o ArcCounterOptions) ui.Elem
 	d, w := t.Space(24), t.Space(2)
 	root := ui.Box().Style(s.Width(d), s.Height(d)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center)).Role(ui.RoleMeter).Label(label).Range(0, total, value)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	fresh := ui.Local(root, "fresh", func() bool { return true })
-	if *fresh {
-		*fresh = false
+	fresh := ui.NewSignal[bool](true)
+	if fresh.Peek() {
+		fresh.Set(false)
 		// TODO(mygo 1.0): animations keyed on an element are gone: Jump, Velocity and Settled are methods of the *ui.Animated made once (see docs/ui/migration.md#animation)
 		root.Jump("v", 0)
 	}

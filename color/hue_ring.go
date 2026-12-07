@@ -20,15 +20,15 @@ func HueRing(label string, hue *float64) ui.Element {
 	size, w := t.Space(36), t.Space(4)
 	root := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Cursor(style.CursorPointer)).Focusable().Role(ui.RoleSlider).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	step := ui.Local(root, "step", func() int { return int(*hue / 15) })
+	step := ui.NewSignal[int](int(*hue / 15))
 	set := func(h float64, keyed bool) {
 		if h = math.Mod(h+360, 360); h == *hue {
 			return
 		}
 		*hue = h
 		root.SetChanged()
-		if s := int(h / 15); keyed || s != *step {
-			*step = s
+		if s := int(h / 15); keyed || s != step.Peek() {
+			step.Set(s)
 			sound.Play(sound.Tick)
 			kit.Log("HueRing", "turned", "step", s)
 		}

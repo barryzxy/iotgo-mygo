@@ -79,11 +79,11 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 				move := func(fx, fy float32) {
 					ps[i] = [2]float32{max(0.04, min(0.96, ps[i][0]+fx)), max(0.04, min(0.96, ps[i][1]+fy))}
 				}
-				moved := ui.Local(node, "moved", func() bool { return false })
+				moved := ui.NewSignal[bool](false)
 				dx, dy, held := node.Dragged()
 				if held && (dx != 0 || dy != 0) && b.W > 0 && b.H > 0 {
 					move(dx/b.W, -dy/b.H)
-					*moved = true
+					moved.Set(true)
 				}
 				for _, k := range []struct {
 					key    ui.Key
@@ -95,12 +95,12 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 					}
 				}
 				node.OnClick(func() {
-					if !*moved {
+					if !moved.Peek() {
 						pick(root, at, i, "NetworkGraph")
 					}
 				})
-				if !held && *moved {
-					*moved = false
+				if !held && moved.Peek() {
+					moved.Set(false)
 					dropped(i)
 				}
 				ink := tone(t, i)

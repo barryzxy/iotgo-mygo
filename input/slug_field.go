@@ -31,13 +31,13 @@ func SlugField(title string, slug *string, locked *bool, o SlugFieldOptions) ui.
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	lastTitle := ui.Local(root, "title", func() string { return "" })
+	lastTitle := ui.NewSignal[string]("")
 	return root.Children(func() {
 		ui.Text(o.Label).Style(style.FontWeight(500))
-		if !*locked && title != *lastTitle {
+		if !*locked && title != lastTitle.Peek() {
 			*slug = slugify(title)
 		}
-		*lastTitle = title
+		lastTitle.Set(title)
 		row := ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 		row.Children(func() {
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

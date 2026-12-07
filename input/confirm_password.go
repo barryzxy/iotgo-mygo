@@ -34,7 +34,7 @@ func ConfirmPassword(password, confirm *string, o ConfirmPasswordOptions) ui.Ele
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	wasMatch := ui.Local(root, "match", func() bool { return false })
+	wasMatch := ui.NewSignal[bool](false)
 	return root.Children(func() {
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		first := ui.TextInput(password).Placeholder(o.Password).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Label(o.Password)
@@ -57,8 +57,8 @@ func ConfirmPassword(password, confirm *string, o ConfirmPasswordOptions) ui.Ele
 				ui.Text(o.Error).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85)))
 			}
 		})
-		if match != *wasMatch {
-			*wasMatch = match
+		if match != wasMatch.Peek() {
+			wasMatch.Set(match)
 			if match && changedNow {
 				sound.Play(sound.Success)
 			}

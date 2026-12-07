@@ -28,15 +28,15 @@ func XPBar(level int, xp, need int64, o XPBarOptions) ui.Element {
 	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3), t.Space(4))).Role(ui.RoleMeter).
 		Label(fmt.Sprintf(o.Level, level))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	last := ui.Local(root, "last", func() int { return level })
+	last := ui.NewSignal[int](level)
 	upAt := ui.Local(root, "up", func() time.Time { return time.Time{} })
 	now := c.Now()
-	if level > *last {
+	if level > last.Peek() {
 		*upAt = now
 		sound.Play(sound.Success)
 		kit.Log("XPBar", "levelled", "level", level)
 	}
-	*last = level
+	last.Set(level)
 	// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md
 	fresh := !upAt.IsZero() && now.Sub(*upAt) < 2*time.Second
 	if fresh {

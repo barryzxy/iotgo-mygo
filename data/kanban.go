@@ -42,7 +42,7 @@ func Kanban(label string, lanes *[]Lane) ui.Element {
 	root := ui.Column().Style(s.Width(s.Fill)).Role(ui.RoleGroup).Label(label)
 	id := root.ID()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	moved := ui.Local(root, "moved", func() string { return "" })
+	moved := ui.NewSignal[string]("")
 	move := func(card string, lane, at int) {
 		from, i := 0, 0
 		for l, ln := range *lanes {
@@ -101,9 +101,9 @@ func Kanban(label string, lanes *[]Lane) ui.Element {
 					b := ui.Box().Style(s.Width(s.Fill), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 						Border), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)}), s.Cursor(s.CursorGrab)).Focusable().Label(card).
 						Drag(kanbanDrag{id, card}).Transition(slide(card)).Key(card)
-					if *moved == card {
+					if moved.Peek() == card {
 						b.AutoFocus()
-						*moved = ""
+						moved.Set("")
 					}
 					// TODO(mygo 1.0): Dragging() is gone: use .OnDragging(func(bool) { … })
 					if b.Dragging() {
@@ -118,7 +118,7 @@ func Kanban(label string, lanes *[]Lane) ui.Element {
 					}
 					step := func(lane, at int) {
 						if lane >= 0 && lane < len(*lanes) {
-							*moved = card
+							moved.Set(card)
 							move(card, lane, at)
 						}
 					}

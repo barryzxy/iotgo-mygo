@@ -45,9 +45,9 @@ func AnnouncementBar(messages []string, o AnnouncementBarOptions) ui.Element {
 		c.After(start.Add(time.Duration(n+1) * o.Every).Sub(c.Now()))
 	}
 	i := n % len(messages)
-	last := ui.Local(root, "last", func() int { return n })
-	if n != *last {
-		*last = n
+	last := ui.NewSignal[int](n)
+	if n != last.Peek() {
+		last.Set(n)
 		kit.Log("AnnouncementBar", "rotated", "index", i)
 		root.SetChanged()
 	}

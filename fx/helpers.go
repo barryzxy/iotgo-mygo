@@ -79,13 +79,13 @@ func glow(p *ui.Painter, x, y, radius float32, col style.Color, alpha float32) {
 func follow(root ui.Element) (x, y, a float32) {
 	px, py, over := root.PointerPosition()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	was := ui.Local(root, "crychic.over", func() bool { return false })
-	if over && !*was {
+	was := ui.NewSignal[bool](false)
+	if over && !was.Peek() {
 		root.Jump("crychic.x", px)
 		root.Jump("crychic.y", py)
 	}
 	at := ui.Local(root, "crychic.at", func() ui.Point { return ui.Point{} })
-	if *was = over; over {
+	if was.Set(over); over {
 		*at = ui.Point{X: px, Y: py}
 	}
 	return root.AnimateTo("crychic.x", at.X, ui.Smooth), root.AnimateTo("crychic.y", at.Y, ui.Smooth),
@@ -95,12 +95,12 @@ func follow(root ui.Element) (x, y, a float32) {
 // burst plays 0 to 1 once run leaves its start.
 func burst(e ui.Element, run uint64, d time.Duration) float32 {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	first := ui.Local(e, "crychic.first", func() uint64 { return run })
-	moved := ui.Local(e, "crychic.moved", func() bool { return false })
-	if run != *first {
-		*moved = true
+	first := ui.NewSignal[uint64](run)
+	moved := ui.NewSignal[bool](false)
+	if run != first.Peek() {
+		moved.Set(true)
 	}
-	if !*moved {
+	if !moved.Peek() {
 		return 1
 	}
 	return e.Keyframes("crychic.burst", []ui.Keyframe{{Value: 0}, {At: time.Millisecond, Value: 0},

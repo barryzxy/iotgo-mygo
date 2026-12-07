@@ -15,9 +15,9 @@ func Fireworks(run uint64, content func()) ui.Element {
 	root := scene(content)
 	t := c.Theme()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	played := ui.Local(root, "played", func() uint64 { return run })
-	if run != *played {
-		*played = run
+	played := ui.NewSignal[uint64](run)
+	if run != played.Peek() {
+		played.Set(run)
 		sound.Play(sound.Pop)
 		kit.Log("Fireworks", "launched", "run", run)
 	}

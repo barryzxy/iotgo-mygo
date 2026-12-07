@@ -42,12 +42,12 @@ func Minimap(label, lang, code string, visible int, at *int, o MinimapOptions) u
 		Surface), style.BorderWidth(1), style.BorderColor(style.Palette.
 		Border)).Role(ui.RoleSlider).Range(0, float64(n-visible), float64(*at)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	height := ui.Local(root, "height", func() float32 { return o.Height })
-	pressY := ui.Local(root, "pressY", func() float32 { return -1 })
+	height := ui.NewSignal[float32](o.Height)
+	pressY := ui.NewSignal[float32](-1)
 	dragOffset := ui.Local(root, "dragOffset", func() float32 { return 0 })
-	kit.Settle(root, []float32{*height}, func() []float32 { return []float32{root.LayoutBounds().H} })
+	kit.Settle(root, []float32{height.Peek()}, func() []float32 { return []float32{root.LayoutBounds().H} })
 	if got := root.LayoutBounds().H; got > 0 {
-		*height = got
+		height.Set(got)
 	}
 	runs := mapRuns(lang, lines)
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
@@ -70,20 +70,20 @@ func Minimap(label, lang, code string, visible int, at *int, o MinimapOptions) u
 	// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
 	root.HandleInput(func(ev ui.InputEvent) bool {
 		if ev.Kind == ui.InputPointerDown && ev.Button == 0 {
-			*pressY = ev.Y
+			pressY.Set(ev.Y)
 		}
 		return false
 	})
-	if *pressY >= 0 {
-		if moved := clampAt(int(*pressY / *height * float32(n))-visible/2, n, visible); moved != *at {
+	if pressY.Peek() >= 0 {
+		if moved := clampAt(int(pressY.Peek()/height.Peek()*float32(n))-visible/2, n, visible); moved != *at {
 			*at = moved
 			root.SetChanged()
 		}
-		*pressY = -1
+		pressY.Set(-1)
 	}
 	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 	if _, dy, held := root.Dragged(); held {
-		*dragOffset += dy * float32(n) / *height
+		*dragOffset += dy * float32(n) / height.Peek()
 		steps := int(*dragOffset)
 		*dragOffset -= float32(steps)
 		if moved := clampAt(*at+steps, n, visible); moved != *at {

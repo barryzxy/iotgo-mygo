@@ -20,8 +20,8 @@ func Autocomplete(label string, value *string, suggestions []string) ui.Element 
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	open := ui.Local(root, "open", func() bool { return false })
-	dismissed := ui.Local(root, "dismissed", func() string { return "" })
-	lastQuery := ui.Local(root, "lastQuery", func() string { return *value })
+	dismissed := ui.NewSignal[string]("")
+	lastQuery := ui.NewSignal[string](*value)
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -35,11 +35,11 @@ func Autocomplete(label string, value *string, suggestions []string) ui.Element 
 				matches = append(matches, item)
 			}
 		}
-		if *value != *lastQuery {
-			*dismissed = ""
-			*lastQuery = *value
+		if *value != lastQuery.Peek() {
+			dismissed.Set("")
+			lastQuery.Set(*value)
 		}
-		if in.Focused() && len(matches) > 0 && *dismissed != *value {
+		if in.Focused() && len(matches) > 0 && dismissed.Peek() != *value {
 			*open = true
 		}
 		panel := ui.Popover(in, open, func() {
@@ -49,9 +49,9 @@ func Autocomplete(label string, value *string, suggestions []string) ui.Element 
 					row := ui.Button(item).Style(s.Width(s.Fill), s.Justify(s.Start)).Key(i)
 					kit.Click(row, sound.Select, func() {
 						*value = item
-						*lastQuery = item
+						lastQuery.Set(item)
 						*open = false
-						*dismissed = item
+						dismissed.Set(item)
 						root.SetChanged()
 						kit.Log("Autocomplete", "selected", "index", i)
 					})
@@ -60,7 +60,7 @@ func Autocomplete(label string, value *string, suggestions []string) ui.Element 
 		})
 		if panel.Dismissed() {
 			*open = false
-			*dismissed = *value
+			dismissed.Set(*value)
 		}
 	})
 }

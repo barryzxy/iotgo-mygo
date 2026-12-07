@@ -62,7 +62,7 @@ func results(root, field ui.Element, query string, n int, label, group, glyph fu
 	t := c.Theme()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	hi := ui.Local(root, "hi", func() int { return 0 })
-	pointed := ui.Local(root, "pointed", func() int { return -1 })
+	pointed := ui.NewSignal[int](-1)
 	seen := ui.Local(root, "seen", func() string { return query })
 	reveal := query != *seen
 	if reveal {
@@ -113,12 +113,12 @@ func results(root, field ui.Element, query string, n int, label, group, glyph fu
 				}
 				rows[k] = kit.Press(ui.ButtonBase().Label(label(i)).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius))).Key(i)
 				if rows[k].Hovered() {
-					if now = i; *pointed != i {
+					if now = i; pointed.Peek() != i {
 						*hi = k
 					}
 				}
 			}
-			*pointed = now
+			pointed.Set(now)
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for k, i := range matches {
 				b := rows[k]

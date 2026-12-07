@@ -20,10 +20,10 @@ func StepHeader(steps []string, current int) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	last := ui.Local(root, "current", func() int { return current })
+	last := ui.NewSignal[int](current)
 	run := ui.Local(root, "run", func() uint64 { return 0 })
-	if current != *last {
-		*last = current
+	if current != last.Peek() {
+		last.Set(current)
 		(*run)++
 	}
 	return root.Children(func() {

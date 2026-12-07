@@ -25,12 +25,12 @@ func ask(a asking, value *string, open *bool) (root, send ui.Element) {
 	root = ui.Box()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	draft := ui.Local(root, "draft", func() string { return *value })
-	was := ui.Local(root, "was", func() bool { return false })
-	opening := *open && !*was
+	was := ui.NewSignal[bool](false)
+	opening := *open && !was.Peek()
 	if opening {
 		*draft = *value
 	}
-	*was = *open
+	was.Set(*open)
 	// TODO(mygo 1.0): Dismissed() is gone: overlays close by their open signal
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if dialog(open, t.Space(100), a.title, nil, func() {

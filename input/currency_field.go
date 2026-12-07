@@ -27,7 +27,7 @@ func CurrencyField(label string, value *float64, o CurrencyFieldOptions) ui.Elem
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	wasFocused := ui.Local(root, "focused", func() bool { return false })
+	wasFocused := ui.NewSignal[bool](false)
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
 		row := ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
@@ -37,10 +37,10 @@ func CurrencyField(label string, value *float64, o CurrencyFieldOptions) ui.Elem
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			in := ui.NumberInput(value, 0, 1000000000, 0.01).Style(s.Grow(1), s.Padding(t.Space(2), t.Space(3), t.Space(2), t.Space(1)))
 			changed(root, in)
-			if *wasFocused && !in.Focused() {
+			if wasFocused.Peek() && !in.Focused() {
 				*value = math.Round(*value*100) / 100
 			}
-			*wasFocused = in.Focused()
+			wasFocused.Set(in.Focused())
 		})
 	})
 }

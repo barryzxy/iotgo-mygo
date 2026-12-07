@@ -34,18 +34,18 @@ func Combo(count int, o ComboOptions) ui.Element {
 	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(style.Direction(style.Horizontal), style.Gap(t.Space(4)), style.Align(style.Center), style.Padding(t.Space(4))).Role(ui.RoleStatus).Label(o.Label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	last := ui.Local(root, "last", func() int { return count })
+	last := ui.NewSignal[int](count)
 	best := ui.Local(root, "best", func() int { return count })
 	bump := ui.Local(root, "bump", func() time.Time { return time.Time{} })
 	lost := ui.Local(root, "lost", func() time.Time { return time.Time{} })
 	now := c.Now()
-	if count > *last {
+	if count > last.Peek() {
 		*bump = now
 	}
-	if count == 0 && *last > 0 {
+	if count == 0 && last.Peek() > 0 {
 		*lost = now
 	}
-	*last = count
+	last.Set(count)
 	*best = max(*best, count)
 	fresh := now.Sub(*bump) < 120*time.Millisecond
 	// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md

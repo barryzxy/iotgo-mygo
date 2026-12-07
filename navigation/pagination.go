@@ -121,11 +121,11 @@ func slots(page, pages int) []int {
 func pop(e ui.Element, on bool) {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	run := ui.Local(e, "run", func() uint64 { return 0 })
-	was := ui.Local(e, "was", func() bool { return on })
-	if on && !*was {
+	was := ui.NewSignal[bool](on)
+	if on && !was.Peek() {
 		*run++
 	}
-	*was = on
+	was.Set(on)
 	if *run == 0 {
 		return
 	}

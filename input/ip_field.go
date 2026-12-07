@@ -34,20 +34,20 @@ func IPField(value *string, o IPFieldOptions) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pendingCaret := ui.Local(root, "pendingCaret", func() int { return -1 })
+	pendingCaret := ui.NewSignal[int](-1)
 	return root.Children(func() {
 		ui.Text(o.Label).Style(style.FontWeight(500))
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		in := ui.TextInput(value).Placeholder(o.Placeholder).Style(style.Width(style.Fill), style.Padding(t.Space(2), t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
-		if *pendingCaret >= 0 {
-			in.SetTextSelection(*pendingCaret, *pendingCaret)
-			*pendingCaret = -1
+		if pendingCaret.Peek() >= 0 {
+			in.SetTextSelection(pendingCaret.Peek(), pendingCaret.Peek())
+			pendingCaret.Set(-1)
 		}
 		if changed(root, in) {
 			formatted := formatIPv4(*value)
 			if formatted != *value {
 				*value = formatted
-				*pendingCaret = len(formatted)
+				pendingCaret.Set(len(formatted))
 			}
 		}
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

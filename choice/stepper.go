@@ -41,14 +41,14 @@ func Stepper(label string, value *float64, lo, hi, step float64, o StepperOption
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1)), s.Padding(t.Space(0.5)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border)).Label(label).FocusGroup(ui.Horizontal)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	down := ui.Local(root, "down", func() bool { return false })
+	down := ui.NewSignal[bool](false)
 	set := func(v float64) {
 		v = snap(min(hi, max(lo, v)), lo, step)
 		if v > hi {
 			v -= step
 		}
 		if v != *value {
-			*down = v < *value
+			down.Set(v < *value)
 			*value = v
 			root.SetChanged()
 			sound.Play(sound.Tick)
@@ -77,7 +77,7 @@ func Stepper(label string, value *float64, lo, hi, step float64, o StepperOption
 			set(*value - step)
 		}
 		// TODO(mygo 1.0): .MinWidth(t.Space(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		kit.Numeric(fmt.Sprintf(o.Format, *value)).ContentTransition(ui.ContentTransition{Numeric: true, Down: *down}).
+		kit.Numeric(fmt.Sprintf(o.Format, *value)).ContentTransition(ui.ContentTransition{Numeric: true, Down: down.Peek()}).
 			Style(s.MinWidth(t.Space(10)), s.TextAlign(s.Center), s.FontWeight(s.Bold))
 		c.Key("plus")
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })

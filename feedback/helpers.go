@@ -96,9 +96,9 @@ func cross(b ui.Element) ui.Element {
 // once reports true on e's first build only.
 func once(e ui.Element) bool {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	seen := ui.Local(e, "crychic.seen", func() bool { return false })
-	first := !*seen
-	*seen = true
+	seen := ui.NewSignal[bool](false)
+	first := !seen.Peek()
+	seen.Set(true)
 	return first
 }
 

@@ -45,7 +45,7 @@ func REPL(label string, history *[]REPLLine, draft *string, o REPLOptions) (root
 	// TODO(mygo 1.0): .TextColor(fg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(bg), s.TextColor(fg), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)})).Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pending := ui.Local(root, "pending", func() string { return "" })
+	pending := ui.NewSignal[string]("")
 	root.Children(func() {
 		termChrome(label, fg)
 		ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(o.Height), s.Padding(t.Space(2), 0)).Children(func() {
@@ -75,7 +75,7 @@ func REPL(label string, history *[]REPLLine, draft *string, o REPLOptions) (root
 			in := ui.TextInput(draft).Placeholder(o.Placeholder).Label(o.Placeholder).Style(s.Font("monospace"), s.FontSize(t.Rem(0.85)), s.Grow(1))
 			in.OnTextKey(func(k ui.TextKey) bool {
 				if k.Key == ui.KeyEnter {
-					*pending = strings.TrimSpace(k.Text())
+					pending.Set(strings.TrimSpace(k.Text()))
 					k.SetText("")
 					return true
 				}
@@ -107,9 +107,9 @@ func REPL(label string, history *[]REPLLine, draft *string, o REPLOptions) (root
 		sound.Play(sound.Send)
 		kit.Log("REPL", "ran", "runes", utf8.RuneCountInString(src), "error", line.Err)
 	}
-	if *pending != "" {
-		run(*pending)
-		*pending = ""
+	if pending.Peek() != "" {
+		run(pending.Peek())
+		pending.Set("")
 	}
 	send.OnClick(func() {
 		if strings.TrimSpace(*draft) != "" {

@@ -21,15 +21,15 @@ func RouterTabs(label string, r *ui.Router, pages []Page, page func(rt *ui.Route
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	last := ui.Local(root, "last", func() int { return at })
+	last := ui.NewSignal[int](at)
 	run := ui.Local(root, "run", func() uint64 { return 0 })
-	dir := ui.Local(root, "dir", func() float32 { return 0 })
-	if at != *last {
-		*dir = 1
-		if (at < *last) != (c.Direction() == ui.RightToLeft) {
-			*dir = -1
+	dir := ui.NewSignal[float32](0)
+	if at != last.Peek() {
+		dir.Set(1)
+		if (at < last.Peek()) != (c.Direction() == ui.RightToLeft) {
+			dir.Set(-1)
 		}
-		*last = at
+		last.Set(at)
 		*run++
 	}
 	return root.Children(func() {
@@ -53,7 +53,7 @@ func RouterTabs(label string, r *ui.Router, pages []Page, page func(rt *ui.Route
 			body := ui.Column().Style(s.Width(s.Fill))
 			// Replays start from the shown value; jump first.
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-			x := body.Keyframes("slide", []ui.Keyframe{{At: 0, Value: 0}, {At: time.Millisecond, Value: *dir * t.Space(8)},
+			x := body.Keyframes("slide", []ui.Keyframe{{At: 0, Value: 0}, {At: time.Millisecond, Value: dir.Peek() * t.Space(8)},
 				{At: 250 * time.Millisecond, Value: 0, Ease: ui.EaseOut}}, ui.KeyframeOptions{Run: *run})
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			body.Style(s.Translate(x, 0)).Children(func() { r.View(page) })

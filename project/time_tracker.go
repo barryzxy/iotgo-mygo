@@ -30,12 +30,12 @@ func TimeTracker(running *bool, total *time.Duration, o TimeTrackerOptions) ui.E
 	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	started := ui.Local(root, "started", func() time.Time { return time.Time{} })
-	wasRunning := ui.Local(root, "wasRunning", func() bool { return *running })
-	if *running != *wasRunning {
+	wasRunning := ui.NewSignal[bool](*running)
+	if *running != wasRunning.Peek() {
 		if *running {
 			*started = c.Now()
 		}
-		*wasRunning = *running
+		wasRunning.Set(*running)
 	}
 	if *running && (*started).IsZero() {
 		*started = c.Now()

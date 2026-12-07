@@ -21,12 +21,12 @@ func ErrorSummary(errors []feedback.FormError, o ErrorSummaryOptions) ui.Element
 	def(&o.Title, "Fix %d problems")
 	root := ui.Column().Style(s.Width(s.Fill))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	shown := ui.Local(root, "count", func() int { return 0 })
-	if n := len(errors); n > *shown {
+	shown := ui.NewSignal[int](0)
+	if n := len(errors); n > shown.Peek() {
 		sound.Play(sound.Error)
 		kit.Log("ErrorSummary", "errors", "count", n)
 	}
-	*shown = len(errors)
+	shown.Set(len(errors))
 	return root.Children(func() {
 		if len(errors) > 0 {
 			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0

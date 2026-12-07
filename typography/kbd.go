@@ -34,11 +34,11 @@ func keyCap(label string, run uint64, delay time.Duration) ui.Element {
 func pressRun(e ui.Element, pressed bool) uint64 {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	run := ui.Local(e, "run", func() uint64 { return 0 })
-	was := ui.Local(e, "pressed", func() bool { return false })
-	if pressed && !*was {
+	was := ui.NewSignal[bool](false)
+	if pressed && !was.Peek() {
 		(*run)++
 	}
-	*was = pressed
+	was.Set(pressed)
 	return *run
 }
 

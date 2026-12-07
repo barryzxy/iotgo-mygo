@@ -44,8 +44,8 @@ func SignaturePad(o SignaturePadOptions) ui.Element {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	strokes := ui.Local(root, "strokes", func() []signatureStroke { return nil })
 	current := ui.Local(root, "current", func() *ui.Path { return nil })
-	drawing := ui.Local(root, "drawing", func() bool { return false })
-	completed := ui.Local(root, "completed", func() bool { return false })
+	drawing := ui.NewSignal[bool](false)
+	completed := ui.NewSignal[bool](false)
 	return root.Children(func() {
 		pad := ui.Box().Style(s.Width(o.Width), s.Height(o.Height)).Style(s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip))
 		// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
@@ -58,19 +58,19 @@ func SignaturePad(o SignaturePadOptions) ui.Element {
 				}
 				path := (&ui.Path{}).MoveTo(ev.X, ev.Y)
 				*current = path
-				*drawing = true
+				drawing.Set(true)
 				return true
 			case ui.InputPointerMove:
-				if *drawing && *current != nil {
+				if drawing.Peek() && *current != nil {
 					(*current).LineTo(ev.X, ev.Y)
 				}
-				return *drawing
+				return drawing.Peek()
 			case ui.InputPointerUp:
-				if *drawing && *current != nil {
+				if drawing.Peek() && *current != nil {
 					*strokes = append(*strokes, signatureStroke{path: **current, at: ev.Time})
 					*current = nil
-					*drawing = false
-					*completed = true
+					drawing.Set(false)
+					completed.Set(true)
 				}
 				return true
 			default:
@@ -93,8 +93,8 @@ func SignaturePad(o SignaturePadOptions) ui.Element {
 				}
 			})
 		}))
-		if *completed {
-			*completed = false
+		if completed.Peek() {
+			completed.Set(false)
 			root.SetChanged()
 			sound.Play(sound.Tick)
 			kit.Log("SignaturePad", "stroke", "count", len(*strokes))

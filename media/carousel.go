@@ -54,13 +54,13 @@ func Carousel(label string, n int, at *int, slide func(i int), o CarouselOptions
 		kit.Settle(view, []float32{w}, func() []float32 { return []float32{view.LayoutBounds().W} })
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		drag := ui.Local(view, "drag", func() float32 { return 0 })
-		was := ui.Local(view, "held", func() bool { return false })
+		was := ui.NewSignal[bool](false)
 		// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 		dx, _, held := view.Dragged()
 		if held {
 			*drag += dx
 		}
-		if *was && !held {
+		if was.Peek() && !held {
 			switch {
 			case *drag < -w/5:
 				turn(shown + step)
@@ -69,7 +69,7 @@ func Carousel(label string, n int, at *int, slide func(i int), o CarouselOptions
 			}
 			*drag = 0
 		}
-		*was = held
+		was.Set(held)
 		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 		switch {
 		case view.Shortcut(0, prev):

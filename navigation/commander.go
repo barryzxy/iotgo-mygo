@@ -33,7 +33,7 @@ func Commander(label string, commands []string, chosen *int, o CommanderOptions)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	query := ui.Local(root, "query", func() string { return "" })
 	hi := ui.Local(root, "hi", func() int { return 0 })
-	pointed := ui.Local(root, "pointed", func() int { return -1 })
+	pointed := ui.NewSignal[int](-1)
 	id := root.ID()
 	choose := func(i int) {
 		*chosen = i
@@ -78,12 +78,12 @@ func Commander(label string, commands []string, chosen *int, o CommanderOptions)
 			rows[n] = ui.ButtonBase().Label(commands[i]).Style(s.Width(s.Fill), s.Radius(t.Radius)).Key(i)
 			// Only a pointer arriving takes the highlight.
 			if rows[n].Hovered() {
-				if now = i; *pointed != i {
+				if now = i; pointed.Peek() != i {
 					*hi = n
 				}
 			}
 		}
-		*pointed = now
+		pointed.Set(now)
 		for n, i := range matches {
 			b := rows[n]
 			b.Children(func() {

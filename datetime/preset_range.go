@@ -50,17 +50,17 @@ func PresetRange(label string, start, end *time.Time, o PresetRangeOptions) ui.E
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(3)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	custom := ui.Local(root, "custom", func() bool { return false })
+	custom := ui.NewSignal[bool](false)
 	pick := len(o.Presets)
 	for i, p := range o.Presets {
-		if !*custom && sameDay(*end, today) && sameDay(*start, today.AddDate(0, 0, 1-p.Days)) {
+		if !custom.Peek() && sameDay(*end, today) && sameDay(*start, today.AddDate(0, 0, 1-p.Days)) {
 			pick = i
 		}
 	}
 	return root.Children(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		choice.Segments(label, labels, &pick).OnChange(func() {
-			if *custom = pick == len(o.Presets); !*custom {
+			if custom.Set(pick == len(o.Presets)); !custom.Peek() {
 				*start, *end = onDay(today.AddDate(0, 0, 1-o.Presets[pick].Days), *start), onDay(today, *end)
 			}
 			root.SetChanged()

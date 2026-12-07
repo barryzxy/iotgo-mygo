@@ -41,8 +41,8 @@ func Spoiler(o SpoilerOptions, body func()) ui.Element {
 		limit = theme.Scale(96)
 	}
 	// height is the body's laid-out size, which its paint records.
-	height := ui.Local(root, "height", func() float32 { return 0 })
-	overflows := *height > limit+spoilerSlack
+	height := ui.NewSignal[float32](0)
+	overflows := height.Peek() > limit+spoilerSlack
 	open := float32(0)
 	if *expanded {
 		open = 1
@@ -58,7 +58,7 @@ func Spoiler(o SpoilerOptions, body func()) ui.Element {
 			view.Style(s.MaxHeight(limit))
 		case open < 1:
 			// TODO(mygo 1.0): .MaxHeight is an attribute now: put s.MaxHeight(…) in the element's Style, given a signal or a function of the state
-			view.Style(s.MaxHeight(limit + max(*height-limit, 0)*open))
+			view.Style(s.MaxHeight(limit + max(height.Peek()-limit, 0)*open))
 		}
 		// The cut fades the last lines out, not slicing through one; the
 		// mask clears as the content opens and works on any surface.
@@ -74,8 +74,8 @@ func Spoiler(o SpoilerOptions, body func()) ui.Element {
 		view.Children(func() {
 			ui.Column().Style(s.NoShrink(true), s.MinWidth(0), s.Align(s.Stretch)).
 				Draw(func(_ *ui.Painter, r ui.Rect) {
-					was := *height
-					*height = r.H
+					was := height.Peek()
+					height.Set(r.H)
 					// Only a change of fit needs the view built again.
 					if (r.H > limit+spoilerSlack) != (was > limit+spoilerSlack) {
 						// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
