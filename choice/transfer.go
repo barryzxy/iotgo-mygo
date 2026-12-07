@@ -50,7 +50,9 @@ func Transfer(left, right *[]string, o TransferOptions) ui.Element {
 				ui.Text(title).Style(style.FontWeight(style.Bold), style.Grow(1))
 				kit.Numeric(strconv.Itoa(len(*from))).Style(style.TextColor(style.Palette.TextMuted))
 			})
-			moved := ""
+			// TODO(mygo 1.0): 行列表按 *from 一次性生成，点了之后要重排就得把两侧列表
+			// 放进 ui.NewSignalFunc(…, 切片相等判断) 再用 ui.For 跟随重建；
+			// root.SetChanged() 只触发 OnChange，不会重绘。
 			for _, item := range *from {
 				row := ui.ButtonBase().Label(item).Style(style.Justify(style.Start), style.Gap(t.Space(2)), style.Padding(t.Space(1.5), t.Space(2.5)), style.Radius(t.Radius), ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true, Size: true, Colors: true, Shadow: true, Match: transferMatch{id, item}})).Key(item)
 				bg := style.Palette.Background
@@ -67,15 +69,15 @@ func Transfer(left, right *[]string, o TransferOptions) ui.Element {
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					ui.Icon(icon.Must(arrow)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.TextColor(style.Palette.TextMuted), style.Opacity(row.AnimateTo("hint", unit(row.Hovered()), quick)))
 				})
+				// 搬运在点击那一刻就地做完：0.11 是「本轮 build 里赋值 moved，循环
+				// 结束后同一次调用里改切片」，1.0 的回调要到点击时才跑，那个读取早已
+				// 过去，所以把切片改写搬进回调，不再经过中间变量。
 				kit.Click(row, sound.Drop, func() {
-					moved = item
+					*from = slices.DeleteFunc(slices.Clone(*from), func(s string) bool { return s == item })
+					*to = append(slices.Clone(*to), item)
+					root.SetChanged()
+					kit.Log("Transfer", "moved", "left", len(*left), "right", len(*right))
 				})
-			}
-			if moved != "" {
-				*from = slices.DeleteFunc(slices.Clone(*from), func(s string) bool { return s == moved })
-				*to = append(slices.Clone(*to), moved)
-				root.SetChanged()
-				kit.Log("Transfer", "moved", "left", len(*left), "right", len(*right))
 			}
 		})
 	}

@@ -36,8 +36,15 @@ func MenuStrip(label string, menus []LinkGroup, picked *[2]int, opened *int) ui.
 				ui.Column().Style(s.Width(t.Space(44)), s.Gap(t.Space(0.5))).Children(func() {
 					for i, l := range m.Links {
 						c.Key(i)
+						// 选中即收起：0.11 是在回调位置写 open=false，再由本轮 build 末尾
+						// 那个 switch 把 *opened 拨回 -1；1.0 的点击要到事件时才跑，switch
+						// 早已执行完，所以收起这一步必须在回调里自己写出来。
+						// TODO(mygo 1.0): open 还是指针绑定（见上），收起要等它进信号后由
+						// ui.Popover 跟随；root.SetChanged() 只触发 OnChange，不会重绘。
 						kit.Click(row(l), sound.Tap, func() {
-							*picked, open = [2]int{g, i}, false
+							*picked = [2]int{g, i}
+							open = false
+							*opened = -1
 							root.SetChanged()
 							kit.Log("MenuStrip", "picked", "menu", g, "index", i)
 						})
