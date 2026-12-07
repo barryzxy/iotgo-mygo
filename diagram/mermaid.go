@@ -3,6 +3,7 @@ package diagram
 import (
 	"errors"
 	"fmt"
+	"strconv"
 
 	pele "github.com/Broderick-Westrope/pele-go"
 	"github.com/barryzxy/iotgo-mygo/feedback"
@@ -36,34 +37,40 @@ type drawn struct {
 // Mermaid draws Mermaid source in theme colors, shrunk to fit.
 func Mermaid(source string, o MermaidOptions) ui.Element {
 	c := ui.Current()
-	t := c.Theme()
-	in := inputs{source: source, font: t.Font, pal: themed(t), size: t.Rem(1)}
 	root := ui.Column().Style(s.Width(s.Fill))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	d := ui.Local(root, "drawn", func() drawn { return drawn{} })
-	if d.in != in {
-		*d = drawn{in: in}
-		d.sc, d.err = render(source, in.pal, in.size, in.font)
-		report(d, len(source))
-	}
+	cache := ui.NewMemoFunc(func() drawn {
+		t := c.Theme()
+		in := inputs{source: source, font: t.Font, pal: themed(t), size: t.Rem(1)}
+		sc, err := render(source, in.pal, in.size, in.font)
+		d := drawn{in: in, sc: sc, err: err}
+		report(&d, len(source))
+		return d
+	}, func(a, b drawn) bool { return a.in == b.in })
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(root.Children(func() {
-		if d.err != nil {
-			failed(d.err, o.Failed)
-			return
-		}
-		sc := d.sc
-		label := o.Label
-		if label == "" {
-			label = sc.title
-		}
-		if label == "" {
-			label = "Diagram"
-		}
-		// TODO(mygo 1.0): .MaxWidth(sc.w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .AspectRatio(sc.w / sc.h) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.AspectRatio(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Box().Style(s.Width(s.Fill), s.MaxWidth(sc.w), s.AspectRatio(sc.w/sc.h)).Role(ui.RoleImage).Label(label).
-			Draw(kit.Inside(0, sc.paint))
+		ui.DynamicOn(func() string {
+			t := c.Theme()
+			p := c.Preferences()
+			return source + "|" + strconv.FormatBool(t.Dark) + "|" + strconv.FormatFloat(float64(p.TextScale), 'g', -1, 32)
+		}, func(string) {
+			d := cache.Get()
+			if d.err != nil {
+				failed(d.err, o.Failed)
+				return
+			}
+			sc := d.sc
+			label := o.Label
+			if label == "" {
+				label = sc.title
+			}
+			if label == "" {
+				label = "Diagram"
+			}
+			// TODO(mygo 1.0): .MaxWidth(sc.w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .AspectRatio(sc.w / sc.h) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.AspectRatio(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Style(s.Width(s.Fill), s.MaxWidth(sc.w), s.AspectRatio(sc.w/sc.h)).Role(ui.RoleImage).Label(label).
+				Draw(kit.Inside(0, sc.paint))
+		})
 	}), s.Transform{Y: 6}, 0)
 }
 
@@ -112,12 +119,13 @@ func (sc *scene) paint(p *ui.Painter, r ui.Rect) {
 		p.Transform(run.t.Then(view).Around(0, 0), func() {
 			for _, m := range run.marks {
 				switch {
-				case m.text != nil && m.halo > 0:
+				case len(m.spans) > 0 && m.halo > 0:
+					l := ui.ShapeRichText(m.spans, s.Of(), 0)
 					for _, at := range halo {
-						p.TextLayout(m.text, m.x+at[0]*m.halo, m.y+at[1]*m.halo, m.fill)
+						p.Text(l, m.x+at[0]*m.halo, m.y+at[1]*m.halo, m.fill)
 					}
-				case m.text != nil:
-					p.TextLayout(m.text, m.x, m.y, m.fill)
+				case len(m.spans) > 0:
+					p.Text(ui.ShapeRichText(m.spans, s.Of(), 0), m.x, m.y, m.fill)
 				default:
 					if m.fill.A > 0 {
 						p.FillPath(m.path, m.fill)

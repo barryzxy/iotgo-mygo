@@ -241,7 +241,7 @@ func step(v int, bounds ...int) int {
 // TODO(mygo 1.0): ui.Transform is ui.Matrix in 1.0, whose zero value collapses the plane (ui.Transform{} was no transform): start from ui.Identity; p.Transform takes the origin as m.Around(x, y); 3D is an element's s.Pose(s.Transform{…}) or s.RotateX/s.RotateY/s.TranslateZ/s.Perspective
 // transform reads a list of translate and rotate.
 func transform(v string) (ui.Matrix, error) {
-	var t ui.Matrix
+	t := ui.Identity
 	for _, call := range strings.SplitAfter(v, ")") {
 		name, body, ok := strings.Cut(strings.TrimSpace(call), "(")
 		if !ok {

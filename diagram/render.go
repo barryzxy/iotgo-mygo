@@ -5,26 +5,26 @@ import (
 
 	pele "github.com/Broderick-Westrope/pele-go"
 	_ "github.com/Broderick-Westrope/pele-go/all"
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // measurer measures labels in the fonts that draw them.
 type measurer struct{ font string }
 
-func (m measurer) Width(text string, size float64, st pele.Style) float64 {
-	f := ui.Font{Family: m.font, Size: float32(size), Italic: st&pele.Italic != 0}
-	if st&pele.Mono != 0 {
+func (m measurer) Width(text string, size float64, ps pele.Style) float64 {
+	f := ui.Font{Family: m.font, Size: float32(size), Italic: ps&pele.Italic != 0}
+	if ps&pele.Mono != 0 {
 		f.Family = "monospace"
 	}
-	if st&(pele.Sub|pele.Sup) != 0 {
+	if ps&(pele.Sub|pele.Sup) != 0 {
 		f.Size /= 1.2
 	}
-	if st&pele.Bold != 0 {
+	if ps&pele.Bold != 0 {
 		f.Weight = bold
 	}
-	// TODO(mygo 1.0): ui.ShapeText takes style attributes in place of a ui.Font in 1.0: s.Of(s.Font(family), s.FontSize(size), s.FontWeight(weight), s.Italic(…), s.FontFeatures(…), s.LineHeight(…))
-	w, _ := ui.ShapeText(text, f, 0).Size()
-	return float64(w)
+	attrs := mygostyle.Of(mygostyle.Font(f.Family), mygostyle.FontSize(f.Size), mygostyle.FontWeight(mygostyle.Weight(f.Weight)), mygostyle.Italic(f.Italic))
+	return float64(ui.ShapeText(text, attrs, 0).Width)
 }
 
 // render lays Mermaid source out and reads the drawing.

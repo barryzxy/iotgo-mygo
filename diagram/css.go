@@ -6,18 +6,18 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/egoist/mygo/style"
+	mygostyle "github.com/egoist/mygo/style"
 )
 
 // palette holds Pele's theme tokens.
 type palette struct {
-	bg, fg, muted, line, surface, alt, border, accent, critical style.Color
-	series                                                      [8]style.Color
+	bg, fg, muted, line, surface, alt, border, accent, critical mygostyle.Color
+	series                                                      [8]mygostyle.Color
 	radius                                                      float32
 }
 
 // token resolves a custom property Pele names.
-func (pal *palette) token(name string) (style.Color, bool) {
+func (pal *palette) token(name string) (mygostyle.Color, bool) {
 	switch name {
 	case "--_bg", "--pele-bg":
 		return pal.bg, true
@@ -41,7 +41,7 @@ func (pal *palette) token(name string) (style.Color, bool) {
 	if n, ok := strings.CutPrefix(name, "--pele-series-"); ok && len(n) == 1 && n[0] >= '1' && n[0] <= '8' {
 		return pal.series[n[0]-'1'], true
 	}
-	return style.Color{}, false
+	return mygostyle.Color{}, false
 }
 
 // weights are Pele's weight tokens; the theme has one bold.
@@ -94,11 +94,11 @@ func (w *walker) plain(v string) (string, error) {
 }
 
 // color reads a CSS color; ok is false when dropped.
-func (pal *palette) color(v string, current style.Color) (c style.Color, ok bool, err error) {
+func (pal *palette) color(v string, current mygostyle.Color) (c mygostyle.Color, ok bool, err error) {
 	v = strings.ToLower(strings.TrimSpace(v))
 	switch {
 	case v == "none" || v == "transparent":
-		return style.Transparent, true, nil
+		return mygostyle.Transparent, true, nil
 	case v == "currentcolor":
 		return current, true, nil
 	case strings.HasPrefix(v, "#"):
@@ -139,10 +139,10 @@ func (pal *palette) color(v string, current style.Color) (c style.Color, ok bool
 }
 
 // mix reads color-mix(in srgb, a p%, b q%).
-func (pal *palette) mix(body string, current style.Color) (style.Color, bool, error) {
+func (pal *palette) mix(body string, current mygostyle.Color) (mygostyle.Color, bool, error) {
 	parts := split(body)
 	if len(parts) != 3 || strings.TrimSpace(parts[0]) != "in srgb" {
-		return style.Color{}, false, nil
+		return mygostyle.Color{}, false, nil
 	}
 	first, p, hasP, okP := share(parts[1])
 	second, q, hasQ, okQ := share(parts[2])
@@ -155,7 +155,7 @@ func (pal *palette) mix(body string, current style.Color) (style.Color, bool, er
 		p = 1 - q
 	}
 	if !okP || !okQ || p+q <= 0 {
-		return style.Color{}, false, nil
+		return mygostyle.Color{}, false, nil
 	}
 	a, ok, err := pal.color(first, current)
 	if !ok || err != nil {
@@ -182,16 +182,15 @@ func share(side string) (color string, p float32, has, ok bool) {
 }
 
 // blend mixes premultiplied, as CSS; shares under 1 fade.
-func blend(a, b style.Color, p, q float32) style.Color {
+func blend(a, b mygostyle.Color, p, q float32) mygostyle.Color {
 	sum := p + q
 	wa, wb := float32(a.A)/255*p/sum, float32(b.A)/255*q/sum
 	alpha := wa + wb
 	if alpha == 0 {
-		return style.Transparent
+		return mygostyle.Transparent
 	}
 	ch := func(x, y uint8) uint8 { return uint8((float32(x)*wa+float32(y)*wb)/alpha + 0.5) }
-	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
-	return style.Color{R: ch(a.R, b.R), G: ch(a.G, b.G), B: ch(a.B, b.B), A: uint8(alpha*min(sum, 1)*255 + 0.5)}
+	return mygostyle.RGBA(ch(a.R, b.R), ch(a.G, b.G), ch(a.B, b.B), alpha*min(sum, 1))
 }
 
 // split cuts s at commas outside parentheses.
@@ -213,15 +212,15 @@ func split(s string) []string {
 	return append(out, s[from:])
 }
 
-func hex(h string) (style.Color, bool) {
+func hex(h string) (mygostyle.Color, bool) {
 	var v [8]uint8
 	if n := len(h); n != 3 && n != 4 && n != 6 && n != 8 {
-		return style.Color{}, false
+		return mygostyle.Color{}, false
 	}
 	for i := range len(h) {
 		d, err := strconv.ParseUint(h[i:i+1], 16, 8)
 		if err != nil {
-			return style.Color{}, false
+			return mygostyle.Color{}, false
 		}
 		v[i] = uint8(d)
 	}
@@ -230,15 +229,19 @@ func hex(h string) (style.Color, bool) {
 		if len(h) == 4 {
 			a = v[3]
 		}
-		// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
-		return style.Color{R: v[0] * 17, G: v[1] * 17, B: v[2] * 17, A: a * 17}, true
+		if len(h) == 4 {
+			return mygostyle.RGBA(v[0]*17, v[1]*17, v[2]*17, float32(a*17)/255), true
+		}
+		return mygostyle.RGB(v[0]*17, v[1]*17, v[2]*17), true
 	}
 	a := uint8(255)
 	if len(h) == 8 {
 		a = v[6]<<4 | v[7]
 	}
-	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
-	return style.Color{R: v[0]<<4 | v[1], G: v[2]<<4 | v[3], B: v[4]<<4 | v[5], A: a}, true
+	if a == 255 {
+		return mygostyle.RGB(v[0]<<4|v[1], v[2]<<4|v[3], v[4]<<4|v[5]), true
+	}
+	return mygostyle.RGBA(v[0]<<4|v[1], v[2]<<4|v[3], v[4]<<4|v[5], float32(a)/255), true
 }
 
 // numbers reads a color function's arguments; percent scales to 1.
@@ -267,9 +270,9 @@ func alpha(vs []float64) uint8 {
 	return 255
 }
 
-func rgb(vs []float64, pct []bool) (style.Color, bool) {
+func rgb(vs []float64, pct []bool) (mygostyle.Color, bool) {
 	if len(vs) != 3 && len(vs) != 4 {
-		return style.Color{}, false
+		return mygostyle.Color{}, false
 	}
 	var ch [3]uint8
 	for i := range ch {
@@ -279,22 +282,28 @@ func rgb(vs []float64, pct []bool) (style.Color, bool) {
 			ch[i] = unit(vs[i] / 255)
 		}
 	}
-	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
-	return style.Color{R: ch[0], G: ch[1], B: ch[2], A: alpha(vs)}, true
+	al := alpha(vs)
+	if al == 255 {
+		return mygostyle.RGB(ch[0], ch[1], ch[2]), true
+	}
+	return mygostyle.RGBA(ch[0], ch[1], ch[2], float32(al)/255), true
 }
 
-func hsl(vs []float64, pct []bool) (style.Color, bool) {
+func hsl(vs []float64, pct []bool) (mygostyle.Color, bool) {
 	if len(vs) != 3 && len(vs) != 4 || pct[0] || !pct[1] || !pct[2] {
-		return style.Color{}, false
+		return mygostyle.Color{}, false
 	}
-	h, s, l := math.Mod(math.Mod(vs[0], 360)+360, 360)/30, max(0, min(vs[1], 1)), max(0, min(vs[2], 1))
-	a := s * min(l, 1-l)
+	h, sat, l := math.Mod(math.Mod(vs[0], 360)+360, 360)/30, max(0, min(vs[1], 1)), max(0, min(vs[2], 1))
+	chroma := sat * min(l, 1-l)
 	f := func(n float64) uint8 {
 		k := math.Mod(n+h, 12)
-		return unit(l - a*max(-1, min(k-3, 9-k, 1)))
+		return unit(l - chroma*max(-1, min(k-3, 9-k, 1)))
 	}
-	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
-	return style.Color{R: f(0), G: f(8), B: f(4), A: alpha(vs)}, true
+	al := alpha(vs)
+	if al == 255 {
+		return mygostyle.RGB(f(0), f(8), f(4)), true
+	}
+	return mygostyle.RGBA(f(0), f(8), f(4), float32(al)/255), true
 }
 
 // number reads a finite CSS number.

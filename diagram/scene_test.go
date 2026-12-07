@@ -25,10 +25,15 @@ func draw(t *testing.T, source string) *scene {
 	return sc
 }
 
+func textSize(m mark) (float32, float32) {
+	l := ui.ShapeRichText(m.spans, s.Of(), 0)
+	return l.Width, l.Height
+}
+
 func marks(sc *scene) (paths, texts []mark) {
 	for _, r := range sc.runs {
 		for _, m := range r.marks {
-			if m.text != nil {
+			if len(m.spans) > 0 {
 				texts = append(texts, m)
 			} else {
 				paths = append(paths, m)
@@ -93,7 +98,7 @@ func TestFlowchartScene(t *testing.T) {
 		t.Errorf("box bounds %v, want it centered on its group's origin", b)
 	}
 	label := texts[0]
-	w, h := label.text.Size()
+	w, h := textSize(label)
 	if label.fill != inks.fg || label.halo != 0 || abs(label.x+w/2) > 0.01 || label.y > 0 || label.y+h < 0 {
 		t.Errorf("label %+v sized %gx%g, want foreground text centered in its box", label, w, h)
 	}
@@ -256,7 +261,7 @@ func TestStyleBeatsAttribute(t *testing.T) {
 func TestAnchorIsTheLinesOwn(t *testing.T) {
 	_, texts := sketch(t, `<text text-anchor="middle"><tspan x="20" y="30" text-anchor="start">abc</tspan>`+
 		`<tspan x="20" y="50">abc</tspan></text>`)
-	w, _ := texts[0].text.Size()
+	w, _ := textSize(texts[0])
 	if len(texts) != 2 || texts[0].x != 20 || texts[1].x != 20-w/2 {
 		t.Errorf("lines at %v and %v, want 20 and %v", texts[0].x, texts[1].x, 20-w/2)
 	}
@@ -277,7 +282,7 @@ func TestADiagramsOwnStyles(t *testing.T) {
 	}
 	plain, _ := styled("fill:#fff")
 	_, text := styled("fill:#fff")
-	width, _ := text.text.Size()
+	width, _ := textSize(text)
 	if box, label := styled("opacity:50%"); box.fill.A != 128 || label.fill.A != 128 {
 		t.Errorf("opacity 50%%: alphas %d and %d, want 128", box.fill.A, label.fill.A)
 	}
@@ -288,14 +293,14 @@ func TestADiagramsOwnStyles(t *testing.T) {
 		t.Errorf("a rounded box moved: %v", box.path.Bounds())
 	}
 	_, spaced := styled("word-spacing:10px")
-	if w, _ := spaced.text.Size(); abs(w-width-20) > 0.5 {
+	if w, _ := textSize(spaced); abs(w-width-20) > 0.5 {
 		t.Errorf("word spacing: %v wide from %v, want 20 more", w, width)
 	}
-	_, base := text.text.Size() // Measure the base line height instead of assuming 17.
+	_, base := textSize(text) // Measure the base line height instead of assuming 17.
 	for decls, want := range map[string]float32{"font-size:21px": 1.5, "font-size:150%": 1.5, "font-size:1.5em": 1.5,
 		"font-size:1.5rem": 1.5, "font-size:larger": 1.2, "font-size:x-large": 24.0 / 14} {
 		_, label := styled(decls)
-		if _, h := label.text.Size(); abs(h/base-want) > 0.02 {
+		if _, h := textSize(label); abs(h/base-want) > 0.02 {
 			t.Errorf("%s: line %v high from base %v, want %v times", decls, h, base, want)
 		}
 	}
@@ -321,7 +326,7 @@ func TestCSSValues(t *testing.T) {
 	paths, texts := sketch(t, `<g style="letter-spacing:2px;text-decoration:underline line-through;font-family:'Fira Code', monospace">`+
 		`<text x="0" y="20" style="letter-spacing:normal;text-anchor:sideways">ab</text></g>`+
 		`<rect width="9" height="9" fill="red" style="fill:var(--mine);stroke-dasharray:4 x"/>`)
-	if w, _ := texts[0].text.Size(); texts[0].x != 0 || w > 30 {
+	if w, _ := textSize(texts[0]); texts[0].x != 0 || w > 30 {
 		t.Errorf("text at %v, %v wide: want the start anchor and no tracking", texts[0].x, w)
 	}
 	if paths[0].fill != s.RGB(255, 0, 0) {
@@ -341,9 +346,9 @@ func TestTokensOutsideColors(t *testing.T) {
 	if paths[1].width != 3 {
 		t.Errorf("stroke %v wide, want the fallback's 3", paths[1].width)
 	}
-	private, _ := texts[0].text.Size()
-	public, _ := texts[1].text.Size()
-	plain, _ := texts[2].text.Size()
+	private, _ := textSize(texts[0])
+	public, _ := textSize(texts[1])
+	plain, _ := textSize(texts[2])
 	if private != public || private == plain {
 		t.Errorf("widths %v, %v and %v: want both token texts bold and monospace", private, public, plain)
 	}
@@ -352,7 +357,7 @@ func TestTokensOutsideColors(t *testing.T) {
 func TestEmReadsTheFinalFontSize(t *testing.T) {
 	width := func(css string) float32 {
 		_, texts := sketch(t, `<text x="0" y="40" style="`+css+`">a b</text>`)
-		w, _ := texts[0].text.Size()
+		w, _ := textSize(texts[0])
 		return w
 	}
 	for _, prop := range []string{"letter-spacing", "word-spacing"} {
@@ -370,8 +375,8 @@ func TestABadValueKeepsTheGoodOne(t *testing.T) {
 	if paths[0].path.Contains(0.5, 0.5) {
 		t.Error("a bad rx squared the corner the good one rounded")
 	}
-	kept, _ := texts[0].text.Size()
-	want, _ := texts[1].text.Size()
+	kept, _ := textSize(texts[0])
+	want, _ := textSize(texts[1])
 	if kept != want {
 		t.Errorf("text %v wide after a bad font size, want %v", kept, want)
 	}
@@ -398,8 +403,8 @@ func TestOnlyCSSNumbersCount(t *testing.T) {
 	if paths[0].fill.A != 128 {
 		t.Errorf("alpha %d, want 128: inf is no CSS number", paths[0].fill.A)
 	}
-	spaced, _ := texts[0].text.Size()
-	plain, _ := texts[1].text.Size()
+	spaced, _ := textSize(texts[0])
+	plain, _ := textSize(texts[1])
 	if abs(spaced-plain-20) > 0.5 {
 		t.Errorf("%v wide against %v, want 20 more for a space and a no-break space", spaced, plain)
 	}
@@ -409,8 +414,8 @@ func TestCSSWideKeywordsDrop(t *testing.T) {
 	paths, texts := sketch(t, `<g font-family="monospace" font-size="20" fill="red" opacity="0.5">`+
 		`<text x="0" y="20" style="font-family:inherit;font-size:initial;fill:unset;opacity:revert">mmmm</text>`+
 		`<text x="0" y="40">mmmm</text><rect width="9" height="9" style="stroke-width:inherit;rx:initial"/></g>`)
-	kept, _ := texts[0].text.Size()
-	want, _ := texts[1].text.Size()
+	kept, _ := textSize(texts[0])
+	want, _ := textSize(texts[1])
 	if kept != want || texts[0].fill != texts[1].fill || len(paths) != 1 {
 		t.Errorf("text %v wide in %v, want %v in %v: a CSS-wide keyword leaves the earlier value", kept, texts[0].fill, want, texts[1].fill)
 	}

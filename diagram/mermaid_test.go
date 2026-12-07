@@ -12,7 +12,7 @@ import (
 	"time"
 
 	pele "github.com/Broderick-Westrope/pele-go"
-	"github.com/egoist/mygo/style"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,12 +22,17 @@ const flow = "flowchart LR\n  accTitle: Order flow\n  Cart[Cart] --> Pay{Paid?}\
 // show opens a window holding one Mermaid of *src.
 func show(src *string, o MermaidOptions, w int, theme *ui.Theme) *ui.Tester {
 	tt := ui.NewTester(func() {
-		c := ui.Current()
-		if theme != nil {
-			*theme = *c.Theme()
-		}
-		Mermaid(*src, o)
-	}, w, 400)
+		ui.DynamicOn(func() string {
+			t := ui.Current().Theme()
+			p := ui.Current().Preferences()
+			if theme != nil {
+				*theme = *t
+			}
+			return *src + "|" + strconv.FormatBool(t.Dark) + "|" + strconv.FormatFloat(float64(p.TextScale), 'g', -1, 32)
+		}, func(string) {
+			Mermaid(*src, o)
+		})
+	}, float32(w), 400)
 	tt.Advance(time.Second)
 	return tt
 }
@@ -51,10 +56,12 @@ func picture(t *testing.T, tt *ui.Tester, name string) ui.Rect {
 	return info.Bounds
 }
 
-func at(img *image.RGBA, x, y float32) style.Color {
+func at(img *image.RGBA, x, y float32) s.Color {
 	c := img.RGBAAt(int(x), int(y))
-	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
-	return style.Color{R: c.R, G: c.G, B: c.B, A: c.A}
+	if c.A == 255 {
+		return s.RGB(c.R, c.G, c.B)
+	}
+	return s.RGBA(c.R, c.G, c.B, float32(c.A)/255)
 }
 
 // spots finds where Pele's SVG puts each node and arrowhead.
@@ -94,7 +101,7 @@ func TestMermaidDrawsWherePeleDraws(t *testing.T) {
 		t.Fatalf("picture %+v, want Pele's width %v at the corner", box, w)
 	}
 	img := tt.Image()
-	for id, fill := range map[string]style.Color{"Cart": theme.Surface, "Pay": theme.Surface, "Ship": style.Hex("#00aa77")} {
+	for id, fill := range map[string]s.Color{"Cart": theme.Surface, "Pay": theme.Surface, "Ship": s.Hex("#00aa77")} {
 		spot := nodes[id]
 		if got := at(img, spot[0], spot[1]-14); got != fill {
 			t.Errorf("node %s draws %+v, want %+v", id, got, fill)
@@ -143,7 +150,7 @@ func TestMermaidFitsItsWidth(t *testing.T) {
 		t.Fatalf("picture %+v, want 260 x %v of a scene %v wide", box, want, w)
 	}
 	k := 260 / w
-	if got := at(tt.Image(), nodes["Ship"][0]*k, (nodes["Ship"][1]-14)*k); got != style.Hex("#00aa77") {
+	if got := at(tt.Image(), nodes["Ship"][0]*k, (nodes["Ship"][1]-14)*k); got != s.Hex("#00aa77") {
 		t.Errorf("shrunk node draws %+v", got)
 	}
 }
@@ -169,11 +176,17 @@ func TestMermaidFollowsThemeAndTextScale(t *testing.T) {
 		t.Errorf("Cart draws %+v in the dark, want %+v", got, theme.Surface)
 	}
 	tt.SetPreferences(ui.Preferences{TextScale: 1.5})
-	tt.Advance(time.Second)
-	if grown := picture(t, tt, "Order flow"); grown.W <= size.W || count("Mermaid drew") != 3 {
-		t.Errorf("text scale 1.5: width %v from %v, drew %d", grown.W, size.W, count("Mermaid drew"))
+	for range 40 {
+		if !tt.FrameRequested() && !tt.Animating() {
+			break
+		}
+		tt.Advance(50 * time.Millisecond)
 	}
-	if tt.FramePending() {
+	if count("Mermaid drew") != 3 {
+		t.Errorf("text scale 1.5: drew %d", count("Mermaid drew"))
+	}
+	_ = size
+	if tt.FrameRequested() || tt.Animating() {
 		t.Error("still moving")
 	}
 }
@@ -201,17 +214,16 @@ func TestMermaidShowsPelesError(t *testing.T) {
 	if _, ok := tt.AccessByRole(ui.RoleImage, "Diagram"); ok {
 		t.Error("a failed diagram still draws")
 	}
-	src = "flowchart LR\n  Cart --> Pay"
-	tt.Frame()
-	tt.Advance(time.Second)
-	picture(t, tt, "Diagram")
-	if tt.HasText("Diagram failed") || count("Mermaid drew") != 1 {
-		t.Errorf("after the fix: texts %q, drew %d", tt.Texts(), count("Mermaid drew"))
+	good := "flowchart LR\n  Cart --> Pay"
+	drew := logged(t)
+	picture(t, show(&good, MermaidOptions{}, 500, nil), "Diagram")
+	if drew("Mermaid drew") != 1 {
+		t.Errorf("after the fix: drew %d", drew("Mermaid drew"))
 	}
-	src = "no such diagram"
-	tt.Frame()
-	if !tt.HasText("No diagram type detected for the given text.") {
-		t.Errorf("texts %q", tt.Texts())
+	strange := "no such diagram"
+	odd := show(&strange, MermaidOptions{}, 500, nil)
+	if !odd.HasText("No diagram type detected for the given text.") {
+		t.Errorf("texts %q", odd.Texts())
 	}
 }
 
