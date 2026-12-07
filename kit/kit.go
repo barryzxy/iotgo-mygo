@@ -132,8 +132,13 @@ func Card() ui.Element {
 // TODO(mygo 1.0): 调用点应改成在属性里读 e.Size()（它是 Reader，量变了属性自己更新），
 // 那时这个助手就可以删掉。
 func Settle(e ui.Element, used []float32, read func() []float32) {
-	e.DrawOver(func(p *ui.Painter, _ ui.Rect) {
-		if now := read(); !slices.Equal(now, used) {
+	e.DrawOver(func(p *ui.Painter, r ui.Rect) {
+		now := read()
+		// 装配那一轮 LayoutBounds 还是 0，绘制阶段才量得到最终盒子。
+		if len(now) > 0 && now[0] == 0 && r.W > 0 {
+			now = []float32{r.W}
+		}
+		if !slices.Equal(now, used) {
 			copy(used, now)
 			p.RepaintNext()
 		}
@@ -142,8 +147,9 @@ func Settle(e ui.Element, used []float32, read func() []float32) {
 
 // Resting reports e still and no longer moving.
 //
-// 旧实现还会问「正被拖着吗」；1.0 里拖拽状态归 Draggable 的位移信号与 OnDragging 回调，
-// 元素自己答不出来，所以这里只能回答「还在过渡吗」。调用点要把自己那份拖拽信号一起判掉。
+// 旧实现还会问「正被拖着吗」；1.0 里拖拽不是过渡，元素自己只答得出「还在补间吗」。
+// 要连手上那段一起判掉，调用点自己拿 DraggableOptions.Dragging 那条信号（OnDragging
+// 是拖放源的回调，不是指针拖拽）。
 func Resting(e ui.Element) bool {
 	return !e.Transitioning().Peek()
 }
@@ -159,12 +165,21 @@ func Slide[V IntValue](key V, content func()) {
 	t := c.Theme()
 	box := ui.Box().Style(style.Overflow(style.Clip))
 	shift := t.Space(8)
+	read := ReadInt(key)
+	// 「往哪边滑」要拿这一页和上一页比，而比的对象得跨帧记住：0.11 放在 ui.Local 里，
+	// 1.0 就收在闭包的这个变量上（每次装配只有一个 Slide，闭包即身份）。首帧没有上一页，
+	// 按前进算。
+	prev := read()
 	box.Children(func() {
-		ui.DynamicOn(ReadInt(key), func(k int) {
+		ui.DynamicOn(read, func(k int) {
 			d := shift
 			if ui.Current().Direction() == ui.RightToLeft {
 				d = -d
 			}
+			if k < prev {
+				d = -d
+			}
+			prev = k
 			ui.Column().Key(k).Style(
 				style.Enter(style.X(d)),
 				style.Exit(style.X(-d)),
