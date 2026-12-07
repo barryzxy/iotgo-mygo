@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type DangerZoneOptions struct {
 }
 
 // DangerZone transfers or deletes an account; cue Warning, Delete.
-func DangerZone(c *ui.Context, account string, action *string, o DangerZoneOptions) ui.Element {
+func DangerZone(account string, action *string, o DangerZoneOptions) ui.Element {
+	c := ui.Current()
 	if account == "" || action == nil {
 		panic(fmt.Sprintf("account: DangerZone %q needs an account and action", account))
 	}
@@ -32,37 +34,53 @@ func DangerZone(c *ui.Context, account string, action *string, o DangerZoneOptio
 	def(&o.Cancel, "Cancel")
 	def(&o.Label, "%s %s")
 	t := c.Theme()
-	root := card(c).Border(1, t.Danger.Alpha(0.5)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Border(s.Palette.Danger.Alpha(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.BorderWidth(1), s.BorderColor(s.Palette.Danger.Alpha(0.5))).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	armed := ui.Local(root, "armed", func() bool { return false })
 	typed := ui.Local(root, "typed", func() string { return "" })
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(3), t.Space(4)).
-			BorderWidth(0, 0, 1, 0).BorderColor(t.Danger.Alpha(0.3)).Background(t.Danger.Alpha(0.05)).TextColor(t.Danger).
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .BorderColor(s.Palette.Danger.Alpha(0.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(s.Palette.Danger.Alpha(0.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(3), t.Space(4)), s.BorderColor(s.Palette.
+			Danger.Alpha(0.3)), s.Background(s.Palette.
+			Danger.Alpha(0.05)), s.TextColor(s.Palette.
+			Danger), s.BorderWidth(0, 0, 1, 0)).
 			Children(func() {
-				glyph(c, "shield-alert", 16)
-				ui.Text(c, o.Title).FontSize(t.Rem(0.85)).Bold().Shrink(0)
+				glyph("shield-alert", 16)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Title).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		row := func(title, note string, action func()) {
-			ui.Row(c).FillWidth().Wrap().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(3), t.Space(4)).Children(func() {
-				ui.Column(c).Grow(1).MinWidth(t.Space(40)).Gap(t.Space(0.5)).Children(func() {
-					ui.Text(c, title).FontSize(t.Rem(0.88)).Bold().Wrap().FillWidth()
-					kit.Muted(c, note).FontSize(t.Rem(0.78)).Wrap().FillWidth()
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3), t.Space(4))).Children(func() {
+				// TODO(mygo 1.0): .MinWidth(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Grow(1), s.MinWidth(t.Space(40)), s.Gap(t.Space(0.5))).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(title).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.Width(s.Fill))
+					kit.Muted(note).FontSize(t.Rem(0.78)).Wrap().FillWidth()
 				})
 				action()
 			})
 		}
 		row(o.Transfer, o.TransferNote, func() {
-			b := outline(c, fmt.Sprintf(o.Label, o.TransferAction, account), o.TransferAction, "arrow-left-right", t.Text)
-			if b.Clicked() {
+			b := outline(fmt.Sprintf(o.Label, o.TransferAction, account), o.TransferAction, "arrow-left-right", s.Palette.Text)
+			// TODO(mygo 1.0): this handler changes *action, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			b.OnClick(func() {
 				*action = "transfer"
 				root.SetChanged()
 				sound.Play(sound.Warning)
 				kit.Log("DangerZone", "transfer")
-			}
+			})
 		})
-		ui.Box(c).FillWidth().Height(1).Background(t.Border)
+		ui.Box().Style(s.Width(s.Fill), s.Height(1), s.Background(s.Palette.Border))
 		row(o.Delete, o.DeleteNote, func() {
-			b := outline(c, fmt.Sprintf(o.Label, o.DeleteAction, account), o.DeleteAction, "trash-2", t.Danger).Disabled(*armed)
+			b := outline(fmt.Sprintf(o.Label, o.DeleteAction, account), o.DeleteAction, "trash-2", s.Palette.Danger).Disabled(*armed)
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if b.Clicked() && !*armed {
 				*armed, *typed = true, ""
 				sound.Play(sound.Warning)
@@ -72,22 +90,30 @@ func DangerZone(c *ui.Context, account string, action *string, o DangerZoneOptio
 		if !*armed {
 			return
 		}
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("confirm")
-		panel := ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3), t.Space(4), t.Space(4), t.Space(4)).
-			Background(t.Danger.Alpha(0.05))
-		kit.Arrive(panel, ui.Pose{Y: -t.Space(2), Fade: 1}, 0).Children(func() {
-			field(c, fmt.Sprintf(o.Confirm, account), "keyboard", typed, false)
-			ui.Row(c).FillWidth().Gap(t.Space(2)).Justify(ui.End).Children(func() {
-				cancel := outline(c, o.Cancel, o.Cancel, "", t.Text)
-				if cancel.Clicked() {
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(s.Palette.Danger.Alpha(0.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		panel := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3), t.Space(4), t.Space(4), t.Space(4)), s.Background(s.Palette.
+			Danger.Alpha(0.05)))
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(panel, s.Transform{Y: -t.Space(2)}, 0).Children(func() {
+			field(fmt.Sprintf(o.Confirm, account), "keyboard", typed, false)
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Justify(s.End)).Children(func() {
+				cancel := outline(o.Cancel, o.Cancel, "", s.Palette.Text)
+				// TODO(mygo 1.0): this handler changes *armed, *typed, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				cancel.OnClick(func() {
 					*armed, *typed = false, ""
 					sound.Play(sound.Close)
 					kit.Log("DangerZone", "cancelled")
-				}
+				})
 				ok := *typed == account
-				forever := kit.Press(ui.ButtonBase(c).Label(o.Forever).Padding(t.Space(2), t.Space(3.5)).Radius(t.Radius).Disabled(!ok))
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				forever := kit.Press(ui.ButtonBase().Label(o.Forever).Style(s.Padding(t.Space(2), t.Space(3.5)), s.Radius(t.Radius)).Disabled(!ok))
 				forever.Background(forever.AnimateColor("bg", t.Danger.Mix(t.Text, 0.15*unit(forever.Hovered())), ui.Snappy)).
-					TextColor(t.AccentText).Children(func() { content(c, o.Forever, "trash-2") })
+					TextColor(s.Palette.AccentText).Children(func() { content(o.Forever, "trash-2") })
 				if forever.Clicked() && ok {
 					*action, *armed, *typed = "delete", false, ""
 					root.SetChanged()

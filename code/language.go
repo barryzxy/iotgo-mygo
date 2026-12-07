@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type LangShare struct {
 }
 
 // Language is a bar of language shares whose segments grow.
-func Language(c *ui.Context, label string, shares []LangShare) ui.Element {
+func Language(label string, shares []LangShare) ui.Element {
+	c := ui.Current()
 	if label == "" || len(shares) == 0 {
 		panic(fmt.Sprintf("code: Language %q needs a label and shares", label))
 	}
@@ -33,8 +35,8 @@ func Language(c *ui.Context, label string, shares []LangShare) ui.Element {
 		panic(fmt.Sprintf("code: Language %q shares add to %v, over 1", label, total))
 	}
 	t := c.Theme()
-	spare := []ui.Color{t.Accent, t.Success, t.Warning, t.Danger, t.TextMuted}
-	inks := make([]ui.Color, len(shares))
+	spare := []style.Color{style.Palette.Accent, style.Palette.Success, style.Palette.Warning, style.Palette.Danger, style.Palette.TextMuted}
+	inks := make([]style.Color, len(shares))
 	for i, s := range shares {
 		ink, known := langInk(t, s.Name)
 		if !known {
@@ -42,14 +44,19 @@ func Language(c *ui.Context, label string, shares []LangShare) ui.Element {
 		}
 		inks[i] = ink
 	}
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup).Label(label)
+	root := kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
-		kit.CardHead(c, "code", label, nil)
-		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Children(func() {
-			bar := ui.Box(c).FillWidth().Height(t.Space(2.5)).Radius(999).Background(t.Surface)
+		kit.CardHead("code", label, nil)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(t.Space(3))).Children(func() {
+			// TODO(mygo 1.0): .Height(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(2.5)), style.Radius(999), style.Background(style.Palette.Surface))
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 			g := bar.Keyframes("crychic.grow", []ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 			widths := make([]float32, len(shares))
 			for i, s := range shares {
+				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				widths[i] = bar.AnimateTo(fmt.Sprint("seg.", i), float32(s.Share), ui.Smooth) * g
 			}
 			bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
@@ -61,15 +68,20 @@ func Language(c *ui.Context, label string, shares []LangShare) ui.Element {
 					x += r.W * w
 				}
 			}))
-			ui.Grid(c).Columns(2).FillWidth().Gap(t.Space(2)).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Style(style.Columns(style.Repeat(2, style.Fr(1))), style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 				for i, s := range shares {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(s.Name)
 					pct := strconv.Itoa(int(s.Share*100+0.5)) + "%"
-					item := ui.Row(c).MinWidth(0).Gap(t.Space(2)).AlignItems(ui.Center).Label(s.Name + " " + pct)
-					kit.Stagger(c, root, item, i).Children(func() {
-						ui.Box(c).Size(t.Space(2.5), t.Space(2.5)).Shrink(0).Radius(999).Background(inks[i])
-						ui.Text(c, s.Name).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
-						kit.Numeric(c, pct).FontSize(t.Rem(0.8)).Bold().Shrink(0)
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					item := ui.Row().Style(style.MinWidth(0), style.Gap(t.Space(2)), style.Align(style.Center)).Label(s.Name + " " + pct)
+					kit.Stagger(root, item, i).Children(func() {
+						// TODO(mygo 1.0): .Background(inks[i]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(style.NoShrink(true), style.Radius(999), style.Background(inks[i]))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(s.Name).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+						kit.Numeric(pct).FontSize(t.Rem(0.8)).Bold().Shrink(0)
 					})
 				}
 			})

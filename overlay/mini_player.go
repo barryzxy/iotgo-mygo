@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,34 +18,39 @@ type MiniPlayerOptions struct {
 }
 
 // MiniPlayer is a floating play bar with progress.
-func MiniPlayer(c *ui.Context, title, artist string, playing *bool, progress float32, o MiniPlayerOptions) ui.Element {
+func MiniPlayer(title, artist string, playing *bool, progress float32, o MiniPlayerOptions) ui.Element {
+	c := ui.Current()
 	if title == "" || playing == nil || math.IsNaN(float64(progress)) || progress < 0 || progress > 1 {
 		panic(fmt.Sprintf("overlay: MiniPlayer %q needs playing and progress in 0..1", title))
 	}
 	def(&o.Play, "Play")
 	def(&o.Pause, "Pause")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().MaxWidth(t.Space(110)).Radius(t.Radius*1.5).Background(t.Background).Border(1, t.Border).
-		Shadow(0, 8, 24, 0, kit.Shade(0.16)).Clip().Role(ui.RoleGroup).Label(title)
-	kit.Arrive(root, ui.Pose{Y: t.Space(6), Fade: 1}, 0).Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Children(func() {
-			ui.Box(c).Size(t.Space(10), t.Space(10)).Center().Radius(t.Radius).Background(t.Accent.Alpha(0.12)).Children(func() {
-				ui.Icon(c, icon.Must("music")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
+	// TODO(mygo 1.0): .MaxWidth(t.Space(110)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.MaxWidth(t.Space(110)), s.Radius(t.Radius*1.5), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)}), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(title)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(6)}, 0).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad())).Children(func() {
+			// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Size(t.Space(10), t.Space(10)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12))).Children(func() {
+				ui.Icon(icon.Must("music")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent))
 			})
-			ui.Column(c).Grow(1).Children(func() {
-				ui.Text(c, title).Bold().SingleLine()
+			ui.Column().Style(s.Grow(1)).Children(func() {
+				ui.Text(title).Style(s.FontWeight(s.Bold), s.SingleLine(true))
 				if artist != "" {
-					kit.Muted(c, artist).FontSize(t.Rem(0.8)).SingleLine()
+					kit.Muted(artist).FontSize(t.Rem(0.8)).SingleLine()
 				}
 			})
 			name, glyph := o.Play, "play"
 			if *playing {
 				name, glyph = o.Pause, "pause"
 			}
-			b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(10), t.Space(10)).Center().Radius(999))
-			b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentText, 0.12*unit(b.Hovered())), ui.Snappy)).TextColor(t.AccentText).
+			b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(10), t.Space(10)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+			b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentText, 0.12*unit(b.Hovered())), ui.Snappy)).TextColor(s.Palette.AccentText).
 				Children(func() {
-					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+					ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 				})
 			if b.Clicked() {
 				*playing = !*playing
@@ -53,8 +59,11 @@ func MiniPlayer(c *ui.Context, title, artist string, playing *bool, progress flo
 				kit.Log("MiniPlayer", "playing", *playing)
 			}
 		})
-		ui.Box(c).FillWidth().Height(t.Space(0.5)).Background(t.Border).Children(func() {
-			bar := ui.Box(c).FillHeight().Background(t.Accent)
+		// TODO(mygo 1.0): .Height(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(0.5)), s.Background(s.Palette.Border)).Children(func() {
+			bar := ui.Box().Style(s.Height(s.Fill), s.Background(s.Palette.Accent))
+			// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			bar.WidthPercent(100 * bar.AnimateTo("p", progress, ui.Smooth))
 		})
 	})

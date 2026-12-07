@@ -23,7 +23,7 @@ func darks(tt *ui.Tester, r ui.Rect) int {
 
 func TestSweep(t *testing.T) {
 	var run uint64
-	tt := ui.NewTester(padded(func(c *ui.Context) { Sweep(c, run, "Mark this phrase") }), 400, 200)
+	tt := ui.NewTester(padded(func() { Sweep(run, "Mark this phrase") }), 400, 200)
 	r := find(t, tt, "Mark this phrase")
 	marked := func() int { return inked(tt, r) - darks(tt, r) }
 	start := marked()
@@ -44,7 +44,7 @@ func TestSweep(t *testing.T) {
 }
 
 func TestUnderlineGrow(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { UnderlineGrow(c, "Read more") }), 300, 200)
+	tt := ui.NewTester(padded(func() { UnderlineGrow("Read more") }), 300, 200)
 	th := ui.LightTheme()
 	r := find(t, tt, "Read more")
 	line := ui.Rect{X: r.X, Y: r.Y + r.H, W: r.W, H: 6}
@@ -67,7 +67,7 @@ func TestUnderlineGrow(t *testing.T) {
 
 func TestWipe(t *testing.T) {
 	var run uint64
-	tt := ui.NewTester(func(c *ui.Context) { Wipe(c, run, "Revealed") }, 300, 60)
+	tt := ui.NewTester(func() { Wipe(run, "Revealed") }, 300, 60)
 	r := ui.Rect{W: 300, H: 60}
 	if inked(tt, r) != 0 {
 		t.Error("text shows before the wipe")
@@ -88,17 +88,17 @@ func TestWipe(t *testing.T) {
 
 func TestIconSwap(t *testing.T) {
 	name := "sun"
-	tt := ui.NewTester(func(c *ui.Context) { IconSwap(c, name) }, 100, 100)
+	tt := ui.NewTester(func() { IconSwap(name) }, 100, 100)
 	name = "moon"
 	tt.Frame()
 	settles(t, tt, "swap")
-	panics(t, "unknown icon", func() { render(func(c *ui.Context) { IconSwap(c, "no-such-icon") }) })
+	panics(t, "unknown icon", func() { render(func() { IconSwap("no-such-icon") }) })
 }
 
 func TestDrawCheck(t *testing.T) {
 	var run uint64
 	before := baseline()
-	tt := ui.NewTester(padded(func(c *ui.Context) { DrawCheck(c, "Saved", run) }), 200, 200)
+	tt := ui.NewTester(padded(func() { DrawCheck("Saved", run) }), 200, 200)
 	th := ui.LightTheme()
 	r := find(t, tt, "Saved")
 	if tt.FramePending() || pixels(tt, r, th.Success) != 0 {
@@ -116,7 +116,7 @@ func TestDrawCheck(t *testing.T) {
 }
 
 func TestTextShimmer(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { TextShimmer(c, "Loading the feed", TextShimmerOptions{}) }), 400, 200)
+	tt := ui.NewTester(padded(func() { TextShimmer("Loading the feed", TextShimmerOptions{}) }), 400, 200)
 	r := find(t, tt, "Loading the feed")
 	moves(t, tt, "shimmer", func() float32 {
 		img, sum := tt.Image(), 0
@@ -134,8 +134,8 @@ func TestTextShimmer(t *testing.T) {
 // TestTextShimmerReduceMotion checks the sweep stops and the static resting
 // text stays under a reduced-motion preference.
 func TestTextShimmerReduceMotion(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		TextShimmer(c, "Hold on", TextShimmerOptions{})
+	tt := ui.NewTester(padded(func() {
+		TextShimmer("Hold on", TextShimmerOptions{})
 	}), 400, 200)
 	stillUnderReduceMotion(t, tt, "text shimmer")
 	if !tt.HasText("Hold on") {
@@ -146,7 +146,7 @@ func TestTextShimmerReduceMotion(t *testing.T) {
 func TestMagnify(t *testing.T) {
 	picked := -1
 	items := []MagnifyItem{{"house", "Home"}, {"mail", "Mail"}, {"camera", "Camera"}, {"music", "Music"}, {"settings", "Settings"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Magnify(c, items, &picked, MagnifyOptions{}) }), 500, 200)
+	tt := ui.NewTester(padded(func() { Magnify(items, &picked, MagnifyOptions{}) }), 500, 200)
 	home, last := find(t, tt, "Home"), find(t, tt, "Settings")
 	tt.Move(home.X+home.W/2, home.Y+home.H/2)
 	tt.Frame()
@@ -161,6 +161,6 @@ func TestMagnify(t *testing.T) {
 	}
 	cues(t, before, sound.Tap)
 	panics(t, "bad icon", func() {
-		render(func(c *ui.Context) { p := 0; Magnify(c, []MagnifyItem{{"no-such-icon", "x"}}, &p, MagnifyOptions{}) })
+		render(func() { p := 0; Magnify([]MagnifyItem{{"no-such-icon", "x"}}, &p, MagnifyOptions{}) })
 	})
 }

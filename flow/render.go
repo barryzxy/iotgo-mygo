@@ -1,6 +1,7 @@
 package flow
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,7 @@ type screen struct {
 	// forgot its fit would keep asking for frames to find it again.
 	kept   bool
 	zoom   float32
-	bg     ui.Color
+	bg     style.Color
 	labels Labels
 	links  []drawnLink
 }
@@ -35,7 +36,8 @@ func newScreen(props DiagramProps) *screen {
 
 // palette is the screen's colors: the caller's when it brought them, the
 // theme's otherwise.
-func (s *screen) palette(c *ui.Context) Palette {
+func (s *screen) palette() Palette {
+	c := ui.Current()
 	if s.props.Palette != nil {
 		return *s.props.Palette
 	}
@@ -45,18 +47,20 @@ func (s *screen) palette(c *ui.Context) Palette {
 // build lays the screen out: a canvas that scrolls, the pipes in one paint
 // over it, the nodes as elements on top, and the buttons an operator may
 // need beside them.
-func (s *screen) build(c *ui.Context) ui.Element {
-	pal := s.palette(c)
+func (s *screen) build() ui.Element {
+	c := ui.Current()
+	pal := s.palette()
 	o := s.props.Options
 	data := newData(s.props.Resolver, s.props.Values, o.StaleAfter, c.Now())
 	s.bg = pal.Background(s.doc)
 
-	root := ui.Box(c.Key("diagram")).Fill().Clip()
+	root := ui.Box().Key("diagram").Style(style.Width(style.Fill), style.Height(style.Fill), style.Overflow(style.Clip))
+	// TODO(mygo 1.0): Bind is gone: keep the element with .Ref(&el)
 	root.Bind(&s.view.keys)
-	s.bindKeys(c, o)
+	s.bindKeys(o)
 	root.Children(func() {
-		canvas := ui.ScrollBoth(c.Key("diagram-canvas")).Fill().Clip().
-			Background(s.bg).
+		// TODO(mygo 1.0): .Background(s.bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		canvas := ui.ScrollView().Style(style.Overflow(style.Clip), style.Width(style.Fill), style.Height(style.Fill), style.Background(s.bg)).Key("diagram-canvas").
 			TrackScroll(&s.view.Scroll).
 			Draw(func(p *ui.Painter, r ui.Rect) {
 				if !s.kept {
@@ -71,6 +75,7 @@ func (s *screen) build(c *ui.Context) ui.Element {
 				}
 			})
 		if o.EnableZoom || o.EnablePan || s.props.OnLinkClick != nil {
+			// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
 			canvas = canvas.HandleInput(s.pointer(o))
 		}
 		avail := canvas.Bounds()
@@ -79,15 +84,16 @@ func (s *screen) build(c *ui.Context) ui.Element {
 			// The size is drawn from the clock, so the frames that show it
 			// moving are asked for here rather than by writing the next one
 			// in the view.
+			// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
 			c.AnimationFrame()
 		}
 		s.links = planLinks(s.doc, pal, data)
-		canvas.Children(func() { s.buildCanvas(c, pal, data, o.ShowPorts) })
+		canvas.Children(func() { s.buildCanvas(pal, data, o.ShowPorts) })
 		if o.EnableZoom || o.ShowFitButton || o.EnableHistory {
-			s.buildToolbar(c, pal, o)
+			s.buildToolbar(pal, o)
 		}
 		if o.EnableMinimap {
-			s.buildMinimap(c, pal, avail)
+			s.buildMinimap(pal, avail)
 		}
 	})
 	return root
@@ -97,15 +103,15 @@ func (s *screen) build(c *ui.Context) ui.Element {
 // drawn at this zoom, the pipes under everything on it, and the nodes over
 // them, in the order the screen wrote them. showPorts is the ask to square
 // where each pipe ends.
-func (s *screen) buildCanvas(c *ui.Context, pal Palette, data *values, showPorts bool) {
+func (s *screen) buildCanvas(pal Palette, data *values, showPorts bool) {
 	reveal := s.view.takeReveal()
 	before := s.view.Hovered
 	hovered := ""
 
-	surface := ui.Box(c.Key("diagram-surface")).Size(s.doc.Width*s.zoom, s.doc.Height*s.zoom).Clip().
+	surface := ui.Box().Key("diagram-surface").Size(s.doc.Width*s.zoom, s.doc.Height*s.zoom).Style(style.Overflow(style.Clip)).
 		Draw(func(p *ui.Painter, r ui.Rect) { paintGrid(p, r, pal, s.zoom) })
 	surface.Children(func() {
-		pipes := ui.Box(c.Key("diagram-pipes")).Absolute().Fill().Draw(func(p *ui.Painter, r ui.Rect) {
+		pipes := ui.Box().Key("diagram-pipes").Style(style.Position(style.Absolute), style.Width(style.Fill), style.Height(style.Fill)).Draw(func(p *ui.Painter, r ui.Rect) {
 			if paintLinks(p, r, s.zoom, pal, s.links, portMarks{on: showPorts, bg: s.bg}) {
 				p.AnimationFrameRate(30)
 			}
@@ -113,18 +119,21 @@ func (s *screen) buildCanvas(c *ui.Context, pal Palette, data *values, showPorts
 		if s.props.OnLinkClick != nil {
 			// The pointer says what it is over by turning into a hand only
 			// where a pipe is stroked and no part of the plant covers it.
-			pipes = pipes.Cursor(ui.CursorPointer).HitTest(func(x, y float32, r ui.Rect) bool {
+			// TODO(mygo 1.0): .Cursor is an attribute now: put s.Cursor(…) in the element's Style, given a signal or a function of the state
+			pipes = pipes.Cursor(style.CursorPointer).HitTest(func(x, y float32, r ui.Rect) bool {
 				return s.pipeAt(Point{(x - r.X) / s.zoom, (y - r.Y) / s.zoom}) != nil
 			})
 		}
 		nodes := s.doc.VisibleNodes()
 		for _, n := range nodes {
-			el := s.buildNode(c, n, contentOf(&n, pal, data, s.bg), pal)
+			el := s.buildNode(n, contentOf(&n, pal, data, s.bg), pal)
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			if el.Hovered() {
 				hovered = n.ID
 			}
 			if reveal != "" && reveal == n.ID {
-				el.ScrollIntoView(ui.ScrollIntoViewOptions{Block: ui.ScrollCenter, Inline: ui.ScrollCenter})
+				// TODO(mygo 1.0): ScrollIntoViewOptions has one Align for both axes in 1.0 (zero: as little as shows it): Inline was left out
+				el.ScrollIntoView(ui.ScrollIntoViewOptions{Align: style.Center})
 			}
 		}
 	})
@@ -182,6 +191,7 @@ func paintGrid(p *ui.Painter, r ui.Rect, pal Palette, zoom float32) {
 func (s *screen) pointer(o ViewOptions) func(ui.InputEvent) bool {
 	fn := s.props.OnLinkClick
 	return func(ev ui.InputEvent) bool {
+		// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
 		switch {
 		case o.EnableZoom && ev.Kind == ui.InputZoom:
 			s.view.scaleBy(ev.Scale, o)
@@ -279,20 +289,20 @@ func (s *screen) nodeAt(at Point) bool {
 // They are bound under the screen's own handle rather than the window's, so
 // a key typed into a field elsewhere stays in that field and the screen is
 // only moved while the focus sits inside it.
-func (s *screen) bindKeys(c *ui.Context, o ViewOptions) {
+func (s *screen) bindKeys(o ViewOptions) {
 	zoom := func(dir float32) {
 		if o.EnableZoom {
 			s.view.ZoomBy(dir, o)
 		}
 	}
-	s.view.keys.OnShortcut(c, 0, ui.KeyEqual, func() { zoom(1) })
-	s.view.keys.OnShortcut(c, ui.Shift, ui.KeyEqual, func() { zoom(1) })
-	s.view.keys.OnShortcut(c, 0, ui.KeyMinus, func() { zoom(-1) })
-	s.view.keys.OnShortcut(c, 0, ui.Key0, s.view.Fit)
+	s.view.keys.OnShortcut(0, ui.KeyEqual, func() { zoom(1) })
+	s.view.keys.OnShortcut(ui.Shift, ui.KeyEqual, func() { zoom(1) })
+	s.view.keys.OnShortcut(0, ui.KeyMinus, func() { zoom(-1) })
+	s.view.keys.OnShortcut(0, ui.Key0, s.view.Fit)
 	if o.EnableHistory {
-		s.view.keys.OnShortcut(c, ui.Cmd, ui.KeyZ, func() { s.roll(true) })
-		s.view.keys.OnShortcut(c, ui.Cmd|ui.Shift, ui.KeyZ, func() { s.roll(false) })
-		s.view.keys.OnShortcut(c, ui.Cmd, ui.KeyY, func() { s.roll(false) })
+		s.view.keys.OnShortcut(ui.Cmd, ui.KeyZ, func() { s.roll(true) })
+		s.view.keys.OnShortcut(ui.Cmd|ui.Shift, ui.KeyZ, func() { s.roll(false) })
+		s.view.keys.OnShortcut(ui.Cmd, ui.KeyY, func() { s.roll(false) })
 	}
 }
 
@@ -313,19 +323,18 @@ func (s *screen) roll(back bool) {
 // two that step through what was changed on it, over the canvas for an
 // operator with no keyboard to hand. It draws its own squares rather than
 // borrow a button: the screen sits below the widget layer.
-func (s *screen) buildToolbar(c *ui.Context, pal Palette, o ViewOptions) {
-	ui.Row(c.Key("diagram-toolbar")).Absolute().Right(10).Bottom(10).Gap(4).
-		AlignItems(ui.Center).Children(func() {
+func (s *screen) buildToolbar(pal Palette, o ViewOptions) {
+	ui.Row().Key("diagram-toolbar").Style(style.Position(style.Absolute), style.Right(10), style.Bottom(10), style.Gap(4), style.Align(style.Center)).Children(func() {
 		if o.EnableZoom {
-			controlBtn(c, "\u2212", s.labels.ZoomOut, func() { s.view.ZoomBy(-1, o) })
-			controlBtn(c, "+", s.labels.ZoomIn, func() { s.view.ZoomBy(1, o) })
+			controlBtn("\u2212", s.labels.ZoomOut, func() { s.view.ZoomBy(-1, o) })
+			controlBtn("+", s.labels.ZoomIn, func() { s.view.ZoomBy(1, o) })
 		}
 		if o.ShowFitButton {
-			controlBtn(c, "\u229a", s.labels.Fit, func() { s.view.Fit() })
+			controlBtn("\u229a", s.labels.Fit, func() { s.view.Fit() })
 		}
 		if o.EnableHistory {
-			controlBtn(c, "\u21a9", s.labels.Undo, func() { s.roll(true) })
-			controlBtn(c, "\u21aa", s.labels.Redo, func() { s.roll(false) })
+			controlBtn("\u21a9", s.labels.Undo, func() { s.roll(true) })
+			controlBtn("\u21aa", s.labels.Redo, func() { s.roll(false) })
 		}
 	})
 }

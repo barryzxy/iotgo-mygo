@@ -8,11 +8,12 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func padded(view func(c *ui.Context)) func(c *ui.Context) {
-	return func(c *ui.Context) { ui.Column(c).Padding(10).Gap(8).Children(func() { view(c) }) }
+	return func() { ui.Column().Style(style.Padding(10), style.Gap(8)).Children(func() { view() }) }
 }
 
 func settles(t *testing.T, tt *ui.Tester) {
@@ -90,7 +91,7 @@ func swapUnderPress(t *testing.T, tt *ui.Tester, name string, reorder func()) {
 }
 
 func within(w float32, view func(c *ui.Context)) func(c *ui.Context) {
-	return func(c *ui.Context) { ui.Column(c).Width(w).Children(func() { view(c) }) }
+	return func() { ui.Column().Style(style.Width(w)).Children(func() { view() }) }
 }
 
 // inside fails when r leaves left..right.

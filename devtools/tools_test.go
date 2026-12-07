@@ -16,7 +16,7 @@ func logLines() []LogLine {
 
 func TestLogViewSearchAndFollow(t *testing.T) {
 	query, follow := "", true
-	tt := ui.NewTester(padded(func(c *ui.Context) { LogView(c, logLines(), &query, &follow, LogViewOptions{Height: 200}) }), 600, 400)
+	tt := ui.NewTester(padded(func() { LogView(logLines(), &query, &follow, LogViewOptions{Height: 200}) }), 600, 400)
 	settles(t, tt)
 	if !exact(tt, "ERROR") || !exact(tt, "2") {
 		t.Fatalf("lines: %q", tt.Texts())
@@ -37,7 +37,7 @@ func TestLogViewSearchAndFollow(t *testing.T) {
 
 func TestLevelFilterAndMetrics(t *testing.T) {
 	on := [4]bool{false, true, true, true}
-	tt := ui.NewTester(padded(func(c *ui.Context) { LevelFilter(c, &on, [4]int{2, 3, 4, 5}, LevelFilterOptions{}) }), 600, 200)
+	tt := ui.NewTester(padded(func() { LevelFilter(&on, [4]int{2, 3, 4, 5}, LevelFilterOptions{}) }), 600, 200)
 	settles(t, tt)
 	click(t, tt, "Debug")
 	if !on[0] {
@@ -45,7 +45,7 @@ func TestLevelFilterAndMetrics(t *testing.T) {
 	}
 	metrics := []Metric{{Name: "Requests", Unit: "req/s", Points: []float64{100, 150}},
 		{Name: "Queue", Unit: "jobs", Points: []float64{0, 5}}}
-	tt = ui.NewTester(padded(func(c *ui.Context) { Metrics(c, metrics, MetricsOptions{}) }), 600, 400)
+	tt = ui.NewTester(padded(func() { Metrics(metrics, MetricsOptions{}) }), 600, 400)
 	settles(t, tt)
 	if !exact(tt, "+50%") || !exact(tt, "150") {
 		t.Errorf("metrics: %q", tt.Texts())
@@ -55,7 +55,7 @@ func TestLevelFilterAndMetrics(t *testing.T) {
 			t.Errorf("a zero start showed %q", s)
 		}
 	}
-	panics(t, "two points", func(c *ui.Context) { Metrics(c, []Metric{{Name: "A", Points: []float64{1}}}, MetricsOptions{}) })
+	panics(t, "two points", func() { Metrics([]Metric{{Name: "A", Points: []float64{1}}}, MetricsOptions{}) })
 }
 
 func TestTracesPickAndGuards(t *testing.T) {
@@ -64,7 +64,7 @@ func TestTracesPickAndGuards(t *testing.T) {
 		{ID: "b", Parent: "a", Name: "auth.verify", Service: "auth", Start: 4 * ms, Duration: 20 * ms},
 		{ID: "c", Parent: "a", Name: "cart.load", Service: "api", Start: 30 * ms, Duration: 40 * ms}}
 	selected := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { Traces(c, spans, &selected, TracesOptions{}) }), 600, 400)
+	tt := ui.NewTester(padded(func() { Traces(spans, &selected, TracesOptions{}) }), 600, 400)
 	settles(t, tt)
 	before := baseline()
 	swapUnderPress(t, tt, "cart.load", func() { spans[1], spans[2] = spans[2], spans[1] })
@@ -76,11 +76,11 @@ func TestTracesPickAndGuards(t *testing.T) {
 		t.Errorf("selected %q", selected)
 	}
 	cues(t, before, sound.Select)
-	panics(t, "before its parent", func(c *ui.Context) {
-		Traces(c, []Span{{ID: "b", Parent: "a", Name: "x", Service: "s", Duration: time.Millisecond}}, new(string), TracesOptions{})
+	panics(t, "before its parent", func() {
+		Traces([]Span{{ID: "b", Parent: "a", Name: "x", Service: "s", Duration: time.Millisecond}}, new(string), TracesOptions{})
 	})
-	panics(t, "past the largest duration", func(c *ui.Context) {
-		Traces(c, []Span{{ID: "a", Name: "x", Service: "s", Start: math.MaxInt64, Duration: 1}}, new(string), TracesOptions{})
+	panics(t, "past the largest duration", func() {
+		Traces([]Span{{ID: "a", Name: "x", Service: "s", Start: math.MaxInt64, Duration: 1}}, new(string), TracesOptions{})
 	})
 }
 
@@ -88,7 +88,7 @@ func TestRequestsAndDetail(t *testing.T) {
 	reqs := []Request{{ID: "1", Method: "GET", Path: "/api/products", Status: 200, Time: 40 * time.Millisecond, Size: 1024},
 		{ID: "2", Method: "POST", Path: "/api/checkout", Status: 502, Time: 1240 * time.Millisecond, Size: 88}}
 	selected := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { Requests(c, reqs, &selected, RequestsOptions{}) }), 700, 400)
+	tt := ui.NewTester(padded(func() { Requests(reqs, &selected, RequestsOptions{}) }), 700, 400)
 	settles(t, tt)
 	if !exact(tt, "1.24 s") || !exact(tt, "40 ms") {
 		t.Errorf("times: %q", tt.Texts())
@@ -97,12 +97,12 @@ func TestRequestsAndDetail(t *testing.T) {
 	if selected != "2" {
 		t.Errorf("selected %q", selected)
 	}
-	panics(t, "status 100-599", func(c *ui.Context) {
-		Requests(c, []Request{{ID: "1", Method: "GET", Path: "/", Status: 700}}, new(string), RequestsOptions{})
+	panics(t, "status 100-599", func() {
+		Requests([]Request{{ID: "1", Method: "GET", Path: "/", Status: 700}}, new(string), RequestsOptions{})
 	})
 	tab := 0
 	info := RequestInfo{Method: "POST", URL: "/api/cart", Status: 201, Headers: []Header{{Name: "content-type", Value: "json"}}}
-	tt = ui.NewTester(padded(func(c *ui.Context) { RequestDetail(c, info, &tab, RequestDetailOptions{}) }), 600, 400)
+	tt = ui.NewTester(padded(func() { RequestDetail(info, &tab, RequestDetailOptions{}) }), 600, 400)
 	settles(t, tt)
 	click(t, tt, "Body")
 	settles(t, tt)
@@ -116,7 +116,7 @@ func TestFlameGraphPicksByName(t *testing.T) {
 		{Name: "checkout", Value: 400, Children: []Frame{{Name: "json.Encode", Value: 120}}},
 		{Name: "products", Value: 300, Children: []Frame{{Name: "json.Encode", Value: 50}}}}}
 	selected := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { FlameGraph(c, frame, &selected, FlameGraphOptions{}) }), 700, 400)
+	tt := ui.NewTester(padded(func() { FlameGraph(frame, &selected, FlameGraphOptions{}) }), 700, 400)
 	settles(t, tt)
 	click(t, tt, "checkout")
 	settles(t, tt)
@@ -130,41 +130,41 @@ func TestFlameGraphPicksByName(t *testing.T) {
 	}
 	nested := Frame{Name: "main", Value: 1000, Children: []Frame{{Name: "render", Value: 500, Children: []Frame{{Name: "render", Value: 200}}}}}
 	pick := "render"
-	tt = ui.NewTester(padded(func(c *ui.Context) { FlameGraph(c, nested, &pick, FlameGraphOptions{}) }), 700, 400)
+	tt = ui.NewTester(padded(func() { FlameGraph(nested, &pick, FlameGraphOptions{}) }), 700, 400)
 	settles(t, tt)
 	if !exact(tt, "render · 50.0% of samples") {
 		t.Errorf("recursion counted twice: %q", tt.Texts())
 	}
-	panics(t, "children over its value", func(c *ui.Context) {
-		FlameGraph(c, Frame{Name: "a", Value: 1, Children: []Frame{{Name: "b", Value: 2}}}, new(string), FlameGraphOptions{})
+	panics(t, "children over its value", func() {
+		FlameGraph(Frame{Name: "a", Value: 1, Children: []Frame{{Name: "b", Value: 2}}}, new(string), FlameGraphOptions{})
 	})
 }
 
 func TestGauges(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Memory(c, []float64{200, 402, 380}, 512, MemoryOptions{}) }), 600, 400)
+	tt := ui.NewTester(padded(func() { Memory([]float64{200, 402, 380}, 512, MemoryOptions{}) }), 600, 400)
 	settles(t, tt)
 	if !exact(tt, "Peak 402 MB") || !exact(tt, "380 MB") {
 		t.Errorf("memory: %q", tt.Texts())
 	}
-	tt = ui.NewTester(padded(func(c *ui.Context) { CPU(c, []float64{0.5, 0.6}, CPUOptions{}) }), 600, 400)
+	tt = ui.NewTester(padded(func() { CPU([]float64{0.5, 0.6}, CPUOptions{}) }), 600, 400)
 	settles(t, tt)
 	if !exact(tt, "55% average") {
 		t.Errorf("cpu: %q", tt.Texts())
 	}
-	tt = ui.NewTester(padded(func(c *ui.Context) { FPS(c, []float64{60, 30, 59, 1e300}, FPSOptions{}) }), 600, 300)
+	tt = ui.NewTester(padded(func() { FPS([]float64{60, 30, 59, 1e300}, FPSOptions{}) }), 600, 300)
 	settles(t, tt)
 	if !exact(tt, "1 dropped") || !exact(tt, "1e+300") {
 		t.Errorf("fps: %q", tt.Texts())
 	}
-	panics(t, "outside 0..1", func(c *ui.Context) { CPU(c, []float64{1.5}, CPUOptions{}) })
-	panics(t, "positive limit", func(c *ui.Context) { Memory(c, []float64{1, 2}, 0, MemoryOptions{}) })
-	panics(t, "is negative", func(c *ui.Context) { FPS(c, []float64{-1, 2}, FPSOptions{}) })
+	panics(t, "outside 0..1", func() { CPU([]float64{1.5}, CPUOptions{}) })
+	panics(t, "positive limit", func() { Memory([]float64{1, 2}, 0, MemoryOptions{}) })
+	panics(t, "is negative", func() { FPS([]float64{-1, 2}, FPSOptions{}) })
 }
 
 func TestStateTreeFlashAndFold(t *testing.T) {
 	items := "2"
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		StateTree(c, StateNode{Key: "store", Children: []StateNode{{Key: "cart", Children: []StateNode{{Key: "items", Value: items}}}}}, StateTreeOptions{})
+	tt := ui.NewTester(padded(func() {
+		StateTree(StateNode{Key: "store", Children: []StateNode{{Key: "cart", Children: []StateNode{{Key: "items", Value: items}}}}}, StateTreeOptions{})
 	}), 600, 400)
 	settles(t, tt)
 	if !exact(tt, "cart") || exact(tt, "items") {
@@ -186,7 +186,7 @@ func TestStateTreeFlashAndFold(t *testing.T) {
 
 func TestFlagsDeploysPods(t *testing.T) {
 	flags := []Flag{{Key: "new-checkout", On: true, Rollout: 25}, {Key: "gift-cards", Rollout: 100}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Flags(c, &flags, FlagsOptions{}) }), 600, 400)
+	tt := ui.NewTester(padded(func() { Flags(&flags, FlagsOptions{}) }), 600, 400)
 	settles(t, tt)
 	swapUnderPress(t, tt, "gift-cards", func() { flags[0], flags[1] = flags[1], flags[0] })
 	for _, f := range flags {
@@ -194,12 +194,12 @@ func TestFlagsDeploysPods(t *testing.T) {
 			t.Error("Flags toggled the row that slid in")
 		}
 	}
-	panics(t, "outside 0..100", func(c *ui.Context) { Flags(c, &[]Flag{{Key: "a", Rollout: 101}}, FlagsOptions{}) })
-	panics(t, "Development to Production", func(c *ui.Context) { EnvBadge(c, Stage(9), EnvBadgeOptions{}) })
+	panics(t, "outside 0..100", func() { Flags(&[]Flag{{Key: "a", Rollout: 101}}, FlagsOptions{}) })
+	panics(t, "Development to Production", func() { EnvBadge(Stage(9), EnvBadgeOptions{}) })
 
 	steps := []DeployStep{{Name: "Build", State: StepDone}, {Name: "Ship", State: StepRunning}}
-	tt = ui.NewTester(padded(func(c *ui.Context) {
-		Deploy(c, DeployInfo{Commit: "a41f9c2", Message: "Gift cards", Author: "Daniel Okafor", Branch: "main", Steps: steps}, DeployOptions{})
+	tt = ui.NewTester(padded(func() {
+		Deploy(DeployInfo{Commit: "a41f9c2", Message: "Gift cards", Author: "Daniel Okafor", Branch: "main", Steps: steps}, DeployOptions{})
 	}), 600, 500)
 	tt.Advance(2 * time.Second)
 	if !exact(tt, "Building") || !tt.FramePending() {
@@ -209,7 +209,7 @@ func TestFlagsDeploysPods(t *testing.T) {
 	rollback := ""
 	deploys := []DeployRecord{{ID: "d2", Version: "v2", Commit: "b", Author: "Maya", When: "now", Current: true},
 		{ID: "d1", Version: "v1", Commit: "a", Author: "Maya", When: "then"}}
-	tt = ui.NewTester(padded(func(c *ui.Context) { Deploys(c, deploys, &rollback, DeploysOptions{}) }), 600, 400)
+	tt = ui.NewTester(padded(func() { Deploys(deploys, &rollback, DeploysOptions{}) }), 600, 400)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Roll back to v1")
@@ -217,13 +217,13 @@ func TestFlagsDeploysPods(t *testing.T) {
 		t.Errorf("rollback %q", rollback)
 	}
 	cues(t, before, sound.Warning)
-	panics(t, "one current deploy", func(c *ui.Context) {
-		Deploys(c, []DeployRecord{{ID: "a", Version: "v", Commit: "c", Author: "M", When: "w"}}, new(string), DeploysOptions{})
+	panics(t, "one current deploy", func() {
+		Deploys([]DeployRecord{{ID: "a", Version: "v", Commit: "c", Author: "M", When: "w"}}, new(string), DeploysOptions{})
 	})
 
 	pods := []Pod{{Name: "api-1", Age: "2d", CPU: 0.3, Memory: 0.5}, {Name: "search-0", Status: PodFailed, Age: "1m", Restarts: 4},
 		{Name: "worker-2", Status: PodPending, Age: "5s"}}
-	tt = ui.NewTester(padded(func(c *ui.Context) { Pods(c, pods, PodsOptions{}) }), 700, 400)
+	tt = ui.NewTester(padded(func() { Pods(pods, PodsOptions{}) }), 700, 400)
 	settles(t, tt)
 	tt.Advance(2 * time.Second)
 	if !exact(tt, "1 of 3 ready") || !exact(tt, "4 restarts") {
@@ -233,24 +233,24 @@ func TestFlagsDeploysPods(t *testing.T) {
 
 func TestDevtoolsRepeatsPanic(t *testing.T) {
 	cases := map[string]func(c *ui.Context){
-		"LogView": func(c *ui.Context) {
+		"LogView": func() {
 			l := LogLine{ID: "a", Time: "t", Message: "m"}
-			LogView(c, []LogLine{l, l}, new(string), new(bool), LogViewOptions{})
+			LogView([]LogLine{l, l}, new(string), new(bool), LogViewOptions{})
 		},
-		"Requests": func(c *ui.Context) {
+		"Requests": func() {
 			r := Request{ID: "a", Method: "GET", Path: "/", Status: 200}
-			Requests(c, []Request{r, r}, new(string), RequestsOptions{})
+			Requests([]Request{r, r}, new(string), RequestsOptions{})
 		},
-		"Events": func(c *ui.Context) {
+		"Events": func() {
 			e := Event{ID: "a", Time: "t", Name: "n"}
-			Events(c, []Event{e, e}, new(string), EventsOptions{})
+			Events([]Event{e, e}, new(string), EventsOptions{})
 		},
-		"Pods": func(c *ui.Context) {
+		"Pods": func() {
 			p := Pod{Name: "a", Age: "1d"}
-			Pods(c, []Pod{p, p}, PodsOptions{})
+			Pods([]Pod{p, p}, PodsOptions{})
 		},
-		"StateTree": func(c *ui.Context) {
-			StateTree(c, StateNode{Key: "r", Children: []StateNode{{Key: "a"}, {Key: "a"}}}, StateTreeOptions{})
+		"StateTree": func() {
+			StateTree(StateNode{Key: "r", Children: []StateNode{{Key: "a"}, {Key: "a"}}}, StateTreeOptions{})
 		},
 	}
 	for name, view := range cases {

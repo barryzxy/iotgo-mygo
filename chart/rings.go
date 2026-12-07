@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -12,7 +13,8 @@ import (
 type RingsOptions = PieOptions
 
 // Rings draws progress rings; vs run 0 to 1.
-func Rings(c *ui.Context, label string, names []string, vs []float64, at *int, o RingsOptions) ui.Element {
+func Rings(label string, names []string, vs []float64, at *int, o RingsOptions) ui.Element {
+	c := ui.Current()
 	values("Rings", label, names, vs)
 	for _, v := range vs {
 		if v < 0 || v > 1 {
@@ -29,7 +31,8 @@ func Rings(c *ui.Context, label string, names []string, vs []float64, at *int, o
 		hi := outer - width*float32(i)
 		return hi - width*0.78, hi
 	}
-	root := ui.Column(c).Gap(t.Space(3)).AlignItems(ui.Center)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Gap(t.Space(3)), s.Align(s.Center))
 	return root.Children(func() {
 		shown := springs(root, "v", vs)
 		arc := func(i int, g float32) float64 { return 2 * math.Pi * shown[i] * float64(g) }
@@ -59,7 +62,7 @@ func Rings(c *ui.Context, label string, names []string, vs []float64, at *int, o
 					p.FillPath(mc.Sector(cx, cy, lo, hi, mc.Slice{End: arc(i, g)}), ink)
 				}
 			},
-		}.build(c, root, at, nil)
-		legend(c, names)
+		}.build(root, at, nil)
+		legend(names)
 	})
 }

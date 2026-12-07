@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -26,7 +27,8 @@ type ApprovalOptions struct {
 }
 
 // Approval asks "allow this action?" with Allow and Deny.
-func Approval(c *ui.Context, tool, action, reason string, decision *Decision, o ApprovalOptions) (root, allow, deny ui.Element) {
+func Approval(tool, action, reason string, decision *Decision, o ApprovalOptions) (root, allow, deny ui.Element) {
+	c := ui.Current()
 	if tool == "" || action == "" || decision == nil || *decision > Denied {
 		panic(fmt.Sprintf("agent: Approval %q needs a tool, an action and a decision", tool))
 	}
@@ -36,41 +38,51 @@ func Approval(c *ui.Context, tool, action, reason string, decision *Decision, o 
 	def(&o.Allowed, "Allowed")
 	def(&o.Denied, "Denied")
 	t := c.Theme()
-	root = kit.Card(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup).Label(o.Title)
+	root = kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup).Label(o.Title)
 	root.Border(1, root.AnimateColor("ring", t.Warning.Mix(t.Border, unit(*decision != Undecided)), ui.Snappy))
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-			tile(c, "shield-alert", t.Warning, t.Space(9))
-			ui.Column(c).Grow(1).Gap(t.Space(0.5)).Children(func() {
-				ui.Text(c, o.Title).Bold()
-				kit.Muted(c, tool).Font("monospace").FontSize(t.Rem(0.8)).SingleLine()
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+			tile("shield-alert", s.Palette.Warning, t.Space(9))
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.Gap(t.Space(0.5))).Children(func() {
+				ui.Text(o.Title).Style(s.FontWeight(s.Bold))
+				kit.Muted(tool).Font("monospace").FontSize(t.Rem(0.8)).SingleLine()
 			})
 		})
-		ui.Text(c, action).Font("monospace").FontSize(t.Rem(0.85)).FillWidth().Wrap().Padding(t.Space(2), t.Space(3)).
-			Radius(t.Radius).Background(t.Surface)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(action).Style(s.Font("monospace"), s.FontSize(t.Rem(0.85)), s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
+			Surface))
 		if reason != "" {
-			kit.Muted(c, reason).FontSize(t.Rem(0.85)).Wrap()
+			kit.Muted(reason).FontSize(t.Rem(0.85)).Wrap()
 		}
-		ui.Box(c).FillWidth().Children(func() {
+		ui.Box().Style(s.Width(s.Fill)).Children(func() {
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if *decision != Undecided {
-				text, glyph, ink := o.Allowed, "circle-check", t.Success
+				text, glyph, ink := o.Allowed, "circle-check", s.Palette.Success
 				if *decision == Denied {
-					text, glyph, ink = o.Denied, "circle-x", t.Danger
+					text, glyph, ink = o.Denied, "circle-x", s.Palette.Danger
 				}
-				done := ui.Row(c.Key(*decision)).Gap(t.Space(1.5)).AlignItems(ui.Center).TextColor(ink)
-				kit.Arrive(done, ui.Pose{Y: t.Space(1), Fade: 1}, 0).Children(func() {
-					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
-					ui.Text(c, text).Bold()
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				done := ui.Row().Key(*decision).Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(ink))
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(done, s.Transform{Y: t.Space(1)}, 0).Children(func() {
+					ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
+					ui.Text(text).Style(s.FontWeight(s.Bold))
 				})
 				return
 			}
-			ui.Row(c).FillWidth().Gap(t.Space(2)).Justify(ui.End).Children(func() {
-				deny = kit.Press(ui.ButtonBase(c).Label(o.Deny).Padding(t.Space(1.5), t.Space(4)).Radius(t.Radius).Border(1, t.Border))
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Justify(s.End)).Children(func() {
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				deny = kit.Press(ui.ButtonBase().Label(o.Deny).Style(s.Padding(t.Space(1.5), t.Space(4)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)))
 				deny.Background(deny.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(deny.Hovered())), ui.Snappy)).
-					Children(func() { ui.Text(c, o.Deny).Shrink(0) })
-				allow = kit.Press(ui.ButtonBase(c).Label(o.Allow).Padding(t.Space(1.5), t.Space(4)).Radius(t.Radius))
+					Children(func() { ui.Text(o.Deny).Style(s.NoShrink(true)) })
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				allow = kit.Press(ui.ButtonBase().Label(o.Allow).Style(s.Padding(t.Space(1.5), t.Space(4)), s.Radius(t.Radius)))
 				allow.Background(allow.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(allow.Hovered())), ui.Snappy)).
-					TextColor(t.AccentText).Children(func() { ui.Text(c, o.Allow).Bold().Shrink(0) })
+					TextColor(s.Palette.AccentText).Children(func() { ui.Text(o.Allow).Style(s.FontWeight(s.Bold), s.NoShrink(true)) })
 			})
 		})
 	})

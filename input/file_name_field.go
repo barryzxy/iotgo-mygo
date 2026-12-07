@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,20 +15,23 @@ type FileNameFieldOptions struct {
 }
 
 // FileNameField edits a name while its extension stays fixed.
-func FileNameField(c *ui.Context, label string, name *string, extension string, o FileNameFieldOptions) ui.Element {
+func FileNameField(label string, name *string, extension string, o FileNameFieldOptions) ui.Element {
+	c := ui.Current()
 	if name == nil || strings.TrimSpace(extension) == "" {
 		panic("input: FileNameField needs a name and extension")
 	}
 	extension = strings.TrimPrefix(extension, ".")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	return root.Children(func() {
-		ui.Text(c, label).FontWeight(500)
-		row := ui.Row(c).FillWidth().AlignItems(ui.Center).Radius(t.Radius).Background(t.Background).Border(1, t.Border)
+		ui.Text(label).Style(s.FontWeight(500))
+		row := ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		row.Children(func() {
-			in := ui.TextInputBase(c, name).Grow(1).Placeholder(o.Placeholder).Padding(t.Space(2), t.Space(3))
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			in := ui.TextInputBase(name).Placeholder(o.Placeholder).Style(s.Grow(1), s.Padding(t.Space(2), t.Space(3)))
 			changed(root, in)
-			kit.Muted(c, "."+extension).Padding(t.Space(2), t.Space(3), t.Space(2), 0)
+			kit.Muted("."+extension).Padding(t.Space(2), t.Space(3), t.Space(2), 0)
 		})
 	})
 }

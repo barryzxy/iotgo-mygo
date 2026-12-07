@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,34 +31,43 @@ type ArtifactOptions struct {
 }
 
 // Artifact is a card of a generated file with open.
-func Artifact(c *ui.Context, name string, kind ArtifactKind, meta string, o ArtifactOptions) (root, open ui.Element) {
+func Artifact(name string, kind ArtifactKind, meta string, o ArtifactOptions) (root, open ui.Element) {
+	c := ui.Current()
 	if name == "" || kind > Web {
 		panic(fmt.Sprintf("agent: Artifact %q needs a name and a known kind", name))
 	}
 	def(&o.Open, "Open")
 	t := c.Theme()
-	root = kit.Card(c).FillWidth().Clip().Role(ui.RoleGroup).Label(name)
+	root = kit.Card().FillWidth().Clip().Role(ui.RoleGroup).Label(name)
 	kit.Lift(root)
 	root.Children(func() {
-		preview := ui.Box(c).FillWidth().Height(t.Space(20)).Center().Background(t.Accent.Alpha(0.06))
+		// TODO(mygo 1.0): .Height(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(style.Palette.Accent.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		preview := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(20)), style.Align(style.Center), style.Justify(style.Center), style.Background(style.Palette.Accent.Alpha(0.06)))
 		preview.Children(func() {
-			ic := ui.Icon(c, icon.Must(artifactGlyphs[kind])).Size(t.Space(10), t.Space(10)).TextColor(t.Accent)
+			ic := ui.Icon(icon.Must(artifactGlyphs[kind])).Size(t.Space(10), t.Space(10)).Style(style.TextColor(style.Palette.Accent))
+			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			s := ic.AnimateTo("hover", 1+0.08*unit(root.Hovered()), ui.Snappy)
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			ic.Scale(s, s)
 		})
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(3)).BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				ui.Text(c, name).Bold().SingleLine()
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(3)), style.BorderColor(style.Palette.Border), style.BorderWidth(1, 0, 0, 0)).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
+				ui.Text(name).Style(style.FontWeight(style.Bold), style.SingleLine(true))
 				if meta != "" {
-					kit.Muted(c, meta).FontSize(t.Rem(0.8)).SingleLine()
+					kit.Muted(meta).FontSize(t.Rem(0.8)).SingleLine()
 				}
 			})
-			open = kit.Press(ui.ButtonBase(c).Label(o.Open).Row().Gap(t.Space(1)).AlignItems(ui.Center).
-				Padding(t.Space(1.5), t.Space(3)).Radius(t.Radius))
-			open.Background(open.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(open.Hovered())), ui.Snappy)).TextColor(t.AccentText).
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			open = kit.Press(ui.ButtonBase().Label(o.Open).Style(style.Direction(style.Horizontal), style.Gap(t.Space(1)), style.Align(style.Center), style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius)))
+			open.Background(open.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(open.Hovered())), ui.Snappy)).TextColor(style.Palette.AccentText).
 				Children(func() {
-					ui.Text(c, o.Open).Bold().Shrink(0)
-					ui.Icon(c, icon.Must("arrow-up-right")).Size(theme.IconSizePx, theme.IconSizePx)
+					ui.Text(o.Open).Style(style.FontWeight(style.Bold), style.NoShrink(true))
+					ui.Icon(icon.Must("arrow-up-right")).Size(theme.IconSizePx, theme.IconSizePx)
 				})
 		})
 	})

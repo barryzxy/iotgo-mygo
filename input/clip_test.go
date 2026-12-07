@@ -8,7 +8,7 @@ import (
 )
 
 func TestSignatureStrokeStaysOnPad(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { SignaturePad(c, SignaturePadOptions{}) }, 400, 300)
+	tt := ui.NewTester(func() { SignaturePad(SignaturePadOptions{}) }, 400, 300)
 	pad := ui.LightTheme().Rem(20)
 	tt.Press(pad-40, 100)
 	for i := 1; i <= 8; i++ {

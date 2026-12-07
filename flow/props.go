@@ -144,6 +144,6 @@ type DiagramProps struct {
 //
 // It returns an element, which the app must not keep: only its Doc, its
 // View and its handles outlive the build.
-func Diagram(c *ui.Context, props DiagramProps) ui.Element {
-	return newScreen(props).build(c)
+func Diagram(props DiagramProps) ui.Element {
+	return newScreen(props).build()
 }

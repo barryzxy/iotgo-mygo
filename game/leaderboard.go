@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type Player struct {
 type LeaderboardOptions struct{ Title, New string }
 
 // Leaderboard ranks players by score with movement arrows.
-func Leaderboard(c *ui.Context, players []Player, o LeaderboardOptions) ui.Element {
+func Leaderboard(players []Player, o LeaderboardOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Leaderboard")
 	if len(players) == 0 {
 		panic(fmt.Sprintf("game: Leaderboard %q needs players", o.Title))
@@ -34,28 +36,38 @@ func Leaderboard(c *ui.Context, players []Player, o LeaderboardOptions) ui.Eleme
 	unique("Leaderboard", names)
 	def(&o.New, "New")
 	t := c.Theme()
-	medals := []ui.Color{t.Warning, t.TextMuted, t.Warning.Mix(t.Danger, 0.45)}
-	root := card(c).Role(ui.RoleList)
+	medals := []s.Color{s.Palette.Warning, s.Palette.TextMuted, t.Warning.Mix(t.Danger, 0.45)}
+	root := card().Role(ui.RoleList)
 	root.Children(func() {
-		kit.CardHead(c, "trophy", o.Title, func() { kit.Chip(c, fmt.Sprint(len(players)), t.Accent) })
-		list := ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(t.Space(1.5))
+		kit.CardHead("trophy", o.Title, func() { kit.Chip(fmt.Sprint(len(players)), s.Palette.Accent) })
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5)))
 		list.Children(func() {
 			for i, p := range players {
 				rank := i + 1
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(p.Name)
-				row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2)).Radius(t.Radius).
-					Transition(ui.ElementTransition{Animation: &ui.Snappy, Position: true})
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius), ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true}))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())), ui.Snappy))
-				kit.Stagger(c, list, row, i).Children(func() {
-					badge := ui.Box(c).Size(t.Space(7), t.Space(7)).Shrink(0).Center().Radius(999)
+				kit.Stagger(list, row, i).Children(func() {
+					badge := ui.Box().Size(t.Space(7), t.Space(7)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))
 					if i < 3 {
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						badge.Background(medals[i].Alpha(0.18)).TextColor(medals[i])
 					}
-					badge.Children(func() { kit.Numeric(c, fmt.Sprint(rank)).FontSize(t.Rem(0.8)).Bold().Shrink(0) })
-					display.Avatar(c, p.Name, nil).Size(t.Space(8), t.Space(8))
-					ui.Text(c, p.Name).FontSize(t.Rem(0.85)).Bold().Grow(1).MinWidth(0).SingleLine()
-					move(c, p.Prev, rank, o.New)
-					kit.Numeric(c, number(c, p.Score)).FontSize(t.Rem(0.85)).Bold().Shrink(0).MaxWidth(t.Space(28)).SingleLine().
+					badge.Children(func() { kit.Numeric(fmt.Sprint(rank)).FontSize(t.Rem(0.8)).Bold().Shrink(0) })
+					display.Avatar(p.Name, nil).Size(t.Space(8), t.Space(8))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(p.Name).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+					move(p.Prev, rank, o.New)
+					kit.Numeric(number(p.Score)).FontSize(t.Rem(0.85)).Bold().Shrink(0).MaxWidth(t.Space(28)).SingleLine().
 						ContentTransition(ui.ContentTransition{Numeric: true})
 				})
 			}
@@ -65,21 +77,30 @@ func Leaderboard(c *ui.Context, players []Player, o LeaderboardOptions) ui.Eleme
 }
 
 // move shows how far a player climbed or fell.
-func move(c *ui.Context, prev, rank int, fresh string) {
+func move(prev, rank int, fresh string) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).Width(t.Space(12)).Shrink(0).Gap(t.Space(0.5)).AlignItems(ui.Center).Justify(ui.End).Children(func() {
+	// TODO(mygo 1.0): .Width(t.Space(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(s.Width(t.Space(12)), s.NoShrink(true), s.Gap(t.Space(0.5)), s.Align(s.Center), s.Justify(s.End)).Children(func() {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(prev - rank)
 		switch {
 		case prev == 0:
-			kit.Arrive(kit.Chip(c, fresh, t.Accent), ui.Pose{Scale: 0.7, Fade: 1}, 0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(kit.Chip(fresh, s.Palette.Accent), s.Transform{Scale: 0.7}, 0)
 		case prev > rank:
-			kit.Arrive(glyph(c, "arrow-up", 14).TextColor(t.Success).Shrink(0), ui.Pose{Y: t.Space(2), Fade: 1}, 0)
-			ui.Text(c, fmt.Sprint(prev-rank)).FontSize(t.Rem(0.72)).Bold().TextColor(t.Success).MinWidth(0).SingleLine()
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(glyph("arrow-up", 14).Style(s.TextColor(s.Palette.Success), s.NoShrink(true)), s.Transform{Y: t.Space(2)}, 0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(fmt.Sprint(prev-rank)).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Success), s.MinWidth(0), s.SingleLine(true))
 		case prev < rank:
-			kit.Arrive(glyph(c, "arrow-down", 14).TextColor(t.Danger).Shrink(0), ui.Pose{Y: -t.Space(2), Fade: 1}, 0)
-			ui.Text(c, fmt.Sprint(rank-prev)).FontSize(t.Rem(0.72)).Bold().TextColor(t.Danger).MinWidth(0).SingleLine()
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(glyph("arrow-down", 14).Style(s.TextColor(s.Palette.Danger), s.NoShrink(true)), s.Transform{Y: -t.Space(2)}, 0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(fmt.Sprint(rank-prev)).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Danger), s.MinWidth(0), s.SingleLine(true))
 		default:
-			ui.Box(c).Size(t.Space(2.5), t.Space(0.5)).Radius(999).Background(t.TextMuted)
+			ui.Box().Size(t.Space(2.5), t.Space(0.5)).Style(s.Radius(999), s.Background(s.Palette.TextMuted))
 		}
 	})
 }

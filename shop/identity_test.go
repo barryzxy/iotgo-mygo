@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -46,7 +47,7 @@ func solid() *ui.Bitmap {
 func TestPicksKeepIdentityAcrossReorder(t *testing.T) {
 	cats := []Category{{Name: "Lighting", Image: bitmap()}, {Name: "Desks", Image: bitmap()}}
 	sel := -1
-	ct := ui.NewTester(padded(func(c *ui.Context) { Categories(c, cats, &sel, CategoriesOptions{}) }), 500, 350)
+	ct := ui.NewTester(padded(func() { Categories(cats, &sel, CategoriesOptions{}) }), 500, 350)
 	settles(t, ct)
 	swapUnderPress(ct, rectOf(t, ct, "Desks"), func() { cats[0], cats[1] = cats[1], cats[0] })
 	if sel != -1 {
@@ -55,8 +56,8 @@ func TestPicksKeepIdentityAcrossReorder(t *testing.T) {
 
 	brands, chosen, rating := []string{"Lumen & Co", "Fold"}, []bool{false, false}, 0
 	low, high := 0.0, 1000.0
-	ft := ui.NewTester(padded(func(c *ui.Context) {
-		ShopFilters(c, &low, &high, brands, &chosen, &rating, ShopFiltersOptions{})
+	ft := ui.NewTester(padded(func() {
+		ShopFilters(&low, &high, brands, &chosen, &rating, ShopFiltersOptions{})
 	}), 500, 600)
 	settles(t, ft)
 	swapUnderPress(ft, rectOf(t, ft, "Fold"), func() { brands[0], brands[1] = brands[1], brands[0] })
@@ -65,7 +66,7 @@ func TestPicksKeepIdentityAcrossReorder(t *testing.T) {
 	}
 
 	choices, sort := []string{"Featured", "Newest", "Top rated"}, "Featured"
-	st := ui.NewTester(padded(func(c *ui.Context) { SortBar(c, 9, &sort, choices, SortBarOptions{}) }), 500, 400)
+	st := ui.NewTester(padded(func() { SortBar(9, &sort, choices, SortBarOptions{}) }), 500, 400)
 	settles(t, st)
 	click(t, st, "Sort by")
 	settles(t, st)
@@ -75,7 +76,7 @@ func TestPicksKeepIdentityAcrossReorder(t *testing.T) {
 	}
 
 	images, selected := []*ui.Bitmap{bitmap(), bitmap()}, 0
-	gt := ui.NewTester(padded(func(c *ui.Context) { ProductGallery(c, images, &selected, ProductGalleryOptions{}) }), 500, 500)
+	gt := ui.NewTester(padded(func() { ProductGallery(images, &selected, ProductGalleryOptions{}) }), 500, 500)
 	settles(t, gt)
 	swapUnderPress(gt, rectOf(t, gt, "Image 2"), func() { images[0], images[1] = images[1], images[0] })
 	if selected != 0 {
@@ -89,31 +90,31 @@ func TestActionsKeepFocusAsOptionalRowsAppear(t *testing.T) {
 		name, action string
 		view         func(c *ui.Context, on bool)
 	}{
-		{"ProductCard", "Add to cart", func(c *ui.Context, on bool) {
+		{"ProductCard", "Add to cart", func(on bool) {
 			p := testProduct()
 			if on {
 				p.Brand = "Lumen & Co"
 			}
-			ProductCard(c, p, "USD", &added, ProductCardOptions{})
+			ProductCard(p, "USD", &added, ProductCardOptions{})
 		}},
-		{"ReviewCard", "Helpful (2)", func(c *ui.Context, on bool) {
+		{"ReviewCard", "Helpful (2)", func(on bool) {
 			r := testReviews()[0]
 			if on {
 				r.Title = "Great lamp"
 			}
-			ReviewCard(c, r, &helpful, ReviewCardOptions{})
+			ReviewCard(r, &helpful, ReviewCardOptions{})
 		}},
-		{"Wishlist", "Save", func(c *ui.Context, on bool) {
+		{"Wishlist", "Save", func(on bool) {
 			p := testProduct()
 			if !on {
 				p.Image = nil
 			}
-			Wishlist(c, p, "USD", &saved, WishlistOptions{})
+			Wishlist(p, "USD", &saved, WishlistOptions{})
 		}},
 	}
 	for _, tc := range cases {
 		on := false
-		tt := ui.NewTester(padded(func(c *ui.Context) { tc.view(c, on) }), 300, 600)
+		tt := ui.NewTester(padded(func() { tc.view(on) }), 300, 600)
 		settles(t, tt)
 		tt.Key(0, ui.KeyTab)
 		tt.Frame()
@@ -130,8 +131,9 @@ func TestActionsKeepFocusAsOptionalRowsAppear(t *testing.T) {
 
 func TestSortBarChangesOnlyOnNewSort(t *testing.T) {
 	sort, changed := "Featured", 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if SortBar(c, 9, &sort, []string{"Featured", "Newest"}, SortBarOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if SortBar(9, &sort, []string{"Featured", "Newest"}, SortBarOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 400)
@@ -157,8 +159,8 @@ func TestProductGalleryScrollsToEveryThumbnail(t *testing.T) {
 		images[i] = bitmap()
 	}
 	selected := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ui.Column(c).Width(340).Children(func() { ProductGallery(c, images, &selected, ProductGalleryOptions{}) })
+	tt := ui.NewTester(padded(func() {
+		ui.Column().Style(s.Width(340)).Children(func() { ProductGallery(images, &selected, ProductGalleryOptions{}) })
 	}), 600, 600)
 	settles(t, tt)
 	first := rectOf(t, tt, "Image 1")
@@ -174,12 +176,12 @@ func TestProductGalleryScrollsToEveryThumbnail(t *testing.T) {
 }
 
 func TestPricesWithoutSaleOrTinySaving(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { ProductPrice(c, 24, 0, "USD", ProductPriceOptions{}) }), 400, 180)
+	tt := ui.NewTester(padded(func() { ProductPrice(24, 0, "USD", ProductPriceOptions{}) }), 400, 180)
 	settles(t, tt)
 	if !tt.HasText("USD 24.00") || tt.HasText("off") || tt.HasText("save") {
 		t.Errorf("no-sale price %q", tt.Texts())
 	}
-	tt = ui.NewTester(padded(func(c *ui.Context) { ProductPrice(c, 99.9, 100, "USD", ProductPriceOptions{}) }), 400, 180)
+	tt = ui.NewTester(padded(func() { ProductPrice(99.9, 100, "USD", ProductPriceOptions{}) }), 400, 180)
 	settles(t, tt)
 	if tt.HasText("% off") || !tt.HasText("You save USD 0.10") {
 		t.Errorf("a 0.1%% saving read %q", tt.Texts())
@@ -197,7 +199,7 @@ func TestCartDrawerCountsPastInt(t *testing.T) {
 	big.Stock, small.Name = math.MaxInt, "Mug"
 	items := []CartItem{{Product: big, Quantity: math.MaxInt}, {Product: small, Quantity: 1}}
 	checkout := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { CartDrawer(c, items, "USD", &checkout, CartDrawerOptions{}) }), 500, 600)
+	tt := ui.NewTester(padded(func() { CartDrawer(items, "USD", &checkout, CartDrawerOptions{}) }), 500, 600)
 	settles(t, tt)
 	if want := fmt.Sprint(uint64(math.MaxInt) + 1); !tt.HasText(want) || strings.Contains(strings.Join(tt.Texts(), " "), "-9") {
 		t.Errorf("count %q, want %s", tt.Texts(), want)
@@ -206,7 +208,7 @@ func TestCartDrawerCountsPastInt(t *testing.T) {
 
 func TestCheckoutStepsAnswerHover(t *testing.T) {
 	step := Cart
-	tt := ui.NewTester(padded(func(c *ui.Context) { CheckoutSteps(c, &step, CheckoutStepsOptions{}) }), 500, 200)
+	tt := ui.NewTester(padded(func() { CheckoutSteps(&step, CheckoutStepsOptions{}) }), 500, 200)
 	settles(t, tt)
 	before := bytes.Clone(tt.Image().Pix)
 	r := rectOf(t, tt, "Payment")
@@ -227,7 +229,7 @@ func TestCategoryTilesArriveStaggered(t *testing.T) {
 		cats = append(cats, Category{Name: n, Image: bitmap()})
 	}
 	sel := -1
-	view := padded(func(c *ui.Context) { Categories(c, cats, &sel, CategoriesOptions{}) })
+	view := padded(func() { Categories(cats, &sel, CategoriesOptions{}) })
 	settled := ui.NewTester(view, 500, 400)
 	settles(t, settled)
 	tt := ui.NewTester(view, 500, 400)
@@ -252,12 +254,12 @@ func TestCategoryTilesArriveStaggered(t *testing.T) {
 
 func TestGalleryThumbsWaitForTheirArrival(t *testing.T) {
 	images, selected := []*ui.Bitmap{solid(), solid(), solid()}, 0
-	view := padded(func(c *ui.Context) { ProductGallery(c, images, &selected, ProductGalleryOptions{}) })
+	view := padded(func() { ProductGallery(images, &selected, ProductGalleryOptions{}) })
 	settled := ui.NewTester(view, 500, 500)
 	settles(t, settled)
 	r := rectOf(t, settled, "Image 3")
 	x, y := int(r.X+r.W/2), int(r.Y+r.H/2)
-	blank := ui.NewTester(padded(func(c *ui.Context) {}), 500, 500).Image().RGBAAt(x, y)
+	blank := ui.NewTester(padded(func() {}), 500, 500).Image().RGBAAt(x, y)
 	tt := ui.NewTester(view, 500, 500)
 	tt.Frame()
 	tt.Advance(20 * time.Millisecond)

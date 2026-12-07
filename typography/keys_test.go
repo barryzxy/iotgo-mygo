@@ -9,7 +9,7 @@ import (
 
 func TestKbd(t *testing.T) {
 	pressed := false
-	tt := ui.NewTester(func(c *ui.Context) { Kbd(c, "S", pressed) }, 300, 200)
+	tt := ui.NewTester(func() { Kbd("S", pressed) }, 300, 200)
 	before := find(t, tt, "S").Y
 	pressed = true
 	tt.Frame()
@@ -29,15 +29,17 @@ func TestKbd(t *testing.T) {
 
 func TestKeyboardHintsAllowShortcuts(t *testing.T) {
 	s, combo := 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		Kbd(c, "S", false)
-		KeyCombo(c, []string{"Ctrl", "K"}, false)
-		if c.Shortcut(0, ui.KeyS) {
+	tt := ui.NewTester(func() {
+		Kbd("S", false)
+		KeyCombo([]string{"Ctrl", "K"}, false)
+		// TODO(mygo 1.0): this handler changes s, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		ui.Shortcut(0, ui.KeyS, func() {
 			s++
-		}
-		if c.Shortcut(ui.Cmd, ui.KeyK) {
+		})
+		// TODO(mygo 1.0): this handler changes combo, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		ui.Shortcut(ui.Cmd, ui.KeyK, func() {
 			combo++
-		}
+		})
 	}, 300, 200)
 	tt.Key(0, ui.KeyS)
 	tt.Key(ui.Cmd, ui.KeyK)
@@ -48,8 +50,8 @@ func TestKeyboardHintsAllowShortcuts(t *testing.T) {
 
 func TestKeyCombo(t *testing.T) {
 	matched := false
-	tt := ui.NewTester(func(c *ui.Context) {
-		KeyCombo(c, []string{"Ctrl", "K"}, matched)
+	tt := ui.NewTester(func() {
+		KeyCombo([]string{"Ctrl", "K"}, matched)
 	}, 300, 200)
 	ctrl, k := find(t, tt, "Ctrl").Y, find(t, tt, "K").Y
 	matched = true
@@ -71,6 +73,6 @@ func TestKeyCombo(t *testing.T) {
 		t.Error("caps did not return to rest")
 	}
 	panics(t, "KeyCombo labels", func() {
-		ui.Render(func(c *ui.Context) { KeyCombo(c, nil, false) }, 10, 10, 1)
+		ui.Render(func() { KeyCombo(nil, false) }, 10, 10, 1)
 	})
 }

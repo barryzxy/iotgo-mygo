@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,7 @@ var people = [][]string{{"Ada", "36"}, {"Grace", "45"}, {"Linus", "28"}}
 func TestDataTable(t *testing.T) {
 	cols := []Column{{Title: "Name"}, {Title: "Age", Width: 60, End: true}}
 	sort, changed := ui.SortOrder{}, 0
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		rows := slices.Clone(people)
 		slices.SortFunc(rows, func(a, b []string) int {
 			if sort.Descending {
@@ -25,7 +26,9 @@ func TestDataTable(t *testing.T) {
 			}
 			return 0
 		})
-		if Table(c, "People", cols, len(rows), &sort, func(r, col int) { ui.Text(c, rows[r][col]) }, TableOptions{}).Changed() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if Table("People", cols, len(rows), &sort, func(r, col int) { ui.Text(rows[r][col]) }, TableOptions{}).Changed() {
 			changed++
 		}
 	}, 500, 300)
@@ -43,14 +46,14 @@ func TestDataTable(t *testing.T) {
 		t.Errorf("descending: Ada above Linus")
 	}
 	cues(t, before, sound.Tick, sound.Tick)
-	empty := ui.NewTester(func(c *ui.Context) {
-		Table(c, "People", cols, 0, nil, func(int, int) {}, TableOptions{})
+	empty := ui.NewTester(func() {
+		Table("People", cols, 0, nil, func(int, int) {}, TableOptions{})
 	}, 400, 200)
 	if !empty.HasText("No rows") {
 		t.Errorf("empty %q", empty.Texts())
 	}
 	panics(t, "no columns", func() {
-		render(func(c *ui.Context) { Table(c, "x", nil, 0, nil, func(int, int) {}, TableOptions{}) })
+		render(func() { Table("x", nil, 0, nil, func(int, int) {}, TableOptions{}) })
 	})
 }
 
@@ -59,12 +62,13 @@ func TestDataTable(t *testing.T) {
 func TestDataTableSelection(t *testing.T) {
 	cols := []Column{{Title: "Name"}, {Title: "Age", Width: 60, End: true}}
 	choice, picked := -1, 0
+	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.ListState{Selected: &choice}
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		list.Label = func(i int) string { return people[i][0] }
-		ui.Column(c).Fill().Children(func() {
-			Table(c, "People", cols, len(people), nil, func(r, col int) { ui.Text(c, people[r][col]) },
-				TableOptions{Fill: true, State: &list, Picked: func(int) { picked++ }}).Grow(1).MinHeight(0)
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+			Table("People", cols, len(people), nil, func(r, col int) { ui.Text(people[r][col]) },
+				TableOptions{Fill: true, State: &list, Picked: func(int) { picked++ }}).Style(s.Grow(1), s.MinHeight(0))
 		})
 	}, 500, 300)
 	settles(t, tt, "rows")
@@ -87,11 +91,14 @@ func compare(a, b string) int {
 }
 
 func TestSelectTable(t *testing.T) {
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var chosen ui.Selection[int]
 	changed := 0
 	cols := []Column{{Title: "Name"}}
-	tt := ui.NewTester(func(c *ui.Context) {
-		if SelectTable(c, "People", cols, 3, &chosen, func(r, _ int) { ui.Text(c, people[r][0]) }, SelectTableOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if SelectTable("People", cols, 3, &chosen, func(r, _ int) { ui.Text(people[r][0]) }, SelectTableOptions{}).Changed() {
 			changed++
 		}
 	}, 500, 300)
@@ -112,10 +119,11 @@ func TestSelectTable(t *testing.T) {
 }
 
 func TestExpandTable(t *testing.T) {
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[int]
-	tt := ui.NewTester(func(c *ui.Context) {
-		ExpandTable(c, "People", []Column{{Title: "Name"}}, 3, &open, func(r, _ int) { ui.Text(c, people[r][0]) },
-			func(r int) { ui.Text(c, "Age "+people[r][1]) }, ExpandTableOptions{})
+	tt := ui.NewTester(func() {
+		ExpandTable("People", []Column{{Title: "Name"}}, 3, &open, func(r, _ int) { ui.Text(people[r][0]) },
+			func(r int) { ui.Text("Age " + people[r][1]) }, ExpandTableOptions{})
 	}, 500, 400)
 	before := baseline()
 	click(t, tt, "Details for row 2")
@@ -140,8 +148,9 @@ func TestEditTable(t *testing.T) {
 	rows := [][]string{{"Ada", "36"}}
 	at, changed := [2]int{-1, -1}, 0
 	cols := []Column{{Title: "Name"}, {Title: "Age"}}
-	tt := ui.NewTester(func(c *ui.Context) {
-		if EditTable(c, "People", cols, rows, &at, EditTableOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if EditTable("People", cols, rows, &at, EditTableOptions{}).Changed() {
 			changed++
 		}
 	}, 500, 300)
@@ -169,21 +178,22 @@ func TestEditTable(t *testing.T) {
 	// Discarding is heard as leaving, never as saving.
 	cues(t, before, sound.Open, sound.Close)
 	panics(t, "ragged", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			a := [2]int{-1, -1}
-			EditTable(c, "x", cols, [][]string{{"a"}}, &a, EditTableOptions{})
+			EditTable("x", cols, [][]string{{"a"}}, &a, EditTableOptions{})
 		})
 	})
 	panics(t, "bad cell", func() {
-		render(func(c *ui.Context) { a := [2]int{0, -1}; EditTable(c, "x", cols, rows, &a, EditTableOptions{}) })
+		render(func() { a := [2]int{0, -1}; EditTable("x", cols, rows, &a, EditTableOptions{}) })
 	})
 }
 
 func TestTreeTable(t *testing.T) {
 	rows := []TreeRow{{Cells: []string{"src", "2"}, Children: []TreeRow{{Cells: []string{"main.go", "1"}}}}, {Cells: []string{"go.mod", "1"}}}
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
-	tt := ui.NewTester(func(c *ui.Context) {
-		TreeTable(c, "Files", []Column{{Title: "Name"}, {Title: "Files", Width: 60}}, rows, &open, TreeTableOptions{})
+	tt := ui.NewTester(func() {
+		TreeTable("Files", []Column{{Title: "Name"}, {Title: "Files", Width: 60}}, rows, &open, TreeTableOptions{})
 	}, 500, 300)
 	if tt.HasText("main.go") {
 		t.Fatal("child shown while closed")
@@ -195,16 +205,16 @@ func TestTreeTable(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle)
 	panics(t, "twins", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			var o ui.Selection[string]
-			TreeTable(c, "x", []Column{{Title: "Name"}}, []TreeRow{{Cells: []string{"a"}}, {Cells: []string{"a"}}}, &o, TreeTableOptions{})
+			TreeTable("x", []Column{{Title: "Name"}}, []TreeRow{{Cells: []string{"a"}}, {Cells: []string{"a"}}}, &o, TreeTableOptions{})
 		})
 	})
 }
 
 func TestPivot(t *testing.T) {
 	records := []Record{{"North", "Q1", 1}, {"North", "Q1", 2}, {"North", "Q2", 3}, {"South", "Q1", 4}}
-	tt := ui.NewTester(func(c *ui.Context) { Pivot(c, "Sales", records, PivotOptions{}) }, 600, 300)
+	tt := ui.NewTester(func() { Pivot("Sales", records, PivotOptions{}) }, 600, 300)
 	if !tt.FramePending() {
 		t.Error("cells do not fade in")
 	}
@@ -215,14 +225,14 @@ func TestPivot(t *testing.T) {
 		}
 	}
 	panics(t, "NaN", func() {
-		render(func(c *ui.Context) { Pivot(c, "x", []Record{{"a", "b", math.NaN()}}, PivotOptions{}) })
+		render(func() { Pivot("x", []Record{{"a", "b", math.NaN()}}, PivotOptions{}) })
 	})
 }
 
 func TestCompareTable(t *testing.T) {
 	th := ui.LightTheme()
-	tt := ui.NewTester(func(c *ui.Context) {
-		CompareTable(c, "Plans", []string{"Free", "Pro"}, []Feature{{"Sync", []bool{false, true}}}, CompareTableOptions{})
+	tt := ui.NewTester(func() {
+		CompareTable("Plans", []string{"Free", "Pro"}, []Feature{{"Sync", []bool{false, true}}}, CompareTableOptions{})
 	}, 600, 300)
 	green := func() int {
 		n, img := 0, tt.Image()
@@ -252,15 +262,15 @@ func TestDiffTable(t *testing.T) {
 	cols := []Column{{Title: "Key"}, {Title: "Value"}}
 	rows := []DiffRow{{Change: ChangeAdded, Cells: []string{"port", "80"}}, {Change: ChangeRemoved, Cells: []string{"debug", "on"}},
 		{Change: ChangeEdited, Cells: []string{"host", "b.dev"}, Before: []string{"host", "a.dev"}}}
-	tt := ui.NewTester(func(c *ui.Context) { DiffTable(c, "Config", cols, rows, DiffTableOptions{}) }, 600, 300)
+	tt := ui.NewTester(func() { DiffTable("Config", cols, rows, DiffTableOptions{}) }, 600, 300)
 	for _, want := range []string{"Added", "Removed", "Changed", "a.dev", "b.dev"} {
 		if !tt.HasText(want) {
 			t.Errorf("no %s in %q", want, tt.Texts())
 		}
 	}
 	panics(t, "edited without before", func() {
-		render(func(c *ui.Context) {
-			DiffTable(c, "x", cols, []DiffRow{{Change: ChangeEdited, Cells: []string{"a", "b"}}}, DiffTableOptions{})
+		render(func() {
+			DiffTable("x", cols, []DiffRow{{Change: ChangeEdited, Cells: []string{"a", "b"}}}, DiffTableOptions{})
 		})
 	})
 }
@@ -268,8 +278,9 @@ func TestDiffTable(t *testing.T) {
 func TestSpreadsheet(t *testing.T) {
 	cells := [][]string{{"1", "2"}, {"3", "4"}}
 	at, changed := [2]int{0, 0}, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Spreadsheet(c, "Sheet", cells, &at).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Spreadsheet("Sheet", cells, &at).Changed() {
 			changed++
 		}
 	}, 600, 300)
@@ -299,5 +310,5 @@ func TestSpreadsheet(t *testing.T) {
 	if changed != 5 {
 		t.Errorf("changed %d, want 5", changed)
 	}
-	panics(t, "outside", func() { render(func(c *ui.Context) { a := [2]int{2, 0}; Spreadsheet(c, "x", cells, &a) }) })
+	panics(t, "outside", func() { render(func() { a := [2]int{2, 0}; Spreadsheet("x", cells, &a) }) })
 }

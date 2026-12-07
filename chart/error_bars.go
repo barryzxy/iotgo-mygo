@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -19,7 +20,8 @@ type ErrorBarsOptions struct {
 }
 
 // ErrorBars draws points with whiskers of plus or minus errs.
-func ErrorBars(c *ui.Context, label string, labels []string, vs, errs []float64, at *int, o ErrorBarsOptions) ui.Element {
+func ErrorBars(label string, labels []string, vs, errs []float64, at *int, o ErrorBarsOptions) ui.Element {
+	c := ui.Current()
 	values("ErrorBars", label, labels, vs)
 	if len(errs) != len(labels) {
 		panic(fmt.Sprintf("chart: ErrorBars %q needs an error per label", label))
@@ -43,9 +45,9 @@ func ErrorBars(c *ui.Context, label string, labels []string, vs, errs []float64,
 	x := mc.NewBand(labels...).Padding(0.3, 0.15)
 	y := mc.NewLinear(lo, hi).Nice(4)
 	ticks := y.Ticks(4)
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
-		plot(c, label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
 			g := grow(area)
 			var at0, hi0, lo0 []float32
 			for i, v := range vs {
@@ -57,15 +59,16 @@ func ErrorBars(c *ui.Context, label string, labels []string, vs, errs []float64,
 				for i, m := range mids {
 					mid, w := mc.X(r, x.At(i)), (mc.X(r, x.Band(i).Hi)-mc.X(r, x.Band(i).Lo))/4
 					top, bot := mc.Y(r, m+(his[i]-m)*g), mc.Y(r, m+(los[i]-m)*g)
-					p.Line(mid, top, mid, bot, 1, t.TextMuted)
-					p.Line(mid-w, top, mid+w, top, 1, t.TextMuted)
-					p.Line(mid-w, bot, mid+w, bot, 1, t.TextMuted)
+					p.Line(mid, top, mid, bot, 1, s.Palette.TextMuted)
+					p.Line(mid-w, top, mid+w, top, 1, s.Palette.TextMuted)
+					p.Line(mid-w, bot, mid+w, bot, 1, s.Palette.TextMuted)
 				}
 			}))
 			for i, v := range vs {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
 				tip := fmt.Sprintf(o.Tip, labels[i], fmt.Sprintf(o.Format, v), fmt.Sprintf(o.Format, errs[i]))
-				dot(c, root, at, i, x.At(i), at0[i], t.Space(3)*g, tone(t, 0), tip, "ErrorBars")
+				dot(root, at, i, x.At(i), at0[i], t.Space(3)*g, tone(t, 0), tip, "ErrorBars")
 			}
 		})
 	})

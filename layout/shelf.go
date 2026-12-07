@@ -5,6 +5,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,31 +16,40 @@ type ShelfOptions struct {
 }
 
 // Shelf is a titled sideways row with a see-all link.
-func Shelf(c *ui.Context, title string, o ShelfOptions, content func()) (root, seeAll ui.Element) {
+func Shelf(title string, o ShelfOptions, content func()) (root, seeAll ui.Element) {
+	c := ui.Current()
 	if o.Action == "" {
 		o.Action = "See all"
 	}
 	t := c.Theme()
-	root = ui.Column(c).FillWidth().Gap(t.Space(2))
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).Children(func() {
-			ui.Text(c, title).Bold().Grow(1)
-			seeAll = ui.ButtonBase(c).Gap(t.Space(1)).Radius(t.Radius).Padding(t.Space(1))
-			fg := t.Accent
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
+			ui.Text(title).Style(s.FontWeight(s.Bold), s.Grow(1))
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			seeAll = ui.ButtonBase().Style(s.Gap(t.Space(1)), s.Radius(t.Radius), s.Padding(t.Space(1)))
+			fg := s.Palette.Accent
 			if seeAll.Hovered() {
-				fg = t.AccentHover
+				fg = s.Palette.AccentHover
 			}
 			kit.Press(seeAll).TextColor(seeAll.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
-				ui.Text(c, o.Action)
-				arrow := ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx)
+				ui.Text(o.Action)
+				arrow := ui.Icon(icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx)
+				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				arrow.Translate(arrow.AnimateTo("nudge", 2*unit(seeAll.Hovered()), ui.Snappy), 0)
 			})
 			if kit.Clicked(seeAll, sound.Tap) {
 				kit.Log("Shelf", "see all")
 			}
 		})
-		ui.ScrollHorizontal(c).FillWidth().Children(func() {
-			ui.Row(c).Gap(t.Space(3)).Padding(t.Space(1), 0).Children(content)
+		ui.ScrollView().Style(s.Direction(s.Horizontal), s.Overflow(s.ScrollX), s.Width(s.Fill)).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(3)), s.Padding(t.Space(1), 0)).Children(content)
 		})
 	})
 	return root, seeAll

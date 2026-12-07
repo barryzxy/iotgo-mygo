@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -47,7 +48,8 @@ type NumberInputOptions struct {
 // Text that parses inside the bounds lands at once. A half-typed draft stays
 // while the field holds the focus and goes back to the value when it loses
 // it. A value the app sets replaces the draft either way.
-func NumberInput(c *ui.Context, label string, value *float64, o NumberInputOptions) ui.Element {
+func NumberInput(label string, value *float64, o NumberInputOptions) ui.Element {
+	c := ui.Current()
 	if value == nil || !finite(*value) {
 		panic("input: NumberInput needs a finite value")
 	}
@@ -62,12 +64,15 @@ func NumberInput(c *ui.Context, label string, value *float64, o NumberInputOptio
 	}
 	t := c.Theme()
 	format := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
-	root := numberBase(c)
-	border := t.Border
+	root := numberBase()
+	border := style.Palette.Border
 	if root.FocusWithin() {
-		border = t.Accent
+		border = style.Palette.Accent
 	}
+	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	root.Border(1, root.AnimateColor("border", border, ui.Snappy))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	text := ui.Local(root, "text", func() string { return format(*value) })
 	// shown is the value the text was last made from, so an app setting the
 	// value replaces a draft, while typing that has not landed does not.
@@ -95,21 +100,23 @@ func NumberInput(c *ui.Context, label string, value *float64, o NumberInputOptio
 	}
 	root.Children(func() {
 		arrow := func(word, glyph string, delta float64, atBound bool) {
-			b := ui.ButtonBase(c).Label(word+" "+label).
-				Padding(theme.ControlPadY(c), t.Space(1)).TextColor(t.TextMuted)
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := ui.ButtonBase().Label(word+" "+label).
+				Style(style.Padding(theme.ControlPadY(), t.Space(1)), style.TextColor(style.Palette.TextMuted))
 			b.Disabled(atBound)
-			kit.Press(b).Children(func() { ui.Text(c, glyph) })
-			if b.Clicked() {
+			kit.Press(b).Children(func() { ui.Text(glyph) })
+			b.OnClick(func() {
 				advance(delta)
 				sound.Play(sound.Tick)
 				kit.Log("NumberInput", "stepped", "value", *value)
-			}
+			})
 		}
 		if !o.NoStepper {
 			arrow("Decrease", "−", -o.Step, *value <= o.Min)
 		}
-		field := ui.TextInputBase(c, text).Grow(1).MinWidth(0).Label(label).
-			Placeholder(o.Placeholder).Padding(theme.ControlPadY(c), t.Space(2)).
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		field := ui.TextInputBase(text).
+			Placeholder(o.Placeholder).Style(style.Grow(1), style.MinWidth(0), style.Padding(theme.ControlPadY(), t.Space(2))).Label(label).
 			Range(o.Min, o.Max, *value).Step(o.Step)
 		if changed(root, field) {
 			// Only text that reads as a number inside the bounds lands; a draft
@@ -118,12 +125,14 @@ func NumberInput(c *ui.Context, label string, value *float64, o NumberInputOptio
 				set(v)
 			}
 		}
+		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 		if field.Shortcut(0, ui.KeyUp) {
 			advance(o.Step)
 		}
 		if field.Shortcut(0, ui.KeyDown) {
 			advance(-o.Step)
 		}
+		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 		if !field.Focused() || field.Submitted() {
 			*text = format(*value)
 		}
@@ -135,7 +144,7 @@ func NumberInput(c *ui.Context, label string, value *float64, o NumberInputOptio
 			// what the number means. It is padded rather than left flush, since the
 			// number it follows and the arrow that comes after it are both drawn
 			// without a gap of their own.
-			kit.Muted(c, o.Suffix).Shrink(0).
+			kit.Muted(o.Suffix).Shrink(0).
 				Padding(0, t.Space(1), 0, t.Space(1))
 		}
 		if !o.NoStepper {

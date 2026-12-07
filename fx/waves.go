@@ -9,10 +9,11 @@ import (
 )
 
 // Waves moves layered sine lines behind content.
-func Waves(c *ui.Context, content func()) ui.Element {
-	root := scene(c, content)
+func Waves(content func()) ui.Element {
+	c := ui.Current()
+	root := scene(content)
 	t := c.Theme()
-	k := float64(phase(c, root, 8*time.Second))
+	k := float64(phase(root, 8*time.Second))
 	cols := palette(t)[:3]
 	amp, step := t.Space(3), t.Space(2)
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type AirQualityOptions struct {
 }
 
 // AirQuality shows the air quality index on a ring.
-func AirQuality(c *ui.Context, aqi int, o AirQualityOptions) ui.Element {
+func AirQuality(aqi int, o AirQualityOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Air quality")
 	def(&o.Index, "AQI")
 	if aqi < 0 || aqi > 500 {
@@ -47,47 +49,65 @@ func AirQuality(c *ui.Context, aqi int, o AirQualityOptions) ui.Element {
 	case aqi > 50:
 		band = 1
 	}
-	ink := [4]ui.Color{t.Success, t.Warning, t.Danger, t.Danger.Mix(t.Text, 0.3)}[band]
-	root := card(c).Role(ui.RoleGroup)
+	ink := [4]style.Color{style.Palette.Success, style.Palette.Warning, style.Palette.Danger, t.Danger.Mix(t.Text, 0.3)}[band]
+	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
-		kit.CardHead(c, "wind", o.Title, nil)
-		ui.Row(c).FillWidth().Gap(t.Space(4)).AlignItems(ui.Center).Padding(t.Space(3)).Children(func() {
+		kit.CardHead("wind", o.Title, nil)
+		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(4)), style.Align(style.Center), style.Padding(t.Space(3))).Children(func() {
 			size := t.Space(26)
-			dial := ui.Box(c).Size(size, size).Shrink(0).Center()
+			dial := ui.Box().Size(size, size).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 			grow := dial.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			k := grow * dial.AnimateTo("share", min(1, float32(aqi)/300), ui.Smooth)
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			col := dial.AnimateColor("ink", ink, ui.Snappy)
 			dial.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				w := t.Space(2)
 				cx, cy, rr := r.X+r.W/2, r.Y+r.H/2, r.W/2-w/2
-				p.StrokePath(ring(cx, cy, rr), w, t.SurfaceHover)
+				p.StrokePath(ring(cx, cy, rr), w, style.Palette.SurfaceHover)
 				if k > 0.005 {
 					p.StrokePath(arc(cx, cy, rr, 0, 360*k), w, col)
 				}
 			}))
 			dial.Children(func() {
-				ui.Column(c).AlignItems(ui.Center).Children(func() {
-					kit.Numeric(c, fmt.Sprint(aqi)).FontSize(t.Rem(1.5)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
-					kit.Muted(c, o.Index).FontSize(t.Rem(0.66)).Shrink(0)
+				ui.Column().Style(style.Align(style.Center)).Children(func() {
+					kit.Numeric(fmt.Sprint(aqi)).FontSize(t.Rem(1.5)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+					kit.Muted(o.Index).FontSize(t.Rem(0.66)).Shrink(0)
 				})
 			})
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(2)).Children(func() {
-				ui.Row(c).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(2))).Children(func() {
+				ui.Row().Children(func() {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(band)
-					chip := ui.Row(c).Shrink(0).Padding(t.Space(0.5), t.Space(2.5)).Radius(999).Background(ink.Alpha(0.12)).TextColor(ink)
-					kit.Arrive(chip, ui.Pose{Scale: 0.8, Fade: 1}, 0).Children(func() {
-						ui.Text(c, o.Bands[band]).FontSize(t.Rem(0.78)).Bold().Shrink(0)
+					// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					chip := ui.Row().Style(style.NoShrink(true), style.Padding(t.Space(0.5), t.Space(2.5)), style.Radius(999), style.Background(ink.Alpha(0.12)), style.TextColor(ink))
+					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+					kit.Arrive(chip, style.Transform{Scale: 0.8}, 0).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(o.Bands[band]).Style(style.FontSize(t.Rem(0.78)), style.FontWeight(style.Bold), style.NoShrink(true))
 					})
 				})
-				grid := ui.Grid(c).Columns(2).FillWidth().Gap(t.Space(1.5))
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				grid := ui.Box().Style(style.Columns(style.Repeat(2, style.Fr(1))), style.Width(style.Fill), style.Gap(t.Space(1.5)))
 				grid.Children(func() {
 					for i, p := range o.Pollutants {
-						cell := ui.Column(c).MinWidth(0).Gap(t.Space(0.25)).Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius).Background(t.SurfaceHover.Alpha(0.6))
-						kit.Stagger(c, grid, cell, i).Children(func() {
-							kit.Muted(c, p.Name).FontSize(t.Rem(0.66)).FillWidth().MinWidth(0).SingleLine()
-							ui.Row(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.End).Children(func() {
-								ui.Text(c, p.Value).FontSize(t.Rem(0.82)).Bold().MinWidth(0).SingleLine()
-								kit.Muted(c, p.Unit).FontSize(t.Rem(0.6)).Shrink(0).MaxWidth(t.Space(12)).SingleLine()
+						// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Background(style.Palette.SurfaceHover.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						cell := ui.Column().Style(style.MinWidth(0), style.Gap(t.Space(0.25)), style.Padding(t.Space(1.5), t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.SurfaceHover.Alpha(0.6)))
+						kit.Stagger(grid, cell, i).Children(func() {
+							kit.Muted(p.Name).FontSize(t.Rem(0.66)).FillWidth().MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Align(style.End)).Children(func() {
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Text(p.Value).Style(style.FontSize(t.Rem(0.82)), style.FontWeight(style.Bold), style.MinWidth(0), style.SingleLine(true))
+								kit.Muted(p.Unit).FontSize(t.Rem(0.6)).Shrink(0).MaxWidth(t.Space(12)).SingleLine()
 							})
 						})
 					}

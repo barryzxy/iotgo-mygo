@@ -10,6 +10,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -60,14 +61,24 @@ func messages(component string, list []Message) {
 }
 
 // shell is a bubble surface, accent for mine.
-func shell(c *ui.Context, mine bool) ui.Element {
+func shell(mine bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	r := t.Radius * 2
-	b := ui.Column(c).MaxWidth(t.Space(80)).Padding(t.Space(2), t.Space(3)).Radius(r).Gap(t.Space(1))
+	// TODO(mygo 1.0): .MaxWidth(t.Space(80)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := ui.Column().Style(style.MaxWidth(t.Space(80)), style.Padding(t.Space(2), t.Space(3)), style.Radius(r), style.Gap(t.Space(1)))
 	if mine {
-		return b.AlignSelf(ui.End).Background(t.Accent).TextColor(t.AccentText)
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
+		return b.AlignSelf(style.End).Background(style.Palette.Accent).TextColor(style.Palette.AccentText)
 	}
-	return b.AlignSelf(ui.Start).Background(t.Surface).Border(1, t.Border)
+	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
+	return b.AlignSelf(style.Start).Background(style.Palette.Surface).Border(1, style.Palette.Border)
 }
 
 // clock writes d as m:ss.
@@ -77,16 +88,18 @@ func clock(d time.Duration) string {
 }
 
 // when writes a time as a short local clock.
-func when(c *ui.Context, at time.Time) string {
+func when(at time.Time) string {
+	c := ui.Current()
 	return i18n.FormatDate(c.Region().FormatLocale(c.Locale()), at, i18n.DateOptions{Time: i18n.ShortStyle})
 }
 
 // round is an icon button; the caller plays its cue.
-func round(c *ui.Context, name, glyph string) ui.Element {
+func round(name, glyph string) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999))
-	b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
+	b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999)))
+	b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
 	return b.Children(func() {
-		ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+		ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 	})
 }

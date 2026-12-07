@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type PostComposerOptions struct {
 }
 
 // PostComposer edits text with count and media; cue Send.
-func PostComposer(c *ui.Context, draft *string, media ui.ImageSource, mediaAdded *bool, o PostComposerOptions) (root, send ui.Element) {
+func PostComposer(draft *string, media ui.ImageSource, mediaAdded *bool, o PostComposerOptions) (root, send ui.Element) {
+	c := ui.Current()
 	if draft == nil || mediaAdded == nil || o.Limit < 0 {
 		panic("social: PostComposer needs draft, media state, and limit")
 	}
@@ -30,27 +32,39 @@ func PostComposer(c *ui.Context, draft *string, media ui.ImageSource, mediaAdded
 		o.Limit = 280
 	}
 	t := c.Theme()
-	root = ui.Column(c).FillWidth().Gap(t.Space(2.5)).Padding(t.Space(3)).Radius(t.Radius).Background(t.Background)
+	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background))
 	root.Border(1, root.AnimateColor("ring", t.Border.Mix(t.Accent, unit(root.FocusWithin())), ui.Snappy))
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		in := ui.TextAreaBase(c, draft).Label(o.Placeholder).Placeholder(o.Placeholder).FillWidth().Lines(3, 6).FontSize(t.Rem(0.95))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		in := ui.TextAreaBase(draft).Placeholder(o.Placeholder).Lines(3, 6).Label(o.Placeholder).Style(s.Width(s.Fill), s.FontSize(t.Rem(0.95)))
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if in.Changed() {
 			root.SetChanged()
 		}
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("preview")
-		ui.Column(c).FillWidth().Children(func() {
+		ui.Column().Style(s.Width(s.Fill)).Children(func() {
 			if !*mediaAdded || media == nil {
 				return
 			}
-			frame := ui.Box(c).FillWidth().AspectRatio(16.0 / 9).Radius(t.Radius).Clip().Background(t.SurfaceHover)
+			frame := ui.Box().Style(s.Width(s.Fill), s.AspectRatio(16.0/9), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.SurfaceHover))
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+			// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+			// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 			frame.Transition(ui.ElementTransition{Exit: &ui.Motion{Scale: 0.96}})
-			kit.Arrive(frame, ui.Pose{Scale: 0.96, Fade: 1}, 0).Children(func() {
-				ui.Image(c, media).Fill().Fit(ui.Cover)
-				x := kit.Press(ui.ButtonBase(c).Label(o.Remove).Absolute().Top(t.Space(2)).Right(t.Space(2)).Size(t.Space(7), t.Space(7)).
-					Radius(999).TextColor(t.Background))
-				x.Background(x.AnimateColor("bg", t.Text.Alpha(0.55).Mix(t.Text.Alpha(0.75), unit(x.Hovered())), ui.Snappy))
-				x.Children(func() { glyph(c, "x", 14) })
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(frame, s.Transform{Scale: 0.96}, 0).Children(func() {
+				ui.Image(media).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
+				// TODO(mygo 1.0): .Top(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Right(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				x := kit.Press(ui.ButtonBase().Label(o.Remove).Style(s.Position(s.Absolute), s.Top(t.Space(2)), s.Right(t.Space(2)), s.Radius(999), s.TextColor(s.Palette.
+					Background)).Size(t.Space(7), t.Space(7)))
+				x.Background(x.AnimateColor("bg", s.Palette.Text.Alpha(0.55).Mix(s.Palette.Text.Alpha(0.75), unit(x.Hovered())), ui.Snappy))
+				x.Children(func() { glyph("x", 14) })
 				if x.Clicked() {
 					*mediaAdded = false
 					root.SetChanged()
@@ -61,45 +75,52 @@ func PostComposer(c *ui.Context, draft *string, media ui.ImageSource, mediaAdded
 		})
 		count := utf8.RuneCountInString(*draft)
 		share := float32(count) / float32(o.Limit)
-		ink := t.Accent
+		ink := s.Palette.Accent
 		switch {
 		case count > o.Limit:
-			ink = t.Danger
+			ink = s.Palette.Danger
 		case share >= 0.9:
-			ink = t.Warning
+			ink = s.Palette.Warning
 		}
 		c.Key("controls")
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).BorderWidth(1, 0, 0, 0).BorderColor(t.Border).
-			Padding(t.Space(2.5), 0, 0, 0).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.BorderColor(s.Palette.Border), s.Padding(t.Space(2.5), 0, 0, 0), s.BorderWidth(1, 0, 0, 0)).Children(func() {
 			c.Key("media")
-			add := kit.Press(ui.ButtonBase(c).Label(o.Media).Size(t.Space(8), t.Space(8)).Radius(999).TextColor(t.Accent).Disabled(media == nil || *mediaAdded))
-			add.Background(add.AnimateColor("bg", t.Background.Mix(t.Accent.Alpha(0.12), unit(add.Hovered())), ui.Snappy))
-			add.Children(func() { glyph(c, "image-plus", 18) })
+			add := kit.Press(ui.ButtonBase().Label(o.Media).Size(t.Space(8), t.Space(8)).Style(s.Radius(999), s.TextColor(s.Palette.Accent)).Disabled(media == nil || *mediaAdded))
+			add.Background(add.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.12), unit(add.Hovered())), ui.Snappy))
+			add.Children(func() { glyph("image-plus", 18) })
 			if add.Clicked() {
 				*mediaAdded = true
 				root.SetChanged()
 				sound.Play(sound.Pop)
 				kit.Log("PostComposer", "media", "added", true)
 			}
-			ui.Box(c).Grow(1)
+			ui.Box().Style(s.Grow(1))
 			c.Key("count")
-			meter := ui.Box(c).Size(t.Space(5), t.Space(5)).Shrink(0)
+			meter := ui.Box().Size(t.Space(5), t.Space(5)).Style(s.NoShrink(true))
+			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			fill := meter.AnimateTo("fill", min(share, 1), ui.Smooth)
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			stroke := meter.AnimateColor("ink", ink, ui.Snappy)
 			meter.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/2-t.Space(0.5)
-				p.StrokePath(ring(cx, cy, rad), t.Space(0.5), t.Border)
+				p.StrokePath(ring(cx, cy, rad), t.Space(0.5), s.Palette.Border)
 				if fill > 0 {
 					p.StrokePath(ring(cx, cy, rad).Trim(0, fill), t.Space(0.5), stroke)
 				}
 			}))
-			number := kit.Numeric(c, fmt.Sprintf(o.Count, count, o.Limit)).FontSize(t.Rem(0.75)).Shrink(0)
-			number.TextColor(number.AnimateColor("ink", t.TextMuted.Mix(ink, unit(ink != t.Accent)), ui.Snappy))
+			number := kit.Numeric(fmt.Sprintf(o.Count, count, o.Limit)).FontSize(t.Rem(0.75)).Shrink(0)
+			number.TextColor(number.AnimateColor("ink", t.TextMuted.Mix(ink, unit(ink != s.Palette.Accent)), ui.Snappy))
 			valid := strings.TrimSpace(*draft) != "" && count <= o.Limit
 			c.Key("send")
-			send = kit.Press(ui.ButtonBase(c).Label(o.Send).Padding(t.Space(1.5), t.Space(4)).Radius(999).Shrink(0).TextColor(t.AccentText).Disabled(!valid))
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			send = kit.Press(ui.ButtonBase().Label(o.Send).Style(s.Padding(t.Space(1.5), t.Space(4)), s.Radius(999), s.NoShrink(true), s.TextColor(s.Palette.AccentText)).Disabled(!valid))
 			send.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy))
-			send.Children(func() { ui.Text(c, o.Send).FontSize(t.Rem(0.85)).Bold().Shrink(0) })
+			send.Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Send).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
+			})
 		})
 	})
 	if send.Clicked() {

@@ -12,12 +12,13 @@ type IconViewOptions struct {
 }
 
 // IconView shows a Lucide icon with swapping content.
-func IconView(c *ui.Context, name string, o IconViewOptions) ui.Element {
+func IconView(name string, o IconViewOptions) ui.Element {
+	c := ui.Current()
 	if o.Size == 0 {
 		o.Size = c.Theme().Space(4)
 	}
 	if !finite(float64(o.Size)) || o.Size <= 0 {
 		panic("display: IconView size must be finite and positive")
 	}
-	return ui.Icon(c, icon.Must(name)).Size(o.Size, o.Size).ContentTransition(ui.ContentTransition{})
+	return ui.Icon(icon.Must(name)).Size(o.Size, o.Size).ContentTransition(ui.ContentTransition{})
 }

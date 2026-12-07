@@ -25,6 +25,8 @@ func grow(e ui.Element) float32 {
 
 var collapseSpring = ui.Snappy
 
+// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 // collapseMotion springs a box's height in and out.
 var collapseMotion = ui.ElementTransition{
 	Animation: &collapseSpring,

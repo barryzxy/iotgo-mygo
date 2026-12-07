@@ -4,18 +4,23 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // BulletList staggers bulleted items into view.
-func BulletList(c *ui.Context, items []string) ui.Element {
+func BulletList(items []string) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return ui.Column(c).FillWidth().Gap(t.Space(2)).Children(func() {
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
 		for i, item := range items {
-			row := ui.Row(c.Key(i)).Gap(t.Space(2))
-			kit.Arrive(row, ui.Pose{Y: 4, Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
-				kit.Muted(c, "•")
-				ui.Text(c, item).ContentTransition(ui.ContentTransition{})
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := ui.Row().Key(i).Style(s.Gap(t.Space(2)))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(row, s.Transform{Y: 4}, time.Duration(i)*40*time.Millisecond).Children(func() {
+				kit.Muted("•")
+				ui.Text(item).ContentTransition(ui.ContentTransition{})
 			})
 		}
 	})

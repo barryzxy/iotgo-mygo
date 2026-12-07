@@ -5,80 +5,83 @@
 package theme
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Colors 是语义色集合，字段命名对齐常见设计系统（shadcn / coss）。
 type Colors struct {
-	Background ui.Color
-	Foreground ui.Color
+	Background style.Color
+	Foreground style.Color
 
 	// Surface 是控件与卡片的面（原生控件也画它），SurfaceFg 是其上的文字；
 	// Popover 是浮层、菜单与对话框的干净面板。
-	Surface   ui.Color
-	SurfaceFg ui.Color
-	Card      ui.Color
-	CardFg    ui.Color
-	Popover   ui.Color
-	PopoverFg ui.Color
+	Surface   style.Color
+	SurfaceFg style.Color
+	Card      style.Color
+	CardFg    style.Color
+	Popover   style.Color
+	PopoverFg style.Color
 
 	// Muted 是弱填充（轨道、占位底），MutedForeground 是次要文字。
-	Muted           ui.Color
-	MutedForeground ui.Color
+	Muted           style.Color
+	MutedForeground style.Color
 
 	// Subtle 一族是中性交互底：静止、悬停、按下；Selected 是选中行/项；
 	// SurfaceHover、SurfacePressed 跟随原生控件的面。
-	Subtle         ui.Color
-	SubtleHover    ui.Color
-	SubtlePress    ui.Color
-	Selected       ui.Color
-	SurfaceHover   ui.Color
-	SurfacePressed ui.Color
+	Subtle         style.Color
+	SubtleHover    style.Color
+	SubtlePress    style.Color
+	Selected       style.Color
+	SurfaceHover   style.Color
+	SurfacePressed style.Color
 
-	Border       ui.Color
-	BorderStrong ui.Color
-	Input        ui.Color
+	Border       style.Color
+	BorderStrong style.Color
+	Input        style.Color
 
-	Primary      ui.Color
-	PrimaryFg    ui.Color
-	PrimaryHover ui.Color
+	Primary      style.Color
+	PrimaryFg    style.Color
+	PrimaryHover style.Color
 	// PrimaryPress 是按住时的主色；原生主题只有 Accent 一族给了三档，
 	// 其余色相要自己推（见 components 的 contrastUp）。
-	PrimaryPress ui.Color
-	Secondary    ui.Color
-	SecondaryFg  ui.Color
+	PrimaryPress style.Color
+	Secondary    style.Color
+	SecondaryFg  style.Color
 	// Accent 与 Primary 同源：本库把主题的强调色当作主色用，
 	// 保留两个名字只为与既有调用和常见设计系统对齐。
-	Accent   ui.Color
-	AccentFg ui.Color
+	Accent   style.Color
+	AccentFg style.Color
 
-	Success   ui.Color
-	SuccessFg ui.Color
-	Warning   ui.Color
-	WarningFg ui.Color
-	Danger    ui.Color
-	DangerFg  ui.Color
+	Success   style.Color
+	SuccessFg style.Color
+	Warning   style.Color
+	WarningFg style.Color
+	Danger    style.Color
+	DangerFg  style.Color
 	// Info 是「提示」那一档，用主题的强调色充当（ui.Theme 没有 Info）。
-	Info   ui.Color
-	InfoFg ui.Color
+	Info   style.Color
+	InfoFg style.Color
 
-	Ring      ui.Color
-	Selection ui.Color
+	Ring      style.Color
+	Selection style.Color
 
 	// Backdrop 是模态遮罩；BackdropMedia 是看图、看视频那种压暗整幅画面的遮罩。
-	Backdrop      ui.Color
-	BackdropMedia ui.Color
-	Scrollbar     ui.Color
-	Inverse       ui.Color
-	InverseFg     ui.Color
-	Link          ui.Color
+	Backdrop      style.Color
+	BackdropMedia style.Color
+	Scrollbar     style.Color
+	Inverse       style.Color
+	InverseFg     style.Color
+	Link          style.Color
 }
 
 // Palette 从 c.Theme() 派生语义色。基色能直接映射的就映射，缺的
 // （Subtle、BorderStrong、软底一族）用现有色相按 alpha 合成出来，
 // 不引入与主题脱节的固定值。
-func Palette(c *ui.Context) Colors {
+func Palette() Colors {
+	c := ui.Current()
 	t := c.Theme()
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if t == nil {
 		t = ui.LightTheme()
 	}
@@ -93,13 +96,13 @@ func PaletteOf(t *ui.Theme) Colors {
 	// 浮层要干净：浅色下用页面底色（比控件面更亮），深色下把控件面抬高一点。
 	popover := t.Background
 	if t.Dark {
-		popover = t.Surface.Mix(ui.RGB(255, 255, 255), .06)
+		popover = t.Surface.Mix(style.RGB(255, 255, 255), .06)
 	}
 	inverse, inverseFg := t.Inverse, t.InverseText
-	if inverse == ui.Transparent {
+	if inverse == style.Transparent {
 		inverse = ink
 	}
-	if inverseFg == ui.Transparent {
+	if inverseFg == style.Transparent {
 		inverseFg = t.Background
 	}
 	// Muted 是实底（背景混合墨色），弱文字要在这层淡底上仍然读得清：
@@ -149,9 +152,9 @@ func PaletteOf(t *ui.Theme) Colors {
 
 		Ring:      t.Focus,
 		Selection: t.Selection,
-		Backdrop:  ui.RGB(0, 0, 0).Alpha(fx.BackdropOpacity),
+		Backdrop:  style.RGB(0, 0, 0).Alpha(fx.BackdropOpacity),
 		// 压暗整幅画面时深色主题不必那么狠，否则与背景分不开。
-		BackdropMedia: ui.RGB(0, 0, 0).Alpha(fx.BackdropOpacityMedia),
+		BackdropMedia: style.RGB(0, 0, 0).Alpha(fx.BackdropOpacityMedia),
 		Scrollbar:     t.Scrollbar,
 		Inverse:       inverse,
 		InverseFg:     inverseFg,
@@ -173,7 +176,7 @@ const (
 
 // Solid 返回某状态的（实底, 实底上的文字）：用于状态点、徽标计数这种
 // 要「一眼看到」的地方。
-func (col Colors) Solid(s Status) (bg, fg ui.Color) {
+func (col Colors) Solid(s Status) (bg, fg style.Color) {
 	switch s {
 	case StatusSuccess:
 		return col.Success, col.SuccessFg
@@ -191,7 +194,7 @@ func (col Colors) Solid(s Status) (bg, fg ui.Color) {
 // StatusColors 返回某状态的（软底, 前景）：底色是该状态色压到背景上的一层
 // 淡色，前景是同色系、在淡底上仍然可读的颜色（对比 ≥ 4.5）。
 // Badge、Alert 这类「说明发生了什么」的面板用它，而不是整块实色。
-func (col Colors) StatusColors(s Status) (bg, fg ui.Color) {
+func (col Colors) StatusColors(s Status) (bg, fg style.Color) {
 	switch s {
 	case StatusSuccess:
 		return col.Tint(col.Success)
@@ -208,7 +211,7 @@ func (col Colors) StatusColors(s Status) (bg, fg ui.Color) {
 
 // Tint 把任意颜色按软底份额压到 Background 上，并给出它上面可读的前景：
 // 原色太淡就往正文色推，直到对比足够。
-func (col Colors) Tint(color ui.Color) (bg, fg ui.Color) {
+func (col Colors) Tint(color style.Color) (bg, fg style.Color) {
 	fx := Effects()
 	share := fx.SoftAlpha
 	if col.isDark() {
@@ -221,7 +224,7 @@ func (col Colors) Tint(color ui.Color) (bg, fg ui.Color) {
 // readableInk 把 fg 朝 ink 推进，直到它在实底 bg 上达到正文对比度（4.5）；
 // 推不出来就用 ink，宁可少一点色相也不交出一个读不清的文字色。
 // bg 必须是合成后的实底：半透明色直接量对比度会得到虚高的数字。
-func readableInk(fg, bg, ink ui.Color) ui.Color {
+func readableInk(fg, bg, ink style.Color) style.Color {
 	for range 6 {
 		if contrast(fg, bg) >= 4.5 {
 			return fg
@@ -235,7 +238,7 @@ func readableInk(fg, bg, ink ui.Color) ui.Color {
 func (col Colors) isDark() bool { return relativeLuminance(col.Background) < .35 }
 
 // contrast 返回两个颜色的 WCAG 对比度。
-func contrast(a, b ui.Color) float64 {
+func contrast(a, b style.Color) float64 {
 	l1, l2 := relativeLuminance(a), relativeLuminance(b)
 	return (max(l1, l2) + .05) / (min(l1, l2) + .05)
 }

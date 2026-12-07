@@ -8,6 +8,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -91,7 +92,7 @@ func statusText(status TaskStatus, todo, doing, done string) string {
 }
 
 // priorityLook is a level's icon and ink.
-func priorityLook(t *ui.Theme, level PriorityLevel) (string, ui.Color) {
+func priorityLook(t *ui.Theme, level PriorityLevel) (string, style.Color) {
 	switch level {
 	case Urgent:
 		return "flame", t.Danger
@@ -104,7 +105,7 @@ func priorityLook(t *ui.Theme, level PriorityLevel) (string, ui.Color) {
 }
 
 // statusLook is a status's icon and ink.
-func statusLook(t *ui.Theme, status TaskStatus) (string, ui.Color) {
+func statusLook(t *ui.Theme, status TaskStatus) (string, style.Color) {
 	switch status {
 	case Doing:
 		return "circle-dot", t.Accent
@@ -115,19 +116,23 @@ func statusLook(t *ui.Theme, status TaskStatus) (string, ui.Color) {
 }
 
 // labelInk colors a label by its name, the same everywhere.
-func labelInk(t *ui.Theme, name string) ui.Color {
+func labelInk(t *ui.Theme, name string) style.Color {
 	h := fnv.New32a()
 	h.Write([]byte(name))
-	return []ui.Color{t.Accent, t.Success, t.Warning, t.Danger}[h.Sum32()%4]
+	return []style.Color{t.Accent, t.Success, t.Warning, t.Danger}[h.Sum32()%4]
 }
 
-func progress(c *ui.Context, value float64, color ui.Color) ui.Element {
+func progress(value float64, color style.Color) ui.Element {
+	c := ui.Current()
 	if value < 0 || value > 1 || !finite(value) {
 		panic("project: progress must be in [0,1]")
 	}
 	t := c.Theme()
-	bar := ui.Box(c).FillWidth().Height(t.Space(1.5)).Radius(999).Clip().Background(t.SurfaceHover)
+	// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Overflow(style.Clip), style.Background(style.Palette.SurfaceHover))
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	w := bar.AnimateTo("progress", float32(value), ui.Smooth)
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	tint := bar.AnimateColor("ink", color, ui.Snappy)
 	bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w, H: r.H}, tint, 999)
@@ -136,45 +141,58 @@ func progress(c *ui.Context, value float64, color ui.Color) ui.Element {
 }
 
 // card is the shared arriving card surface.
-func card(c *ui.Context) ui.Element {
+func card() ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return kit.Arrive(kit.Card(c).FillWidth().Role(ui.RoleGroup), ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(kit.Card().FillWidth().Role(ui.RoleGroup), style.Transform{Y: t.Space(2)}, 0)
 }
 
 // glyph is a small icon in the current text color.
-func glyph(c *ui.Context, name string, size float32) ui.Element {
-	return ui.Icon(c, icon.Must(name)).Size(size, size).Shrink(0)
+func glyph(name string, size float32) ui.Element {
+	return ui.Icon(icon.Must(name)).Size(size, size).Style(style.NoShrink(true))
 }
 
 // pill is a choice chip tinted by ink while on.
-func pill(c *ui.Context, label string, on bool, ink ui.Color, content func()) ui.Element {
+func pill(label string, on bool, ink style.Color, content func()) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Padding(t.Space(1), t.Space(2.5)).Radius(999).Shrink(0).Checked(on))
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1), t.Space(2.5)), style.Radius(999), style.NoShrink(true)).Checked(on))
 	b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.14), unit(on)), ui.Snappy))
 	b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(on)), ui.Snappy))
 	b.TextColor(b.AnimateColor("ink", t.Text.Mix(ink, unit(on)), ui.Snappy))
-	return b.Children(func() { ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Children(content) })
+	return b.Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Gap(t.Space(1)), style.Align(style.Center)).Children(content)
+	})
 }
 
 // tile is a tinted rounded icon square.
-func tile(c *ui.Context, name string, ink ui.Color) ui.Element {
+func tile(name string, ink style.Color) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return ui.Box(c).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).
-		TextColor(ink).Children(func() { glyph(c, name, 16) })
+	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Box().Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).Children(func() { glyph(name, 16) })
 }
 
 // tag is a small rounded label in ink.
-func tag(c *ui.Context, text string, ink ui.Color) ui.Element {
-	return fitTag(c, text, ink, math.MaxFloat32)
+func tag(text string, ink style.Color) ui.Element {
+	return fitTag(text, ink, math.MaxFloat32)
 }
 
 // fitTag is a tag at most room wide.
-func fitTag(c *ui.Context, text string, ink ui.Color, room float32) ui.Element {
+func fitTag(text string, ink style.Color, room float32) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return ui.Row(c).Shrink(0).Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(0.25), t.Space(1.5)).Radius(999).
-		Background(ink.Alpha(0.12)).TextColor(ink).Children(func() {
-		ui.Box(c).Size(t.Space(1.5), t.Space(1.5)).Shrink(0).Radius(999).Background(ink)
-		ui.Text(c, text).FontSize(t.Rem(0.65)).Bold().Shrink(0).MaxWidth(min(t.Space(40), max(0, room-t.Space(5.5)))).SingleLine()
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Row().Style(style.NoShrink(true), style.Gap(t.Space(1)), style.Align(style.Center), style.Padding(t.Space(0.25), t.Space(1.5)), style.Radius(999), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).Children(func() {
+		ui.Box().Size(t.Space(1.5), t.Space(1.5)).Style(style.NoShrink(true), style.Radius(999), style.Background(ink))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .MaxWidth(min(t.Space(40), max(0, room-t.Space(5.5)))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(text).Style(style.FontSize(t.Rem(0.65)), style.FontWeight(style.Bold), style.NoShrink(true), style.MaxWidth(min(t.Space(40), max(0, room-t.Space(5.5)))), style.SingleLine(true))
 	})
 }
 

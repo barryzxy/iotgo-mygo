@@ -4,14 +4,16 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestSuggestions(t *testing.T) {
 	draft, changed := "", 0
 	prompts := []Suggestion{{Text: "Summarize the thread", Icon: "list"}, {Text: "Draft a reply", Icon: "pen-line"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Suggestions(c, "Starters", prompts, &draft).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Suggestions("Starters", prompts, &draft).Changed() {
 			changed++
 		}
 	}), 500, 200)
@@ -27,15 +29,15 @@ func TestSuggestions(t *testing.T) {
 	}
 	cues(t, before, sound.Tap)
 	long := []Suggestion{{Text: "Summarize every message in this thread and list each open decision with its owner", Icon: "list"}}
-	narrow := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Width(240).Children(func() { Suggestions(c, "Long", long, &draft) })
+	narrow := ui.NewTester(func() {
+		ui.Column().Style(s.Width(240)).Children(func() { Suggestions("Long", long, &draft) })
 	}, 400, 200)
 	narrow.Frame()
 	if r := find(t, narrow, long[0].Text); r.X+r.W > 240 {
 		t.Errorf("long chip overflows to %v", r.X+r.W)
 	}
 	panics(t, "no icon", func() {
-		render(func(c *ui.Context) { Suggestions(c, "S", []Suggestion{{Text: "x"}}, &draft) })
+		render(func() { Suggestions("S", []Suggestion{{Text: "x"}}, &draft) })
 	})
 }
 
@@ -45,8 +47,8 @@ func TestPromptLibrary(t *testing.T) {
 		{Title: "Release note", Body: "Write a release note from these commits.", Tag: "Writing"},
 		{Title: "Code review", Body: "Review this pull request for bugs.", Tag: "Engineering"},
 	}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if root, _ := PromptLibrary(c, "Library", prompts, &query, &chosen, PromptLibraryOptions{}); root.Changed() {
+	tt := ui.NewTester(padded(func() {
+		if root, _ := PromptLibrary("Library", prompts, &query, &chosen, PromptLibraryOptions{}); root.Changed() {
 			changed++
 		}
 	}), 500, 400)
@@ -70,8 +72,8 @@ func TestPromptLibrary(t *testing.T) {
 	if !tt.HasText("No prompts match") {
 		t.Errorf("empty %q", tt.Texts())
 	}
-	reordered := ui.NewTester(padded(func(c *ui.Context) {
-		PromptLibrary(c, "Library", prompts, &query, &chosen, PromptLibraryOptions{})
+	reordered := ui.NewTester(padded(func() {
+		PromptLibrary("Library", prompts, &query, &chosen, PromptLibraryOptions{})
 	}), 500, 400)
 	query, chosen = "", -1
 	settles(t, reordered, "library")
@@ -87,16 +89,16 @@ func TestPromptLibrary(t *testing.T) {
 		t.Errorf("chosen %d, want Release note at 1", chosen)
 	}
 	panics(t, "no body", func() {
-		render(func(c *ui.Context) {
-			PromptLibrary(c, "L", []SavedPrompt{{Title: "x"}}, &query, &chosen, PromptLibraryOptions{})
+		render(func() {
+			PromptLibrary("L", []SavedPrompt{{Title: "x"}}, &query, &chosen, PromptLibraryOptions{})
 		})
 	})
 }
 
 func TestArtifact(t *testing.T) {
 	opened := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if _, open := Artifact(c, "launch-deck.html", Web, "HTML · 18 KB", ArtifactOptions{}); open.Clicked() {
+	tt := ui.NewTester(padded(func() {
+		if _, open := Artifact("launch-deck.html", Web, "HTML · 18 KB", ArtifactOptions{}); open.Clicked() {
 			opened++
 		}
 	}), 500, 300)
@@ -111,7 +113,7 @@ func TestArtifact(t *testing.T) {
 	}
 	cues(t, before, sound.Open)
 	panics(t, "bad kind", func() {
-		render(func(c *ui.Context) { Artifact(c, "x", Web+1, "", ArtifactOptions{}) })
+		render(func() { Artifact("x", Web+1, "", ArtifactOptions{}) })
 	})
 }
 
@@ -123,8 +125,8 @@ func TestApproval(t *testing.T) {
 		shown  string
 	}{{"Allow", Allowed, sound.Success, "Allowed"}, {"Deny", Denied, sound.Close, "Denied"}} {
 		decision, changed := Undecided, 0
-		tt := ui.NewTester(padded(func(c *ui.Context) {
-			if root, _, _ := Approval(c, "shell", "git push origin main", "Publishes 3 commits.", &decision, ApprovalOptions{}); root.Changed() {
+		tt := ui.NewTester(padded(func() {
+			if root, _, _ := Approval("shell", "git push origin main", "Publishes 3 commits.", &decision, ApprovalOptions{}); root.Changed() {
 				changed++
 			}
 		}), 500, 400)
@@ -141,14 +143,14 @@ func TestApproval(t *testing.T) {
 		cues(t, before, tc.cue)
 	}
 	panics(t, "nil decision", func() {
-		render(func(c *ui.Context) { Approval(c, "shell", "ls", "", nil, ApprovalOptions{}) })
+		render(func() { Approval("shell", "ls", "", nil, ApprovalOptions{}) })
 	})
 }
 
 func TestBranches(t *testing.T) {
 	current, total, backs, forths := 2, 3, 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, back, forth := Branches(c, &current, total, BranchesOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, back, forth := Branches(&current, total, BranchesOptions{})
 		if back.Clicked() {
 			backs++
 		}
@@ -177,19 +179,19 @@ func TestBranches(t *testing.T) {
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick)
 	panics(t, "zero current", func() {
 		n := 0
-		render(func(c *ui.Context) { Branches(c, &n, 3, BranchesOptions{}) })
+		render(func() { Branches(&n, 3, BranchesOptions{}) })
 	})
 	panics(t, "zero total", func() {
 		n := 1
-		render(func(c *ui.Context) { Branches(c, &n, 0, BranchesOptions{}) })
+		render(func() { Branches(&n, 0, BranchesOptions{}) })
 	})
 }
 
 func TestAnswerActions(t *testing.T) {
 	vote, changed, retries := 0, 0, 0
 	copies := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, cp, retry := AnswerActions(c, "The deck is ready.", &vote, AnswerActionsOptions{})
+	tt := ui.NewTester(padded(func() {
+		root, cp, retry := AnswerActions("The deck is ready.", &vote, AnswerActionsOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -225,6 +227,6 @@ func TestAnswerActions(t *testing.T) {
 	cues(t, before, sound.Pop, sound.Pop, sound.Pop, sound.Pop, sound.Pop)
 	panics(t, "bad vote", func() {
 		v := 2
-		render(func(c *ui.Context) { AnswerActions(c, "x", &v, AnswerActionsOptions{}) })
+		render(func() { AnswerActions("x", &v, AnswerActionsOptions{}) })
 	})
 }

@@ -11,9 +11,9 @@ import (
 func TestCommandPalette(t *testing.T) {
 	commands := []MenuItem{{"Open file", "", "Ctrl O", "", false}, {"Save file", "", "", "", false}, {"Save all", "", "", "", false}}
 	chosen, open := -1, false
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Text(c, "Editor")
-		CommandPalette(c, "Commands", commands, &chosen, &open, CommandPaletteOptions{})
+	tt := ui.NewTester(func() {
+		ui.Text("Editor")
+		CommandPalette("Commands", commands, &chosen, &open, CommandPaletteOptions{})
 	}, 600, 500)
 	before := baseline()
 	tt.Key(ui.Cmd, ui.KeyK)
@@ -51,8 +51,9 @@ func TestCommandPalette(t *testing.T) {
 func TestSpotlightSearch(t *testing.T) {
 	groups := []ResultGroup{{"Files", []string{"main.go", "notes.md"}}, {"People", []string{"Ada", "Alan"}}}
 	chosen, open, changed := [2]int{-1, -1}, true, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if SpotlightSearch(c, "Search", groups, &chosen, &open, SpotlightSearchOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if SpotlightSearch("Search", groups, &chosen, &open, SpotlightSearchOptions{}).Changed() {
 			changed++
 		}
 	}, 800, 600)
@@ -80,8 +81,9 @@ func TestSpotlightSearch(t *testing.T) {
 func TestLightbox(t *testing.T) {
 	imgs := []*ui.Bitmap{ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 8, 8))), ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 8, 8)))}
 	at, open, changed := 0, true, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Lightbox(c, "Photos", imgs, []string{"Beach", "Hills"}, &at, &open, LightboxOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Lightbox("Photos", imgs, []string{"Beach", "Hills"}, &at, &open, LightboxOptions{}).Changed() {
 			changed++
 		}
 	}, 800, 600)
@@ -103,9 +105,9 @@ func TestLightbox(t *testing.T) {
 	}
 	cues(t, before, sound.Swipe, sound.Swipe)
 	panics(t, "short captions", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			a, o := 0, true
-			Lightbox(c, "x", imgs, []string{"one"}, &a, &o, LightboxOptions{})
+			Lightbox("x", imgs, []string{"one"}, &a, &o, LightboxOptions{})
 		})
 	})
 }

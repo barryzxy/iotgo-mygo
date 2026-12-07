@@ -3,6 +3,7 @@ package feedback
 import (
 	"math"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type MeterOptions struct {
 // LevelMeter is an audio VU with a falling peak; a Meter instead shows
 // how far a value has climbed toward a limit, turning warning then danger
 // as it passes the thresholds. The fill eases; assistive tech reads it.
-func Meter(c *ui.Context, label string, value, lo, hi float64, o MeterOptions) ui.Element {
+func Meter(label string, value, lo, hi float64, o MeterOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || !(lo < hi) || math.IsInf(lo, 0) || math.IsInf(hi, 0) {
 		panic("feedback: Meter needs a label and finite lo < hi")
 	}
@@ -32,18 +34,23 @@ func Meter(c *ui.Context, label string, value, lo, hi float64, o MeterOptions) u
 	t := c.Theme()
 	// Thresholds are compared against the reading itself, so a caller can place
 	// them anywhere in lo..hi; the highest state crossed wins.
-	tint := t.Success
+	tint := s.Palette.Success
 	switch {
 	case o.Critical > 0 && value >= o.Critical:
-		tint = t.Danger
+		tint = s.Palette.Danger
 	case o.Warning > 0 && value >= o.Warning:
-		tint = t.Warning
+		tint = s.Palette.Warning
 	}
 	rad := t.Space(0.75)
-	root := ui.Box(c).FillWidth().Height(t.Space(1.5)).Radius(rad).Background(t.Border).Clip().
+	// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Radius(rad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(1.5)), s.Radius(rad), s.Background(s.Palette.Border), s.Overflow(s.Clip)).
 		Role(ui.RoleMeter).Label(label).Range(lo, hi, value)
 	return root.Children(func() {
-		fill := ui.Box(c).Absolute().Start(0).Top(0).Bottom(0).Radius(rad).Background(tint)
+		// TODO(mygo 1.0): .Radius(rad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		fill := ui.Box().Style(s.Position(s.Absolute), s.InsetStart(0), s.Top(0), s.Bottom(0), s.Radius(rad), s.Background(tint))
+		// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		fill.WidthPercent(fill.AnimateTo("w", float32(v)*100, ui.Smooth))
 	})
 }

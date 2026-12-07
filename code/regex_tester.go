@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type RegexTesterOptions struct {
 }
 
 // RegexTester marks and lists a pattern's matches in a text.
-func RegexTester(c *ui.Context, label string, pattern, text *string, o RegexTesterOptions) ui.Element {
+func RegexTester(label string, pattern, text *string, o RegexTesterOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || pattern == nil || text == nil {
 		panic(fmt.Sprintf("code: RegexTester %q needs a label and bound fields", label))
 	}
@@ -42,50 +44,70 @@ func RegexTester(c *ui.Context, label string, pattern, text *string, o RegexTest
 		return re.FindAllStringIndex(*text, -1), nil
 	}
 	matches, err := scan()
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup).Label(label)
+	root := kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
-		kit.CardHead(c, "regex", label, func() {
+		kit.CardHead("regex", label, func() {
 			if err != nil {
-				kit.Chip(c, o.Invalid, t.Danger)
+				kit.Chip(o.Invalid, s.Palette.Danger)
 				return
 			}
-			kit.Chip(c, fmt.Sprintf(o.Matches, len(matches)), t.Accent)
+			kit.Chip(fmt.Sprintf(o.Matches, len(matches)), s.Palette.Accent)
 		})
-		ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Children(func() {
-			captioned(c, o.Pattern, func() {
-				ui.Row(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
-					kit.Muted(c, "/").Font("monospace").FontSize(t.Rem(0.9))
-					pf := ui.TextInput(c, pattern).Label(o.Pattern).Font("monospace").Grow(1)
-					kit.Muted(c, "/g").Font("monospace").FontSize(t.Rem(0.9))
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3))).Children(func() {
+			captioned(o.Pattern, func() {
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
+					kit.Muted("/").Font("monospace").FontSize(t.Rem(0.9))
+					pf := ui.TextInput(pattern).Label(o.Pattern).Style(s.Font("monospace"), s.Grow(1))
+					kit.Muted("/g").Font("monospace").FontSize(t.Rem(0.9))
+					// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 					if pf.Changed() {
 						edited(root, "RegexTester")
 					}
 				})
 			})
-			captioned(c, o.Text, func() {
-				if ui.TextArea(c, text).Label(o.Text).Font("monospace").Lines(2, 6).FillWidth().Changed() {
+			captioned(o.Text, func() {
+				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+				if ui.TextArea(text).Lines(2, 6).Label(o.Text).Style(s.Font("monospace"), s.Width(s.Fill)).Changed() {
 					edited(root, "RegexTester")
 				}
 			})
 			matches, err := scan()
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if err != nil {
-				ui.Text(c, o.FormatError(err)).FontSize(t.Rem(0.85)).TextColor(t.Danger).Wrap().
-					Padding(t.Space(2)).Radius(t.Radius).Background(t.Danger.Alpha(0.08))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Background(s.Palette.Danger.Alpha(0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.FormatError(err)).Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.Danger), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
+					Danger.Alpha(0.08)))
 				return
 			}
-			regexPreview(c, *text, matches, o.Empty)
+			regexPreview(*text, matches, o.Empty)
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if len(matches) > 0 {
-				ui.Scroll(c).FillWidth().MaxHeight(t.Space(40)).Children(func() {
-					ui.Column(c).FillWidth().Gap(t.Space(0.5)).Children(func() {
+				// TODO(mygo 1.0): .MaxHeight(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(t.Space(40))).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Children(func() {
 						for i, m := range matches {
+							// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 							c.Key(i)
-							row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(0.75), t.Space(1))
-							kit.Stagger(c, root, row, i).Children(func() {
-								kit.Numeric(c, "#"+strconv.Itoa(i+1)).FontSize(t.Rem(0.75)).TextColor(t.TextMuted).Width(t.Space(7)).Shrink(0)
-								ui.Text(c, strings.ReplaceAll((*text)[m[0]:m[1]], "\n", "⏎")).Font("monospace").FontSize(t.Rem(0.8)).
-									TextColor(t.Accent).Padding(0, t.Space(1.5)).Radius(t.Radius).Background(t.Accent.Alpha(0.1)).Shrink(1).MinWidth(0).SingleLine()
-								ui.Box(c).Grow(1)
-								kit.Numeric(c, fmt.Sprintf(o.At, m[0], m[1])).Font("monospace").FontSize(t.Rem(0.7)).TextColor(t.TextMuted).Shrink(0)
+							// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .Padding(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(0.75), t.Space(1)))
+							kit.Stagger(root, row, i).Children(func() {
+								kit.Numeric("#" + strconv.Itoa(i+1)).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted).Width(t.Space(7)).Shrink(0)
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Text(strings.ReplaceAll((*text)[m[0]:m[1]], "\n", "⏎")).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.
+									Accent), s.Padding(0, t.Space(1.5)), s.Radius(t.Radius), s.Background(s.Palette.
+									Accent.Alpha(0.1)), s.Shrink(1), s.MinWidth(0), s.SingleLine(true))
+								ui.Box().Style(s.Grow(1))
+								kit.Numeric(fmt.Sprintf(o.At, m[0], m[1])).Font("monospace").FontSize(t.Rem(0.7)).TextColor(s.Palette.TextMuted).Shrink(0)
 							})
 						}
 					})
@@ -97,11 +119,13 @@ func RegexTester(c *ui.Context, label string, pattern, text *string, o RegexTest
 }
 
 // regexPreview shows text by line with the matches marked.
-func regexPreview(c *ui.Context, text string, matches [][]int, empty string) {
+func regexPreview(text string, matches [][]int, empty string) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Column(c).FillWidth().Padding(t.Space(2)).Background(t.Surface).Radius(t.Radius).Border(1, t.Border).Children(func() {
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(2)), s.Background(s.Palette.Surface), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Children(func() {
 		if text == "" {
-			kit.Muted(c, empty).FontSize(t.Rem(0.85))
+			kit.Muted(empty).FontSize(t.Rem(0.85))
 		}
 		for line, start := 0, 0; start <= len(text); line++ {
 			end := strings.IndexByte(text[start:], '\n')
@@ -110,6 +134,7 @@ func regexPreview(c *ui.Context, text string, matches [][]int, empty string) {
 			} else {
 				end += start
 			}
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(line)
 			spans := make([]ui.Span, 0, len(matches)*2+1)
 			pos := start
@@ -124,7 +149,7 @@ func regexPreview(c *ui.Context, text string, matches [][]int, empty string) {
 				if lo > pos {
 					spans = append(spans, ui.Span{Text: text[pos:lo]})
 				}
-				spans = append(spans, ui.Span{Text: text[lo:hi], Background: t.Accent.Alpha(0.25), Radius: t.Space(0.5)})
+				spans = append(spans, ui.Span{Text: text[lo:hi], Style: s.Of(s.Background(s.Palette.Accent.Alpha(0.25)), s.Radius(t.Space(0.5)))})
 				pos = hi
 			}
 			if pos < end {
@@ -133,7 +158,8 @@ func regexPreview(c *ui.Context, text string, matches [][]int, empty string) {
 			if len(spans) == 0 {
 				spans = append(spans, ui.Span{Text: " "})
 			}
-			ui.RichText(c, spans...).Font("monospace").FontSize(t.Rem(0.85)).LineHeight(1.5).FillWidth().Wrap()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Spans(spans).Style(s.Font("monospace"), s.FontSize(t.Rem(0.85)), s.LineHeight(1.5), s.Width(s.Fill), s.Wrap(true))
 			start = end + 1
 		}
 	})

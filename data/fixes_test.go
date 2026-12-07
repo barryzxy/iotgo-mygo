@@ -13,8 +13,8 @@ import (
 func TestEditTableStartsFromCell(t *testing.T) {
 	rows := [][]string{{"Ada", "36"}}
 	at := [2]int{0, 0}
-	tt := ui.NewTester(func(c *ui.Context) {
-		EditTable(c, "People", []Column{{Title: "Name"}, {Title: "Age"}}, rows, &at, EditTableOptions{})
+	tt := ui.NewTester(func() {
+		EditTable("People", []Column{{Title: "Name"}, {Title: "Age"}}, rows, &at, EditTableOptions{})
 	}, 500, 300)
 	tt.Frame()
 	tt.Key(0, ui.KeyEnter)
@@ -27,8 +27,8 @@ func TestEditTableStartsFromCell(t *testing.T) {
 func TestEditTableSwitchKeepsFocus(t *testing.T) {
 	rows := [][]string{{"Ada", "36"}}
 	at := [2]int{-1, -1}
-	tt := ui.NewTester(func(c *ui.Context) {
-		EditTable(c, "People", []Column{{Title: "Name"}, {Title: "Age"}}, rows, &at, EditTableOptions{})
+	tt := ui.NewTester(func() {
+		EditTable("People", []Column{{Title: "Name"}, {Title: "Age"}}, rows, &at, EditTableOptions{})
 	}, 500, 300)
 	click(t, tt, "Edit Name, row 1")
 	click(t, tt, "Edit Age, row 1")
@@ -46,8 +46,9 @@ func TestJSONTreeSlashKeys(t *testing.T) {
 	if err := json.Unmarshal([]byte(`{"a":{"b":{"x":1}},"a/b":{"y":2}}`), &v); err != nil {
 		t.Fatal(err)
 	}
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
-	tt := ui.NewTester(func(c *ui.Context) { JSONTree(c, "Payload", v, &open, JSONTreeOptions{}) }, 400, 400)
+	tt := ui.NewTester(func() { JSONTree("Payload", v, &open, JSONTreeOptions{}) }, 400, 400)
 	for _, k := range []string{"$", "a", "b"} {
 		click(t, tt, "Expand "+k)
 		settles(t, tt, k)
@@ -63,31 +64,31 @@ func TestNumbersAndListsMustBeSound(t *testing.T) {
 		"NaN step": {Name: "n", Value: &n, Max: 2, Step: math.NaN()},
 		"Inf step": {Name: "n", Value: &n, Max: 2, Step: math.Inf(1)},
 	} {
-		panics(t, name, func() { render(func(c *ui.Context) { PropertyGrid(c, "Props", []Property{p}) }) })
+		panics(t, name, func() { render(func() { PropertyGrid("Props", []Property{p}) }) })
 	}
 	nan := math.NaN()
 	panics(t, "NaN value", func() {
-		render(func(c *ui.Context) { PropertyGrid(c, "Props", []Property{{Name: "n", Value: &nan, Max: 2}}) })
+		render(func() { PropertyGrid("Props", []Property{{Name: "n", Value: &nan, Max: 2}}) })
 	})
 	for _, sizes := range [][]int{{-1, 10}, {0, 10}} {
 		page, size := 0, 10
 		panics(t, "size", func() {
-			render(func(c *ui.Context) { TableFooter(c, 42, &page, &size, TableFooterOptions{Sizes: sizes}) })
+			render(func() { TableFooter(42, &page, &size, TableFooterOptions{Sizes: sizes}) })
 		})
 	}
 	var rs []Rule
 	var q Query
 	panics(t, "no fields", func() {
-		render(func(c *ui.Context) { FilterBuilder(c, "Filters", nil, []string{"is"}, &rs, FilterBuilderOptions{}) })
+		render(func() { FilterBuilder("Filters", nil, []string{"is"}, &rs, FilterBuilderOptions{}) })
 	})
 	panics(t, "no operators", func() {
-		render(func(c *ui.Context) { QueryBuilder(c, "Query", []string{"Name"}, nil, &q, QueryBuilderOptions{}) })
+		render(func() { QueryBuilder("Query", []string{"Name"}, nil, &q, QueryBuilderOptions{}) })
 	})
 }
 
 func TestReorderListRowsSlide(t *testing.T) {
 	items := []string{"a", "b", "c", "d"}
-	tt := ui.NewTester(func(c *ui.Context) { ReorderList(c, "Steps", &items, ReorderListOptions{}) }, 400, 400)
+	tt := ui.NewTester(func() { ReorderList("Steps", &items, ReorderListOptions{}) }, 400, 400)
 	settles(t, tt, "list")
 	old, slot := find(t, tt, "d").Y, find(t, tt, "c").Y
 	click(t, tt, "d")
@@ -123,8 +124,9 @@ func TestReorderListRowsSlide(t *testing.T) {
 }
 
 func TestColumnPickerRowsSlide(t *testing.T) {
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	order, hidden := []string{"Name", "Age", "Role"}, ui.Selection[string]{}
-	tt := ui.NewTester(func(c *ui.Context) { ColumnPicker(c, "Columns", &order, &hidden) }, 400, 400)
+	tt := ui.NewTester(func() { ColumnPicker("Columns", &order, &hidden) }, 400, 400)
 	settles(t, tt, "list")
 	r, slot := find(t, tt, "Role"), find(t, tt, "Age").Y
 	tt.ClickAt(r.X+r.W+40, r.Y+r.H/2)
@@ -140,8 +142,8 @@ func TestColumnPickerRowsSlide(t *testing.T) {
 func TestRowActionsOpenByCallerIsSilent(t *testing.T) {
 	chosen, open := -1, true
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		RowActions(c, "More actions", []Action{{"Edit", "pencil"}}, &chosen, &open)
+	tt := ui.NewTester(func() {
+		RowActions("More actions", []Action{{"Edit", "pencil"}}, &chosen, &open)
 	}, 500, 400)
 	tt.Frame()
 	cues(t, before)

@@ -3,51 +3,63 @@ package project
 import (
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // TaskCard shows title, labels, assignee, and due; it lifts.
-func TaskCard(c *ui.Context, task Task) ui.Element {
+func TaskCard(task Task) ui.Element {
+	c := ui.Current()
 	validTask("TaskCard", task)
 	t := c.Theme()
-	root := kit.Lift(kit.Card(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Role(ui.RoleGroup))
+	root := kit.Lift(kit.Card().FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Role(ui.RoleGroup))
 	root.Background(root.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, 0.5*unit(root.Hovered())), ui.Snappy))
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0).Children(func() { taskFace(c, task) })
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0).Children(func() { taskFace(task) })
 	return root
 }
 
 // taskFace is a task's labels, title, avatar and due line.
-func taskFace(c *ui.Context, task Task) {
+func taskFace(task Task) {
+	c := ui.Current()
 	t := c.Theme()
 	if len(task.Labels) > 0 {
-		row := ui.Row(c).FillWidth().Wrap().Gap(t.Space(1))
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		row := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1)))
 		room := row.LayoutBounds().W
-		kit.Settle(c, row, []float32{room}, func() []float32 { return []float32{row.LayoutBounds().W} })
+		kit.Settle(row, []float32{room}, func() []float32 { return []float32{row.LayoutBounds().W} })
 		row.Children(func() {
 			for i, label := range task.Labels {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				fitTag(c, label, labelInk(t, label), room)
+				fitTag(label, labelInk(t, label), room)
 			}
 		})
 	}
-	title := ui.Text(c, task.Title).FontSize(t.Rem(0.85)).Bold().Wrap().FillWidth()
+	// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	title := ui.Text(task.Title).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Width(s.Fill))
 	if task.Done {
-		title.Strikethrough().TextColor(t.TextMuted)
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
+		title.Strikethrough().TextColor(s.Palette.TextMuted)
 	}
 	if task.Assignee == "" && task.Due == "" {
 		return
 	}
-	ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 		if task.Assignee != "" {
-			display.Avatar(c, task.Assignee, nil).Size(t.Space(6), t.Space(6)).FontSize(t.Rem(0.6))
-			kit.Muted(c, task.Assignee).FontSize(t.Rem(0.7)).Grow(1).MinWidth(0).SingleLine()
+			display.Avatar(task.Assignee, nil).Size(t.Space(6), t.Space(6)).FontSize(t.Rem(0.6))
+			kit.Muted(task.Assignee).FontSize(t.Rem(0.7)).Grow(1).MinWidth(0).SingleLine()
 		} else {
-			ui.Box(c).Grow(1)
+			ui.Box().Style(s.Grow(1))
 		}
 		if task.Due != "" {
-			ui.Row(c).Shrink(0).Gap(t.Space(1)).AlignItems(ui.Center).TextColor(t.TextMuted).Children(func() {
-				glyph(c, "calendar", 12)
-				ui.Text(c, task.Due).FontSize(t.Rem(0.7)).Shrink(0)
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.NoShrink(true), s.Gap(t.Space(1)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
+				glyph("calendar", 12)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(task.Due).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 			})
 		}
 	})

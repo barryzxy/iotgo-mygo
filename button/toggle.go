@@ -3,26 +3,32 @@ package button
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Toggle stays pressed with an animated tint.
-func Toggle(c *ui.Context, label string, on *bool) ui.Element {
+func Toggle(label string, on *bool) ui.Element {
 	if on == nil {
 		panic("button: Toggle needs state")
 	}
-	t := c.Theme()
-	b := textBase(c, label).Checked(*on).Border(1, t.Border)
-	bg, fg := t.Surface, t.Text
+
+	b := textBase(label).Checked(*on).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+	bg, fg := s.Palette.Surface, s.Palette.Text
+	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if *on {
-		bg, fg = t.Accent.Alpha(0.16), t.Accent
+		bg, fg = s.Palette.Accent.Alpha(0.16), s.Palette.Accent
 	} else if b.Pressed() {
-		bg = t.SurfacePressed
+		bg = s.Palette.SurfacePressed
 	} else if b.Hovered() {
-		bg = t.SurfaceHover
+		bg = s.Palette.SurfaceHover
 	}
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy)).
-		Children(func() { ui.Text(c, label).SingleLine() })
+		Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 	if kit.Clicked(b, sound.Toggle) {
 		*on = !*on
 		b.SetChanged()

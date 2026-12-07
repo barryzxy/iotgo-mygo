@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type RegionValue struct {
 type RegionsOptions struct{ Title, Total string }
 
 // Regions ranks regions with value bars and shares.
-func Regions(c *ui.Context, regions []RegionValue, o RegionsOptions) ui.Element {
+func Regions(regions []RegionValue, o RegionsOptions) ui.Element {
+	c := ui.Current()
 	if len(regions) == 0 {
 		panic("dashboard: Regions needs regions")
 	}
@@ -38,34 +40,43 @@ func Regions(c *ui.Context, regions []RegionValue, o RegionsOptions) ui.Element 
 	def(&o.Title, "Regions")
 	def(&o.Total, "%s total")
 	t := c.Theme()
-	root := card(c)
+	root := card()
 	root.Children(func() {
-		kit.CardHead(c, "map-pin", o.Title, func() { kit.Chip(c, fmt.Sprintf(o.Total, number(c, total)), t.TextMuted) })
-		list := ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c))
+		kit.CardHead("map-pin", o.Title, func() { kit.Chip(fmt.Sprintf(o.Total, number(total)), s.Palette.TextMuted) })
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetCard.Pad()))
 		list.Children(func() {
 			for i, region := range regions {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(region.Name)
-				line := ui.Column(c).FillWidth().Gap(t.Space(1.5))
-				kit.Stagger(c, list, line, i).Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				line := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)))
+				kit.Stagger(list, line, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 						if region.Code != "" {
-							ui.Box(c).Shrink(0).Padding(theme.InsetBadge.Pad(c)).Radius(t.Space(1)).Background(t.Surface).Children(func() {
-								ui.Text(c, region.Code).Font("monospace").FontSize(t.Rem(0.7)).Bold().Shrink(0)
+							// TODO(mygo 1.0): .Padding(theme.InsetBadge.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Box().Style(s.NoShrink(true), s.Padding(theme.InsetBadge.Pad()), s.Radius(t.Space(1)), s.Background(s.Palette.Surface)).Children(func() {
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Text(region.Code).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.NoShrink(true))
 							})
 						}
-						ui.Text(c, region.Name).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
-						kit.Numeric(c, number(c, region.Value)).Bold().FontSize(t.Rem(0.85)).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(region.Name).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+						kit.Numeric(number(region.Value)).Bold().FontSize(t.Rem(0.85)).Shrink(0)
 						share := 0.0
 						if total > 0 {
 							share = region.Value / total
 						}
-						kit.Muted(c, fmt.Sprintf("%.0f%%", 100*share)).FontSize(t.Rem(0.75)).Width(t.Space(9)).TextAlign(ui.End).Shrink(0)
+						kit.Muted(fmt.Sprintf("%.0f%%", 100*share)).FontSize(t.Rem(0.75)).Width(t.Space(9)).TextAlign(s.End).Shrink(0)
 					})
 					fill := 0.0
 					if peak > 0 {
 						fill = region.Value / peak
 					}
-					progress(c, fill, t.Accent)
+					progress(fill, s.Palette.Accent)
 				})
 			}
 		})

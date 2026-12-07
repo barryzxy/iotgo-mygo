@@ -8,6 +8,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type FanOptions struct {
 }
 
 // Fan sets speed; its blades spin to match; cue Tick.
-func Fan(c *ui.Context, name string, speed *int, o FanOptions) ui.Element {
+func Fan(name string, speed *int, o FanOptions) ui.Element {
+	c := ui.Current()
 	if strings.TrimSpace(name) == "" || speed == nil || *speed < 0 || *speed > 3 {
 		panic(fmt.Sprintf("home: Fan %q needs a speed of 0 to 3", name))
 	}
@@ -26,15 +28,21 @@ func Fan(c *ui.Context, name string, speed *int, o FanOptions) ui.Element {
 		def(&o.Speeds[i], s)
 	}
 	t := c.Theme()
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(style.Gap(t.Space(3)), style.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(func() {
 			size := t.Space(16)
-			blades := ui.Box(c).Size(size, size).Shrink(0).Radius(999)
+			blades := ui.Box().Size(size, size).Style(style.NoShrink(true), style.Radius(999))
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			blades.Background(blades.AnimateColor("bg", t.SurfaceHover.Mix(t.Accent, 0.1*unit(*speed > 0)), ui.Snappy))
 			var turn float32
 			if *speed > 0 {
 				// Faster speeds turn in less time.
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 				turn = blades.Loop("spin", time.Duration(1400 / *speed)*time.Millisecond, ui.Linear)
 			}
 			ink := blades.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(*speed > 0)), ui.Snappy)
@@ -47,26 +55,37 @@ func Fan(c *ui.Context, name string, speed *int, o FanOptions) ui.Element {
 				}
 				p.FillPath(ring(cx, cy, rr*0.16), ink)
 			}))
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				ui.Text(c, name).FontSize(t.Rem(0.92)).Bold().FillWidth().MinWidth(0).SingleLine()
-				ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.92)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(name).Style(style.FontSize(t.Rem(0.92)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(*speed)
-					kit.Arrive(ui.Text(c, o.Speeds[*speed]).FontSize(t.Rem(0.74)).Bold().TextColor(t.TextMuted.Mix(t.Accent, unit(*speed > 0))).Shrink(0),
-						ui.Pose{Y: t.Space(1), Fade: 1}, 0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(t.TextMuted.Mix(t.Accent, unit(*speed > 0))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+					kit.Arrive(ui.Text(o.Speeds[*speed]).Style(style.FontSize(t.Rem(0.74)), style.FontWeight(style.Bold), style.TextColor(t.TextMuted.Mix(t.Accent, unit(*speed > 0))), style.NoShrink(true)),
+						style.Transform{Y: t.Space(1)}, 0)
 					if o.Room != "" {
-						kit.Muted(c, o.Room).FontSize(t.Rem(0.72)).Grow(1).MinWidth(0).SingleLine()
+						kit.Muted(o.Room).FontSize(t.Rem(0.72)).Grow(1).MinWidth(0).SingleLine()
 					}
 				})
 			})
 		})
-		ui.Row(c).FillWidth().Gap(t.Space(1)).Padding(t.Space(1)).Radius(999).Background(t.SurfaceHover).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Padding(t.Space(1)), style.Radius(999), style.Background(style.Palette.SurfaceHover)).Children(func() {
 			for i, s := range o.Speeds {
 				on := i == *speed
-				b := kit.Press(ui.ButtonBase(c).Label(s).Checked(on).Grow(1).Basis(0).MinWidth(0).Padding(t.Space(1.5), t.Space(1)).Radius(999))
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(s).Checked(on).Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Padding(t.Space(1.5), t.Space(1)), style.Radius(999)))
 				b.Background(b.AnimateColor("bg", t.SurfaceHover.Mix(t.Background, unit(on || b.Hovered())), ui.Snappy))
 				b.Children(func() {
-					ui.Text(c, s).FontSize(t.Rem(0.74)).Bold().TextColor(t.TextMuted.Mix(t.Text, unit(on))).FillWidth().MinWidth(0).
-						TextAlign(ui.Center).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(t.TextMuted.Mix(t.Text, unit(on))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(s).Style(style.FontSize(t.Rem(0.74)), style.FontWeight(style.Bold), style.TextColor(t.TextMuted.Mix(t.Text, unit(on))), style.Width(style.Fill), style.MinWidth(0), style.TextAlign(style.Center), style.SingleLine(true))
 				})
 				if b.Clicked() && !on {
 					*speed = i

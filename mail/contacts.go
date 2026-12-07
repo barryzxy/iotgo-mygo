@@ -9,6 +9,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ import (
 type ContactsOptions struct{ Empty string }
 
 // Contacts lists people under letters and selects one; cue Select.
-func Contacts(c *ui.Context, contacts []Contact, selected *string, o ContactsOptions) ui.Element {
+func Contacts(contacts []Contact, selected *string, o ContactsOptions) ui.Element {
+	c := ui.Current()
 	if selected == nil {
 		panic("mail: Contacts needs selection")
 	}
@@ -32,12 +34,16 @@ func Contacts(c *ui.Context, contacts []Contact, selected *string, o ContactsOpt
 		return cmp.Or(strings.Compare(initial(a.Name), initial(b.Name)), strings.Compare(strings.ToLower(a.Name), strings.ToLower(b.Name)))
 	})
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(2)).Role(ui.RoleList)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleList)
 	root.Children(func() {
 		if len(sorted) == 0 {
-			ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2)).TextColor(t.TextMuted).Children(func() {
-				glyph(c, "users", 16)
-				ui.Text(c, o.Empty).FontSize(t.Rem(0.8)).Shrink(0)
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted)).Children(func() {
+				glyph("users", 16)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Empty).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 			})
 		}
 		n := 0
@@ -48,27 +54,33 @@ func Contacts(c *ui.Context, contacts []Contact, selected *string, o ContactsOpt
 				end++
 			}
 			group := sorted[start:end]
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(letter)
-			ui.Column(c).FillWidth().Gap(t.Space(0.5)).Children(func() {
-				kit.Muted(c, letter).FontSize(t.Rem(0.7)).Bold().Padding(0, t.Space(2.5))
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Children(func() {
+				kit.Muted(letter).FontSize(t.Rem(0.7)).Bold().Padding(0, t.Space(2.5))
 				for _, p := range group {
 					c.Key(p.ID)
 					on := *selected == p.ID
-					r := row(c, p.Name, on)
-					kit.Stagger(c, root, r, n).Children(func() {
-						ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-							avatar(c, p.Name, 8)
-							ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.25)).Children(func() {
-								ui.Text(c, p.Name).FontSize(t.Rem(0.85)).Bold().FillWidth().MinWidth(0).SingleLine()
+					r := row(p.Name, on)
+					kit.Stagger(root, r, n).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
+							avatar(p.Name, 8)
+							// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.25))).Children(func() {
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Text(p.Name).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 								meta := p.Email
 								if p.Role != "" {
 									meta = p.Role
 								}
-								kit.Muted(c, meta).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+								kit.Muted(meta).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
 							})
 						})
 					})
 					n++
+					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					if r.Clicked() && !on {
 						*selected = p.ID
 						root.SetChanged()

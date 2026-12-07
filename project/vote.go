@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,8 @@ import (
 type VoteOptions struct{ Title, Vote, Total, One, Top string }
 
 // Vote adds dot votes on cards; cue Pop.
-func Vote(c *ui.Context, cards []string, votes *[]int, o VoteOptions) ui.Element {
+func Vote(cards []string, votes *[]int, o VoteOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Dot vote")
 	def(&o.Vote, "Vote for %s")
 	def(&o.Total, "%d votes")
@@ -36,42 +38,56 @@ func Vote(c *ui.Context, cards []string, votes *[]int, o VoteOptions) ui.Element
 		count = o.One
 	}
 	t := c.Theme()
-	root := card(c)
+	root := card()
 	root.Children(func() {
-		kit.CardHead(c, "vote", o.Title, func() { kit.Chip(c, count, t.Accent) })
-		list := ui.Column(c).FillWidth().Gap(t.Space(1.5)).Padding(t.Space(2.5))
+		kit.CardHead("vote", o.Title, func() { kit.Chip(count, s.Palette.Accent) })
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Padding(t.Space(2.5)))
 		list.Children(func() {
 			for i, text := range cards {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(text)
 				n := (*votes)[i]
 				lead := n > 0 && n == top
-				row := ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(2.5)).Radius(t.Radius)
+				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(2.5)), s.Radius(t.Radius))
+				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				row.Border(1, row.AnimateColor("line", t.Border.Mix(t.Accent, unit(lead)), ui.Snappy))
-				row.Background(row.AnimateColor("bg", t.Background.Mix(t.Accent.Alpha(0.06), unit(lead)), ui.Snappy))
-				kit.Stagger(c, list, row, i).Children(func() {
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(1)).Children(func() {
-						ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-							ui.Text(c, text).FontSize(t.Rem(0.82)).Grow(1).MinWidth(0).Wrap()
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				row.Background(row.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.06), unit(lead)), ui.Snappy))
+				kit.Stagger(list, row, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(text).Style(s.FontSize(t.Rem(0.82)), s.Grow(1), s.MinWidth(0))
 							if lead {
-								kit.Arrive(kit.Chip(c, o.Top, t.Accent), ui.Pose{Scale: 0.7, Fade: 1}, 0)
+								// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+								kit.Arrive(kit.Chip(o.Top, s.Palette.Accent), s.Transform{Scale: 0.7}, 0)
 							}
 						})
-						ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
+							// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 							for d := range min(n, 5) {
 								c.Key(d)
-								kit.Arrive(ui.Box(c).Size(t.Space(2.5), t.Space(2.5)).Radius(999).Background(t.Accent), ui.Pose{Scale: 0.3, Fade: 1}, 0)
+								// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+								kit.Arrive(ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.Radius(999), s.Background(s.Palette.Accent)), s.Transform{Scale: 0.3}, 0)
 							}
 							if n > 5 {
-								kit.Muted(c, fmt.Sprintf("+%d", n-5)).FontSize(t.Rem(0.7)).Shrink(0)
+								kit.Muted(fmt.Sprintf("+%d", n-5)).FontSize(t.Rem(0.7)).Shrink(0)
 							}
 						})
 					})
-					kit.Numeric(c, fmt.Sprint(n)).FontSize(t.Rem(0.95)).Bold().Shrink(0).TextColor(t.Text.Mix(t.Accent, unit(lead)))
+					kit.Numeric(fmt.Sprint(n)).FontSize(t.Rem(0.95)).Bold().Shrink(0).TextColor(t.Text.Mix(t.Accent, unit(lead)))
 					full := n == math.MaxInt || total == math.MaxInt
-					b := kit.Press(ui.ButtonBase(c).Label(fmt.Sprintf(o.Vote, text)).Size(t.Space(8), t.Space(8)).Shrink(0).Center().
-						Radius(999).Disabled(full))
-					b.Background(b.AnimateColor("bg", t.Accent.Alpha(0.12).Mix(t.Accent.Alpha(0.22), unit(b.Hovered())), ui.Snappy))
-					b.TextColor(t.Accent).Children(func() { glyph(c, "plus", 16) })
+					b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Vote, text)).Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)).Disabled(full))
+					b.Background(b.AnimateColor("bg", s.Palette.Accent.Alpha(0.12).Mix(s.Palette.Accent.Alpha(0.22), unit(b.Hovered())), ui.Snappy))
+					b.TextColor(s.Palette.Accent).Children(func() { glyph("plus", 16) })
 					if b.Clicked() && !full {
 						(*votes)[i]++
 						root.SetChanged()

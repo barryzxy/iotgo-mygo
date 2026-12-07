@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type PomodoroOptions struct {
 }
 
 // Pomodoro alternates work and break; each switch cues Notify.
-func Pomodoro(c *ui.Context, o PomodoroOptions) ui.Element {
+func Pomodoro(o PomodoroOptions) ui.Element {
+	c := ui.Current()
 	if o.Work == 0 {
 		o.Work = 25 * time.Minute
 	}
@@ -34,13 +36,16 @@ func Pomodoro(c *ui.Context, o PomodoroOptions) ui.Element {
 	def(&o.Start, "Start")
 	def(&o.Pause, "Pause")
 	t := c.Theme()
-	root := ui.Column(c).AlignSelf(ui.Start).AlignItems(ui.Center).Gap(t.Space(3))
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Gap(t.Space(3)))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	resting := ui.Local(root, "resting", func() bool { return false })
 	running := ui.Local(root, "running", func() bool { return false })
 	ends := ui.Local(root, "ends", func() time.Time { return time.Time{} })
 	left := ui.Local(root, "left", func() time.Duration { return o.Work })
 	now := c.Now()
 	if *running {
+		// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md
 		*left = max(ends.Sub(now), 0)
 		if *left == 0 {
 			*resting = !*resting
@@ -53,26 +58,27 @@ func Pomodoro(c *ui.Context, o PomodoroOptions) ui.Element {
 			root.SetChanged()
 			kit.Log("Pomodoro", "switched", "resting", *resting)
 		}
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(min(*left, *left%time.Second+time.Millisecond))
 	}
-	phase, span, tint := o.Focus, o.Work, t.Accent
+	phase, span, tint := o.Focus, o.Work, s.Palette.Accent
 	if *resting {
-		phase, span, tint = o.Rest, o.Break, t.Success
+		phase, span, tint = o.Rest, o.Break, s.Palette.Success
 	}
 	return root.Children(func() {
-		ring(c, float32(*left)/float32(span), tint, func() {
-			ui.Column(c).AlignItems(ui.Center).Children(func() {
-				kit.Numeric(c, clock(*left)).FontSize(t.Rem(1.75)).FontWeight(600)
-				kit.Muted(c, phase).ContentTransition(ui.ContentTransition{})
+		ring(float32(*left)/float32(span), tint, func() {
+			ui.Column().Style(s.Align(s.Center)).Children(func() {
+				kit.Numeric(clock(*left)).FontSize(t.Rem(1.75)).FontWeight(600)
+				kit.Muted(phase).ContentTransition(ui.ContentTransition{})
 			})
 		})
 		if *running {
-			if button.Outline(c, o.Pause).Clicked() {
+			if button.Outline(o.Pause).Clicked() {
 				*running = false
 				root.SetChanged()
 				kit.Log("Pomodoro", "paused")
 			}
-		} else if button.Solid(c, o.Start).Clicked() {
+		} else if button.Solid(o.Start).Clicked() {
 			*ends, *running = now.Add(*left), true
 			root.SetChanged()
 			kit.Log("Pomodoro", "started")

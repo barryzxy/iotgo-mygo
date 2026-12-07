@@ -1,7 +1,6 @@
 package form
 
 import (
-	"fmt"
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -12,8 +11,8 @@ func TestInlineForm(t *testing.T) {
 	var value string
 	sent, changed := 0, 0
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		root, send := InlineForm(c, "Email", &value, InlineFormOptions{})
+	tt := ui.NewTester(func() {
+		root, send := InlineForm("Email", &value, InlineFormOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -42,8 +41,8 @@ func TestInlineForm(t *testing.T) {
 func TestWizard(t *testing.T) {
 	at, finished := 0, 0
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		_, finish := Wizard(c, []string{"One", "Two"}, &at, func(i int) { ui.Text(c, fmt.Sprintf("page %d", i)) },
+	tt := ui.NewTester(func() {
+		_, finish := Wizard([]string{"One", "Two"}, &at, func(i int) { ui.Textf("page %d", i) },
 			WizardOptions{})
 		if finish.Clicked() {
 			finished++
@@ -66,7 +65,7 @@ func TestWizard(t *testing.T) {
 	}
 	cues(t, before, sound.Tap, sound.Success, sound.Tap)
 	panics(t, "nil pages", func() {
-		render(func(c *ui.Context) { Wizard(c, []string{"A"}, &at, nil, WizardOptions{}) })
+		render(func() { Wizard([]string{"A"}, &at, nil, WizardOptions{}) })
 	})
 }
 
@@ -75,8 +74,8 @@ func TestSurvey(t *testing.T) {
 	qs := []Question{{"Tabs or spaces?", []string{"Tabs", "Spaces"}}, {"Light or dark?", []string{"Light", "Dark"}}}
 	before := baseline()
 	backs := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if _, back := Survey(c, qs, &answers, SurveyOptions{}); back.Clicked() {
+	tt := ui.NewTester(func() {
+		if _, back := Survey(qs, &answers, SurveyOptions{}); back.Clicked() {
 			backs++
 		}
 	}, 400, 300)
@@ -101,7 +100,7 @@ func TestSurvey(t *testing.T) {
 	}
 	cues(t, before, sound.Select, sound.Tap, sound.Select, sound.Select)
 	short := []int{-1}
-	panics(t, "answer slots", func() { render(func(c *ui.Context) { Survey(c, qs, &short, SurveyOptions{}) }) })
+	panics(t, "answer slots", func() { render(func() { Survey(qs, &short, SurveyOptions{}) }) })
 	bad := []int{5, -1}
-	panics(t, "answer out of range", func() { render(func(c *ui.Context) { Survey(c, qs, &bad, SurveyOptions{}) }) })
+	panics(t, "answer out of range", func() { render(func() { Survey(qs, &bad, SurveyOptions{}) }) })
 }

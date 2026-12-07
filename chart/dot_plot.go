@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -13,7 +14,8 @@ import (
 type DotPlotOptions = LineOptions
 
 // DotPlot sets a dot per category, first on top.
-func DotPlot(c *ui.Context, label string, labels []string, vs []float64, at *int, o DotPlotOptions) ui.Element {
+func DotPlot(label string, labels []string, vs []float64, at *int, o DotPlotOptions) ui.Element {
+	c := ui.Current()
 	values("DotPlot", label, labels, vs)
 	chosen("DotPlot", label, at, len(labels))
 	def(&o.Format, "%g")
@@ -27,23 +29,24 @@ func DotPlot(c *ui.Context, label string, labels []string, vs []float64, at *int
 	}
 	x := mc.NewLinear(lo, hi).Nice(4)
 	ticks := x.Ticks(4)
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
-		plot(c, label, mc.Axes{Left: y.Ticks(), Bottom: ticks}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{Left: y.Ticks(), Bottom: ticks}, o.Height, func(area ui.Element) {
 			g := float64(grow(area))
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for _, tick := range ticks {
-					p.Line(mc.X(r, tick.At), r.Y, mc.X(r, tick.At), r.Y+r.H, 1, t.Border)
+					p.Line(mc.X(r, tick.At), r.Y, mc.X(r, tick.At), r.Y+r.H, 1, s.Palette.Border)
 				}
 				for i := range labels {
 					yy := mc.Y(r, y.At(i))
-					p.Line(r.X, yy, r.X+r.W, yy, 1, t.Border.Alpha(0.6))
+					p.Line(r.X, yy, r.X+r.W, yy, 1, s.Palette.Border.Alpha(0.6))
 				}
 			}))
 			for i, v := range vs {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
 				tip := labels[i] + ": " + fmt.Sprintf(o.Format, v)
-				dot(c, root, at, i, x.At(x.Lo+(v-x.Lo)*g), y.At(len(vs)-1-i), t.Space(3.5), tone(t, 0), tip, "DotPlot")
+				dot(root, at, i, x.At(x.Lo+(v-x.Lo)*g), y.At(len(vs)-1-i), t.Space(3.5), tone(t, 0), tip, "DotPlot")
 			}
 		})
 	})

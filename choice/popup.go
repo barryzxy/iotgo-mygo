@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,10 +22,12 @@ type popupCue struct{}
 // own width when the caller pins one: MyGo keeps the larger minimum, so a
 // floor above the pinned width widens the box back to it and the row it was
 // measured for clips the box away. 0 leaves the box to size itself.
-func trigger(c *ui.Context, b ui.Element, open bool, width float32, content func()) ui.Element {
+func trigger(b ui.Element, open bool, width float32, content func()) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	// Every popup of this package passes this face, and open already
 	// tells whether it is up, so the family is heard opening and leaving.
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	was := ui.Local(b, popupCue{}, func() bool { return false })
 	if *was != open {
 		*was = open
@@ -34,55 +37,65 @@ func trigger(c *ui.Context, b ui.Element, open bool, width float32, content func
 			sound.Play(sound.Close)
 		}
 	}
-	face := t.Surface
+	face := s.Palette.Surface
 	switch {
 	case b.Pressed():
-		face = t.SurfacePressed
+		face = s.Palette.SurfacePressed
 	case b.Hovered():
-		face = t.SurfaceHover
+		face = s.Palette.SurfaceHover
 	}
 	floor := t.Space(35)
 	if width > 0 {
 		floor = min(floor, width)
 	}
-	b.Justify(ui.SpaceBetween).MinWidth(floor).Gap(t.Space(2)).Padding(theme.ControlPadY(c), t.Space(3)).Radius(t.Radius).
-		Background(b.AnimateColor("face", face, quick)).Border(1, t.Border)
+	b.Justify(s.SpaceBetween).MinWidth(floor).Gap(t.Space(2)).Padding(theme.ControlPadY(), t.Space(3)).Radius(t.Radius).
+		Background(b.AnimateColor("face", face, quick)).Border(1, s.Palette.Border)
 	if width > 0 {
 		b.Width(width)
 	}
 	return b.Children(func() {
 		content()
-		chevron := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
+		chevron := ui.Icon(icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		chevron.Rotate(chevron.AnimateTo("turn", 180*unit(open), ui.Snappy))
 	})
 }
 
 // panel styles a popup panel that scales in.
-func panel(c *ui.Context, p ui.Element) ui.Element {
+func panel(p ui.Element) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	p.Margin(t.Space(1), 0, 0, 0).Padding(t.Space(1)).Radius(t.Radius+2).Background(t.Background).Border(1, t.Border).
+	p.Margin(t.Space(1), 0, 0, 0).Padding(t.Space(1)).Radius(t.Radius+2).Background(s.Palette.Background).Border(1, s.Palette.Border).
 		Shadow(0, 6, 20, 0, kit.Shade(0.18))
-	return kit.Arrive(p, ui.Pose{Y: -4, Scale: 0.96, Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(p, s.Transform{Y: -4, Scale: 0.96}, 0)
 }
 
 // optionList bounds a popup's options and scrolls the rest.
-func optionList(c *ui.Context, fn func()) ui.Element {
-	return ui.Scroll(c).FillWidth().MaxHeight(c.Theme().Space(72)).Children(fn)
+func optionList(fn func()) ui.Element {
+	c := ui.Current()
+	// TODO(mygo 1.0): .MaxHeight(c.Theme().Space(72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(c.Theme().Space(72))).Children(fn)
 }
 
 // entry styles a popup row whose check pops in.
-func entry(c *ui.Context, item ui.Element, label string, chosen, hot bool) ui.Element {
+func entry(item ui.Element, label string, chosen, hot bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	bg, fg := ui.Color{}, t.Text
+	bg, fg := s.Color{}, s.Palette.Text
 	if hot {
-		bg, fg = t.Accent, t.AccentText
+		bg, fg = s.Palette.Accent, s.Palette.AccentText
 	}
 	item.Gap(t.Space(2)).Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius).
 		Background(item.AnimateColor("bg", bg, quick)).TextColor(fg)
 	return item.Children(func() {
-		ui.Text(c, label).SingleLine().Grow(1)
-		check := ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx)
+		ui.Text(label).Style(s.SingleLine(true), s.Grow(1))
+		check := ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx)
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		k := check.AnimateTo("on", unit(chosen), ui.Bouncy)
-		check.Scale(k, k).Opacity(min(max(k, 0), 1))
+		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+		check.Scale(k, k).Style(ui.LiveOpacity(min(max(k, 0), 1)))
 	})
 }

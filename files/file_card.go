@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,7 +30,8 @@ type FileCardOptions struct {
 }
 
 // FileCard shows a preview band, details and menu; it lifts.
-func FileCard(c *ui.Context, item FileItem, action *FileAction, o FileCardOptions) (root, menu ui.Element) {
+func FileCard(item FileItem, action *FileAction, o FileCardOptions) (root, menu ui.Element) {
+	c := ui.Current()
 	validFile("FileCard", item)
 	if action == nil || *action > FileActionDelete {
 		panic(fmt.Sprintf("files: FileCard %q needs a known bound action", item.Name))
@@ -43,24 +45,33 @@ func FileCard(c *ui.Context, item FileItem, action *FileAction, o FileCardOption
 	}
 	t := c.Theme()
 	ink := kindInk(t, item)
-	root = kit.Lift(kit.Card(c).FillWidth().Clip().Role(ui.RoleGroup).Label(item.Name))
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root = kit.Lift(kit.Card().FillWidth().Clip().Role(ui.RoleGroup).Label(item.Name))
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		ui.Column(c).FillWidth().Height(t.Space(24)).Center().Background(ink.Alpha(0.08)).Children(func() {
-			fileTile(c, item, t.Space(14))
+		// TODO(mygo 1.0): .Height(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(ink.Alpha(0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Height(t.Space(24)), s.Align(s.Center), s.Justify(s.Center), s.Background(ink.Alpha(0.08))).Children(func() {
+			fileTile(item, t.Space(14))
 		})
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2.5), t.Space(2), t.Space(2.5), t.Space(3)).Children(func() {
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				ui.Text(c, item.Name).Bold().FontSize(t.Rem(0.85)).FillWidth().SingleLine()
-				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					sizeText(c, item.Size).FontSize(t.Rem(0.75))
-					kit.Muted(c, "·").FontSize(t.Rem(0.75))
-					kit.Muted(c, o.FormatDate(item.Modified)).FontSize(t.Rem(0.75)).Shrink(0)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2.5), t.Space(2), t.Space(2.5), t.Space(3))).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(item.Name).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.Width(s.Fill), s.SingleLine(true))
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					sizeText(item.Size).Style(s.FontSize(t.Rem(0.75)))
+					kit.Muted("·").FontSize(t.Rem(0.75))
+					kit.Muted(o.FormatDate(item.Modified)).FontSize(t.Rem(0.75)).Shrink(0)
 				})
 			})
-			menu = kit.Press(ui.ButtonBase(c).Label(o.Menu).Tooltip(o.Menu).Size(t.Space(7), t.Space(7)).Shrink(0).Center().Radius(999))
-			menu.Background(menu.AnimateColor("bg", t.SurfaceHover.Alpha(unit(menu.Hovered())), ui.Snappy)).
-				Children(func() { ui.Icon(c, icon.Must("ellipsis")).Size(theme.IconSizePx, theme.IconSizePx) })
+			menu = kit.Press(ui.ButtonBase().Label(o.Menu).Tooltip(o.Menu).Size(t.Space(7), t.Space(7)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+			menu.Background(menu.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(menu.Hovered())), ui.Snappy)).
+				Children(func() { ui.Icon(icon.Must("ellipsis")).Size(theme.IconSizePx, theme.IconSizePx) })
 			menu.Menu(func(m *ui.Menu) {
 				for _, it := range []struct {
 					name   string

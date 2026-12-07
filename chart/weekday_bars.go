@@ -13,10 +13,10 @@ type WeekdayBarsOptions struct {
 }
 
 // WeekdayBars sets each week's bar side by side per weekday.
-func WeekdayBars(c *ui.Context, label string, weeks []Series, at *int, o WeekdayBarsOptions) ui.Element {
+func WeekdayBars(label string, weeks []Series, at *int, o WeekdayBarsOptions) ui.Element {
 	english := [7]string{"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"}
 	for i := range o.Days {
 		def(&o.Days[i], english[i])
 	}
-	return grouped(c, "WeekdayBars", label, o.Days[:], weeks, at, LineOptions{Height: o.Height, Format: o.Format})
+	return grouped("WeekdayBars", label, o.Days[:], weeks, at, LineOptions{Height: o.Height, Format: o.Format})
 }

@@ -58,7 +58,7 @@ func TestBindingsDispatchIgnoresAutoRepeat(t *testing.T) {
 		Action{ID: "toggle", Default: "f3", Run: func() { toggles++ }},
 		Action{ID: "step", Default: "f4", Repeat: true, Run: func() { steps++ }},
 	)
-	tt := ui.NewTester(func(c *ui.Context) { b.Dispatch(c) }, 300, 200)
+	tt := ui.NewTester(func() { b.Dispatch() }, 300, 200)
 	tt.Frame()
 	tt.Key(0, ui.KeyF3)
 	tt.Frame()
@@ -84,10 +84,11 @@ func TestBindingsBareKeyYieldsToText(t *testing.T) {
 		Action{ID: "newwin", Default: "mod+n", Run: func() { chorded++ }},
 	)
 	text := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Children(func() {
-			ui.TextInput(c, &text).AutoFocus()
-			b.Dispatch(c)
+	tt := ui.NewTester(func() {
+		ui.Column().Children(func() {
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep text in a *ui.Signal and pass it
+			ui.TextInput(&text).AutoFocus()
+			b.Dispatch()
 		})
 	}, 300, 200)
 	tt.Frame()
@@ -114,10 +115,11 @@ func TestBindingsFunctionKeysAnswerWhileTyping(t *testing.T) {
 		Action{ID: "new", Default: "n", Run: func() { letters++ }},
 	)
 	text := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Children(func() {
-			ui.TextInput(c, &text).AutoFocus()
-			b.Dispatch(c)
+	tt := ui.NewTester(func() {
+		ui.Column().Children(func() {
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep text in a *ui.Signal and pass it
+			ui.TextInput(&text).AutoFocus()
+			b.Dispatch()
 		})
 	}, 300, 200)
 	tt.Frame()
@@ -137,7 +139,7 @@ func TestBindingsFunctionKeysAnswerWhileTyping(t *testing.T) {
 func TestBindingsDispatchSkipsDisabled(t *testing.T) {
 	runs, on := 0, false
 	b := NewBindings(Action{ID: "x", Default: "f7", Enabled: func() bool { return on }, Run: func() { runs++ }})
-	tt := ui.NewTester(func(c *ui.Context) { b.Dispatch(c) }, 300, 200)
+	tt := ui.NewTester(func() { b.Dispatch() }, 300, 200)
 	tt.Frame()
 	tt.Key(0, ui.KeyF7)
 	tt.Frame()
@@ -159,10 +161,13 @@ func TestRevealedFollowsHeldModifiers(t *testing.T) {
 	SetRevealMods(ui.Alt)
 	var blank string
 	var idle, typing bool
-	ttIdle := ui.NewTester(func(c *ui.Context) { idle = Revealed(c) }, 300, 200)
-	ttType := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Children(func() { ui.TextInput(c, &blank).AutoFocus() })
-		typing = Revealed(c)
+	ttIdle := ui.NewTester(func() { idle = Revealed() }, 300, 200)
+	ttType := ui.NewTester(func() {
+		ui.Column().Children(func() {
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep blank in a *ui.Signal and pass it
+			ui.TextInput(&blank).AutoFocus()
+		})
+		typing = Revealed()
 	}, 300, 200)
 	hold := func(m ui.Modifiers) {
 		ttIdle.HoldModifiers(m)

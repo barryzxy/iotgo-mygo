@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type StarRatingOptions struct {
 var bounce = []ui.Keyframe{{Value: 1}, {At: 120 * time.Millisecond, Value: 1.3, Ease: ui.EaseOut}, {At: 360 * time.Millisecond, Value: 1, Ease: ui.EaseInOut}}
 
 // StarRating is previewing stars; the chosen star bounces.
-func StarRating(c *ui.Context, label string, value *int, o StarRatingOptions) ui.Element {
+func StarRating(label string, value *int, o StarRatingOptions) ui.Element {
+	c := ui.Current()
 	if o.Max == 0 {
 		o.Max = 5
 	}
@@ -26,7 +28,9 @@ func StarRating(c *ui.Context, label string, value *int, o StarRatingOptions) ui
 		panic("choice: StarRating needs a label and a value from 0 to Max")
 	}
 	t := c.Theme()
-	root := ui.Row(c).Gap(t.Space(0.5)).AlignSelf(ui.Start).Focusable().Label(label).Role(ui.RoleSlider)
+	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Gap(t.Space(0.5)), s.AlignSelf(s.Start)).Focusable().Label(label).Role(ui.RoleSlider)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	runs := ui.Local(root, "runs", func() uint64 { return 0 })
 	set := func(v int) {
 		v = min(o.Max, max(0, v))
@@ -42,6 +46,7 @@ func StarRating(c *ui.Context, label string, value *int, o StarRatingOptions) ui
 	if c.Direction() == ui.RightToLeft {
 		forth, back = back, forth
 	}
+	// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 	switch {
 	case root.Shortcut(0, forth), root.Shortcut(0, ui.KeyUp):
 		set(*value + 1)
@@ -56,32 +61,36 @@ func StarRating(c *ui.Context, label string, value *int, o StarRatingOptions) ui
 	hover := -1
 	return root.Children(func() {
 		for i := range o.Max {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
-			star := ui.Box(c).Size(t.Rem(1.5), t.Rem(1.5)).Cursor(ui.CursorPointer)
-			if star.Clicked() {
+			star := ui.Box().Size(t.Rem(1.5), t.Rem(1.5)).Style(s.Cursor(s.CursorPointer))
+			star.OnClick(func() {
 				if *value == i+1 {
 					set(0)
 				} else {
 					set(i + 1)
 				}
 				root.Focus()
-			}
+			})
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			if star.Hovered() {
 				hover = i
 			}
 			if i == *value-1 && *runs > 0 {
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 				k := star.Keyframes("bounce", bounce, ui.KeyframeOptions{Run: *runs})
+				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 				star.Scale(k, k)
 			}
 			star.Draw(func(p *ui.Painter, r ui.Rect) {
-				filled, col := i < *value, t.Warning
+				filled, col := i < *value, s.Palette.Warning
 				if hover >= 0 {
-					filled, col = i <= hover, t.Warning.Alpha(0.6)
+					filled, col = i <= hover, s.Palette.Warning.Alpha(0.6)
 				}
 				if filled {
 					p.FillPath(starPath(r), col)
 				} else {
-					p.StrokePath(starPath(r), 1.2, t.TextMuted)
+					p.StrokePath(starPath(r), 1.2, s.Palette.TextMuted)
 				}
 			})
 		}

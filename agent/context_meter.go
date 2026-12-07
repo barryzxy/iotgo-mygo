@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,8 @@ type ContextMeterOptions struct {
 }
 
 // ContextMeter is a ring of context used; warns near full.
-func ContextMeter(c *ui.Context, used, limit int, o ContextMeterOptions) ui.Element {
+func ContextMeter(used, limit int, o ContextMeterOptions) ui.Element {
+	c := ui.Current()
 	if used < 0 || limit <= 0 || used > limit {
 		panic(fmt.Sprintf("agent: ContextMeter needs 0 ≤ used ≤ limit, got %d of %d", used, limit))
 	}
@@ -22,28 +24,36 @@ func ContextMeter(c *ui.Context, used, limit int, o ContextMeterOptions) ui.Elem
 	def(&o.Warning, "Older messages will be summarized")
 	t := c.Theme()
 	share := float64(used) / float64(limit)
-	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).
-		Radius(t.Radius).Background(t.Background).Border(1, t.Border).Role(ui.RoleGroup).Label(o.Label)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(style.AlignSelf(style.Start), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(2), t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.
+		Background), style.BorderWidth(1), style.BorderColor(style.Palette.
+		Border)).Role(ui.RoleGroup).Label(o.Label)
 	return root.Children(func() {
 		side, w := t.Space(12), t.Space(1.25)
-		ring := ui.Box(c).Size(side, side).Shrink(0).Center().Role(ui.RoleProgress).Label(o.Label).Range(0, 1, share)
+		ring := ui.Box().Size(side, side).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center)).Role(ui.RoleProgress).Label(o.Label).Range(0, 1, share)
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		arc := ring.AnimateTo("arc", float32(share), ui.Smooth)
-		ink := ring.AnimateColor("ink", meterInk(c, share), ui.Snappy)
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+		ink := ring.AnimateColor("ink", meterInk(share), ui.Snappy)
 		ring.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, min(r.W, r.H)/2-w
 			var track, fill ui.Path
-			p.StrokePath(track.Circle(cx, cy, rad), w, t.Border)
+			p.StrokePath(track.Circle(cx, cy, rad), w, style.Palette.Border)
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if arc > 0 {
-				p.Transform(ui.Rotation(-90), cx, cy, func() { p.StrokePath(fill.Circle(cx, cy, rad).Trim(0, arc), w, ink) })
+				p.Transform(ui.Rotation(-90).Around(cx, cy), func() { p.StrokePath(fill.Circle(cx, cy, rad).Trim(0, arc), w, ink) })
 			}
 		}))
-		ring.Children(func() { kit.Numeric(c, fmt.Sprintf("%.0f%%", share*100)).FontSize(t.Rem(0.75)).Bold() })
-		ui.Column(c).Gap(t.Space(0.5)).Children(func() {
-			ui.Text(c, o.Label).Bold().SingleLine()
-			kit.Numeric(c, fmt.Sprintf(o.Tokens, short(used), short(limit))).FontSize(t.Rem(0.8)).TextColor(t.TextMuted)
+		ring.Children(func() { kit.Numeric(fmt.Sprintf("%.0f%%", share*100)).FontSize(t.Rem(0.75)).Bold() })
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Gap(t.Space(0.5))).Children(func() {
+			ui.Text(o.Label).Style(style.FontWeight(style.Bold), style.SingleLine(true))
+			kit.Numeric(fmt.Sprintf(o.Tokens, short(used), short(limit))).FontSize(t.Rem(0.8)).TextColor(style.Palette.TextMuted)
 			if share >= 0.8 {
-				warn := kit.Muted(c, o.Warning).FontSize(t.Rem(0.75)).TextColor(meterInk(c, share))
-				kit.Arrive(warn, ui.Pose{Y: t.Space(1), Fade: 1}, 0)
+				warn := kit.Muted(o.Warning).FontSize(t.Rem(0.75)).TextColor(meterInk(share))
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(warn, style.Transform{Y: t.Space(1)}, 0)
 			}
 		})
 	})

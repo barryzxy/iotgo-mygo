@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,8 @@ type ProfileSettingsOptions struct {
 }
 
 // ProfileSettings saves name, handle, and bio; cue Success.
-func ProfileSettings(c *ui.Context, profile *Profile, o ProfileSettingsOptions) (root, save ui.Element) {
+func ProfileSettings(profile *Profile, o ProfileSettingsOptions) (root, save ui.Element) {
+	c := ui.Current()
 	if profile == nil || o.Limit < 0 {
 		panic("account: ProfileSettings needs a profile and a bio limit of at least 0")
 	}
@@ -38,48 +40,65 @@ func ProfileSettings(c *ui.Context, profile *Profile, o ProfileSettingsOptions) 
 		o.Limit = 160
 	}
 	t := c.Theme()
-	root = card(c).Gap(t.Space(4)).Padding(t.Space(5)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5))).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	saved := ui.Local(root, "saved", func() bool { return false })
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			face := strings.TrimSpace(profile.Name)
 			def(&face, "?")
-			display.Avatar(c, face, nil).Size(t.Space(14), t.Space(14)).FontSize(t.Rem(1.1)).Shrink(0)
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				ui.Text(c, o.Title).FontSize(t.Rem(1.05)).Bold().FillWidth().MinWidth(0).SingleLine()
-				kit.Muted(c, profile.Handle).FontSize(t.Rem(0.8)).FillWidth().MinWidth(0).SingleLine()
+			display.Avatar(face, nil).Size(t.Space(14), t.Space(14)).FontSize(t.Rem(1.1)).Shrink(0)
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Title).Style(s.FontSize(t.Rem(1.05)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
+				kit.Muted(profile.Handle).FontSize(t.Rem(0.8)).FillWidth().MinWidth(0).SingleLine()
 			})
 		})
 		used := utf8.RuneCountInString(profile.Bio)
 		var bio ui.Element
-		ui.Column(c).FillWidth().Gap(t.Space(3)).Children(func() {
-			name := field(c, o.Name, "user", &profile.Name, false)
-			handle := field(c, o.Handle, "at-sign", &profile.Handle, false)
-			ui.Grid(c).Columns(1).FillWidth().Gap(t.Space(1)).Children(func() {
-				frame := ui.Column(c).RowStart(2).ColumnStart(1).FillWidth().MinWidth(0).Gap(t.Space(1)).
-					Padding(t.Space(2), t.Space(3)).Radius(t.Radius)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Children(func() {
+			name := field(o.Name, "user", &profile.Name, false)
+			handle := field(o.Handle, "at-sign", &profile.Handle, false)
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(1))).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				frame := ui.Column().Style(s.RowStart(2), s.ColumnStart(1), s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(1)), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius))
+				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				frame.Border(1, frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy))
 				frame.Children(func() {
-					bio = ui.TextAreaBase(c, &profile.Bio).Label(o.Bio).Placeholder(o.Bio).FontSize(t.Rem(0.88)).FillWidth().Lines(3, 6)
-					count := kit.Numeric(c, fmt.Sprintf(o.Count, used, o.Limit)).FontSize(t.Rem(0.72)).AlignSelf(ui.End).Shrink(0)
+					// TODO(mygo 1.0): ui.TextAreaBase takes a signal in 1.0, not a pointer: keep profile.Bio in a *ui.Signal and pass it
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					bio = ui.TextAreaBase(&profile.Bio).Placeholder(o.Bio).Lines(3, 6).Label(o.Bio).Style(s.FontSize(t.Rem(0.88)), s.Width(s.Fill))
+					count := kit.Numeric(fmt.Sprintf(o.Count, used, o.Limit)).FontSize(t.Rem(0.72)).AlignSelf(s.End).Shrink(0)
 					count.TextColor(count.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(used > o.Limit)), ui.Snappy))
 				})
-				ui.Text(c, o.Bio).RowStart(1).ColumnStart(1).FontSize(t.Rem(0.78)).Bold().TextColor(t.TextMuted)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Bio).Style(s.RowStart(1), s.ColumnStart(1), s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.TextColor(s.Palette.TextMuted))
 			})
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if name.Changed() || handle.Changed() || bio.Changed() {
 				*saved = false
 				root.SetChanged()
 			}
 		})
 		valid := strings.TrimSpace(profile.Name) != "" && strings.TrimSpace(profile.Handle) != "" && used <= o.Limit
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-			ui.Column(c).Grow(1).MinWidth(0).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+			ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
 				if *saved {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key("saved")
-					note(c, "circle-check", o.Saved, t.Success)
+					note("circle-check", o.Saved, s.Palette.Success)
 				}
 			})
-			save = primary(c, o.Save, "check").Disabled(!valid)
+			save = primary(o.Save, "check").Disabled(!valid)
 		})
 		if save.Clicked() && valid {
 			*saved = true

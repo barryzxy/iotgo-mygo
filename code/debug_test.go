@@ -6,12 +6,13 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestLineHighlight(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		LineHighlight(c, "go", "one\ntwo\nthree", []int{2})
+	tt := ui.NewTester(padded(func() {
+		LineHighlight("go", "one\ntwo\nthree", []int{2})
 	}), 500, 300)
 	tt.Frame()
 	if !tt.FramePending() {
@@ -29,16 +30,16 @@ func TestLineHighlight(t *testing.T) {
 		t.Error("the marked line loses its tint after the pulse")
 	}
 	panics(t, "mark out of range", func() {
-		render(func(c *ui.Context) { LineHighlight(c, "go", "one", []int{2}) })
+		render(func() { LineHighlight("go", "one", []int{2}) })
 	})
 	panics(t, "duplicate mark", func() {
-		render(func(c *ui.Context) { LineHighlight(c, "go", "one\ntwo", []int{1, 1}) })
+		render(func() { LineHighlight("go", "one\ntwo", []int{1, 1}) })
 	})
 }
 
 func TestCodeKeepsIndentation(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		LineHighlight(c, "go", "func f() {\n\treturn\n}", nil)
+	tt := ui.NewTester(padded(func() {
+		LineHighlight("go", "func f() {\n\treturn\n}", nil)
 	}), 500, 300)
 	settles(t, tt, "indent")
 	if !tt.HasText("    return") {
@@ -48,19 +49,19 @@ func TestCodeKeepsIndentation(t *testing.T) {
 
 func TestAnnotated(t *testing.T) {
 	notes := []Note{{Line: 2, Text: "This runs first."}, {Line: 3, Text: "Then this."}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Annotated(c, "go", "one\ntwo\nthree", notes) }), 500, 400)
+	tt := ui.NewTester(padded(func() { Annotated("go", "one\ntwo\nthree", notes) }), 500, 400)
 	settles(t, tt, "annotated")
 	code, note := find(t, tt, "two"), find(t, tt, "This runs first.")
 	if note.X <= code.X+code.W || note.Y > code.Y+code.H || note.Y+note.H < code.Y {
 		t.Errorf("note not beside its line: note %v line %v", note, code)
 	}
 	panics(t, "unsorted notes", func() {
-		render(func(c *ui.Context) {
-			Annotated(c, "go", "one\ntwo", []Note{{Line: 2, Text: "a"}, {Line: 1, Text: "b"}})
+		render(func() {
+			Annotated("go", "one\ntwo", []Note{{Line: 2, Text: "a"}, {Line: 1, Text: "b"}})
 		})
 	})
 	panics(t, "empty note", func() {
-		render(func(c *ui.Context) { Annotated(c, "go", "one", []Note{{Line: 1}}) })
+		render(func() { Annotated("go", "one", []Note{{Line: 1}}) })
 	})
 }
 
@@ -71,8 +72,9 @@ func TestStackTrace(t *testing.T) {
 		{Func: "net/http.(*conn).serve", File: "server.go", Line: 2009},
 	}
 	open, changed := false, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if StackTrace(c, "panic: nil map", list, &open, StackTraceOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if StackTrace("panic: nil map", list, &open, StackTraceOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 400)
@@ -93,13 +95,13 @@ func TestStackTrace(t *testing.T) {
 	}
 	lib := []StackFrame{{Func: "runtime.goexit", File: "asm.s", Line: 1}, {Func: "runtime.main", File: "proc.go", Line: 9}}
 	closed := false
-	only := ui.NewTester(padded(func(c *ui.Context) { StackTrace(c, "fatal", lib, &closed, StackTraceOptions{}) }), 500, 300)
+	only := ui.NewTester(padded(func() { StackTrace("fatal", lib, &closed, StackTraceOptions{}) }), 500, 300)
 	settles(t, only, "library trace")
 	if !only.HasText("goexit") || only.HasText("proc.go:9") || !only.HasText("Show 1 library frames") {
 		t.Errorf("library-only texts %q", only.Texts())
 	}
 	panics(t, "bad frame", func() {
-		render(func(c *ui.Context) { StackTrace(c, "x", []StackFrame{{Func: "f"}}, &open, StackTraceOptions{}) })
+		render(func() { StackTrace("x", []StackFrame{{Func: "f"}}, &open, StackTraceOptions{}) })
 	})
 }
 
@@ -117,10 +119,11 @@ func TestSplitFunc(t *testing.T) {
 
 func TestErrorOverlay(t *testing.T) {
 	open, changed := true, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root := ErrorOverlay(c, "Build failed", "main.go:12:5: undefined: deck\n\tdeck.Ship()", &open, ErrorOverlayOptions{}, func() {
-			ui.Text(c, "editor content")
+	tt := ui.NewTester(padded(func() {
+		root := ErrorOverlay("Build failed", "main.go:12:5: undefined: deck\n\tdeck.Ship()", &open, ErrorOverlayOptions{}, func() {
+			ui.Text("editor content")
 		})
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if root.Changed() {
 			changed++
 		}
@@ -144,15 +147,16 @@ func TestErrorOverlay(t *testing.T) {
 	}
 	cues(t, before, sound.Close)
 	panics(t, "nil content", func() {
-		render(func(c *ui.Context) { ErrorOverlay(c, "x", "", &open, ErrorOverlayOptions{}, nil) })
+		render(func() { ErrorOverlay("x", "", &open, ErrorOverlayOptions{}, nil) })
 	})
 }
 
 func TestGutter(t *testing.T) {
 	breakpoints := []int{}
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Gutter(c, "go", "a := 1\nb := 2\nc := a + b\nprint(c)\nreturn", &breakpoints, GutterOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Gutter("go", "a := 1\nb := 2\nc := a + b\nprint(c)\nreturn", &breakpoints, GutterOptions{}).Changed() {
 			changed++
 		}
 	}), 400, 300)
@@ -170,18 +174,18 @@ func TestGutter(t *testing.T) {
 		t.Errorf("breakpoints %v changed %d", breakpoints, changed)
 	}
 	cues(t, before, sound.Toggle, sound.Toggle)
-	panics(t, "no code", func() { render(func(c *ui.Context) { Gutter(c, "go", "", &breakpoints, GutterOptions{}) }) })
+	panics(t, "no code", func() { render(func() { Gutter("go", "", &breakpoints, GutterOptions{}) }) })
 	panics(t, "out of range", func() {
 		b := []int{9}
-		render(func(c *ui.Context) { Gutter(c, "go", "a\nb", &b, GutterOptions{}) })
+		render(func() { Gutter("go", "a\nb", &b, GutterOptions{}) })
 	})
 }
 
 func TestDebugBar(t *testing.T) {
 	running := false
 	cont, stop, changed := 0, 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, cn, _, _, _, st := DebugBar(c, running, DebugBarOptions{})
+	tt := ui.NewTester(padded(func() {
+		root, cn, _, _, _, st := DebugBar(running, DebugBarOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -226,8 +230,9 @@ func TestVariables(t *testing.T) {
 		{Name: "ready", Type: "bool", Value: "true"},
 	}
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Variables(c, "Locals", vars).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Variables("Locals", vars).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -247,16 +252,16 @@ func TestVariables(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "empty name", func() {
-		render(func(c *ui.Context) { Variables(c, "x", []Variable{{Name: ""}}) })
+		render(func() { Variables("x", []Variable{{Name: ""}}) })
 	})
 	panics(t, "twin names", func() {
-		render(func(c *ui.Context) { Variables(c, "x", []Variable{{Name: "a"}, {Name: "a"}}) })
+		render(func() { Variables("x", []Variable{{Name: "a"}, {Name: "a"}}) })
 	})
 }
 
 func TestValueInk(t *testing.T) {
 	th := ui.LightTheme()
-	for v, want := range map[string]ui.Color{`"hi"`: th.Success, "true": th.Warning, "nil": th.Warning, "-3.5": th.Accent, "Config{}": th.Text} {
+	for v, want := range map[string]s.Color{`"hi"`: th.Success, "true": th.Warning, "nil": th.Warning, "-3.5": th.Accent, "Config{}": th.Text} {
 		if got := valueInk(th, v); got != want {
 			t.Errorf("%q ink %v, want %v", v, got, want)
 		}
@@ -266,8 +271,9 @@ func TestValueInk(t *testing.T) {
 func TestWatches(t *testing.T) {
 	watches := []Watch{{Expr: "len(deck)", Value: "12"}}
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Watches(c, "Watch", &watches, WatchesOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Watches("Watch", &watches, WatchesOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 400)
@@ -302,7 +308,7 @@ func TestWatches(t *testing.T) {
 	cues(t, before, sound.Pop, sound.Pop, sound.Pop)
 	panics(t, "empty expr", func() {
 		w := []Watch{{Expr: ""}}
-		render(func(c *ui.Context) { Watches(c, "x", &w, WatchesOptions{}) })
+		render(func() { Watches("x", &w, WatchesOptions{}) })
 	})
 }
 
@@ -312,8 +318,9 @@ func TestCallStack(t *testing.T) {
 		{Func: "net/http.(*conn).serve", File: "server.go", Line: 2009},
 	}
 	current, changed := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if CallStack(c, "Call stack", list, &current).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if CallStack("Call stack", list, &current).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -329,7 +336,7 @@ func TestCallStack(t *testing.T) {
 	cues(t, before, sound.Select)
 	panics(t, "bad current", func() {
 		n := 5
-		render(func(c *ui.Context) { CallStack(c, "x", list, &n) })
+		render(func() { CallStack("x", list, &n) })
 	})
 }
 
@@ -340,8 +347,9 @@ func TestProblems(t *testing.T) {
 		{Severity: ProbWarning, File: "util.go", Line: 4, Message: "missing return"},
 	}
 	selected, changed := -1, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Problems(c, "Problems", problems, &selected, ProblemsOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Problems("Problems", problems, &selected, ProblemsOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 400)
@@ -356,8 +364,8 @@ func TestProblems(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	panics(t, "zero line", func() {
-		render(func(c *ui.Context) {
-			Problems(c, "x", []Problem{{Severity: ProbError, File: "f", Message: "m"}}, &selected, ProblemsOptions{})
+		render(func() {
+			Problems("x", []Problem{{Severity: ProbError, File: "f", Message: "m"}}, &selected, ProblemsOptions{})
 		})
 	})
 }
@@ -369,8 +377,9 @@ func TestOutline(t *testing.T) {
 		{Kind: SymVar, Name: "cache", Line: 41},
 	}
 	selected, changed := -1, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Outline(c, "Outline", symbols, &selected, OutlineOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Outline("Outline", symbols, &selected, OutlineOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -388,8 +397,8 @@ func TestOutline(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	panics(t, "unknown kind", func() {
-		render(func(c *ui.Context) {
-			Outline(c, "x", []Symbol{{Kind: 9, Name: "a", Line: 1}}, &selected, OutlineOptions{})
+		render(func() {
+			Outline("x", []Symbol{{Kind: 9, Name: "a", Line: 1}}, &selected, OutlineOptions{})
 		})
 	})
 }

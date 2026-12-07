@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type QA struct{ Question, Answer string }
 type FAQOptions struct{ Title string }
 
 // FAQ opens one answer at a time; cue Toggle.
-func FAQ(c *ui.Context, items []QA, open *string, o FAQOptions) ui.Element {
+func FAQ(items []QA, open *string, o FAQOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Frequently asked questions")
 	questions := make([]string, len(items))
 	for i, q := range items {
@@ -32,26 +34,35 @@ func FAQ(c *ui.Context, items []QA, open *string, o FAQOptions) ui.Element {
 		panic(fmt.Sprintf("marketing: FAQ %q needs questions and an open one among them", o.Title))
 	}
 	t := c.Theme()
-	root := card(c).Role(ui.RoleList)
+	root := card().Role(ui.RoleList)
 	root.Children(func() {
-		kit.CardHead(c, "circle-help", o.Title, nil)
-		list := ui.Column(c).FillWidth().Padding(t.Space(1), t.Space(2))
+		kit.CardHead("circle-help", o.Title, nil)
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(2)))
 		list.Children(func() {
 			for i, q := range items {
 				on := q.Question == *open
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(strconv.Quote(q.Question))
-				item := ui.Column(c).FillWidth().Role(ui.RoleListItem)
+				item := ui.Column().Style(s.Width(s.Fill)).Role(ui.RoleListItem)
 				if i > 0 {
-					item.BorderWidth(1, 0, 0, 0).BorderColor(t.Border)
+					// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
+					item.BorderWidth(1, 0, 0, 0).BorderColor(s.Palette.Border)
 				}
-				kit.Stagger(c, list, item, i).Children(func() {
-					b := kit.Press(ui.ButtonBase(c).Label(q.Question).Checked(on).FillWidth().AlignItems(ui.Stretch).
-						Padding(t.Space(3), t.Space(2)).Radius(t.Radius))
+				kit.Stagger(list, item, i).Children(func() {
+					// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					b := kit.Press(ui.ButtonBase().Label(q.Question).Checked(on).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(3), t.Space(2)), s.Radius(t.Radius)))
 					b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
 					b.Children(func() {
-						ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-							ui.Text(c, q.Question).FontSize(t.Rem(0.88)).Bold().TextColor(t.Text.Mix(t.Accent, unit(on))).Grow(1).MinWidth(0).Wrap()
-							chev := glyph(c, "chevron-down", 16).TextColor(t.TextMuted)
+						// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.Accent, unit(on))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(q.Question).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(t.Accent, unit(on))), s.Grow(1), s.MinWidth(0))
+							chev := glyph("chevron-down", 16).Style(s.TextColor(s.Palette.TextMuted))
+							// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+							// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 							chev.Rotate(180 * chev.AnimateTo("turn", unit(on), ui.Snappy))
 						})
 					})
@@ -65,8 +76,8 @@ func FAQ(c *ui.Context, items []QA, open *string, o FAQOptions) ui.Element {
 						sound.Play(sound.Toggle)
 						kit.Log("FAQ", "toggled", "index", i, "open", !on)
 					}
-					layout.Collapse(c, on, func() {
-						kit.Muted(c, q.Answer).FontSize(t.Rem(0.84)).FillWidth().Padding(0, t.Space(2), t.Space(3), t.Space(2)).Wrap()
+					layout.Collapse(on, func() {
+						kit.Muted(q.Answer).FontSize(t.Rem(0.84)).FillWidth().Padding(0, t.Space(2), t.Space(3), t.Space(2)).Wrap()
 					})
 				})
 			}

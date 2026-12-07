@@ -11,7 +11,7 @@ import (
 func TestContacts(t *testing.T) {
 	selected := ""
 	people := []Contact{{ID: "ana", Name: "Ana", Email: "ana@example.com"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Contacts(c, people, &selected, ContactsOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Contacts(people, &selected, ContactsOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Ana")
@@ -24,7 +24,7 @@ func TestContacts(t *testing.T) {
 func TestContactCard(t *testing.T) {
 	action := ""
 	person := Contact{ID: "ana", Name: "Ana", Email: "ana@example.com", Phone: "123"}
-	tt := ui.NewTester(padded(func(c *ui.Context) { ContactCard(c, person, &action, ContactCardOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { ContactCard(person, &action, ContactCardOptions{}) }), 500, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Call")
@@ -37,7 +37,7 @@ func TestContactCard(t *testing.T) {
 func TestCallScreen(t *testing.T) {
 	ended := false
 	started := time.Now().Add(-65 * time.Second)
-	tt := ui.NewTester(padded(func(c *ui.Context) { CallScreen(c, "Ana", started, &ended, CallScreenOptions{}) }), 500, 500)
+	tt := ui.NewTester(padded(func() { CallScreen("Ana", started, &ended, CallScreenOptions{}) }), 500, 500)
 	tt.Advance(100 * time.Millisecond)
 	if !tt.HasText("01:05") {
 		t.Errorf("texts %q", tt.Texts())
@@ -52,8 +52,8 @@ func TestCallScreen(t *testing.T) {
 
 func TestIncomingCall(t *testing.T) {
 	accepted, declined := false, false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		IncomingCall(c, "Ana", &accepted, &declined, IncomingCallOptions{})
+	tt := ui.NewTester(padded(func() {
+		IncomingCall("Ana", &accepted, &declined, IncomingCallOptions{})
 	}), 500, 300)
 	tt.Advance(100 * time.Millisecond)
 	before := baseline()
@@ -66,7 +66,7 @@ func TestIncomingCall(t *testing.T) {
 
 func TestCallControls(t *testing.T) {
 	state := CallState{Video: true}
-	tt := ui.NewTester(padded(func(c *ui.Context) { CallControls(c, &state, CallControlsOptions{}) }), 600, 180)
+	tt := ui.NewTester(padded(func() { CallControls(&state, CallControlsOptions{}) }), 600, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Mute")
@@ -79,7 +79,7 @@ func TestCallControls(t *testing.T) {
 
 func TestVideoGrid(t *testing.T) {
 	people := []Participant{{ID: "ana", Name: "Ana", Speaking: true}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { VideoGrid(c, people) }), 500, 250)
+	tt := ui.NewTester(padded(func() { VideoGrid(people) }), 500, 250)
 	settles(t, tt)
 	if !tt.HasText("Ana") {
 		t.Errorf("texts %q", tt.Texts())
@@ -88,7 +88,7 @@ func TestVideoGrid(t *testing.T) {
 
 func TestParticipants(t *testing.T) {
 	people := []Participant{{ID: "ana", Name: "Ana", Muted: true}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Participants(c, people, ParticipantsOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Participants(people, ParticipantsOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Ana") {
 		t.Errorf("texts %q", tt.Texts())
@@ -97,7 +97,7 @@ func TestParticipants(t *testing.T) {
 
 func TestScreenShare(t *testing.T) {
 	sharing := true
-	tt := ui.NewTester(padded(func(c *ui.Context) { ScreenShare(c, &sharing, ScreenShareOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { ScreenShare(&sharing, ScreenShareOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Stop")
@@ -110,7 +110,7 @@ func TestScreenShare(t *testing.T) {
 func TestVoicemail(t *testing.T) {
 	playing := -1
 	messages := []VoiceMessage{{ID: "v1", Sender: "Ana", Time: "1m", Transcript: "Call me"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Voicemail(c, messages, &playing, VoicemailOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { Voicemail(messages, &playing, VoicemailOptions{}) }), 500, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Play")
@@ -123,7 +123,7 @@ func TestVoicemail(t *testing.T) {
 func TestMessageTemplates(t *testing.T) {
 	selected := -1
 	replies := []SavedReply{{ID: "r1", Title: "Thanks", Body: "Thank you"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { MessageTemplates(c, replies, &selected, MessageTemplatesOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { MessageTemplates(replies, &selected, MessageTemplatesOptions{}) }), 500, 220)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Thanks")
@@ -136,8 +136,8 @@ func TestMessageTemplates(t *testing.T) {
 func TestUnsubscribe(t *testing.T) {
 	reason := ""
 	confirmed, reported := false, false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, confirm := Unsubscribe(c, []string{"Too many"}, &reason, &confirmed, UnsubscribeOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, confirm := Unsubscribe([]string{"Too many"}, &reason, &confirmed, UnsubscribeOptions{})
 		reported = reported || confirm.Changed()
 	}), 500, 300)
 	settles(t, tt)
@@ -152,7 +152,7 @@ func TestUnsubscribe(t *testing.T) {
 
 func TestSpam(t *testing.T) {
 	spam := true
-	tt := ui.NewTester(padded(func(c *ui.Context) { Spam(c, &spam, SpamOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Spam(&spam, SpamOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Not spam")
@@ -165,8 +165,8 @@ func TestSpam(t *testing.T) {
 func TestPriorityInbox(t *testing.T) {
 	other := testMail()
 	other.ID, other.Subject = "m2", "Later"
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		PriorityInbox(c, []Mail{testMail()}, []Mail{other}, PriorityInboxOptions{})
+	tt := ui.NewTester(padded(func() {
+		PriorityInbox([]Mail{testMail()}, []Mail{other}, PriorityInboxOptions{})
 	}), 500, 350)
 	settles(t, tt)
 	if !tt.HasText("Important") || !tt.HasText("Other") || !tt.HasText("Later") {
@@ -176,7 +176,7 @@ func TestPriorityInbox(t *testing.T) {
 
 func TestMailSearch(t *testing.T) {
 	query := MailQuery{}
-	tt := ui.NewTester(padded(func(c *ui.Context) { MailSearch(c, &query, MailSearchOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { MailSearch(&query, MailSearchOptions{}) }), 500, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Has attachment")
@@ -188,7 +188,7 @@ func TestMailSearch(t *testing.T) {
 
 func TestUndoSend(t *testing.T) {
 	visible := true
-	tt := ui.NewTester(padded(func(c *ui.Context) { UndoSend(c, &visible, UndoSendOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { UndoSend(&visible, UndoSendOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Undo")
@@ -203,7 +203,7 @@ func TestReadingPane(t *testing.T) {
 	second := testMail()
 	second.ID, second.Subject, second.Body = "m2", "Second", "Second body"
 	mails := []Mail{testMail(), second}
-	tt := ui.NewTester(padded(func(c *ui.Context) { ReadingPane(c, mails, &selected) }), 700, 350)
+	tt := ui.NewTester(padded(func() { ReadingPane(mails, &selected) }), 700, 350)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Second")

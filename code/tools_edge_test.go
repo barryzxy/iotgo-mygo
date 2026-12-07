@@ -6,12 +6,13 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestRegexTesterClearsMatchedText(t *testing.T) {
 	pattern, text := "a+", "banana"
-	tt := ui.NewTester(padded(func(c *ui.Context) { RegexTester(c, "Rx", &pattern, &text, RegexTesterOptions{}) }), 500, 500)
+	tt := ui.NewTester(padded(func() { RegexTester("Rx", &pattern, &text, RegexTesterOptions{}) }), 500, 500)
 	settles(t, tt, "regex")
 	click(t, tt, "Text")
 	tt.Key(ui.Cmd, ui.KeyA)
@@ -24,7 +25,7 @@ func TestRegexTesterClearsMatchedText(t *testing.T) {
 
 func TestJSONFormatKeepsActionFocus(t *testing.T) {
 	text := "{"
-	tt := ui.NewTester(padded(func(c *ui.Context) { JSONFormat(c, "invoice.json", &text, JSONFormatOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { JSONFormat("invoice.json", &text, JSONFormatOptions{}) }), 500, 400)
 	settles(t, tt, "json")
 	click(t, tt, "JSON")
 	tt.Key(0, ui.KeyTab)
@@ -45,7 +46,7 @@ func TestJSONFormatKeepsActionFocus(t *testing.T) {
 func TestBreadcrumbKeepsIdentityAcrossPaths(t *testing.T) {
 	parts := []string{"billing", "internal", "invoice"}
 	at := 2
-	tt := ui.NewTester(padded(func(c *ui.Context) { Breadcrumb(c, "Path", parts, &at) }), 500, 200)
+	tt := ui.NewTester(padded(func() { Breadcrumb("Path", parts, &at) }), 500, 200)
 	settles(t, tt, "crumbs")
 	swapUnderPress(tt, find(t, tt, "internal"), func() { parts = []string{"billing", "invoice", "close.go"} })
 	if at != 2 {
@@ -56,8 +57,8 @@ func TestBreadcrumbKeepsIdentityAcrossPaths(t *testing.T) {
 func TestBreadcrumbBoundsLongParts(t *testing.T) {
 	long := strings.Repeat("segment", 20)
 	at := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Width(320).Padding(10).Children(func() { Breadcrumb(c, "Path", []string{long, "x.go"}, &at) })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Width(320), s.Padding(10)).Children(func() { Breadcrumb("Path", []string{long, "x.go"}, &at) })
 	}, 600, 300)
 	settles(t, tt, "long crumb")
 	if r := find(t, tt, long); r.X+r.W > 330 {
@@ -83,7 +84,7 @@ func TestSinceText(t *testing.T) {
 
 func TestUnixTimeFarAndNow(t *testing.T) {
 	epoch := int64(16725225600)
-	tt := ui.NewTester(padded(func(c *ui.Context) { UnixTime(c, "Unix", &epoch, UnixTimeOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { UnixTime("Unix", &epoch, UnixTimeOptions{}) }), 500, 300)
 	settles(t, tt, "far")
 	if !tt.HasText("Friday, 1 January 2500") || tt.HasText("292y") || !tt.HasText("y") {
 		t.Errorf("far future texts %q", tt.Texts())

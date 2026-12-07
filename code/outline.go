@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -36,7 +37,8 @@ type OutlineOptions struct {
 }
 
 // Outline lists a file's symbols in sections by kind.
-func Outline(c *ui.Context, label string, symbols []Symbol, selected *int, o OutlineOptions) ui.Element {
+func Outline(label string, symbols []Symbol, selected *int, o OutlineOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(symbols) == 0 || selected == nil || *selected < -1 || *selected >= len(symbols) {
 		panic(fmt.Sprintf("code: Outline %q needs a label, symbols and a choice or -1", label))
 	}
@@ -54,46 +56,55 @@ func Outline(c *ui.Context, label string, symbols []Symbol, selected *int, o Out
 	def(&o.Line, ":%d")
 	names := [symbolKindCount]string{o.Funcs, o.Types, o.Vars, o.Consts}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1)).FocusGroup(ui.Vertical).Role(ui.RoleList).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1))).FocusGroup(ui.Vertical).Role(ui.RoleList).Label(label)
 	return root.Children(func() {
 		k := 0
 		for _, kind := range []SymbolKind{SymType, SymFunc, SymVar, SymConst} {
 			if count[kind] == 0 {
 				continue
 			}
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(kind)
-			ui.Column(c).FillWidth().Children(func() { k = outlineSection(c, root, kind, names[kind], count[kind], symbols, selected, o.Line, k) })
+			ui.Column().Style(style.Width(style.Fill)).Children(func() { k = outlineSection(root, kind, names[kind], count[kind], symbols, selected, o.Line, k) })
 		}
 	})
 }
 
 // outlineSection builds a kind's rows; it returns the stagger.
-func outlineSection(c *ui.Context, root ui.Element, kind SymbolKind, name string, n int, symbols []Symbol, selected *int, line string, k int) int {
+func outlineSection(root ui.Element, kind SymbolKind, name string, n int, symbols []Symbol, selected *int, line string, k int) int {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(1.5), t.Space(2), t.Space(0.5), t.Space(2)).Children(func() {
-		kit.Muted(c, name).FontSize(t.Rem(0.7)).Bold().Grow(1).MinWidth(0).SingleLine()
-		kit.Numeric(c, strconv.Itoa(n)).FontSize(t.Rem(0.7)).TextColor(t.TextMuted)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Padding(t.Space(1.5), t.Space(2), t.Space(0.5), t.Space(2))).Children(func() {
+		kit.Muted(name).FontSize(t.Rem(0.7)).Bold().Grow(1).MinWidth(0).SingleLine()
+		kit.Numeric(strconv.Itoa(n)).FontSize(t.Rem(0.7)).TextColor(style.Palette.TextMuted)
 	})
 	seen := map[string]int{}
 	for i, s := range symbols {
 		if s.Kind != kind {
 			continue
 		}
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(ident(seen, fmt.Sprintf("%q %d", s.Name, s.Line)))
 		on := i == *selected
-		b := kit.Press(ui.ButtonBase(c).Label(s.Name).FillWidth().AlignItems(ui.Stretch).Padding(t.Space(1), t.Space(2)).
-			Radius(t.Radius).Checked(on))
-		kit.Stagger(c, root, b, k)
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		b := kit.Press(ui.ButtonBase().Label(s.Name).Style(style.Width(style.Fill), style.Align(style.Stretch), style.Padding(t.Space(1), t.Space(2)), style.Radius(t.Radius)).Checked(on))
+		kit.Stagger(root, b, k)
 		k++
-		b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())).Mix(t.Accent.Alpha(0.12), unit(on)), ui.Snappy))
+		b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
 		b.Children(func() {
-			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-				kindBadge(c, s.Kind)
-				txt := ui.Text(c, s.Name).Font("monospace").FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).SingleLine()
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+				kindBadge(s.Kind)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				txt := ui.Text(s.Name).Style(style.Font("monospace"), style.FontSize(t.Rem(0.8)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 				if on {
+					// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
 					txt.Bold()
 				}
-				kit.Muted(c, fmt.Sprintf(line, s.Line)).Font("monospace").FontSize(t.Rem(0.75)).Shrink(0)
+				kit.Muted(fmt.Sprintf(line, s.Line)).Font("monospace").FontSize(t.Rem(0.75)).Shrink(0)
 			})
 		})
 		if b.Clicked() && !on {

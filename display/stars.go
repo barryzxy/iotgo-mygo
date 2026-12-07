@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type StarsOptions struct {
 }
 
 // Stars is a read-only rating with halves and staggered fills.
-func Stars(c *ui.Context, rating float64, o StarsOptions) ui.Element {
+func Stars(rating float64, o StarsOptions) ui.Element {
+	c := ui.Current()
 	if o.Max == 0 {
 		o.Max = 5
 	}
@@ -23,15 +25,19 @@ func Stars(c *ui.Context, rating float64, o StarsOptions) ui.Element {
 		panic("display: Stars rating must fit the scale")
 	}
 	t := c.Theme()
-	return ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(1)).Children(func() {
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1))).Children(func() {
 		for i := range o.Max {
 			fill := min(1, max(0, float32(rating)-float32(i)))
-			star := ui.Box(c.Key(i)).Size(t.Space(4), t.Space(4))
-			kit.Arrive(star, ui.Pose{Scale: 0.5, Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
-				ui.Icon(c, icon.Must("star")).Fill().TextColor(t.Border)
+			star := ui.Box().Key(i).Size(t.Space(4), t.Space(4))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(star, s.Transform{Scale: 0.5}, time.Duration(i)*40*time.Millisecond).Children(func() {
+				ui.Icon(icon.Must("star")).Style(s.Width(s.Fill), s.Height(s.Fill), s.TextColor(s.Palette.Border))
 				if fill > 0 {
-					ui.Box(c).Absolute().Left(0).Top(0).Width(t.Space(4) * fill).Height(t.Space(4)).ClipX().Children(func() {
-						ui.Icon(c, icon.Filled("star")).Size(t.Space(4), t.Space(4)).TextColor(t.Warning)
+					// TODO(mygo 1.0): .Width(t.Space(4) * fill) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Height(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Box().Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Width(t.Space(4)*fill), s.Height(t.Space(4)), s.Overflow(s.ClipX)).Children(func() {
+						ui.Icon(icon.Filled("star")).Size(t.Space(4), t.Space(4)).Style(s.TextColor(s.Palette.Warning))
 					})
 				}
 			})

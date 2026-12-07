@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type Property struct {
 }
 
 // PropertyGrid edits typed properties, one row each.
-func PropertyGrid(c *ui.Context, label string, props []Property) ui.Element {
+func PropertyGrid(label string, props []Property) ui.Element {
+	c := ui.Current()
 	if label == "" || len(props) == 0 {
 		panic(fmt.Sprintf("data: PropertyGrid %q needs properties", label))
 	}
@@ -35,25 +37,30 @@ func PropertyGrid(c *ui.Context, label string, props []Property) ui.Element {
 	}
 	unique("PropertyGrid", label, names)
 	t := c.Theme()
-	root := frame(c, label)
+	root := frame(label)
 	root.Children(func() {
 		for i, p := range props {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
-			row := hovered(c, false).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c))
-			kit.Arrive(row, ui.Pose{Y: t.Space(2), Fade: 1}, time.Duration(i)*30*time.Millisecond).Children(func() {
-				kit.Muted(c, p.Name).Width(t.Space(36)).Shrink(0).SingleLine()
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := hovered(false).Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad()))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(row, s.Transform{Y: t.Space(2)}, time.Duration(i)*30*time.Millisecond).Children(func() {
+				kit.Muted(p.Name).Width(t.Space(36)).Shrink(0).SingleLine()
 				var e ui.Element
 				switch v := p.Value.(type) {
 				case *string:
-					e = ui.TextInput(c, v).Label(p.Name).Grow(1)
+					e = ui.TextInput(v).Label(p.Name).Style(s.Grow(1))
 				case *bool:
-					e = ui.Switch(c, v).Label(p.Name)
+					// TODO(mygo 1.0): ui.Switch takes a label in 1.0, as Checkbox does: ui.Switch(on, "Label")
+					e = ui.Switch(v).Label(p.Name)
 				case *float64:
 					step := p.Step
 					if step == 0 {
 						step = 1
 					}
-					e = ui.NumberInput(c, v, p.Min, p.Max, step).Label(p.Name).Grow(1)
+					e = ui.NumberInput(v, p.Min, p.Max, step).Label(p.Name).Style(s.Grow(1))
 				default:
 					panic(fmt.Sprintf("data: PropertyGrid %q cannot edit %T", label, p.Value))
 				}

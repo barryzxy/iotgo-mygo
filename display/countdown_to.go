@@ -9,7 +9,8 @@ import (
 )
 
 // CountdownTo is days, hours, minutes and seconds to a time.
-func CountdownTo(c *ui.Context, target time.Time) ui.Element {
+func CountdownTo(target time.Time) ui.Element {
+	c := ui.Current()
 	d := target.Sub(c.Now())
 	if d < 0 {
 		d = 0
@@ -28,6 +29,7 @@ func CountdownTo(c *ui.Context, target time.Time) ui.Element {
 	} else {
 		next += time.Millisecond
 	}
+	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 	c.After(next)
-	return kit.Numeric(c, text).FontFeatures("tnum")
+	return kit.Numeric(text).FontFeatures("tnum")
 }

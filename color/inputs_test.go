@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,9 +19,10 @@ func retype(tt *ui.Tester, s string) {
 }
 
 func TestPickerCuesOnClose(t *testing.T) {
-	value, changed := ui.RGB(200, 40, 40), 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if ColorPicker(c, "Brand", &value).Changed() {
+	value, changed := style.RGB(200, 40, 40), 0
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ColorPicker("Brand", &value).Changed() {
 			changed++
 		}
 	}, 500, 600)
@@ -30,7 +32,7 @@ func TestPickerCuesOnClose(t *testing.T) {
 	retype(tt, "00FF00")
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	if value != ui.RGB(0, 255, 0) || changed == 0 {
+	if value != style.RGB(0, 255, 0) || changed == 0 {
 		t.Fatalf("value %v, changed %d", value, changed)
 	}
 	cues(t, before)
@@ -44,8 +46,8 @@ func TestPickerCuesOnClose(t *testing.T) {
 }
 
 func TestWellOpens(t *testing.T) {
-	value := ui.RGB(10, 120, 200)
-	tt := ui.NewTester(func(c *ui.Context) { ColorWell(c, "Accent", &value) }, 500, 600)
+	value := style.RGB(10, 120, 200)
+	tt := ui.NewTester(func() { ColorWell("Accent", &value) }, 500, 600)
 	before := baseline()
 	click(t, tt, "Accent")
 	find(t, tt, "Hex")
@@ -54,12 +56,12 @@ func TestWellOpens(t *testing.T) {
 }
 
 func TestHexField(t *testing.T) {
-	value := ui.RGB(255, 0, 0)
-	tt := ui.NewTester(func(c *ui.Context) { HexField(c, "Hex color", &value, HexFieldOptions{}) }, 500, 200)
+	value := style.RGB(255, 0, 0)
+	tt := ui.NewTester(func() { HexField("Hex color", &value, HexFieldOptions{}) }, 500, 200)
 	before := baseline()
 	click(t, tt, "Hex color")
 	retype(tt, "#00ff0080")
-	if value != ui.RGBA(0, 255, 0, 128.0/255) {
+	if value != style.RGBA(0, 255, 0, 128.0/255) {
 		t.Errorf("value %v", value)
 	}
 	cues(t, before, sound.Tick)
@@ -70,21 +72,21 @@ func TestHexField(t *testing.T) {
 }
 
 func TestRGBFields(t *testing.T) {
-	value := ui.RGB(10, 20, 30)
-	tt := ui.NewTester(func(c *ui.Context) { RGBFields(c, "Color", &value, RGBFieldsOptions{}) }, 600, 200)
+	value := style.RGB(10, 20, 30)
+	tt := ui.NewTester(func() { RGBFields("Color", &value, RGBFieldsOptions{}) }, 600, 200)
 	before := baseline()
 	click(t, tt, "R")
 	tt.Key(0, ui.KeyUp)
 	tt.Frame()
-	if value != ui.RGB(11, 20, 30) {
+	if value != style.RGB(11, 20, 30) {
 		t.Errorf("value %v", value)
 	}
 	cues(t, before, sound.Tick)
 }
 
 func TestHSLFieldsKeepHue(t *testing.T) {
-	value := ui.RGB(0, 128, 255)
-	tt := ui.NewTester(func(c *ui.Context) { HSLFields(c, "Color", &value, HSLFieldsOptions{}) }, 600, 200)
+	value := style.RGB(0, 128, 255)
+	tt := ui.NewTester(func() { HSLFields("Color", &value, HSLFieldsOptions{}) }, 600, 200)
 	click(t, tt, "S")
 	retype(tt, "0")
 	if value.R != value.G || value.G != value.B {
@@ -97,8 +99,8 @@ func TestHSLFieldsKeepHue(t *testing.T) {
 }
 
 func TestOklchFieldsGamut(t *testing.T) {
-	value := ui.RGB(0, 128, 255)
-	tt := ui.NewTester(func(c *ui.Context) { OklchFields(c, "Color", &value, OklchFieldsOptions{}) }, 600, 200)
+	value := style.RGB(0, 128, 255)
+	tt := ui.NewTester(func() { OklchFields("Color", &value, OklchFieldsOptions{}) }, 600, 200)
 	note := "Outside sRGB; most screens show the nearest color"
 	if tt.HasText(note) {
 		t.Fatal("an sRGB color shows the gamut note")
@@ -112,8 +114,9 @@ func TestOklchFieldsGamut(t *testing.T) {
 
 func TestHueRing(t *testing.T) {
 	hue, changed := 0.0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if HueRing(c, "Hue", &hue).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if HueRing("Hue", &hue).Changed() {
 			changed++
 		}
 	}, 300, 300)
@@ -135,12 +138,12 @@ func TestHueRing(t *testing.T) {
 	if math.Abs(hue-90) > 3 {
 		t.Errorf("press at the right: hue %v", hue)
 	}
-	panics(t, "hue 360", func() { render(func(c *ui.Context) { h := 360.0; HueRing(c, "x", &h) }) })
+	panics(t, "hue 360", func() { render(func() { h := 360.0; HueRing("x", &h) }) })
 }
 
 func TestShadePadKeepsHue(t *testing.T) {
 	value := fromHSV(200, 0.5, 0.5, 255)
-	tt := ui.NewTester(func(c *ui.Context) { ShadePad(c, "Shade", &value) }, 400, 300)
+	tt := ui.NewTester(func() { ShadePad("Shade", &value) }, 400, 300)
 	r := find(t, tt, "Shade")
 	at := func(fx, fy float32) {
 		tt.Press(r.X+r.W*fx, r.Y+r.H*fy)
@@ -172,8 +175,8 @@ func TestShadePadKeepsHue(t *testing.T) {
 }
 
 func TestAlphaSlider(t *testing.T) {
-	value := ui.RGB(20, 40, 60)
-	tt := ui.NewTester(func(c *ui.Context) { AlphaSlider(c, "Opacity", &value) }, 400, 100)
+	value := style.RGB(20, 40, 60)
+	tt := ui.NewTester(func() { AlphaSlider("Opacity", &value) }, 400, 100)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	for range 10 {
@@ -187,10 +190,11 @@ func TestAlphaSlider(t *testing.T) {
 }
 
 func TestSwatchGrid(t *testing.T) {
-	colors := []ui.Color{ui.RGB(255, 0, 0), ui.RGB(0, 255, 0), ui.RGB(0, 0, 255)}
+	colors := []style.Color{style.RGB(255, 0, 0), style.RGB(0, 255, 0), style.RGB(0, 0, 255)}
 	value, changed := colors[0], 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if SwatchGrid(c, "Swatches", colors, &value, SwatchGridOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if SwatchGrid("Swatches", colors, &value, SwatchGridOptions{}).Changed() {
 			changed++
 		}
 	}, 400, 200)
@@ -201,13 +205,13 @@ func TestSwatchGrid(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	panics(t, "short names", func() {
-		render(func(c *ui.Context) { SwatchGrid(c, "x", colors, &value, SwatchGridOptions{Names: []string{"a"}}) })
+		render(func() { SwatchGrid("x", colors, &value, SwatchGridOptions{Names: []string{"a"}}) })
 	})
 }
 
 func TestGradientEditor(t *testing.T) {
-	stops := []ui.GradientStop{{Color: ui.RGB(255, 0, 0), At: 0}, {Color: ui.RGB(0, 0, 255), At: 1}}
-	tt := ui.NewTester(func(c *ui.Context) { GradientEditor(c, "Fill", &stops, GradientEditorOptions{}) }, 500, 200)
+	stops := []ui.GradientStop{{Color: style.RGB(255, 0, 0), At: 0}, {Color: style.RGB(0, 0, 255), At: 1}}
+	tt := ui.NewTester(func() { GradientEditor("Fill", &stops, GradientEditorOptions{}) }, 500, 200)
 	before := baseline()
 	bar := find(t, tt, "Fill")
 	tt.ClickAt(bar.X+bar.W/2, bar.Y+bar.H/2)
@@ -229,22 +233,22 @@ func TestGradientEditor(t *testing.T) {
 	}
 	cues(t, before, sound.Pop, sound.Drop)
 	panics(t, "one stop", func() {
-		render(func(c *ui.Context) { GradientEditor(c, "x", &[]ui.GradientStop{{}}, GradientEditorOptions{}) })
+		render(func() { GradientEditor("x", &[]ui.GradientStop{{}}, GradientEditorOptions{}) })
 	})
 }
 
 func TestRecentColors(t *testing.T) {
-	a, b := ui.RGB(255, 0, 0), ui.RGB(0, 0, 255)
-	colors := []ui.Color{a, b, a}
+	a, b := style.RGB(255, 0, 0), style.RGB(0, 0, 255)
+	colors := []style.Color{a, b, a}
 	value := a
-	tt := ui.NewTester(func(c *ui.Context) { RecentColors(c, "Recent", colors, &value, RecentColorsOptions{}) }, 500, 100)
+	tt := ui.NewTester(func() { RecentColors("Recent", colors, &value, RecentColorsOptions{}) }, 500, 100)
 	before := baseline()
 	click(t, tt, "#0000FF")
 	if value != b {
 		t.Errorf("value %v", value)
 	}
 	cues(t, before, sound.Select)
-	colors = append([]ui.Color{ui.RGB(0, 200, 0)}, colors...)
+	colors = append([]style.Color{style.RGB(0, 200, 0)}, colors...)
 	tt.Frame()
 	if !tt.FramePending() {
 		t.Error("the new color did not slide in")
@@ -258,11 +262,11 @@ func TestRecentColors(t *testing.T) {
 }
 
 func TestHarmony(t *testing.T) {
-	base := ui.RGB(220, 40, 40)
+	base := style.RGB(220, 40, 40)
 	value := base
-	tt := ui.NewTester(func(c *ui.Context) { Harmony(c, "Harmony", base, &value, HarmonyOptions{}) }, 500, 300)
+	tt := ui.NewTester(func() { Harmony("Harmony", base, &value, HarmonyOptions{}) }, 500, 300)
 	l, ch, h := oklch(base)
-	comp := ui.Oklch(float32(l), float32(ch), float32(h+180)).SRGB()
+	comp := style.Oklch(float32(l), float32(ch), float32(h+180)).SRGB()
 	before := baseline()
 	click(t, tt, hexOf(comp))
 	if value != comp {
@@ -275,9 +279,9 @@ func TestHarmony(t *testing.T) {
 }
 
 func TestEyedropper(t *testing.T) {
-	colors := []ui.Color{ui.RGB(255, 0, 0), ui.RGB(0, 255, 0), ui.RGB(0, 0, 255), ui.RGB(0, 0, 0)}
+	colors := []style.Color{style.RGB(255, 0, 0), style.RGB(0, 255, 0), style.RGB(0, 0, 255), style.RGB(0, 0, 0)}
 	value := colors[0]
-	tt := ui.NewTester(func(c *ui.Context) { Eyedropper(c, "Strip", colors, &value) }, 600, 200)
+	tt := ui.NewTester(func() { Eyedropper("Strip", colors, &value) }, 600, 200)
 	r := find(t, tt, "Strip")
 	before := baseline()
 	tt.ClickAt(r.X+r.W*0.6, r.Y+r.H/2)
@@ -306,16 +310,18 @@ func outside(t *testing.T, tt *ui.Tester, s string) {
 
 func TestPaintStaysInside(t *testing.T) {
 	hue := 90.0
-	tt := ui.NewTester(func(c *ui.Context) { ui.Box(c).Padding(20).Children(func() { HueRing(c, "Hue", &hue) }) }, 300, 300)
+	tt := ui.NewTester(func() { ui.Box().Style(style.Padding(20)).Children(func() { HueRing("Hue", &hue) }) }, 300, 300)
 	settles(t, tt, "HueRing")
 	outside(t, tt, "Hue")
-	value := ui.RGB(20, 40, 60)
-	ta := ui.NewTester(func(c *ui.Context) { ui.Box(c).Padding(20).Children(func() { AlphaSlider(c, "Opacity", &value) }) }, 400, 100)
+	value := style.RGB(20, 40, 60)
+	ta := ui.NewTester(func() {
+		ui.Box().Style(style.Padding(20)).Children(func() { AlphaSlider("Opacity", &value) })
+	}, 400, 100)
 	settles(t, ta, "AlphaSlider")
 	outside(t, ta, "Opacity")
-	stops := []ui.GradientStop{{Color: ui.RGB(255, 0, 0), At: 0}, {Color: ui.RGB(0, 0, 255), At: 1}}
-	tg := ui.NewTester(func(c *ui.Context) {
-		ui.Box(c).Padding(20).Children(func() { GradientEditor(c, "Fill", &stops, GradientEditorOptions{}) })
+	stops := []ui.GradientStop{{Color: style.RGB(255, 0, 0), At: 0}, {Color: style.RGB(0, 0, 255), At: 1}}
+	tg := ui.NewTester(func() {
+		ui.Box().Style(style.Padding(20)).Children(func() { GradientEditor("Fill", &stops, GradientEditorOptions{}) })
 	}, 500, 200)
 	settles(t, tg, "GradientEditor")
 	root, first, last := find(t, tg, "Fill"), find(t, tg, "Stop at 0%"), find(t, tg, "Stop at 100%")
@@ -325,9 +331,9 @@ func TestPaintStaysInside(t *testing.T) {
 }
 
 func TestEyedropperPaletteShrinks(t *testing.T) {
-	colors := []ui.Color{ui.RGB(255, 0, 0), ui.RGB(0, 255, 0), ui.RGB(0, 0, 255), ui.RGB(0, 0, 0)}
+	colors := []style.Color{style.RGB(255, 0, 0), style.RGB(0, 255, 0), style.RGB(0, 0, 255), style.RGB(0, 0, 0)}
 	value := colors[0]
-	tt := ui.NewTester(func(c *ui.Context) { Eyedropper(c, "Strip", colors, &value) }, 600, 200)
+	tt := ui.NewTester(func() { Eyedropper("Strip", colors, &value) }, 600, 200)
 	r := find(t, tt, "Strip")
 	tt.Move(r.X+r.W-4, r.Y+r.H/2)
 	tt.Frame()
@@ -344,8 +350,8 @@ func TestEyedropperPaletteShrinks(t *testing.T) {
 }
 
 func TestShadePadHueHolds(t *testing.T) {
-	value := ui.RGB(0, 170, 255)
-	tt := ui.NewTester(func(c *ui.Context) { ShadePad(c, "Shade", &value) }, 400, 300)
+	value := style.RGB(0, 170, 255)
+	tt := ui.NewTester(func() { ShadePad("Shade", &value) }, 400, 300)
 	r := find(t, tt, "Shade")
 	at := func(s, v float32) {
 		tt.Press(r.X+r.W*s, r.Y+r.H*(1-v))

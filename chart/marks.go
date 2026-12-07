@@ -5,14 +5,16 @@ import (
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
 // mark is a focusable bar that tips, springs and picks.
-func mark(c *ui.Context, root ui.Element, at *int, i int, x, y mc.Span, ink ui.Color, tip, comp string) ui.Element {
+func mark(root ui.Element, at *int, i int, x, y mc.Span, ink style.Color, tip, comp string) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := mc.Rect(c, x, y).Radius(t.Radius / 2).Focusable().Label(tip).Tooltip(tip).Transition(spring)
+	b := mc.Rect(x, y).Radius(t.Radius / 2).Focusable().Label(tip).Tooltip(tip).Transition(spring)
 	if *at >= 0 && *at != i {
 		ink = ink.Alpha(0.4)
 	}
@@ -27,14 +29,13 @@ func mark(c *ui.Context, root ui.Element, at *int, i int, x, y mc.Span, ink ui.C
 }
 
 // dot is a focusable point that tips, springs and picks.
-func dot(c *ui.Context, root ui.Element, at *int, i int, x, y, d float32, ink ui.Color, tip, comp string) ui.Element {
-	t := c.Theme()
-	b := mc.Point(c, x, y, d, d).Radius(999).Focusable().Label(tip).Tooltip(tip).Transition(spring)
+func dot(root ui.Element, at *int, i int, x, y, d float32, ink style.Color, tip, comp string) ui.Element {
+	b := mc.Point(x, y, d, d).Radius(999).Focusable().Label(tip).Tooltip(tip).Transition(spring)
 	if *at >= 0 && *at != i {
 		ink = ink.Alpha(0.35)
 	}
 	if b.Hovered() || *at == i {
-		b.Border(2, t.Text.Alpha(0.6))
+		b.Border(2, style.Palette.Text.Alpha(0.6))
 	}
 	b.Background(b.AnimateColor("ink", ink, ui.Snappy))
 	if b.Clicked() {
@@ -44,7 +45,8 @@ func dot(c *ui.Context, root ui.Element, at *int, i int, x, y, d float32, ink ui
 }
 
 // grouped sets each series' bars side by side per label.
-func grouped(c *ui.Context, comp, label string, labels []string, series []Series, at *int, o LineOptions) ui.Element {
+func grouped(comp, label string, labels []string, series []Series, at *int, o LineOptions) ui.Element {
+	c := ui.Current()
 	vals, names := table(comp, label, labels, series)
 	chosen(comp, label, at, len(labels))
 	def(&o.Format, "%g")
@@ -56,28 +58,31 @@ func grouped(c *ui.Context, comp, label string, labels []string, series []Series
 	x := mc.NewBand(labels...).Padding(0.25, 0.1)
 	y := mc.NewLinear(extent(all...)).Nice(4)
 	ticks := y.Ticks(4)
-	root := ui.Column(c).FillWidth().Gap(t.Space(2))
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 	return root.Children(func() {
-		plot(c, label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
 			g := float64(grow(area))
 			area.Draw(grid(t, ticks))
 			for i := range labels {
 				band := x.Band(i)
 				w := (band.Hi - band.Lo) / float32(len(vals))
 				for s, vs := range vals {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(fmt.Sprint(i, "/", s))
 					span := mc.Span{Lo: band.Lo + w*float32(s), Hi: band.Lo + w*float32(s+1)}
 					tip := fmt.Sprintf("%s, %s: "+o.Format, labels[i], names[s], vs[i])
-					mark(c, root, at, i, span, y.Span(0, vs[i]*g), tone(t, s), tip, comp)
+					mark(root, at, i, span, y.Span(0, vs[i]*g), tone(t, s), tip, comp)
 				}
 			}
 		})
-		legend(c, names)
+		legend(names)
 	})
 }
 
 // dots places points, sized by Size when sized.
-func dots(c *ui.Context, label string, points []Point, at *int, o LineOptions, sized bool, comp string) ui.Element {
+func dots(label string, points []Point, at *int, o LineOptions, sized bool, comp string) ui.Element {
+	c := ui.Current()
 	var names []string
 	var xs, ys []float64
 	top := 0.0
@@ -96,12 +101,13 @@ func dots(c *ui.Context, label string, points []Point, at *int, o LineOptions, s
 	x := mc.NewLinear(extent(xs...)).Nice(5)
 	y := mc.NewLinear(extent(ys...)).Nice(4)
 	ticks := y.Ticks(4)
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(style.Width(style.Fill))
 	return root.Children(func() {
-		plot(c, label, mc.Axes{Left: ticks, Bottom: x.Ticks(5)}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks(5)}, o.Height, func(area ui.Element) {
 			g := grow(area)
 			area.Draw(grid(t, ticks))
 			for i, pt := range points {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(pt.Name)
 				d := t.Space(3)
 				if sized && top > 0 {
@@ -112,9 +118,9 @@ func dots(c *ui.Context, label string, points []Point, at *int, o LineOptions, s
 				if *at >= 0 && *at != i {
 					ink = ink.Alpha(0.3)
 				}
-				b := mc.Point(c, x.At(pt.X), y.At(pt.Y), d*g, d*g).Radius(999).Focusable().Label(tip).Tooltip(tip).Transition(spring)
+				b := mc.Point(x.At(pt.X), y.At(pt.Y), d*g, d*g).Radius(999).Focusable().Label(tip).Tooltip(tip).Transition(spring)
 				if b.Hovered() || *at == i {
-					b.Border(2, t.Text.Alpha(0.6))
+					b.Border(2, style.Palette.Text.Alpha(0.6))
 				}
 				b.Background(b.AnimateColor("ink", ink, ui.Snappy))
 				if b.Clicked() {
@@ -175,7 +181,8 @@ func sprung(e ui.Element, y mc.Linear, candles []Candle) [][]float32 {
 }
 
 // spark is a tiny drawing whose hovered value tips.
-func spark(c *ui.Context, label string, vs []float64, o SparklineOptions, comp string, draw func(p *ui.Painter, r ui.Rect, ys []float32, g float32, hot int, ink ui.Color)) ui.Element {
+func spark(label string, vs []float64, o SparklineOptions, comp string, draw func(p *ui.Painter, r ui.Rect, ys []float32, g float32, hot int, ink style.Color)) ui.Element {
+	c := ui.Current()
 	if label == "" || len(vs) == 0 {
 		panic(fmt.Sprintf("chart: %s %q needs values", comp, label))
 	}
@@ -197,8 +204,9 @@ func spark(c *ui.Context, label string, vs []float64, o SparklineOptions, comp s
 	if hi == lo {
 		hi = lo + 1
 	}
-	box := ui.Box(c).Size(o.Width, o.Height).Role(ui.RoleImage).Label(label)
+	box := ui.Box().Size(o.Width, o.Height).Role(ui.RoleImage).Label(label)
 	hot := -1
+	// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
 	if x, _, over := box.PointerPosition(); over {
 		hot = min(int(x/o.Width*float32(len(vs))), len(vs)-1)
 		box.Tooltip(fmt.Sprintf(o.Format, vs[hot]))
@@ -209,7 +217,7 @@ func spark(c *ui.Context, label string, vs []float64, o SparklineOptions, comp s
 		ys[i] = float32((v - lo) / (hi - lo))
 	}
 	g := grow(box)
-	return box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) { draw(p, r, ys, g, hot, t.Accent) }))
+	return box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) { draw(p, r, ys, g, hot, style.Palette.Accent) }))
 }
 
 // values checks a value per label.

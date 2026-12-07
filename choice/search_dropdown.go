@@ -16,11 +16,12 @@ type SearchDropdownOptions struct {
 }
 
 // SearchDropdown is a select whose popup filters as you type.
-func SearchDropdown(c *ui.Context, label string, options []string, selected *string, o SearchDropdownOptions) ui.Element {
-	root := Select(c, label, SelectOptions[string]{
+func SearchDropdown(label string, options []string, selected *string, o SearchDropdownOptions) ui.Element {
+	root := Select(label, SelectOptions[string]{
 		Items: options, Selected: selected, Search: true,
 		Placeholder: o.Placeholder, Empty: o.Empty,
 	})
+	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 	if root.Changed() {
 		kit.Log("SearchDropdown", "selected", "index", slices.Index(options, *selected))
 	}

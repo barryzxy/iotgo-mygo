@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type LoadMoreOptions struct {
 }
 
 // LoadMore shows items and a button for more.
-func LoadMore(c *ui.Context, label string, shown *int, total int, item func(i int), o LoadMoreOptions) ui.Element {
+func LoadMore(label string, shown *int, total int, item func(i int), o LoadMoreOptions) ui.Element {
+	c := ui.Current()
 	if o.Step == 0 {
 		o.Step = 10
 	}
@@ -27,17 +29,22 @@ func LoadMore(c *ui.Context, label string, shown *int, total int, item func(i in
 	}
 	def(&o.More, "Show more")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1)).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Label(label)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	start := ui.Local(root, "start", func() int { return 0 })
 	return root.Children(func() {
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i := range *shown {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
-			kit.Arrive(ui.Column(c).FillWidth(), ui.Pose{Y: 6, Fade: 1}, time.Duration(min(max(i-*start, 0), 10))*40*time.Millisecond).
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(ui.Column().Style(s.Width(s.Fill)), s.Transform{Y: 6}, time.Duration(min(max(i-*start, 0), 10))*40*time.Millisecond).
 				Children(func() { item(i) })
 		}
 		if *shown < total {
 			c.Key("more")
-			if button.Outline(c, o.More).AlignSelf(ui.Center).Transition(kit.Enter).Clicked() {
+			if button.Outline(o.More).AlignSelf(s.Center).Transition(kit.Enter).Clicked() {
 				*start, *shown = *shown, min(total, *shown+o.Step)
 				root.SetChanged()
 				kit.Log("LoadMore", "more", "shown", *shown)

@@ -12,26 +12,26 @@ import (
 // the room that cannot show it. SplitLimits, SplitReset and SplitGap are
 // chained by the call site, so the face keeps only what a layout cannot:
 // the bad-value panic, and the log of a size the host was told to remember.
-func SplitPane(c *ui.Context, size *float32, first, second func()) ui.Element {
-	return pane(c, "SplitPane", size, first, second, false, false)
+func SplitPane(size *float32, first, second func()) ui.Element {
+	return pane("SplitPane", size, first, second, false, false)
 }
 
 // pane is the split behind the four faces, told apart by the axis and by
 // whether *size is read as DIPs or as a share of the room.
-func pane(c *ui.Context, name string, size *float32, first, second func(), vertical, percent bool) ui.Element {
+func pane(name string, size *float32, first, second func(), vertical, percent bool) ui.Element {
 	if size == nil || !finite(*size) || *size < 0 {
 		panic("layout: " + name + " needs a finite, non-negative size")
 	}
 	var root ui.Element
 	switch {
 	case vertical && percent:
-		root = ui.SplitVerticalPercent(c, size, first, second)
+		root = ui.SplitVerticalPercent(size, first, second)
 	case vertical:
-		root = ui.SplitVertical(c, size, first, second)
+		root = ui.SplitVertical(size, first, second)
 	case percent:
-		root = ui.SplitPercent(c, size, first, second)
+		root = ui.SplitPercent(size, first, second)
 	default:
-		root = ui.Split(c, size, first, second)
+		root = ui.Split(size, first, second)
 	}
 	return logged(root, name, size)
 }

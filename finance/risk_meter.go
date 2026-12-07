@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,8 @@ type RiskMeterOptions struct {
 }
 
 // RiskMeter marks risk one through five on a colored scale.
-func RiskMeter(c *ui.Context, level int, o RiskMeterOptions) ui.Element {
+func RiskMeter(level int, o RiskMeterOptions) ui.Element {
+	c := ui.Current()
 	if level < 1 || level > 5 {
 		panic(fmt.Sprintf("finance: RiskMeter level %d must be 1–5", level))
 	}
@@ -26,23 +28,30 @@ func RiskMeter(c *ui.Context, level int, o RiskMeterOptions) ui.Element {
 		def(&o.Levels[i], name)
 	}
 	t := c.Theme()
-	inks := [...]ui.Color{t.Success, t.Success.Mix(t.Warning, 0.5), t.Warning, t.Warning.Mix(t.Danger, 0.5), t.Danger}
+	inks := [...]s.Color{s.Palette.Success, t.Success.Mix(t.Warning, 0.5), s.Palette.Warning, t.Warning.Mix(t.Danger, 0.5), s.Palette.Danger}
 	ink := inks[level-1]
-	root := kit.Card(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-			tile(c, "shield", ink)
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				kit.Muted(c, o.Title).FontSize(t.Rem(0.75))
-				ui.Text(c, o.Levels[level-1]).Bold().FontSize(t.Rem(1.1)).FillWidth().SingleLine().ContentTransition(ui.ContentTransition{})
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+			tile("shield", ink)
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+				kit.Muted(o.Title).FontSize(t.Rem(0.75))
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Levels[level-1]).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)), s.Width(s.Fill), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 			})
-			kit.Chip(c, fmt.Sprintf(o.Of, level), ink)
+			kit.Chip(fmt.Sprintf(o.Of, level), ink)
 		})
-		scale := ui.Box(c).FillWidth().Height(t.Space(6))
+		// TODO(mygo 1.0): .Height(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		scale := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(6)))
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		at := scale.AnimateTo("level", float32(level-1), ui.Bouncy)
-		lit := make([]ui.Color, 5)
+		lit := make([]s.Color, 5)
 		for i := range lit {
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			lit[i] = scale.AnimateColor(fmt.Sprint("seg", i), t.SurfaceHover.Mix(inks[i], unit(i < level)), ui.Snappy)
 		}
 		marker := scale.AnimateColor("marker", ink, ui.Snappy)
@@ -58,9 +67,9 @@ func RiskMeter(c *ui.Context, level int, o RiskMeterOptions) ui.Element {
 			pin.MoveTo(cx-t.Space(1.25), r.Y).LineTo(cx+t.Space(1.25), r.Y).LineTo(cx, r.Y+t.Space(2)).Close()
 			p.FillPath(&pin, marker)
 		}))
-		ui.Row(c).FillWidth().Children(func() {
-			kit.Muted(c, o.Low).FontSize(t.Rem(0.75)).Grow(1)
-			kit.Muted(c, o.High).FontSize(t.Rem(0.75)).Shrink(0)
+		ui.Row().Style(s.Width(s.Fill)).Children(func() {
+			kit.Muted(o.Low).FontSize(t.Rem(0.75)).Grow(1)
+			kit.Muted(o.High).FontSize(t.Rem(0.75)).Shrink(0)
 		})
 	})
 	return root

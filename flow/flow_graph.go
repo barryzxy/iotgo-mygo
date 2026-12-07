@@ -4,7 +4,7 @@ import (
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/theme"
-	"github.com/egoist/mygo/ui"
+	"github.com/egoist/mygo/style"
 )
 
 // FlowNode is one box placed in world space.
@@ -29,7 +29,7 @@ type FlowNode struct {
 	// Subtitle is a dimmer second line drawn under the label.
 	Subtitle string
 	// Accent tints the node's fill; its zero value inherits the surface.
-	Accent ui.Color
+	Accent style.Color
 	// Fields are optional label/value rows packed under the label.
 	Fields []NodeField
 }
@@ -87,7 +87,7 @@ type NodeField struct {
 type FlowEdge struct {
 	From, To   string
 	Label      string
-	Color      ui.Color
+	Color      style.Color
 	SourcePort string
 	TargetPort string
 	Animated   bool

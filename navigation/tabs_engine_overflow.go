@@ -3,9 +3,11 @@ package navigation
 import (
 	"math"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // tabScrollState returns the shared or internal state.
 func tabScrollState(s *tabsState, cfg tabsConfig) *ui.ScrollState {
 	if cfg.scroll != nil {
@@ -15,7 +17,8 @@ func tabScrollState(s *tabsState, cfg tabsConfig) *ui.ScrollState {
 }
 
 // tabBarBand is the width a kept scrollbar needs.
-func tabBarBand(c *ui.Context) float32 {
+func tabBarBand() float32 {
+	c := ui.Current()
 	t := c.Theme()
 	if track := t.ScrollbarStyle.TrackWidth; track > 0 {
 		return track
@@ -31,22 +34,23 @@ func tabBarBand(c *ui.Context) float32 {
 }
 
 // tabViewport keeps fixed slots outside the scroll.
-func tabViewport(c *ui.Context, s *tabsState, cfg tabsConfig) ui.Element {
+func tabViewport(s *tabsState, cfg tabsConfig) ui.Element {
 	var view ui.Element
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if cfg.flow != flowScroll {
-		view = ui.Row(c.Key("viewport")).Clip()
+		view = ui.Row().Key("viewport").Style(style.Overflow(style.Clip))
 		if cfg.axis.vertical() {
 			view.Column()
 		}
 	} else if cfg.axis.vertical() {
-		view = ui.Scroll(c.Key("viewport"))
+		view = ui.ScrollView().Key("viewport")
 	} else {
-		view = ui.ScrollHorizontal(c.Key("viewport"))
+		view = ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX)).Key("viewport")
 	}
-	view.MinWidth(0).MinHeight(0).AlignItems(ui.Stretch)
+	view.MinWidth(0).MinHeight(0).AlignItems(style.Stretch)
 	// MyGo 把轨道固定在盒子下沿，滚动条会压住页签末端。
 	if cfg.flow == flowScroll && cfg.keepBars {
-		band := tabBarBand(c)
+		band := tabBarBand()
 		if cfg.axis.vertical() {
 			view.Padding(0, band, 0, 0)
 		} else {
@@ -57,7 +61,7 @@ func tabViewport(c *ui.Context, s *tabsState, cfg tabsConfig) ui.Element {
 		view.Grow(1)
 	}
 	if cfg.axis.vertical() {
-		view.AlignSelf(ui.Stretch)
+		view.AlignSelf(style.Stretch)
 	}
 	if cfg.flow == flowScroll {
 		track := tabScrollState(s, cfg)
@@ -70,6 +74,7 @@ func tabViewport(c *ui.Context, s *tabsState, cfg tabsConfig) ui.Element {
 		}
 		if !cfg.axis.vertical() {
 			view.HandleInput(func(ev ui.InputEvent) bool {
+				// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
 				if ev.Kind != ui.InputScroll || ev.DX != 0 || ev.DY == 0 || track.MaxX <= 0 {
 					return false
 				}
@@ -93,12 +98,12 @@ func tabContentBounds(list ui.Element, tabs []ui.Element) ui.Rect {
 }
 
 // tabReserveOverflow lets scroll see the Flex overflow.
-func tabReserveOverflow(c *ui.Context, list ui.Element, tabs []ui.Element, cfg tabsConfig) {
+func tabReserveOverflow(list ui.Element, tabs []ui.Element, cfg tabsConfig) {
 	if cfg.flow != flowScroll || (cfg.just != justifyFill && cfg.tabLayout == nil) {
 		return
 	}
 	bounds, content := list.LayoutBounds(), tabContentBounds(list, tabs)
-	space := ui.Box(c.Key("overflow-extent")).Shrink(0)
+	space := ui.Box().Key("overflow-extent").Style(style.NoShrink(true))
 	if cfg.axis.vertical() {
 		space.Size(0, max(0, content.H-bounds.H))
 	} else {
@@ -146,10 +151,12 @@ func tabRevealOffset(vb, tb ui.Rect, offset float32, vertical bool, limit float3
 }
 
 // tabUpdateViewport reveals only when it may help.
-func tabUpdateViewport(c *ui.Context, s *tabsState, view, list ui.Element, tabs []ui.Element, selected int, cfg tabsConfig) {
+func tabUpdateViewport(s *tabsState, view, list ui.Element, tabs []ui.Element, selected int, cfg tabsConfig) {
+	c := ui.Current()
 	lr := tabContentBounds(list, tabs)
 	track := tabScrollState(s, cfg)
 	// 滚入理由：换页、内容增删变宽、窗口缩放；视口随按钮显隐不算。
+	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
 	width, height := c.Size()
 	changed := !s.warm || s.lastSelected != selected || s.lastCount != len(tabs) ||
 		tabSizeChanged(s.lastContent, lr) || s.lastAxis != cfg.axis ||
@@ -171,6 +178,7 @@ func tabUpdateViewport(c *ui.Context, s *tabsState, view, list ui.Element, tabs 
 			}
 		}
 		// First layout changes get a follow-up frame.
+		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 		c.Invalidate()
 	}
 	s.warm, s.lastSelected, s.lastCount = true, selected, len(tabs)
@@ -184,7 +192,7 @@ func tabUpdateViewport(c *ui.Context, s *tabsState, view, list ui.Element, tabs 
 		offset, limit = track.Y, track.MaxY
 	}
 	start, end := offset > .5, offset < limit-.5
-	vertical, color, fade := cfg.axis.vertical(), c.Theme().Background, c.Theme().Space(3)
+	vertical, color, fade := cfg.axis.vertical(), style.Palette.Background, c.Theme().Space(3)
 	view.DrawOver(func(p *ui.Painter, r ui.Rect) {
 		if start {
 			box := r

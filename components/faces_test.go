@@ -7,26 +7,29 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/input"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // facesRow draws the toolbar faces in one line and returns a tester after the
 // layout settles, so both height tests read the same tree.
 func facesRow(spacing float32, s, sel *string) *ui.Tester {
-	view := func(c *ui.Context) {
+	view := func() {
+		c := ui.Current()
 		if spacing > 0 {
 			if th := *c.Theme(); th.Spacing != spacing {
 				th.Spacing = spacing
 				c.SetTheme(&th)
 			}
 		}
-		ui.Row(c).Gap(4).AlignItems(ui.Center).Children(func() {
+		ui.Row().Style(style.Gap(4), style.Align(style.Center)).Children(func() {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			input.TextInput(c.Key("face-field"), s, input.TextInputOptions{}).Label("face-field")
-			ChooseFixed[string](c, "face-list", "face-list", 120, sel,
+			ChooseFixed[string]("face-list", "face-list", 120, sel,
 				[]string{"cloud"}, func(v string) string { return v })
-			button.Button(c, "face-go", button.ButtonOptions{}).Label("face-go")
-			button.IconButton(c, "face-icon", "search", button.IconButtonOptions{}).Label("face-icon")
-			button.Button(c, "face-dense", button.ButtonOptions{Dense: true}).Label("face-dense")
+			button.Button("face-go", button.ButtonOptions{}).Label("face-go")
+			button.IconButton("face-icon", "search", button.IconButtonOptions{}).Label("face-icon")
+			button.Button("face-dense", button.ButtonOptions{Dense: true}).Label("face-dense")
 		})
 	}
 	tt := ui.NewTester(view, 900, 200)

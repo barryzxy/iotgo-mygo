@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,7 +28,8 @@ type REPLOptions struct {
 }
 
 // REPL evaluates arithmetic in a terminal with history; cue Send.
-func REPL(c *ui.Context, label string, history *[]REPLLine, draft *string, o REPLOptions) (root, send ui.Element) {
+func REPL(label string, history *[]REPLLine, draft *string, o REPLOptions) (root, send ui.Element) {
+	c := ui.Current()
 	if label == "" || history == nil || draft == nil {
 		panic(fmt.Sprintf("code: REPL %q needs a label and bound values", label))
 	}
@@ -36,35 +38,52 @@ func REPL(c *ui.Context, label string, history *[]REPLLine, draft *string, o REP
 	if o.FormatError == nil {
 		o.FormatError = func(err error) string { return "error: " + err.Error() }
 	}
-	size("REPL", &o.Height, t40(c))
+	size("REPL", &o.Height, t40())
 	t := c.Theme()
 	bg, fg := inversePair(t)
-	root = ui.Column(c).FillWidth().Radius(t.Radius).Clip().Background(bg).TextColor(fg).
-		Shadow(0, 1, 3, 0, kit.Shade(0.06)).Role(ui.RoleGroup).Label(label)
+	// TODO(mygo 1.0): .Background(bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(fg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(bg), s.TextColor(fg), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)})).Role(ui.RoleGroup).Label(label)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	pending := ui.Local(root, "pending", func() string { return "" })
 	root.Children(func() {
-		termChrome(c, label, fg)
+		termChrome(label, fg)
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("history")
-		ui.Scroll(c).FillWidth().MaxHeight(o.Height).Padding(t.Space(2), 0).Children(func() {
+		// TODO(mygo 1.0): .MaxHeight(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(o.Height), s.Padding(t.Space(2), 0)).Children(func() {
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, l := range *history {
 				c.Key(i)
-				entry := ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(t.Space(0.5), t.Space(3))
-				kit.Stagger(c, root, entry, i).Children(func() {
-					ui.Text(c, "> "+l.In).Font("monospace").FontSize(t.Rem(0.8)).TextColor(fg.Alpha(0.7)).Wrap()
-					out := ui.Text(c, "= "+l.Out).Font("monospace").FontSize(t.Rem(0.8)).Bold().Wrap()
+				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				entry := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(0.5), t.Space(3)))
+				kit.Stagger(root, entry, i).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(fg.Alpha(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text("> "+l.In).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.TextColor(fg.Alpha(0.7)))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					out := ui.Text("= "+l.Out).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold))
 					if l.Err {
-						out.TextColor(t.Danger)
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						out.TextColor(s.Palette.Danger)
 					} else {
-						out.TextColor(t.Success)
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						out.TextColor(s.Palette.Success)
 					}
 				})
 			}
 		})
 		c.Key("prompt")
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).
-			BorderWidth(1, 0, 0, 0).BorderColor(fg.Alpha(0.12)).Children(func() {
-			ui.Text(c, "›").Font("monospace").FontSize(t.Rem(0.95)).Bold().TextColor(t.Accent)
-			in := ui.TextInput(c, draft).Label(o.Placeholder).Placeholder(o.Placeholder).Font("monospace").FontSize(t.Rem(0.85)).Grow(1)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .BorderColor(fg.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.BorderColor(fg.Alpha(0.12)), s.BorderWidth(1, 0, 0, 0)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text("›").Style(s.Font("monospace"), s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			in := ui.TextInput(draft).Placeholder(o.Placeholder).Label(o.Placeholder).Style(s.Font("monospace"), s.FontSize(t.Rem(0.85)), s.Grow(1))
 			in.OnTextKey(func(k ui.TextKey) bool {
 				if k.Key == ui.KeyEnter {
 					*pending = strings.TrimSpace(k.Text())
@@ -73,13 +92,14 @@ func REPL(c *ui.Context, label string, history *[]REPLLine, draft *string, o REP
 				}
 				return false
 			})
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if in.Changed() {
 				root.SetChanged()
 			}
-			send = kit.Press(ui.ButtonBase(c).Label(o.Run).Tooltip(o.Run).Size(t.Space(7), t.Space(7)).Shrink(0).Center().Radius(999)).
+			send = kit.Press(ui.ButtonBase().Label(o.Run).Tooltip(o.Run).Size(t.Space(7), t.Space(7)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).
 				Disabled(strings.TrimSpace(*draft) == "")
-			send.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy)).TextColor(t.AccentText).
-				Children(func() { ui.Icon(c, icon.Must("corner-down-left")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
+			send.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy)).TextColor(s.Palette.AccentText).
+				Children(func() { ui.Icon(icon.Must("corner-down-left")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 		})
 	})
 	run := func(src string) {

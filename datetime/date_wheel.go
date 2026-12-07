@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/i18n"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type DateWheelOptions struct {
 }
 
 // DateWheel is day, month and year wheels that snap.
-func DateWheel(c *ui.Context, label string, date *time.Time, o DateWheelOptions) ui.Element {
+func DateWheel(label string, date *time.Time, o DateWheelOptions) ui.Element {
+	c := ui.Current()
 	if o.First == 0 && o.Last == 0 {
 		now := c.Now().Year()
 		o.First, o.Last = now-100, now+10
@@ -31,16 +33,18 @@ func DateWheel(c *ui.Context, label string, date *time.Time, o DateWheelOptions)
 		panic(fmt.Sprintf("datetime: DateWheel %q needs a date from %d to %d", label, o.First, o.Last))
 	}
 	t := c.Theme()
-	months := i18n.Months(locale(c), i18n.Abbreviated, true)
+	months := i18n.Months(locale(), i18n.Abbreviated, true)
 	d, m, y := date.Day()-1, int(date.Month())-1, date.Year()-o.First
-	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(2)).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2))).Label(label)
 	return root.Children(func() {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("day")
-		changed := choice.Wheel(c, o.Day, numbers(1, daysIn(*date)), &d).Changed()
+		changed := choice.Wheel(o.Day, numbers(1, daysIn(*date)), &d).Changed()
 		c.Key("month")
-		changed = choice.Wheel(c, o.Month, months[:], &m).Changed() || changed
+		changed = choice.Wheel(o.Month, months[:], &m).Changed() || changed
 		c.Key("year")
-		changed = choice.Wheel(c, o.Year, numbers(o.First, o.Last), &y).Changed() || changed
+		changed = choice.Wheel(o.Year, numbers(o.First, o.Last), &y).Changed() || changed
 		if changed {
 			*date = withYearMonth(date.AddDate(0, 0, d+1-date.Day()), o.First+y, time.Month(m+1))
 			root.SetChanged()

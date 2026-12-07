@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,8 @@ type LevelPickOptions struct {
 }
 
 // LevelPick is a grid of starred levels; cue Select.
-func LevelPick(c *ui.Context, levels []Level, picked *int, o LevelPickOptions) ui.Element {
+func LevelPick(levels []Level, picked *int, o LevelPickOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Levels")
 	if picked == nil || len(levels) == 0 || *picked < -1 || *picked >= len(levels) || o.Columns < 0 {
 		panic(fmt.Sprintf("game: LevelPick %q needs levels and a pick in range", o.Title))
@@ -47,15 +49,19 @@ func LevelPick(c *ui.Context, levels []Level, picked *int, o LevelPickOptions) u
 		o.Columns = 4
 	}
 	t := c.Theme()
-	root := card(c).Role(ui.RoleGroup)
+	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
-		kit.CardHead(c, "map", o.Title, func() {
-			ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
-				stars(c, 1, t.Space(3), t.Warning)
-				kit.Muted(c, fmt.Sprintf(o.Total, total, 3*len(levels))).FontSize(t.Rem(0.72)).Bold().Shrink(0)
+		kit.CardHead("map", o.Title, func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
+				stars(1, t.Space(3), s.Palette.Warning)
+				kit.Muted(fmt.Sprintf(o.Total, total, 3*len(levels))).FontSize(t.Rem(0.72)).Bold().Shrink(0)
 			})
 		})
-		grid := ui.Grid(c).Columns(o.Columns).FillWidth().Gap(t.Space(2)).Padding(t.Space(3))
+		// TODO(mygo 1.0): .Columns(o.Columns) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Columns(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		grid := ui.Box().Style(s.Columns(s.Repeat(o.Columns, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3)))
 		grid.Children(func() {
 			for i, l := range levels {
 				on := *picked == i
@@ -63,19 +69,24 @@ func LevelPick(c *ui.Context, levels []Level, picked *int, o LevelPickOptions) u
 				if l.Locked {
 					label = fmt.Sprintf(o.Locked, l.Name)
 				}
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(l.Name)
-				b := kit.Press(ui.ButtonBase(c).Label(label).AspectRatio(1).Column().Center().Gap(t.Space(1)).Radius(t.Radius * 1.2).
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(label).Style(s.AspectRatio(1), s.Direction(s.Vertical), s.Align(s.Center), s.Justify(s.Center), s.Gap(t.Space(1)), s.Radius(t.Radius*1.2)).
 					Disabled(l.Locked).Checked(on))
-				b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(0.6).Mix(t.SurfaceHover, unit(b.Hovered())).
-					Mix(t.Accent.Alpha(0.12), unit(on)), ui.Snappy))
+				b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.6).Mix(t.SurfaceHover, unit(b.Hovered())).
+					Mix(s.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
 				b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
-				kit.Stagger(c, grid, b, i).Children(func() {
+				kit.Stagger(grid, b, i).Children(func() {
 					if l.Locked {
-						glyph(c, "lock", 18).TextColor(t.TextMuted)
+						glyph("lock", 18).Style(s.TextColor(s.Palette.TextMuted))
 						return
 					}
-					ui.Text(c, l.Name).FontSize(t.Rem(1.05)).Bold().TextColor(t.Text.Mix(t.Accent, unit(on))).MaxWidth(t.Space(16)).SingleLine()
-					stars(c, l.Stars, t.Space(2.5), t.Warning)
+					// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.Accent, unit(on))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .MaxWidth(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(l.Name).Style(s.FontSize(t.Rem(1.05)), s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(t.Accent, unit(on))), s.MaxWidth(t.Space(16)), s.SingleLine(true))
+					stars(l.Stars, t.Space(2.5), s.Palette.Warning)
 				})
 				if b.Clicked() && !on && !l.Locked {
 					*picked = i

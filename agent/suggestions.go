@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type Suggestion struct {
 }
 
 // Suggestions are prompt chips; a tap fills the box.
-func Suggestions(c *ui.Context, label string, prompts []Suggestion, draft *string) ui.Element {
+func Suggestions(label string, prompts []Suggestion, draft *string) ui.Element {
+	c := ui.Current()
 	if label == "" || len(prompts) == 0 || draft == nil {
 		panic(fmt.Sprintf("agent: Suggestions %q needs a label, prompts and a draft", label))
 	}
@@ -29,21 +31,28 @@ func Suggestions(c *ui.Context, label string, prompts []Suggestion, draft *strin
 		seen[p.Text] = true
 	}
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Wrap().Gap(t.Space(2)).FocusGroup(ui.Horizontal).Role(ui.RoleGroup).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(2))).FocusGroup(ui.Horizontal).Role(ui.RoleGroup).Label(label)
 	return root.Children(func() {
 		for i, p := range prompts {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(p.Text)
 			on := *draft == p.Text
-			b := kit.Press(ui.ButtonBase(c).Label(p.Text).
-				Padding(t.Space(1.5), t.Space(3)).Radius(999).MaxWidthPercent(100).Checked(on))
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(p.Text).
+				Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999), s.MaxWidth(s.Percent(100))).Checked(on))
 			kit.Lift(b)
 			b.Border(1, b.AnimateColor("ring", t.Border.Mix(t.Accent, unit(on || b.Hovered())), ui.Snappy))
-			b.Background(b.AnimateColor("bg", t.Background.Mix(t.Accent.Alpha(0.08), unit(on)), ui.Snappy))
-			kit.Arrive(b, ui.Pose{Y: t.Space(2), Fade: 1}, time.Duration(i)*40*time.Millisecond)
+			b.Background(b.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.08), unit(on)), ui.Snappy))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(b, s.Transform{Y: t.Space(2)}, time.Duration(i)*40*time.Millisecond)
 			b.Children(func() {
-				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, icon.Must(p.Icon)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
-					ui.Text(c, p.Text).FontSize(t.Rem(0.9)).Shrink(0).MaxWidth(t.Space(44)).Wrap()
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+					ui.Icon(icon.Must(p.Icon)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .MaxWidth(t.Space(44)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(p.Text).Style(s.FontSize(t.Rem(0.9)), s.NoShrink(true), s.MaxWidth(t.Space(44)))
 				})
 			})
 			if b.Clicked() && !on {

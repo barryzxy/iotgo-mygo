@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,19 +17,27 @@ type ChecklistItem struct {
 }
 
 // Checklist fades rows in and grows their checks.
-func Checklist(c *ui.Context, items []ChecklistItem) ui.Element {
+func Checklist(items []ChecklistItem) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return ui.Column(c).FillWidth().Gap(t.Space(2)).Children(func() {
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
 		for i, item := range items {
-			row := ui.Row(c.Key(i)).Gap(t.Space(2)).AlignItems(ui.Center)
-			kit.Arrive(row, ui.Pose{Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
-				mark := ui.Column(c).Size(t.Space(5), t.Space(5)).Center().Radius(t.Space(1)).Border(1, t.Border)
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := ui.Row().Key(i).Style(s.Gap(t.Space(2)), s.Align(s.Center))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(row, s.Transform{}, time.Duration(i)*40*time.Millisecond).Children(func() {
+				// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				mark := ui.Column().Size(t.Space(5), t.Space(5)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Space(1)), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 				mark.Children(func() {
-					check := ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Success)
+					check := ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Success))
+					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 					p := check.AnimateTo("draw", unit(item.Done), ui.Snappy)
-					check.Scale(p, p).Opacity(p)
+					// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+					check.Scale(p, p).Style(ui.LiveOpacity(p))
 				})
-				ui.Text(c, item.Label)
+				ui.Text(item.Label)
 			})
 		}
 	})

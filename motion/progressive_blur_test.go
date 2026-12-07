@@ -3,15 +3,16 @@ package motion
 import (
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestProgressiveBlur(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ProgressiveBlur(c, func() {
-			ui.Box(c).FillWidth().Height(120).Background(c.Theme().Accent).Label("media")
+	tt := ui.NewTester(func() {
+		ProgressiveBlur(func() {
+			ui.Box().Style(s.Width(s.Fill), s.Height(120), s.Background(s.Palette.Accent)).Label("media")
 		}, func() {
-			ui.Text(c, "Caption")
+			ui.Text("Caption")
 		}, ProgressiveBlurOptions{})
 	}, 260, 160)
 	tt.Frame()
@@ -27,9 +28,9 @@ func TestProgressiveBlurDirections(t *testing.T) {
 	// Each edge variant must build and paint without a panic or a nil overlay.
 	for _, d := range []BlurDirection{BlurTop, BlurBottom, BlurLeft, BlurRight} {
 		dir := d
-		tt := ui.NewTester(func(c *ui.Context) {
-			ProgressiveBlur(c, func() {
-				ui.Box(c).FillWidth().Height(90).Background(c.Theme().Surface)
+		tt := ui.NewTester(func() {
+			ProgressiveBlur(func() {
+				ui.Box().Style(s.Width(s.Fill), s.Height(90), s.Background(s.Palette.Surface))
 			}, nil, ProgressiveBlurOptions{Direction: dir, Layers: 3})
 		}, 220, 120)
 		tt.Frame()

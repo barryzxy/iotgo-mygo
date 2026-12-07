@@ -5,12 +5,13 @@ import (
 	"strconv"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // narrow puts a view in a 320-DIP column.
 func narrow(view func(c *ui.Context)) func(c *ui.Context) {
-	return padded(func(c *ui.Context) { ui.Column(c).Width(320).Children(func() { view(c) }) })
+	return padded(func() { ui.Column().Style(s.Width(320)).Children(func() { view() }) })
 }
 
 func TestKeysStayInside(t *testing.T) {
@@ -19,17 +20,19 @@ func TestKeysStayInside(t *testing.T) {
 			t.Errorf("a key escaped its component: %v", r)
 		}
 	}()
-	ui.Render(func(c *ui.Context) {
-		ui.Column(c).Children(func() {
+	ui.Render(func() {
+		c := ui.Current()
+		ui.Column().Children(func() {
 			for i := range 2 {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				Providers(c, []string{"Google"}, new(string), ProvidersOptions{})
-				ui.Text(c, "Footer")
+				Providers([]string{"Google"}, new(string), ProvidersOptions{})
+				ui.Text("Footer")
 			}
 			for i := range 2 {
 				c.Key(10 + i)
-				SignUp(c, &SignUpValue{}, SignUpOptions{})
-				ui.Text(c, "Footer")
+				SignUp(&SignUpValue{}, SignUpOptions{})
+				ui.Text("Footer")
 			}
 		})
 	}, 600, 1200, 1)
@@ -37,7 +40,7 @@ func TestKeysStayInside(t *testing.T) {
 
 func TestUsageHugeValues(t *testing.T) {
 	r := []Resource{{Name: "Storage", Unit: "GB", Used: math.MaxFloat64, Limit: math.MaxFloat64}}
-	tt := ui.NewTester(narrow(func(c *ui.Context) { Usage(c, r, UsageOptions{}) }), 500, 400)
+	tt := ui.NewTester(narrow(func() { Usage(r, UsageOptions{}) }), 500, 400)
 	settles(t, tt)
 	if name, ok := tt.Find("Storage"); !ok || name.W < 40 {
 		t.Errorf("the resource name shrank away: %+v", name)
@@ -47,21 +50,21 @@ func TestUsageHugeValues(t *testing.T) {
 	if !ok || v.X+v.W > 330.5 {
 		t.Errorf("value %v spans to %.1f past the 330 card edge", ok, v.X+v.W)
 	}
-	panics(t, `Usage "Storage" percent overflows`, func(c *ui.Context) {
-		Usage(c, []Resource{{Name: "Storage", Unit: "GB", Used: 1e308, Limit: 1}}, UsageOptions{})
+	panics(t, `Usage "Storage" percent overflows`, func() {
+		Usage([]Resource{{Name: "Storage", Unit: "GB", Used: 1e308, Limit: 1}}, UsageOptions{})
 	})
 }
 
 func TestLongMetaLeavesActions(t *testing.T) {
 	long := "October 21, 2026 at 10:45 AM"
 	sessions := []Session{{ID: "a", Device: "iPad Air", Location: "Seattle, WA", Last: long}}
-	tt := ui.NewTester(narrow(func(c *ui.Context) { Sessions(c, &sessions, SessionsOptions{}) }), 500, 400)
+	tt := ui.NewTester(narrow(func() { Sessions(&sessions, SessionsOptions{}) }), 500, 400)
 	settles(t, tt)
 	clear(t, tt, long, "Sign out iPad Air")
 
 	created := "Created " + long
 	keys := []APIKey{{ID: "s", Name: "Staging", Prefix: "ck_test_", Secret: "2", Created: created}}
-	tt = ui.NewTester(narrow(func(c *ui.Context) { APIKeys(c, &keys, APIKeysOptions{}) }), 500, 400)
+	tt = ui.NewTester(narrow(func() { APIKeys(&keys, APIKeysOptions{}) }), 500, 400)
 	settles(t, tt)
 	clear(t, tt, created, "Copy Staging")
 }
@@ -82,7 +85,7 @@ func clear(t *testing.T, tt *ui.Tester, text, action string) {
 func TestPlanBorderAnimates(t *testing.T) {
 	current, change := false, false
 	plan := Plan{Name: "Studio", Price: "$24"}
-	tt := ui.NewTester(padded(func(c *ui.Context) { PlanCard(c, plan, current, &change, PlanCardOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { PlanCard(plan, current, &change, PlanCardOptions{}) }), 500, 400)
 	settles(t, tt)
 	current = true
 	tt.Frame()

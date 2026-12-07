@@ -8,13 +8,14 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 var quick = ui.Animation{Duration: 120 * time.Millisecond}
 
 // look is a tone's color and Lucide icon.
-func look(t *ui.Theme, tone Tone) (ui.Color, string) {
+func look(t *ui.Theme, tone Tone) (s.Color, string) {
 	switch tone {
 	case ToneInfo:
 		return t.Accent, "info"
@@ -45,46 +46,56 @@ func fraction(component string, v float64) float32 {
 }
 
 // button is a quiet action button that presses in.
-func button(c *ui.Context, label string, primary bool) ui.Element {
+func button(label string, primary bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := ui.ButtonBase(c).Label(label).Padding(t.Space(1.5), t.Space(3)).Radius(t.Radius)
-	bg, fg := t.Surface, t.Text
+	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := ui.ButtonBase().Label(label).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))
+	bg, fg := s.Palette.Surface, s.Palette.Text
+	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	switch {
 	case primary && b.Pressed():
-		bg, fg = t.AccentPressed, t.AccentText
+		bg, fg = s.Palette.AccentPressed, s.Palette.AccentText
 	case primary && b.Hovered():
-		bg, fg = t.AccentHover, t.AccentText
+		bg, fg = s.Palette.AccentHover, s.Palette.AccentText
 	case primary:
-		bg, fg = t.Accent, t.AccentText
+		bg, fg = s.Palette.Accent, s.Palette.AccentText
 	case b.Pressed():
-		bg = t.SurfacePressed
+		bg = s.Palette.SurfacePressed
 	case b.Hovered():
-		bg = t.SurfaceHover
+		bg = s.Palette.SurfaceHover
 	}
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	b.Background(b.AnimateColor("bg", bg, quick)).TextColor(fg)
 	if !primary {
-		b.Border(1, t.Border)
+		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+		b.Border(1, s.Palette.Border)
 	}
-	return kit.Press(b).Children(func() { ui.Text(c, label).SingleLine() })
+	return kit.Press(b).Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 }
 
 // closer is a small cross button.
-func closer(c *ui.Context, label string) ui.Element { return cross(c, ui.ButtonBase(c).Label(label)) }
+func closer(label string) ui.Element { return cross(ui.ButtonBase().Label(label)) }
 
 // cross styles b as a small cross button.
-func cross(c *ui.Context, b ui.Element) ui.Element {
+func cross(b ui.Element) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b.Size(t.Space(7), t.Space(7)).Radius(t.Radius).TextColor(t.TextMuted)
-	bg := ui.Color{}
+	b.Size(t.Space(7), t.Space(7)).Radius(t.Radius).TextColor(s.Palette.TextMuted)
+	bg := s.Color{}
 	if b.Hovered() {
-		bg = t.Text.Alpha(0.08)
+		bg = s.Palette.Text.Alpha(0.08)
 	}
 	b.Background(b.AnimateColor("bg", bg, quick))
-	return kit.Press(b).Children(func() { ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx) })
+	return kit.Press(b).Children(func() { ui.Icon(icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx) })
 }
 
 // once reports true on e's first build only.
 func once(e ui.Element) bool {
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	seen := ui.Local(e, "crychic.seen", func() bool { return false })
 	first := !*seen
 	*seen = true
@@ -92,10 +103,11 @@ func once(e ui.Element) bool {
 }
 
 // sheen paints a skeleton block with a band sweeping by.
-func sheen(c *ui.Context, e ui.Element, radius float32) ui.Element {
+func sheen(e ui.Element, radius float32) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	base := t.Text.Alpha(0.07)
-	shine := t.Text.Alpha(0.13)
+	base := s.Palette.Text.Alpha(0.07)
+	shine := s.Palette.Text.Alpha(0.13)
 	return e.Role(ui.RoleNone).Draw(func(p *ui.Painter, r ui.Rect) {
 		p.AnimationFrame()
 		w, view := t.Space(60), p.Visible()

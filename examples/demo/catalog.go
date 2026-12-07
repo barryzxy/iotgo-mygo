@@ -10,6 +10,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -116,7 +117,8 @@ var kindBadge = map[string]struct {
 }
 
 // catalogPage 是目录页：搜索时列出命中，否则列出选中包，都没选就看包的规模。
-func (a *App) catalogPage(c *ui.Context) {
+func (a *App) catalogPage() {
+	c := ui.Current()
 	t := c.Theme()
 	q := strings.TrimSpace(a.query)
 	var list []entry
@@ -133,18 +135,19 @@ func (a *App) catalogPage(c *ui.Context) {
 	case a.nav > 0 && a.nav <= len(a.pkgs):
 		list = byPkg[a.pkgs[a.nav-1]]
 	}
-	ui.Column(c).Grow(1).MinHeight(0).Children(func() {
-		layout.PageHeader(c, "符号目录", layout.PageHeaderOptions{
+	ui.Column().Style(style.Grow(1), style.MinHeight(0)).Children(func() {
+		layout.PageHeader("符号目录", layout.PageHeaderOptions{
 			Subtitle: a.catalogHint(q, len(list)),
 		}).Shrink(0)
-		layout.ScrollArea(c, layout.ScrollAreaOptions{}, func() {
-			ui.Column(c).FillWidth().Gap(t.Space(1)).Children(func() {
+		layout.ScrollArea(layout.ScrollAreaOptions{}, func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1))).Children(func() {
 				if q == "" && a.nav == 0 {
-					a.pkgOverview(c)
+					a.pkgOverview()
 					return
 				}
 				for _, e := range list {
-					a.catalogRow(c, e, q)
+					a.catalogRow(e, q)
 				}
 			})
 		}).Grow(1).MinHeight(0)
@@ -169,43 +172,55 @@ func hits(e entry, q string) bool {
 }
 
 // pkgOverview 列出每个包的规模，顺带说明四类条目各是什么。
-func (a *App) pkgOverview(c *ui.Context) {
+func (a *App) pkgOverview() {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).FillWidth().Gap(t.Space(2)).Children(func() {
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 		for _, k := range []string{"C", "F", "T", "K"} {
-			display.Badge(c, kindBadge[k].text, display.BadgeOptions{Variant: kindBadge[k].variant})
+			display.Badge(kindBadge[k].text, display.BadgeOptions{Variant: kindBadge[k].variant})
 		}
 	})
+	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for _, p := range a.pkgs {
 		counts := pkgKinds[p]
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(2)).
-			Border(1, t.Border).Radius(t.Radius).Background(t.Surface).Children(func() {
-			display.Tag(c, p, display.TagOptions{Icon: pkgIcons[p]})
-			kit.Muted(c, fmt.Sprintf("组件 %d · 函数 %d · 类型 %d · 常量 %d",
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(1), t.Space(2)), style.BorderWidth(1), style.BorderColor(style.Palette.
+			Border), style.Radius(t.Radius), style.Background(style.Palette.
+			Surface)).Children(func() {
+			display.Tag(p, display.TagOptions{Icon: pkgIcons[p]})
+			kit.Muted(fmt.Sprintf("组件 %d · 函数 %d · 类型 %d · 常量 %d",
 				counts["C"], counts["F"], counts["T"], counts["K"])).FontSize(t.Rem(0.85))
 		})
 	}
 }
 
 // catalogRow 是一行符号：类别角标、名字（命中处加粗）、签名与说明。
-func (a *App) catalogRow(c *ui.Context, e entry, q string) {
+func (a *App) catalogRow(e entry, q string) {
+	c := ui.Current()
 	t := c.Theme()
 	meta := kindBadge[e.kind]
-	ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(t.Space(1.5), t.Space(2)).
-		Border(1, t.Border).Radius(t.Radius).Background(t.Surface).Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			display.Badge(c, meta.text, display.BadgeOptions{Variant: meta.variant})
+	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(0.5)), style.Padding(t.Space(1.5), t.Space(2)), style.BorderWidth(1), style.BorderColor(style.Palette.
+		Border), style.Radius(t.Radius), style.Background(style.Palette.
+		Surface)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+			display.Badge(meta.text, display.BadgeOptions{Variant: meta.variant})
 			lo, hi := kit.IndexFold(e.name, q)
-			ui.RichText(c, kit.Marked(t, e.name, lo, hi)...).Font(theme.MonoFont()).
-				FontSize(t.Rem(0.92)).Grow(1).MinWidth(0).SingleLine()
-			kit.Muted(c, e.pkg).FontSize(t.Rem(0.8))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.92)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Spans(kit.Marked(t, e.name, lo, hi)).Style(style.Font(theme.MonoFont()), style.FontSize(t.Rem(0.92)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+			kit.Muted(e.pkg).FontSize(t.Rem(0.8))
 		})
 		if e.detail != "" {
-			ui.Text(c, e.detail).Font(theme.MonoFont()).FontSize(t.Rem(0.78)).
-				TextColor(t.TextMuted).Wrap()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(e.detail).Style(style.Font(theme.MonoFont()), style.FontSize(t.Rem(0.78)), style.TextColor(style.Palette.
+				TextMuted))
 		}
 		if e.doc != "" {
-			kit.Muted(c, e.doc).FontSize(t.Rem(0.82)).Wrap()
+			kit.Muted(e.doc).FontSize(t.Rem(0.82)).Wrap()
 		}
 	})
 }

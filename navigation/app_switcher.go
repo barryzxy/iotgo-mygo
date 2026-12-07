@@ -7,11 +7,13 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // AppSwitcher opens a grid of apps from an icon button.
-func AppSwitcher(c *ui.Context, label string, apps []NavItem, picked *int, open *bool) ui.Element {
+func AppSwitcher(label string, apps []NavItem, picked *int, open *bool) ui.Element {
+	c := ui.Current()
 	if label == "" || len(apps) == 0 || picked == nil || open == nil || *picked < -1 || *picked >= len(apps) {
 		panic(fmt.Sprintf("navigation: AppSwitcher %q needs apps, a pick or -1, and open", label))
 	}
@@ -22,26 +24,32 @@ func AppSwitcher(c *ui.Context, label string, apps []NavItem, picked *int, open 
 		icon.Must(a.Icon)
 	}
 	t := c.Theme()
-	root := ui.Box(c).AlignSelf(ui.Start)
+	root := ui.Box().Style(s.AlignSelf(s.Start))
 	was, shown := *open, *picked
 	root.Children(func() {
-		trigger := kit.Press(ui.ButtonBase(c).Label(label).Tooltip(label).Size(t.Space(9), t.Space(9)).Center().Radius(t.Radius)).Expanded(*open)
-		trigger.Background(trigger.AnimateColor("bg", t.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
-			ui.Icon(c, icon.Must("grid-3x3")).Size(theme.IconSizePx, theme.IconSizePx)
+		trigger := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Size(t.Space(9), t.Space(9)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).Expanded(*open)
+		trigger.Background(trigger.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
+			ui.Icon(icon.Must("grid-3x3")).Size(theme.IconSizePx, theme.IconSizePx)
 		})
-		popup(c, trigger, open, func() {
-			ui.Grid(c).Columns(3).Gap(t.Space(1)).Children(func() {
+		popup(trigger, open, func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Style(s.Columns(s.Repeat(3, s.Fr(1))), s.Gap(t.Space(1))).Children(func() {
 				for i, a := range apps {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(i)
-					tile := kit.Press(ui.ButtonBase(c).Label(a.Label).Width(t.Space(22)).Padding(t.Space(2)).Radius(t.Radius).Checked(i == shown))
-					bg := t.SurfaceHover.Alpha(unit(tile.Hovered()))
+					// TODO(mygo 1.0): .Width(t.Space(22)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					tile := kit.Press(ui.ButtonBase().Label(a.Label).Style(s.Width(t.Space(22)), s.Padding(t.Space(2)), s.Radius(t.Radius)).Checked(i == shown))
+					bg := s.Palette.SurfaceHover.Alpha(unit(tile.Hovered()))
 					if i == shown {
-						bg = t.Accent.Alpha(0.12)
+						bg = s.Palette.Accent.Alpha(0.12)
 					}
 					tile.Background(tile.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
-						ui.Column(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-							ui.Icon(c, icon.Must(a.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
-							ui.Text(c, a.Label).FontSize(t.Rem(0.8)).SingleLine()
+						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+							ui.Icon(icon.Must(a.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(a.Label).Style(s.FontSize(t.Rem(0.8)), s.SingleLine(true))
 						})
 					})
 					if kit.Clicked(tile, sound.Select) {

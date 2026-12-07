@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -40,7 +41,8 @@ type branch struct {
 }
 
 // rows builds list as indented rows under parent.
-func (b branch) rows(c *ui.Context, list []Node, parent string, depth int) {
+func (b branch) rows(list []Node, parent string, depth int) {
+	c := ui.Current()
 	t := c.Theme()
 	back, forth := ui.KeyLeft, ui.KeyRight
 	turn := float32(90)
@@ -52,20 +54,21 @@ func (b branch) rows(c *ui.Context, list []Node, parent string, depth int) {
 		if parent != "" {
 			path = parent + "/" + n.Label
 		}
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(path)
 		folder, open := n.Children != nil, b.open[path]
-		r := kit.Press(ui.ButtonBase(c).Label(n.Label).FillWidth().Radius(t.Radius)).Transition(kit.Enter)
+		r := kit.Press(ui.ButtonBase().Label(n.Label).Style(s.Width(s.Fill), s.Radius(t.Radius))).Transition(kit.Enter)
 		if folder {
 			r.Expanded(open)
 		} else {
 			r.Checked(path == *b.chosen)
 		}
-		bg := t.SurfaceHover.Alpha(0)
+		bg := s.Palette.SurfaceHover.Alpha(0)
 		switch {
 		case path == *b.chosen:
-			bg = t.Accent.Alpha(0.12)
+			bg = s.Palette.Accent.Alpha(0.12)
 		case r.Hovered():
-			bg = t.SurfaceHover
+			bg = s.Palette.SurfaceHover
 		}
 		toggle := func(to bool) {
 			if folder && to != open {
@@ -82,18 +85,22 @@ func (b branch) rows(c *ui.Context, list []Node, parent string, depth int) {
 			toggle(false)
 		}
 		r.Background(r.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
-			ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2), t.Space(1.5), t.Space(2)+float32(depth)*t.Space(4)).
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2), t.Space(1.5), t.Space(2)+float32(depth)*t.Space(4))).
 				Children(func() {
-					arrow := ui.Box(c).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0)
+					arrow := ui.Box().Size(theme.IconSizePx, theme.IconSizePx).Style(s.NoShrink(true))
 					if folder {
+						// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+						// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 						arrow.Rotate(turn * arrow.AnimateTo("turn", unit(open), ui.Snappy)).Children(func() {
-							ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
+							ui.Icon(icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
 						})
 					}
 					if b.glyph != nil {
-						ui.Icon(c, icon.Must(b.glyph(n, open))).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+						ui.Icon(icon.Must(b.glyph(n, open))).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 					}
-					ui.Text(c, n.Label).SingleLine()
+					ui.Text(n.Label).Style(s.SingleLine(true))
 				})
 		})
 		if r.Clicked() {
@@ -107,22 +114,25 @@ func (b branch) rows(c *ui.Context, list []Node, parent string, depth int) {
 			}
 		}
 		if folder && b.open[path] {
-			b.rows(c, n.Children, path, depth+1)
+			b.rows(n.Children, path, depth+1)
 		}
 	}
 }
 
 // tree lays nodes out as indented rows.
-func tree(c *ui.Context, component, label string, list []Node, chosen *string, open map[string]bool, glyph func(Node, bool) string, cue sound.Cue) ui.Element {
+func tree(component, label string, list []Node, chosen *string, open map[string]bool, glyph func(Node, bool) string, cue sound.Cue) ui.Element {
+	c := ui.Current()
 	if label == "" || len(list) == 0 || chosen == nil || open == nil {
 		panic(fmt.Sprintf("navigation: %s needs a label, nodes, a choice and an open set", component))
 	}
 	nodes(component, list)
 	t := c.Theme()
-	root := ui.Column(c).Width(t.Space(64)).Gap(t.Space(0.5)).FocusGroup(ui.Vertical).Label(label)
+	// TODO(mygo 1.0): .Width(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(t.Space(64)), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical).Label(label)
 	changed := false
 	root.Children(func() {
-		branch{component, &changed, open, chosen, glyph, cue}.rows(c, list, "", 0)
+		branch{component, &changed, open, chosen, glyph, cue}.rows(list, "", 0)
 	})
 	if changed {
 		root.SetChanged()

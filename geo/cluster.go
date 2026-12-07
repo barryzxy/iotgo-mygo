@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,8 @@ import (
 type ClusterOptions struct{ Label, More string }
 
 // Cluster is grouped pins with their count.
-func Cluster(c *ui.Context, count int, o ClusterOptions) ui.Element {
+func Cluster(count int, o ClusterOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Label, "%d places")
 	def(&o.More, "999+")
 	if count < 2 {
@@ -29,15 +31,16 @@ func Cluster(c *ui.Context, count int, o ClusterOptions) ui.Element {
 	if count > 999 {
 		text = o.More
 	}
-	root := ui.Box(c).Size(t.Space(size+6), t.Space(size+6)).Shrink(0).Center().Role(ui.RoleGroup).Label(fmt.Sprintf(o.Label, count))
-	kit.Arrive(root, ui.Pose{Scale: 0.4, Fade: 1}, 0)
+	root := ui.Box().Size(t.Space(size+6), t.Space(size+6)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center)).Role(ui.RoleGroup).Label(fmt.Sprintf(o.Label, count))
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Scale: 0.4}, 0)
 	root.Draw(func(p *ui.Painter, r ui.Rect) {
 		var ring ui.Path
-		p.FillPath(ring.Circle(r.X+r.W/2, r.Y+r.H/2, r.W/2), t.Accent.Alpha(0.18))
+		p.FillPath(ring.Circle(r.X+r.W/2, r.Y+r.H/2, r.W/2), s.Palette.Accent.Alpha(0.18))
 	})
 	return root.Children(func() {
-		ui.Box(c).Size(t.Space(size), t.Space(size)).Center().Radius(999).Background(t.Accent).Border(2, t.Background).Children(func() {
-			kit.Numeric(c, text).FontSize(t.Rem(0.62 + size*0.012)).Bold().TextColor(t.AccentText).Shrink(0).MaxWidth(t.Space(size - 2)).SingleLine()
+		ui.Box().Size(t.Space(size), t.Space(size)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.BorderWidth(2), s.BorderColor(s.Palette.Background)).Children(func() {
+			kit.Numeric(text).FontSize(t.Rem(0.62 + size*0.012)).Bold().TextColor(s.Palette.AccentText).Shrink(0).MaxWidth(t.Space(size - 2)).SingleLine()
 		})
 	})
 }

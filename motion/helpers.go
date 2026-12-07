@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,10 +21,11 @@ func replay(d time.Duration, ease ui.Easing) []ui.Keyframe {
 var forever = ui.KeyframeOptions{Repeat: ui.RepeatForever}
 
 // still reports that the desktop asks for less motion.
-func still(c *ui.Context) bool { return c.Preferences().ReduceMotion }
+func still() bool { c := ui.Current(); return c.Preferences().ReduceMotion }
 
 // onChange plays frames whenever run leaves its first value.
 func onChange(e ui.Element, run uint64, frames []ui.Keyframe) float32 {
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	first := ui.Local(e, "crychic.first", func() uint64 { return run })
 	moved := ui.Local(e, "crychic.moved", func() bool { return false })
 	if run != *first {
@@ -104,14 +106,16 @@ type glyph struct {
 }
 
 // letters lays out bold headline text letter by letter.
-func letters(c *ui.Context, text string) (gs []glyph, w, h float32) {
+func letters(text string) (gs []glyph, w, h float32) {
+	c := ui.Current()
 	t := c.Theme()
 	runes := []rune(text)
 	for i, r := range runes {
-		x, _ := c.MeasureText(0, ui.Span{Text: string(runes[:i]), Size: t.Rem(1.5), Weight: 700})
-		gs = append(gs, glyph{ui.Span{Text: string(r), Size: t.Rem(1.5), Weight: 700, Color: t.Text}, x})
+		// TODO(mygo 1.0): c.MeasureText is gone: lay the text out with ui.ShapeText, or its spans with ui.ShapeRichText, and read its Width and Height
+		x, _ := c.MeasureText(0, ui.Span{Text: string(runes[:i]), Style: style.Of(style.FontSize(t.Rem(1.5)), style.FontWeight(700))})
+		gs = append(gs, glyph{ui.Span{Text: string(r), Style: style.Of(style.FontSize(t.Rem(1.5)), style.FontWeight(700), style.TextColor(style.Palette.Text))}, x})
 	}
-	w, h = c.MeasureText(0, ui.Span{Text: text, Size: t.Rem(1.5), Weight: 700})
+	w, h = c.MeasureText(0, ui.Span{Text: text, Style: style.Of(style.FontSize(t.Rem(1.5)), style.FontWeight(700))})
 	return gs, w, h
 }
 
@@ -124,23 +128,28 @@ func along(b ui.Rect, vertical bool) float32 {
 }
 
 // marquee loops copies of content enough to fill the view.
-func marquee(c *ui.Context, vertical bool, v float32, content func()) ui.Element {
+func marquee(vertical bool, v float32, content func()) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	gap := t.Space(8)
-	root := ui.Box(c)
+	root := ui.Box()
 	if vertical {
+		// TODO(mygo 1.0): .ClipY is an attribute now: put s.ClipY(…) in the element's Style, given a signal or a function of the state
 		root.ClipY()
 	} else {
+		// TODO(mygo 1.0): .ClipX is an attribute now: put s.ClipX(…) in the element's Style, given a signal or a function of the state
 		root.ClipX()
 	}
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	offset := ui.Local(root, "offset", func() float32 { return 0 })
 	last := ui.Local(root, "last", func() time.Time { return time.Time{} })
 	cycle := ui.Local(root, "cycle", func() float32 { return 0 })
-	paused := root.Hovered() || still(c)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+	paused := root.Hovered() || still()
 	return root.Children(func() {
-		track := ui.Row(c)
+		track := ui.Row()
 		if vertical {
-			track = ui.Column(c)
+			track = ui.Column()
 		}
 		used := []float32{*cycle, along(root.LayoutBounds(), vertical)}
 		n := 2
@@ -148,9 +157,12 @@ func marquee(c *ui.Context, vertical bool, v float32, content func()) ui.Element
 			n = max(2, int(math.Ceil(float64(used[1]/used[0])))+1)
 		}
 		var one ui.Element
-		track.Gap(gap).AlignSelf(ui.Start).Shrink(0).Children(func() {
+		// TODO(mygo 1.0): .Shrink is an attribute now: put s.Shrink(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
+		track.Gap(gap).AlignSelf(style.Start).Shrink(0).Children(func() {
 			for i := range n {
-				b := ui.Box(c.Key(i)).Children(content)
+				b := ui.Box().Key(i).Children(content)
 				if i == 0 {
 					one = b
 				}
@@ -160,9 +172,10 @@ func marquee(c *ui.Context, vertical bool, v float32, content func()) ui.Element
 			return []float32{along(one.LayoutBounds(), vertical) + gap, along(root.LayoutBounds(), vertical)}
 		}
 		*cycle = read()[0]
-		kit.Settle(c, track, used, read)
+		kit.Settle(track, used, read)
 		now := c.Now()
 		if used[0] > gap {
+			// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md
 			if !paused && !last.IsZero() {
 				*offset += v * float32(now.Sub(*last).Seconds())
 			}
@@ -172,10 +185,12 @@ func marquee(c *ui.Context, vertical bool, v float32, content func()) ui.Element
 			*last = time.Time{}
 		} else {
 			*last = now
+			// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
 			c.AnimationFrame()
 		}
 		switch {
 		case vertical:
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			track.Translate(0, -*offset)
 		case c.Direction() == ui.RightToLeft:
 			track.Translate(*offset, 0)

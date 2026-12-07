@@ -12,6 +12,7 @@ import (
 	"time"
 
 	pele "github.com/Broderick-Westrope/pele-go"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,11 +21,12 @@ const flow = "flowchart LR\n  accTitle: Order flow\n  Cart[Cart] --> Pay{Paid?}\
 
 // show opens a window holding one Mermaid of *src.
 func show(src *string, o MermaidOptions, w int, theme *ui.Theme) *ui.Tester {
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		if theme != nil {
 			*theme = *c.Theme()
 		}
-		Mermaid(c, *src, o)
+		Mermaid(*src, o)
 	}, w, 400)
 	tt.Advance(time.Second)
 	return tt
@@ -49,9 +51,10 @@ func picture(t *testing.T, tt *ui.Tester, name string) ui.Rect {
 	return info.Bounds
 }
 
-func at(img *image.RGBA, x, y float32) ui.Color {
+func at(img *image.RGBA, x, y float32) style.Color {
 	c := img.RGBAAt(int(x), int(y))
-	return ui.Color{R: c.R, G: c.G, B: c.B, A: c.A}
+	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
+	return style.Color{R: c.R, G: c.G, B: c.B, A: c.A}
 }
 
 // spots finds where Pele's SVG puts each node and arrowhead.
@@ -91,7 +94,7 @@ func TestMermaidDrawsWherePeleDraws(t *testing.T) {
 		t.Fatalf("picture %+v, want Pele's width %v at the corner", box, w)
 	}
 	img := tt.Image()
-	for id, fill := range map[string]ui.Color{"Cart": theme.Surface, "Pay": theme.Surface, "Ship": ui.Hex("#00aa77")} {
+	for id, fill := range map[string]style.Color{"Cart": theme.Surface, "Pay": theme.Surface, "Ship": style.Hex("#00aa77")} {
 		spot := nodes[id]
 		if got := at(img, spot[0], spot[1]-14); got != fill {
 			t.Errorf("node %s draws %+v, want %+v", id, got, fill)
@@ -140,7 +143,7 @@ func TestMermaidFitsItsWidth(t *testing.T) {
 		t.Fatalf("picture %+v, want 260 x %v of a scene %v wide", box, want, w)
 	}
 	k := 260 / w
-	if got := at(tt.Image(), nodes["Ship"][0]*k, (nodes["Ship"][1]-14)*k); got != ui.Hex("#00aa77") {
+	if got := at(tt.Image(), nodes["Ship"][0]*k, (nodes["Ship"][1]-14)*k); got != style.Hex("#00aa77") {
 		t.Errorf("shrunk node draws %+v", got)
 	}
 }

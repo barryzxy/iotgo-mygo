@@ -4,19 +4,24 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // MessageTime shows a message's time on hover.
-func MessageTime(c *ui.Context, at time.Time, content func()) ui.Element {
+func MessageTime(at time.Time, content func()) ui.Element {
+	c := ui.Current()
 	if at.IsZero() || content == nil {
 		panic("chat: MessageTime needs a time and content")
 	}
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.End)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.End))
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	show := root.AnimateTo("show", unit(root.Hovered()), ui.Snappy)
 	return root.Children(func() {
 		content()
-		kit.Muted(c, when(c, at)).FontSize(t.Rem(0.75)).Shrink(0).Opacity(show)
+		kit.Muted(when(at)).FontSize(t.Rem(0.75)).Shrink(0).Style(ui.LiveOpacity(show))
 	})
 }

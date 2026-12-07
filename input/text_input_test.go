@@ -11,12 +11,13 @@ import (
 // rather than dying on a wrapper.
 func TestTextInputIsTheEditableNode(t *testing.T) {
 	value, submitted := "", 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		field := TextInput(c, &value, TextInputOptions{Placeholder: "name@example.com"}).
-			Label("Email").Password()
-		if field.Submitted() {
+	tt := ui.NewTester(func() {
+		field := TextInput(&value, TextInputOptions{Placeholder: "name@example.com"}).
+			Password(true).Label("Email")
+		// TODO(mygo 1.0): this handler changes submitted, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		field.OnSubmit(func() {
 			submitted++
-		}
+		})
 	}, 400, 240)
 	info, ok := tt.Access("Email")
 	if !ok {
@@ -43,8 +44,8 @@ func TestTextInputIsTheEditableNode(t *testing.T) {
 // still lands on the node and the text still gets through.
 func TestTextInputLeadingIcon(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		TextInput(c, &value, TextInputOptions{Placeholder: "Search", LeadingIcon: "search"}).Label("Search")
+	tt := ui.NewTester(func() {
+		TextInput(&value, TextInputOptions{Placeholder: "Search", LeadingIcon: "search"}).Label("Search")
 	}, 400, 240)
 	info, ok := tt.Access("Search")
 	if !ok {

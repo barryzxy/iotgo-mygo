@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -21,7 +22,8 @@ type VennOptions struct {
 }
 
 // Venn overlaps 2 or 3 sets with region counts.
-func Venn(c *ui.Context, label string, sets []string, counts []float64, at *int, o VennOptions) ui.Element {
+func Venn(label string, sets []string, counts []float64, at *int, o VennOptions) ui.Element {
+	c := ui.Current()
 	named("Venn", label, sets)
 	masks := map[int][]int{2: {1, 2, 3}, 3: {1, 2, 4, 3, 5, 6, 7}}[len(sets)]
 	if masks == nil || len(counts) != len(masks) {
@@ -71,7 +73,8 @@ func Venn(c *ui.Context, label string, sets []string, counts []float64, at *int,
 		}
 		return ix, iy
 	}
-	root := ui.Column(c).Gap(t.Space(3)).AlignItems(ui.Center)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Gap(t.Space(3)), style.Align(style.Center))
 	return root.Children(func() {
 		wheel{label: label, comp: "Venn", n: len(masks), size: size,
 			hit: func(x, y, g float32) int {
@@ -105,20 +108,23 @@ func Venn(c *ui.Context, label string, sets []string, counts []float64, at *int,
 					p.StrokePath(circle, width, ink)
 				}
 			},
-		}.build(c, root, at, func() {
+		}.build(root, at, func() {
 			g := grow(root)
 			for i, m := range masks {
 				x, y := spot(m)
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				ui.Row(c).Absolute().Left(size/2+x).Top(size/2+y).Size(0, 0).AlignItems(ui.Center).Children(func() {
-					ui.Column(c).Width(0).AlignItems(ui.Center).Children(func() {
-						kit.Numeric(c, fmt.Sprintf(o.Format, counts[i])).NoWrap().Bold().FontSize(t.Rem(0.85)).Opacity(g).
+				// TODO(mygo 1.0): .Left(size/2 + x) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Top(size/2 + y) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Position(style.Absolute), style.Left(size/2+x), style.Top(size/2+y), style.Align(style.Center)).Size(0, 0).Children(func() {
+					ui.Column().Style(style.Width(0), style.Align(style.Center)).Children(func() {
+						kit.Numeric(fmt.Sprintf(o.Format, counts[i])).NoWrap().Bold().FontSize(t.Rem(0.85)).Style(ui.LiveOpacity(g)).
 							ContentTransition(ui.ContentTransition{Numeric: true})
 					})
 				})
 			}
 		})
-		legend(c, sets)
+		legend(sets)
 
 	})
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type CategorizeOptions struct {
 }
 
 // Categorize picks a transaction's category from chips; cue Select.
-func Categorize(c *ui.Context, transaction Transaction, categories []string, selected *int, currency string, o CategorizeOptions) ui.Element {
+func Categorize(transaction Transaction, categories []string, selected *int, currency string, o CategorizeOptions) ui.Element {
+	c := ui.Current()
 	if transaction.Merchant == "" || len(categories) == 0 || selected == nil || *selected < -1 || *selected >= len(categories) || currency == "" {
 		panic("finance: Categorize needs a merchant, categories, a selection and a currency")
 	}
@@ -35,24 +37,32 @@ func Categorize(c *ui.Context, transaction Transaction, categories []string, sel
 		transaction.Category = categories[*selected]
 	}
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		ui.Column(c).FillWidth().Padding(t.Space(1), t.Space(3)).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			txRow(c, transaction, currency)
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(3)), s.BorderColor(s.Palette.Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
+			txRow(transaction, currency)
 		})
-		ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Children(func() {
-			kit.Muted(c, o.Title).FontSize(t.Rem(0.75)).Bold()
-			chips := ui.Row(c).FillWidth().Wrap().Gap(t.Space(1.5))
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3))).Children(func() {
+			kit.Muted(o.Title).FontSize(t.Rem(0.75)).Bold()
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			chips := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5)))
 			chips.Children(func() {
 				for i, name := range categories {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(name)
 					on := i == *selected
-					b := kit.Press(ui.ButtonBase(c).Label(name).Radius(999).Border(1, t.Border).Checked(on))
-					b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy)).
+					b := kit.Press(ui.ButtonBase().Label(name).Style(s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Checked(on))
+					b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy)).
 						TextColor(b.AnimateColor("ink", t.Text.Mix(t.AccentText, unit(on)), ui.Snappy))
-					kit.Stagger(c, chips, b, i).Children(func() {
-						ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(3)).Children(func() {
+					kit.Stagger(chips, b, i).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(3))).Children(func() {
 							glyph := "tag"
 							if len(o.Icons) > 0 {
 								glyph = o.Icons[i]
@@ -60,8 +70,10 @@ func Categorize(c *ui.Context, transaction Transaction, categories []string, sel
 							if on {
 								glyph = "check"
 							}
-							ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).ContentTransition(ui.ContentTransition{})
-							ui.Text(c, name).FontSize(t.Rem(0.8)).Bold().Shrink(0).MaxWidth(t.Space(44)).Wrap()
+							ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).ContentTransition(ui.ContentTransition{})
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .MaxWidth(t.Space(44)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(44)))
 						})
 					})
 					if b.Clicked() && !on {

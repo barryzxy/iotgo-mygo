@@ -26,8 +26,8 @@ func typeInto(t *testing.T, tt *ui.Tester, name string) {
 
 func TestNumberInputTyping(t *testing.T) {
 	port := 502.0
-	tt := ui.NewTester(func(c *ui.Context) {
-		NumberInput(c, "Port", &port, NumberInputOptions{Min: 1, Max: 65535, Step: 1})
+	tt := ui.NewTester(func() {
+		NumberInput("Port", &port, NumberInputOptions{Min: 1, Max: 65535, Step: 1})
 	}, 300, 200)
 	before := baseline()
 	typeInto(t, tt, "Port")
@@ -44,8 +44,9 @@ func TestNumberInputTyping(t *testing.T) {
 
 func TestNumberInputArrows(t *testing.T) {
 	slave, changes := 1.0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if NumberInput(c, "Slave", &slave, NumberInputOptions{Min: 1, Max: 3, Step: 1}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if NumberInput("Slave", &slave, NumberInputOptions{Min: 1, Max: 3, Step: 1}).Changed() {
 			changes++
 		}
 	}, 300, 200)
@@ -73,8 +74,8 @@ func TestNumberInputArrows(t *testing.T) {
 
 func TestNumberInputKeepsFractionalSteps(t *testing.T) {
 	scale := 0.1
-	tt := ui.NewTester(func(c *ui.Context) {
-		NumberInput(c, "Scale", &scale, NumberInputOptions{Min: -1, Max: 1, Step: 0.1})
+	tt := ui.NewTester(func() {
+		NumberInput("Scale", &scale, NumberInputOptions{Min: -1, Max: 1, Step: 0.1})
 	}, 300, 200)
 	for range 3 {
 		if err := tt.Click("Increase Scale"); err != nil {
@@ -88,8 +89,8 @@ func TestNumberInputKeepsFractionalSteps(t *testing.T) {
 
 func TestNumberInputTakesWhatTheAppSets(t *testing.T) {
 	days := 7.0
-	tt := ui.NewTester(func(c *ui.Context) {
-		NumberInput(c, "Days", &days, NumberInputOptions{Min: 0, Max: 3650, Step: 1})
+	tt := ui.NewTester(func() {
+		NumberInput("Days", &days, NumberInputOptions{Min: 0, Max: 3650, Step: 1})
 	}, 300, 200)
 	typeInto(t, tt, "Days")
 	tt.Type("99")
@@ -108,8 +109,8 @@ func TestNumberInputSuffixKeepsTheNumberAlone(t *testing.T) {
 	// still shows the number on its own, the arrow still steps it, and a digit
 	// typed next to the unit still parses as a number.
 	ms := 5000.0
-	tt := ui.NewTester(func(c *ui.Context) {
-		NumberInput(c, "Timeout", &ms, NumberInputOptions{Min: 0, Max: 60000, Step: 100, Suffix: "ms"})
+	tt := ui.NewTester(func() {
+		NumberInput("Timeout", &ms, NumberInputOptions{Min: 0, Max: 60000, Step: 100, Suffix: "ms"})
 	}, 300, 200)
 	if got := shown(t, tt, "Timeout"); got != "5000" {
 		t.Fatalf("the unit came into the field's own text: %q", got)
@@ -129,9 +130,9 @@ func TestNumberInputSuffixKeepsTheNumberAlone(t *testing.T) {
 
 func TestNumberInputPutsADraftBackOnBlur(t *testing.T) {
 	days := 7.0
-	tt := ui.NewTester(func(c *ui.Context) {
-		NumberInput(c, "Days", &days, NumberInputOptions{Min: 0, Max: 3650, Step: 1})
-		NumberInput(c, "Other", new(float64), NumberInputOptions{Max: 9})
+	tt := ui.NewTester(func() {
+		NumberInput("Days", &days, NumberInputOptions{Min: 0, Max: 3650, Step: 1})
+		NumberInput("Other", new(float64), NumberInputOptions{Max: 9})
 	}, 300, 300)
 	typeInto(t, tt, "Days")
 	tt.Type("x")
@@ -146,8 +147,8 @@ func TestNumberInputPutsADraftBackOnBlur(t *testing.T) {
 }
 
 func TestNumberInputNoStepper(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		NumberInput(c, "Width", new(float64), NumberInputOptions{NoStepper: true, Max: 100})
+	tt := ui.NewTester(func() {
+		NumberInput("Width", new(float64), NumberInputOptions{NoStepper: true, Max: 100})
 	}, 300, 200)
 	if _, ok := tt.AccessByRole(ui.RoleButton, "Increase Width"); ok {
 		t.Error("NoStepper still drew the arrows")
@@ -156,14 +157,14 @@ func TestNumberInputNoStepper(t *testing.T) {
 
 func TestNumberInputPanics(t *testing.T) {
 	panics(t, "NumberInput value", func() {
-		ui.Render(func(c *ui.Context) { NumberInput(c, "n", nil, NumberInputOptions{}) }, 10, 10, 1)
+		ui.Render(func() { NumberInput("n", nil, NumberInputOptions{}) }, 10, 10, 1)
 	})
 	panics(t, "NumberInput bounds", func() {
 		n := 5.0
-		ui.Render(func(c *ui.Context) { NumberInput(c, "n", &n, NumberInputOptions{Min: 9, Max: 1}) }, 10, 10, 1)
+		ui.Render(func() { NumberInput("n", &n, NumberInputOptions{Min: 9, Max: 1}) }, 10, 10, 1)
 	})
 	panics(t, "NumberInput step", func() {
 		n := 5.0
-		ui.Render(func(c *ui.Context) { NumberInput(c, "n", &n, NumberInputOptions{Step: -1}) }, 10, 10, 1)
+		ui.Render(func() { NumberInput("n", &n, NumberInputOptions{Step: -1}) }, 10, 10, 1)
 	})
 }

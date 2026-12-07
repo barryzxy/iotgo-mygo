@@ -20,12 +20,14 @@ const holdWindow = 5 * time.Second
 // armedAt 指向调用方结构体里的时间而不是元素，控件才能跨帧记住自己是否已武装；
 // disabled 与 busy 直接透传——干不成的动作压根不该被武装，否则一次注定被拒绝的
 // 点击会启动一场完不成的确认。tip 是可选提示，用来解释为何禁用或将会做什么。
-func HoldDanger(c *ui.Context, key, label, armedLabel string, armedAt *time.Time, disabled, busy bool, tip string) bool {
+func HoldDanger(key, label, armedLabel string, armedAt *time.Time, disabled, busy bool, tip string) bool {
+	c := ui.Current()
 	now := c.Now()
 	if !armedAt.IsZero() && now.Sub(*armedAt) >= holdWindow {
 		*armedAt = time.Time{}
 	}
 	if armedAt.IsZero() {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		b := button.LoadingButton(c.Key(key), label, busy, button.LoadingButtonOptions{Variant: button.ButtonSolid})
 		b.Disabled(disabled || busy)
 		b.Tooltip(tip)

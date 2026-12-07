@@ -2,20 +2,24 @@ package chat
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // DayDivider is a day label between two lines; fades in.
-func DayDivider(c *ui.Context, label string) ui.Element {
+func DayDivider(label string) ui.Element {
+	c := ui.Current()
 	if label == "" {
 		panic("chat: DayDivider needs a label")
 	}
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center)
-	kit.Arrive(root, ui.Pose{Fade: 1}, 0)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center))
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{}, 0)
 	return root.Children(func() {
-		ui.Box(c).Grow(1).Height(1).Background(t.Border)
-		kit.Muted(c, label).FontSize(t.Rem(0.8)).Bold().SingleLine()
-		ui.Box(c).Grow(1).Height(1).Background(t.Border)
+		ui.Box().Style(s.Grow(1), s.Height(1), s.Background(s.Palette.Border))
+		kit.Muted(label).FontSize(t.Rem(0.8)).Bold().SingleLine()
+		ui.Box().Style(s.Grow(1), s.Height(1), s.Background(s.Palette.Border))
 	})
 }

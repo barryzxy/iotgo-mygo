@@ -13,9 +13,9 @@ import (
 func TestFormCard(t *testing.T) {
 	var saved, cancelled int
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		_, submit, cancel := FormCard(c, "Account", FormCardOptions{Description: "Your details"}, func() {
-			ui.Text(c, "body")
+	tt := ui.NewTester(func() {
+		_, submit, cancel := FormCard("Account", FormCardOptions{Description: "Your details"}, func() {
+			ui.Text("body")
 		})
 		if submit.Clicked() {
 			saved++
@@ -36,12 +36,12 @@ func TestFormCard(t *testing.T) {
 		t.Errorf("saved %d, cancelled %d", saved, cancelled)
 	}
 	cues(t, before, sound.Tap, sound.Tap)
-	panics(t, "nil content", func() { render(func(c *ui.Context) { FormCard(c, "A", FormCardOptions{}, nil) }) })
+	panics(t, "nil content", func() { render(func() { FormCard("A", FormCardOptions{}, nil) }) })
 }
 
 func TestFormSection(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		FormSection(c, "Billing", FormSectionOptions{Description: "Where we send invoices"}, func() { ui.Text(c, "body") })
+	tt := ui.NewTester(func() {
+		FormSection("Billing", FormSectionOptions{Description: "Where we send invoices"}, func() { ui.Text("body") })
 	}, 400, 200)
 	if !tt.FramePending() {
 		t.Error("section did not fade in")
@@ -50,12 +50,12 @@ func TestFormSection(t *testing.T) {
 	if find(t, tt, "Where we send invoices").Y >= find(t, tt, "body").Y {
 		t.Error("description not above the fields")
 	}
-	panics(t, "empty title", func() { render(func(c *ui.Context) { FormSection(c, "", FormSectionOptions{}, func() {}) }) })
+	panics(t, "empty title", func() { render(func() { FormSection("", FormSectionOptions{}, func() {}) }) })
 }
 
 func TestFormRowStacksWhenNarrow(t *testing.T) {
-	view := func(c *ui.Context) {
-		FormRow(c, []func(){func() { ui.Text(c, "first") }, func() { ui.Text(c, "last") }})
+	view := func() {
+		FormRow([]func(){func() { ui.Text("first") }, func() { ui.Text("last") }})
 	}
 	wide := ui.NewTester(view, 800, 200)
 	wide.Advance(time.Second)
@@ -67,14 +67,15 @@ func TestFormRowStacksWhenNarrow(t *testing.T) {
 	if a, b := find(t, narrow, "first"), find(t, narrow, "last"); a.Y >= b.Y {
 		t.Errorf("narrow: %v and %v not stacked", a, b)
 	}
-	panics(t, "no fields", func() { render(func(c *ui.Context) { FormRow(c, nil) }) })
+	panics(t, "no fields", func() { render(func() { FormRow(nil) }) })
 }
 
 func TestFieldGroup(t *testing.T) {
 	var name, problem string
-	tt := ui.NewTester(func(c *ui.Context) {
-		FieldGroup(c, "Name", FieldGroupOptions{Help: "As on your card", Error: problem}, func() {
-			ui.TextInput(c, &name)
+	tt := ui.NewTester(func() {
+		FieldGroup("Name", FieldGroupOptions{Help: "As on your card", Error: problem}, func() {
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep name in a *ui.Signal and pass it
+			ui.TextInput(&name)
 		})
 	}, 400, 200)
 	find(t, tt, "As on your card")
@@ -94,7 +95,7 @@ func TestFieldGroup(t *testing.T) {
 	if !slices.ContainsFunc(frames, func(h uint64) bool { return h != shot(tt) }) {
 		t.Error("error did not shake")
 	}
-	panics(t, "nil control", func() { render(func(c *ui.Context) { FieldGroup(c, "A", FieldGroupOptions{}, nil) }) })
+	panics(t, "nil control", func() { render(func() { FieldGroup("A", FieldGroupOptions{}, nil) }) })
 }
 
 // shot hashes the last frame.
@@ -106,11 +107,12 @@ func shot(tt *ui.Tester) uint64 {
 
 func TestFieldsetDisablesItsFields(t *testing.T) {
 	off, clicks := true, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		Fieldset(c, "Shipping", FieldsetOptions{Disabled: off}, func() {
-			if ui.Button(c, "Inside").Clicked() {
+	tt := ui.NewTester(func() {
+		Fieldset("Shipping", FieldsetOptions{Disabled: off}, func() {
+			// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			ui.Button("Inside").OnClick(func() {
 				clicks++
-			}
+			})
 		})
 	}, 400, 200)
 	find(t, tt, "Shipping")
@@ -126,7 +128,7 @@ func TestFieldsetDisablesItsFields(t *testing.T) {
 
 func TestStepHeader(t *testing.T) {
 	at := 0
-	tt := ui.NewTester(func(c *ui.Context) { StepHeader(c, []string{"Cart", "Address", "Pay"}, at) }, 500, 100)
+	tt := ui.NewTester(func() { StepHeader([]string{"Cart", "Address", "Pay"}, at) }, 500, 100)
 	find(t, tt, "1")
 	find(t, tt, "Pay")
 	settles(t, tt, "StepHeader")
@@ -139,13 +141,16 @@ func TestStepHeader(t *testing.T) {
 	if tt.HasText("1") {
 		t.Error("finished step still numbered; want a check")
 	}
-	panics(t, "step past the end", func() { render(func(c *ui.Context) { StepHeader(c, []string{"A"}, 1) }) })
+	panics(t, "step past the end", func() { render(func() { StepHeader([]string{"A"}, 1) }) })
 }
 
 func TestFieldGroupShakesOnFirstError(t *testing.T) {
 	var name string
-	tt := ui.NewTester(func(c *ui.Context) {
-		FieldGroup(c, "Name", FieldGroupOptions{Error: "Required"}, func() { ui.TextInput(c, &name) })
+	tt := ui.NewTester(func() {
+		FieldGroup("Name", FieldGroupOptions{Error: "Required"}, func() {
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep name in a *ui.Signal and pass it
+			ui.TextInput(&name)
+		})
 	}, 400, 200)
 	var frames []uint64
 	for range 15 {

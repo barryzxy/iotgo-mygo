@@ -5,12 +5,13 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // within builds view in a fixed-width column.
 func within(w float32, view func(c *ui.Context)) func(c *ui.Context) {
-	return func(c *ui.Context) { ui.Column(c).Width(w).Children(func() { view(c) }) }
+	return func() { ui.Column().Style(s.Width(w)).Children(func() { view() }) }
 }
 
 func TestBlogMetaFits(t *testing.T) {
@@ -18,8 +19,8 @@ func TestBlogMetaFits(t *testing.T) {
 		Date: time.Date(2026, 10, 14, 9, 0, 0, 0, time.UTC)}
 	long := "Monday, January 2, 2006 at 15:04:05 MST"
 	opened := ""
-	tt := ui.NewTester(within(320, func(c *ui.Context) {
-		BlogList(c, []Post{p}, &opened, BlogListOptions{PostWords: PostWords{Date: long}})
+	tt := ui.NewTester(within(320, func() {
+		BlogList([]Post{p}, &opened, BlogListOptions{PostWords: PostWords{Date: long}})
 	}), 320, 400)
 	settles(t, tt)
 	inside(t, "read time", rectOf(t, tt, "8 min read"), 0, 320)
@@ -32,8 +33,8 @@ func TestContactSendFits(t *testing.T) {
 	var form ContactForm
 	sent := false
 	label := "Send your inquiry to the Glaze studio support team"
-	tt := ui.NewTester(within(480, func(c *ui.Context) {
-		ContactSection(c, nil, &form, &sent, ContactSectionOptions{Send: label})
+	tt := ui.NewTester(within(480, func() {
+		ContactSection(nil, &form, &sent, ContactSectionOptions{Send: label})
 	}), 480, 600)
 	settles(t, tt)
 	b, name := rectOf(t, tt, label), rectOf(t, tt, "Your name")
@@ -43,7 +44,7 @@ func TestContactSendFits(t *testing.T) {
 
 func TestPromoCopiedFollowsCode(t *testing.T) {
 	code := "SPRING20"
-	tt := ui.NewTester(padded(func(c *ui.Context) { PromoBanner(c, "Spring sale", code, PromoBannerOptions{}) }), 520, 300)
+	tt := ui.NewTester(padded(func() { PromoBanner("Spring sale", code, PromoBannerOptions{}) }), 520, 300)
 	settles(t, tt)
 	click(t, tt, "Copy code SPRING20")
 	code = "SUMMER30"
@@ -54,8 +55,8 @@ func TestPromoCopiedFollowsCode(t *testing.T) {
 }
 
 func TestRoadmapVotes(t *testing.T) {
-	tt := ui.NewTester(within(520, func(c *ui.Context) {
-		PublicRoadmap(c, []RoadItem{{Title: "Splits", Votes: 1}, {Title: "Sync", Stage: RoadBuilding, Votes: math.MaxInt},
+	tt := ui.NewTester(within(520, func() {
+		PublicRoadmap([]RoadItem{{Title: "Splits", Votes: 1}, {Title: "Sync", Stage: RoadBuilding, Votes: math.MaxInt},
 			{Title: "Tags", Stage: RoadShipped}}, PublicRoadmapOptions{Vote: "%d voto", Votes: "%d votos"})
 	}), 520, 600)
 	settles(t, tt)
@@ -78,8 +79,8 @@ func TestStaggerDelays(t *testing.T) {
 		what, probe string
 		view        func(c *ui.Context)
 	}{
-		{"HowItWorks", "Book the kiln", func(c *ui.Context) { HowItWorks(c, steps, HowItWorksOptions{}) }},
-		{"Changelog", "Card payments retry", func(c *ui.Context) { Changelog(c, rels, ChangelogOptions{}) }},
+		{"HowItWorks", "Book the kiln", func() { HowItWorks(steps, HowItWorksOptions{}) }},
+		{"Changelog", "Card payments retry", func() { Changelog(rels, ChangelogOptions{}) }},
 	} {
 		st := ui.NewTester(within(520, c.view), 520, 600)
 		settles(t, st)
@@ -103,8 +104,9 @@ func TestStaggerDelays(t *testing.T) {
 
 func TestCareersReportsOnlyChanges(t *testing.T) {
 	roles, opened, team, changes := testRoles(), "", "", 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Careers(c, roles, &opened, CareersOptions{Team: &team}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Careers(roles, &opened, CareersOptions{Team: &team}).Changed() {
 			changes++
 		}
 	}), 480, 700)
@@ -130,8 +132,8 @@ func TestLongReadAndVersionFit(t *testing.T) {
 		Date: time.Date(2026, 10, 14, 9, 0, 0, 0, time.UTC)}
 	read := "Approximate reading time: about %d minutes"
 	opened := ""
-	tt := ui.NewTester(within(320, func(c *ui.Context) {
-		BlogList(c, []Post{p}, &opened, BlogListOptions{PostWords: PostWords{Read: read}})
+	tt := ui.NewTester(within(320, func() {
+		BlogList([]Post{p}, &opened, BlogListOptions{PostWords: PostWords{Read: read}})
 	}), 320, 400)
 	settles(t, tt)
 	r, d := rectOf(t, tt, "Approximate reading time: about 8 minutes"), rectOf(t, tt, "Oct 14, 2026")
@@ -140,7 +142,7 @@ func TestLongReadAndVersionFit(t *testing.T) {
 	}
 	rel := Release{Version: "2026.10.0-rc.1+build.12345", Title: "Co-op billing", Date: p.Date,
 		Changes: []Change{{Kind: 0, Text: "Split one kiln bill across members"}}}
-	tt = ui.NewTester(within(320, func(c *ui.Context) { Changelog(c, []Release{rel}, ChangelogOptions{}) }), 320, 500)
+	tt = ui.NewTester(within(320, func() { Changelog([]Release{rel}, ChangelogOptions{}) }), 320, 500)
 	settles(t, tt)
 	v, h := rectOf(t, tt, rel.Version), rectOf(t, tt, rel.Title)
 	if v.X+v.W > h.X {

@@ -11,7 +11,7 @@ import (
 
 func TestDocTOCMarkerStaysInside(t *testing.T) {
 	items, active := outline(), 4
-	tt := ui.NewTester(padded(func(c *ui.Context) { DocTOC(c, items, &active, DocTOCOptions{}) }), 400, 400)
+	tt := ui.NewTester(padded(func() { DocTOC(items, &active, DocTOCOptions{}) }), 400, 400)
 	settles(t, tt)
 	items, active = items[:2], 1
 	tt.Frame()
@@ -33,7 +33,7 @@ func TestDocTOCMarkerStaysInside(t *testing.T) {
 
 func TestMarkdownBodyKeepsFocus(t *testing.T) {
 	title := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { Markdown(c, "```go\nvar a = 1\n```", MarkdownOptions{Title: title}) }), 480, 400)
+	tt := ui.NewTester(padded(func() { Markdown("```go\nvar a = 1\n```", MarkdownOptions{Title: title}) }), 480, 400)
 	settles(t, tt)
 	click(t, tt, "Copy")
 	title = "README.md"
@@ -41,13 +41,13 @@ func TestMarkdownBodyKeepsFocus(t *testing.T) {
 	if !tt.Focused("Copy code") {
 		t.Error("the code copy button lost focus when the bar appeared")
 	}
-	panics(t, `"README.md" needs text`, func(c *ui.Context) { Markdown(c, " ", MarkdownOptions{Title: "README.md"}) })
+	panics(t, `"README.md" needs text`, func() { Markdown(" ", MarkdownOptions{Title: "README.md"}) })
 }
 
 func TestDocCodeTabsCopyFollowsSample(t *testing.T) {
 	samples := []CodeSample{{Name: "Go", Lang: "go", Code: "var a = 1"}, {Name: "JS", Lang: "javascript", Code: "let a = 1"}}
 	picked := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) { DocCodeTabs(c, samples, &picked, DocCodeTabsOptions{}) }), 520, 300)
+	tt := ui.NewTester(padded(func() { DocCodeTabs(samples, &picked, DocCodeTabsOptions{}) }), 520, 300)
 	settles(t, tt)
 	click(t, tt, "Copy code")
 	click(t, tt, "JS")
@@ -68,8 +68,8 @@ func TestDocCodeTabsCopyFollowsSample(t *testing.T) {
 }
 
 func TestCompoundCopyFits(t *testing.T) {
-	tt := ui.NewTester(within(320, func(c *ui.Context) {
-		ReadingTime(c, 1611, ReadingTimeOptions{Progress: 0.4, Read: "Approximate reading time %d minutes", Left: "About %d minutes still to go"})
+	tt := ui.NewTester(within(320, func() {
+		ReadingTime(1611, ReadingTimeOptions{Progress: 0.4, Read: "Approximate reading time %d minutes", Left: "About %d minutes still to go"})
 	}), 480, 200)
 	settles(t, tt)
 	// A 480 window, so overflow past 320 is not clipped.
@@ -77,7 +77,7 @@ func TestCompoundCopyFits(t *testing.T) {
 	inside(t, "left", rectOf(t, tt, "About 5 minutes still to go"), 0, 320)
 	vote := Unrated
 	o := WasHelpfulOptions{Yes: "Yes, it answered my question", No: "No, something is missing here"}
-	tt = ui.NewTester(within(320, func(c *ui.Context) { WasHelpful(c, &vote, o) }), 480, 400)
+	tt = ui.NewTester(within(320, func() { WasHelpful(&vote, o) }), 480, 400)
 	settles(t, tt)
 	// Card padding is 16 DIPs.
 	inside(t, "yes", rectOf(t, tt, o.Yes), 0, 320-16)

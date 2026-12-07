@@ -3,19 +3,20 @@ package color
 import (
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestPaletteGrowsLightToDark(t *testing.T) {
-	base := ui.RGB(40, 110, 220)
+	base := s.RGB(40, 110, 220)
 	var shades []string
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		_, ch, h := oklch(base)
 		shades = shades[:0]
 		for i := range 5 {
-			shades = append(shades, hexOf(ui.Oklch(float32(0.95-0.7*float64(i)/4), float32(ch), float32(h)).SRGB()))
+			shades = append(shades, hexOf(s.Oklch(float32(0.95-0.7*float64(i)/4), float32(ch), float32(h)).SRGB()))
 		}
-		Palette(c, base, PaletteOptions{Steps: 5})
+		Palette(base, PaletteOptions{Steps: 5})
 	}, 600, 120)
 	if !tt.FramePending() {
 		t.Error("steps did not grow in")
@@ -28,18 +29,18 @@ func TestPaletteGrowsLightToDark(t *testing.T) {
 	if a, _ := parseHex(shades[0]); luminance(a) < 0.7 {
 		t.Errorf("lightest %s is dark", shades[0])
 	}
-	panics(t, "one step", func() { render(func(c *ui.Context) { Palette(c, base, PaletteOptions{Steps: 1}) }) })
+	panics(t, "one step", func() { render(func() { Palette(base, PaletteOptions{Steps: 1}) }) })
 }
 
 func TestContrastMarks(t *testing.T) {
-	fg, bg := ui.RGB(118, 118, 118), ui.RGB(255, 255, 255)
-	tt := ui.NewTester(func(c *ui.Context) { Contrast(c, fg, bg, ContrastOptions{}) }, 500, 200)
+	fg, bg := s.RGB(118, 118, 118), s.RGB(255, 255, 255)
+	tt := ui.NewTester(func() { Contrast(fg, bg, ContrastOptions{}) }, 500, 200)
 	if !tt.HasText("4.54:1") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 	find(t, tt, "AA passes")
 	find(t, tt, "AAA fails")
-	fg = ui.RGB(0, 0, 0)
+	fg = s.RGB(0, 0, 0)
 	tt.Frame()
 	settles(t, tt, "Contrast")
 	if !tt.HasText("21.00:1") {
@@ -49,28 +50,28 @@ func TestContrastMarks(t *testing.T) {
 }
 
 func TestColorNameNearest(t *testing.T) {
-	names := []NamedColor{{"Red", ui.RGB(255, 0, 0)}, {"Green", ui.RGB(0, 128, 0)}, {"Blue", ui.RGB(0, 0, 255)}}
-	value := ui.RGB(240, 20, 30)
-	tt := ui.NewTester(func(c *ui.Context) { ColorName(c, value, names) }, 400, 100)
+	names := []NamedColor{{"Red", s.RGB(255, 0, 0)}, {"Green", s.RGB(0, 128, 0)}, {"Blue", s.RGB(0, 0, 255)}}
+	value := s.RGB(240, 20, 30)
+	tt := ui.NewTester(func() { ColorName(value, names) }, 400, 100)
 	if !tt.HasText("Red") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
-	value = ui.RGB(20, 150, 40)
+	value = s.RGB(20, 150, 40)
 	tt.Frame()
 	if !tt.HasText("Green") || !tt.FramePending() {
 		t.Errorf("after change %q, fading %v", tt.Texts(), tt.FramePending())
 	}
-	panics(t, "no names", func() { render(func(c *ui.Context) { ColorName(c, value, nil) }) })
+	panics(t, "no names", func() { render(func() { ColorName(value, nil) }) })
 }
 
 func TestBeforeAfter(t *testing.T) {
-	after := ui.RGB(0, 0, 255)
-	tt := ui.NewTester(func(c *ui.Context) { BeforeAfter(c, ui.RGB(255, 0, 0), after, BeforeAfterOptions{}) }, 400, 200)
+	after := s.RGB(0, 0, 255)
+	tt := ui.NewTester(func() { BeforeAfter(s.RGB(255, 0, 0), after, BeforeAfterOptions{}) }, 400, 200)
 	settles(t, tt, "BeforeAfter")
 	if !tt.HasText("Before") || !tt.HasText("#FF0000") || !tt.HasText("#0000FF") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
-	after = ui.RGB(0, 200, 0)
+	after = s.RGB(0, 200, 0)
 	tt.Frame()
 	if !tt.FramePending() || !tt.HasText("#00C800") {
 		t.Errorf("after did not animate: %q", tt.Texts())
@@ -79,11 +80,11 @@ func TestBeforeAfter(t *testing.T) {
 
 func TestThemePreviewFollowsTheme(t *testing.T) {
 	th := ui.LightTheme()
-	tt := ui.NewTester(func(c *ui.Context) { ThemePreview(c, "Preview", th) }, 400, 300)
+	tt := ui.NewTester(func() { ThemePreview("Preview", th) }, 400, 300)
 	r := find(t, tt, "Preview")
-	px := func() ui.Color {
+	px := func() s.Color {
 		p := tt.Image().RGBAAt(int(r.X+r.W-8), int(r.Y+r.H-8))
-		return ui.RGB(p.R, p.G, p.B)
+		return s.RGB(p.R, p.G, p.B)
 	}
 	if !close(px(), th.Background) {
 		t.Fatalf("light corner %v, want %v", px(), th.Background)
@@ -100,8 +101,8 @@ func TestThemePreviewFollowsTheme(t *testing.T) {
 }
 
 func TestColorBlindRows(t *testing.T) {
-	red := ui.RGB(255, 0, 0)
-	tt := ui.NewTester(func(c *ui.Context) { ColorBlind(c, []ui.Color{red}, ColorBlindOptions{}) }, 500, 300)
+	red := s.RGB(255, 0, 0)
+	tt := ui.NewTester(func() { ColorBlind([]s.Color{red}, ColorBlindOptions{}) }, 500, 300)
 	settles(t, tt, "ColorBlind")
 	for k, name := range []string{"Protan", "Deutan", "Tritan"} {
 		find(t, tt, name)
@@ -110,5 +111,5 @@ func TestColorBlindRows(t *testing.T) {
 	if hexOf(seen(red, 0)) == hexOf(red) {
 		t.Error("protan red looks unchanged")
 	}
-	panics(t, "no colors", func() { render(func(c *ui.Context) { ColorBlind(c, nil, ColorBlindOptions{}) }) })
+	panics(t, "no colors", func() { render(func() { ColorBlind(nil, ColorBlindOptions{}) }) })
 }

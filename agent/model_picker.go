@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type Model struct {
 }
 
 // ModelPicker lists models with speed and cost tags.
-func ModelPicker(c *ui.Context, label string, models []Model, selected *int) ui.Element {
+func ModelPicker(label string, models []Model, selected *int) ui.Element {
+	c := ui.Current()
 	if label == "" || len(models) == 0 || selected == nil || *selected < -1 || *selected >= len(models) {
 		panic(fmt.Sprintf("agent: ModelPicker %q needs a label, models and a choice or -1", label))
 	}
@@ -30,41 +32,50 @@ func ModelPicker(c *ui.Context, label string, models []Model, selected *int) ui.
 		seen[m.Name] = true
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(t.Space(1)).Radius(t.Radius).Background(t.Background).
-		Border(1, t.Border).FocusGroup(ui.Vertical).Role(ui.RoleList).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border)).FocusGroup(ui.Vertical).Role(ui.RoleList).Label(label)
 	return root.Children(func() {
 		for i, m := range models {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(m.Name)
 			on := i == *selected
-			b := kit.Press(ui.ButtonBase(c).Label(m.Name).Row().FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).
-				Padding(t.Space(2), t.Space(2.5)).Radius(t.Radius).Checked(on))
-			kit.Arrive(b, ui.Pose{Y: t.Space(1.5), Fade: 1}, time.Duration(i)*30*time.Millisecond)
-			bg := t.SurfaceHover.Alpha(unit(b.Hovered()))
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(m.Name).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(2.5)), s.Radius(t.Radius)).Checked(on))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(b, s.Transform{Y: t.Space(1.5)}, time.Duration(i)*30*time.Millisecond)
+			bg := s.Palette.SurfaceHover.Alpha(unit(b.Hovered()))
 			if on {
-				bg = t.Accent.Alpha(0.1)
+				bg = s.Palette.Accent.Alpha(0.1)
 			}
 			b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
-				ink := t.TextMuted
+				ink := s.Palette.TextMuted
 				if on {
-					ink = t.Accent
+					ink = s.Palette.Accent
 				}
-				modelTile(c, m.Provider, ink, t.Space(8))
-				ui.Column(c).Grow(1).Gap(t.Space(0.5)).Children(func() {
-					ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-						ui.Text(c, m.Name).Bold().SingleLine()
+				modelTile(m.Provider, ink, t.Space(8))
+				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Grow(1), s.Gap(t.Space(0.5))).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+						ui.Text(m.Name).Style(s.FontWeight(s.Bold), s.SingleLine(true))
 						if m.Speed != "" {
-							tag(c, m.Speed)
+							tag(m.Speed)
 						}
 						if m.Cost != "" {
-							tag(c, m.Cost)
+							tag(m.Cost)
 						}
 					})
 					if m.Description != "" {
-						kit.Muted(c, m.Description).FontSize(t.Rem(0.8)).SingleLine()
+						kit.Muted(m.Description).FontSize(t.Rem(0.8)).SingleLine()
 					}
 				})
-				check := ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
-				check.Opacity(check.AnimateTo("on", unit(on), ui.Snappy))
+				check := ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent))
+				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+				check.Style(ui.LiveOpacity(check.AnimateTo("on", unit(on), ui.Snappy)))
 			})
 			if b.Clicked() && !on {
 				*selected = i
@@ -77,13 +88,15 @@ func ModelPicker(c *ui.Context, label string, models []Model, selected *int) ui.
 }
 
 // modelTile shows a brand logo, else a sparkles glyph.
-func modelTile(c *ui.Context, provider string, ink ui.Color, side float32) {
+func modelTile(provider string, ink s.Color, side float32) {
+	c := ui.Current()
 	svg := brand.Get(provider)
 	if svg == nil {
-		tile(c, "sparkles", ink, side)
+		tile("sparkles", ink, side)
 		return
 	}
 	t := c.Theme()
-	ui.Box(c).Size(side, side).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).
-		Children(func() { ui.Icon(c, svg).Size(theme.IconSizePx, theme.IconSizePx) })
+	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Box().Size(side, side).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(ink.Alpha(0.12))).
+		Children(func() { ui.Icon(svg).Size(theme.IconSizePx, theme.IconSizePx) })
 }

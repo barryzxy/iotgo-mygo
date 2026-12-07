@@ -9,6 +9,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,8 @@ type MatchPairsOptions struct {
 }
 
 // MatchPairs links left to right; lines draw; cue Success.
-func MatchPairs(c *ui.Context, pairs []Pair, order []int, matched *[]bool, o MatchPairsOptions) ui.Element {
+func MatchPairs(pairs []Pair, order []int, matched *[]bool, o MatchPairsOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Match the pairs")
 	n := len(pairs)
 	if matched == nil || n < 2 || n > 8 || len(order) != n || len(*matched) != n || o.Picks != nil && *o.Picks < 0 {
@@ -54,8 +56,9 @@ func MatchPairs(c *ui.Context, pairs []Pair, order []int, matched *[]bool, o Mat
 			done++
 		}
 	}
-	root := card(c).Role(ui.RoleGroup)
+	root := card().Role(ui.RoleGroup)
 	// Picks are held by text, so a reorder keeps them.
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	held := ui.Local(root, "sel", func() [2]string { return [2]string{} })
 	missed := ui.Local(root, "miss", func() [2]string { return [2]string{} })
 	find := func(k int, text string) int {
@@ -72,6 +75,7 @@ func MatchPairs(c *ui.Context, pairs []Pair, order []int, matched *[]bool, o Mat
 	now := c.Now()
 	flash := now.Sub(*missAt) < 450*time.Millisecond
 	if flash {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(450*time.Millisecond - now.Sub(*missAt))
 	}
 	for k := range sel {
@@ -108,32 +112,41 @@ func MatchPairs(c *ui.Context, pairs []Pair, order []int, matched *[]bool, o Mat
 		*held = [2]string{}
 	}
 	root.Children(func() {
-		kit.CardHead(c, "link", o.Title, func() {
+		kit.CardHead("link", o.Title, func() {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(done == n)
 			if done == n {
-				kit.Arrive(kit.Chip(c, o.Done, t.Success), ui.Pose{Scale: 0.7, Fade: 1}, 0)
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(kit.Chip(o.Done, s.Palette.Success), s.Transform{Scale: 0.7}, 0)
 			} else {
-				kit.Chip(c, fmt.Sprintf(o.Count, done, n), t.Accent)
+				kit.Chip(fmt.Sprintf(o.Count, done, n), s.Palette.Accent)
 			}
 		})
-		ui.Row(c).FillWidth().Padding(t.Space(3)).Children(func() {
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Padding(t.Space(3))).Children(func() {
 			item := func(label string, on, good, bad bool, k int) ui.Element {
-				ink := t.Accent
+				ink := s.Palette.Accent
 				switch {
 				case good:
-					ink = t.Success
+					ink = s.Palette.Success
 				case bad:
-					ink = t.Danger
+					ink = s.Palette.Danger
 				}
 				lit := on || good || bad
-				b := kit.Press(ui.ButtonBase(c).Label(label).FillWidth().Height(rowH).Padding(0, t.Space(3)).Radius(t.Radius).Disabled(good))
+				// TODO(mygo 1.0): .Height(rowH) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(s.Fill), s.Height(rowH), s.Padding(0, t.Space(3)), s.Radius(t.Radius)).Disabled(good))
 				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.12), unit(lit)), ui.Snappy))
 				b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(lit)), ui.Snappy))
-				return kit.Arrive(b, ui.Pose{Y: t.Space(1.5), Fade: 1}, time.Duration(k)*50*time.Millisecond).Children(func() {
-					ui.Text(c, label).FontSize(t.Rem(0.82)).Bold().FillWidth().MinWidth(0).SingleLine().TextColor(t.Text.Mix(ink, 0.5*unit(lit)))
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				return kit.Arrive(b, s.Transform{Y: t.Space(1.5)}, time.Duration(k)*50*time.Millisecond).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(t.Text.Mix(ink, 0.5*unit(lit))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(label).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true), s.TextColor(t.Text.Mix(ink, 0.5*unit(lit))))
 				})
 			}
-			ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(gap).Children(func() {
+			// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(gap)).Children(func() {
 				for i, p := range pairs {
 					c.Key(strconv.Quote(p.Left))
 					b := item(p.Left, sel[0] == i, (*matched)[i], flash && miss[0] == i, i)
@@ -142,10 +155,13 @@ func MatchPairs(c *ui.Context, pairs []Pair, order []int, matched *[]bool, o Mat
 					}
 				}
 			})
-			canvas := ui.Box(c).Width(t.Space(14)).Shrink(0).Height(float32(n)*rowH + float32(n-1)*gap)
+			// TODO(mygo 1.0): .Width(t.Space(14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Height(float32(n)*rowH + float32(n-1)*gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			canvas := ui.Box().Style(s.Width(t.Space(14)), s.NoShrink(true), s.Height(float32(n)*rowH+float32(n-1)*gap))
 			lines := make([]float32, n)
 			for i, m := range *matched {
 				if m {
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 					lines[i] = canvas.Keyframes(pairs[i], []ui.Keyframe{{Value: 0}, {At: 400 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 				}
 			}
@@ -158,10 +174,11 @@ func MatchPairs(c *ui.Context, pairs []Pair, order []int, matched *[]bool, o Mat
 					y1 := r.Y + float32(place[i])*(rowH+gap) + rowH/2
 					var link ui.Path
 					link.MoveTo(r.X, y0).CubeTo(r.X+r.W/2, y0, r.X+r.W/2, y1, r.X+r.W, y1)
-					p.StrokePath(link.Trim(0, k), t.Space(0.5), t.Success)
+					p.StrokePath(link.Trim(0, k), t.Space(0.5), s.Palette.Success)
 				}
 			}))
-			ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(gap).Children(func() {
+			// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(gap)).Children(func() {
 				for j, i := range order {
 					c.Key(strconv.Quote(pairs[i].Right))
 					b := item(pairs[i].Right, sel[1] == i, (*matched)[i], flash && miss[1] == i, j)

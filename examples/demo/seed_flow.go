@@ -5,7 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/flow"
 	"github.com/barryzxy/iotgo-mygo/theme"
-	"github.com/egoist/mygo/ui"
+	s "github.com/egoist/mygo/style"
 )
 
 // flowDemoGraph 是一张手搭的样例画布：flow.FlowGraph 虽然字段全导出，但
@@ -31,7 +31,7 @@ func newFlowDemoGraph() *flow.FlowGraph {
 					{ID: "out", Kind: flow.PortOutput, Side: flow.SideRight},
 				}},
 			// store 一进两出并带副标题、富字段、强调色底，示范 NodeField 行与 Accent 填充。
-			{ID: "store", Label: "入库", Subtitle: "postgres", Accent: ui.RGB(13, 148, 136),
+			{ID: "store", Label: "入库", Subtitle: "postgres", Accent: s.RGB(13, 148, 136),
 				X: 268, Y: 128, W: 156, H: 104,
 				Fields: []flow.NodeField{{Label: "rows", Value: "1280"}, {Label: "size", Value: "24 MB"}},
 				Ports: []flow.Socket{
@@ -49,7 +49,7 @@ func newFlowDemoGraph() *flow.FlowGraph {
 			{From: "src", SourcePort: "out", To: "parse", TargetPort: "in", Label: "raw"},
 			{From: "parse", SourcePort: "out", To: "store", TargetPort: "in", Label: "rows"},
 			// json 边自带颜色、动画粒子并接 view 顶端端口：示范每边色 + 流动。
-			{From: "store", SourcePort: "outR", To: "view", TargetPort: "in", Label: "json", Color: ui.RGB(234, 88, 12), Animated: true},
+			{From: "store", SourcePort: "outR", To: "view", TargetPort: "in", Label: "json", Color: s.RGB(234, 88, 12), Animated: true},
 		},
 	}
 }

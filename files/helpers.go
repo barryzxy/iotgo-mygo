@@ -11,6 +11,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/typography"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -90,7 +91,7 @@ func itemGlyph(f FileItem) string {
 }
 
 // kindInk is the theme color of a file's kind.
-func kindInk(t *ui.Theme, f FileItem) ui.Color {
+func kindInk(t *ui.Theme, f FileItem) style.Color {
 	switch itemGlyph(f) {
 	case "folder", "file-archive":
 		return t.Warning
@@ -108,18 +109,23 @@ func kindInk(t *ui.Theme, f FileItem) ui.Color {
 }
 
 // fileTile is a tinted square holding a file's icon.
-func fileTile(c *ui.Context, f FileItem, side float32) ui.Element {
+func fileTile(f FileItem, side float32) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	ink := kindInk(t, f)
-	tile := ui.Box(c).Size(side, side).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.14)).TextColor(ink)
+	// TODO(mygo 1.0): .Background(ink.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	tile := ui.Box().Size(side, side).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.14)), style.TextColor(ink))
 	return tile.Children(func() {
-		ui.Icon(c, icon.Must(itemGlyph(f))).Size(side/2, side/2).ContentTransition(ui.ContentTransition{})
+		ui.Icon(icon.Must(itemGlyph(f))).Size(side/2, side/2).ContentTransition(ui.ContentTransition{})
 	})
 }
 
 // shortDate is the default date format of file rows.
 func shortDate(t time.Time) string { return t.Format("Jan 2, 2006") }
 
+// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 // rowExit fades a row out; kit.Stagger brings rows in.
 var rowExit = ui.ElementTransition{Duration: 160 * time.Millisecond, Exit: &ui.Motion{}}
 
@@ -137,16 +143,20 @@ func unique(component, label string, list []FileItem) {
 	}
 }
 
-func sizeText(c *ui.Context, size int64) ui.Element {
-	return typography.Bytes(c, size).FontSize(c.Theme().Rem(0.8)).TextColor(c.Theme().TextMuted)
+func sizeText(size int64) ui.Element {
+	c := ui.Current()
+	return typography.Bytes(size).FontSize(c.Theme().Rem(0.8)).TextColor(style.Palette.TextMuted)
 }
 
-func progressBar(c *ui.Context, value float64, color ui.Color) ui.Element {
+func progressBar(value float64, color style.Color) ui.Element {
+	c := ui.Current()
 	if value < 0 || value > 1 || math.IsNaN(value) || math.IsInf(value, 0) {
 		panic("files: progress must be in [0,1]")
 	}
 	t := c.Theme()
-	bar := ui.Box(c).FillWidth().Height(t.Space(1)).Radius(999).Clip().Background(t.SurfaceHover)
+	// TODO(mygo 1.0): .Height(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1)), style.Radius(999), style.Overflow(style.Clip), style.Background(style.Palette.SurfaceHover))
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	w := bar.AnimateTo("progress", float32(value), ui.Smooth)
 	bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w, H: r.H}, color, 999)

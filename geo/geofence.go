@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type GeofenceOptions struct {
 }
 
 // Geofence sizes a radius with a slider; cue Tick.
-func Geofence(c *ui.Context, center Point, radius *float64, o GeofenceOptions) ui.Element {
+func Geofence(center Point, radius *float64, o GeofenceOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Label, "Radius")
 	if o.Min == 0 {
 		o.Min = 100
@@ -38,15 +40,22 @@ func Geofence(c *ui.Context, center Point, radius *float64, o GeofenceOptions) u
 	}
 	valid("Geofence", o.Label, center)
 	t := c.Theme()
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	return root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-			tile(c, "locate-fixed", t.Accent, t.Space(9))
-			ui.Text(c, o.Label).FontSize(t.Rem(0.9)).Bold().Grow(1).MinWidth(0).SingleLine()
-			kit.Numeric(c, span(*radius, o.Imperial, o.Units)).FontSize(t.Rem(0.9)).Bold().TextColor(t.Accent).Shrink(0).MaxWidth(t.Space(40)).SingleLine()
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+			tile("locate-fixed", s.Palette.Accent, t.Space(9))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(o.Label).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+			kit.Numeric(span(*radius, o.Imperial, o.Units)).FontSize(t.Rem(0.9)).Bold().TextColor(s.Palette.Accent).Shrink(0).MaxWidth(t.Space(40)).SingleLine()
 		})
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("map")
-		m := ui.Box(c).FillWidth().Height(t.Space(48)).Radius(t.Radius).Border(1, t.Border)
+		// TODO(mygo 1.0): .Height(t.Space(48)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		m := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(48)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		rr := m.AnimateTo("radius", float32(*radius), ui.Smooth)
 		m.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 			// The largest fence fills 45% of the shorter side.
@@ -57,20 +66,22 @@ func Geofence(c *ui.Context, center Point, radius *float64, o GeofenceOptions) u
 			px := float32(float64(rr) / metersPerDegree * k)
 			var fence ui.Path
 			fence.Circle(x, y, px)
-			p.FillPath(&fence, t.Accent.Alpha(0.16))
-			p.StrokePath(&fence, t.Space(0.5), t.Accent)
-			pin(p, x, y, t.Space(3.5), t.Accent, t.Background)
+			p.FillPath(&fence, s.Palette.Accent.Alpha(0.16))
+			p.StrokePath(&fence, t.Space(0.5), s.Palette.Accent)
+			pin(p, x, y, t.Space(3.5), s.Palette.Accent, s.Palette.Background)
 		}))
 		c.Key("slider")
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			kit.Muted(c, span(o.Min, o.Imperial, o.Units)).FontSize(t.Rem(0.7)).Shrink(0).MaxWidth(t.Space(16)).SingleLine()
-			sl := ui.Slider(c, radius, o.Min, o.Max).Step(o.Step).Label(o.Label).Grow(1).MinWidth(0)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+			kit.Muted(span(o.Min, o.Imperial, o.Units)).FontSize(t.Rem(0.7)).Shrink(0).MaxWidth(t.Space(16)).SingleLine()
+			sl := ui.Slider(radius, o.Min, o.Max).Step(o.Step).Label(o.Label).Style(s.Grow(1), s.MinWidth(0))
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if sl.Changed() {
 				root.SetChanged()
 				sound.Play(sound.Tick)
 				kit.Log("Geofence", "radius", "meters", int(math.Round(*radius)))
 			}
-			kit.Muted(c, span(o.Max, o.Imperial, o.Units)).FontSize(t.Rem(0.7)).Shrink(0).MaxWidth(t.Space(16)).SingleLine()
+			kit.Muted(span(o.Max, o.Imperial, o.Units)).FontSize(t.Rem(0.7)).Shrink(0).MaxWidth(t.Space(16)).SingleLine()
 		})
 	})
 }

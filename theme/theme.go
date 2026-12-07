@@ -18,6 +18,7 @@ import (
 	"cmp"
 	"math"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -31,7 +32,7 @@ type Options struct {
 	// 否则强制明暗会连同高对比与文字缩放一起丢掉。
 	Base *ui.Theme
 	// Accent 覆盖主色，同时重算 AccentHover/Pressed、Selection、Focus 与前景。
-	Accent *ui.Color
+	Accent *s.Color
 	// FontSize 与 Radius 是绝对 DIP：设了就固定，不再随系统文字缩放变化。
 	// 想跟随系统就留 0（默认）。
 	FontSize float32
@@ -46,7 +47,8 @@ type Options struct {
 // For 返回本帧独立主题，交给宿主的安装点（根视图 SetTheme 或 shell 钩子）。
 // 从 c.Theme() 派生，因此跟随系统明暗、字号与高对比度；不缓存 Context，
 // 也不写回全局主题。
-func For(c *ui.Context, o Options) *ui.Theme {
+func For(o Options) *ui.Theme {
+	c := ui.Current()
 	base := o.Base
 	if base == nil {
 		base = c.Theme()
@@ -94,8 +96,9 @@ func For(c *ui.Context, o Options) *ui.Theme {
 
 // Apply 就地把 For 的结果装到 Context 上。装同一份主题是空操作，
 // 所以视图根可以每帧调用它而不额外分配主题、也不重设根样式。
-func Apply(c *ui.Context, o Options) {
-	want := For(c, o)
+func Apply(o Options) {
+	c := ui.Current()
+	want := For(o)
 	if got := c.Theme(); got != nil && *got == *want {
 		return
 	}
@@ -115,7 +118,7 @@ func Base(dark bool) *ui.Theme {
 // 强调色被设为不透明；AccentHover、AccentPressed、Selection、Focus 是它在
 // 当前明暗下的层次，AccentText 取黑白中对比更高的一边，保证亮强调色上的
 // 文字仍然可读（线性化 sRGB，WCAG 4.5）。
-func WithAccent(base *ui.Theme, accent ui.Color) *ui.Theme {
+func WithAccent(base *ui.Theme, accent s.Color) *ui.Theme {
 	if base == nil {
 		panic("theme.WithAccent: base must not be nil")
 	}
@@ -126,7 +129,7 @@ func WithAccent(base *ui.Theme, accent ui.Color) *ui.Theme {
 	}
 	t := *base
 	accent.A = 255
-	white, black := ui.RGB(255, 255, 255), ui.RGB(0, 0, 0)
+	white, black := s.RGB(255, 255, 255), s.RGB(0, 0, 0)
 	t.Accent = accent
 	if t.Dark {
 		t.AccentHover = accent.Mix(white, .12)
@@ -149,7 +152,8 @@ func WithAccent(base *ui.Theme, accent ui.Color) *ui.Theme {
 
 // Space 返回按主题间距单位缩放后的间距（units 为倍数）。密度用
 // ui.Theme.Spacing 调，原生控件与本库一起跟随。
-func Space(c *ui.Context, units float32) float32 {
+func Space(units float32) float32 {
+	c := ui.Current()
 	if t := c.Theme(); t != nil {
 		return t.Space(units)
 	}
@@ -171,7 +175,8 @@ const (
 // Radius 返回某档圆角的像素值：以主题（或设计语言）的基准为中心，
 // 相邻档位差 2/4 DIP。基准变大时小圆角不会跟着变大，
 // 因此密集面板仍然保持紧凑。
-func Radius(c *ui.Context, kind RadiusKind) float32 {
+func Radius(kind RadiusKind) float32 {
+	c := ui.Current()
 	r := Metrics().Radius
 	if r <= 0 {
 		if t := c.Theme(); t != nil && t.Radius > 0 {
@@ -197,7 +202,8 @@ func Radius(c *ui.Context, kind RadiusKind) float32 {
 }
 
 // FontSize 按 em 倍数返回字号（配合 ui.Element.FontSize），随主题字号缩放。
-func FontSize(c *ui.Context, rem float32) float32 {
+func FontSize(rem float32) float32 {
+	c := ui.Current()
 	if t := c.Theme(); t != nil {
 		return t.Rem(rem)
 	}
@@ -206,21 +212,21 @@ func FontSize(c *ui.Context, rem float32) float32 {
 
 // seriesPalette 是图表/色板用的分类色：一组明暗下都可分辨的色相，索引循环取用。
 // 这是刻意固定的类别调色板（非主题派生），与 d3 category 同理。
-var seriesPalette = []ui.Color{
-	ui.RGB(59, 130, 246), // 蓝
-	ui.RGB(239, 68, 68),  // 红
-	ui.RGB(34, 197, 94),  // 绿
-	ui.RGB(245, 158, 11), // 琥珀
-	ui.RGB(139, 92, 246), // 紫
-	ui.RGB(20, 184, 166), // 青
-	ui.RGB(236, 72, 153), // 粉
-	ui.RGB(132, 204, 22), // 黄绿
-	ui.RGB(249, 115, 22), // 橙
-	ui.RGB(99, 102, 241), // 靛
+var seriesPalette = []s.Color{
+	s.RGB(59, 130, 246), // 蓝
+	s.RGB(239, 68, 68),  // 红
+	s.RGB(34, 197, 94),  // 绿
+	s.RGB(245, 158, 11), // 琥珀
+	s.RGB(139, 92, 246), // 紫
+	s.RGB(20, 184, 166), // 青
+	s.RGB(236, 72, 153), // 粉
+	s.RGB(132, 204, 22), // 黄绿
+	s.RGB(249, 115, 22), // 橙
+	s.RGB(99, 102, 241), // 靛
 }
 
 // SeriesColor 按索引返回分类色，供多序列图表与图例共用同一映射。
-func SeriesColor(c *ui.Context, index int) ui.Color {
+func SeriesColor(index int) s.Color {
 	n := len(seriesPalette)
 	index %= n
 	if index < 0 {
@@ -230,8 +236,8 @@ func SeriesColor(c *ui.Context, index int) ui.Color {
 }
 
 // contrastFg 在线性 sRGB 对比度下选黑或白，保证文字在给定底色上可读（WCAG 4.5）。
-func contrastFg(bg ui.Color) ui.Color {
-	white, black := ui.RGB(255, 255, 255), ui.RGB(0, 0, 0)
+func contrastFg(bg s.Color) s.Color {
+	white, black := s.RGB(255, 255, 255), s.RGB(0, 0, 0)
 	lum := relativeLuminance(bg)
 	if (lum+.05)/.05 >= 1.05/(lum+.05) {
 		return black
@@ -240,7 +246,7 @@ func contrastFg(bg ui.Color) ui.Color {
 }
 
 // relativeLuminance 使用线性化 sRGB，避免凭 RGB 均值误判饱和色亮度。
-func relativeLuminance(c ui.Color) float64 {
+func relativeLuminance(c s.Color) float64 {
 	linear := func(channel uint8) float64 {
 		value := float64(channel) / 255
 		if value <= .04045 {

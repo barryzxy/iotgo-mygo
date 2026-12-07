@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type DistanceOptions struct {
 }
 
 // Distance is a pill with distance and optional time.
-func Distance(c *ui.Context, m float64, o DistanceOptions) ui.Element {
+func Distance(m float64, o DistanceOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Icon, "navigation")
 	def(&o.Time, "%d min")
 	def(&o.Hours, "%d h %d min")
@@ -26,16 +28,22 @@ func Distance(c *ui.Context, m float64, o DistanceOptions) ui.Element {
 		panic(fmt.Sprintf("geo: Distance %q needs minutes >= 0, got %d", o.Icon, o.Minutes))
 	}
 	t := c.Theme()
-	root := ui.Row(c).Shrink(0).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(2.5)).Radius(999).
-		Background(t.Accent.Alpha(0.1)).Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Scale: 0.9, Fade: 1}, 0)
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.NoShrink(true), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999), s.Background(s.Palette.
+		Accent.Alpha(0.1))).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Scale: 0.9}, 0)
 	return root.Children(func() {
-		glyph(c, o.Icon, 14).TextColor(t.Accent)
-		kit.Numeric(c, span(m, o.Imperial, o.Units)).FontSize(t.Rem(0.8)).Bold().TextColor(t.Accent).Shrink(0).MaxWidth(t.Space(28)).SingleLine()
+		glyph(o.Icon, 14).Style(s.TextColor(s.Palette.Accent))
+		kit.Numeric(span(m, o.Imperial, o.Units)).FontSize(t.Rem(0.8)).Bold().TextColor(s.Palette.Accent).Shrink(0).MaxWidth(t.Space(28)).SingleLine()
 		if o.Minutes > 0 {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key("time")
-			ui.Box(c).Size(t.Space(0.75), t.Space(0.75)).Shrink(0).Radius(999).Background(t.Accent.Alpha(0.5))
-			kit.Numeric(c, duration(o.Minutes, o.Time, o.Hours)).FontSize(t.Rem(0.78)).TextColor(t.Text.Mix(t.Accent, 0.4)).Shrink(0).MaxWidth(t.Space(28)).SingleLine()
+			// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Size(t.Space(0.75), t.Space(0.75)).Style(s.NoShrink(true), s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.5)))
+			kit.Numeric(duration(o.Minutes, o.Time, o.Hours)).FontSize(t.Rem(0.78)).TextColor(t.Text.Mix(t.Accent, 0.4)).Shrink(0).MaxWidth(t.Space(28)).SingleLine()
 		}
 	})
 }

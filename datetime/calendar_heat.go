@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type CalendarHeatOptions struct {
 }
 
 // CalendarHeat shades day cells by count, one column per week.
-func CalendarHeat(c *ui.Context, label string, from time.Time, counts []int, o CalendarHeatOptions) ui.Element {
+func CalendarHeat(label string, from time.Time, counts []int, o CalendarHeatOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || from.IsZero() || len(counts) == 0 {
 		panic("datetime: CalendarHeat needs a label, a first day and counts")
 	}
@@ -32,11 +34,14 @@ func CalendarHeat(c *ui.Context, label string, from time.Time, counts []int, o C
 	lead := (int(from.Weekday()) - int(c.Region().FirstWeekday) + 7) % 7
 	cols := (lead + len(counts) + 6) / 7
 	s, g := t.Space(2.5), t.Space(0.5)
-	root := ui.Column(c).AlignSelf(ui.Start).Gap(t.Space(1.5))
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.AlignSelf(style.Start), style.Gap(t.Space(1.5)))
 	return root.Children(func() {
-		heat := ui.Box(c).Size(float32(cols)*(s+g)-g, 7*(s+g)-g).Role(ui.RoleImage).Label(label)
+		heat := ui.Box().Size(float32(cols)*(s+g)-g, 7*(s+g)-g).Role(ui.RoleImage).Label(label)
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 		k := heat.Keyframes("crychic.sweep", []ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 		hover := -1
+		// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
 		if x, y, over := heat.PointerPosition(); over {
 			if i := int(x/(s+g))*7 + int(y/(s+g)) - lead; i >= 0 && i < len(counts) {
 				hover = i
@@ -49,12 +54,12 @@ func CalendarHeat(c *ui.Context, label string, from time.Time, counts []int, o C
 				if a == 0 {
 					continue
 				}
-				fill := t.Border
+				fill := style.Palette.Border
 				if n > 0 {
-					fill = t.Accent.Alpha(0.25 + 0.75*float32(n)/float32(top))
+					fill = style.Palette.Accent.Alpha(0.25 + 0.75*float32(n)/float32(top))
 				}
 				if i == hover {
-					fill = t.Text
+					fill = style.Palette.Text
 				}
 				p.Fill(ui.Rect{X: r.X + float32(col)*(s+g), Y: r.Y + float32(row)*(s+g), W: s, H: s}, fill.Alpha(a), t.Space(0.5))
 			}
@@ -62,8 +67,8 @@ func CalendarHeat(c *ui.Context, label string, from time.Time, counts []int, o C
 		caption := ""
 		if hover >= 0 {
 			caption = fmt.Sprintf(o.Caption, counts[hover],
-				i18n.FormatDate(locale(c), from.AddDate(0, 0, hover), i18n.DateOptions{Skeleton: "yMMMd"}))
+				i18n.FormatDate(locale(), from.AddDate(0, 0, hover), i18n.DateOptions{Skeleton: "yMMMd"}))
 		}
-		kit.Muted(c, caption).FontSize(t.Rem(0.85)).MinHeight(t.Space(5))
+		kit.Muted(caption).FontSize(t.Rem(0.85)).MinHeight(t.Space(5))
 	})
 }

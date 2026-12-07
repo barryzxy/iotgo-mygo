@@ -10,8 +10,8 @@ import (
 
 func TestIntervalsRounds(t *testing.T) {
 	runs, resets := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, run, reset := Intervals(c, 2*time.Second, time.Second, 2, IntervalsOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, run, reset := Intervals(2*time.Second, time.Second, 2, IntervalsOptions{})
 		if run.Clicked() {
 			runs++
 		}
@@ -43,14 +43,15 @@ func TestIntervalsRounds(t *testing.T) {
 	if resets != 1 || !exact(tt, "Round 1 of 2") || !exact(tt, "0:02") {
 		t.Errorf("reset: %q", tt.Texts())
 	}
-	panics(t, "1 to 50 rounds", func(c *ui.Context) { Intervals(c, time.Second, time.Second, 51, IntervalsOptions{}) })
+	panics(t, "1 to 50 rounds", func() { Intervals(time.Second, time.Second, 51, IntervalsOptions{}) })
 }
 
 func TestBreathePhases(t *testing.T) {
 	running := false
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Breathe(c, &running, BreatheOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Breathe(&running, BreatheOptions{}).Changed() {
 			changed++
 		}
 	}), 400, 500)
@@ -78,13 +79,14 @@ func TestBreathePhases(t *testing.T) {
 	if running || !exact(tt, "Ready when you are") || tt.FramePending() {
 		t.Errorf("stopped: %q", tt.Texts())
 	}
-	panics(t, "1 to 60 s", func(c *ui.Context) { r := false; Breathe(c, &r, BreatheOptions{Hold: 500 * time.Millisecond}) })
+	panics(t, "1 to 60 s", func() { r := false; Breathe(&r, BreatheOptions{Hold: 500 * time.Millisecond}) })
 }
 
 func TestMoodPicks(t *testing.T) {
 	mood, changed := -1, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Mood(c, []MoodDay{{Label: "Mon", Mood: 3}, {Label: "Tue", Mood: -1}}, &mood, MoodOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Mood([]MoodDay{{Label: "Mon", Mood: 3}, {Label: "Tue", Mood: -1}}, &mood, MoodOptions{}).Changed() {
 			changed++
 		}
 	}), 420, 400)
@@ -96,14 +98,14 @@ func TestMoodPicks(t *testing.T) {
 	if mood != 3 || changed != 1 {
 		t.Errorf("mood %d changed %d", mood, changed)
 	}
-	panics(t, "mood of -1 to 4", func(c *ui.Context) { m := 5; Mood(c, nil, &m, MoodOptions{}) })
+	panics(t, "mood of -1 to 4", func() { m := 5; Mood(nil, &m, MoodOptions{}) })
 }
 
 func TestHabitsToggle(t *testing.T) {
 	habits := []string{"Stretch", "Read"}
 	days := []string{"Fri", "Sat", "Sun"}
 	done := [][]bool{{true, true, false}, {false, true, true}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Habits(c, habits, days, &done, HabitsOptions{}) }), 460, 400)
+	tt := ui.NewTester(padded(func() { Habits(habits, days, &done, HabitsOptions{}) }), 460, 400)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Stretch on Sun")
@@ -115,15 +117,15 @@ func TestHabitsToggle(t *testing.T) {
 	if done[0][0] || !done[1][0] {
 		t.Errorf("a reorder under the press toggled %v", done)
 	}
-	panics(t, "has 2 marks for 3 days", func(c *ui.Context) {
+	panics(t, "has 2 marks for 3 days", func() {
 		d := [][]bool{{true, true}}
-		Habits(c, []string{"a"}, []string{"x", "y", "z"}, &d, HabitsOptions{})
+		Habits([]string{"a"}, []string{"x", "y", "z"}, &d, HabitsOptions{})
 	})
 }
 
 func TestWeightChange(t *testing.T) {
 	points := []WeightPoint{{Label: "Aug 2", Value: 68.4}, {Label: "Sep 1", Value: 67.5}, {Label: "Oct 25", Value: 66.6}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Weight(c, points, WeightOptions{Goal: 65}) }), 420, 400)
+	tt := ui.NewTester(padded(func() { Weight(points, WeightOptions{Goal: 65}) }), 420, 400)
 	settles(t, tt)
 	for _, s := range []string{"66.6", "-1.8 kg", "Goal 65.0 kg", "Aug 2", "Oct 25"} {
 		if !exact(tt, s) {
@@ -135,15 +137,16 @@ func TestWeightChange(t *testing.T) {
 	if !exact(tt, "+0.4 kg") {
 		t.Errorf("a gain lacks its sign: %q", tt.Texts())
 	}
-	panics(t, "goal of 0 to 1000", func(c *ui.Context) { Weight(c, points, WeightOptions{Goal: 2000}) })
-	panics(t, "value of 0 to 1000", func(c *ui.Context) { Weight(c, []WeightPoint{{"a", 1}, {"b", -1}}, WeightOptions{}) })
+	panics(t, "goal of 0 to 1000", func() { Weight(points, WeightOptions{Goal: 2000}) })
+	panics(t, "value of 0 to 1000", func() { Weight([]WeightPoint{{"a", 1}, {"b", -1}}, WeightOptions{}) })
 }
 
 func TestMedicationMarks(t *testing.T) {
 	doses := []Dose{{Name: "Vitamin D", At: "08:00", Taken: true}, {Name: "Iron", At: "08:00"}, {Name: "Iron", At: "20:00"}}
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Medication(c, &doses, MedicationOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Medication(&doses, MedicationOptions{}).Changed() {
 			changed++
 		}
 	}), 420, 400)
@@ -163,37 +166,38 @@ func TestMedicationMarks(t *testing.T) {
 	if !exact(tt, "All taken") {
 		t.Errorf("all: %q", tt.Texts())
 	}
-	panics(t, "repeated", func(c *ui.Context) {
+	panics(t, "repeated", func() {
 		d := []Dose{{Name: "a", At: "1"}, {Name: "a", At: "1"}}
-		Medication(c, &d, MedicationOptions{})
+		Medication(&d, MedicationOptions{})
 	})
 }
 
 func TestMealAndVitals(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Meal(c, Dish{Name: "Salmon bowl", Calories: 1640, Protein: 38}, MealOptions{})
+	tt := ui.NewTester(padded(func() {
+		Meal(Dish{Name: "Salmon bowl", Calories: 1640, Protein: 38}, MealOptions{})
 	}), 400, 500)
 	settles(t, tt)
 	if !exact(tt, "1,640 kcal") || !exact(tt, "38g") {
 		t.Errorf("meal: %q", tt.Texts())
 	}
-	panics(t, "nutrients of 0", func(c *ui.Context) { Meal(c, Dish{Name: "a", Fat: -1}, MealOptions{}) })
-	tt = ui.NewTester(padded(func(c *ui.Context) {
-		Vitals(c, []Vital{{Name: "Blood pressure", Value: "128/84", Icon: "heart", Range: High}, {Name: "Oxygen", Value: "98", Icon: "wind"}}, VitalsOptions{})
+	panics(t, "nutrients of 0", func() { Meal(Dish{Name: "a", Fat: -1}, MealOptions{}) })
+	tt = ui.NewTester(padded(func() {
+		Vitals([]Vital{{Name: "Blood pressure", Value: "128/84", Icon: "heart", Range: High}, {Name: "Oxygen", Value: "98", Icon: "wind"}}, VitalsOptions{})
 	}), 420, 400)
 	settles(t, tt)
 	if !exact(tt, "High") || !exact(tt, "Normal") || !exact(tt, "128/84") {
 		t.Errorf("vitals: %q", tt.Texts())
 	}
-	panics(t, "repeated", func(c *ui.Context) {
-		Vitals(c, []Vital{{"a", "1", "", "heart", InRange}, {"a", "2", "", "heart", Low}}, VitalsOptions{})
+	panics(t, "repeated", func() {
+		Vitals([]Vital{{"a", "1", "", "heart", InRange}, {"a", "2", "", "heart", Low}}, VitalsOptions{})
 	})
 }
 
 func TestBodyMapPicks(t *testing.T) {
 	region, changed := -1, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if BodyMap(c, &region, BodyMapOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if BodyMap(&region, BodyMapOptions{}).Changed() {
 			changed++
 		}
 	}), 400, 500)
@@ -209,12 +213,12 @@ func TestBodyMapPicks(t *testing.T) {
 	if r.X >= l.X {
 		t.Error("the right arm should sit on the viewer's left")
 	}
-	panics(t, "region of -1 to 6", func(c *ui.Context) { r := 7; BodyMap(c, &r, BodyMapOptions{}) })
+	panics(t, "region of -1 to 6", func() { r := 7; BodyMap(&r, BodyMapOptions{}) })
 }
 
 func TestGoalStreakRuns(t *testing.T) {
 	days := []bool{true, true, true, false, true}
-	tt := ui.NewTester(padded(func(c *ui.Context) { GoalStreak(c, days, GoalStreakOptions{}) }), 400, 300)
+	tt := ui.NewTester(padded(func() { GoalStreak(days, GoalStreakOptions{}) }), 400, 300)
 	settles(t, tt)
 	if !exact(tt, "1 day in a row") || !exact(tt, "Best 3") {
 		t.Errorf("one: %q", tt.Texts())
@@ -224,5 +228,5 @@ func TestGoalStreakRuns(t *testing.T) {
 	if !exact(tt, "4 days in a row") || !exact(tt, "Best 4") {
 		t.Errorf("four: %q", tt.Texts())
 	}
-	panics(t, "1 to 31 days", func(c *ui.Context) { GoalStreak(c, nil, GoalStreakOptions{}) })
+	panics(t, "1 to 31 days", func() { GoalStreak(nil, GoalStreakOptions{}) })
 }

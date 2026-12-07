@@ -8,21 +8,25 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/shader"
 )
 
 // scene is a clipped backdrop that content sits on.
-func scene(c *ui.Context, content func()) ui.Element {
+func scene(content func()) ui.Element {
+	c := ui.Current()
 	if content == nil {
 		panic("fx: a backdrop needs content")
 	}
 	t := c.Theme()
-	return ui.Box(c).FillWidth().MinHeight(t.Space(40)).Radius(t.Radius).Clip()
+	// TODO(mygo 1.0): .MinHeight(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Box().Style(style.Width(style.Fill), style.MinHeight(t.Space(40)), style.Radius(t.Radius), style.Overflow(style.Clip))
 }
 
 // phase loops 0 to 1; reduced motion holds 0.
-func phase(c *ui.Context, e ui.Element, period time.Duration) float32 {
+func phase(e ui.Element, period time.Duration) float32 {
+	c := ui.Current()
 	if c.Preferences().ReduceMotion {
 		return 0
 	}
@@ -47,19 +51,23 @@ func unit(on bool) float32 {
 }
 
 // palette is the theme's four signal colors.
-func palette(t *ui.Theme) []ui.Color { return []ui.Color{t.Accent, t.Success, t.Warning, t.Danger} }
+func palette(t *ui.Theme) []style.Color {
+	return []style.Color{t.Accent, t.Success, t.Warning, t.Danger}
+}
 
 // at is a gradient stop of col at place.
-func at(col ui.Color, place float32) ui.GradientStop { return ui.GradientStop{Color: col, At: place} }
+func at(col style.Color, place float32) ui.GradientStop {
+	return ui.GradientStop{Color: col, At: place}
+}
 
 // segment strokes a straight line at any angle.
-func segment(p *ui.Painter, x0, y0, x1, y1, width float32, col ui.Color) {
+func segment(p *ui.Painter, x0, y0, x1, y1, width float32, col style.Color) {
 	var l ui.Path
 	p.StrokePath(l.MoveTo(x0, y0).LineTo(x1, y1), width, col)
 }
 
 // glow paints a soft disc fading out from its center.
-func glow(p *ui.Painter, x, y, radius float32, col ui.Color, alpha float32) {
+func glow(p *ui.Painter, x, y, radius float32, col style.Color, alpha float32) {
 	const rings = 12
 	for i := range rings {
 		var disc ui.Path
@@ -70,6 +78,7 @@ func glow(p *ui.Painter, x, y, radius float32, col ui.Color, alpha float32) {
 // follow eases toward the pointer; a fades with hover.
 func follow(root ui.Element) (x, y, a float32) {
 	px, py, over := root.PointerPosition()
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	was := ui.Local(root, "crychic.over", func() bool { return false })
 	if over && !*was {
 		root.Jump("crychic.x", px)
@@ -85,6 +94,7 @@ func follow(root ui.Element) (x, y, a float32) {
 
 // burst plays 0 to 1 once run leaves its start.
 func burst(e ui.Element, run uint64, d time.Duration) float32 {
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	first := ui.Local(e, "crychic.first", func() uint64 { return run })
 	moved := ui.Local(e, "crychic.moved", func() bool { return false })
 	if run != *first {
@@ -104,7 +114,9 @@ type tap struct {
 }
 
 // taps cues each click on root, kept for life.
-func taps(c *ui.Context, root ui.Element, name string, cue sound.Cue, life time.Duration) []tap {
+func taps(root ui.Element, name string, cue sound.Cue, life time.Duration) []tap {
+	c := ui.Current()
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	list := ui.Local(root, "crychic.taps", func() []tap { return nil })
 	now := c.Now()
 	if root.Clicked() {
@@ -118,6 +130,7 @@ func taps(c *ui.Context, root ui.Element, name string, cue sound.Cue, life time.
 		*list = nil
 	}
 	if len(*list) > 0 {
+		// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
 		c.AnimationFrame()
 	}
 	return slices.Clone(*list)
@@ -140,15 +153,18 @@ func Fragment(dst vec4, pos vec2) vec4 {
 `)
 
 // headline is the bold span the text fills draw.
-func headline(c *ui.Context, text string) ui.Span {
+func headline(text string) ui.Span {
+	c := ui.Current()
 	if text == "" {
 		panic("fx: text effects need text")
 	}
-	return ui.Span{Text: text, Size: c.Theme().Rem(1.5), Weight: 700}
+	return ui.Span{Text: text, Style: style.Of(style.FontSize(c.Theme().Rem(1.5)), style.FontWeight(700))}
 }
 
 // filled is a labeled box sized to s.
-func filled(c *ui.Context, s ui.Span) ui.Element {
+func filled(s ui.Span) ui.Element {
+	c := ui.Current()
+	// TODO(mygo 1.0): c.MeasureText is gone: lay the text out with ui.ShapeText, or its spans with ui.ShapeRichText, and read its Width and Height
 	w, h := c.MeasureText(0, s)
-	return ui.Box(c).Size(w, h).Shrink(0).Role(ui.RoleText).Label(s.Text)
+	return ui.Box().Size(w, h).Style(style.NoShrink(true)).Role(ui.RoleText).Label(s.Text)
 }

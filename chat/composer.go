@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type ComposerOptions struct {
 }
 
 // Composer has attach, a text area and send; Enter sends.
-func Composer(c *ui.Context, draft *string, onSend func(text string), o ComposerOptions) (root, send, attach ui.Element) {
+func Composer(draft *string, onSend func(text string), o ComposerOptions) (root, send, attach ui.Element) {
+	c := ui.Current()
 	if draft == nil || onSend == nil {
 		panic("chat: Composer needs a draft and a send func")
 	}
@@ -25,13 +27,18 @@ func Composer(c *ui.Context, draft *string, onSend func(text string), o Composer
 	def(&o.Attach, "Attach")
 	def(&o.Send, "Send")
 	t := c.Theme()
-	root = ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.End).Padding(t.Space(2)).Radius(t.Radius).
-		Background(t.Background).Border(1, t.Border)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.End), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
+		Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	pending := ui.Local(root, "pending", func() string { return "" })
 	blank := strings.TrimSpace(*draft) == ""
 	root.Children(func() {
-		attach = round(c, o.Attach, "paperclip")
-		in := ui.TextAreaBase(c, draft).Grow(1).Lines(1, 6).Padding(t.Space(1.5), 0).Placeholder(o.Placeholder).Label(o.Placeholder).OnTextKey(func(k ui.TextKey) bool {
+		attach = round(o.Attach, "paperclip")
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		in := ui.TextAreaBase(draft).Lines(1, 6).Placeholder(o.Placeholder).OnTextKey(func(k ui.TextKey) bool {
 			if k.Key != ui.KeyEnter || k.Mods != 0 {
 				return false
 			}
@@ -40,14 +47,16 @@ func Composer(c *ui.Context, draft *string, onSend func(text string), o Composer
 				k.SetText("")
 			}
 			return true
-		})
+		}).Style(s.Grow(1), s.Padding(t.Space(1.5), 0)).Label(o.Placeholder)
+
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if in.Changed() {
 			root.SetChanged()
 		}
-		send = kit.Press(ui.ButtonBase(c).Label(o.Send).Tooltip(o.Send).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999)).
+		send = kit.Press(ui.ButtonBase().Label(o.Send).Tooltip(o.Send).Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).
 			Disabled(blank)
 		send.Background(send.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(send.Hovered())), ui.Snappy)).
-			TextColor(t.AccentText).Children(func() { ui.Icon(c, icon.Must("send")).Size(theme.IconSizePx, theme.IconSizePx) })
+			TextColor(s.Palette.AccentText).Children(func() { ui.Icon(icon.Must("send")).Size(theme.IconSizePx, theme.IconSizePx) })
 	})
 	if kit.Clicked(attach, sound.Tap) {
 		kit.Log("Composer", "attach")

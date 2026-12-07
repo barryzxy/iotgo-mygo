@@ -47,7 +47,7 @@ func twoMails() []Mail {
 
 func TestInboxIdentityAndEmpty(t *testing.T) {
 	mails, selected := twoMails(), ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { Inbox(c, mails, &selected, InboxOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { Inbox(mails, &selected, InboxOptions{}) }), 500, 400)
 	settles(t, tt)
 	if !exact(tt, "1 unread") {
 		t.Errorf("texts %q", tt.Texts())
@@ -61,15 +61,15 @@ func TestInboxIdentityAndEmpty(t *testing.T) {
 	if !exact(tt, "No mail here") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	panics(t, `repeated "a"`, func(c *ui.Context) {
-		Inbox(c, []Mail{twoMails()[0], twoMails()[0]}, &selected, InboxOptions{})
+	panics(t, `repeated "a"`, func() {
+		Inbox([]Mail{twoMails()[0], twoMails()[0]}, &selected, InboxOptions{})
 	})
 }
 
 func TestLabelsAndTemplatesKeepIdentity(t *testing.T) {
 	labels := []MailLabel{{ID: "launch", Name: "Launch"}, {ID: "bugs", Name: "Bugs"}}
 	on := map[string]bool{}
-	tt := ui.NewTester(padded(func(c *ui.Context) { MailLabels(c, labels, &on) }), 500, 200)
+	tt := ui.NewTester(padded(func() { MailLabels(labels, &on) }), 500, 200)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Launch", func() { labels[0], labels[1] = labels[1], labels[0] })
 	if on["bugs"] {
@@ -77,7 +77,7 @@ func TestLabelsAndTemplatesKeepIdentity(t *testing.T) {
 	}
 	replies := []SavedReply{{ID: "a", Title: "Thanks", Body: "x"}, {ID: "b", Title: "Later", Body: "y"}}
 	selected := -1
-	tt = ui.NewTester(padded(func(c *ui.Context) { MessageTemplates(c, replies, &selected, MessageTemplatesOptions{}) }), 500, 400)
+	tt = ui.NewTester(padded(func() { MessageTemplates(replies, &selected, MessageTemplatesOptions{}) }), 500, 400)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Thanks", func() { replies[0], replies[1] = replies[1], replies[0] })
 	if selected >= 0 && replies[selected].ID != "a" {
@@ -87,7 +87,7 @@ func TestLabelsAndTemplatesKeepIdentity(t *testing.T) {
 
 func TestAttachmentsSummary(t *testing.T) {
 	files := []Attachment{{Name: "notes.pdf", Size: 2048}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { MailAttachments(c, files, MailAttachmentsOptions{}) }), 500, 200)
+	tt := ui.NewTester(padded(func() { MailAttachments(files, MailAttachmentsOptions{}) }), 500, 200)
 	tt.Frame()
 	if !exact(tt, "1 attachment · 2.0 KB") {
 		t.Errorf("texts %q", tt.Texts())
@@ -97,8 +97,8 @@ func TestAttachmentsSummary(t *testing.T) {
 	if !exact(tt, "2 attachments · 3.0 KB") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	panics(t, "invalid file", func(c *ui.Context) {
-		MailAttachments(c, []Attachment{{Name: "a", Size: math.MaxInt64}, {Name: "b", Size: 1}}, MailAttachmentsOptions{})
+	panics(t, "invalid file", func() {
+		MailAttachments([]Attachment{{Name: "a", Size: math.MaxInt64}, {Name: "b", Size: 1}}, MailAttachmentsOptions{})
 	})
 }
 
@@ -113,11 +113,12 @@ func TestLaterTodayHoldsWithinTheHour(t *testing.T) {
 
 func TestSendLaterChoicesDiffer(t *testing.T) {
 	var at time.Time
-	tt := ui.NewTester(padded(func(c *ui.Context) {
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
 		if at.IsZero() {
 			at = c.Now()
 		}
-		SendLater(c, &at, SendLaterOptions{})
+		SendLater(&at, SendLaterOptions{})
 	}), 500, 400)
 	settles(t, tt)
 	click(t, tt, "Monday morning")
@@ -135,11 +136,12 @@ func TestSendLaterChoicesDiffer(t *testing.T) {
 
 func TestOutOfOfficeFoldsFields(t *testing.T) {
 	var value AutoReply
-	tt := ui.NewTester(padded(func(c *ui.Context) {
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
 		if value.Start.IsZero() {
 			value = AutoReply{Start: c.Now(), End: c.Now().AddDate(0, 0, 1), Message: "Away until Monday"}
 		}
-		OutOfOffice(c, &value, OutOfOfficeOptions{})
+		OutOfOffice(&value, OutOfOfficeOptions{})
 	}), 500, 400)
 	settles(t, tt)
 	if exact(tt, "Start") || !exact(tt, "Automatic replies are off") {
@@ -155,7 +157,7 @@ func TestOutOfOfficeFoldsFields(t *testing.T) {
 func TestContactsLetters(t *testing.T) {
 	people := []Contact{{ID: "s", Name: "Sofia Rossi", Email: "s@x.io"}, {ID: "d", Name: "Daniel Okafor", Email: "d@x.io"}}
 	selected := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { Contacts(c, people, &selected, ContactsOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { Contacts(people, &selected, ContactsOptions{}) }), 500, 400)
 	settles(t, tt)
 	d, _ := tt.Find("D")
 	s, _ := tt.Find("S")
@@ -171,7 +173,7 @@ func TestContactsLetters(t *testing.T) {
 
 func TestCallLoopsStop(t *testing.T) {
 	sharing := true
-	tt := ui.NewTester(padded(func(c *ui.Context) { ScreenShare(c, &sharing, ScreenShareOptions{}) }), 500, 200)
+	tt := ui.NewTester(padded(func() { ScreenShare(&sharing, ScreenShareOptions{}) }), 500, 200)
 	tt.Advance(time.Second)
 	click(t, tt, "Stop")
 	tt.Advance(2 * time.Second)
@@ -180,7 +182,7 @@ func TestCallLoopsStop(t *testing.T) {
 	}
 	playing := 0
 	messages := []VoiceMessage{{ID: "v", Sender: "Daniel Okafor", Time: "10:24", Transcript: "Beta is up"}}
-	tt = ui.NewTester(padded(func(c *ui.Context) { Voicemail(c, messages, &playing, VoicemailOptions{}) }), 500, 400)
+	tt = ui.NewTester(padded(func() { Voicemail(messages, &playing, VoicemailOptions{}) }), 500, 400)
 	tt.Advance(time.Second)
 	click(t, tt, "Pause")
 	tt.Advance(2 * time.Second)
@@ -200,8 +202,8 @@ func TestClockPastAnHour(t *testing.T) {
 
 func TestUnsubscribeDoneNote(t *testing.T) {
 	reason, confirmed := "", false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Unsubscribe(c, []string{"Too many", "Never signed up"}, &reason, &confirmed, UnsubscribeOptions{})
+	tt := ui.NewTester(padded(func() {
+		Unsubscribe([]string{"Too many", "Never signed up"}, &reason, &confirmed, UnsubscribeOptions{})
 	}), 500, 500)
 	settles(t, tt)
 	click(t, tt, "Never signed up")
@@ -209,19 +211,19 @@ func TestUnsubscribeDoneNote(t *testing.T) {
 	if !confirmed || !exact(tt, "You are unsubscribed") {
 		t.Errorf("confirmed %v texts %q", confirmed, tt.Texts())
 	}
-	panics(t, `repeated "Other"`, func(c *ui.Context) {
-		Unsubscribe(c, []string{"Other", "Other"}, &reason, &confirmed, UnsubscribeOptions{})
+	panics(t, `repeated "Other"`, func() {
+		Unsubscribe([]string{"Other", "Other"}, &reason, &confirmed, UnsubscribeOptions{})
 	})
 }
 
 func TestPriorityInboxEmptyAndRepeats(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { PriorityInbox(c, twoMails(), nil, PriorityInboxOptions{}) }), 500, 500)
+	tt := ui.NewTester(padded(func() { PriorityInbox(twoMails(), nil, PriorityInboxOptions{}) }), 500, 500)
 	tt.Frame()
 	if !exact(tt, "Nothing here") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	panics(t, `repeated "a"`, func(c *ui.Context) {
-		PriorityInbox(c, twoMails()[:1], twoMails()[:1], PriorityInboxOptions{})
+	panics(t, `repeated "a"`, func() {
+		PriorityInbox(twoMails()[:1], twoMails()[:1], PriorityInboxOptions{})
 	})
 }
 
@@ -229,28 +231,28 @@ func TestReadingPaneKeepsIdentity(t *testing.T) {
 	mails := append(twoMails(), Mail{ID: "c", Sender: "Priya Nair", Subject: "Copy pass", Time: "Mon"})
 	mails[0].Body = "Three items left"
 	selected := "a"
-	tt := ui.NewTester(padded(func(c *ui.Context) { ReadingPane(c, mails, &selected) }), 700, 400)
+	tt := ui.NewTester(padded(func() { ReadingPane(mails, &selected) }), 700, 400)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Crash fix", func() { mails[1], mails[2] = mails[2], mails[1] })
 	if selected == "c" {
 		t.Error("release selected the mail that slid in")
 	}
-	panics(t, `selection "zz"`, func(c *ui.Context) {
+	panics(t, `selection "zz"`, func() {
 		gone := "zz"
-		ReadingPane(c, mails, &gone)
+		ReadingPane(mails, &gone)
 	})
 }
 
 func TestRecipientsLabelsAndRepeats(t *testing.T) {
 	to, cc, bcc := []string{"maya@atlas.app"}, []string{}, []string{}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Recipients(c, &to, &cc, &bcc, RecipientsOptions{}) }), 600, 300)
+	tt := ui.NewTester(padded(func() { Recipients(&to, &cc, &bcc, RecipientsOptions{}) }), 600, 300)
 	settles(t, tt)
 	click(t, tt, "Remove maya@atlas.app")
 	if len(to) != 0 {
 		t.Errorf("to %v", to)
 	}
-	panics(t, `Cc has an invalid address "nope"`, func(c *ui.Context) {
+	panics(t, `Cc has an invalid address "nope"`, func() {
 		bad := []string{"nope"}
-		Recipients(c, &to, &bad, &bcc, RecipientsOptions{})
+		Recipients(&to, &bad, &bcc, RecipientsOptions{})
 	})
 }

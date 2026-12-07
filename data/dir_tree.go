@@ -19,11 +19,12 @@ type DirTreeOptions struct {
 	Expand string
 }
 
+// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 // DirTree is a folder tree; paths join with "/". It is a Tree whose rows
 // are all folders, named apart because asking "which folder" is one
 // question and asking "which entry" another. The paths it hands back are
 // built from the names it was given.
-func DirTree(c *ui.Context, label string, dirs []Dir, open *ui.Selection[string], chosen *string, o DirTreeOptions) ui.Element {
+func DirTree(label string, dirs []Dir, open *ui.Selection[string], chosen *string, o DirTreeOptions) ui.Element {
 	if label == "" || len(dirs) == 0 || open == nil || chosen == nil {
 		panic(fmt.Sprintf("data: DirTree %q needs folders, open folders and a choice", label))
 	}
@@ -31,7 +32,7 @@ func DirTree(c *ui.Context, label string, dirs []Dir, open *ui.Selection[string]
 	// KeepAccent because a chosen folder is the answer to the question this
 	// control exists for: a dialog that loses the keys to a name field must
 	// still show which folder was picked.
-	return Tree(c, label, dirItems(dirs, "", label), open, chosen, TreeOptions{Expand: o.Expand, KeepAccent: true})
+	return Tree(label, dirItems(dirs, "", label), open, chosen, TreeOptions{Expand: o.Expand, KeepAccent: true})
 }
 
 // dirItems turns one level of folders into Tree rows, naming each by the

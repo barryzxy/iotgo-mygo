@@ -8,6 +8,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,18 +22,21 @@ type StateNode struct {
 type StateTreeOptions struct{ Title, Count string }
 
 // StateTree shows app state; changed values flash; cue Toggle.
-func StateTree(c *ui.Context, root StateNode, o StateTreeOptions) ui.Element {
+func StateTree(root StateNode, o StateTreeOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "State")
 	def(&o.Count, "{%d}")
 	t := c.Theme()
-	box := card(c).Role(ui.RoleTree)
+	box := card().Role(ui.RoleTree)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	open := ui.Local(box, "open", func() map[string]bool { return map[string]bool{strconv.Quote(root.Key): true} })
 	seen := ui.Local(box, "seen", func() map[string]string { return map[string]string{} })
 	flash := ui.Local(box, "flash", func() map[string]time.Time { return map[string]time.Time{} })
 	now := c.Now()
 	box.Children(func() {
-		kit.CardHead(c, "braces", o.Title, nil)
-		list := ui.Column(c).FillWidth().Padding(t.Space(2))
+		kit.CardHead("braces", o.Title, nil)
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(2)))
 		list.Children(func() {
 			var walk func(n StateNode, path string, depth int)
 			walk = func(n StateNode, path string, depth int) {
@@ -55,23 +59,33 @@ func StateTree(c *ui.Context, root StateNode, o StateTreeOptions) ui.Element {
 				}
 				lit := now.Sub((*flash)[path]) < 150*time.Millisecond
 				if lit {
+					// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 					c.After(150*time.Millisecond - now.Sub((*flash)[path]))
 				}
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(path)
-				row := kit.Press(ui.ButtonBase(c).Label(n.Key).FillWidth().Padding(t.Space(1), t.Space(2), t.Space(1),
-					t.Space(2)+t.Space(4)*float32(depth)).Radius(t.Radius).Expanded(branch && (*open)[path]))
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := kit.Press(ui.ButtonBase().Label(n.Key).Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(2), t.Space(1), t.Space(2)+t.Space(4)*float32(depth)), s.Radius(t.Radius)).Expanded(branch && (*open)[path]))
 				glow := row.AnimateTo("flash", unit(lit), ui.Smooth)
-				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())), ui.Snappy).Mix(t.Warning.Alpha(0.3), glow))
+				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())), ui.Snappy).Mix(s.Palette.Warning.Alpha(0.3), glow))
 				row.Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-						chev := glyph(c, "chevron-right", 14).TextColor(t.TextMuted).Opacity(unit(branch))
+					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+						// TODO(mygo 1.0): .Opacity(unit(branch)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						chev := glyph("chevron-right", 14).Style(s.TextColor(s.Palette.TextMuted), s.Opacity(unit(branch)))
+						// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+						// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 						chev.Rotate(90 * chev.AnimateTo("turn", unit(branch && (*open)[path]), ui.Snappy))
-						ui.Text(c, n.Key).Font("monospace").FontSize(t.Rem(0.78)).TextColor(t.Accent).Shrink(0).MaxWidth(t.Space(36)).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .MaxWidth(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(n.Key).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.TextColor(s.Palette.Accent), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true))
 						if branch {
-							kit.Muted(c, fmt.Sprintf(o.Count, len(n.Children))).Font("monospace").FontSize(t.Rem(0.72)).Shrink(0)
+							kit.Muted(fmt.Sprintf(o.Count, len(n.Children))).Font("monospace").FontSize(t.Rem(0.72)).Shrink(0)
 							return
 						}
-						v := ui.Text(c, n.Value).Font("monospace").FontSize(t.Rem(0.78)).Grow(1).MinWidth(0).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						v := ui.Text(n.Value).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						v.TextColor(valueInk(t, n.Value))
 					})
 				})
@@ -94,7 +108,7 @@ func StateTree(c *ui.Context, root StateNode, o StateTreeOptions) ui.Element {
 }
 
 // valueInk colors a value by its look.
-func valueInk(t *ui.Theme, v string) ui.Color {
+func valueInk(t *ui.Theme, v string) s.Color {
 	switch {
 	case strings.HasPrefix(v, `"`):
 		return t.Success

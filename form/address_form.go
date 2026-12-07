@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/input"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,20 +16,22 @@ type AddressFormOptions struct {
 }
 
 // AddressForm edits a country and a street address.
-func AddressForm(c *ui.Context, value *input.Address, country *string, countries []string, o AddressFormOptions) ui.Element {
+func AddressForm(value *input.Address, country *string, countries []string, o AddressFormOptions) ui.Element {
+	c := ui.Current()
 	if value == nil || country == nil {
 		panic("form: AddressForm needs an address and a country")
 	}
 	def(&o.Country, "Country")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(4))
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4)))
 	return root.Children(func() {
-		FieldGroup(c, o.Country, FieldGroupOptions{}, func() {
-			if choice.Dropdown(c, o.Country, countries, country).Changed() {
+		FieldGroup(o.Country, FieldGroupOptions{}, func() {
+			if choice.Dropdown(o.Country, countries, country).Changed() {
 				root.SetChanged()
 				kit.Log("AddressForm", "country")
 			}
 		})
-		edited(root, input.AddressField(c, value, o.Address))
+		edited(root, input.AddressField(value, o.Address))
 	})
 }

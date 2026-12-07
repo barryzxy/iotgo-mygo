@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type PlanOptions struct {
 }
 
 // Plan shows steps with pending, running and done marks.
-func Plan(c *ui.Context, label string, steps []PlanStep, o PlanOptions) ui.Element {
+func Plan(label string, steps []PlanStep, o PlanOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(steps) == 0 {
 		panic(fmt.Sprintf("agent: Plan %q needs a label and steps", label))
 	}
@@ -35,38 +37,52 @@ func Plan(c *ui.Context, label string, steps []PlanStep, o PlanOptions) ui.Eleme
 	}
 	def(&o.Format, "%d of %d done")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3), t.Space(4)).Radius(t.Radius).
-		Background(t.Background).Border(1, t.Border).Role(ui.RoleList).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(t.Space(3), t.Space(4)), style.Radius(t.Radius), style.Background(style.Palette.
+		Background), style.BorderWidth(1), style.BorderColor(style.Palette.
+		Border)).Role(ui.RoleList).Label(label)
 	return root.Children(func() {
-		ui.Row(c).FillWidth().AlignItems(ui.Center).Children(func() {
-			ui.Text(c, label).Bold().Grow(1).SingleLine()
-			kit.Numeric(c, fmt.Sprintf(o.Format, done, len(steps))).FontSize(t.Rem(0.8)).TextColor(t.TextMuted)
+		ui.Row().Style(style.Width(style.Fill), style.Align(style.Center)).Children(func() {
+			ui.Text(label).Style(style.FontWeight(style.Bold), style.Grow(1), style.SingleLine(true))
+			kit.Numeric(fmt.Sprintf(o.Format, done, len(steps))).FontSize(t.Rem(0.8)).TextColor(style.Palette.TextMuted)
 		})
-		ui.Column(c).FillWidth().Children(func() {
+		ui.Column().Style(style.Width(style.Fill)).Children(func() {
 			for i, s := range steps {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Stretch).Role(ui.RoleListItem).Label(s.Title)
-				kit.Arrive(row, ui.Pose{Y: t.Space(1.5), Fade: 1}, time.Duration(i)*40*time.Millisecond)
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Stretch)).Role(ui.RoleListItem).Label(s.Title)
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(row, style.Transform{Y: t.Space(1.5)}, time.Duration(i)*40*time.Millisecond)
 				row.Children(func() {
-					ui.Column(c).AlignItems(ui.Center).Children(func() {
-						mark(c, s.State)
+					ui.Column().Style(style.Align(style.Center)).Children(func() {
+						mark(s.State)
 						if i < len(steps)-1 {
-							rail := ui.Box(c).Width(2).Grow(1).MinHeight(t.Space(3)).Radius(1)
+							// TODO(mygo 1.0): .MinHeight(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							rail := ui.Box().Style(style.Width(2), style.Grow(1), style.MinHeight(t.Space(3)), style.Radius(1))
+							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+							// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 							rail.Background(rail.AnimateColor("rail", t.Border.Mix(t.Success, unit(s.State == StepDone)), ui.Smooth))
 						}
 					})
-					ui.Column(c).Grow(1).Gap(t.Space(0.5)).Padding(0, 0, t.Space(3), 0).Children(func() {
-						title := ui.Text(c, s.Title).Wrap()
+					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(style.Grow(1), style.Gap(t.Space(0.5)), style.Padding(0, 0, t.Space(3), 0)).Children(func() {
+						title := ui.Text(s.Title)
 						switch s.State {
 						case StepRunning:
+							// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
 							title.Bold()
 						case StepDone:
-							title.TextColor(t.TextMuted)
+							// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+							title.TextColor(style.Palette.TextMuted)
 						case StepFailed:
-							title.TextColor(t.Danger)
+							// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+							title.TextColor(style.Palette.Danger)
 						}
 						if s.Detail != "" {
-							kit.Muted(c, s.Detail).FontSize(t.Rem(0.8)).Wrap()
+							kit.Muted(s.Detail).FontSize(t.Rem(0.8)).Wrap()
 						}
 					})
 				})

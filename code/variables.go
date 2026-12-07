@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,20 +20,24 @@ type Variable struct {
 }
 
 // Variables is a titled tree of names, values and types.
-func Variables(c *ui.Context, label string, vars []Variable) ui.Element {
+func Variables(label string, vars []Variable) ui.Element {
+	c := ui.Current()
 	if label == "" || len(vars) == 0 {
 		panic(fmt.Sprintf("code: Variables %q needs a label and variables", label))
 	}
 	checkVariables(label, vars)
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Padding(t.Space(1), t.Space(1), t.Space(2), t.Space(1)).Role(ui.RoleTree).Label(label)
+	root := kit.Card().FillWidth().Padding(t.Space(1), t.Space(1), t.Space(2), t.Space(1)).Role(ui.RoleTree).Label(label)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2)).Children(func() {
-			ui.Icon(c, icon.Must("braces")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted)
-			ui.Text(c, label).FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
-			kit.Numeric(c, fmt.Sprint(len(vars))).FontSize(t.Rem(0.75)).TextColor(t.TextMuted)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2))).Children(func() {
+			ui.Icon(icon.Must("braces")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.TextColor(s.Palette.TextMuted))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(label).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+			kit.Numeric(fmt.Sprint(len(vars))).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted)
 		})
-		variableRows(c, root, vars, 0)
+		variableRows(root, vars, 0)
 	})
 	return root
 }
@@ -50,36 +55,47 @@ func checkVariables(label string, vars []Variable) {
 }
 
 // variableRows builds rows of vars at depth; children fold.
-func variableRows(c *ui.Context, root ui.Element, vars []Variable, depth int) {
+func variableRows(root ui.Element, vars []Variable, depth int) {
+	c := ui.Current()
 	t := c.Theme()
 	for i, v := range vars {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(v.Name)
 		if len(v.Children) == 0 {
-			row := ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(0.75), t.Space(2)).Radius(t.Radius).
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(0.75), t.Space(2)), s.Radius(t.Radius)).
 				Role(ui.RoleTreeItem).Label(v.Name)
-			kit.Arrive(row, ui.Pose{X: -t.Space(1), Fade: 1}, time.Duration(i)*30*time.Millisecond).Children(func() {
-				ui.Box(c).Size(14, 14).Shrink(0)
-				variableText(c, v)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(row, s.Transform{X: -t.Space(1)}, time.Duration(i)*30*time.Millisecond).Children(func() {
+				ui.Box().Size(14, 14).Style(s.NoShrink(true))
+				variableText(v)
 			})
 			continue
 		}
-		col := ui.Column(c).FillWidth()
+		col := ui.Column().Style(s.Width(s.Fill))
+		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		open := ui.Local(col, "open", func() bool { return depth == 0 })
 		var btn ui.Element
 		col.Children(func() {
-			btn = kit.Press(ui.ButtonBase(c).Label(v.Name).FillWidth().AlignItems(ui.Stretch).Padding(t.Space(0.75), t.Space(2)).
-				Radius(t.Radius).Role(ui.RoleTreeItem).Expanded(*open))
-			btn.Background(btn.AnimateColor("bg", t.SurfaceHover.Alpha(unit(btn.Hovered())), ui.Snappy)).Children(func() {
-				ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					ch := ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
+			// TODO(mygo 1.0): .Padding(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			btn = kit.Press(ui.ButtonBase().Label(v.Name).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(0.75), t.Space(2)), s.Radius(t.Radius)).Role(ui.RoleTreeItem).Expanded(*open))
+			btn.Background(btn.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(btn.Hovered())), ui.Snappy)).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+					ch := ui.Icon(icon.Must("chevron-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
+					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 					ch.Rotate(90 * ch.AnimateTo("turn", unit(*open), ui.Snappy))
-					variableText(c, v)
+					variableText(v)
 				})
 			})
-			layout.Collapse(c, *open, func() {
-				ui.Column(c).FillWidth().Padding(0, 0, 0, t.Space(3.5)).Children(func() {
-					ui.Column(c).FillWidth().Padding(0, 0, 0, t.Space(1)).BorderWidth(0, 0, 0, 1).BorderColor(t.Border).Children(func() {
-						variableRows(c, root, v.Children, depth+1)
+			layout.Collapse(*open, func() {
+				// TODO(mygo 1.0): .Padding(t.Space(3.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Width(s.Fill), s.Padding(0, 0, 0, t.Space(3.5))).Children(func() {
+					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Width(s.Fill), s.Padding(0, 0, 0, t.Space(1)), s.BorderColor(s.Palette.Border), s.BorderWidth(0, 0, 0, 1)).Children(func() {
+						variableRows(root, v.Children, depth+1)
 					})
 				})
 			})
@@ -94,12 +110,17 @@ func variableRows(c *ui.Context, root ui.Element, vars []Variable, depth int) {
 }
 
 // variableText builds a variable's name, value and type.
-func variableText(c *ui.Context, v Variable) {
+func variableText(v Variable) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Text(c, v.Name).Font("monospace").FontSize(t.Rem(0.8)).TextColor(t.Accent.Mix(t.Text, 0.35)).Shrink(0)
-	kit.Muted(c, "=").Font("monospace").FontSize(t.Rem(0.8)).Shrink(0)
-	ui.Text(c, v.Value).Font("monospace").FontSize(t.Rem(0.8)).TextColor(valueInk(t, v.Value)).Grow(1).MinWidth(0).SingleLine()
+	// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(t.Accent.Mix(t.Text, 0.35)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Text(v.Name).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.TextColor(t.Accent.Mix(t.Text, 0.35)), s.NoShrink(true))
+	kit.Muted("=").Font("monospace").FontSize(t.Rem(0.8)).Shrink(0)
+	// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(valueInk(t, v.Value)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Text(v.Value).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.TextColor(valueInk(t, v.Value)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 	if v.Type != "" {
-		kit.Muted(c, v.Type).Font("monospace").FontSize(t.Rem(0.7)).Shrink(0)
+		kit.Muted(v.Type).Font("monospace").FontSize(t.Rem(0.7)).Shrink(0)
 	}
 }

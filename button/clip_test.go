@@ -4,11 +4,12 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // ring counts pixels just outside r unlike bg.
-func ring(tt *ui.Tester, r ui.Rect, bg ui.Color) int {
+func ring(tt *ui.Tester, r ui.Rect, bg s.Color) int {
 	img, n := tt.Image(), 0
 	for y := int(r.Y) - 5; y < int(r.Y+r.H)+5; y++ {
 		for x := int(r.X) - 5; x < int(r.X+r.W)+5; x++ {
@@ -23,13 +24,13 @@ func ring(tt *ui.Tester, r ui.Rect, bg ui.Color) int {
 
 // framed builds v in a labeled box that hugs it.
 func framed(v func(c *ui.Context)) func(c *ui.Context) {
-	return func(c *ui.Context) {
-		ui.Column(c).Padding(40).AlignItems(ui.Start).Children(func() { ui.Box(c).Label("frame").Children(func() { v(c) }) })
+	return func() {
+		ui.Column().Style(s.Padding(40), s.Align(s.Start)).Children(func() { ui.Box().Label("frame").Children(func() { v() }) })
 	}
 }
 
 func TestRippleStaysInside(t *testing.T) {
-	ripple := ui.NewTester(framed(func(c *ui.Context) { RippleButton(c, "Ripple") }), 300, 160)
+	ripple := ui.NewTester(framed(func() { RippleButton("Ripple") }), 300, 160)
 	r := find(t, ripple, "frame")
 	ripple.Press(r.X+4, r.Y+r.H/2)
 	ripple.Release(r.X+4, r.Y+r.H/2)
@@ -42,7 +43,7 @@ func TestRippleStaysInside(t *testing.T) {
 }
 
 func TestShimmerStaysInside(t *testing.T) {
-	shimmer := ui.NewTester(framed(func(c *ui.Context) { ShimmerButton(c, "Shimmer") }), 300, 160)
+	shimmer := ui.NewTester(framed(func() { ShimmerButton("Shimmer") }), 300, 160)
 	shimmer.SetDark(true)
 	shimmer.Frame()
 	r := find(t, shimmer, "frame")
@@ -56,7 +57,7 @@ func TestShimmerStaysInside(t *testing.T) {
 
 func TestDownloadFillKeepsCorners(t *testing.T) {
 	progress := 0.0
-	dl := ui.NewTester(framed(func(c *ui.Context) { DownloadButton(c, "Download", progress) }), 300, 160)
+	dl := ui.NewTester(framed(func() { DownloadButton("Download", progress) }), 300, 160)
 	r := find(t, dl, "frame")
 	corner := dl.Image().RGBAAt(int(r.X), int(r.Y))
 	progress = 1

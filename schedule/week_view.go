@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type WeekViewOptions struct {
 }
 
 // WeekView shows days with hours and event blocks; cue Select.
-func WeekView(c *ui.Context, days []time.Time, events []Event, selected *string, o WeekViewOptions) ui.Element {
+func WeekView(days []time.Time, events []Event, selected *string, o WeekViewOptions) ui.Element {
+	c := ui.Current()
 	if len(days) != 7 || selected == nil {
 		panic("schedule: WeekView needs seven days and selection")
 	}
@@ -27,29 +29,40 @@ func WeekView(c *ui.Context, days []time.Time, events []Event, selected *string,
 	}
 	t := c.Theme()
 	hourH := t.Space(10)
-	root := card(c)
+	root := card()
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 	scroll := ui.Local(root, "scroll", func() *ui.ScrollState { return &ui.ScrollState{Y: firstHour(days, events) * hourH} })
 	root.Children(func() {
-		ui.Row(c).FillWidth().Padding(t.Space(2), 0).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			ui.Box(c).Width(t.Space(11)).Shrink(0)
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Padding(t.Space(2), 0), s.BorderColor(s.Palette.Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
+			// TODO(mygo 1.0): .Width(t.Space(11)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Style(s.Width(t.Space(11)), s.NoShrink(true))
 			for _, day := range days {
 				today := sameDate(now, day)
 				label := day.Format(o.DayFormat)
-				ui.Column(c).Grow(1).Basis(0).MinWidth(0).Padding(0, t.Space(0.5)).Children(func() {
-					ui.Text(c, label).FontSize(t.Rem(0.75)).Bold().SingleLine().MinWidth(0).
-						TextColor(t.TextMuted.Mix(t.Accent, unit(today)))
+				// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Padding(0, t.Space(0.5))).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(t.TextMuted.Mix(t.Accent, unit(today))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(label).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.SingleLine(true), s.MinWidth(0), s.TextColor(t.TextMuted.Mix(t.Accent, unit(today))))
 				})
 			}
 		})
-		ui.Scroll(c).TrackScroll(*scroll).FillWidth().Height(t.Space(90)).Children(func() {
-			ui.Row(c).FillWidth().Children(func() {
-				gutter(c, hourH)
+		// TODO(mygo 1.0): .Height(t.Space(90)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.ScrollView().TrackScroll(*scroll).Style(s.Width(s.Fill), s.Height(t.Space(90))).Children(func() {
+			ui.Row().Style(s.Width(s.Fill)).Children(func() {
+				gutter(hourH)
 				for i, day := range days {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(i)
-					dayColumn(c, day, events, now, hourH, func(e Event, top, height float32) {
+					dayColumn(day, events, now, hourH, func(e Event, top, height float32) {
 						on := *selected == e.ID
-						b := ui.ButtonBase(c).Label(e.Title).Absolute().Left(t.Space(0.5)).Right(t.Space(0.5)).Top(top).Height(height).Checked(on)
-						kit.Press(eventBox(c, e, day.Location(), b, on))
+						// TODO(mygo 1.0): .Left(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Right(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						b := ui.ButtonBase().Label(e.Title).Style(s.Position(s.Absolute), s.Left(t.Space(0.5)), s.Right(t.Space(0.5)), s.Top(top), s.Height(height)).Checked(on)
+						kit.Press(eventBox(e, day.Location(), b, on))
+						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 						if b.Clicked() && *selected != e.ID {
 							*selected = e.ID
 							root.SetChanged()
@@ -65,12 +78,15 @@ func WeekView(c *ui.Context, days []time.Time, events []Event, selected *string,
 }
 
 // gutter is the hour label column.
-func gutter(c *ui.Context, hourH float32) {
+func gutter(hourH float32) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Column(c).Width(t.Space(11)).Shrink(0).Children(func() {
+	// TODO(mygo 1.0): .Width(t.Space(11)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Column().Style(s.Width(t.Space(11)), s.NoShrink(true)).Children(func() {
 		for h := range 24 {
-			ui.Box(c).Height(hourH).Padding(0, t.Space(1.5), 0, 0).Children(func() {
-				kit.Muted(c, time.Date(2000, 1, 1, h, 0, 0, 0, time.UTC).Format("15:04")).FontSize(t.Rem(0.65)).AlignSelf(ui.End)
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Style(s.Height(hourH), s.Padding(0, t.Space(1.5), 0, 0)).Children(func() {
+				kit.Muted(time.Date(2000, 1, 1, h, 0, 0, 0, time.UTC).Format("15:04")).FontSize(t.Rem(0.65)).AlignSelf(s.End)
 			})
 		}
 	})

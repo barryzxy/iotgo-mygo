@@ -2,6 +2,7 @@ package chart
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -23,7 +24,8 @@ type CandlesOptions struct {
 }
 
 // Candles draws bodies from open to close on wicks.
-func Candles(c *ui.Context, label string, candles []Candle, at *int, o CandlesOptions) ui.Element {
+func Candles(label string, candles []Candle, at *int, o CandlesOptions) ui.Element {
+	c := ui.Current()
 	labels, lo, hi := ohlc("Candles", label, candles)
 	chosen("Candles", label, at, len(candles))
 	def(&o.Format, "%g")
@@ -32,28 +34,29 @@ func Candles(c *ui.Context, label string, candles []Candle, at *int, o CandlesOp
 	x := mc.NewBand(labels...).Padding(0.35, 0.15)
 	y := mc.NewLinear(lo, hi).Nice(4)
 	ticks := y.Ticks(4)
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
-		plot(c, label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
 			g := float64(grow(area))
 			shown := sprung(area, y, candles)
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
 				for i, k := range shown {
 					mid, m, gg := mc.X(r, x.At(i)), (k[0]+k[3])/2, float32(g)
-					p.Line(mid, mc.Y(r, m+(k[1]-m)*gg), mid, mc.Y(r, m+(k[2]-m)*gg), 1, t.TextMuted)
+					p.Line(mid, mc.Y(r, m+(k[1]-m)*gg), mid, mc.Y(r, m+(k[2]-m)*gg), 1, s.Palette.TextMuted)
 				}
 			}))
 			for i, k := range candles {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				ink := t.Success
+				ink := s.Palette.Success
 				if k.Close < k.Open {
-					ink = t.Danger
+					ink = s.Palette.Danger
 				}
 				m := (k.Open + k.Close) / 2
 				span := y.Span(m+(min(k.Open, k.Close)-m)*g, m+(max(k.Open, k.Close)-m)*g)
 				span.Hi = max(span.Hi, span.Lo+0.004)
-				mark(c, root, at, i, x.Band(i), span, ink, worded(o, k), "Candles")
+				mark(root, at, i, x.Band(i), span, ink, worded(o, k), "Candles")
 			}
 		})
 	})

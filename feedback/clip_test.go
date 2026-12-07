@@ -4,13 +4,14 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestUnlockToastShineStaysInside(t *testing.T) {
 	open := true
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(40).Children(func() { UnlockToast(c, "First streak", "Seven days.", &open) })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(40)).Children(func() { UnlockToast("First streak", "Seven days.", &open) })
 	}, 500, 220)
 	var frames [][]uint8
 	for range 12 {

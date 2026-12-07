@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -13,7 +14,8 @@ import (
 type DumbbellOptions = LineOptions
 
 // Dumbbell joins two dots per category, the first on top.
-func Dumbbell(c *ui.Context, label string, labels []string, from, to Series, at *int, o DumbbellOptions) ui.Element {
+func Dumbbell(label string, labels []string, from, to Series, at *int, o DumbbellOptions) ui.Element {
+	c := ui.Current()
 	vals, names := table("Dumbbell", label, labels, []Series{from, to})
 	chosen("Dumbbell", label, at, len(labels))
 	def(&o.Format, "%g")
@@ -28,9 +30,10 @@ func Dumbbell(c *ui.Context, label string, labels []string, from, to Series, at 
 	x := mc.NewLinear(lo, hi).Nice(4)
 	ticks := x.Ticks(4)
 	f := func(v float64) string { return fmt.Sprintf(o.Format, v) }
-	root := ui.Column(c).FillWidth().Gap(t.Space(2))
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 	return root.Children(func() {
-		plot(c, label, mc.Axes{Left: y.Ticks(), Bottom: ticks}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{Left: y.Ticks(), Bottom: ticks}, o.Height, func(area ui.Element) {
 			g := grow(area)
 			aims := [2][]float32{}
 			for s := range aims {
@@ -41,23 +44,24 @@ func Dumbbell(c *ui.Context, label string, labels []string, from, to Series, at 
 			a, b := eased(area, "a", aims[0]), eased(area, "b", aims[1])
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for _, tick := range ticks {
-					p.Line(mc.X(r, tick.At), r.Y, mc.X(r, tick.At), r.Y+r.H, 1, t.Border)
+					p.Line(mc.X(r, tick.At), r.Y, mc.X(r, tick.At), r.Y+r.H, 1, style.Palette.Border)
 				}
 				for i := range a {
 					yy := mc.Y(r, y.At(len(a)-1-i))
 					x0, x1 := mc.X(r, a[i]), mc.X(r, b[i])
-					p.Line(min(x0, x1), yy, min(x0, x1)+(max(x0, x1)-min(x0, x1))*g, yy, 3, t.Border)
+					p.Line(min(x0, x1), yy, min(x0, x1)+(max(x0, x1)-min(x0, x1))*g, yy, 3, style.Palette.Border)
 				}
 			}))
 			for i := range labels {
 				tip := fmt.Sprintf("%s: %s %s, %s %s", labels[i], names[0], f(vals[0][i]), names[1], f(vals[1][i]))
 				row := y.At(len(labels) - 1 - i)
 				for s := range 2 {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(fmt.Sprint(s, ".", i))
-					dot(c, root, at, i, aims[s][i], row, t.Space(3.5)*g, tone(t, s), tip, "Dumbbell")
+					dot(root, at, i, aims[s][i], row, t.Space(3.5)*g, tone(t, s), tip, "Dumbbell")
 				}
 			}
 		})
-		legend(c, names)
+		legend(names)
 	})
 }

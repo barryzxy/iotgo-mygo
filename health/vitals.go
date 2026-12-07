@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,7 +31,8 @@ type VitalsOptions struct {
 }
 
 // Vitals lays readings out as tiles marked by range.
-func Vitals(c *ui.Context, vitals []Vital, o VitalsOptions) ui.Element {
+func Vitals(vitals []Vital, o VitalsOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Vitals")
 	if len(vitals) == 0 {
 		panic(fmt.Sprintf("health: Vitals %q needs readings", o.Title))
@@ -47,26 +49,33 @@ func Vitals(c *ui.Context, vitals []Vital, o VitalsOptions) ui.Element {
 		def(&o.Ranges[i], r)
 	}
 	t := c.Theme()
-	inks := [3]ui.Color{t.Success, t.Danger, t.Warning}
-	root := card(c).Role(ui.RoleList)
+	inks := [3]s.Color{s.Palette.Success, s.Palette.Danger, s.Palette.Warning}
+	root := card().Role(ui.RoleList)
 	root.Children(func() {
-		kit.CardHead(c, "activity", o.Title, nil)
-		grid := ui.Grid(c).Columns(2).FillWidth().Gap(t.Space(2)).Padding(t.Space(3))
+		kit.CardHead("activity", o.Title, nil)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		grid := ui.Box().Style(s.Columns(s.Repeat(2, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3)))
 		grid.Children(func() {
 			for i, v := range vitals {
 				ink := inks[v.Range]
-				cell := ui.Column(c).MinWidth(0).Gap(t.Space(1.5)).Padding(t.Space(3)).Radius(t.Radius).Border(1, t.Border).
-					Background(ink.Alpha(0.04))
-				kit.Stagger(c, grid, cell, i).Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-						glyph(c, v.Icon, 16).TextColor(ink)
-						kit.Muted(c, v.Name).FontSize(t.Rem(0.7)).Grow(1).MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Background(ink.Alpha(0.04)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				cell := ui.Column().Style(s.MinWidth(0), s.Gap(t.Space(1.5)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(ink.Alpha(0.04)))
+				kit.Stagger(grid, cell, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+						// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						glyph(v.Icon, 16).Style(s.TextColor(ink))
+						kit.Muted(v.Name).FontSize(t.Rem(0.7)).Grow(1).MinWidth(0).SingleLine()
 					})
-					ui.Row(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.End).Children(func() {
-						kit.Numeric(c, v.Value).FontSize(t.Rem(1.2)).Bold().MinWidth(0).SingleLine()
-						kit.Muted(c, v.Unit).FontSize(t.Rem(0.66)).Shrink(0).MaxWidth(t.Space(14)).SingleLine()
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Align(s.End)).Children(func() {
+						kit.Numeric(v.Value).FontSize(t.Rem(1.2)).Bold().MinWidth(0).SingleLine()
+						kit.Muted(v.Unit).FontSize(t.Rem(0.66)).Shrink(0).MaxWidth(t.Space(14)).SingleLine()
 					})
-					ui.Row(c).Children(func() { kit.Chip(c, o.Ranges[v.Range], ink) })
+					ui.Row().Children(func() { kit.Chip(o.Ranges[v.Range], ink) })
 				})
 			}
 		})

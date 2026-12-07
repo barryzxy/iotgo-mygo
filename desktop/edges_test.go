@@ -24,22 +24,22 @@ func focusHolds(t *testing.T, what, name string, more *bool, hits *int, view fun
 
 func TestActionsKeepFocus(t *testing.T) {
 	more, hits := false, 0
-	focusHolds(t, "ProgressWindow", "Cancel", &more, &hits, func(c *ui.Context) {
+	focusHolds(t, "ProgressWindow", "Cancel", &more, &hits, func() {
 		o := ProgressWindowOptions{}
 		if more {
 			o.Detail = "Exporting kiln logs to the studio drive"
 		}
-		if _, cancel := ProgressWindow(c, "Export", 3, 10, o); cancel.Clicked() {
+		if _, cancel := ProgressWindow("Export", 3, 10, o); cancel.Clicked() {
 			hits++
 		}
 	})
 	more, hits = false, 0
-	focusHolds(t, "UpdatePrompt", "Install update", &more, &hits, func(c *ui.Context) {
+	focusHolds(t, "UpdatePrompt", "Install update", &more, &hits, func() {
 		var notes []string
 		if more {
 			notes = []string{"Faster kiln calendar"}
 		}
-		if _, install, _ := UpdatePrompt(c, "Glaze", "3.2", notes, UpdatePromptOptions{}); install.Clicked() {
+		if _, install, _ := UpdatePrompt("Glaze", "3.2", notes, UpdatePromptOptions{}); install.Clicked() {
 			hits++
 		}
 	})
@@ -48,7 +48,7 @@ func TestActionsKeepFocus(t *testing.T) {
 func TestStatusBarLongFactsWrap(t *testing.T) {
 	left := []StatusItem{{Icon: "cloud", Text: "Everything is synced to the studio", Tone: 1}}
 	right := []StatusItem{{Icon: "flame", Text: "Three firings scheduled for today", Tone: 2}}
-	tt := ui.NewTester(padded(within(320, func(c *ui.Context) { StatusBar(c, left, right) })), 520, 400)
+	tt := ui.NewTester(padded(within(320, func() { StatusBar(left, right) })), 520, 400)
 	settles(t, tt)
 	a := rectOf(t, tt, left[0].Text)
 	b := rectOf(t, tt, right[0].Text)
@@ -61,7 +61,7 @@ func TestStatusBarLongFactsWrap(t *testing.T) {
 
 func TestWifiItemEmpty(t *testing.T) {
 	current := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { WifiItem(c, nil, &current, WifiItemOptions{}) }), 520, 500)
+	tt := ui.NewTester(padded(func() { WifiItem(nil, &current, WifiItemOptions{}) }), 520, 500)
 	settles(t, tt)
 	click(t, tt, "Wi-Fi")
 	settles(t, tt)

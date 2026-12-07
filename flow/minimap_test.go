@@ -32,6 +32,7 @@ func TestMinimapScale(t *testing.T) {
 func TestWindowBoxStaysOnTheScreen(t *testing.T) {
 	board := &Doc{Width: 800, Height: 400}
 	avail := ui.Rect{W: 200, H: 100}
+	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 	if got := windowBox(board, ui.ScrollState{X: 100, Y: 50}, avail, 1); got != (Box{X: 100, Y: 50, W: 200, H: 100}) {
 		t.Errorf("a hundred down and right came back %v", got)
 	}
@@ -51,8 +52,8 @@ func TestWindowBoxStaysOnTheScreen(t *testing.T) {
 func TestMinimapPressScrolls(t *testing.T) {
 	var view View
 	view.Zoom = 2
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{
 			Doc:     boardDoc(),
 			View:    &view,
 			Options: ViewOptions{EnableMinimap: true},
@@ -75,8 +76,8 @@ func TestMinimapPressScrolls(t *testing.T) {
 func TestMinimapDragScrolls(t *testing.T) {
 	var view View
 	view.Zoom = 2
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{
 			Doc:     boardDoc(),
 			View:    &view,
 			Options: ViewOptions{EnableMinimap: true},
@@ -109,8 +110,8 @@ func TestMinimapDragScrolls(t *testing.T) {
 func TestMinimapGrabSoundsOnce(t *testing.T) {
 	var view View
 	view.Zoom = 2
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{
 			Doc:     boardDoc(),
 			View:    &view,
 			Options: ViewOptions{EnableMinimap: true},
@@ -134,8 +135,8 @@ func TestMinimapGrabSoundsOnce(t *testing.T) {
 // A screen nobody asked for one keeps its corner to itself: a wall board
 // shows the whole of itself already, and has no place for a map of it.
 func TestMinimapNeedsTheAsk(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{Doc: boardDoc(), Options: ViewOptions{EnableZoom: true}})
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{Doc: boardDoc(), Options: ViewOptions{EnableZoom: true}})
 	}, 400, 200)
 	tt.Frame()
 	if _, ok := tt.Find("Overview"); ok {
@@ -148,8 +149,8 @@ func TestMinimapNeedsTheAsk(t *testing.T) {
 // no frames of its own.
 func TestMinimapAsksNoFrames(t *testing.T) {
 	var view View
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{
 			Doc:     screenOf(FlowNone),
 			View:    &view,
 			Options: ViewOptions{EnableMinimap: true, ShowPorts: true},
@@ -169,8 +170,8 @@ func TestMinimapPicture(t *testing.T) {
 	}
 	var view View
 	view.Zoom = 1.5
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{
 			Doc:    screenOf(FlowForward),
 			View:   &view,
 			Values: Snapshot{"link.main": {State: StateOn, Valid: true}},

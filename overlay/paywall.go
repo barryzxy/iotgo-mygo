@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,16 +15,17 @@ type PaywallOptions struct {
 }
 
 // Paywall blurs content under an upgrade card.
-func Paywall(c *ui.Context, title, text string, o PaywallOptions, content func()) (root, upgrade ui.Element) {
+func Paywall(title, text string, o PaywallOptions, content func()) (root, upgrade ui.Element) {
+	c := ui.Current()
 	if title == "" || content == nil {
 		panic(fmt.Sprintf("overlay: Paywall %q needs content", title))
 	}
 	def(&o.Upgrade, "Upgrade")
 	t := c.Theme()
-	root = ui.Box(c)
-	cover(c, root, true, t.Space(1), content, func() {
-		card(c, title, text, "sparkles", func() {
-			upgrade = primary(c, o.Upgrade, t.Accent, t.AccentText)
+	root = ui.Box()
+	cover(root, true, t.Space(1), content, func() {
+		card(title, text, "sparkles", func() {
+			upgrade = primary(o.Upgrade, s.Palette.Accent, s.Palette.AccentText)
 			if upgrade.Clicked() {
 				sound.Play(sound.Open)
 				kit.Log("Paywall", "upgrade")

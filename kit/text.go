@@ -4,6 +4,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -28,5 +29,5 @@ func Marked(t *ui.Theme, s string, lo, hi int) []ui.Span {
 	if lo < 0 || lo == hi {
 		return []ui.Span{{Text: s}}
 	}
-	return []ui.Span{{Text: s[:lo]}, {Text: s[lo:hi], Color: t.Accent, Weight: 700}, {Text: s[hi:]}}
+	return []ui.Span{{Text: s[:lo]}, {Text: s[lo:hi], Style: style.Of(style.TextColor(t.Accent), style.FontWeight(700))}, {Text: s[hi:]}}
 }

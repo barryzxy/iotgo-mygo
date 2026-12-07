@@ -8,10 +8,11 @@ import (
 )
 
 func TestScrollBothTracksBothAxes(t *testing.T) {
+	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 	var st ui.ScrollState
-	tt := ui.NewTester(func(c *ui.Context) {
-		ScrollBoth(c, ScrollBothOptions{State: &st}, func() {
-			ui.Box(c).Size(900, 700)
+	tt := ui.NewTester(func() {
+		ScrollBoth(ScrollBothOptions{State: &st}, func() {
+			ui.Box().Size(900, 700)
 		}).Size(200, 160)
 	}, 200, 160)
 	tt.Advance(time2s)

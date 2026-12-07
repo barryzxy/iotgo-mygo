@@ -7,28 +7,35 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // LanguageMenu lists languages with a check on the chosen one.
-func LanguageMenu(c *ui.Context, label string, langs []string, chosen *int, open *bool) ui.Element {
+func LanguageMenu(label string, langs []string, chosen *int, open *bool) ui.Element {
+	c := ui.Current()
 	if label == "" || len(langs) == 0 || chosen == nil || open == nil || !valid(*chosen, len(langs)) {
 		panic(fmt.Sprintf("navigation: LanguageMenu %q needs languages, a choice and open", label))
 	}
 	t := c.Theme()
-	root := ui.Box(c).AlignSelf(ui.Start)
+	root := ui.Box().Style(s.AlignSelf(s.Start))
 	was, shown := *open, *chosen
 	root.Children(func() {
-		trigger := kit.Press(ui.ButtonBase(c).Label(label).Gap(t.Space(1.5)).Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius)).Expanded(*open)
-		trigger.Background(trigger.AnimateColor("bg", t.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
-			ui.Icon(c, icon.Must("globe")).Size(theme.IconSizePx, theme.IconSizePx)
-			ui.Text(c, langs[*chosen]).SingleLine().ContentTransition(ui.ContentTransition{})
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		trigger := kit.Press(ui.ButtonBase().Label(label).Style(s.Gap(t.Space(1.5)), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius))).Expanded(*open)
+		trigger.Background(trigger.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
+			ui.Icon(icon.Must("globe")).Size(theme.IconSizePx, theme.IconSizePx)
+			ui.Text(langs[*chosen]).Style(s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 		})
-		popup(c, trigger, open, func() {
-			ui.Column(c).Width(t.Space(48)).Gap(t.Space(0.5)).Children(func() {
+		popup(trigger, open, func() {
+			// TODO(mygo 1.0): .Width(t.Space(48)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Width(t.Space(48)), s.Gap(t.Space(0.5))).Children(func() {
 				for i, lang := range langs {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(i)
-					if kit.Clicked(checked(c, lang, i == shown, nil), sound.Select) {
+					if kit.Clicked(checked(lang, i == shown, nil), sound.Select) {
 						*chosen, *open = i, false
 						root.SetChanged()
 						kit.Log("LanguageMenu", "chose", "index", i)

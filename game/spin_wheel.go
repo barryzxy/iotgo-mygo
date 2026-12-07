@@ -8,6 +8,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type SpinWheelOptions struct {
 }
 
 // SpinWheel spins to a random slice; cue Tick per slice.
-func SpinWheel(c *ui.Context, slices []string, picked *int, o SpinWheelOptions) ui.Element {
+func SpinWheel(slices []string, picked *int, o SpinWheelOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Spin, "Spin")
 	n := len(slices)
 	if picked == nil || n < 2 || n > 12 || *picked < -1 || *picked >= n {
@@ -37,14 +39,17 @@ func SpinWheel(c *ui.Context, slices []string, picked *int, o SpinWheelOptions) 
 	step := 2 * math.Pi / float64(n)
 	land := func(i int) float64 { return mod(-(float64(i)+0.5)*step, 2*math.Pi) }
 	under := func(phi float64) int { return int(mod(-phi, 2*math.Pi)/step) % n }
-	inks := []ui.Color{t.Accent, t.Success, t.Warning, t.Danger, t.Accent.Mix(t.Danger, 0.5), t.Success.Mix(t.Accent, 0.5)}
-	ink := func(i int) ui.Color {
+	inks := []style.Color{style.Palette.Accent, style.Palette.Success, style.Palette.Warning, style.Palette.Danger, t.Accent.Mix(t.Danger, 0.5), t.Success.Mix(t.Accent, 0.5)}
+	ink := func(i int) style.Color {
 		if i == n-1 && n%len(inks) == 1 {
 			return inks[2]
 		}
 		return inks[i%len(inks)]
 	}
-	root := card(c).Gap(t.Space(4)).Padding(t.Space(5), t.Space(4)).AlignItems(ui.Center).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(style.Gap(t.Space(4)), style.Padding(t.Space(5), t.Space(4)), style.Align(style.Center)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	spins := ui.Local(root, "spins", func() int { return 0 })
 	angle := ui.Local(root, "angle", func() float64 {
 		if *picked >= 0 {
@@ -65,10 +70,12 @@ func SpinWheel(c *ui.Context, slices []string, picked *int, o SpinWheelOptions) 
 	spinning := false
 	root.Children(func() {
 		size := t.Space(60)
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(*spins)
-		wheel := ui.Box(c).Size(size, size).Shrink(0)
+		wheel := ui.Box().Size(size, size).Style(style.NoShrink(true))
 		phi := *angle
 		if *spins > 0 {
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 			u := float64(wheel.Keyframes("spin", []ui.Keyframe{{Value: 0}, {At: 3 * time.Second, Value: 1}}))
 			phi = *from + (*angle-*from)*(1-math.Pow(1-u, 3))
 			spinning = u < 1 && *from != *angle
@@ -83,12 +90,12 @@ func SpinWheel(c *ui.Context, slices []string, picked *int, o SpinWheelOptions) 
 				a := float64(i)*step + phi
 				p.FillPath(wedge(cx, cy, rr, a, a+step), ink(i).Alpha(0.85))
 			}
-			p.StrokePath(ring(cx, cy, rr), t.Space(0.75), t.Background)
-			p.FillPath(ring(cx, cy, t.Space(4)), t.Background)
-			p.FillPath(ring(cx, cy, t.Space(2.5)), t.Text)
+			p.StrokePath(ring(cx, cy, rr), t.Space(0.75), style.Palette.Background)
+			p.FillPath(ring(cx, cy, t.Space(4)), style.Palette.Background)
+			p.FillPath(ring(cx, cy, t.Space(2.5)), style.Palette.Text)
 			var tip ui.Path
 			tip.MoveTo(cx-t.Space(2.5), r.Y).LineTo(cx+t.Space(2.5), r.Y).LineTo(cx, r.Y+t.Space(5))
-			p.FillPath(tip.Close(), t.Text)
+			p.FillPath(tip.Close(), style.Palette.Text)
 		}))
 		wheel.Children(func() {
 			for i, s := range slices {
@@ -96,8 +103,11 @@ func SpinWheel(c *ui.Context, slices []string, picked *int, o SpinWheelOptions) 
 				w := t.Space(18)
 				x := size/2 + 0.6*size/2*float32(math.Sin(mid))
 				y := size/2 - 0.6*size/2*float32(math.Cos(mid))
-				ui.Text(c, s).FontSize(t.Rem(0.68)).Bold().TextColor(t.AccentText).Absolute().Left(x - w/2).Top(y - t.Space(2)).
-					Width(w).TextAlign(ui.Center).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Left(x - w/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Top(y - t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Width(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(s).Style(style.FontSize(t.Rem(0.68)), style.FontWeight(style.Bold), style.TextColor(style.Palette.AccentText), style.Position(style.Absolute), style.Left(x-w/2), style.Top(y-t.Space(2)), style.Width(w), style.TextAlign(style.Center), style.SingleLine(true))
 			}
 		})
 		c.Key("result")
@@ -105,14 +115,20 @@ func SpinWheel(c *ui.Context, slices []string, picked *int, o SpinWheelOptions) 
 		if *picked >= 0 {
 			text = fmt.Sprintf(o.Result, slices[*picked])
 		}
-		res := ui.Text(c, text).FontSize(t.Rem(0.95)).Bold().Shrink(0)
-		res.Opacity(res.AnimateTo("shown", unit(*picked >= 0 && !spinning), ui.Smooth))
-		b := kit.Press(ui.ButtonBase(c).Label(o.Spin).Padding(t.Space(2), t.Space(5)).Radius(999).Shrink(0).Disabled(spinning))
-		b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy)).TextColor(t.AccentText)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		res := ui.Text(text).Style(style.FontSize(t.Rem(0.95)), style.FontWeight(style.Bold), style.NoShrink(true))
+		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+		res.Style(ui.LiveOpacity(res.AnimateTo("shown", unit(*picked >= 0 && !spinning), ui.Smooth)))
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		b := kit.Press(ui.ButtonBase().Label(o.Spin).Style(style.Padding(t.Space(2), t.Space(5)), style.Radius(999), style.NoShrink(true)).Disabled(spinning))
+		b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy)).TextColor(style.Palette.AccentText)
 		b.Children(func() {
-			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				glyph(c, "rotate-ccw", 16)
-				ui.Text(c, o.Spin).FontSize(t.Rem(0.85)).Bold().Shrink(0)
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
+				glyph("rotate-ccw", 16)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Spin).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.NoShrink(true))
 			})
 		})
 		if b.Clicked() && !spinning {

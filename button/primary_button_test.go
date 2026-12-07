@@ -8,10 +8,11 @@ import (
 
 func TestPrimaryButtonMatchesSolid(t *testing.T) {
 	clicks := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if PrimaryButton(c, "Save").Clicked() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		PrimaryButton("Save").OnClick(func() {
 			clicks++
-		}
+		})
 	}, 200, 80)
 	if !tt.HasText("Save") {
 		t.Fatalf("label missing: %q", tt.Texts())

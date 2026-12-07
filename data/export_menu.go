@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,8 @@ import (
 type Export struct{ Name, Data string }
 
 // ExportMenu opens formats; choosing one copies its data.
-func ExportMenu(c *ui.Context, label string, exports []Export, chosen *int, open *bool) ui.Element {
+func ExportMenu(label string, exports []Export, chosen *int, open *bool) ui.Element {
+	c := ui.Current()
 	if label == "" || len(exports) == 0 || chosen == nil || open == nil || *chosen < -1 || *chosen >= len(exports) {
 		panic(fmt.Sprintf("data: ExportMenu %q needs exports, a choice or -1, and open", label))
 	}
@@ -26,15 +28,17 @@ func ExportMenu(c *ui.Context, label string, exports []Export, chosen *int, open
 	}
 	unique("ExportMenu", label, names)
 	t := c.Theme()
-	root := ui.Box(c).Shrink(0)
+	root := ui.Box().Style(s.NoShrink(true))
 	root.Children(func() {
-		b := kit.Press(ui.ButtonBase(c).Label(label).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(3)).
-			Radius(t.Radius).Border(1, t.Border)).Expanded(*open)
-		b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(*open || b.Hovered())), ui.Snappy)).Children(func() {
-			ui.Icon(c, icon.Must("download")).Size(theme.IconSizePx, theme.IconSizePx)
-			ui.Text(c, label)
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		b := kit.Press(ui.ButtonBase().Label(label).Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
+			Border))).Expanded(*open)
+		b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(*open || b.Hovered())), ui.Snappy)).Children(func() {
+			ui.Icon(icon.Must("download")).Size(theme.IconSizePx, theme.IconSizePx)
+			ui.Text(label)
 		})
-		menu(c, root, b, "ExportMenu", label, actions, open, func(i int) {
+		menu(root, b, "ExportMenu", label, actions, open, func(i int) {
 			*chosen = i
 			c.WriteClipboard(exports[i].Data)
 			sound.Play(sound.Pop)

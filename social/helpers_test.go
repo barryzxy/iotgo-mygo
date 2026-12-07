@@ -6,11 +6,12 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func padded(view func(c *ui.Context)) func(c *ui.Context) {
-	return func(c *ui.Context) { ui.Column(c).Padding(10).Gap(8).Children(func() { view(c) }) }
+	return func() { ui.Column().Style(s.Padding(10), s.Gap(8)).Children(func() { view() }) }
 }
 
 func settles(t *testing.T, tt *ui.Tester) {

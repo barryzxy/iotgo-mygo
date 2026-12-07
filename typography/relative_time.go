@@ -14,7 +14,8 @@ type RelativeTimeOptions struct {
 }
 
 // RelativeTime is relative text updating with the clock.
-func RelativeTime(c *ui.Context, when time.Time, o RelativeTimeOptions) ui.Element {
+func RelativeTime(when time.Time, o RelativeTimeOptions) ui.Element {
+	c := ui.Current()
 	if o.Now == "" {
 		o.Now = "now"
 	}
@@ -69,6 +70,7 @@ func RelativeTime(c *ui.Context, when time.Time, o RelativeTimeOptions) ui.Eleme
 			text += o.AgoSuffix
 		}
 	}
+	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 	c.After(next)
-	return ui.Text(c, text).ContentTransition(ui.ContentTransition{})
+	return ui.Text(text).ContentTransition(ui.ContentTransition{})
 }

@@ -9,8 +9,8 @@ import (
 
 func TestAlertDialog(t *testing.T) {
 	open, chosen, changed := true, -1, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		root := AlertDialog(c, "Keep this work?", "It is lost if you don't save.",
+	tt := ui.NewTester(func() {
+		root := AlertDialog("Keep this work?", "It is lost if you don't save.",
 			&open, AlertDialogOptions{Buttons: []string{"Discard", "Save"},
 				OnChosen: func(i int) { chosen = i }})
 		if root.Changed() {
@@ -25,8 +25,8 @@ func TestAlertDialog(t *testing.T) {
 	cues(t, before, sound.Tap)
 
 	open, chosen = true, -1
-	td := ui.NewTester(func(c *ui.Context) {
-		AlertDialog(c, "Notice", "Just fine.", &open,
+	td := ui.NewTester(func() {
+		AlertDialog("Notice", "Just fine.", &open,
 			AlertDialogOptions{OnChosen: func(i int) { chosen = i }})
 	}, 600, 400)
 	click(t, td, "OK")
@@ -34,6 +34,6 @@ func TestAlertDialog(t *testing.T) {
 		t.Fatalf("default: open %v, chosen %d", open, chosen)
 	}
 	panics(t, "no open", func() {
-		render(func(c *ui.Context) { AlertDialog(c, "x", "y", nil, AlertDialogOptions{}) })
+		render(func() { AlertDialog("x", "y", nil, AlertDialogOptions{}) })
 	})
 }

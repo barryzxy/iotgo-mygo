@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 )
@@ -11,8 +12,8 @@ import (
 func TestCommandLineKeepsFocusAsHistoryAppears(t *testing.T) {
 	var history []Command
 	draft := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		CommandLine(c, "Shell", history, &draft, func(s string) { history = append(history, Command{Text: s}) },
+	tt := ui.NewTester(padded(func() {
+		CommandLine("Shell", history, &draft, func(s string) { history = append(history, Command{Text: s}) },
 			CommandLineOptions{Run: "Execute"})
 	}), 500, 400)
 	settles(t, tt, "prompt")
@@ -33,7 +34,7 @@ func TestCommandLineKeepsFocusAsHistoryAppears(t *testing.T) {
 func TestCodeEditorKeepsFocusAsBarAppears(t *testing.T) {
 	st := &editor.State{Buffer: editor.NewBuffer("")}
 	name := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { CodeEditor(c, st, CodeEditorOptions{Name: name}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { CodeEditor(st, CodeEditorOptions{Name: name}) }), 500, 400)
 	tt.Frame()
 	tt.Key(0, ui.KeyTab)
 	tt.Type("x")
@@ -62,7 +63,7 @@ func TestRowsKeepIdentityAcrossReorder(t *testing.T) {
 	// Fields that join alike must still key apart.
 	frames := []StackFrame{{Func: "Widget::f()", File: "const a.cpp", Line: 10}, {Func: "Widget::f() const", File: "a.cpp", Line: 10}}
 	current := 0
-	cs := ui.NewTester(padded(func(c *ui.Context) { CallStack(c, "Stack", frames, &current) }), 500, 300)
+	cs := ui.NewTester(padded(func() { CallStack("Stack", frames, &current) }), 500, 300)
 	settles(t, cs, "stack")
 	swapUnderPress(cs, find(t, cs, "Widget::f() const"), func() { frames[0], frames[1] = frames[1], frames[0] })
 	if current != 0 {
@@ -71,7 +72,7 @@ func TestRowsKeepIdentityAcrossReorder(t *testing.T) {
 
 	problems := []Problem{{File: "a.go", Line: 3, Message: "first"}, {File: "a.go", Line: 9, Message: "second"}}
 	picked := -1
-	ps := ui.NewTester(padded(func(c *ui.Context) { Problems(c, "Problems", problems, &picked, ProblemsOptions{}) }), 500, 300)
+	ps := ui.NewTester(padded(func() { Problems("Problems", problems, &picked, ProblemsOptions{}) }), 500, 300)
 	settles(t, ps, "problems")
 	swapUnderPress(ps, find(t, ps, "second"), func() { problems[0], problems[1] = problems[1], problems[0] })
 	if picked != -1 {
@@ -80,7 +81,7 @@ func TestRowsKeepIdentityAcrossReorder(t *testing.T) {
 
 	symbols := []Symbol{{Kind: SymFunc, Name: "Open", Line: 3}, {Kind: SymFunc, Name: "Shut", Line: 9}}
 	chosen := -1
-	os := ui.NewTester(padded(func(c *ui.Context) { Outline(c, "Outline", symbols, &chosen, OutlineOptions{}) }), 500, 300)
+	os := ui.NewTester(padded(func() { Outline("Outline", symbols, &chosen, OutlineOptions{}) }), 500, 300)
 	settles(t, os, "outline")
 	swapUnderPress(os, find(t, os, "Shut"), func() { symbols[0], symbols[1] = symbols[1], symbols[0] })
 	if chosen != -1 {
@@ -90,12 +91,14 @@ func TestRowsKeepIdentityAcrossReorder(t *testing.T) {
 
 func TestErrorOverlayContentKeysAreItsOwn(t *testing.T) {
 	open := true
-	render(func(c *ui.Context) {
-		ErrorOverlay(c, "Build failed", "x", &open, ErrorOverlayOptions{}, func() {
+	render(func() {
+		c := ui.Current()
+		ErrorOverlay("Build failed", "x", &open, ErrorOverlayOptions{}, func() {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key("panel")
-			ui.Text(c, "a")
+			ui.Text("a")
 			c.Key("scrim")
-			ui.Text(c, "b")
+			ui.Text("b")
 		})
 	})
 }
@@ -106,8 +109,8 @@ func TestCodeTabsScrollToEveryTab(t *testing.T) {
 		files = append(files, CodeFile{Name: n, Lang: "go", Code: "package billing // " + strings.TrimSuffix(n, ".go")})
 	}
 	current := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ui.Column(c).Width(320).Children(func() { CodeTabs(c, files, &current) })
+	tt := ui.NewTester(padded(func() {
+		ui.Column().Style(style.Width(320)).Children(func() { CodeTabs(files, &current) })
 	}), 600, 300)
 	settles(t, tt, "tabs")
 	first, last := find(t, tt, "invoice_reminders.go"), find(t, tt, "ledger_snapshots.go")

@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,8 @@ import (
 type WatchersOptions struct{ Watch, Watching, You, One, Many, None string }
 
 // Watchers toggles watching and shows avatars; cue Toggle.
-func Watchers(c *ui.Context, people []string, watching *bool, o WatchersOptions) ui.Element {
+func Watchers(people []string, watching *bool, o WatchersOptions) ui.Element {
+	c := ui.Current()
 	if watching == nil {
 		panic("project: Watchers needs watching state")
 	}
@@ -36,26 +38,33 @@ func Watchers(c *ui.Context, people []string, watching *bool, o WatchersOptions)
 	case len(names) > 1:
 		count = fmt.Sprintf(o.Many, len(names))
 	}
-	root := card(c).Row().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(2.5), t.Space(3))
+	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2.5), t.Space(3)))
 	root.Children(func() {
 		if len(names) > 0 {
-			display.AvatarGroup(c, names, display.AvatarGroupOptions{Max: 4})
+			display.AvatarGroup(names, display.AvatarGroupOptions{Max: 4})
 		}
-		kit.Muted(c, count).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).SingleLine().ContentTransition(ui.ContentTransition{})
+		kit.Muted(count).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).SingleLine().ContentTransition(ui.ContentTransition{})
 		name, mark := o.Watch, "eye"
 		if *watching {
 			name, mark = o.Watching, "eye-off"
 		}
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("toggle")
-		b := kit.Press(ui.ButtonBase(c).Label(name).Padding(t.Space(1.5), t.Space(3)).Radius(999).Shrink(0).Checked(*watching))
-		b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent.Alpha(0.14), unit(*watching)), ui.Snappy))
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		b := kit.Press(ui.ButtonBase().Label(name).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999), s.NoShrink(true)).Checked(*watching))
+		b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.14), unit(*watching)), ui.Snappy))
 		b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, unit(*watching)), ui.Snappy))
 		b.TextColor(b.AnimateColor("ink", t.Text.Mix(t.Accent, unit(*watching)), ui.Snappy))
 		b.Children(func() {
-			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 				c.Key(*watching)
-				kit.Arrive(glyph(c, mark, 14), ui.Pose{Scale: 0.6, Fade: 1}, 0)
-				ui.Text(c, name).FontSize(t.Rem(0.8)).Bold().Shrink(0)
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(glyph(mark, 14), s.Transform{Scale: 0.6}, 0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
 		if b.Clicked() {

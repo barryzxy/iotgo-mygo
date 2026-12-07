@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,8 @@ type Metric struct {
 type MetricsOptions struct{ Change string }
 
 // Metrics shows metric charts in a grid.
-func Metrics(c *ui.Context, metrics []Metric, o MetricsOptions) ui.Element {
+func Metrics(metrics []Metric, o MetricsOptions) ui.Element {
+	c := ui.Current()
 	if len(metrics) == 0 {
 		panic("devtools: Metrics needs metrics")
 	}
@@ -39,38 +41,46 @@ func Metrics(c *ui.Context, metrics []Metric, o MetricsOptions) ui.Element {
 	unique("Metrics", names)
 	def(&o.Change, "%+.4g%%")
 	t := c.Theme()
-	inks := []ui.Color{t.Accent, t.Success, t.Warning, t.Danger}
-	root := ui.Grid(c).Columns(2).FillWidth().Gap(t.Space(2.5)).Role(ui.RoleGroup)
+	inks := []s.Color{s.Palette.Accent, s.Palette.Success, s.Palette.Warning, s.Palette.Danger}
+	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Box().Style(s.Columns(s.Repeat(2, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2.5))).Role(ui.RoleGroup)
 	root.Children(func() {
 		for i, m := range metrics {
 			ink := inks[i%len(inks)]
 			lo, hi := bounds("Metrics "+m.Name, m.Points)
 			first, last := m.Points[0], m.Points[len(m.Points)-1]
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(m.Name)
-			tileBox := ui.Column(c).MinWidth(0).Gap(t.Space(1.5)).Padding(t.Space(3)).Radius(t.Radius*1.5).
-				Border(1, t.Border).Background(t.Background)
-			kit.Stagger(c, root, tileBox, i).Children(func() {
-				kit.Muted(c, m.Name).FontSize(t.Rem(0.75)).Bold().FillWidth().MinWidth(0).SingleLine()
-				ui.Row(c).FillWidth().Wrap().Gap(t.Space(1.5)).AlignItems(ui.End).Children(func() {
-					kit.Numeric(c, strconv.FormatFloat(last, 'g', 4, 64)).FontSize(t.Rem(1.3)).Bold().Shrink(0).
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			tileBox := ui.Column().Style(s.MinWidth(0), s.Gap(t.Space(1.5)), s.Padding(t.Space(3)), s.Radius(t.Radius*1.5), s.BorderWidth(1), s.BorderColor(s.Palette.
+				Border), s.Background(s.Palette.
+				Background))
+			kit.Stagger(root, tileBox, i).Children(func() {
+				kit.Muted(m.Name).FontSize(t.Rem(0.75)).Bold().FillWidth().MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5)), s.Align(s.End)).Children(func() {
+					kit.Numeric(strconv.FormatFloat(last, 'g', 4, 64)).FontSize(t.Rem(1.3)).Bold().Shrink(0).
 						ContentTransition(ui.ContentTransition{Numeric: true})
-					kit.Muted(c, m.Unit).FontSize(t.Rem(0.75)).Padding(0, 0, t.Space(0.5), 0).Grow(1).MinWidth(0).SingleLine()
+					kit.Muted(m.Unit).FontSize(t.Rem(0.75)).Padding(0, 0, t.Space(0.5), 0).Grow(1).MinWidth(0).SingleLine()
 					if first != 0 {
 						pct := (last - first) / math.Abs(first) * 100
-						good, bad := t.Success, t.Danger
+						good, bad := s.Palette.Success, s.Palette.Danger
 						if m.Lower {
 							good, bad = bad, good
 						}
-						tone := t.TextMuted
+						tone := s.Palette.TextMuted
 						if pct > 0 {
 							tone = good
 						} else if pct < 0 {
 							tone = bad
 						}
-						kit.Chip(c, fmt.Sprintf(o.Change, pct), tone)
+						kit.Chip(fmt.Sprintf(o.Change, pct), tone)
 					}
 				})
-				chart := ui.Box(c).FillWidth().Height(t.Space(12))
+				// TODO(mygo 1.0): .Height(t.Space(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				chart := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(12)))
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 				draw := chart.Keyframes("draw", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 				chart.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 					line := spark(r, m.Points, lo, hi)

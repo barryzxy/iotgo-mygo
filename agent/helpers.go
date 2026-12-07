@@ -12,6 +12,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -52,27 +53,34 @@ func validSource(component string, s Source) {
 }
 
 // mark draws a state: dashed, spinning, checked or crossed.
-func mark(c *ui.Context, s StepState) ui.Element {
+func mark(s StepState) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	box := ui.Box(c).Size(t.Space(5), t.Space(5)).Shrink(0).Center()
+	box := ui.Box().Size(t.Space(5), t.Space(5)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
 	return box.Children(func() {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(s)
 		switch s {
 		case StepRunning:
-			ic := ui.Icon(c, icon.Must("loader-circle")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
+			ic := ui.Icon(icon.Must("loader-circle")).Size(theme.IconSizePx, theme.IconSizePx).Style(style.TextColor(style.Palette.Accent))
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 			ic.Rotate(360 * float32(ic.Loop("spin", time.Second, ui.Linear)))
 		case StepDone:
-			kit.Arrive(ui.Icon(c, icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Success), ui.Pose{Scale: 0.4, Fade: 1}, 0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(ui.Icon(icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx).Style(style.TextColor(style.Palette.Success)), style.Transform{Scale: 0.4}, 0)
 		case StepFailed:
-			kit.Arrive(ui.Icon(c, icon.Must("circle-x")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Danger), ui.Pose{Scale: 0.4, Fade: 1}, 0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(ui.Icon(icon.Must("circle-x")).Size(theme.IconSizePx, theme.IconSizePx).Style(style.TextColor(style.Palette.Danger)), style.Transform{Scale: 0.4}, 0)
 		default:
-			ui.Icon(c, icon.Must("circle-dashed")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
+			ui.Icon(icon.Must("circle-dashed")).Size(theme.IconSizePx, theme.IconSizePx).Style(style.TextColor(style.Palette.TextMuted))
 		}
 	})
 }
 
 // stateBadge is a colored pill naming s.
-func stateBadge(c *ui.Context, s StepState, pending, running, done, failed string) ui.Element {
+func stateBadge(s StepState, pending, running, done, failed string) ui.Element {
+	c := ui.Current()
 	text, v := pending, display.BadgeNeutral
 	switch s {
 	case StepRunning:
@@ -82,44 +90,54 @@ func stateBadge(c *ui.Context, s StepState, pending, running, done, failed strin
 	case StepFailed:
 		text, v = failed, display.BadgeDanger
 	}
+	// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 	c.Key(s)
-	return display.Badge(c, text, display.BadgeOptions{Variant: v})
+	return display.Badge(text, display.BadgeOptions{Variant: v})
 }
 
 // tile is a tinted rounded square holding an icon.
-func tile(c *ui.Context, glyph string, ink ui.Color, side float32) ui.Element {
+func tile(glyph string, ink style.Color, side float32) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return ui.Box(c).Size(side, side).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).TextColor(ink).
-		Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
+	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Box().Size(side, side).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).
+		Children(func() { ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 }
 
 // hostTile is a site's first letter in a tinted square.
-func hostTile(c *ui.Context, host string) ui.Element {
+func hostTile(host string) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	r, _ := utf8.DecodeRuneInString(host)
-	return ui.Box(c).Size(t.Space(5), t.Space(5)).Shrink(0).Center().Radius(t.Space(1)).Background(t.Accent.Alpha(0.14)).
+	// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Background(style.Palette.Accent.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Box().Size(t.Space(5), t.Space(5)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Space(1)), style.Background(style.Palette.Accent.Alpha(0.14))).
 		Children(func() {
-			ui.Text(c, string(unicode.ToUpper(r))).FontSize(t.Rem(0.7)).Bold().TextColor(t.Accent)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(string(unicode.ToUpper(r))).Style(style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold), style.TextColor(style.Palette.Accent))
 		})
 }
 
 // meterInk turns accent, warning, then danger as share fills.
-func meterInk(c *ui.Context, share float64) ui.Color {
-	t := c.Theme()
+func meterInk(share float64) style.Color {
 	switch {
 	case share >= 0.95:
-		return t.Danger
+		return style.Palette.Danger
 	case share >= 0.8:
-		return t.Warning
+		return style.Palette.Warning
 	}
-	return t.Accent
+	return style.Palette.Accent
 }
 
 // bar is a thin track filled to share in ink.
-func bar(c *ui.Context, key string, share float64, ink ui.Color) ui.Element {
+func bar(key string, share float64, ink style.Color) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	track := ui.Box(c).FillWidth().Height(t.Space(1.5)).Radius(999).Background(t.SurfaceHover)
+	// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	track := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Background(style.Palette.SurfaceHover))
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	w := track.AnimateTo(key, float32(min(max(share, 0), 1)), ui.Smooth)
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	ink = track.AnimateColor(key+".ink", ink, ui.Snappy)
 	return track.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 		if w > 0 {
@@ -129,19 +147,21 @@ func bar(c *ui.Context, key string, share float64, ink ui.Color) ui.Element {
 }
 
 // round is an icon button; the caller plays its cue.
-func round(c *ui.Context, name, glyph string) ui.Element {
+func round(name, glyph string) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999))
-	b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
+	b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999)))
+	b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
 	return b.Children(func() {
-		ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+		ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 	})
 }
 
 // tag is a small muted pill of text.
-func tag(c *ui.Context, text string) ui.Element {
+func tag(text string) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return kit.Muted(c, text).FontSize(t.Rem(0.75)).Padding(t.Space(0.5), t.Space(1.5)).Radius(999).Background(t.Surface)
+	return kit.Muted(text).FontSize(t.Rem(0.75)).Padding(t.Space(0.5), t.Space(1.5)).Radius(999).Background(style.Palette.Surface)
 }
 
 // clock writes d as m:ss, or h:mm:ss past an hour.
@@ -154,7 +174,8 @@ func clock(d time.Duration) string {
 }
 
 // ends gives back and forth glyphs and keys.
-func ends(c *ui.Context) (back, forth string) {
+func ends() (back, forth string) {
+	c := ui.Current()
 	back, forth = "chevron-left", "chevron-right"
 	if c.Direction() == ui.RightToLeft {
 		back, forth = forth, back
@@ -164,6 +185,7 @@ func ends(c *ui.Context) (back, forth string) {
 
 // released plays Tick after a drag or key move.
 func released(s ui.Element, component string, value float64) {
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	moved := ui.Local(s, "moved", func() bool { return false })
 	*moved = *moved || s.Changed()
 	if _, _, held := s.Dragged(); *moved && !held {

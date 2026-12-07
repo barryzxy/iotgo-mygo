@@ -9,7 +9,8 @@ import (
 
 // TextScale 返回当前主题字号相对度量参考字号的倍数。系统放大文字、
 // 或宿主把 FontSize 调大，都会体现在这里。
-func TextScale(c *ui.Context) float32 {
+func TextScale() float32 {
+	c := ui.Current()
 	t := c.Theme()
 	base := Metrics().TextBase
 	if t == nil || base <= 0 {
@@ -24,11 +25,11 @@ func TextScale(c *ui.Context) float32 {
 
 // Scale 把一个按参考字号写的 DIP 度量换算成当前主题的 DIP。
 // 用它换算文字行高、图标边长与控件高度，而不是写死像素。
-func Scale(c *ui.Context, dip float32) float32 { return dip * TextScale(c) }
+func Scale(dip float32) float32 { return dip * TextScale() }
 
 // metricScale 换算控件度量：字号缩放再乘密度倍数，
 // 让高度随密度收放，而 Scale 只管字号（供行高、线宽用）。
-func metricScale(c *ui.Context) float32 { return TextScale(c) * densityFactor() }
+func metricScale() float32 { return TextScale() * densityFactor() }
 
 // SansFont 返回正文字体栈；未配置时留空，让 MyGo 用系统的 UI 字体。
 func SansFont() string { return Typography().Sans }
@@ -82,7 +83,7 @@ const (
 
 // Height 返回某族某档控件的高度（DIP，已按字号缩放）。
 // 输入框、行、文本域与键盘键不分档，取该族的单一值。
-func Height(c *ui.Context, shape Shape, size Size) float32 {
+func Height(shape Shape, size Size) float32 {
 	m := Metrics()
 	var dip float32
 	switch shape {
@@ -106,7 +107,7 @@ func Height(c *ui.Context, shape Shape, size Size) float32 {
 	if dip <= 0 {
 		dip = 32
 	}
-	return dip * metricScale(c)
+	return dip * metricScale()
 }
 
 // pickSize 按档取值：XS 与 SM 同高（没有更矮的一档），SizeDefault 走中间档。
@@ -122,7 +123,7 @@ func pickSize(size Size, sm, md, lg float32) float32 {
 }
 
 // Icon 返回某档图标的边长（DIP，已按字号缩放）。
-func Icon(c *ui.Context, size Size) float32 {
+func Icon(size Size) float32 {
 	m := Metrics()
 	dip := m.IconMD
 	switch size {
@@ -136,13 +137,13 @@ func Icon(c *ui.Context, size Size) float32 {
 	if dip <= 0 {
 		dip = 16
 	}
-	return dip * metricScale(c)
+	return dip * metricScale()
 }
 
 // Edge 返回一条分隔线的宽度：浅色下 1 DIP，随字号略微增长。
-func Edge(c *ui.Context) float32 {
+func Edge() float32 {
 	if h := Metrics().Hairline; h > 0 {
-		return Scale(c, h)
+		return Scale(h)
 	}
 	return 1
 }
@@ -153,7 +154,8 @@ type Radii struct{ XS, SM, MD, LG, XL, XXL, Full float32 }
 
 // RadiiOf 返回当前帧的圆角刻度。基准取 Metrics.Radius（未设置时用
 // c.Theme().Radius，再兜底 6）。
-func RadiiOf(c *ui.Context) Radii {
+func RadiiOf() Radii {
+	c := ui.Current()
 	base := Metrics().Radius
 	if base <= 0 {
 		if t := c.Theme(); t != nil && t.Radius > 0 {
@@ -180,13 +182,13 @@ type ResolvedStyle struct {
 }
 
 // Style 返回某字阶角色在当前帧的样式。
-func Style(c *ui.Context, role Role) ResolvedStyle {
+func Style(role Role) ResolvedStyle {
 	roles := Typography().Roles
 	st, ok := roles[role]
 	if !ok {
 		st = TextStyle{Size: 14, Line: 20, Weight: WeightNormal}
 	}
-	size := Scale(c, st.Size)
+	size := Scale(st.Size)
 	line := st.Line
 	if line <= 0 {
 		line = st.Size * 1.4
@@ -198,7 +200,7 @@ func Style(c *ui.Context, role Role) ResolvedStyle {
 		font = HeadingFont()
 	}
 	return ResolvedStyle{
-		Size: size, Line: Scale(c, line), Weight: st.Weight,
+		Size: size, Line: Scale(line), Weight: st.Weight,
 		Tracking: st.Tracking * size, Font: font,
 	}
 }

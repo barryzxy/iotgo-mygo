@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,8 @@ import (
 type RateLimitOptions struct{ Title, Used, Left, Limited, Resets, Reset string }
 
 // RateLimit shows requests against a limit; zero reset hides it.
-func RateLimit(c *ui.Context, used, limit int64, reset time.Time, o RateLimitOptions) ui.Element {
+func RateLimit(used, limit int64, reset time.Time, o RateLimitOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Rate limit")
 	if used < 0 || limit <= 0 {
 		panic(fmt.Sprintf("devtools: RateLimit %q needs used of at least 0 and a positive limit", o.Title))
@@ -29,44 +31,52 @@ func RateLimit(c *ui.Context, used, limit int64, reset time.Time, o RateLimitOpt
 	if used < limit {
 		pct = min(pct, 99)
 	}
-	ink := t.Accent
+	ink := s.Palette.Accent
 	switch {
 	case used >= limit:
-		ink = t.Danger
+		ink = s.Palette.Danger
 	case share >= 0.8:
-		ink = t.Warning
+		ink = s.Palette.Warning
 	}
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleStatus)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleStatus)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-			tile(c, "gauge", ink, t.Space(9))
-			ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-				kit.Muted(c, o.Title).FontSize(t.Rem(0.75)).Bold()
-				n := kit.Numeric(c, fmt.Sprintf("%.0f%%", pct)).FontSize(t.Rem(1.4)).Bold().Shrink(0).
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+			tile("gauge", ink, t.Space(9))
+			ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+				kit.Muted(o.Title).FontSize(t.Rem(0.75)).Bold()
+				n := kit.Numeric(fmt.Sprintf("%.0f%%", pct)).FontSize(t.Rem(1.4)).Bold().Shrink(0).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 				n.TextColor(n.AnimateColor("ink", ink, ui.Snappy))
 			})
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(used >= limit)
 			if used >= limit {
-				kit.Arrive(kit.Chip(c, o.Limited, t.Danger), ui.Pose{Scale: 0.8, Fade: 1}, 0)
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(kit.Chip(o.Limited, s.Palette.Danger), s.Transform{Scale: 0.8}, 0)
 			} else {
-				kit.Chip(c, fmt.Sprintf(o.Left, number(c, limit-used)), ink)
+				kit.Chip(fmt.Sprintf(o.Left, number(limit-used)), ink)
 			}
 		})
-		meter(c, float32(min(1, share)), ink).Height(t.Space(2))
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			kit.Muted(c, fmt.Sprintf(o.Used, number(c, used), number(c, limit))).FontSize(t.Rem(0.75)).Grow(1).MinWidth(0).Wrap()
+		// TODO(mygo 1.0): .Height(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		meter(float32(min(1, share)), ink).Style(s.Height(t.Space(2)))
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+			kit.Muted(fmt.Sprintf(o.Used, number(used), number(limit))).FontSize(t.Rem(0.75)).Grow(1).MinWidth(0).Wrap()
 			if reset.IsZero() {
 				return
 			}
-			left := countdown(c, reset)
+			left := countdown(reset)
 			text := o.Reset
 			if left > 0 {
 				text = fmt.Sprintf(o.Resets, span(left))
 			}
-			ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Shrink(0).Children(func() {
-				glyph(c, "timer", 14).TextColor(t.TextMuted)
-				kit.Numeric(c, text).FontSize(t.Rem(0.75)).TextColor(t.TextMuted).Shrink(0).
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.NoShrink(true)).Children(func() {
+				glyph("timer", 14).Style(s.TextColor(s.Palette.TextMuted))
+				kit.Numeric(text).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted).Shrink(0).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 		})

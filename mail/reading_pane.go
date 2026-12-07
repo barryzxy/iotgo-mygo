@@ -5,11 +5,13 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // ReadingPane shows selected mail beside the list.
-func ReadingPane(c *ui.Context, mails []Mail, selected *string) ui.Element {
+func ReadingPane(mails []Mail, selected *string) ui.Element {
+	c := ui.Current()
 	if len(mails) == 0 || selected == nil {
 		panic("mail: ReadingPane needs messages and selection")
 	}
@@ -28,15 +30,19 @@ func ReadingPane(c *ui.Context, mails []Mail, selected *string) ui.Element {
 		panic(fmt.Sprintf("mail: ReadingPane selection %q needs a message with a body", *selected))
 	}
 	t := c.Theme()
-	root := card(c).Row().AlignItems(ui.Stretch)
+	root := card().Style(s.Direction(s.Horizontal), s.Align(s.Stretch))
 	root.Children(func() {
-		list := ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(0.5)).Padding(t.Space(1.5)).
-			BorderWidth(0, 1, 0, 0).BorderColor(t.Border).Role(ui.RoleList)
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5)), s.BorderColor(s.Palette.
+			Border), s.BorderWidth(0, 1, 0, 0)).Role(ui.RoleList)
 		list.Children(func() {
 			for i, m := range mails {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(m.ID)
-				r := row(c, m.Subject, m.ID == *selected).Role(ui.RoleRow)
-				kit.Stagger(c, list, r, i).Children(func() { mailFace(c, m) })
+				r := row(m.Subject, m.ID == *selected).Role(ui.RoleRow)
+				kit.Stagger(list, r, i).Children(func() { mailFace(m) })
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if r.Clicked() && *selected != m.ID {
 					*selected = m.ID
 					root.SetChanged()
@@ -45,16 +51,24 @@ func ReadingPane(c *ui.Context, mails []Mail, selected *string) ui.Element {
 				}
 			}
 		})
-		ui.Column(c).Grow(1.4).Basis(0).MinWidth(0).Padding(t.Space(3)).Children(func() {
-			pane := ui.Column(c.Key(current.ID)).FillWidth().Gap(t.Space(2.5)).Transition(kit.Enter)
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Grow(1.4), s.Basis(0), s.MinWidth(0), s.Padding(t.Space(3))).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+			pane := ui.Column().Key(current.ID).Style(s.Width(s.Fill), s.Gap(t.Space(2.5))).Transition(kit.Enter)
 			pane.Children(func() {
-				ui.Text(c, current.Subject).FontSize(t.Rem(1)).Bold().Wrap().FillWidth()
-				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-					avatar(c, current.Sender, 8)
-					ui.Text(c, current.Sender).FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
-					kit.Muted(c, current.Time).FontSize(t.Rem(0.72)).Shrink(0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(current.Subject).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.Width(s.Fill))
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+					avatar(current.Sender, 8)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(current.Sender).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+					kit.Muted(current.Time).FontSize(t.Rem(0.72)).Shrink(0)
 				})
-				ui.Text(c, current.Body).FontSize(t.Rem(0.82)).Wrap().FillWidth().TextColor(t.Text.Mix(t.TextMuted, 0.25))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.TextMuted, 0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(current.Body).Style(s.FontSize(t.Rem(0.82)), s.Width(s.Fill), s.TextColor(t.Text.Mix(t.TextMuted, 0.25)))
 			})
 		})
 	})

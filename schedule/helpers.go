@@ -9,6 +9,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -62,34 +63,42 @@ func sameDate(a, b time.Time) bool {
 }
 
 // inks are the four calendar colors.
-func inks(t *ui.Theme) []ui.Color { return []ui.Color{t.Accent, t.Success, t.Warning, t.Danger} }
+func inks(t *ui.Theme) []style.Color { return []style.Color{t.Accent, t.Success, t.Warning, t.Danger} }
 
 // card is the shared arriving card surface.
-func card(c *ui.Context) ui.Element {
+func card() ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return kit.Arrive(kit.Card(c).FillWidth().Role(ui.RoleGroup), ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(kit.Card().FillWidth().Role(ui.RoleGroup), style.Transform{Y: t.Space(2)}, 0)
 }
 
 // pill is a choice chip tinted by ink while on.
-func pill(c *ui.Context, label string, on bool, ink ui.Color, content func()) ui.Element {
+func pill(label string, on bool, ink style.Color, content func()) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Padding(t.Space(1), t.Space(2.5)).Radius(999).Shrink(0).Checked(on))
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1), t.Space(2.5)), style.Radius(999), style.NoShrink(true)).Checked(on))
 	b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.14), unit(on)), ui.Snappy))
 	b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(on)), ui.Snappy))
 	b.TextColor(b.AnimateColor("ink", t.Text.Mix(ink, unit(on)), ui.Snappy))
-	return b.Children(func() { ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Children(content) })
+	return b.Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Gap(t.Space(1)), style.Align(style.Center)).Children(content)
+	})
 }
 
 // glyph is a small icon in the current text color.
-func glyph(c *ui.Context, name string, size float32) ui.Element {
-	return ui.Icon(c, icon.Must(name)).Size(size, size).Shrink(0)
+func glyph(name string, size float32) ui.Element {
+	return ui.Icon(icon.Must(name)).Size(size, size).Style(style.NoShrink(true))
 }
 
 // tile is a tinted rounded icon square.
-func tile(c *ui.Context, name string, ink ui.Color) ui.Element {
+func tile(name string, ink style.Color) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return ui.Box(c).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).
-		TextColor(ink).Children(func() { glyph(c, name, 16) })
+	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Box().Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).Children(func() { glyph(name, 16) })
 }
 
 // span clips an event to day's local midnight bounds.
@@ -149,20 +158,23 @@ func lanes(events []Event, day time.Time, least float32) [][]Event {
 }
 
 // dayColumn lays a day's events by time; block draws each.
-func dayColumn(c *ui.Context, day time.Time, events []Event, now time.Time, hourH float32, block func(e Event, top, height float32)) {
+func dayColumn(day time.Time, events []Event, now time.Time, hourH float32, block func(e Event, top, height float32)) {
+	c := ui.Current()
 	t := c.Theme()
-	col := ui.Box(c).Grow(1).Basis(0).MinWidth(0).Height(24*hourH).BorderWidth(0, 0, 0, 1).BorderColor(t.Border)
+	col := ui.Box().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Height(24*hourH), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 0, 1))
 	col.Draw(func(p *ui.Painter, r ui.Rect) {
 		for h := 1; h < 24; h++ {
 			y := r.Y + float32(h)*hourH
-			p.Line(r.X, y, r.X+r.W, y, 1, t.Border.Alpha(0.6))
+			p.Line(r.X, y, r.X+r.W, y, 1, style.Palette.Border.Alpha(0.6))
 		}
 	})
 	col.Children(func() {
-		ui.Row(c).Absolute().Left(0).Right(0).Top(0).Bottom(0).Children(func() {
+		ui.Row().Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Top(0), style.Bottom(0)).Children(func() {
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, lane := range lanes(events, day, t.Space(5)/hourH) {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				ui.Box(c).Grow(1).Basis(0).MinWidth(0).FillHeight().Children(func() {
+				ui.Box().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Height(style.Fill)).Children(func() {
 					for _, e := range lane {
 						from, to, _ := span(e, day)
 						c.Key(e.ID)
@@ -171,31 +183,37 @@ func dayColumn(c *ui.Context, day time.Time, events []Event, now time.Time, hour
 				})
 			}
 		})
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if sameDate(now, day) {
 			c.Key("now")
 			y := hours(now.In(day.Location()), day) * hourH
-			line := ui.Box(c).Absolute().Left(0).Right(0).Top(y - t.Space(0.75)).Height(t.Space(1.5))
+			// TODO(mygo 1.0): .Top(y - t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			line := ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Right(0), style.Top(y-t.Space(0.75)), style.Height(t.Space(1.5)))
 			line.Draw(func(p *ui.Painter, r ui.Rect) {
 				mid := r.Y + r.H/2
-				p.Fill(ui.Rect{X: r.X, Y: mid - 1, W: r.W, H: 2}, t.Danger, 0)
-				p.Fill(ui.Rect{X: r.X - r.H/2, Y: r.Y, W: r.H, H: r.H}, t.Danger, r.H/2)
+				p.Fill(ui.Rect{X: r.X, Y: mid - 1, W: r.W, H: 2}, style.Palette.Danger, 0)
+				p.Fill(ui.Rect{X: r.X - r.H/2, Y: r.Y, W: r.H, H: r.H}, style.Palette.Danger, r.H/2)
 			})
 		}
 	})
 }
 
 // eventBox is a tinted block with bar, title, time.
-func eventBox(c *ui.Context, e Event, loc *time.Location, b ui.Element, on bool) ui.Element {
+func eventBox(e Event, loc *time.Location, b ui.Element, on bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	ink := inks(t)[e.Tint]
 	b.Padding(t.Space(0.75), t.Space(1), t.Space(0.75), t.Space(1.5)).Radius(t.Space(1)).Clip().
-		AlignItems(ui.Stretch).TextColor(ink.Mix(t.Text, 0.35))
+		AlignItems(style.Stretch).TextColor(ink.Mix(t.Text, 0.35))
 	b.Background(b.AnimateColor("bg", ink.Alpha(0.14).Mix(ink.Alpha(0.26), unit(on || b.Hovered())), ui.Snappy))
 	b.Draw(func(p *ui.Painter, r ui.Rect) { p.Fill(ui.Rect{X: r.X, Y: r.Y, W: t.Space(0.75), H: r.H}, ink, 0) })
 	return b.Children(func() {
-		ui.Column(c).FillWidth().MinWidth(0).Children(func() {
-			ui.Text(c, e.Title).FontSize(t.Rem(0.7)).Bold().SingleLine().MinWidth(0)
-			ui.Text(c, eventText(e, loc)).FontSize(t.Rem(0.6)).SingleLine().MinWidth(0).Opacity(0.8)
+		ui.Column().Style(style.Width(style.Fill), style.MinWidth(0)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(e.Title).Style(style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold), style.SingleLine(true), style.MinWidth(0))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(eventText(e, loc)).Style(style.FontSize(t.Rem(0.6)), style.SingleLine(true), style.MinWidth(0), style.Opacity(0.8))
 		})
 	})
 }

@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type PlayingCardOptions struct {
 }
 
 // PlayingCard flips over on a click; cue Swipe.
-func PlayingCard(c *ui.Context, k Card, up *bool, o PlayingCardOptions) ui.Element {
+func PlayingCard(k Card, up *bool, o PlayingCardOptions) ui.Element {
+	c := ui.Current()
 	if up == nil {
 		panic(fmt.Sprintf("game: PlayingCard %q needs a side", k.Rank))
 	}
@@ -32,10 +34,12 @@ func PlayingCard(c *ui.Context, k Card, up *bool, o PlayingCardOptions) ui.Eleme
 	if *up {
 		label = fmt.Sprintf(o.Label, k.Rank, o.Suits[k.Suit])
 	}
-	b := ui.ButtonBase(c).Label(label).Size(w, h).Radius(t.Radius * 1.2).Checked(*up)
+	b := ui.ButtonBase().Label(label).Size(w, h).Style(s.Radius(t.Radius * 1.2)).Checked(*up)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	flips := ui.Local(b, "flips", func() int { return 0 })
 	flipAt := ui.Local(b, "at", func() time.Time { return time.Time{} })
 	// Starting and ending full width, a replay cannot jump.
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	width := b.Keyframes("flip", []ui.Keyframe{{Value: 1}, {At: 210 * time.Millisecond, Value: 0, Ease: ui.EaseIn},
 		{At: 420 * time.Millisecond, Value: 1, Ease: ui.EaseOut}}, ui.KeyframeOptions{Run: uint64(*flips)})
 	if *flips == 0 {
@@ -48,27 +52,36 @@ func PlayingCard(c *ui.Context, k Card, up *bool, o PlayingCardOptions) ui.Eleme
 		if gone >= 210*time.Millisecond || c.Preferences().ReduceMotion {
 			*shown = *up
 		} else {
+			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(210*time.Millisecond - gone)
 		}
 	}
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	hover := b.AnimateTo("hover", unit(b.Hovered()), ui.Snappy)
+	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 	b.Scale(max(0.03, width), 1).Translate(0, -t.Space(1.5)*hover)
-	b.Background(t.Background).Border(1, t.Border).Shadow(0, 1+3*hover, 3+6*hover, 0, t.Text.Alpha(0.08+0.06*hover))
+	// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	b.Background(s.Palette.Background).Border(1, s.Palette.Border).Shadow(0, 1+3*hover, 3+6*hover, 0, s.Palette.Text.Alpha(0.08+0.06*hover))
 	b.Children(func() {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(*shown)
 		if *shown {
-			face(c, k, w)
+			face(k, w)
 		} else {
-			back(c)
+			back()
 		}
 	})
-	if b.Clicked() {
+	// TODO(mygo 1.0): this handler changes *up, *flips, *flipAt, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	b.OnClick(func() {
 		*up = !*up
 		*flips++
 		*flipAt = c.Now()
 		b.SetChanged()
 		sound.Play(sound.Swipe)
 		kit.Log("PlayingCard", "flipped", "up", *up)
-	}
+	})
 	return b
 }

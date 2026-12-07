@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,23 +16,28 @@ type ConfirmDialogOptions struct {
 }
 
 // ConfirmDialog asks with a title, text, Cancel and Confirm.
-func ConfirmDialog(c *ui.Context, title, text string, open *bool, o ConfirmDialogOptions) (root, confirm ui.Element) {
+func ConfirmDialog(title, text string, open *bool, o ConfirmDialogOptions) (root, confirm ui.Element) {
+	c := ui.Current()
 	if title == "" || open == nil {
 		panic(fmt.Sprintf("overlay: ConfirmDialog %q needs open", title))
 	}
 	def(&o.Cancel, "Cancel")
 	def(&o.Confirm, "Confirm")
 	t := c.Theme()
-	root = ui.Box(c)
-	if dialog(c, open, t.Space(100), title, nil, func() {
-		ui.Text(c, title).Bold().FontSize(t.Rem(1.1))
-		kit.Muted(c, text)
-		ui.Row(c).FillWidth().Gap(t.Space(2)).Justify(ui.End).Children(func() {
-			if button.Ghost(c, o.Cancel).Clicked() {
+	root = ui.Box()
+	// TODO(mygo 1.0): Dismissed() is gone: overlays close by their open signal
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+	if dialog(open, t.Space(100), title, nil, func() {
+		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)))
+		kit.Muted(text)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Justify(s.End)).Children(func() {
+			if button.Ghost(o.Cancel).Clicked() {
 				*open = false
 				root.SetChanged()
 			}
-			confirm = button.Solid(c, o.Confirm)
+			confirm = button.Solid(o.Confirm)
 			if confirm.Clicked() {
 				*open = false
 				kit.Log("ConfirmDialog", "confirmed")

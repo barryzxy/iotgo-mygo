@@ -16,7 +16,7 @@ type ClosableTabsOptions struct {
 }
 
 // ClosableTabs are card tabs that close and add.
-func ClosableTabs(c *ui.Context, label string, names *[]string, active *int, o ClosableTabsOptions) ui.Element {
+func ClosableTabs(label string, names *[]string, active *int, o ClosableTabsOptions) ui.Element {
 	if label == "" || names == nil || active == nil || len(*names) == 0 && *active != -1 || len(*names) > 0 && !valid(*active, len(*names)) {
 		panic("navigation: ClosableTabs needs a label, tabs and an active index, -1 when empty")
 	}
@@ -25,7 +25,7 @@ func ClosableTabs(c *ui.Context, label string, names *[]string, active *int, o C
 	def(&o.Untitled, "Untitled %d")
 	items := tabItems(*names)
 	closed, added, picked := -1, false, false
-	root, _ := TabBar(c, active, items, TabBarOptions{
+	root, _ := TabBar(active, items, TabBarOptions{
 		Label: label, Look: TabLookCard, Overflow: TabOverflowNone, Closable: true, Addable: true,
 		Close: o.Close, Add: o.Add,
 		// 回调只报事件，切片的增删留到这一轮画完再做。

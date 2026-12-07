@@ -11,11 +11,11 @@ import (
 // 一块，而调用点看不出少了什么。这里锁住竖排间距等于 theme.BlockGap。
 func TestBlockStackLeavesGap(t *testing.T) {
 	var want float32
-	tt := ui.NewTester(func(c *ui.Context) {
-		want = theme.BlockGap(c)
-		BlockStack(c, func() {
-			ui.Text(c, "Alpha")
-			ui.Text(c, "Beta")
+	tt := ui.NewTester(func() {
+		want = theme.BlockGap()
+		BlockStack(func() {
+			ui.Text("Alpha")
+			ui.Text("Beta")
 		})
 	}, 300, 300)
 	a, b := find(t, tt, "Alpha"), find(t, tt, "Beta")

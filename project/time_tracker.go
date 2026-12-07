@@ -1,12 +1,12 @@
 package project
 
 import (
-	"fmt"
 	"math"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +14,8 @@ import (
 type TimeTrackerOptions struct{ Start, Stop, Task, Running, Paused string }
 
 // TimeTracker starts and stops with total; cue Toggle.
-func TimeTracker(c *ui.Context, running *bool, total *time.Duration, o TimeTrackerOptions) ui.Element {
+func TimeTracker(running *bool, total *time.Duration, o TimeTrackerOptions) ui.Element {
+	c := ui.Current()
 	if running == nil || total == nil || *total < 0 {
 		panic("project: TimeTracker needs state")
 	}
@@ -24,7 +25,10 @@ func TimeTracker(c *ui.Context, running *bool, total *time.Duration, o TimeTrack
 	def(&o.Running, "Running")
 	def(&o.Paused, "Paused")
 	t := c.Theme()
-	root := card(c).Row().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(3))
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3)))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	started := ui.Local(root, "started", func() time.Time { return time.Time{} })
 	wasRunning := ui.Local(root, "wasRunning", func() bool { return *running })
 	if *running != *wasRunning {
@@ -42,35 +46,45 @@ func TimeTracker(c *ui.Context, running *bool, total *time.Duration, o TimeTrack
 		elapsed := c.Now().Sub(*started)
 		frac := *total%time.Second + elapsed%time.Second
 		secs += int64(elapsed/time.Second) + int64(frac/time.Second)
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(time.Second - frac%time.Second)
 	}
 	ink := t.TextMuted.Mix(t.Success, unit(*running))
 	root.Children(func() {
-		ui.Box(c).Size(t.Space(10), t.Space(10)).Shrink(0).Center().Radius(999).
-			Background(root.AnimateColor("tile", ink.Alpha(0.14), ui.Snappy)).TextColor(root.AnimateColor("tint", ink, ui.Snappy)).
-			Children(func() { glyph(c, "timer", 18) })
-		ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-			ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, o.Task).FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
+		// TODO(mygo 1.0): .Background(root.AnimateColor("tile", ink.Alpha(0.14), ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(root.AnimateColor("tint", ink, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+		ui.Box().Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(root.AnimateColor("tile", ink.Alpha(0.14), ui.Snappy)), s.TextColor(root.AnimateColor("tint", ink, ui.Snappy))).
+			Children(func() { glyph("timer", 18) })
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Task).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				state := o.Paused
 				if *running {
 					state = o.Running
 				}
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(*running)
-				kit.Arrive(tag(c, state, ink), ui.Pose{Scale: 0.8, Fade: 1}, 0)
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(tag(state, ink), s.Transform{Scale: 0.8}, 0)
 			})
-			ui.Text(c, fmt.Sprintf("%d:%02d:%02d", secs/3600, secs/60%60, secs%60)).Font("monospace").FontSize(t.Rem(1.4)).Bold()
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Textf("%d:%02d:%02d", secs/3600, secs/60%60, secs%60).Style(s.Font("monospace"), s.FontSize(t.Rem(1.4)), s.FontWeight(s.Bold))
 		})
-		name, icon, fill := o.Start, "play", t.Accent
+		name, icon, fill := o.Start, "play", s.Palette.Accent
 		if *running {
-			name, icon, fill = o.Stop, "square", t.Danger
+			name, icon, fill = o.Stop, "square", s.Palette.Danger
 		}
 		c.Key("toggle")
-		b := kit.Press(ui.ButtonBase(c).Label(name).Size(t.Space(10), t.Space(10)).Shrink(0).Center().Radius(999).TextColor(t.AccentText))
+		b := kit.Press(ui.ButtonBase().Label(name).Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.AccentText)))
 		b.Background(b.AnimateColor("bg", fill.Mix(t.Text, 0.12*unit(b.Hovered())), ui.Snappy))
 		b.Children(func() {
 			c.Key(icon)
-			kit.Arrive(glyph(c, icon, 16), ui.Pose{Scale: 0.5, Rotate: -45, Fade: 1}, 0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(glyph(icon, 16), s.Transform{Scale: 0.5, Rotate: -45}, 0)
 		})
 		if b.Clicked() {
 			if *running {

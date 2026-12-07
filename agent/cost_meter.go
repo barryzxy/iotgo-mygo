@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/typography"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type CostMeterOptions struct {
 }
 
 // CostMeter shows spend against a budget; digits roll.
-func CostMeter(c *ui.Context, amount, budget float64, currency string, o CostMeterOptions) ui.Element {
+func CostMeter(amount, budget float64, currency string, o CostMeterOptions) ui.Element {
+	c := ui.Current()
 	if math.IsNaN(amount) || math.IsInf(amount, 0) || amount < 0 || math.IsNaN(budget) || math.IsInf(budget, 0) ||
 		budget <= 0 || currency == "" {
 		panic(fmt.Sprintf("agent: CostMeter needs a finite amount, a budget and a currency, got %v of %v", amount, budget))
@@ -25,19 +27,23 @@ func CostMeter(c *ui.Context, amount, budget float64, currency string, o CostMet
 	def(&o.Used, "%.0f%% used")
 	t := c.Theme()
 	share := amount / budget
-	root := ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Radius(t.Radius).Background(t.Background).
-		Border(1, t.Border).Role(ui.RoleGroup).Label(o.Label)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border)).Role(ui.RoleGroup).Label(o.Label)
 	return root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			tile(c, "coins", t.Accent, t.Space(7))
-			kit.Muted(c, o.Label).FontSize(t.Rem(0.85)).Grow(1).SingleLine()
-			kit.Numeric(c, fmt.Sprintf(o.Used, share*100)).FontSize(t.Rem(0.75)).TextColor(meterInk(c, share))
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+			tile("coins", s.Palette.Accent, t.Space(7))
+			kit.Muted(o.Label).FontSize(t.Rem(0.85)).Grow(1).SingleLine()
+			kit.Numeric(fmt.Sprintf(o.Used, share*100)).FontSize(t.Rem(0.75)).TextColor(meterInk(share))
 		})
-		typography.Money(c, amount, currency).Bold().FontSize(t.Rem(1.5))
-		bar(c, "spend", share, meterInk(c, share))
-		ui.Row(c).FillWidth().Gap(t.Space(1)).Children(func() {
-			kit.Muted(c, o.Budget).FontSize(t.Rem(0.75)).Grow(1)
-			typography.Money(c, budget, currency).FontSize(t.Rem(0.75)).TextColor(t.TextMuted)
+		typography.Money(amount, currency).Bold().FontSize(t.Rem(1.5))
+		bar("spend", share, meterInk(share))
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Children(func() {
+			kit.Muted(o.Budget).FontSize(t.Rem(0.75)).Grow(1)
+			typography.Money(budget, currency).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted)
 		})
 	})
 }

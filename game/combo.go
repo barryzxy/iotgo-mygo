@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,8 @@ import (
 type ComboOptions struct{ Label, Times, Best, Lost string }
 
 // Combo shows a bouncing count; losing it shows a note.
-func Combo(c *ui.Context, count int, o ComboOptions) ui.Element {
+func Combo(count int, o ComboOptions) ui.Element {
+	c := ui.Current()
 	if count < 0 {
 		panic(fmt.Sprintf("game: Combo %q count %d is negative", o.Label, count))
 	}
@@ -21,14 +23,17 @@ func Combo(c *ui.Context, count int, o ComboOptions) ui.Element {
 	def(&o.Best, "Best %d")
 	def(&o.Lost, "Combo lost")
 	t := c.Theme()
-	ink := t.Accent
+	ink := style.Palette.Accent
 	switch {
 	case count >= 10:
-		ink = t.Danger
+		ink = style.Palette.Danger
 	case count >= 5:
-		ink = t.Warning
+		ink = style.Palette.Warning
 	}
-	root := card(c).Row().Gap(t.Space(4)).AlignItems(ui.Center).Padding(t.Space(4)).Role(ui.RoleStatus).Label(o.Label)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(style.Direction(style.Horizontal), style.Gap(t.Space(4)), style.Align(style.Center), style.Padding(t.Space(4))).Role(ui.RoleStatus).Label(o.Label)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	last := ui.Local(root, "last", func() int { return count })
 	best := ui.Local(root, "best", func() int { return count })
 	bump := ui.Local(root, "bump", func() time.Time { return time.Time{} })
@@ -43,11 +48,14 @@ func Combo(c *ui.Context, count int, o ComboOptions) ui.Element {
 	*last = count
 	*best = max(*best, count)
 	fresh := now.Sub(*bump) < 120*time.Millisecond
+	// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md
 	gone := !lost.IsZero() && count == 0 && now.Sub(*lost) < 1500*time.Millisecond
 	if fresh {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(120*time.Millisecond - now.Sub(*bump))
 	}
 	if gone {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(1500*time.Millisecond - now.Sub(*lost))
 	}
 	root.Children(func() {
@@ -55,27 +63,32 @@ func Combo(c *ui.Context, count int, o ComboOptions) ui.Element {
 		if count >= 10 {
 			mark = "flame"
 		}
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(mark)
-		kit.Arrive(tile(c, mark, ink, t.Space(12)), ui.Pose{Scale: 0.6, Rotate: -20, Fade: 1}, 0)
-		ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-			kit.Muted(c, o.Label).FontSize(t.Rem(0.75)).Bold()
-			n := kit.Numeric(c, fmt.Sprintf(o.Times, count)).FontSize(t.Rem(2)).Bold().Shrink(0).
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(tile(mark, ink, t.Space(12)), style.Transform{Scale: 0.6, Rotate: -20}, 0)
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
+			kit.Muted(o.Label).FontSize(t.Rem(0.75)).Bold()
+			n := kit.Numeric(fmt.Sprintf(o.Times, count)).FontSize(t.Rem(2)).Bold().Shrink(0).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 			s := n.AnimateTo("bump", 1+0.3*unit(fresh), ui.Bouncy)
 			n.Scale(s, s).TextColor(n.AnimateColor("ink", ink, ui.Snappy))
 		})
-		ui.Column(c).Shrink(0).Gap(t.Space(1)).AlignItems(ui.End).Children(func() {
-			kit.Chip(c, fmt.Sprintf(o.Best, *best), t.Warning)
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.NoShrink(true), style.Gap(t.Space(1)), style.Align(style.End)).Children(func() {
+			kit.Chip(fmt.Sprintf(o.Best, *best), style.Palette.Warning)
 			c.Key("lost")
-			note := kit.Chip(c, o.Lost, t.Danger)
+			note := kit.Chip(o.Lost, style.Palette.Danger)
 			// A brief push off center, then the spring shakes back.
 			push := float32(0)
 			if gone && now.Sub(*lost) < 80*time.Millisecond {
 				push = t.Space(2)
+				// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 				c.After(81*time.Millisecond - now.Sub(*lost))
 			}
 			shake := note.AnimateTo("shake", push, ui.Bouncy)
-			note.Translate(shake, 0).Opacity(note.AnimateTo("shown", unit(gone), ui.Smooth))
+			note.Translate(shake, 0).Style(ui.LiveOpacity(note.AnimateTo("shown", unit(gone), ui.Smooth)))
 		})
 	})
 	return root

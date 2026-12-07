@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,8 @@ const (
 type PriceAlertOptions struct{ Above, Below, Now, Triggered, Watching string }
 
 // PriceAlert rings its bell when a price crosses; cue Notify.
-func PriceAlert(c *ui.Context, direction AlertDirection, target, current float64, currency string, active *bool, o PriceAlertOptions) ui.Element {
+func PriceAlert(direction AlertDirection, target, current float64, currency string, active *bool, o PriceAlertOptions) ui.Element {
+	c := ui.Current()
 	if direction > Below || target <= 0 || current < 0 || !finite(target) || !finite(current) || currency == "" || active == nil {
 		panic(fmt.Sprintf("finance: PriceAlert needs a direction, a positive target and bound state, got %v", target))
 	}
@@ -41,43 +43,55 @@ func PriceAlert(c *ui.Context, direction AlertDirection, target, current float64
 			near = target / current
 		}
 	}
-	root := kit.Card(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(1), Fade: 1}, 0)
-	root.Background(root.AnimateColor("bg", t.Background.Mix(t.Warning.Alpha(0.1), unit(triggered)), ui.Snappy))
+	root := kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
+	root.Background(root.AnimateColor("bg", t.Background.Mix(s.Palette.Warning.Alpha(0.1), unit(triggered)), ui.Snappy))
 	ink := root.AnimateColor("ink", t.Accent.Mix(t.Warning, unit(triggered)), ui.Snappy)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-			bell := ui.Box(c).Size(t.Space(10), t.Space(10)).Shrink(0).Center().Radius(999).Background(ink.Alpha(0.14)).TextColor(ink)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+			// TODO(mygo 1.0): .Background(ink.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			bell := ui.Box().Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.14)), s.TextColor(ink))
 			bell.Children(func() {
 				glyph := "bell"
 				if triggered {
 					glyph = "bell-ring"
 				}
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(triggered)
-				ring := ui.Icon(c, icon.Must(glyph)).Size(18, 18)
+				ring := ui.Icon(icon.Must(glyph)).Size(18, 18)
 				if triggered {
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 					swing := ring.Keyframes("crychic.ring", []ui.Keyframe{{Value: 0}, {At: 120 * time.Millisecond, Value: 18},
 						{At: 240 * time.Millisecond, Value: -14}, {At: 360 * time.Millisecond, Value: 8}, {At: 480 * time.Millisecond, Value: 0}})
+					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 					ring.Rotate(swing)
 				}
 			})
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 				rule := o.Above
 				if direction == Below {
 					rule = o.Below
 				}
-				ui.Text(c, fmt.Sprintf(rule, moneyText(c, target, currency))).Bold().FontSize(t.Rem(0.9)).FillWidth().Wrap()
-				kit.Muted(c, fmt.Sprintf(o.Now, moneyText(c, current, currency))).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Textf(rule, moneyText(target, currency)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Width(s.Fill))
+				kit.Muted(fmt.Sprintf(o.Now, moneyText(current, currency))).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
 			})
 			if triggered {
 				c.Key("fired")
-				kit.Arrive(kit.Chip(c, o.Triggered, t.Warning), ui.Pose{Scale: 0.8, Fade: 1}, 0)
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(kit.Chip(o.Triggered, s.Palette.Warning), s.Transform{Scale: 0.8}, 0)
 			} else {
 				c.Key("watching")
-				kit.Chip(c, o.Watching, t.TextMuted)
+				kit.Chip(o.Watching, s.Palette.TextMuted)
 			}
 		})
-		bar := ui.Box(c).FillWidth().Height(t.Space(1.5)).Radius(999).Background(t.Surface)
+		// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(1.5)), s.Radius(999), s.Background(s.Palette.Surface))
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		fill := bar.AnimateTo("near", float32(min(1, near)), ui.Smooth)
 		bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 			if fill > 0 {

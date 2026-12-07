@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,8 +30,9 @@ type CursorFollowerOptions struct {
 // cursor into a "View" pill without repainting the stage. The badge passes
 // pointer events through so it never steals the hover it tracks. Reduce-motion hosts
 // still follow the pointer but skip the trailing spring and the fade.
-func CursorFollower(c *ui.Context, stage func(), badge func(), o CursorFollowerOptions) ui.Element {
+func CursorFollower(stage func(), badge func(), o CursorFollowerOptions) ui.Element {
 	// A badge is the whole point; a stage with none is a mis-wired card.
+	c := ui.Current()
 	if badge == nil {
 		panic("motion: CursorFollower needs a badge")
 	}
@@ -44,25 +46,31 @@ func CursorFollower(c *ui.Context, stage func(), badge func(), o CursorFollowerO
 	}
 	// MyGo 的 ui.Theme 只给到 Surface 这一层最淡的中性面，组件层再叠 alpha 就是
 	// 别的件的写法（见 data/grouped_list.go），这里跟随同一惯例而不是自造 token。
-	root := ui.Box(c).FillWidth().Height(o.Height).Radius(o.Radius).
-		Background(t.Surface).Border(1, t.Border).Clip().Center()
+	// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Radius(o.Radius) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Box().Style(s.Width(s.Fill), s.Height(o.Height), s.Radius(o.Radius), s.Background(s.Palette.
+		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border), s.Overflow(s.Clip), s.Align(s.Center), s.Justify(s.Center))
 	size := func() []float32 { b := root.LayoutBounds(); return []float32{b.W, b.H} }
 	used := size()
-	kit.Settle(c, root, used, size)
+	kit.Settle(root, used, size)
 
 	// Home the badge to the stage centre until the pointer is truly inside.
+	// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
 	px, py, over := root.PointerPosition()
 	tx, ty := used[0]/2, used[1]/2
 	if over {
 		tx, ty = px+o.OffsetX, py+o.OffsetY
 	}
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	vis := unit(root.Hovered())
-	if !still(c) {
+	if !still() {
 		sp := ui.SpringOptions{
 			Stiffness: orFloat(o.Stiffness, 300),
 			Damping:   orFloat(o.Damping, 26),
 			Mass:      orFloat(o.Mass, 0.45),
 		}
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.Spring) or animate the element's style with ui.Animate(…)
 		tx = root.Spring("crychic.cursor.x", tx, sp)
 		ty = root.Spring("crychic.cursor.y", ty, sp)
 		vis = clamp32(root.Spring("crychic.cursor.vis", vis,
@@ -77,7 +85,10 @@ func CursorFollower(c *ui.Context, stage func(), badge func(), o CursorFollowerO
 			return
 		}
 		scale := 0.7 + 0.3*vis
-		ui.Box(c.Key("cursor-badge")).Absolute().Left(tx).Top(ty).
-			Opacity(vis).Scale(scale, scale).PassThrough().Children(badge)
+		// TODO(mygo 1.0): .Left(tx) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Top(ty) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Opacity(vis) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+		ui.Box().Key("cursor-badge").Style(s.Position(s.Absolute), s.Left(tx), s.Top(ty), s.Opacity(vis)).Scale(scale, scale).PassThrough(true).Children(badge)
 	})
 }

@@ -1,19 +1,19 @@
 package navigation
 
 import (
-	"fmt"
 	"testing"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 var heads = []string{"Intro", "Setup", "Usage", "Notes"}
 
 // body is a tall section with a unique marker text.
-func body(c *ui.Context) func(i int) {
-	return func(i int) { ui.Box(c).Height(260).Children(func() { ui.Text(c, fmt.Sprintf("Body %d", i)) }) }
+func body() func(i int) {
+	return func(i int) { ui.Box().Style(s.Height(260)).Children(func() { ui.Textf("Body %d", i) }) }
 }
 
 func TestReading(t *testing.T) {
@@ -22,6 +22,7 @@ func TestReading(t *testing.T) {
 		y, max float32
 		want   int
 	}{{0, 1000, 0}, {295, 1000, 1}, {650, 1000, 2}, {1000, 1000, 3}} {
+		// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 		if got := reading(tops, &ui.ScrollState{Y: c.y, MaxY: c.max}); got != c.want {
 			t.Errorf("reading at %v = %d, want %d", c.y, got, c.want)
 		}
@@ -32,7 +33,7 @@ func TestReading(t *testing.T) {
 }
 
 func TestTOC(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { TOC(c, "Guide", heads, body(c), TOCOptions{}).Height(300) }, 700, 320)
+	tt := ui.NewTester(func() { TOC("Guide", heads, body(), TOCOptions{}).Style(s.Height(300)) }, 700, 320)
 	settles(t, tt, "TOC")
 	top := find(t, tt, "Body 0").Y
 	before := baseline()
@@ -64,7 +65,7 @@ func TestTOC(t *testing.T) {
 }
 
 func TestAnchorNav(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { AnchorNav(c, "Guide", heads, body(c)).Height(300) }, 600, 320)
+	tt := ui.NewTester(func() { AnchorNav("Guide", heads, body()).Style(s.Height(300)) }, 600, 320)
 	settles(t, tt, "AnchorNav")
 	top := find(t, tt, "Body 0").Y
 	before := baseline()
@@ -79,8 +80,9 @@ func TestAnchorNav(t *testing.T) {
 func TestMenus(t *testing.T) {
 	gs := []LinkGroup{{"Product", []string{"Pricing", "Changelog"}}, {"Company", []string{"About", "Careers"}}}
 	picked, open, changed := [2]int{-1, -1}, false, 0
-	tm := ui.NewTester(func(c *ui.Context) {
-		if MegaMenu(c, "Explore", gs, &picked, &open).Changed() {
+	tm := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if MegaMenu("Explore", gs, &picked, &open).Changed() {
 			changed++
 		}
 	}, 700, 400)
@@ -104,8 +106,9 @@ func TestMenus(t *testing.T) {
 
 	picked, changed = [2]int{-1, -1}, 0
 	opened := -1
-	ts := ui.NewTester(func(c *ui.Context) {
-		if MenuStrip(c, "Menu", gs, &picked, &opened).Changed() {
+	ts := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if MenuStrip("Menu", gs, &picked, &opened).Changed() {
 			changed++
 		}
 	}, 700, 400)
@@ -122,8 +125,9 @@ func TestMenus(t *testing.T) {
 	cues(t, before, sound.Open, sound.Tap)
 
 	link, shown, changed := -1, false, 0
-	td := ui.NewTester(func(c *ui.Context) {
-		if NavDropdown(c, "Docs", []string{"Guides", "API"}, &link, &shown).Changed() {
+	td := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if NavDropdown("Docs", []string{"Guides", "API"}, &link, &shown).Changed() {
 			changed++
 		}
 	}, 500, 300)
@@ -134,13 +138,13 @@ func TestMenus(t *testing.T) {
 		t.Errorf("dropdown picked %d, open %v, changed %d", link, shown, changed)
 	}
 	cues(t, before, sound.Open, sound.Tap)
-	panics(t, "bad pick", func() { render(func(c *ui.Context) { p, o := [2]int{0, 5}, false; MegaMenu(c, "x", gs, &p, &o) }) })
-	panics(t, "bad open menu", func() { render(func(c *ui.Context) { p, o := [2]int{-1, -1}, 2; MenuStrip(c, "x", gs, &p, &o) }) })
+	panics(t, "bad pick", func() { render(func() { p, o := [2]int{0, 5}, false; MegaMenu("x", gs, &p, &o) }) })
+	panics(t, "bad open menu", func() { render(func() { p, o := [2]int{-1, -1}, 2; MenuStrip("x", gs, &p, &o) }) })
 }
 func TestCommander(t *testing.T) {
 	commands := []string{"Open file", "Save file", "Save all", "Close tab"}
 	chosen := -1
-	tt := ui.NewTester(func(c *ui.Context) { Commander(c, "Commands", commands, &chosen, CommanderOptions{}) }, 500, 400)
+	tt := ui.NewTester(func() { Commander("Commands", commands, &chosen, CommanderOptions{}) }, 500, 400)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	tt.Type("save")
@@ -166,7 +170,7 @@ func TestCommander(t *testing.T) {
 func TestCommanderParkedPointer(t *testing.T) {
 	commands := []string{"Open file", "Save file", "Save all"}
 	chosen := -1
-	tt := ui.NewTester(func(c *ui.Context) { Commander(c, "Commands", commands, &chosen, CommanderOptions{}) }, 500, 400)
+	tt := ui.NewTester(func() { Commander("Commands", commands, &chosen, CommanderOptions{}) }, 500, 400)
 	r := find(t, tt, "Open file")
 	tt.Move(r.X+r.W/2, r.Y+r.H/2)
 	tt.Frame()
@@ -182,7 +186,7 @@ func TestCommanderParkedPointer(t *testing.T) {
 func TestCommanderOneHighlight(t *testing.T) {
 	commands := []string{"Open file", "Save file", "Save all"}
 	chosen := -1
-	tt := ui.NewTester(func(c *ui.Context) { Commander(c, "Commands", commands, &chosen, CommanderOptions{}) }, 500, 400)
+	tt := ui.NewTester(func() { Commander("Commands", commands, &chosen, CommanderOptions{}) }, 500, 400)
 	settles(t, tt, "Commander")
 	r := find(t, tt, "Save all")
 	tt.Move(r.X+r.W/2, r.Y+r.H/2)

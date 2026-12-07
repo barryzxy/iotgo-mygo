@@ -10,6 +10,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type PaginationOptions struct {
 }
 
 // Pagination lists pages with gaps; the current pops.
-func Pagination(c *ui.Context, label string, page *int, pages int, o PaginationOptions) ui.Element {
+func Pagination(label string, page *int, pages int, o PaginationOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || page == nil || pages < 1 || *page < 1 || *page > pages {
 		panic(fmt.Sprintf("navigation: Pagination %q needs a page from 1 to %d", label, pages))
 	}
@@ -28,7 +30,8 @@ func Pagination(c *ui.Context, label string, page *int, pages int, o PaginationO
 	def(&o.Next, "Next")
 	def(&o.Page, "Page %d")
 	t := c.Theme()
-	root := ui.Row(c).AlignSelf(ui.Start).AlignItems(ui.Center).Gap(t.Space(1)).FocusGroup(ui.Horizontal).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Gap(t.Space(1))).FocusGroup(ui.Horizontal).Label(label)
 	shown := *page
 	to := func(p int) {
 		*page = p
@@ -37,43 +40,48 @@ func Pagination(c *ui.Context, label string, page *int, pages int, o PaginationO
 		kit.Log("Pagination", "paged", "page", p)
 	}
 	return root.Children(func() {
-		if pageButton(c, o.Prev, "chevron-left", false, shown == 1).Clicked() {
+		pageButton(o.Prev, "chevron-left", false, shown == 1).OnClick(func() {
 			to(shown - 1)
-		}
+		})
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for n, p := range slots(shown, pages) {
 			if p == 0 {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(-n)
-				ui.Text(c, "…").TextColor(t.TextMuted).Width(t.Space(6)).TextAlign(ui.Center)
+				// TODO(mygo 1.0): .Width(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text("…").Style(s.TextColor(s.Palette.TextMuted), s.Width(t.Space(6)), s.TextAlign(s.Center))
 				continue
 			}
 			c.Key(p)
-			b := pageButton(c, fmt.Sprintf(o.Page, p), "", p == shown, false).Checked(p == shown)
+			b := pageButton(fmt.Sprintf(o.Page, p), "", p == shown, false).Checked(p == shown)
 			pop(b, p == shown)
-			b.Children(func() { kit.Numeric(c, strconv.Itoa(p)) })
+			b.Children(func() { kit.Numeric(strconv.Itoa(p)) })
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if b.Clicked() && p != shown {
 				to(p)
 			}
 		}
-		if pageButton(c, o.Next, "chevron-right", false, shown == pages).Clicked() {
+		pageButton(o.Next, "chevron-right", false, shown == pages).OnClick(func() {
 			to(shown + 1)
-		}
+		})
 	})
 }
 
 // pageButton is a square page or arrow button.
-func pageButton(c *ui.Context, name, glyph string, on, off bool) ui.Element {
+func pageButton(name, glyph string, on, off bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(name).Size(t.Space(9), t.Space(9)).Shrink(0).Center().Radius(t.Radius)).Disabled(off)
-	bg, fg := t.SurfaceHover.Alpha(0), t.Text
+	b := kit.Press(ui.ButtonBase().Label(name).Size(t.Space(9), t.Space(9)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).Disabled(off)
+	bg, fg := s.Palette.SurfaceHover.Alpha(0), s.Palette.Text
 	switch {
 	case on:
-		bg, fg = t.Accent, t.AccentText
+		bg, fg = s.Palette.Accent, s.Palette.AccentText
 	case b.Hovered():
-		bg = t.SurfaceHover
+		bg = s.Palette.SurfaceHover
 	}
 	b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy))
 	if glyph != "" {
-		b.Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
+		b.Children(func() { ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 	}
 	return b
 }
@@ -109,6 +117,7 @@ func slots(page, pages int) []int {
 
 // pop springs e from small whenever on turns true.
 func pop(e ui.Element, on bool) {
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	run := ui.Local(e, "run", func() uint64 { return 0 })
 	was := ui.Local(e, "was", func() bool { return on })
 	if on && !*was {

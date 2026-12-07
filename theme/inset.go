@@ -53,6 +53,7 @@ func (i Inset) steps() float32 {
 //
 // MyGo 的 Padding 只给一个值时铺满四边，所以档位也只给一个值。要单侧留白
 // （满幅横杆、安全区）由调用方写成两值或四值，那个 0 是版式决定，不是档位。
-func (i Inset) Pad(c *ui.Context) float32 {
+func (i Inset) Pad() float32 {
+	c := ui.Current()
 	return c.Theme().Space(i.steps())
 }

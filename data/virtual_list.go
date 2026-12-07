@@ -6,9 +6,11 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
+// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 // VirtualListOptions tune a VirtualList.
 type VirtualListOptions struct {
 	// Height of the list; zero gives the default.
@@ -38,14 +40,18 @@ type VirtualListOptions struct {
 }
 
 // VirtualList builds rows in view; chosen may be nil.
-func VirtualList(c *ui.Context, label string, n int, chosen *int, row func(i int), o VirtualListOptions) ui.Element {
+func VirtualList(label string, n int, chosen *int, row func(i int), o VirtualListOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || n < 0 || row == nil || (chosen != nil && (*chosen < -1 || *chosen >= n)) {
 		panic(fmt.Sprintf("data: VirtualList %q needs a row count, rows and a choice in range", label))
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Height(height(c, o.Height))
+	// TODO(mygo 1.0): .Height(height(o.Height)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Height(height(o.Height)))
 	list := o.State
 	if list == nil {
+		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+		// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 		list = ui.Local(root, "list", func() ui.ListState { return ui.ListState{} })
 	}
 	list.Selected, list.RoundRows = chosen, true
@@ -60,14 +66,17 @@ func VirtualList(c *ui.Context, label string, n int, chosen *int, row func(i int
 	// a list built without one must not keep a value maker from before.
 	list.DragRows = o.DragRows
 	root.Children(func() {
-		l := ui.List(c, list, n, func(i int) {
+		l := ui.List(list, n, func(i int) {
 			pad := o.RowPadding
 			if pad == 0 {
 				pad = theme.InsetRow
 			}
-			r := ui.Row(c).FillWidth().Padding(pad.Pad(c))
-			kit.Arrive(r, ui.Pose{Y: t.Space(2), Fade: 1}, 0).Children(func() { row(i) })
-		}).Label(label).Grow(1)
+			// TODO(mygo 1.0): .Padding(pad.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			r := ui.Row().Style(s.Width(s.Fill), s.Padding(pad.Pad()))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(r, s.Transform{Y: t.Space(2)}, 0).Children(func() { row(i) })
+		}).Label(label).Style(s.Grow(1))
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if l.Changed() {
 			root.SetChanged()
 			sound.Play(sound.Select)

@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type Lane struct {
 type BoardOptions struct{ Add, New, Empty string }
 
 // Board adds draggable Kanban cards; cue Drop.
-func Board(c *ui.Context, lanes *[]Lane, o BoardOptions) ui.Element {
+func Board(lanes *[]Lane, o BoardOptions) ui.Element {
+	c := ui.Current()
 	if lanes == nil || len(*lanes) == 0 {
 		panic("project: Board needs lanes")
 	}
@@ -37,49 +39,69 @@ func Board(c *ui.Context, lanes *[]Lane, o BoardOptions) ui.Element {
 	def(&o.New, "New card")
 	def(&o.Empty, "Drop cards here")
 	t := c.Theme()
-	heads := []ui.Color{t.TextMuted, t.Accent, t.Warning, t.Success}
-	root := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Start).Role(ui.RoleGroup)
+	heads := []s.Color{s.Palette.TextMuted, s.Palette.Accent, s.Palette.Warning, s.Palette.Success}
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Start)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	gridID := ui.Local(root, "gridID", func() *int { return new(int) })
 	made := ui.Local(root, "made", func() int { return 0 })
 	addLane, moveID, toLane, before := -1, "", -1, ""
 	root.Children(func() {
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for li, lane := range *lanes {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(lane.Title)
-			zone := ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(1.5)).Padding(t.Space(2)).Radius(t.Radius)
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			zone := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(1.5)), s.Padding(t.Space(2)), s.Radius(t.Radius))
+			// TODO(mygo 1.0): ui.DragOver is gone: use el.OnDragOver(func(v T, over bool) { … })
 			_, over := ui.DragOver[boardDrag](zone)
-			zone.Background(zone.AnimateColor("bg", t.SurfaceHover.Alpha(0.5).Mix(t.Accent.Alpha(0.1), unit(over)), ui.Snappy))
-			zone.Border(1, zone.AnimateColor("line", t.Border.Alpha(0).Mix(t.Accent.Alpha(0.5), unit(over)), ui.Snappy))
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+			zone.Background(zone.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.5).Mix(s.Palette.Accent.Alpha(0.1), unit(over)), ui.Snappy))
+			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+			zone.Border(1, zone.AnimateColor("line", s.Palette.Border.Alpha(0).Mix(s.Palette.Accent.Alpha(0.5), unit(over)), ui.Snappy))
 			zone.Children(func() {
-				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(0.5), t.Space(1)).Children(func() {
-					ui.Box(c).Size(t.Space(2), t.Space(2)).Shrink(0).Radius(999).Background(heads[li%len(heads)])
-					ui.Text(c, lane.Title).FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
-					kit.Chip(c, fmt.Sprint(len(lane.Cards)), t.TextMuted)
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(0.5), t.Space(1))).Children(func() {
+					// TODO(mygo 1.0): .Background(heads[li%len(heads)]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Box().Size(t.Space(2), t.Space(2)).Style(s.NoShrink(true), s.Radius(999), s.Background(heads[li%len(heads)]))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(lane.Title).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+					kit.Chip(fmt.Sprint(len(lane.Cards)), s.Palette.TextMuted)
 				})
 				// Cards share a parent only with cards.
-				cards := ui.Column(c).FillWidth().Gap(t.Space(1.5))
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				cards := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)))
 				cards.Children(func() {
 					for ci, task := range lane.Cards {
 						c.Key(task.ID)
-						row := kit.Lift(kit.Card(c).FillWidth().Gap(t.Space(1.5)).Padding(t.Space(2.5)).Focusable().Label(task.Title).
-							Cursor(ui.CursorGrab).Drag(boardDrag{grid: *gridID, id: task.ID}).
+						// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+						row := kit.Lift(kit.Card().FillWidth().Gap(t.Space(1.5)).Padding(t.Space(2.5)).Focusable().Label(task.Title).
+							Cursor(s.CursorGrab).Drag(boardDrag{grid: *gridID, id: task.ID}).
 							Transition(ui.ElementTransition{Animation: &ui.Snappy, Position: true}))
-						kit.Stagger(c, cards, row, ci).Children(func() { taskFace(c, task) })
+						kit.Stagger(cards, row, ci).Children(func() { taskFace(task) })
+						// TODO(mygo 1.0): ui.Drop is gone: use el.OnDrop(func(v T, at ui.Point) { … })
 						if d, ok := ui.Drop[boardDrag](row); ok && d.grid == *gridID {
 							moveID, toLane, before = d.id, li, task.ID
 						}
 					}
 					if len(lane.Cards) == 0 {
-						ui.Box(c).FillWidth().Height(t.Space(14)).Center().Radius(t.Radius).Border(1, t.Border).
-							BorderStyle(ui.BorderDashed).Children(func() { kit.Muted(c, o.Empty).FontSize(t.Rem(0.7)) })
+						// TODO(mygo 1.0): .Height(t.Space(14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(14)), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.BorderStyle(s.Dashed)).Children(func() { kit.Muted(o.Empty).FontSize(t.Rem(0.7)) })
 					}
 				})
-				add := kit.Press(ui.ButtonBase(c).Label(o.Add).FillWidth().Padding(t.Space(1.5)).Radius(t.Radius))
-				add.Background(add.AnimateColor("bg", t.SurfaceHover.Alpha(unit(add.Hovered())), ui.Snappy))
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				add := kit.Press(ui.ButtonBase().Label(o.Add).Style(s.Width(s.Fill), s.Padding(t.Space(1.5)), s.Radius(t.Radius)))
+				add.Background(add.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(add.Hovered())), ui.Snappy))
 				add.TextColor(add.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(add.Hovered())), ui.Snappy))
 				add.Children(func() {
-					ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
-						glyph(c, "plus", 14)
-						ui.Text(c, o.Add).FontSize(t.Rem(0.75)).Shrink(0)
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
+						glyph("plus", 14)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(o.Add).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 					})
 				})
 				if add.Clicked() {

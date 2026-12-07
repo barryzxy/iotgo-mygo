@@ -13,8 +13,9 @@ func testSource() Source {
 
 func TestCitation(t *testing.T) {
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Citation(c, 2, testSource()).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Citation(2, testSource()).Changed() {
 			changed++
 		}
 	}), 400, 200)
@@ -28,14 +29,15 @@ func TestCitation(t *testing.T) {
 		t.Errorf("changed %d opened %q", changed, tt.OpenedURLs())
 	}
 	cues(t, before, sound.Open)
-	panics(t, "zero number", func() { render(func(c *ui.Context) { Citation(c, 0, testSource()) }) })
-	panics(t, "no URL", func() { render(func(c *ui.Context) { Citation(c, 1, Source{Title: "x", Host: "y"}) }) })
+	panics(t, "zero number", func() { render(func() { Citation(0, testSource()) }) })
+	panics(t, "no URL", func() { render(func() { Citation(1, Source{Title: "x", Host: "y"}) }) })
 }
 
 func TestSourceCard(t *testing.T) {
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if SourceCard(c, 1, testSource()).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if SourceCard(1, testSource()).Changed() {
 			changed++
 		}
 	}), 400, 300)
@@ -56,8 +58,9 @@ func TestSourceCard(t *testing.T) {
 func TestModelPicker(t *testing.T) {
 	selected, changed := 0, 0
 	models := []Model{{Name: "Opus", Description: "Deep reasoning", Speed: "Slow", Cost: "$$$"}, {Name: "Haiku", Speed: "Fast", Cost: "$"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if ModelPicker(c, "Models", models, &selected).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ModelPicker("Models", models, &selected).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -74,18 +77,18 @@ func TestModelPicker(t *testing.T) {
 	cues(t, before, sound.Select)
 	panics(t, "out of range", func() {
 		n := 2
-		render(func(c *ui.Context) { ModelPicker(c, "M", models, &n) })
+		render(func() { ModelPicker("M", models, &n) })
 	})
 	panics(t, "duplicate names", func() {
 		n := 0
-		render(func(c *ui.Context) { ModelPicker(c, "M", []Model{{Name: "A"}, {Name: "A"}}, &n) })
+		render(func() { ModelPicker("M", []Model{{Name: "A"}, {Name: "A"}}, &n) })
 	})
 }
 
 func TestModelPickerKeepsIdentityOnReorder(t *testing.T) {
 	selected := -1
 	models := []Model{{Name: "Opus"}, {Name: "Haiku"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { ModelPicker(c, "Models", models, &selected) }), 500, 300)
+	tt := ui.NewTester(padded(func() { ModelPicker("Models", models, &selected) }), 500, 300)
 	settles(t, tt, "picker")
 	r := find(t, tt, "Opus")
 	tt.Press(r.X+r.W/2, r.Y+r.H/2)
@@ -102,7 +105,7 @@ func TestModelPickerKeepsIdentityOnReorder(t *testing.T) {
 
 func TestTokenCount(t *testing.T) {
 	used := 1200
-	tt := ui.NewTester(padded(func(c *ui.Context) { TokenCount(c, used, 4000, TokenCountOptions{}) }), 400, 200)
+	tt := ui.NewTester(padded(func() { TokenCount(used, 4000, TokenCountOptions{}) }), 400, 200)
 	settles(t, tt, "tokens")
 	if !tt.HasText("2800 left") {
 		t.Errorf("texts %q", tt.Texts())
@@ -113,13 +116,13 @@ func TestTokenCount(t *testing.T) {
 	if !tt.HasText("500 over") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	panics(t, "zero limit", func() { render(func(c *ui.Context) { TokenCount(c, 1, 0, TokenCountOptions{}) }) })
-	panics(t, "inexact count", func() { render(func(c *ui.Context) { TokenCount(c, exact+1, exact, TokenCountOptions{}) }) })
+	panics(t, "zero limit", func() { render(func() { TokenCount(1, 0, TokenCountOptions{}) }) })
+	panics(t, "inexact count", func() { render(func() { TokenCount(exact+1, exact, TokenCountOptions{}) }) })
 }
 
 func TestContextMeter(t *testing.T) {
 	used := 90_000
-	tt := ui.NewTester(padded(func(c *ui.Context) { ContextMeter(c, used, 200_000, ContextMeterOptions{}) }), 400, 200)
+	tt := ui.NewTester(padded(func() { ContextMeter(used, 200_000, ContextMeterOptions{}) }), 400, 200)
 	settles(t, tt, "meter")
 	if !tt.HasText("45%") || !tt.HasText("90k of 200k tokens") || tt.HasText("Older messages will be summarized") {
 		t.Errorf("texts %q", tt.Texts())
@@ -133,16 +136,16 @@ func TestContextMeter(t *testing.T) {
 	if short(950) != "950" || short(12_400) != "12.4k" || short(1_000_000) != "1M" {
 		t.Errorf("short %q %q %q", short(950), short(12_400), short(1_000_000))
 	}
-	panics(t, "over limit", func() { render(func(c *ui.Context) { ContextMeter(c, 3, 2, ContextMeterOptions{}) }) })
+	panics(t, "over limit", func() { render(func() { ContextMeter(3, 2, ContextMeterOptions{}) }) })
 }
 
 func TestCostMeter(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { CostMeter(c, 20.5, 50, "USD", CostMeterOptions{}) }), 400, 250)
+	tt := ui.NewTester(padded(func() { CostMeter(20.5, 50, "USD", CostMeterOptions{}) }), 400, 250)
 	settles(t, tt, "cost")
 	for _, s := range []string{"USD 20.50", "USD 50.00", "41% used", "Budget"} {
 		if !tt.HasText(s) {
 			t.Errorf("missing %q in %q", s, tt.Texts())
 		}
 	}
-	panics(t, "zero budget", func() { render(func(c *ui.Context) { CostMeter(c, 1, 0, "USD", CostMeterOptions{}) }) })
+	panics(t, "zero budget", func() { render(func() { CostMeter(1, 0, "USD", CostMeterOptions{}) }) })
 }

@@ -6,17 +6,18 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestOfflineAndMaintenance(t *testing.T) {
 	retries := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Children(func() {
-			if _, r := OfflineState(c, OfflineStateOptions{}); r.Clicked() {
+	tt := ui.NewTester(func() {
+		ui.Column().Children(func() {
+			if _, r := OfflineState(OfflineStateOptions{}); r.Clicked() {
 				retries++
 			}
-			Maintenance(c, MaintenanceOptions{Title: "Back soon"})
+			Maintenance(MaintenanceOptions{Title: "Back soon"})
 		})
 	}, 400, 600)
 	find(t, tt, "You are offline")
@@ -32,10 +33,10 @@ func TestOfflineAndMaintenance(t *testing.T) {
 
 func TestLoadingVeilAndBusy(t *testing.T) {
 	loading := false
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Gap(8).Children(func() {
-			LoadingVeil(c, loading, LoadingVeilOptions{}, func() { ui.Text(c, "Report").Padding(40) })
-			Busy(c, loading, "Saving draft", "Draft saved")
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Gap(8)).Children(func() {
+			LoadingVeil(loading, LoadingVeilOptions{}, func() { ui.Text("Report").Style(s.Padding(40)) })
+			Busy(loading, "Saving draft", "Draft saved")
 		})
 	}, 400, 300)
 	find(t, tt, "Draft saved")
@@ -58,7 +59,7 @@ func TestLoadingVeilAndBusy(t *testing.T) {
 
 func TestUploadProgress(t *testing.T) {
 	ups := []Upload{{"a.png", 0.2}, {"b.pdf", 1}}
-	tt := ui.NewTester(func(c *ui.Context) { UploadProgress(c, ups) }, 400, 300)
+	tt := ui.NewTester(func() { UploadProgress(ups) }, 400, 300)
 	find(t, tt, "20%")
 	find(t, tt, "100%")
 	ups = ups[1:]
@@ -67,33 +68,34 @@ func TestUploadProgress(t *testing.T) {
 	if tt.HasText("a.png") {
 		t.Error("removed row stayed")
 	}
-	panics(t, "repeated name", func() { render(func(c *ui.Context) { UploadProgress(c, []Upload{{"a", 0}, {"a", 0}}) }) })
+	panics(t, "repeated name", func() { render(func() { UploadProgress([]Upload{{"a", 0}, {"a", 0}}) }) })
 }
 
 func TestStepCount(t *testing.T) {
 	step := 2
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Width(300).Children(func() { StepCount(c, step, 5, StepCountOptions{}) })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Width(300)).Children(func() { StepCount(step, 5, StepCountOptions{}) })
 	}, 300, 120)
 	find(t, tt, "Step 2 of 5")
 	step = 3
 	tt.Frame()
 	find(t, tt, "Step 3 of 5")
 	settles(t, tt, "step fill")
-	panics(t, "step past total", func() { render(func(c *ui.Context) { StepCount(c, 6, 5, StepCountOptions{}) }) })
+	panics(t, "step past total", func() { render(func() { StepCount(6, 5, StepCountOptions{}) }) })
 }
 
 func TestTimeLeftBar(t *testing.T) {
 	var ends time.Time
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		if ends.IsZero() {
 			ends = c.Now().Add(2 * time.Second)
 		}
-		ui.Column(c).Width(400).Children(func() { TimeLeftBar(c, "Session", ends, 2*time.Second) })
+		ui.Column().Style(s.Width(400)).Children(func() { TimeLeftBar("Session", ends, 2*time.Second) })
 	}, 400, 40)
 	th := ui.LightTheme()
 	r := find(t, tt, "Session")
-	at := func(f float32, k ui.Color) bool { return tinted(tt, int(r.X+r.W*f), int(r.Y+r.H/2), k) }
+	at := func(f float32, k s.Color) bool { return tinted(tt, int(r.X+r.W*f), int(r.Y+r.H/2), k) }
 	if !at(0.9, th.Accent) {
 		t.Error("fresh bar not full")
 	}
@@ -108,19 +110,21 @@ func TestTimeLeftBar(t *testing.T) {
 	if tt.FramePending() || !at(0.05, th.Border) {
 		t.Errorf("drained bar: pending %v, empty %v", tt.FramePending(), at(0.05, th.Border))
 	}
-	panics(t, "zero total", func() { render(func(c *ui.Context) { TimeLeftBar(c, "x", time.Time{}, 0) }) })
+	panics(t, "zero total", func() { render(func() { TimeLeftBar("x", time.Time{}, 0) }) })
 }
 
 func TestRetryIn(t *testing.T) {
 	var at time.Time
 	clicks := 0
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		if at.IsZero() {
 			at = c.Now().Add(2500 * time.Millisecond)
 		}
-		if RetryIn(c, at, RetryInOptions{}).Clicked() {
+		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		RetryIn(at, RetryInOptions{}).OnClick(func() {
 			clicks++
-		}
+		})
 	}, 300, 100)
 	find(t, tt, "Retry in 3 s")
 	tt.Advance(600 * time.Millisecond)
@@ -135,7 +139,7 @@ func TestRetryIn(t *testing.T) {
 		t.Fatalf("clicks %d", clicks)
 	}
 	cues(t, before, sound.Tap)
-	far := ui.NewTester(func(c *ui.Context) { RetryIn(c, c.Now().AddDate(300, 0, 0), RetryInOptions{}) }, 300, 100)
+	far := ui.NewTester(func() { c := ui.Current(); RetryIn(c.Now().AddDate(300, 0, 0), RetryInOptions{}) }, 300, 100)
 	if _, ok := far.Find("Retry in 9223372037 s"); !ok {
 		t.Errorf("far deadline shows %q", far.Texts())
 	}
@@ -143,8 +147,11 @@ func TestRetryIn(t *testing.T) {
 
 func TestAttentionKeepsContent(t *testing.T) {
 	on, v := false, ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		Attention(c, on, func() { ui.TextInput(c, &v).Label("Name") })
+	tt := ui.NewTester(func() {
+		Attention(on, func() {
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep v in a *ui.Signal and pass it
+			ui.TextInput(&v).Label("Name")
+		})
 	}, 300, 100)
 	click(t, tt, "Name")
 	for _, now := range []bool{false, true, false} {
@@ -157,15 +164,19 @@ func TestAttentionKeepsContent(t *testing.T) {
 }
 
 func TestErrorListAndFieldError(t *testing.T) {
+	// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
 	var name, email ui.Handle
 	a, b := "", ""
 	msg := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Gap(8).Children(func() {
-			ui.TextInput(c.Key("name"), &a).Label("Name").Bind(&name)
-			ui.TextInput(c.Key("email"), &b).Label("Email").Bind(&email)
-			ErrorList(c, []FormError{{"Name is required", &name}, {"Email is invalid", &email}}, ErrorListOptions{})
-			FieldError(c, msg)
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Gap(8)).Children(func() {
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep a in a *ui.Signal and pass it
+			// TODO(mygo 1.0): Bind is gone: keep the element with .Ref(&el)
+			ui.TextInput(&a).Key("name").Label("Name").Bind(&name)
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep b in a *ui.Signal and pass it
+			ui.TextInput(&b).Key("email").Label("Email").Bind(&email)
+			ErrorList([]FormError{{"Name is required", &name}, {"Email is invalid", &email}}, ErrorListOptions{})
+			FieldError(msg)
 		})
 	}, 400, 400)
 	before := baseline()
@@ -190,17 +201,17 @@ func TestErrorListAndFieldError(t *testing.T) {
 		t.Error("shake never settled")
 	}
 	panics(t, "nil field", func() {
-		render(func(c *ui.Context) { ErrorList(c, []FormError{{"x", nil}}, ErrorListOptions{}) })
+		render(func() { ErrorList([]FormError{{"x", nil}}, ErrorListOptions{}) })
 	})
 }
 
 func TestHintAttentionBeacon(t *testing.T) {
 	on := true
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Gap(12).Padding(20).Children(func() {
-			Hint(c, "Use 8 characters or more.")
-			Attention(c, on, func() { ui.Button(c, "New") })
-			Beacon(c, "What is new", "Charts now export to PNG.")
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Gap(12), s.Padding(20)).Children(func() {
+			Hint("Use 8 characters or more.")
+			Attention(on, func() { ui.Button("New") })
+			Beacon("What is new", "Charts now export to PNG.")
 		})
 	}, 400, 400)
 	find(t, tt, "Use 8 characters or more.")

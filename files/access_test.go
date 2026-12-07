@@ -10,8 +10,8 @@ import (
 
 func TestShareDialog(t *testing.T) {
 	people := []SharePerson{{Name: "Ana Reyes", Email: "ana@acme.dev", Role: "Owner"}, {Name: "Kai Mori", Role: "Viewer"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ShareDialog(c, "Share", people, "https://example.test/f/1", ShareDialogOptions{})
+	tt := ui.NewTester(padded(func() {
+		ShareDialog("Share", people, "https://example.test/f/1", ShareDialogOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	before := baseline()
@@ -27,7 +27,7 @@ func TestShareDialog(t *testing.T) {
 
 func TestPermissions(t *testing.T) {
 	role := Viewer
-	tt := ui.NewTester(padded(func(c *ui.Context) { Permissions(c, "Access", &role, PermissionsOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { Permissions("Access", &role, PermissionsOptions{}) }), 500, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Editor")
@@ -39,8 +39,8 @@ func TestPermissions(t *testing.T) {
 
 func TestTrash(t *testing.T) {
 	restored := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Trash(c, "Trash", []FileItem{{Name: "old.txt", Size: 3, Modified: time.Date(2026, 10, 20, 0, 0, 0, 0, time.UTC), Path: "Documents"}}, &restored, TrashOptions{})
+	tt := ui.NewTester(padded(func() {
+		Trash("Trash", []FileItem{{Name: "old.txt", Size: 3, Modified: time.Date(2026, 10, 20, 0, 0, 0, 0, time.UTC), Path: "Documents"}}, &restored, TrashOptions{})
 	}), 500, 200)
 	settles(t, tt)
 	before := baseline()
@@ -49,7 +49,7 @@ func TestTrash(t *testing.T) {
 		t.Errorf("restored %d texts %q", restored, tt.Texts())
 	}
 	cues(t, before, sound.Success)
-	empty := ui.NewTester(padded(func(c *ui.Context) { Trash(c, "Trash", nil, &[]int{-1}[0], TrashOptions{}) }), 500, 200)
+	empty := ui.NewTester(padded(func() { Trash("Trash", nil, &[]int{-1}[0], TrashOptions{}) }), 500, 200)
 	settles(t, empty)
 	if !empty.HasText("Trash is empty") {
 		t.Errorf("empty texts %q", empty.Texts())
@@ -59,8 +59,8 @@ func TestTrash(t *testing.T) {
 func TestProperties(t *testing.T) {
 	now := time.Date(2026, 10, 23, 0, 0, 0, 0, time.UTC)
 	item := FileItem{Name: "note.txt", Size: 42, Modified: now}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Properties(c, item, "/home/note.txt", "Text", now.Add(-time.Hour), PropertiesOptions{})
+	tt := ui.NewTester(padded(func() {
+		Properties(item, "/home/note.txt", "Text", now.Add(-time.Hour), PropertiesOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	for _, text := range []string{"42 B", "42 bytes", "Text", "/home/note.txt", "Oct 23, 2026 at 00:00"} {
@@ -76,8 +76,8 @@ func TestVersions(t *testing.T) {
 		{ID: "v2", Author: "Ana Reyes", Size: 20, Modified: time.Now(), Current: true},
 		{ID: "v1", Author: "Kai Mori", Size: 10, Modified: time.Now().Add(-time.Hour)},
 	}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Versions(c, "Versions", versions, &restored, VersionsOptions{})
+	tt := ui.NewTester(padded(func() {
+		Versions("Versions", versions, &restored, VersionsOptions{})
 	}), 500, 250)
 	settles(t, tt)
 	before := baseline()
@@ -90,7 +90,7 @@ func TestVersions(t *testing.T) {
 
 func TestRecentFiles(t *testing.T) {
 	opened := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) { RecentFiles(c, "Recent", sampleFiles(), &opened, RecentFilesOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { RecentFiles("Recent", sampleFiles(), &opened, RecentFilesOptions{}) }), 500, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "a.go")

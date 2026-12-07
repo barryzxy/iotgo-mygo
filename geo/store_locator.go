@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -26,7 +27,8 @@ type StoreLocatorOptions struct {
 }
 
 // StoreLocator lists stores over a centering map; cue Select.
-func StoreLocator(c *ui.Context, stores []Store, picked *string, o StoreLocatorOptions) ui.Element {
+func StoreLocator(stores []Store, picked *string, o StoreLocatorOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Label, "Stores")
 	def(&o.Open, "Open")
 	def(&o.Closed, "Closed")
@@ -49,17 +51,21 @@ func StoreLocator(c *ui.Context, stores []Store, picked *string, o StoreLocatorO
 		pts = append(pts, *o.From)
 	}
 	t := c.Theme()
-	root := card(c).Clip().Role(ui.RoleGroup).Label(o.Label)
+	root := card().Style(style.Overflow(style.Clip)).Role(ui.RoleGroup).Label(o.Label)
 	return root.Children(func() {
 		aim := middle(pts)
 		if i := slices.Index(names, *picked); i >= 0 {
 			aim = stores[i].At
 		}
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("map")
-		m := ui.Box(c).FillWidth().Height(t.Space(44))
+		// TODO(mygo 1.0): .Height(t.Space(44)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		m := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(44)))
 		// shown is unwrapped, so the map pans the short way.
+		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		shown := ui.Local(m, "lng", func() float64 { return aim.Lng })
 		*shown += wrap(aim.Lng - *shown)
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		lat, lng := m.AnimateTo("lat", float32(aim.Lat), ui.Smooth), m.AnimateTo("lng", float32(*shown), ui.Smooth)
 		m.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			// One step out keeps every store in view.
@@ -70,47 +76,58 @@ func StoreLocator(c *ui.Context, stores []Store, picked *string, o StoreLocatorO
 			if o.From != nil {
 				x, y := project(center, *o.From, zoom, r)
 				var halo, dot ui.Path
-				p.FillPath(halo.Circle(x, y, t.Space(3)), t.Accent.Alpha(0.2))
-				p.FillPath(dot.Circle(x, y, t.Space(1.5)), t.Accent)
+				p.FillPath(halo.Circle(x, y, t.Space(3)), style.Palette.Accent.Alpha(0.2))
+				p.FillPath(dot.Circle(x, y, t.Space(1.5)), style.Palette.Accent)
 			}
 			for _, s := range stores {
 				x, y := project(center, s.At, zoom, r)
 				if s.Name == *picked {
 					continue
 				}
-				pin(p, x, y, t.Space(3), t.TextMuted, t.Background)
+				pin(p, x, y, t.Space(3), style.Palette.TextMuted, style.Palette.Background)
 			}
 			if i := slices.Index(names, *picked); i >= 0 {
 				x, y := project(center, stores[i].At, zoom, r)
-				pin(p, x, y, t.Space(4.5), t.Danger, t.Background)
+				pin(p, x, y, t.Space(4.5), style.Palette.Danger, style.Palette.Background)
 			}
 		}))
 		c.Key("list")
-		list := ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(t.Space(2)).Role(ui.RoleList)
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(0.5)), style.Padding(t.Space(2))).Role(ui.RoleList)
 		list.Children(func() {
 			for i, s := range stores {
 				c.Key(strconv.Quote(s.Name))
 				on := s.Name == *picked
-				b := kit.Press(ui.ButtonBase(c).Label(s.Name).FillWidth().Padding(t.Space(2)).Radius(t.Radius).Checked(on))
-				b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())).Mix(t.Accent.Alpha(0.1), unit(on)), ui.Snappy))
-				kit.Stagger(c, list, b, i).Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-						tile(c, "store", t.Accent.Mix(t.Danger, unit(on)), t.Space(8))
-						ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.25)).Children(func() {
-							ui.Text(c, s.Name).FontSize(t.Rem(0.84)).Bold().FillWidth().MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(s.Name).Style(style.Width(style.Fill), style.Padding(t.Space(2)), style.Radius(t.Radius)).Checked(on))
+				b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
+				kit.Stagger(list, b, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center)).Children(func() {
+						tile("store", t.Accent.Mix(t.Danger, unit(on)), t.Space(8))
+						// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.25))).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(s.Name).Style(style.FontSize(t.Rem(0.84)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
 							if s.Address != "" {
-								kit.Muted(c, s.Address).FontSize(t.Rem(0.74)).FillWidth().MinWidth(0).SingleLine()
+								kit.Muted(s.Address).FontSize(t.Rem(0.74)).FillWidth().MinWidth(0).SingleLine()
 							}
 						})
-						ui.Column(c).Shrink(0).Gap(t.Space(0.25)).AlignItems(ui.End).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Column().Style(style.NoShrink(true), style.Gap(t.Space(0.25)), style.Align(style.End)).Children(func() {
 							if o.From != nil {
-								ui.Text(c, span(haversine(*o.From, s.At), o.Imperial, o.Units)).FontSize(t.Rem(0.74)).Bold().Shrink(0).MaxWidth(t.Space(24)).SingleLine()
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								// TODO(mygo 1.0): .MaxWidth(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Text(span(haversine(*o.From, s.At), o.Imperial, o.Units)).Style(style.FontSize(t.Rem(0.74)), style.FontWeight(style.Bold), style.NoShrink(true), style.MaxWidth(t.Space(24)), style.SingleLine(true))
 							}
-							state, ink := o.Closed, t.Danger
+							state, ink := o.Closed, style.Palette.Danger
 							if s.Open {
-								state, ink = o.Open, t.Success
+								state, ink = o.Open, style.Palette.Success
 							}
-							ui.Text(c, state).FontSize(t.Rem(0.7)).Bold().TextColor(ink).Shrink(0).MaxWidth(t.Space(24)).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .MaxWidth(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(state).Style(style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold), style.TextColor(ink), style.NoShrink(true), style.MaxWidth(t.Space(24)), style.SingleLine(true))
 						})
 					})
 				})

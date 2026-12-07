@@ -5,12 +5,13 @@ import (
 	"time"
 	_ "time/tzdata"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // narrow puts a view in a 320-DIP column.
 func narrow(view func(c *ui.Context)) func(c *ui.Context) {
-	return padded(func(c *ui.Context) { ui.Column(c).Width(320).Children(func() { view(c) }) })
+	return padded(func() { ui.Column().Style(style.Width(320)).Children(func() { view() }) })
 }
 
 func inside(t *testing.T, tt *ui.Tester, name string) {
@@ -31,7 +32,7 @@ func TestContactsDottedI(t *testing.T) {
 		{ID: "jules", Name: "Jules Martin", Email: "jules@atlas.app"},
 		{ID: "irmak", Name: "ırmak Çelik", Email: "irmak@atlas.app"},
 	}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Contacts(c, people, &selected, ContactsOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { Contacts(people, &selected, ContactsOptions{}) }), 500, 400)
 	settles(t, tt)
 	n := 0
 	for _, s := range tt.Texts() {
@@ -66,16 +67,17 @@ func TestRepeatChoiceReportsOnce(t *testing.T) {
 		name, choice string
 		view         func(c *ui.Context, at *time.Time) ui.Element
 	}{
-		{"Snooze", "Tomorrow", func(c *ui.Context, at *time.Time) ui.Element { return Snooze(c, at, SnoozeOptions{}) }},
-		{"SendLater", "Tomorrow morning", func(c *ui.Context, at *time.Time) ui.Element { return SendLater(c, at, SendLaterOptions{}) }},
+		{"Snooze", "Tomorrow", func(at *time.Time) ui.Element { return Snooze(at, SnoozeOptions{}) }},
+		{"SendLater", "Tomorrow morning", func(at *time.Time) ui.Element { return SendLater(at, SendLaterOptions{}) }},
 	} {
 		var at time.Time
 		changes := 0
-		tt := ui.NewTester(padded(func(c *ui.Context) {
+		tt := ui.NewTester(padded(func() {
+			c := ui.Current()
 			if at.IsZero() {
 				at = c.Now()
 			}
-			if tc.view(c, &at).Changed() {
+			if tc.view(&at).Changed() {
 				changes++
 			}
 		}), 500, 300)
@@ -92,14 +94,15 @@ func TestRepeatChoiceReportsOnce(t *testing.T) {
 func TestChipsStayInside(t *testing.T) {
 	long := "Customer support and escalation for Europe and Asia Pacific"
 	selected := map[string]bool{}
-	labels := []MailLabel{{ID: "work", Name: "Work", Color: ui.Color{R: 1, A: 1}}, {ID: "cs", Name: long, Color: ui.Color{B: 1, A: 1}}}
-	tt := ui.NewTester(narrow(func(c *ui.Context) { MailLabels(c, labels, &selected) }), 600, 300)
+	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
+	labels := []MailLabel{{ID: "work", Name: "Work", Color: style.Color{R: 1, A: 1}}, {ID: "cs", Name: long, Color: style.Color{B: 1, A: 1}}}
+	tt := ui.NewTester(narrow(func() { MailLabels(labels, &selected) }), 600, 300)
 	settles(t, tt)
 	inside(t, tt, long)
 
 	to := []string{"customer.support.escalations.europe.asiapacific@atlas.app"}
 	cc, bcc := []string{}, []string{}
-	tt = ui.NewTester(narrow(func(c *ui.Context) { Recipients(c, &to, &cc, &bcc, RecipientsOptions{}) }), 600, 300)
+	tt = ui.NewTester(narrow(func() { Recipients(&to, &cc, &bcc, RecipientsOptions{}) }), 600, 300)
 	settles(t, tt)
 	inside(t, tt, "Remove "+to[0])
 }
@@ -110,13 +113,13 @@ func TestVideoCaptionInsideTile(t *testing.T) {
 		{ID: "a", Name: "Maya Chen"}, {ID: "b", Name: "Daniel Okafor"}, {ID: "c", Name: "Priya Nair"},
 		{ID: "d", Name: "Lucas Martin"}, {ID: "e", Name: "Sofia Rossi"}, {ID: "f", Name: long, Muted: true},
 	}
-	tt := ui.NewTester(narrow(func(c *ui.Context) { VideoGrid(c, people) }), 600, 400)
+	tt := ui.NewTester(narrow(func() { VideoGrid(people) }), 600, 400)
 	settles(t, tt)
 	inside(t, tt, long)
 }
 
 func TestAttachmentNamesUnique(t *testing.T) {
-	panics(t, "MailAttachments", func(c *ui.Context) {
-		MailAttachments(c, []Attachment{{Name: "launch.pdf", Size: 10}, {Name: "launch.pdf", Size: 20}}, MailAttachmentsOptions{})
+	panics(t, "MailAttachments", func() {
+		MailAttachments([]Attachment{{Name: "launch.pdf", Size: 10}, {Name: "launch.pdf", Size: 20}}, MailAttachmentsOptions{})
 	})
 }

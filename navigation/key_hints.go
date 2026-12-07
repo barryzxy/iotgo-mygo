@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/barryzxy/iotgo-mygo/typography"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type KeyHint struct {
 }
 
 // KeyHints is a footer of shortcut hints.
-func KeyHints(c *ui.Context, label string, hints []KeyHint) ui.Element {
+func KeyHints(label string, hints []KeyHint) ui.Element {
+	c := ui.Current()
 	if label == "" || len(hints) == 0 {
 		panic(fmt.Sprintf("navigation: KeyHints %q needs hints", label))
 	}
@@ -27,18 +29,24 @@ func KeyHints(c *ui.Context, label string, hints []KeyHint) ui.Element {
 		}
 	}
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Wrap().Gap(t.Space(4)).Padding(theme.InsetBar.Pad(c)).AlignItems(ui.Center).
-		Background(t.Surface).Border(1, t.Border).Radius(t.Radius).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(theme.InsetBar.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(4)), s.Padding(theme.InsetBar.Pad()), s.Align(s.Center), s.Background(s.Palette.
+		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border), s.Radius(t.Radius)).Label(label)
 	return root.Children(func() {
 		for i, h := range hints {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
-			hint := ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center)
-			kit.Arrive(hint, ui.Pose{Y: t.Space(1), Fade: 1}, time.Duration(i)*50*time.Millisecond).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			hint := ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(hint, s.Transform{Y: t.Space(1)}, time.Duration(i)*50*time.Millisecond).Children(func() {
 				for j, k := range h.Keys {
 					c.Key(j)
-					typography.Kbd(c, k, false)
+					typography.Kbd(k, false)
 				}
-				kit.Muted(c, h.Label).Padding(0, 0, 0, t.Space(1))
+				kit.Muted(h.Label).Padding(0, 0, 0, t.Space(1))
 			})
 		}
 	})

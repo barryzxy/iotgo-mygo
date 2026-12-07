@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,8 @@ type PivotOptions struct {
 }
 
 // Pivot sums records by row and column.
-func Pivot(c *ui.Context, label string, records []Record, o PivotOptions) ui.Element {
+func Pivot(label string, records []Record, o PivotOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(records) == 0 {
 		panic(fmt.Sprintf("data: Pivot %q needs records", label))
 	}
@@ -61,12 +63,14 @@ func Pivot(c *ui.Context, label string, records []Record, o PivotOptions) ui.Ele
 		}
 		return s
 	}
-	root := frame(c, label)
+	root := frame(label)
 	root.Children(func() {
-		head(c, root, "Pivot", heads, nil, nil)
+		head(root, "Pivot", heads, nil, nil)
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for r, name := range append(slices.Clone(rows), "") {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(r)
-			line(c, hovered(c, false), heads, nil, func(col int) {
+			line(hovered(false), heads, nil, func(col int) {
 				text := ""
 				switch {
 				case col == 0 && name == "":
@@ -78,11 +82,13 @@ func Pivot(c *ui.Context, label string, records []Record, o PivotOptions) ui.Ele
 				default:
 					text = fmt.Sprintf(o.Format, total(name, col-1))
 				}
-				cell := ui.Text(c, text).SingleLine()
+				cell := ui.Text(text).Style(style.SingleLine(true))
 				if name == "" || col == len(heads)-1 {
+					// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
 					cell.Bold()
 				}
-				kit.Arrive(cell, ui.Pose{Fade: 1}, time.Duration(r+col)*25*time.Millisecond)
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(cell, style.Transform{}, time.Duration(r+col)*25*time.Millisecond)
 			})
 		}
 	})

@@ -5,12 +5,13 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestAgentAvatar(t *testing.T) {
 	working := true
-	tt := ui.NewTester(padded(func(c *ui.Context) { AgentAvatar(c, "Planner Bot", nil, working) }), 300, 200)
+	tt := ui.NewTester(padded(func() { AgentAvatar("Planner Bot", nil, working) }), 300, 200)
 	tt.Frame()
 	if !tt.HasText("PB") || !moves(tt, 300*time.Millisecond) {
 		t.Errorf("working avatar %q does not spin", tt.Texts())
@@ -18,15 +19,15 @@ func TestAgentAvatar(t *testing.T) {
 	working = false
 	tt.Frame()
 	settles(t, tt, "idle avatar")
-	panics(t, "no name", func() { render(func(c *ui.Context) { AgentAvatar(c, "", nil, false) }) })
+	panics(t, "no name", func() { render(func() { AgentAvatar("", nil, false) }) })
 }
 
 func TestVoiceOrb(t *testing.T) {
 	level := 0.2
-	var accent ui.Color
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		accent = c.Theme().Accent
-		VoiceOrb(c, level, VoiceOrbOptions{})
+	var accent s.Color
+	tt := ui.NewTester(padded(func() {
+		accent = s.Palette.Accent
+		VoiceOrb(level, VoiceOrbOptions{})
 	}), 300, 300)
 	tt.Advance(time.Second)
 	quiet := inked(tt, accent)
@@ -38,11 +39,11 @@ func TestVoiceOrb(t *testing.T) {
 	if !moves(tt, 300*time.Millisecond) {
 		t.Error("orb does not breathe")
 	}
-	panics(t, "over one", func() { render(func(c *ui.Context) { VoiceOrb(c, 1.5, VoiceOrbOptions{}) }) })
+	panics(t, "over one", func() { render(func() { VoiceOrb(1.5, VoiceOrbOptions{}) }) })
 }
 
 // inked counts pixels near ink.
-func inked(tt *ui.Tester, ink ui.Color) int {
+func inked(tt *ui.Tester, ink s.Color) int {
 	img, want, n := tt.Image(), rgba(ink), 0
 	b := img.Bounds()
 	for y := b.Min.Y; y < b.Max.Y; y++ {
@@ -58,8 +59,9 @@ func inked(tt *ui.Tester, ink ui.Color) int {
 func TestMemories(t *testing.T) {
 	facts := []Memory{{Fact: "Prefers metric units", Saved: "Saved 2 days ago"}, {Fact: "Works in Lisbon"}}
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Memories(c, "Memory", &facts, MemoriesOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Memories("Memory", &facts, MemoriesOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 400)
@@ -80,13 +82,13 @@ func TestMemories(t *testing.T) {
 	cues(t, before, sound.Delete, sound.Delete)
 	panics(t, "duplicate", func() {
 		dup := []Memory{{Fact: "a"}, {Fact: "a"}}
-		render(func(c *ui.Context) { Memories(c, "M", &dup, MemoriesOptions{}) })
+		render(func() { Memories("M", &dup, MemoriesOptions{}) })
 	})
 }
 
 func TestAgentStatus(t *testing.T) {
 	state := Working
-	tt := ui.NewTester(padded(func(c *ui.Context) { AgentStatus(c, state, AgentStatusOptions{}) }), 300, 200)
+	tt := ui.NewTester(padded(func() { AgentStatus(state, AgentStatusOptions{}) }), 300, 200)
 	tt.Frame()
 	if !tt.HasText("Working") || !moves(tt, 300*time.Millisecond) {
 		t.Errorf("working status %q does not pulse", tt.Texts())
@@ -97,7 +99,7 @@ func TestAgentStatus(t *testing.T) {
 	if !tt.HasText("Blocked") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	panics(t, "unknown state", func() { render(func(c *ui.Context) { AgentStatus(c, runStateCount, AgentStatusOptions{}) }) })
+	panics(t, "unknown state", func() { render(func() { AgentStatus(runStateCount, AgentStatusOptions{}) }) })
 }
 
 func TestRunTimeline(t *testing.T) {
@@ -106,19 +108,19 @@ func TestRunTimeline(t *testing.T) {
 		{Name: "Search", Duration: 9 * time.Second, State: StepDone},
 		{Name: "Write", Duration: 4 * time.Second, State: StepRunning},
 	}
-	tt := ui.NewTester(padded(func(c *ui.Context) { RunTimeline(c, "Run", steps, RunTimelineOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { RunTimeline("Run", steps, RunTimelineOptions{}) }), 500, 300)
 	tt.Frame()
 	if !tt.HasText("3 steps · 0:15") || !tt.HasText("0:09") || !moves(tt, 200*time.Millisecond) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "zero total", func() {
-		render(func(c *ui.Context) { RunTimeline(c, "R", []RunStep{{Name: "x"}}, RunTimelineOptions{}) })
+		render(func() { RunTimeline("R", []RunStep{{Name: "x"}}, RunTimelineOptions{}) })
 	})
 }
 
 func TestAgentBoard(t *testing.T) {
 	agents := []BoardAgent{{Name: "Planner", Task: "Outline", Status: Working}, {Name: "Writer", Status: Idle}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { AgentBoard(c, "Team", agents, AgentBoardOptions{}) }), 900, 400)
+	tt := ui.NewTester(padded(func() { AgentBoard("Team", agents, AgentBoardOptions{}) }), 900, 400)
 	tt.Advance(time.Second)
 	working, _ := tt.Find("Planner")
 	agents[0].Status = Done
@@ -132,15 +134,16 @@ func TestAgentBoard(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "duplicate", func() {
-		render(func(c *ui.Context) { AgentBoard(c, "T", []BoardAgent{{Name: "a"}, {Name: "a"}}, AgentBoardOptions{}) })
+		render(func() { AgentBoard("T", []BoardAgent{{Name: "a"}, {Name: "a"}}, AgentBoardOptions{}) })
 	})
 }
 
 func TestContextFiles(t *testing.T) {
 	files := []ContextFile{{Name: "brief.pdf", Size: 248_000}, {Name: "main.go", Size: 1200}}
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if ContextFiles(c, "Files", &files, ContextFilesOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ContextFiles("Files", &files, ContextFilesOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 200)
@@ -159,8 +162,9 @@ func TestContextFiles(t *testing.T) {
 func TestSlashCommands(t *testing.T) {
 	cmds := []Command{{Name: "/deploy", Description: "Ship to production", Icon: "rocket"}, {Name: "/review", Icon: "eye"}}
 	chosen, query, changed := "", "/de", 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if SlashCommands(c, "Commands", cmds, query, &chosen, SlashCommandsOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if SlashCommands("Commands", cmds, query, &chosen, SlashCommandsOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -183,8 +187,9 @@ func TestSlashCommands(t *testing.T) {
 
 func TestSystemPrompt(t *testing.T) {
 	text, changed := "Be brief.", 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if SystemPrompt(c, "System prompt", &text, SystemPromptOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if SystemPrompt("System prompt", &text, SystemPromptOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -209,8 +214,9 @@ func TestSystemPrompt(t *testing.T) {
 
 func TestTemperature(t *testing.T) {
 	value, changed := 0.5, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Temperature(c, &value, TemperatureOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Temperature(&value, TemperatureOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 200)
@@ -232,6 +238,6 @@ func TestTemperature(t *testing.T) {
 	cues(t, before, sound.Tick)
 	panics(t, "over one", func() {
 		v := 1.5
-		render(func(c *ui.Context) { Temperature(c, &v, TemperatureOptions{}) })
+		render(func() { Temperature(&v, TemperatureOptions{}) })
 	})
 }

@@ -5,6 +5,7 @@ import (
 	"time"
 	"unicode"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,16 +20,16 @@ type ScrambleOptions struct {
 	// Trigger restarts the decode whenever its value changes.
 	Trigger int
 	// Color is the settled text tone; the theme text token when zero.
-	Color ui.Color
+	Color s.Color
 	// ScrambleColor is the noise-glyph tone; the theme muted token when zero.
-	ScrambleColor ui.Color
+	ScrambleColor s.Color
 }
 
 // Scramble decodes text left to right, cycling random glyphs under each letter
 // until it settles. Duration is the total decode, Speed the glyph refresh, and
 // Trigger re-runs the effect when it changes. Settled and scrambling letters
 // may be colored apart; reduce-motion hosts get the finished text at once.
-func Scramble(c *ui.Context, text string, o ScrambleOptions) ui.Element {
+func Scramble(text string, o ScrambleOptions) ui.Element {
 	if text == "" {
 		panic("motion: Scramble needs text")
 	}
@@ -41,22 +42,25 @@ func Scramble(c *ui.Context, text string, o ScrambleOptions) ui.Element {
 	if o.Speed <= 0 {
 		o.Speed = 40 * time.Millisecond
 	}
-	t := c.Theme()
-	col := pickColor(o.Color, t.Text)
-	scCol := pickColor(o.ScrambleColor, t.TextMuted)
+
+	col := pickColor(o.Color, s.Palette.Text)
+	scCol := pickColor(o.ScrambleColor, s.Palette.TextMuted)
 
 	// Keying on text plus trigger restarts the settle keyframe when either moves.
-	root := ui.Box(c.Key(fmt.Sprintf("%s\x00%d", text, o.Trigger))).Label(text)
+	root := ui.Box().Key(fmt.Sprintf("%s\x00%d", text, o.Trigger)).Label(text)
 	pool, runes := []rune(o.Glyphs), []rune(text)
 	settle := []ui.Keyframe{{Value: 0}, {At: o.Duration, Value: 1, Ease: ui.Linear}}
 	// One glyph swap per Speed step keeps the churn rate independent of Duration.
 	steps := int(o.Duration / max(o.Speed, time.Millisecond))
 
 	root.Children(func() {
-		if still(c) {
-			ui.Text(c, text).TextColor(col).SingleLine()
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if still() {
+			// TODO(mygo 1.0): .TextColor(col) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(text).Style(s.TextColor(col), s.SingleLine(true))
 			return
 		}
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 		k := root.Keyframes("crychic.settle", settle)
 		tick := int(k * float32(steps))
 		n := float32(len(runes))
@@ -75,7 +79,8 @@ func Scramble(c *ui.Context, text string, o ScrambleOptions) ui.Element {
 		if !settled {
 			tone = scCol
 		}
-		ui.Text(c, string(out)).TextColor(tone).SingleLine()
+		// TODO(mygo 1.0): .TextColor(tone) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(string(out)).Style(s.TextColor(tone), s.SingleLine(true))
 	})
 	return root
 }

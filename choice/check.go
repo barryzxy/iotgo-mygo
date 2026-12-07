@@ -3,20 +3,23 @@ package choice
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Check is a check box whose mark draws in.
-func Check(c *ui.Context, label string, checked *bool) ui.Element {
+func Check(label string, checked *bool) ui.Element {
+	c := ui.Current()
 	if checked == nil || label == "" {
 		panic("choice: " + who("Check", label) + " needs a label and state")
 	}
 	t := c.Theme()
-	root := ui.CheckboxBase(c, checked).Label(label).Gap(t.Space(2))
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.CheckboxBase(checked).Label(label).Style(s.Gap(t.Space(2)))
 	on := *checked
 	root.Children(func() {
-		box(c, root, on, false)
-		ui.Text(c, label)
+		box(root, on, false)
+		ui.Text(label)
 	})
 	if kit.Changed(root, sound.Toggle) {
 		kit.Log("Check", "toggled", "on", *checked)

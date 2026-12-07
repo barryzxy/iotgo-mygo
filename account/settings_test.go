@@ -9,8 +9,9 @@ import (
 
 func TestDangerZoneReportsCommandsOnly(t *testing.T) {
 	action, changes := "", 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if DangerZone(c, "kiln-co", &action, DangerZoneOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if DangerZone("kiln-co", &action, DangerZoneOptions{}).Changed() {
 			changes++
 		}
 	}), 500, 600)
@@ -25,7 +26,7 @@ func TestDangerZoneReportsCommandsOnly(t *testing.T) {
 
 func TestResendMarksTheInvite(t *testing.T) {
 	invites := []Invite{{ID: "a", Email: "jonas@berg.se", Role: "Editor", Sent: "now"}, {ID: "b", Email: "ana@kiln.co", Role: "Viewer", Sent: "now"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { PendingInvites(c, &invites, PendingInvitesOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { PendingInvites(&invites, PendingInvitesOptions{}) }), 500, 400)
 	settles(t, tt)
 	click(t, tt, "Resend ana@kiln.co")
 	if invites[0].Resent || !invites[1].Resent {
@@ -41,8 +42,8 @@ func TestLanguageRegionNamedLikeKeys(t *testing.T) {
 	}()
 	for _, region := range []string{"region", "language", "note"} {
 		lang := "English"
-		ui.Render(func(c *ui.Context) {
-			LanguagePrefs(c, []string{"English"}, &lang, []string{region}, &region, LanguagePrefsOptions{})
+		ui.Render(func() {
+			LanguagePrefs([]string{"English"}, &lang, []string{region}, &region, LanguagePrefsOptions{})
 		}, 500, 500, 1)
 	}
 }
@@ -53,7 +54,7 @@ func TestLongAccountMenuReachesSignOut(t *testing.T) {
 		items[i] = MenuItem{ID: fmt.Sprint(i), Label: fmt.Sprint("Item ", i), Icon: "settings"}
 	}
 	chosen := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { AccountMenu(c, "Maya Chen", "m@k.co", items, &chosen, AccountMenuOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { AccountMenu("Maya Chen", "m@k.co", items, &chosen, AccountMenuOptions{}) }), 500, 400)
 	settles(t, tt)
 	click(t, tt, "Account menu")
 	settles(t, tt)
@@ -70,7 +71,7 @@ func TestLongAccountMenuReachesSignOut(t *testing.T) {
 func TestAppearancePreviewsFollowMode(t *testing.T) {
 	for _, dark := range []bool{false, true} {
 		mode, density := ThemeLight, DensityComfortable
-		tt := ui.NewTester(padded(func(c *ui.Context) { Appearance(c, &mode, &density, AppearanceOptions{}) }), 600, 500)
+		tt := ui.NewTester(padded(func() { Appearance(&mode, &density, AppearanceOptions{}) }), 600, 500)
 		tt.SetDark(dark)
 		settles(t, tt)
 		img := tt.Image()

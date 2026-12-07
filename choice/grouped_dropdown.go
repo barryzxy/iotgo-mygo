@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type DropdownGroup struct {
 }
 
 // GroupedDropdown is a select whose options sit under section titles.
-func GroupedDropdown(c *ui.Context, label string, groups []DropdownGroup, selected *string) ui.Element {
+func GroupedDropdown(label string, groups []DropdownGroup, selected *string) ui.Element {
+	c := ui.Current()
 	var all, titles []string
 	for _, g := range groups {
 		if len(g.Options) == 0 {
@@ -29,23 +31,24 @@ func GroupedDropdown(c *ui.Context, label string, groups []DropdownGroup, select
 		panic("choice: " + who("GroupedDropdown", label) + " needs a label and a valid selection")
 	}
 	t := c.Theme()
-	sel := ui.SelectBase(c, selected)
+	sel := ui.SelectBase(selected)
 	shown := *selected
-	root := trigger(c, sel.Trigger.Label(label), sel.Open(), 0, func() { ui.Text(c, shown).SingleLine() })
+	root := trigger(sel.Trigger.Label(label), sel.Open(), 0, func() { ui.Text(shown).Style(s.SingleLine(true)) })
 	sel.Popup(func(p ui.Element) {
-		panel(c, p)
-		optionList(c, func() {
+		panel(p)
+		optionList(func() {
 			for i, g := range groups {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(g.Title)
-				ui.Column(c).FillWidth().Children(func() {
-					head := kit.Muted(c, g.Title).FontSize(t.Rem(0.8)).Bold().Padding(t.Space(1.5), t.Space(2.5), t.Space(1), t.Space(2.5))
+				ui.Column().Style(s.Width(s.Fill)).Children(func() {
+					head := kit.Muted(g.Title).FontSize(t.Rem(0.8)).Bold().Padding(t.Space(1.5), t.Space(2.5), t.Space(1), t.Space(2.5))
 					if i > 0 {
-						head.BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Margin(t.Space(1), 0, 0, 0)
+						head.BorderWidth(1, 0, 0, 0).BorderColor(s.Palette.Border).Margin(t.Space(1), 0, 0, 0)
 					}
 					for _, option := range g.Options {
 						c.Key(option)
 						item := sel.Item(option)
-						entry(c, item, option, option == *selected, item.Highlighted())
+						entry(item, option, option == *selected, item.Highlighted())
 					}
 				})
 			}

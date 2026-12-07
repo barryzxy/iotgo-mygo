@@ -22,6 +22,7 @@ func (m measurer) Width(text string, size float64, st pele.Style) float64 {
 	if st&pele.Bold != 0 {
 		f.Weight = bold
 	}
+	// TODO(mygo 1.0): ui.ShapeText takes style attributes in place of a ui.Font in 1.0: s.Of(s.Font(family), s.FontSize(size), s.FontWeight(weight), s.Italic(…), s.FontFeatures(…), s.LineHeight(…))
 	w, _ := ui.ShapeText(text, f, 0).Size()
 	return float64(w)
 }

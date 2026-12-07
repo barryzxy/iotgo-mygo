@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -25,7 +26,8 @@ type PresetRangeOptions struct {
 }
 
 // PresetRange picks a preset range, or custom dates.
-func PresetRange(c *ui.Context, label string, start, end *time.Time, o PresetRangeOptions) ui.Element {
+func PresetRange(label string, start, end *time.Time, o PresetRangeOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || start == nil || end == nil {
 		panic("datetime: PresetRange needs a label and dates")
 	}
@@ -45,7 +47,9 @@ func PresetRange(c *ui.Context, label string, start, end *time.Time, o PresetRan
 	labels = append(labels, o.Custom)
 	t := c.Theme()
 	today := c.Now()
-	root := ui.Column(c).AlignSelf(ui.Start).Gap(t.Space(3))
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(3)))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	custom := ui.Local(root, "custom", func() bool { return false })
 	pick := len(o.Presets)
 	for i, p := range o.Presets {
@@ -54,7 +58,7 @@ func PresetRange(c *ui.Context, label string, start, end *time.Time, o PresetRan
 		}
 	}
 	return root.Children(func() {
-		if choice.Segments(c, label, labels, &pick).Changed() {
+		if choice.Segments(label, labels, &pick).Changed() {
 			if *custom = pick == len(o.Presets); !*custom {
 				*start, *end = onDay(today.AddDate(0, 0, 1-o.Presets[pick].Days), *start), onDay(today, *end)
 			}
@@ -62,10 +66,14 @@ func PresetRange(c *ui.Context, label string, start, end *time.Time, o PresetRan
 			kit.Log("PresetRange", "picked", "index", pick)
 		}
 		if pick == len(o.Presets) {
-			ui.Row(c.Key("custom")).Gap(t.Space(2)).Transition(ui.ElementTransition{Enter: &ui.Motion{Y: -t.Space(2)},
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+			// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+			// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
+			ui.Row().Key("custom").Style(s.Gap(t.Space(2))).Transition(ui.ElementTransition{Enter: &ui.Motion{Y: -t.Space(2)},
 				Exit: &ui.Motion{Collapse: true}}).Children(func() {
-				from := ui.DateInput(c, start).Label(o.From)
-				to := ui.DateInput(c, end).Label(o.To)
+				from := ui.DateInput(start).Label(o.From)
+				to := ui.DateInput(end).Label(o.To)
 				if kit.Changed(from, sound.Select) || kit.Changed(to, sound.Select) {
 					if dayBefore(*end, *start) {
 						*start, *end = onDay(*end, *start), onDay(*start, *end)

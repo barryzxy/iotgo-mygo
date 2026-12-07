@@ -6,22 +6,24 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // RefreshButton spins its icon while refreshing.
-func RefreshButton(c *ui.Context, label string, refreshing bool) ui.Element {
-	t := c.Theme()
-	root := textBase(c, label).Border(1, t.Border).Background(t.Surface)
+func RefreshButton(label string, refreshing bool) ui.Element {
+	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
 	root.Children(func() {
-		glyph := ui.Icon(c, icon.Must("refresh-cw")).Size(theme.IconSizePx, theme.IconSizePx)
+		glyph := ui.Icon(icon.Must("refresh-cw")).Size(theme.IconSizePx, theme.IconSizePx)
 		if refreshing {
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 			glyph.Rotate(glyph.Loop("spin", time.Second, ui.Linear) * 360)
 		}
-		ui.Text(c, label).SingleLine()
+		ui.Text(label).Style(s.SingleLine(true))
 	})
-	if root.Clicked() {
+	root.OnClick(func() {
 		sound.Play(sound.Tap)
-	}
+	})
 	return root
 }

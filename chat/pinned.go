@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,21 +18,27 @@ type PinnedOptions struct {
 }
 
 // Pinned is a pinned message bar; a click jumps.
-func Pinned(c *ui.Context, sender, text string, o PinnedOptions) ui.Element {
+func Pinned(sender, text string, o PinnedOptions) ui.Element {
+	c := ui.Current()
 	if sender == "" || text == "" {
 		panic(fmt.Sprintf("chat: Pinned %q needs a sender and text", sender))
 	}
 	def(&o.Label, "Pinned message")
 	t := c.Theme()
-	root := kit.Press(ui.ButtonBase(c).Label(o.Label).Row().FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).
-		Padding(t.Space(2), t.Space(3)).Radius(t.Radius).Border(1, t.Border))
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Press(ui.ButtonBase().Label(o.Label).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border)))
 	root.Background(root.AnimateColor("bg", t.Surface.Mix(t.SurfaceHover, unit(root.Hovered())), ui.Snappy))
-	kit.Arrive(root, ui.Pose{Y: -t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: -t.Space(2)}, 0)
 	root.Children(func() {
-		ui.Icon(c, icon.Must("pin")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
-		ui.Column(c).Grow(1).Children(func() {
-			ui.Text(c, sender).Bold().FontSize(t.Rem(0.8)).TextColor(t.Accent).SingleLine()
-			ui.Text(c, text).SingleLine().FontSize(t.Rem(0.9))
+		ui.Icon(icon.Must("pin")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent))
+		ui.Column().Style(s.Grow(1)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(sender).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.Accent), s.SingleLine(true))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(text).Style(s.SingleLine(true), s.FontSize(t.Rem(0.9)))
 		})
 	})
 	if kit.Clicked(root, sound.Tap) {

@@ -1,6 +1,7 @@
 package hotkey
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,8 @@ func RevealMods() ui.Modifiers { return revealMods }
 // Revealed 报告此刻是否处于揭示态：揭示键被按住，且焦点不在吃文本的控件上
 // （在输入框里按住 Alt 不该把满屏键帽浮出来挡住打字）。组件画组合键徽标、
 // 宿主铺悬浮层，都读它这一个判断。
-func Revealed(c *ui.Context) bool {
+func Revealed() bool {
+	c := ui.Current()
 	if revealMods == 0 || c == nil {
 		return false
 	}
@@ -32,20 +34,22 @@ func Revealed(c *ui.Context) bool {
 // 布局：按住揭示键时整排工具条不会一起抖一下。
 //
 // anchor 只在当前绘制轮里有效，所以必须与控件同帧调用，不要存到下一帧。
-func Float(c *ui.Context, anchor ui.Element, keys string, p Options) {
-	if !Revealed(c) || Kind(keys) != ShapeChord || anchor == (ui.Element{}) {
+func Float(anchor ui.Element, keys string, p Options) {
+	c := ui.Current()
+	if !Revealed() || Kind(keys) != ShapeChord || anchor == (ui.Element{}) {
 		return
 	}
 	t := c.Theme()
-	bg, fg := t.Inverse, t.InverseText
-	if bg == (ui.Color{}) {
-		bg, fg = t.Text, t.Background
+	bg, fg := s.Palette.Inverse, s.Palette.InverseText
+	if bg == (s.Color{}) {
+		bg, fg = s.Palette.Text, s.Palette.Background
 	}
-	if p.Color == (ui.Color{}) {
+	if p.Color == (s.Color{}) {
 		p.Color = fg
 	}
-	ui.Overlay(c, func() {
-		Caps(c, keys, p).AttachTo(anchor, ui.AnchorBottom, ui.AnchorTop).Margin(t.Space(1)).
-			PaddingY(2).Radius(t.Radius).Background(bg).TextColor(fg)
+	ui.Overlay(func() {
+		// TODO(mygo 1.0): .Margin(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .AttachTo is not in 1.0: see docs/ui/migration.md
+		Caps(keys, p).AttachTo(anchor, s.AnchorBottom, s.AnchorTop).Style(s.Margin(t.Space(1)), s.Padding(2, 0, 2, 0), s.Radius(t.Radius), s.Background(bg), s.TextColor(fg))
 	})
 }

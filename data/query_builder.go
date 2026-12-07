@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -25,7 +26,8 @@ type QueryBuilderOptions struct {
 }
 
 // QueryBuilder edits nested AND and OR groups.
-func QueryBuilder(c *ui.Context, label string, fields, ops []string, q *Query, o QueryBuilderOptions) ui.Element {
+func QueryBuilder(label string, fields, ops []string, q *Query, o QueryBuilderOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || q == nil {
 		panic(fmt.Sprintf("data: QueryBuilder %q needs a query", label))
 	}
@@ -47,7 +49,7 @@ func QueryBuilder(c *ui.Context, label string, fields, ops []string, q *Query, o
 	def(&o.Value, "Value %d")
 	def(&o.Remove, "Remove rule %d")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Role(ui.RoleGroup).Label(label)
+	root := ui.Column().Style(style.Width(style.Fill)).Role(ui.RoleGroup).Label(label)
 	say := ruleCopy{o.Field, o.Op, o.Value, o.Remove}
 	act := func(cue sound.Cue, event string, depth int) {
 		root.SetChanged()
@@ -56,38 +58,45 @@ func QueryBuilder(c *ui.Context, label string, fields, ops []string, q *Query, o
 	}
 	var group func(g *Query, depth int) bool
 	group = func(g *Query, depth int) (gone bool) {
-		box := ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius).Border(1, t.Border).
-			Background(t.Surface.Alpha(0.5 * unit(depth > 0)))
-		kit.Arrive(box, ui.Pose{Y: t.Space(2), Fade: 1}, 0).Children(func() {
-			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(style.Palette.Surface.Alpha(0.5 * unit(depth > 0))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		box := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Padding(theme.InsetCard.Pad()), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.
+			Surface.Alpha(0.5*unit(depth > 0))))
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(box, style.Transform{Y: t.Space(2)}, 0).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 				for i, name := range []string{o.All, o.Any} {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(i)
 					on := g.Any == (i == 1)
-					b := kit.Press(ui.ButtonBase(c).Label(name).Padding(t.Space(1), t.Space(3)).Radius(999).Checked(on))
+					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					b := kit.Press(ui.ButtonBase().Label(name).Style(style.Padding(t.Space(1), t.Space(3)), style.Radius(999)).Checked(on))
 					b.Background(b.AnimateColor("bg", t.SurfaceHover.Mix(t.Accent, unit(on)), ui.Snappy)).
-						TextColor(b.AnimateColor("ink", t.Text.Mix(t.AccentText, unit(on)), ui.Snappy)).Children(func() { ui.Text(c, name).Bold() })
+						TextColor(b.AnimateColor("ink", t.Text.Mix(t.AccentText, unit(on)), ui.Snappy)).Children(func() { ui.Text(name).Style(style.FontWeight(style.Bold)) })
 					if b.Clicked() && !on {
 						g.Any = i == 1
 						act(sound.Toggle, "joined", depth)
 					}
 				}
-				ui.Box(c).Grow(1)
-				if pill(c, o.AddRule) {
+				ui.Box().Style(style.Grow(1))
+				if pill(o.AddRule) {
 					g.Rules = append(g.Rules, Rule{Field: fields[0], Op: ops[0]})
 					act(sound.Pop, "added rule", depth)
 				}
-				if pill(c, o.AddGroup) {
+				if pill(o.AddGroup) {
 					g.Groups = append(g.Groups, Query{Rules: []Rule{{Field: fields[0], Op: ops[0]}}})
 					act(sound.Pop, "added group", depth)
 				}
-				if depth > 0 && pill(c, o.RemoveGroup) {
+				if depth > 0 && pill(o.RemoveGroup) {
 					gone = true
 				}
 			})
 			drop := -1
 			for i := range g.Rules {
 				c.Key(fmt.Sprint("rule", i))
-				edited, remove := ruleRow(c, fields, ops, &g.Rules[i], i+1, say)
+				edited, remove := ruleRow(fields, ops, &g.Rules[i], i+1, say)
 				if edited {
 					root.SetChanged()
 					kit.Log("QueryBuilder", "edited", "depth", depth, "index", i)

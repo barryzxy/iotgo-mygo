@@ -6,11 +6,12 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // tally counts pixels near col in r, or everywhere.
-func tally(tt *ui.Tester, r ui.Rect, col ui.Color) int {
+func tally(tt *ui.Tester, r ui.Rect, col style.Color) int {
 	img := tt.Image()
 	b := img.Bounds()
 	if r == (ui.Rect{}) {
@@ -33,9 +34,9 @@ func absInt(n int) int { return max(n, -n) }
 func TestTimeAgo(t *testing.T) {
 	var at time.Time
 	o := TimeAgoOptions{}
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		if !at.IsZero() {
-			TimeAgo(c, at, o)
+			TimeAgo(at, o)
 		}
 	}, 300, 60)
 	at = tt.Now().Add(-90 * time.Second)
@@ -68,12 +69,12 @@ func TestTimeAgo(t *testing.T) {
 		t.Errorf("copy: %q", tt.Texts())
 	}
 	settles(t, tt, "TimeAgo")
-	panics(t, "zero time", func() { render(func(c *ui.Context) { TimeAgo(c, time.Time{}, TimeAgoOptions{}) }) })
+	panics(t, "zero time", func() { render(func() { TimeAgo(time.Time{}, TimeAgoOptions{}) }) })
 }
 
 func TestDatePill(t *testing.T) {
 	day := time.Date(2026, 3, 4, 9, 0, 0, 0, time.Local)
-	tt := ui.NewTester(func(c *ui.Context) { DatePill(c, day) }, 300, 60)
+	tt := ui.NewTester(func() { DatePill(day) }, 300, 60)
 	if !tt.HasText("Wed") || !tt.HasText("4") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
@@ -91,9 +92,9 @@ func TestDatePill(t *testing.T) {
 func TestDueChipTint(t *testing.T) {
 	th := ui.LightTheme()
 	var due time.Time
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		if !due.IsZero() {
-			DueChip(c, due, DueChipOptions{})
+			DueChip(due, DueChipOptions{})
 		}
 	}, 300, 60)
 	due = tt.Now().AddDate(0, 0, 10)
@@ -112,14 +113,14 @@ func TestDueChipTint(t *testing.T) {
 	if tally(tt, ui.Rect{}, th.Danger) < 50 {
 		t.Error("the day after did not turn overdue on its own")
 	}
-	panics(t, "negative Soon", func() { render(func(c *ui.Context) { DueChip(c, time.Now(), DueChipOptions{Soon: -1}) }) })
+	panics(t, "negative Soon", func() { render(func() { DueChip(time.Now(), DueChipOptions{Soon: -1}) }) })
 }
 
 func TestDeadlineBadge(t *testing.T) {
 	var due time.Time
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		if !due.IsZero() {
-			DeadlineBadge(c, due, DeadlineBadgeOptions{})
+			DeadlineBadge(due, DeadlineBadgeOptions{})
 		}
 	}, 300, 60)
 	due = tt.Now().AddDate(0, 0, 3)
@@ -143,7 +144,7 @@ func TestDeadlineBadge(t *testing.T) {
 
 func TestDateBadgeFlips(t *testing.T) {
 	day := time.Date(2026, 3, 4, 0, 0, 0, 0, time.Local)
-	tt := ui.NewTester(func(c *ui.Context) { DateBadge(c, day) }, 200, 120)
+	tt := ui.NewTester(func() { DateBadge(day) }, 200, 120)
 	settles(t, tt, "DateBadge")
 	if !tt.HasText("Mar") || !tt.HasText("4") {
 		t.Fatalf("texts %q", tt.Texts())
@@ -164,9 +165,9 @@ func TestDateBadgeFlips(t *testing.T) {
 
 func TestAgeTurnsOnBirthday(t *testing.T) {
 	var birth time.Time
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		if !birth.IsZero() {
-			Age(c, birth, AgeOptions{})
+			Age(birth, AgeOptions{})
 		}
 	}, 300, 80)
 	next := tomorrow(tt.Now())
@@ -179,7 +180,7 @@ func TestAgeTurnsOnBirthday(t *testing.T) {
 	if !tt.HasText("30") {
 		t.Errorf("birthday passed: %q", tt.Texts())
 	}
-	panics(t, "future birth", func() { render(func(c *ui.Context) { Age(c, time.Now().AddDate(1, 0, 0), AgeOptions{}) }) })
+	panics(t, "future birth", func() { render(func() { Age(time.Now().AddDate(1, 0, 0), AgeOptions{}) }) })
 }
 
 func TestMoonPhaseLit(t *testing.T) {
@@ -191,7 +192,7 @@ func TestMoonPhaseLit(t *testing.T) {
 	}{{0, "New moon", false, false}, {synodic / 4, "First quarter", false, true},
 		{synodic / 2, "Full moon", true, true}, {synodic * 3 / 4, "Last quarter", true, false}} {
 		day := newMoon.Add(time.Duration(c.days * 24 * float64(time.Hour)))
-		tt := ui.NewTester(func(ctx *ui.Context) { MoonPhase(ctx, day, MoonPhaseOptions{}) }, 200, 200)
+		tt := ui.NewTester(func() { MoonPhase(day, MoonPhaseOptions{}) }, 200, 200)
 		settles(t, tt, c.name)
 		r := find(t, tt, c.name)
 		side := func(dx float32) bool {
@@ -207,11 +208,11 @@ func TestSunArcSun(t *testing.T) {
 	th := ui.LightTheme()
 	var rise, set time.Time
 	var name string
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		if !rise.IsZero() {
-			at := func(x time.Time) string { return i18n.FormatDate(locale(c), x, i18n.DateOptions{Skeleton: "jm"}) }
+			at := func(x time.Time) string { return i18n.FormatDate(locale(), x, i18n.DateOptions{Skeleton: "jm"}) }
 			name = at(rise) + " – " + at(set)
-			SunArc(c, rise, set)
+			SunArc(rise, set)
 		}
 	}, 400, 200)
 	onMinute(tt)
@@ -231,18 +232,19 @@ func TestSunArcSun(t *testing.T) {
 		t.Error("before sunrise the sun is not resting at the left")
 	}
 	noon := tt.Now()
-	panics(t, "sunset at sunrise", func() { render(func(c *ui.Context) { SunArc(c, noon, noon) }) })
-	panics(t, "sunset first", func() { render(func(c *ui.Context) { SunArc(c, noon, noon.Add(-time.Hour)) }) })
+	panics(t, "sunset at sunrise", func() { render(func() { SunArc(noon, noon) }) })
+	panics(t, "sunset first", func() { render(func() { SunArc(noon, noon.Add(-time.Hour)) }) })
 }
 
 func TestDayProgress(t *testing.T) {
 	var want string
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		now := c.Now()
 		start := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
 		pct := int64(now.Sub(start) * 100 / tomorrow(now).Sub(start))
-		want = fmt.Sprintf("%s of the day", i18n.FormatNumber(locale(c), float64(pct)/100, i18n.NumberOptions{Percent: true}))
-		DayProgress(c, "Today", DayProgressOptions{})
+		want = fmt.Sprintf("%s of the day", i18n.FormatNumber(locale(), float64(pct)/100, i18n.NumberOptions{Percent: true}))
+		DayProgress("Today", DayProgressOptions{})
 	}, 400, 100)
 	if !tt.HasText(want) {
 		t.Fatalf("texts %q, want %q", tt.Texts(), want)
@@ -255,7 +257,7 @@ func TestDayProgress(t *testing.T) {
 }
 
 func TestDayProgressStillBetweenPercents(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { DayProgress(c, "Today", DayProgressOptions{}) }, 400, 100)
+	tt := ui.NewTester(func() { DayProgress("Today", DayProgressOptions{}) }, 400, 100)
 	now := tt.Now()
 	start := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
 	length := tomorrow(now).Sub(start)
@@ -274,9 +276,9 @@ func TestDayProgressStillBetweenPercents(t *testing.T) {
 func TestFiscalYearFills(t *testing.T) {
 	accent := ui.LightTheme().Accent
 	var start time.Time
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		if !start.IsZero() {
-			FiscalYear(c, "FY", start, FiscalYearOptions{})
+			FiscalYear("FY", start, FiscalYearOptions{})
 		}
 	}, 400, 100)
 	lit := func(s time.Time) int {
@@ -291,7 +293,7 @@ func TestFiscalYearFills(t *testing.T) {
 		t.Errorf("accent pixels: ended %d, four months in %d, not begun %d", done, part, none)
 	}
 	panics(t, "mid-month start", func() {
-		render(func(c *ui.Context) { FiscalYear(c, "FY", month.AddDate(0, 0, 3), FiscalYearOptions{}) })
+		render(func() { FiscalYear("FY", month.AddDate(0, 0, 3), FiscalYearOptions{}) })
 	})
 }
 
@@ -300,9 +302,10 @@ func TestCalendarHeat(t *testing.T) {
 	counts[10] = 4
 	from := time.Date(2026, 3, 1, 0, 0, 0, 0, time.Local)
 	lead, loc := 0, ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		lead, loc = (int(from.Weekday())-int(c.Region().FirstWeekday)+7)%7, locale(c)
-		CalendarHeat(c, "Commits", from, counts, CalendarHeatOptions{})
+	tt := ui.NewTester(func() {
+		c := ui.Current()
+		lead, loc = (int(from.Weekday())-int(c.Region().FirstWeekday)+7)%7, locale()
+		CalendarHeat("Commits", from, counts, CalendarHeatOptions{})
 	}, 400, 200)
 	r := find(t, tt, "Commits")
 	tt.Advance(50 * time.Millisecond)
@@ -326,6 +329,6 @@ func TestCalendarHeat(t *testing.T) {
 		t.Errorf("hover caption %q, want %q", tt.Texts(), want)
 	}
 	panics(t, "negative count", func() {
-		render(func(c *ui.Context) { CalendarHeat(c, "x", from, []int{-1}, CalendarHeatOptions{}) })
+		render(func() { CalendarHeat("x", from, []int{-1}, CalendarHeatOptions{}) })
 	})
 }

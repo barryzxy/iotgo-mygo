@@ -3,6 +3,7 @@ package chart
 import (
 	"fmt"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -10,7 +11,8 @@ import (
 type WaffleOptions = PieOptions
 
 // Waffle fills a 10 by 10 grid by share.
-func Waffle(c *ui.Context, label string, names []string, vs []float64, at *int, o WaffleOptions) ui.Element {
+func Waffle(label string, names []string, vs []float64, at *int, o WaffleOptions) ui.Element {
+	c := ui.Current()
 	values("Waffle", label, names, vs)
 	sum := 0.0
 	for _, v := range vs {
@@ -29,7 +31,8 @@ func Waffle(c *ui.Context, label string, names []string, vs []float64, at *int, 
 	gap := t.Space(0.75)
 	cell := (size - 9*gap) / 10
 	want := shares(vs, 100)
-	root := ui.Column(c).Gap(t.Space(3)).AlignItems(ui.Center)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Gap(t.Space(3)), s.Align(s.Center))
 	return root.Children(func() {
 		var owner []int
 		for i, k := range shares(springs(root, "v", vs), 100) {
@@ -52,7 +55,7 @@ func Waffle(c *ui.Context, label string, names []string, vs []float64, at *int, 
 			draw: func(p *ui.Painter, r ui.Rect, hot int, g float32) {
 				for k, i := range owner {
 					box := ui.Rect{X: r.X + float32(k%10)*(cell+gap), Y: r.Y + float32(k/10)*(cell+gap), W: cell, H: cell}
-					ink := t.Border.Alpha(0.5)
+					ink := s.Palette.Border.Alpha(0.5)
 					if filled(k, g) {
 						ink = tone(t, i)
 						if *at >= 0 && *at != i {
@@ -65,7 +68,7 @@ func Waffle(c *ui.Context, label string, names []string, vs []float64, at *int, 
 					p.Fill(box, ink, cell/4)
 				}
 			},
-		}.build(c, root, at, nil)
-		legend(c, names)
+		}.build(root, at, nil)
+		legend(names)
 	})
 }

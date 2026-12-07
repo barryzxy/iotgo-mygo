@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -12,7 +13,8 @@ import (
 type RadialBarsOptions = PieOptions
 
 // RadialBars draws concentric arcs, the first outermost.
-func RadialBars(c *ui.Context, label string, names []string, vs []float64, at *int, o RadialBarsOptions) ui.Element {
+func RadialBars(label string, names []string, vs []float64, at *int, o RadialBarsOptions) ui.Element {
+	c := ui.Current()
 	values("RadialBars", label, names, vs)
 	top := 0.0
 	for _, v := range vs {
@@ -33,7 +35,8 @@ func RadialBars(c *ui.Context, label string, names []string, vs []float64, at *i
 		return hi - width*0.8, hi
 	}
 	sweep := 1.5 * math.Pi
-	root := ui.Column(c).Gap(t.Space(3)).AlignItems(ui.Center)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Gap(t.Space(3)), s.Align(s.Center))
 	return root.Children(func() {
 		shown := springs(root, "v", vs)
 		arc := func(i int) float64 {
@@ -57,7 +60,7 @@ func RadialBars(c *ui.Context, label string, names []string, vs []float64, at *i
 				cx, cy := r.X+r.W/2, r.Y+r.H/2
 				for i := range vs {
 					lo, hi := ring(i)
-					p.FillPath(mc.Sector(cx, cy, lo, hi, mc.Slice{End: sweep}), t.Border.Alpha(0.6))
+					p.FillPath(mc.Sector(cx, cy, lo, hi, mc.Slice{End: sweep}), s.Palette.Border.Alpha(0.6))
 					ink := tone(t, i)
 					if *at >= 0 && *at != i {
 						ink = ink.Alpha(0.4)
@@ -68,7 +71,7 @@ func RadialBars(c *ui.Context, label string, names []string, vs []float64, at *i
 					p.FillPath(mc.Sector(cx, cy, lo, hi, mc.Slice{End: arc(i) * float64(g)}), ink)
 				}
 			},
-		}.build(c, root, at, nil)
-		legend(c, names)
+		}.build(root, at, nil)
+		legend(names)
 	})
 }

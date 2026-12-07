@@ -8,6 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,16 +19,18 @@ type scene struct {
 	runs  []run
 }
 
+// TODO(mygo 1.0): ui.Transform is ui.Matrix in 1.0, whose zero value collapses the plane (ui.Transform{} was no transform): start from ui.Identity; p.Transform takes the origin as m.Around(x, y); 3D is an element's s.Pose(s.Transform{…}) or s.RotateX/s.RotateY/s.TranslateZ/s.Perspective
 // run is ink under one transform.
 type run struct {
-	t     ui.Transform
+	t     ui.Matrix
 	marks []mark
 }
 
+// TODO(mygo 1.0): ui.TextLayout is gone: lay text out with ui.ShapeText(s, style, width) (p.ShapeText in a Draw) and paint it with p.Text(l, x, y, color)
 // mark is a path, or a line of text.
 type mark struct {
 	path         *ui.Path
-	fill, stroke ui.Color
+	fill, stroke mygostyle.Color
 	width        float32
 	text         *ui.TextLayout
 	x, y, halo   float32
@@ -61,7 +64,7 @@ type walker struct {
 // parse reads pele-go's SVG; size is its font size.
 func parse(svg string, pal palette, size float32, font string) (*scene, error) {
 	w := &walker{pal: pal, font: font}
-	root := style{fill: ui.RGB(0, 0, 0), fillA: 1, strokeA: 1, alpha: 1, width: 1, cap: ui.ButtCap, join: ui.MiterJoin,
+	root := style{fill: mygostyle.RGB(0, 0, 0), fillA: 1, strokeA: 1, alpha: 1, width: 1, cap: ui.ButtCap, join: ui.MiterJoin,
 		size: size, root: size, family: font, anchor: "start"}
 	dec := xml.NewDecoder(strings.NewReader(svg))
 	for {
@@ -231,8 +234,8 @@ func (w *walker) chars(s string) {
 	// MyGo reads size zero as unset: draw nothing.
 	case f.st.size > 0 && (f.name == "text" || f.name == "tspan"):
 		st := &f.st
-		sp := ui.Span{Font: st.family, Size: st.size, Weight: st.weight, Italic: st.italic, Underline: st.underline,
-			Strikethrough: st.struck, BaselineShift: st.shift, Color: st.fill.Alpha(st.fillA * st.alpha)}
+		sp := ui.Span{Style: mygostyle.Of(mygostyle.Font(st.family), mygostyle.FontSize(st.size), mygostyle.FontWeight(mygostyle.Weight(st.weight)), mygostyle.Italic(st.italic), mygostyle.Underline(st.underline),
+			mygostyle.Strikethrough(st.struck), mygostyle.BaselineShift(st.shift), mygostyle.TextColor(st.fill.Alpha(st.fillA*st.alpha)))}
 		if sp.Color.A == 0 {
 			sp.Color = st.stroke.Alpha(st.strokeA * st.alpha)
 		}
@@ -282,6 +285,7 @@ func (w *walker) text(st *style) {
 		if len(l.spans) == 0 {
 			continue
 		}
+		// TODO(mygo 1.0): ui.ShapeRichText takes style attributes in place of a ui.Font in 1.0: s.Of(s.Font(family), s.FontSize(size), s.FontWeight(weight), s.Italic(…), s.FontFeatures(…), s.LineHeight(…))
 		layout := ui.ShapeRichText(l.spans, font, 0)
 		rows := layout.Lines()
 		if len(rows) == 0 {

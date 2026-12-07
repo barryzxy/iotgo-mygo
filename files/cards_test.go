@@ -12,8 +12,8 @@ func TestFileCard(t *testing.T) {
 	item := FileItem{Name: "note.txt", Size: 12, Modified: time.Now()}
 	changed := 0
 	action := FileActionNone
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, _ := FileCard(c, item, &action, FileCardOptions{})
+	tt := ui.NewTester(padded(func() {
+		root, _ := FileCard(item, &action, FileCardOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -33,8 +33,8 @@ func TestFileCard(t *testing.T) {
 
 func TestFolderCard(t *testing.T) {
 	opened := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		FolderCard(c, "Documents", 8, &opened, FolderCardOptions{})
+	tt := ui.NewTester(padded(func() {
+		FolderCard("Documents", 8, &opened, FolderCardOptions{})
 	}), 500, 200)
 	settles(t, tt)
 	before := baseline()
@@ -44,8 +44,8 @@ func TestFolderCard(t *testing.T) {
 	}
 	cues(t, before, sound.Open)
 	one := false
-	single := ui.NewTester(padded(func(c *ui.Context) {
-		FolderCard(c, "One", 1, &one, FolderCardOptions{})
+	single := ui.NewTester(padded(func() {
+		FolderCard("One", 1, &one, FolderCardOptions{})
 	}), 500, 200)
 	if !single.HasText("1 item") || single.HasText("1 items") {
 		t.Errorf("singular count %q", single.Texts())
@@ -54,7 +54,7 @@ func TestFolderCard(t *testing.T) {
 
 func TestPathBar(t *testing.T) {
 	at := 2
-	tt := ui.NewTester(padded(func(c *ui.Context) { PathBar(c, "Path", []string{"home", "work", "docs"}, &at) }), 500, 200)
+	tt := ui.NewTester(padded(func() { PathBar("Path", []string{"home", "work", "docs"}, &at) }), 500, 200)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "work")
@@ -66,8 +66,8 @@ func TestPathBar(t *testing.T) {
 
 func TestNewFolder(t *testing.T) {
 	name := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		NewFolder(c, &name, NewFolderOptions{})
+	tt := ui.NewTester(padded(func() {
+		NewFolder(&name, NewFolderOptions{})
 	}), 500, 200)
 	settles(t, tt)
 	click(t, tt, "Folder name")
@@ -83,8 +83,8 @@ func TestNewFolder(t *testing.T) {
 func TestNewFolderEnter(t *testing.T) {
 	name := ""
 	submitted := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, create := NewFolder(c, &name, NewFolderOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, create := NewFolder(&name, NewFolderOptions{})
 		if create.Changed() {
 			submitted++
 		}
@@ -101,7 +101,7 @@ func TestNewFolderEnter(t *testing.T) {
 
 func TestRenameRow(t *testing.T) {
 	name := "old.txt"
-	tt := ui.NewTester(padded(func(c *ui.Context) { RenameRow(c, &name) }), 500, 200)
+	tt := ui.NewTester(padded(func() { RenameRow(&name) }), 500, 200)
 	settles(t, tt)
 	r, ok := tt.Find("old.txt")
 	if !ok {
@@ -121,7 +121,7 @@ func TestRenameRow(t *testing.T) {
 
 func TestRenameRowRejectsEmpty(t *testing.T) {
 	name := "old.txt"
-	tt := ui.NewTester(padded(func(c *ui.Context) { RenameRow(c, &name) }), 500, 200)
+	tt := ui.NewTester(padded(func() { RenameRow(&name) }), 500, 200)
 	settles(t, tt)
 	r, ok := tt.Find("old.txt")
 	if !ok {
@@ -140,7 +140,7 @@ func TestRenameRowRejectsEmpty(t *testing.T) {
 
 func TestRenameRowExternalUpdate(t *testing.T) {
 	name := "old.txt"
-	tt := ui.NewTester(padded(func(c *ui.Context) { RenameRow(c, &name) }), 500, 200)
+	tt := ui.NewTester(padded(func() { RenameRow(&name) }), 500, 200)
 	settles(t, tt)
 	name = "new.txt"
 	tt.Frame()
@@ -161,8 +161,8 @@ func TestRenameRowExternalUpdate(t *testing.T) {
 
 func TestMoveDialog(t *testing.T) {
 	target := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		MoveDialog(c, "Move file", []string{"home", "work/docs"}, &target, MoveDialogOptions{})
+	tt := ui.NewTester(padded(func() {
+		MoveDialog("Move file", []string{"home", "work/docs"}, &target, MoveDialogOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	before := baseline()

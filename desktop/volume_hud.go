@@ -9,7 +9,7 @@ type VolumeHUDOptions struct {
 }
 
 // VolumeHUD shows the volume, fading after a change.
-func VolumeHUD(c *ui.Context, level float32, o VolumeHUDOptions) ui.Element {
+func VolumeHUD(level float32, o VolumeHUDOptions) ui.Element {
 	def(&o.Label, "Volume")
 	share("VolumeHUD", o.Label, level)
 	mark := "volume-2"
@@ -19,5 +19,5 @@ func VolumeHUD(c *ui.Context, level float32, o VolumeHUDOptions) ui.Element {
 	case level < 0.5:
 		mark = "volume-1"
 	}
-	return hud(c, o.Label, mark, level)
+	return hud(o.Label, mark, level)
 }

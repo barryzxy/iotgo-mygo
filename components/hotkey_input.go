@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/barryzxy/iotgo-mygo/icons/lucide"
@@ -73,7 +74,8 @@ var hotkeyFallbackWords = HotkeyInputWords{
 //
 // 返回的是可聚焦的 control（ui.ButtonBase），宿主可继续链式配置。
 // 调用前使用 c.Key("hotkey-input") 给予稳定身份。
-func HotkeyInput(c *ui.Context, value *string, p HotkeyInputOptions) ui.Element {
+func HotkeyInput(value *string, p HotkeyInputOptions) ui.Element {
+	c := ui.Current()
 	if value == nil {
 		panic("components.HotkeyInput: value must not be nil")
 	}
@@ -86,31 +88,25 @@ func HotkeyInput(c *ui.Context, value *string, p HotkeyInputOptions) ui.Element 
 		w.Placeholder = p.Placeholder
 	}
 
-	col := ui.Column(c).Gap(4).FillWidth()
+	col := ui.Column().Style(s.Gap(4), s.Width(s.Fill))
 	var control ui.Element
 	col.Children(func() {
-		box := ui.Row(c).
-			MinHeight(32).
-			PaddingX(10).
-			Gap(8).
-			Radius(t.Radius).
-			AlignItems(ui.Center).
-			FontSize(14).
-			TextColor(t.Text)
+		box := ui.Row().
+			Style(s.MinHeight(32), s.Padding(0, 10, 0, 10), s.Gap(8), s.Radius(t.Radius), s.Align(s.Center), s.FontSize(14), s.TextColor(s.Palette.
+				Text))
+		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		rec := ui.Local(box, "record", func() hotkeyRecord { return hotkeyRecord{} })
-		box.Border(1, t.Border)
+		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+		box.Border(1, s.Palette.Border)
 		box.Children(func() {
-			control = ui.ButtonBase(c).
+			control = ui.ButtonBase().
 				Role(ui.RoleTextField).
-				Grow(1).MinWidth(0).
-				AlignSelf(ui.Stretch).
-				AlignItems(ui.Center).
-				Justify(ui.Start).
-				Cursor(ui.CursorText).
+				Style(s.Grow(1), s.MinWidth(0), s.AlignSelf(s.Stretch), s.Align(s.Center), s.Justify(s.Start), s.Cursor(s.CursorText)).
 				FocusRing(false)
 			if p.Disabled {
-				control.Disabled(true).Cursor(ui.CursorNotAllowed)
-				box.Opacity(0.5)
+				control.Disabled(true).Cursor(s.CursorNotAllowed)
+				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+				box.Style(ui.LiveOpacity(0.5))
 			}
 			control.HandleInput(func(ev ui.InputEvent) bool {
 				if ev.Kind != ui.InputKeyDown || p.Disabled {
@@ -151,44 +147,48 @@ func HotkeyInput(c *ui.Context, value *string, p HotkeyInputOptions) ui.Element 
 			})
 			focused := control.Focused()
 			if focused {
-				box.Background(t.Surface).Border(1, t.Accent)
+				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				box.Background(s.Palette.Surface).Border(1, s.Palette.Accent)
 			}
 			control.Children(func() {
+				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if *value == "" {
-					ui.Text(c, w.Placeholder).TextColor(t.TextMuted).SingleLine()
+					ui.Text(w.Placeholder).Style(s.TextColor(s.Palette.TextMuted), s.SingleLine(true))
 					return
 				}
-				Hotkey(c, *value, HotkeyOptions{Platform: p.Platform})
+				Hotkey(*value, HotkeyOptions{Platform: p.Platform})
 			})
 			// 非聚焦且有值且未禁用时，在右侧显示操作按钮。
 			if focused || *value == "" || p.Disabled {
 				return
 			}
-			ui.Row(c).Gap(2).MarginEnd(-4).Shrink(0).AlignItems(ui.Center).Children(func() {
+			ui.Row().Style(s.Gap(2), s.MarginEnd(-4), s.NoShrink(true), s.Align(s.Center)).Children(func() {
+				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if p.ResetValue != "" && *value != p.ResetValue {
 					// 恢复默认按钮：小图标文字按钮，使用 ButtonBase 保持键盘可访问性。
-					btn := kit.Press(ui.ButtonBase(c.Key("reset")).
+					btn := kit.Press(ui.ButtonBase().Key("reset").
 						Label(w.Reset).Tooltip(w.Reset).
-						Padding(2, 6).Radius(max(2, t.Radius-2)).
-						FontSize(12).TextColor(t.TextMuted).Cursor(ui.CursorPointer))
+						Style(s.Padding(2, 6), s.Radius(max(2, t.Radius-2)), s.FontSize(12), s.TextColor(s.Palette.
+							TextMuted), s.Cursor(s.CursorPointer)))
 					if btn.Hovered() {
-						btn.Background(t.Text.Alpha(0.07))
+						btn.Background(s.Palette.Text.Alpha(0.07))
 					}
-					btn.Children(func() { ui.Icon(c, lucide.RotateCcw()).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
+					btn.Children(func() { ui.Icon(lucide.RotateCcw()).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 					if kit.Clicked(btn, sound.Select) {
 						*value = p.ResetValue
 						rec.invalid, rec.conflict = false, false
 					}
 				}
 				if p.AllowClear {
-					btn := kit.Press(ui.ButtonBase(c.Key("clear")).
+					btn := kit.Press(ui.ButtonBase().Key("clear").
 						Label(w.Clear).Tooltip(w.Clear).
-						Padding(2, 6).Radius(max(2, t.Radius-2)).
-						FontSize(12).TextColor(t.TextMuted).Cursor(ui.CursorPointer))
+						Style(s.Padding(2, 6), s.Radius(max(2, t.Radius-2)), s.FontSize(12), s.TextColor(s.Palette.
+							TextMuted), s.Cursor(s.CursorPointer)))
 					if btn.Hovered() {
-						btn.Background(t.Text.Alpha(0.07))
+						btn.Background(s.Palette.Text.Alpha(0.07))
 					}
-					btn.Children(func() { ui.Icon(c, lucide.X()).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
+					btn.Children(func() { ui.Icon(lucide.X()).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 					// 清空走 Close，与 search_field 的清除键同一个说法。
 					if kit.Clicked(btn, sound.Close) {
 						*value = ""
@@ -198,11 +198,12 @@ func HotkeyInput(c *ui.Context, value *string, p HotkeyInputOptions) ui.Element 
 			})
 		})
 		// 错误提示文字在 box 下方，不影响控件高度。
+		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		switch {
 		case rec.conflict:
-			ui.Text(c, w.ConflictTip).FontSize(12).TextColor(t.Danger)
+			ui.Text(w.ConflictTip).Style(s.FontSize(12), s.TextColor(s.Palette.Danger))
 		case rec.invalid:
-			ui.Text(c, w.InvalidTip).FontSize(12).TextColor(t.Danger)
+			ui.Text(w.InvalidTip).Style(s.FontSize(12), s.TextColor(s.Palette.Danger))
 		}
 	})
 	return control

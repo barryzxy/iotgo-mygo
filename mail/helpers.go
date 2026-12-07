@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -64,27 +65,31 @@ func unique(component string, names []string) {
 }
 
 // card is the shared arriving card surface.
-func card(c *ui.Context) ui.Element {
+func card() ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return kit.Arrive(kit.Card(c).FillWidth().Role(ui.RoleGroup), ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(kit.Card().FillWidth().Role(ui.RoleGroup), style.Transform{Y: t.Space(2)}, 0)
 }
 
 // glyph is a small icon in the current text color.
-func glyph(c *ui.Context, name string, size float32) ui.Element {
-	return ui.Icon(c, icon.Must(name)).Size(size, size).Shrink(0)
+func glyph(name string, size float32) ui.Element {
+	return ui.Icon(icon.Must(name)).Size(size, size).Style(style.NoShrink(true))
 }
 
 // tile is a tinted rounded icon square.
-func tile(c *ui.Context, name string, ink ui.Color) ui.Element {
+func tile(name string, ink style.Color) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return ui.Box(c).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).
-		TextColor(ink).Children(func() { glyph(c, name, 16) })
+	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Box().Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).Children(func() { glyph(name, 16) })
 }
 
 // avatar is a person's circle, units theme spaces wide.
-func avatar(c *ui.Context, name string, units float32) ui.Element {
+func avatar(name string, units float32) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return display.Avatar(c, name, nil).Size(t.Space(units), t.Space(units)).FontSize(t.Rem(units * 0.08)).Shrink(0).AlignSelf(ui.Center)
+	return display.Avatar(name, nil).Size(t.Space(units), t.Space(units)).FontSize(t.Rem(units * 0.08)).Shrink(0).AlignSelf(style.Center)
 }
 
 // rowInk is a row's animated hover and selected tint.
@@ -93,59 +98,74 @@ func rowInk(t *ui.Theme, e ui.Element, on bool) ui.Element {
 }
 
 // row is a full-width pressable list row.
-func row(c *ui.Context, label string, on bool) ui.Element {
+func row(label string, on bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).FillWidth().AlignItems(ui.Stretch).Padding(t.Space(2), t.Space(2.5)).
-		Radius(t.Radius).Checked(on))
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(style.Fill), style.Align(style.Stretch), style.Padding(t.Space(2), t.Space(2.5)), style.Radius(t.Radius)).Checked(on))
 	return rowInk(t, b, on)
 }
 
 // toggle is a labeled switch with a sliding knob.
-func toggle(c *ui.Context, label string, on bool) ui.Element {
+func toggle(label string, on bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Size(t.Space(9), t.Space(5)).Shrink(0).Radius(999).Checked(on))
-	return track(c, b, on, b.Hovered())
+	b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(9), t.Space(5)).Style(style.NoShrink(true), style.Radius(999)).Checked(on))
+	return track(b, on, b.Hovered())
 }
 
 // track paints e as a switch with a sliding knob.
-func track(c *ui.Context, e ui.Element, on, hover bool) ui.Element {
+func track(e ui.Element, on, hover bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	e.Background(e.AnimateColor("track", t.SurfaceHover.Mix(t.Border, 0.6*unit(hover)).Mix(t.Accent, unit(on)), ui.Snappy))
 	x := e.AnimateTo("knob", unit(on), ui.Snappy)
 	pad := t.Space(0.5)
 	return e.Draw(func(p *ui.Painter, r ui.Rect) {
 		d := r.H - 2*pad
-		p.Fill(ui.Rect{X: r.X + pad + x*(r.W-r.H), Y: r.Y + pad, W: d, H: d}, t.Background, d/2)
+		p.Fill(ui.Rect{X: r.X + pad + x*(r.W-r.H), Y: r.Y + pad, W: d, H: d}, style.Palette.Background, d/2)
 	})
 }
 
 // roundAction is a round icon button captioned below.
-func roundAction(c *ui.Context, label, mark string, bg, ink ui.Color) ui.Element {
+func roundAction(label, mark string, bg, ink style.Color) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Column().AlignItems(ui.Center).Gap(t.Space(1.5)).Shrink(0))
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Direction(style.Vertical), style.Align(style.Center), style.Gap(t.Space(1.5)), style.NoShrink(true)))
 	hover := unit(b.Hovered())
 	return b.Children(func() {
-		circle := ui.Box(c).Size(t.Space(12), t.Space(12)).Center().Radius(999).TextColor(ink)
+		circle := ui.Box().Size(t.Space(12), t.Space(12)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.TextColor(ink))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		circle.Background(circle.AnimateColor("bg", bg.Mix(t.Text, 0.1*hover), ui.Snappy)).Children(func() {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(mark)
-			kit.Arrive(glyph(c, mark, 18), ui.Pose{Scale: 0.6, Fade: 1}, 0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(glyph(mark, 18), style.Transform{Scale: 0.6}, 0)
 		})
-		ui.Text(c, label).FontSize(t.Rem(0.72)).Shrink(0)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(label).Style(style.FontSize(t.Rem(0.72)), style.NoShrink(true))
 	})
 }
 
 // timeChoice is a row offering one time.
-func timeChoice(c *ui.Context, label, mark, when string, on, off bool) ui.Element {
+func timeChoice(label, mark, when string, on, off bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := row(c, label, on).Disabled(off)
+	b := row(label, on).Disabled(off)
 	b.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-			glyph(c, mark, 16).TextColor(t.Accent)
-			ui.Text(c, label).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
-			kit.Muted(c, when).FontSize(t.Rem(0.75)).Shrink(0)
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center)).Children(func() {
+			glyph(mark, 16).Style(style.TextColor(style.Palette.Accent))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(label).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+			kit.Muted(when).FontSize(t.Rem(0.75)).Shrink(0)
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(on)
 			if on {
-				kit.Arrive(glyph(c, "check", 14).TextColor(t.Accent), ui.Pose{Scale: 0.5, Fade: 1}, 0)
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(glyph("check", 14).Style(style.TextColor(style.Palette.Accent)), style.Transform{Scale: 0.5}, 0)
 			}
 		})
 	})

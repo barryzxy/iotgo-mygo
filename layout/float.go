@@ -1,12 +1,18 @@
 package layout
 
-import "github.com/egoist/mygo/ui"
+import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+	// Float offsets content over its parent; offset springs.
+)
 
-// Float offsets content over its parent; offset springs.
-func Float(c *ui.Context, x, y float32, content func()) ui.Element {
+func Float(x, y float32, content func()) ui.Element {
 	if !finite(x) || !finite(y) {
 		panic("layout: Float offset must be finite")
 	}
-	b := ui.Box(c).Absolute()
+	b := ui.Box().Style(s.Position(s.Absolute))
+	// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	return b.Left(b.AnimateTo("x", x, ui.Snappy)).Top(b.AnimateTo("y", y, ui.Snappy)).Children(content)
 }

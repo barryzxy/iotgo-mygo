@@ -11,11 +11,11 @@ import (
 // 贴成一整块，这里锁住竖排间距等于 theme.ControlGap，防止默认档被悄悄抹掉。
 func TestControlStackLeavesGap(t *testing.T) {
 	var want float32
-	tt := ui.NewTester(func(c *ui.Context) {
-		want = theme.ControlGap(c)
-		ControlStack(c, func() {
-			ui.Text(c, "Alpha")
-			ui.Text(c, "Beta")
+	tt := ui.NewTester(func() {
+		want = theme.ControlGap()
+		ControlStack(func() {
+			ui.Text("Alpha")
+			ui.Text("Beta")
 		})
 	}, 300, 300)
 	a, b := find(t, tt, "Alpha"), find(t, tt, "Beta")

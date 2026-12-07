@@ -11,7 +11,7 @@ import (
 
 func TestCookieBannerChoices(t *testing.T) {
 	var consent Consent
-	tt := ui.NewTester(padded(func(c *ui.Context) { CookieBanner(c, &consent, CookieBannerOptions{}) }), 480, 600)
+	tt := ui.NewTester(padded(func() { CookieBanner(&consent, CookieBannerOptions{}) }), 480, 600)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Accept all")
@@ -35,14 +35,14 @@ func TestCookieBannerChoices(t *testing.T) {
 	if consent != (Consent{Decided: true, Marketing: true}) {
 		t.Errorf("saved %+v", consent)
 	}
-	panics(t, "consent", func(c *ui.Context) { CookieBanner(c, nil, CookieBannerOptions{}) })
+	panics(t, "consent", func() { CookieBanner(nil, CookieBannerOptions{}) })
 }
 
 func TestContactSectionSends(t *testing.T) {
 	var form ContactForm
 	sent := false
 	info := []ContactInfo{{Icon: "mail", Label: "Email", Value: "hello@glaze.example"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { ContactSection(c, info, &form, &sent, ContactSectionOptions{}) }), 520, 700)
+	tt := ui.NewTester(padded(func() { ContactSection(info, &form, &sent, ContactSectionOptions{}) }), 520, 700)
 	settles(t, tt)
 	for _, f := range [][2]string{{"Your name", "Maya"}, {"How can we help?", "Hi"}, {"Email address", "maya"}} {
 		click(t, tt, f[0])
@@ -67,14 +67,14 @@ func TestContactSectionSends(t *testing.T) {
 	if sent {
 		t.Error("an edit kept the sent state")
 	}
-	panics(t, "Write to us", func(c *ui.Context) { ContactSection(c, nil, nil, nil, ContactSectionOptions{Title: "Write to us"}) })
+	panics(t, "Write to us", func() { ContactSection(nil, nil, nil, ContactSectionOptions{Title: "Write to us"}) })
 }
 
 func TestProofAndRating(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		SocialProof(c, []Face{{Name: "Maya Chen"}, {Name: "Priya Nair"}}, 1240, SocialProofOptions{Rating: 4.9})
-		AppRating(c, 4.8, [5]int{1820, 240, 61, 18, 27}, AppRatingOptions{})
-		AppRating(c, 5, [5]int{1, 0, 0, 0, 0}, AppRatingOptions{Store: "Play Store"})
+	tt := ui.NewTester(padded(func() {
+		SocialProof([]Face{{Name: "Maya Chen"}, {Name: "Priya Nair"}}, 1240, SocialProofOptions{Rating: 4.9})
+		AppRating(4.8, [5]int{1820, 240, 61, 18, 27}, AppRatingOptions{})
+		AppRating(5, [5]int{1, 0, 0, 0, 0}, AppRatingOptions{Store: "Play Store"})
 	}), 480, 900)
 	settles(t, tt)
 	for _, s := range []string{"Loved by 1,240 studios", "4.9", "4.8", "2,166 ratings", "1 rating"} {
@@ -82,19 +82,19 @@ func TestProofAndRating(t *testing.T) {
 			t.Errorf("missing %q: %q", s, tt.Texts())
 		}
 	}
-	panics(t, "count of at least 2", func(c *ui.Context) {
-		SocialProof(c, []Face{{Name: "A"}, {Name: "B"}}, 1, SocialProofOptions{})
+	panics(t, "count of at least 2", func() {
+		SocialProof([]Face{{Name: "A"}, {Name: "B"}}, 1, SocialProofOptions{})
 	})
-	panics(t, "score of 0 to 5", func(c *ui.Context) { AppRating(c, 5.1, [5]int{}, AppRatingOptions{}) })
-	panics(t, "without overflow", func(c *ui.Context) { AppRating(c, 4, [5]int{math.MaxInt, 1}, AppRatingOptions{}) })
+	panics(t, "score of 0 to 5", func() { AppRating(5.1, [5]int{}, AppRatingOptions{}) })
+	panics(t, "without overflow", func() { AppRating(4, [5]int{math.MaxInt, 1}, AppRatingOptions{}) })
 }
 
 func TestDownloadAndPromo(t *testing.T) {
 	opened := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Download(c, []Platform{{Name: "macOS", Icon: "laptop", URL: "https://x.example/mac"},
+	tt := ui.NewTester(padded(func() {
+		Download([]Platform{{Name: "macOS", Icon: "laptop", URL: "https://x.example/mac"},
 			{Name: "Windows", Icon: "monitor", URL: "https://x.example/win"}}, DownloadOptions{Opened: &opened})
-		PromoBanner(c, "Spring sale", "SPRING20", PromoBannerOptions{})
+		PromoBanner("Spring sale", "SPRING20", PromoBannerOptions{})
 	}), 520, 600)
 	settles(t, tt)
 	before := baseline()
@@ -114,19 +114,20 @@ func TestDownloadAndPromo(t *testing.T) {
 	if exact(tt, "Copied") || !exact(tt, "SPRING20") {
 		t.Errorf("the copied note stayed: %q", tt.Texts())
 	}
-	panics(t, "Apps", func(c *ui.Context) {
-		Download(c, []Platform{{Name: "macOS", Icon: "laptop"}}, DownloadOptions{Title: "Apps"})
+	panics(t, "Apps", func() {
+		Download([]Platform{{Name: "macOS", Icon: "laptop"}}, DownloadOptions{Title: "Apps"})
 	})
 }
 
 func TestLaunchCountdown(t *testing.T) {
 	var launch time.Time
 	add := 25*time.Hour + time.Minute + time.Second
-	tt := ui.NewTester(padded(func(c *ui.Context) {
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
 		if launch.IsZero() {
 			launch = c.Now().Add(add)
 		}
-		LaunchCountdown(c, launch, LaunchCountdownOptions{})
+		LaunchCountdown(launch, LaunchCountdownOptions{})
 	}), 480, 500)
 	tt.Frame()
 	if !exact(tt, "1") || count(tt, "01") != 3 {
@@ -136,29 +137,30 @@ func TestLaunchCountdown(t *testing.T) {
 	if count(tt, "01") != 2 || !exact(tt, "00") {
 		t.Errorf("a second later shows %q", tt.Texts())
 	}
-	past := ui.NewTester(padded(func(c *ui.Context) { LaunchCountdown(c, c.Now().Add(-time.Second), LaunchCountdownOptions{}) }), 480, 500)
+	past := ui.NewTester(padded(func() { c := ui.Current(); LaunchCountdown(c.Now().Add(-time.Second), LaunchCountdownOptions{}) }), 480, 500)
 	past.Frame()
 	if !exact(past, "We're live") {
 		t.Errorf("past launch shows %q", past.Texts())
 	}
 	launch, add = time.Time{}, time.Second+time.Nanosecond
-	rt := ui.NewTester(padded(func(c *ui.Context) {
+	rt := ui.NewTester(padded(func() {
+		c := ui.Current()
 		if launch.IsZero() {
 			launch = c.Now().Add(add)
 		}
-		LaunchCountdown(c, launch, LaunchCountdownOptions{})
+		LaunchCountdown(launch, LaunchCountdownOptions{})
 	}), 480, 500)
 	rt.Frame()
 	if !exact(rt, "02") {
 		t.Errorf("1 s and 1 ns left shows %q, want whole seconds rounded up", rt.Texts())
 	}
-	panics(t, "launch time", func(c *ui.Context) { LaunchCountdown(c, time.Time{}, LaunchCountdownOptions{}) })
+	panics(t, "launch time", func() { LaunchCountdown(time.Time{}, LaunchCountdownOptions{}) })
 }
 
 func TestAwardsAndPartners(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Awards(c, []Award{{Title: "Best studio software", Org: "Craft Awards", Year: "2025"}, {Title: "Top rated"}}, AwardsOptions{})
-		Partners(c, []PartnerTier{{Name: "Gold", Partners: []Partner{{Name: "Northfire", Icon: "flame", Text: "Kilns"}}},
+	tt := ui.NewTester(padded(func() {
+		Awards([]Award{{Title: "Best studio software", Org: "Craft Awards", Year: "2025"}, {Title: "Top rated"}}, AwardsOptions{})
+		Partners([]PartnerTier{{Name: "Gold", Partners: []Partner{{Name: "Northfire", Icon: "flame", Text: "Kilns"}}},
 			{Name: "Silver", Partners: []Partner{{Name: "Wheelhouse", Icon: "wrench"}, {Name: "Guild", Icon: "users"}}}}, PartnersOptions{})
 	}), 520, 900)
 	settles(t, tt)
@@ -167,12 +169,12 @@ func TestAwardsAndPartners(t *testing.T) {
 			t.Errorf("missing %q: %q", s, tt.Texts())
 		}
 	}
-	panics(t, "repeated", func(c *ui.Context) { Awards(c, []Award{{Title: "x"}, {Title: "x"}}, AwardsOptions{}) })
-	panics(t, "repeated", func(c *ui.Context) {
-		Partners(c, []PartnerTier{{Name: "A", Partners: []Partner{{Name: "p", Icon: "flame"}}},
+	panics(t, "repeated", func() { Awards([]Award{{Title: "x"}, {Title: "x"}}, AwardsOptions{}) })
+	panics(t, "repeated", func() {
+		Partners([]PartnerTier{{Name: "A", Partners: []Partner{{Name: "p", Icon: "flame"}}},
 			{Name: "B", Partners: []Partner{{Name: "p", Icon: "flame"}}}}, PartnersOptions{})
 	})
-	panics(t, "needs partners", func(c *ui.Context) { Partners(c, []PartnerTier{{Name: "A"}}, PartnersOptions{}) })
+	panics(t, "needs partners", func() { Partners([]PartnerTier{{Name: "A"}}, PartnersOptions{}) })
 }
 
 func testRoles() []Opening {
@@ -183,7 +185,7 @@ func testRoles() []Opening {
 
 func TestCareersFilterAndOpen(t *testing.T) {
 	roles, opened := testRoles(), ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { Careers(c, roles, &opened, CareersOptions{}) }), 480, 700)
+	tt := ui.NewTester(padded(func() { Careers(roles, &opened, CareersOptions{}) }), 480, 700)
 	settles(t, tt)
 	if !exact(tt, "3 open roles") {
 		t.Errorf("count: %q", tt.Texts())
@@ -217,9 +219,9 @@ func TestCareersFilterAndOpen(t *testing.T) {
 	if opened == "Go engineer" {
 		t.Error("a reorder under the press opened the role that slid in")
 	}
-	panics(t, "Hiring", func(c *ui.Context) {
+	panics(t, "Hiring", func() {
 		o := ""
-		Careers(c, []Opening{{Title: "x", Team: "t", Place: "p"}}, &o, CareersOptions{Title: "Hiring"})
+		Careers([]Opening{{Title: "x", Team: "t", Place: "p"}}, &o, CareersOptions{Title: "Hiring"})
 	})
 }
 
@@ -232,28 +234,29 @@ func TestOptionalCopyKeepsFocus(t *testing.T) {
 		return ""
 	}
 	opened := ""
-	focusHolds(t, "Integrations", "Daybook", &more, &hits, func(c *ui.Context) {
+	focusHolds(t, "Integrations", "Daybook", &more, &hits, func() {
 		before := opened
-		Integrations(c, testApps(), &opened, IntegrationsOptions{Title: word("Works with your tools")})
+		Integrations(testApps(), &opened, IntegrationsOptions{Title: word("Works with your tools")})
 		if opened != before {
 			hits++
 			opened = ""
 		}
 	})
 	more, hits = false, 0
-	focusHolds(t, "Download", "Download for macOS", &more, &hits, func(c *ui.Context) {
-		if Download(c, []Platform{{Name: "macOS", Icon: "laptop", URL: "https://x.example/mac"}},
+	focusHolds(t, "Download", "Download for macOS", &more, &hits, func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Download([]Platform{{Name: "macOS", Icon: "laptop", URL: "https://x.example/mac"}},
 			DownloadOptions{Title: word("Get Glaze")}).Changed() {
 			hits++
 		}
 	})
 	more, hits = false, 0
-	focusHolds(t, "CaseStudy", "Read the story", &more, &hits, func(c *ui.Context) {
+	focusHolds(t, "CaseStudy", "Read the story", &more, &hits, func() {
 		var cover *ui.Bitmap
 		if more {
 			cover = photo()
 		}
-		_, r := CaseStudy(c, Case{Company: "Riverbend", Icon: "flame", Quote: "q", Name: "Priya Nair", Cover: cover,
+		_, r := CaseStudy(Case{Company: "Riverbend", Icon: "flame", Quote: "q", Name: "Priya Nair", Cover: cover,
 			Metrics: []Metric{{Value: "1", Label: "x"}}}, CaseStudyOptions{})
 		if r.Clicked() {
 			hits++

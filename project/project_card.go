@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,8 @@ import (
 type ProjectCardOptions struct{ Members, One, Icon, Description, Due string }
 
 // ProjectCard shows name, members, and progress.
-func ProjectCard(c *ui.Context, name string, members []string, value float64, o ProjectCardOptions) ui.Element {
+func ProjectCard(name string, members []string, value float64, o ProjectCardOptions) ui.Element {
+	c := ui.Current()
 	if name == "" || len(members) == 0 || value < 0 || value > 1 || !finite(value) {
 		panic(fmt.Sprintf("project: ProjectCard %q needs members and progress in [0,1]", name))
 	}
@@ -21,34 +23,42 @@ func ProjectCard(c *ui.Context, name string, members []string, value float64, o 
 	def(&o.One, "1 member")
 	def(&o.Icon, "folder-kanban")
 	t := c.Theme()
-	ink := t.Accent
+	ink := s.Palette.Accent
 	if value == 1 {
-		ink = t.Success
+		ink = s.Palette.Success
 	}
 	count := o.One
 	if len(members) > 1 {
 		count = fmt.Sprintf(o.Members, len(members))
 	}
-	root := kit.Lift(card(c).Gap(t.Space(3)).Padding(t.Space(3)))
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Lift(card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(3))))
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Start).Children(func() {
-			tile(c, o.Icon, t.Accent)
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				ui.Text(c, name).FontSize(t.Rem(0.9)).Bold().Wrap().FillWidth()
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Start)).Children(func() {
+			tile(o.Icon, s.Palette.Accent)
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(name).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.Width(s.Fill))
 				if o.Description != "" {
-					kit.Muted(c, o.Description).FontSize(t.Rem(0.75)).Wrap().FillWidth()
+					kit.Muted(o.Description).FontSize(t.Rem(0.75)).Wrap().FillWidth()
 				}
 			})
-			kit.Chip(c, fmt.Sprintf("%d%%", percent(value)), ink)
+			kit.Chip(fmt.Sprintf("%d%%", percent(value)), ink)
 		})
-		progress(c, value, ink)
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			display.AvatarGroup(c, members, display.AvatarGroupOptions{Max: 4})
-			kit.Muted(c, count).FontSize(t.Rem(0.7)).Grow(1).MinWidth(0).SingleLine()
+		progress(value, ink)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+			display.AvatarGroup(members, display.AvatarGroupOptions{Max: 4})
+			kit.Muted(count).FontSize(t.Rem(0.7)).Grow(1).MinWidth(0).SingleLine()
 			if o.Due != "" {
-				ui.Row(c).Shrink(0).Gap(t.Space(1)).AlignItems(ui.Center).TextColor(t.TextMuted).Children(func() {
-					glyph(c, "calendar", 12)
-					ui.Text(c, o.Due).FontSize(t.Rem(0.7)).Shrink(0)
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.NoShrink(true), s.Gap(t.Space(1)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
+					glyph("calendar", 12)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(o.Due).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 				})
 			}
 		})

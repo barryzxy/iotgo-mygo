@@ -2,6 +2,7 @@ package layout
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,16 +13,19 @@ type DividerOptions struct {
 }
 
 // Divider is a hairline, labeled or not, growing from center.
-func Divider(c *ui.Context, o DividerOptions) ui.Element {
+func Divider(o DividerOptions) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return ui.Row(c).FillWidth().Gap(t.Space(3)).Children(func() {
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Children(func() {
 		hair := func(key string) {
-			line := ui.Box(c.Key(key)).Grow(1).Basis(0).Height(1).Background(t.Border)
+			line := ui.Box().Key(key).Style(s.Grow(1), s.Basis(0), s.Height(1), s.Background(s.Palette.Border))
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			line.Scale(grow(line), 1)
 		}
 		hair("start")
 		if o.Label != "" {
-			kit.Muted(c, o.Label).FontSize(t.Rem(0.85))
+			kit.Muted(o.Label).FontSize(t.Rem(0.85))
 			hair("end")
 		}
 	})

@@ -2,14 +2,17 @@ package display
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Stat is a muted label over a rolling value.
-func Stat(c *ui.Context, label string, value float64) ui.Element {
+func Stat(label string, value float64) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return ui.Column(c).AlignSelf(ui.Start).Gap(t.Space(0.5)).Children(func() {
-		kit.Muted(c, label).FontSize(t.Rem(0.85))
-		kit.Numeric(c, formatNumber(c, value)).Bold().FontSize(t.Rem(1.25))
+	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(0.5))).Children(func() {
+		kit.Muted(label).FontSize(t.Rem(0.85))
+		kit.Numeric(formatNumber(value)).Bold().FontSize(t.Rem(1.25))
 	})
 }

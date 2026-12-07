@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,14 +17,15 @@ type JumpToLatestOptions struct {
 }
 
 // JumpToLatest is a pill with a count after scrolling up.
-func JumpToLatest(c *ui.Context, count int, o JumpToLatestOptions) ui.Element {
+func JumpToLatest(count int, o JumpToLatestOptions) ui.Element {
+	c := ui.Current()
 	if count < 0 {
 		panic("chat: JumpToLatest needs a count from zero")
 	}
 	def(&o.One, "%d new message")
 	def(&o.Many, "%d new messages")
 	if count == 0 {
-		return ui.Box(c)
+		return ui.Box()
 	}
 	word := o.Many
 	if count == 1 {
@@ -31,12 +33,16 @@ func JumpToLatest(c *ui.Context, count int, o JumpToLatestOptions) ui.Element {
 	}
 	label := fmt.Sprintf(word, count)
 	t := c.Theme()
-	root := kit.Press(ui.ButtonBase(c).Label(label).Row().AlignSelf(ui.Start).Gap(t.Space(1.5)).AlignItems(ui.Center).
-		Padding(t.Space(1.5), t.Space(3)).Radius(999).Background(t.Accent).TextColor(t.AccentText))
-	kit.Arrive(root, ui.Pose{Scale: 0.8, Fade: 1}, 0)
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Press(ui.ButtonBase().Label(label).Style(s.Direction(s.Horizontal), s.AlignSelf(s.Start), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999), s.Background(s.Palette.
+		Accent), s.TextColor(s.Palette.
+		AccentText)))
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Scale: 0.8}, 0)
 	root.Children(func() {
-		ui.Icon(c, icon.Must("arrow-down")).Size(theme.IconSizePx, theme.IconSizePx)
-		kit.Numeric(c, label).FontSize(t.Rem(0.9)).Bold().SingleLine()
+		ui.Icon(icon.Must("arrow-down")).Size(theme.IconSizePx, theme.IconSizePx)
+		kit.Numeric(label).FontSize(t.Rem(0.9)).Bold().SingleLine()
 	})
 	if kit.Clicked(root, sound.Tap) {
 		root.SetChanged()

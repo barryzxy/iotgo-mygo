@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type PromptHistoryOptions struct {
 }
 
 // PromptHistory recalls earlier prompts with Up and Down; cue Tick.
-func PromptHistory(c *ui.Context, entries []string, at *int, o PromptHistoryOptions) ui.Element {
+func PromptHistory(entries []string, at *int, o PromptHistoryOptions) ui.Element {
+	c := ui.Current()
 	if len(entries) == 0 || at == nil || *at < 0 || *at >= len(entries) {
 		panic(fmt.Sprintf("agent: PromptHistory needs entries and a position, got %d of %d", deref(at), len(entries)))
 	}
@@ -31,31 +33,48 @@ func PromptHistory(c *ui.Context, entries []string, at *int, o PromptHistoryOpti
 	def(&o.Newer, "Newer")
 	def(&o.Format, "%d of %d")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(t.Space(2)).Radius(t.Radius).Background(t.Background).
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.Background)).
 		Focusable().Role(ui.RoleList).Label(o.Label)
+	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	root.Border(1, root.AnimateColor("ring", t.Border.Mix(t.Accent, unit(root.FocusWithin())), ui.Snappy))
 	var older, newer ui.Element
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Padding(0, 0, 0, t.Space(1)).Children(func() {
-			ui.Icon(c, icon.Must("history")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
-			ui.Text(c, o.Label).Bold().FontSize(t.Rem(0.85)).Grow(1).SingleLine()
-			kit.Numeric(c, fmt.Sprintf(o.Format, *at+1, len(entries))).FontSize(t.Rem(0.75)).TextColor(t.TextMuted)
-			older = round(c, o.Older, "arrow-up").Disabled(*at == len(entries)-1)
-			newer = round(c, o.Newer, "arrow-down").Disabled(*at == 0)
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(0, 0, 0, t.Space(1))).Children(func() {
+			ui.Icon(icon.Must("history")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(o.Label).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.Grow(1), s.SingleLine(true))
+			kit.Numeric(fmt.Sprintf(o.Format, *at+1, len(entries))).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted)
+			older = round(o.Older, "arrow-up").Disabled(*at == len(entries)-1)
+			newer = round(o.Newer, "arrow-down").Disabled(*at == 0)
 		})
 		for i, e := range entries {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
 			on := i == *at
-			row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius).
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).
 				Role(ui.RoleListItem).Label(e)
-			kit.Arrive(row, ui.Pose{Y: t.Space(1), Fade: 1}, time.Duration(i)*30*time.Millisecond)
-			row.Background(row.AnimateColor("bg", t.Accent.Alpha(0.12*unit(on)), ui.Snappy))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(row, s.Transform{Y: t.Space(1)}, time.Duration(i)*30*time.Millisecond)
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			row.Background(row.AnimateColor("bg", s.Palette.Accent.Alpha(0.12*unit(on)), ui.Snappy))
 			row.Children(func() {
-				bar := ui.Box(c).Width(t.Space(0.5)).Height(t.Space(4)).Radius(999)
-				bar.Background(bar.AnimateColor("bar", t.Accent.Alpha(unit(on)), ui.Snappy))
-				text := ui.Text(c, e).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .Width(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Height(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				bar := ui.Box().Style(s.Width(t.Space(0.5)), s.Height(t.Space(4)), s.Radius(999))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				bar.Background(bar.AnimateColor("bar", s.Palette.Accent.Alpha(unit(on)), ui.Snappy))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				text := ui.Text(e).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				if !on {
-					text.TextColor(t.TextMuted)
+					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+					text.TextColor(s.Palette.TextMuted)
 				}
 			})
 		}
@@ -66,6 +85,7 @@ func PromptHistory(c *ui.Context, entries []string, at *int, o PromptHistoryOpti
 		sound.Play(sound.Tick)
 		kit.Log("PromptHistory", "at", "index", *at)
 	}
+	// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 	switch {
 	case (older.Clicked() || root.Shortcut(0, ui.KeyUp)) && *at < len(entries)-1:
 		move(1)

@@ -9,19 +9,22 @@ import (
 )
 
 // anchor is a toggle button for a test overlay.
-func anchor(c *ui.Context, label string, open *bool) ui.Element {
-	b := ui.ButtonBase(c).Label(label).Size(100, 32).Children(func() { ui.Text(c, label) })
-	if b.Clicked() {
+func anchor(label string, open *bool) ui.Element {
+	b := ui.ButtonBase().Label(label).Size(100, 32).Children(func() { ui.Text(label) })
+	// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	b.OnClick(func() {
 		*open = !*open
-	}
+	})
 	return b
 }
 
 func TestPopoverCardAndQuickView(t *testing.T) {
 	open, changed := false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		a := anchor(c, "Info", &open)
-		if PopoverCard(c, a, &open, func() { ui.Text(c, "Details") }).Changed() {
+	tt := ui.NewTester(func() {
+		a := anchor("Info", &open)
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if PopoverCard(a, &open, func() { ui.Text("Details") }).Changed() {
 			changed++
 		}
 	}, 600, 400)
@@ -39,9 +42,9 @@ func TestPopoverCardAndQuickView(t *testing.T) {
 	cues(t, before, sound.Open)
 
 	open = false
-	tq := ui.NewTester(func(c *ui.Context) {
-		a := anchor(c, "Row 1", &open)
-		QuickView(c, a, "Invoice", &open, QuickViewOptions{}, func() { ui.Text(c, "Total") })
+	tq := ui.NewTester(func() {
+		a := anchor("Row 1", &open)
+		QuickView(a, "Invoice", &open, QuickViewOptions{}, func() { ui.Text("Total") })
 	}, 600, 400)
 	before = baseline()
 	click(t, tq, "Row 1")
@@ -56,9 +59,9 @@ func TestPopoverCardAndQuickView(t *testing.T) {
 }
 
 func TestHoverCardAndRichTooltip(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		a := ui.Box(c).Label("Ada").Size(100, 32).Children(func() { ui.Text(c, "Ada") })
-		HoverCard(c, "Profile", a, func() { ui.Text(c, "Mathematician") })
+	tt := ui.NewTester(func() {
+		a := ui.Box().Label("Ada").Size(100, 32).Children(func() { ui.Text("Ada") })
+		HoverCard("Profile", a, func() { ui.Text("Mathematician") })
 	}, 600, 400)
 	if tt.HasText("Mathematician") {
 		t.Fatal("shown before hover")
@@ -89,9 +92,9 @@ func TestHoverCardAndRichTooltip(t *testing.T) {
 		t.Error("stayed after the pointer left")
 	}
 
-	tr := ui.NewTester(func(c *ui.Context) {
-		a := ui.ButtonBase(c).Label("Share").Size(100, 32)
-		RichTooltip(c, a, "Share", "Send a link to others")
+	tr := ui.NewTester(func() {
+		a := ui.ButtonBase().Label("Share").Size(100, 32)
+		RichTooltip(a, "Share", "Send a link to others")
 	}, 600, 400)
 	r = find(t, tr, "Share")
 	tr.Move(r.X+r.W/2, r.Y+r.H/2)
@@ -103,11 +106,11 @@ func TestHoverCardAndRichTooltip(t *testing.T) {
 	if p := tr.Image().RGBAAt(int(tip.X)+1, int(tip.Y)+1); p.R == bg.R && p.G == bg.G && p.B == bg.B {
 		t.Error("the tip text is not on the tip")
 	}
-	panics(t, "no text", func() { render(func(c *ui.Context) { RichTooltip(c, ui.Box(c), "x", "") }) })
+	panics(t, "no text", func() { render(func() { RichTooltip(ui.Box(), "x", "") }) })
 	// Most icon buttons have one line to say and no heading to put on it.
-	plain := ui.NewTester(func(c *ui.Context) {
-		a := ui.ButtonBase(c).Label("Fold").Size(100, 32)
-		RichTooltip(c, a, "", "Fold the list away")
+	plain := ui.NewTester(func() {
+		a := ui.ButtonBase().Label("Fold").Size(100, 32)
+		RichTooltip(a, "", "Fold the list away")
 	}, 600, 400)
 	r = find(t, plain, "Fold")
 	plain.Move(r.X+r.W/2, r.Y+r.H/2)
@@ -124,9 +127,10 @@ func TestHoverCardAndRichTooltip(t *testing.T) {
 
 func TestCoachmark(t *testing.T) {
 	open, changed := true, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		a := ui.ButtonBase(c).Label("Export").Size(100, 32)
-		if Coachmark(c, a, "New: export", "Save as PDF here.", &open, CoachmarkOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		a := ui.ButtonBase().Label("Export").Size(100, 32)
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Coachmark(a, "New: export", "Save as PDF here.", &open, CoachmarkOptions{}).Changed() {
 			changed++
 		}
 	}, 600, 400)
@@ -145,7 +149,7 @@ func TestNotificationPanel(t *testing.T) {
 	open := false
 	groups := []NoticeGroup{{"Today", []Notice{{"Build passed", "main is green", true}, {"New comment", "On PR 12", true}}},
 		{"Earlier", []Notice{{"Deployed", "v1.2", false}}}}
-	tt := ui.NewTester(func(c *ui.Context) { NotificationPanel(c, "Notifications", groups, &open, NotificationPanelOptions{}) }, 600, 500)
+	tt := ui.NewTester(func() { NotificationPanel("Notifications", groups, &open, NotificationPanelOptions{}) }, 600, 500)
 	if !tt.HasText("2") {
 		t.Fatalf("unread badge %q", tt.Texts())
 	}
@@ -156,7 +160,7 @@ func TestNotificationPanel(t *testing.T) {
 	}
 	cues(t, before, sound.Open)
 	none := false
-	shut := ui.NewTester(func(c *ui.Context) { NotificationPanel(c, "Bell", nil, &none, NotificationPanelOptions{}) }, 400, 300)
+	shut := ui.NewTester(func() { NotificationPanel("Bell", nil, &none, NotificationPanelOptions{}) }, 400, 300)
 	click(t, shut, "Bell")
 	if !shut.HasText("You're all caught up") {
 		t.Errorf("empty panel %q", shut.Texts())
@@ -166,8 +170,8 @@ func TestNotificationPanel(t *testing.T) {
 func TestMenuAndContextMenu(t *testing.T) {
 	list := []MenuItem{{"Rename", "pencil", "F2", "", false}, {"Delete", "trash-2", "", "", false}}
 	chosen, open, changed := -1, false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Menu(c, "Actions", list, &chosen, &open).Changed() {
+	tt := ui.NewTester(func() {
+		if Menu("Actions", list, &chosen, &open).Changed() {
 			changed++
 		}
 	}, 600, 400)
@@ -183,9 +187,9 @@ func TestMenuAndContextMenu(t *testing.T) {
 	cues(t, before, sound.Open, sound.Select)
 
 	chosen, open = -1, false
-	tc := ui.NewTester(func(c *ui.Context) {
-		target := ui.ButtonBase(c).Label("File").Size(120, 40)
-		ContextMenu(c, "File actions", target, list, &chosen, &open)
+	tc := ui.NewTester(func() {
+		target := ui.ButtonBase().Label("File").Size(120, 40)
+		ContextMenu("File actions", target, list, &chosen, &open)
 	}, 600, 400)
 	before = baseline()
 	if err := tc.RightClick("File"); err != nil {
@@ -209,5 +213,5 @@ func TestMenuAndContextMenu(t *testing.T) {
 		t.Error("Shift+F10 did not open the menu")
 	}
 	cues(t, before, sound.Open, sound.Select, sound.Open)
-	panics(t, "bad choice", func() { render(func(c *ui.Context) { ch, o := 2, false; Menu(c, "x", list, &ch, &o) }) })
+	panics(t, "bad choice", func() { render(func() { ch, o := 2, false; Menu("x", list, &ch, &o) }) })
 }

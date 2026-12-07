@@ -17,7 +17,7 @@ func TestFileListPutsFoldersFirstAndSlidesOnSort(t *testing.T) {
 		{Name: "agenda.md", Size: 120, Modified: now.Add(-time.Hour)},
 	}
 	selected, sort := -1, SortName
-	tt := ui.NewTester(padded(func(c *ui.Context) { FileList(c, "Files", list, &selected, &sort, FileListOptions{}) }), 600, 300)
+	tt := ui.NewTester(padded(func() { FileList("Files", list, &selected, &sort, FileListOptions{}) }), 600, 300)
 	settles(t, tt)
 	texts := tt.Texts()
 	if a, b := slices.Index(texts, "Archive"), slices.Index(texts, "agenda.md"); a < 0 || b < 0 || a > b {
@@ -32,8 +32,8 @@ func TestFileListPutsFoldersFirstAndSlidesOnSort(t *testing.T) {
 		t.Errorf("size order: agenda at %v, budget at %v", a.Y, b.Y)
 	}
 	panics(t, func() {
-		ui.Render(func(c *ui.Context) {
-			FileList(c, "x", []FileItem{{Name: "a"}, {Name: "a"}}, &selected, &sort, FileListOptions{})
+		ui.Render(func() {
+			FileList("x", []FileItem{{Name: "a"}, {Name: "a"}}, &selected, &sort, FileListOptions{})
 		}, 100, 100, 1)
 	})
 }
@@ -41,8 +41,8 @@ func TestFileListPutsFoldersFirstAndSlidesOnSort(t *testing.T) {
 func TestNewFolderRefusesSlashes(t *testing.T) {
 	name := ""
 	submitted := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if _, create := NewFolder(c, &name, NewFolderOptions{}); create.Changed() {
+	tt := ui.NewTester(padded(func() {
+		if _, create := NewFolder(&name, NewFolderOptions{}); create.Changed() {
 			submitted++
 		}
 	}), 500, 200)
@@ -58,7 +58,7 @@ func TestNewFolderRefusesSlashes(t *testing.T) {
 
 func TestRenameRowGlowsOnSave(t *testing.T) {
 	name := "draft.md"
-	tt := ui.NewTester(padded(func(c *ui.Context) { RenameRow(c, &name) }), 500, 200)
+	tt := ui.NewTester(padded(func() { RenameRow(&name) }), 500, 200)
 	settles(t, tt)
 	r := find(t, tt, "draft.md")
 	px := func() [4]uint8 {
@@ -85,7 +85,7 @@ func TestRenameRowGlowsOnSave(t *testing.T) {
 
 func TestDropzoneCountsFiles(t *testing.T) {
 	paths := []string{"/Users/ana/q3.pdf"}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Dropzone(c, "Upload", &paths, DropzoneOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { Dropzone("Upload", &paths, DropzoneOptions{}) }), 500, 250)
 	settles(t, tt)
 	if !tt.HasText("1 file added") {
 		t.Errorf("texts %q", tt.Texts())
@@ -100,8 +100,8 @@ func TestDropzoneCountsFiles(t *testing.T) {
 
 func TestMoveDialogNamesTarget(t *testing.T) {
 	target := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		MoveDialog(c, "Move file", []string{"Projects", "Projects/Billing"}, &target, MoveDialogOptions{})
+	tt := ui.NewTester(padded(func() {
+		MoveDialog("Move file", []string{"Projects", "Projects/Billing"}, &target, MoveDialogOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	click(t, tt, "Projects/Billing")
@@ -110,8 +110,8 @@ func TestMoveDialogNamesTarget(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, func() {
-		ui.Render(func(c *ui.Context) {
-			MoveDialog(c, "x", []string{"a", "a"}, &target, MoveDialogOptions{})
+		ui.Render(func() {
+			MoveDialog("x", []string{"a", "a"}, &target, MoveDialogOptions{})
 		}, 100, 100, 1)
 	})
 }
@@ -119,7 +119,7 @@ func TestMoveDialogNamesTarget(t *testing.T) {
 func TestPathBarKeepsIdentityAcrossPaths(t *testing.T) {
 	parts := []string{"Home", "Projects", "Billing"}
 	at := 2
-	tt := ui.NewTester(padded(func(c *ui.Context) { PathBar(c, "Path", parts, &at) }), 500, 200)
+	tt := ui.NewTester(padded(func() { PathBar("Path", parts, &at) }), 500, 200)
 	settles(t, tt)
 	r := find(t, tt, "Projects")
 	x, y := r.X+r.W/2, r.Y+r.H/2

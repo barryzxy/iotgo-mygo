@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type VersionListOptions struct {
 }
 
 // VersionList lists versions; restoring makes one current.
-func VersionList(c *ui.Context, label string, versions []Version, current *int, o VersionListOptions) ui.Element {
+func VersionList(label string, versions []Version, current *int, o VersionListOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(versions) == 0 || current == nil || !valid(*current, len(versions)) {
 		panic(fmt.Sprintf("data: VersionList %q needs versions and a current one", label))
 	}
@@ -32,33 +34,47 @@ func VersionList(c *ui.Context, label string, versions []Version, current *int, 
 	def(&o.Restore, "Restore")
 	def(&o.Current, "Current")
 	t := c.Theme()
-	root := frame(c, label).Dividers(1, t.Border)
+	root := frame(label).Dividers(s.Rule{Width: 1, Color: s.Palette.Border})
 	shown := *current
 	return root.Children(func() {
 		for i, v := range versions {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(v.Name)
 			on := i == shown
-			row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c))
-			row.Background(row.AnimateColor("bg", t.Accent.Alpha(0.08*unit(on)), ui.Snappy))
-			kit.Arrive(row, ui.Pose{Y: t.Space(2), Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
-				ui.Column(c).Grow(1).Gap(t.Space(0.5)).Children(func() {
-					ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-						ui.Text(c, v.Name).Bold()
-						kit.Muted(c, v.When)
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad()))
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+			row.Background(row.AnimateColor("bg", s.Palette.Accent.Alpha(0.08*unit(on)), ui.Snappy))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(row, s.Transform{Y: t.Space(2)}, time.Duration(i)*40*time.Millisecond).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Grow(1), s.Gap(t.Space(0.5))).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+						ui.Text(v.Name).Style(s.FontWeight(s.Bold))
+						kit.Muted(v.When)
 					})
 					if v.Note != "" {
-						kit.Muted(c, v.Note)
+						kit.Muted(v.Note)
 					}
 				})
+				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if on {
-					ui.Text(c, o.Current).FontSize(t.Rem(0.8)).Bold().TextColor(t.Success).Padding(t.Space(0.5), t.Space(2)).
-						Radius(999).Background(t.Success.Alpha(0.12)).ContentTransition(ui.ContentTransition{})
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Background(s.Palette.Success.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(o.Current).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Success), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(999), s.Background(s.Palette.
+						Success.Alpha(0.12))).ContentTransition(ui.ContentTransition{})
 					return
 				}
 				name := o.Restore + " " + v.Name
-				b := kit.Press(ui.ButtonBase(c).Label(name).Padding(t.Space(1), t.Space(2.5)).Radius(t.Radius).Border(1, t.Border))
-				b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
-					ui.Text(c, o.Restore).FontSize(t.Rem(0.85))
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(name).Style(s.Padding(t.Space(1), t.Space(2.5)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)))
+				b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(o.Restore).Style(s.FontSize(t.Rem(0.85)))
 				})
 				if b.Clicked() {
 					*current = i

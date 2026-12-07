@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/feedback"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -24,7 +25,7 @@ type FormResultOptions struct {
 }
 
 // FormResult swaps the form for a success or error panel.
-func FormResult(c *ui.Context, outcome Outcome, o FormResultOptions, content func()) (root, action ui.Element) {
+func FormResult(outcome Outcome, o FormResultOptions, content func()) (root, action ui.Element) {
 	if content == nil || outcome < Pending || outcome > Failed {
 		panic(fmt.Sprintf("form: FormResult needs content and a known outcome, not %d", outcome))
 	}
@@ -32,16 +33,19 @@ func FormResult(c *ui.Context, outcome Outcome, o FormResultOptions, content fun
 	def(&o.SuccessText, "We got it. Thank you.")
 	def(&o.Done, "Done")
 	def(&o.ErrorText, "We could not send it. Try again.")
+	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 	swap := ui.ElementTransition{Exit: &ui.Motion{Opacity: 0}}
-	root = ui.Box(c).FillWidth()
+	root = ui.Box().Style(s.Width(s.Fill))
 	root.Children(func() {
-		panel := ui.Column(c.Key(outcome)).FillWidth().Transition(swap)
+		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+		panel := ui.Column().Key(outcome).Style(s.Width(s.Fill)).Transition(swap)
 		panel.Children(func() {
 			switch outcome {
 			case Succeeded:
-				_, action = feedback.SuccessState(c, o.SuccessTitle, o.SuccessText, o.Done)
+				_, action = feedback.SuccessState(o.SuccessTitle, o.SuccessText, o.Done)
 			case Failed:
-				_, action = feedback.ErrorState(c, o.ErrorText, feedback.ErrorStateOptions{Title: o.ErrorTitle, Retry: o.Retry})
+				_, action = feedback.ErrorState(o.ErrorText, feedback.ErrorStateOptions{Title: o.ErrorTitle, Retry: o.Retry})
 			default:
 				content()
 			}

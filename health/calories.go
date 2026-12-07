@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -11,7 +12,8 @@ import (
 type CaloriesOptions struct{ Title, Left, Over, Eaten, Burned, Goal, Unit string }
 
 // Calories rings what is left after eaten and burned.
-func Calories(c *ui.Context, eaten, burned, goal int, o CaloriesOptions) ui.Element {
+func Calories(eaten, burned, goal int, o CaloriesOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Calories")
 	if eaten < 0 || burned < 0 || goal < 1 || eaten > 1e6 || burned > 1e6 || goal > 1e6 {
 		panic(fmt.Sprintf("health: Calories %q needs eaten and burned of 0 to 1,000,000 and a goal of 1 or more", o.Title))
@@ -25,31 +27,36 @@ func Calories(c *ui.Context, eaten, burned, goal int, o CaloriesOptions) ui.Elem
 	t := c.Theme()
 	net := eaten - burned
 	left := goal - net
-	ink, word := t.Success, fmt.Sprintf(o.Left, number(c, left))
+	ink, word := style.Palette.Success, fmt.Sprintf(o.Left, number(left))
 	if left < 0 {
-		ink, word = t.Danger, fmt.Sprintf(o.Over, number(c, -left))
+		ink, word = style.Palette.Danger, fmt.Sprintf(o.Over, number(-left))
 	}
-	root := card(c).Row().Gap(t.Space(4)).AlignItems(ui.Center).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(style.Direction(style.Horizontal), style.Gap(t.Space(4)), style.Align(style.Center), style.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
-		dial(c, t.Space(30), float32(max(0, min(1, float64(net)/float64(goal)))), ink, func() {
-			ui.Column(c).Gap(0).AlignItems(ui.Center).Children(func() {
-				kit.Numeric(c, word).FontSize(t.Rem(0.95)).Bold().MaxWidth(t.Space(24)).SingleLine().TextColor(ink).
+		dial(t.Space(30), float32(max(0, min(1, float64(net)/float64(goal)))), ink, func() {
+			ui.Column().Style(style.Gap(0), style.Align(style.Center)).Children(func() {
+				kit.Numeric(word).FontSize(t.Rem(0.95)).Bold().MaxWidth(t.Space(24)).SingleLine().TextColor(ink).
 					ContentTransition(ui.ContentTransition{Numeric: true})
-				kit.Muted(c, o.Unit).FontSize(t.Rem(0.66)).Shrink(0)
+				kit.Muted(o.Unit).FontSize(t.Rem(0.66)).Shrink(0)
 			})
 		})
-		stats := ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(2.5))
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		stats := ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(2.5)))
 		stats.Children(func() {
 			for i, s := range []struct {
 				name, mark string
 				n          int
-				ink        ui.Color
-			}{{o.Goal, "target", goal, t.TextMuted}, {o.Eaten, "utensils", eaten, t.Warning}, {o.Burned, "flame", burned, t.Danger}} {
-				row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center)
-				kit.Stagger(c, stats, row, i).Children(func() {
-					glyph(c, s.mark, 16).TextColor(s.ink)
-					kit.Muted(c, s.name).FontSize(t.Rem(0.76)).Grow(1).MinWidth(0).SingleLine()
-					kit.Numeric(c, number(c, s.n)).FontSize(t.Rem(0.88)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+				ink        style.Color
+			}{{o.Goal, "target", goal, style.Palette.TextMuted}, {o.Eaten, "utensils", eaten, style.Palette.Warning}, {o.Burned, "flame", burned, style.Palette.Danger}} {
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center))
+				kit.Stagger(stats, row, i).Children(func() {
+					// TODO(mygo 1.0): .TextColor(s.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					glyph(s.mark, 16).Style(style.TextColor(s.ink))
+					kit.Muted(s.name).FontSize(t.Rem(0.76)).Grow(1).MinWidth(0).SingleLine()
+					kit.Numeric(number(s.n)).FontSize(t.Rem(0.88)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
 				})
 			}
 		})

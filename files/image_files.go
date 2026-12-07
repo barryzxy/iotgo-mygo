@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type ImageFile struct {
 }
 
 // ImageFiles shows selectable thumbnails with names; cue Select.
-func ImageFiles(c *ui.Context, label string, images []ImageFile, selected *int) ui.Element {
+func ImageFiles(label string, images []ImageFile, selected *int) ui.Element {
+	c := ui.Current()
 	if label == "" || len(images) == 0 || selected == nil || *selected < -1 || *selected >= len(images) {
 		panic(fmt.Sprintf("files: ImageFiles %q needs images and a selection or -1", label))
 	}
@@ -30,27 +32,39 @@ func ImageFiles(c *ui.Context, label string, images []ImageFile, selected *int) 
 	}
 	unique("ImageFiles", label, list)
 	t := c.Theme()
-	root := ui.Grid(c).Columns(3).FillWidth().Gap(t.Space(2)).FocusGroup(ui.Horizontal).Role(ui.RoleList).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Box().Style(s.Columns(s.Repeat(3, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2))).FocusGroup(ui.Horizontal).Role(ui.RoleList).Label(label)
 	root.Children(func() {
 		for i, img := range images {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(fileKey(img.Item))
 			on := i == *selected
-			tile := kit.Press(ui.ButtonBase(c).Label(img.Item.Name).Column().Gap(t.Space(1.5)).Padding(t.Space(1)).Radius(t.Radius).Checked(on))
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			tile := kit.Press(ui.ButtonBase().Label(img.Item.Name).Style(s.Direction(s.Vertical), s.Gap(t.Space(1.5)), s.Padding(t.Space(1)), s.Radius(t.Radius)).Checked(on))
 			kit.Lift(tile)
-			kit.Stagger(c, root, tile, i)
-			tile.Background(tile.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(tile.Hovered())).Mix(t.Accent.Alpha(0.1), unit(on)), ui.Snappy))
+			kit.Stagger(root, tile, i)
+			tile.Background(tile.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(tile.Hovered())).Mix(s.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
 			tile.Border(1, tile.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
 			tile.Children(func() {
-				ui.Grid(c).Columns(1).FillWidth().Children(func() {
-					ui.Image(c, img.Image).ColumnStart(1).RowStart(1).FillWidth().AspectRatio(4.0 / 3).Fit(ui.Cover).Radius(t.Radius)
-					badge := ui.Box(c).ColumnStart(1).RowStart(1).AlignSelf(ui.Start).JustifySelf(ui.End).Margin(t.Space(1.5)).
-						Size(t.Space(5), t.Space(5)).Center().Radius(999).Background(t.Accent).TextColor(t.AccentText)
+				ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill)).Children(func() {
+					ui.Image(img.Image).Fit(ui.Cover).Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.AspectRatio(4.0/3), s.Radius(t.Radius))
+					// TODO(mygo 1.0): .Margin(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					badge := ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.AlignSelf(s.Start), s.JustifySelf(s.End), s.Margin(t.Space(1.5)), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.
+						Accent), s.TextColor(s.Palette.
+						AccentText)).Size(t.Space(5), t.Space(5))
+					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 					k := badge.AnimateTo("on", unit(on), ui.Bouncy)
-					badge.Scale(k, k).Opacity(min(1, k)).Children(func() { ui.Icon(c, icon.Must("check")).Size(12, 12) })
+					// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+					badge.Scale(k, k).Style(ui.LiveOpacity(min(1, k))).Children(func() { ui.Icon(icon.Must("check")).Size(12, 12) })
 				})
-				ui.Column(c).FillWidth().Padding(0, t.Space(1), t.Space(1), t.Space(1)).Children(func() {
-					ui.Text(c, img.Item.Name).FontSize(t.Rem(0.8)).Bold().FillWidth().SingleLine()
-					sizeText(c, img.Item.Size).FontSize(t.Rem(0.7))
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Width(s.Fill), s.Padding(0, t.Space(1), t.Space(1), t.Space(1))).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(img.Item.Name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Width(s.Fill), s.SingleLine(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					sizeText(img.Item.Size).Style(s.FontSize(t.Rem(0.7)))
 				})
 			})
 			if tile.Clicked() && !on {

@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -58,27 +59,27 @@ var roleNames = []struct {
 // colorNames 把 ui.Theme 的语义色字段映射成短名。
 var colorNames = []struct {
 	key string
-	get func(*ui.Theme) ui.Color
+	get func(*ui.Theme) style.Color
 }{
-	{"background", func(t *ui.Theme) ui.Color { return t.Background }},
-	{"surface", func(t *ui.Theme) ui.Color { return t.Surface }},
-	{"surface-hover", func(t *ui.Theme) ui.Color { return t.SurfaceHover }},
-	{"surface-pressed", func(t *ui.Theme) ui.Color { return t.SurfacePressed }},
-	{"border", func(t *ui.Theme) ui.Color { return t.Border }},
-	{"text", func(t *ui.Theme) ui.Color { return t.Text }},
-	{"text-muted", func(t *ui.Theme) ui.Color { return t.TextMuted }},
-	{"accent", func(t *ui.Theme) ui.Color { return t.Accent }},
-	{"accent-hover", func(t *ui.Theme) ui.Color { return t.AccentHover }},
-	{"accent-pressed", func(t *ui.Theme) ui.Color { return t.AccentPressed }},
-	{"accent-text", func(t *ui.Theme) ui.Color { return t.AccentText }},
-	{"danger", func(t *ui.Theme) ui.Color { return t.Danger }},
-	{"warning", func(t *ui.Theme) ui.Color { return t.Warning }},
-	{"success", func(t *ui.Theme) ui.Color { return t.Success }},
-	{"selection", func(t *ui.Theme) ui.Color { return t.Selection }},
-	{"focus", func(t *ui.Theme) ui.Color { return t.Focus }},
-	{"inverse", func(t *ui.Theme) ui.Color { return t.Inverse }},
-	{"inverse-text", func(t *ui.Theme) ui.Color { return t.InverseText }},
-	{"scrollbar", func(t *ui.Theme) ui.Color { return t.Scrollbar }},
+	{"background", func(t *ui.Theme) style.Color { return t.Background }},
+	{"surface", func(t *ui.Theme) style.Color { return t.Surface }},
+	{"surface-hover", func(t *ui.Theme) style.Color { return t.SurfaceHover }},
+	{"surface-pressed", func(t *ui.Theme) style.Color { return t.SurfacePressed }},
+	{"border", func(t *ui.Theme) style.Color { return t.Border }},
+	{"text", func(t *ui.Theme) style.Color { return t.Text }},
+	{"text-muted", func(t *ui.Theme) style.Color { return t.TextMuted }},
+	{"accent", func(t *ui.Theme) style.Color { return t.Accent }},
+	{"accent-hover", func(t *ui.Theme) style.Color { return t.AccentHover }},
+	{"accent-pressed", func(t *ui.Theme) style.Color { return t.AccentPressed }},
+	{"accent-text", func(t *ui.Theme) style.Color { return t.AccentText }},
+	{"danger", func(t *ui.Theme) style.Color { return t.Danger }},
+	{"warning", func(t *ui.Theme) style.Color { return t.Warning }},
+	{"success", func(t *ui.Theme) style.Color { return t.Success }},
+	{"selection", func(t *ui.Theme) style.Color { return t.Selection }},
+	{"focus", func(t *ui.Theme) style.Color { return t.Focus }},
+	{"inverse", func(t *ui.Theme) style.Color { return t.Inverse }},
+	{"inverse-text", func(t *ui.Theme) style.Color { return t.InverseText }},
+	{"scrollbar", func(t *ui.Theme) style.Color { return t.Scrollbar }},
 }
 
 // ExportTokens 从发布中的设计语言构建快照；theme 非 nil 时附带其颜色与明暗，
@@ -245,7 +246,7 @@ func boxShadow(sh []Shadow) string {
 }
 
 // hexColor 是不透明时 #rrggbb、否则 #rrggbbaa 的十六进制串。
-func hexColor(c ui.Color) string {
+func hexColor(c style.Color) string {
 	if c.A == 255 {
 		return fmt.Sprintf("#%02x%02x%02x", c.R, c.G, c.B)
 	}
@@ -253,7 +254,7 @@ func hexColor(c ui.Color) string {
 }
 
 // cssColor 是带透明度时才用 rgba 的颜色，方便浏览器直接读。
-func cssColor(c ui.Color) string {
+func cssColor(c style.Color) string {
 	if c.A == 255 {
 		return hexColor(c)
 	}

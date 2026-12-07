@@ -9,9 +9,12 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
+// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
 // 反射造参的三条约定：指针参数跨帧缓存在 App.holds（控件绑的就是指针，每帧新造
 // 等于每帧失忆）；回调参数每帧现做闭包，捕获本轮的 Context；造不出来的类型
 // （画笔、句柄）在 callable 阶段就把组件请出示例页，别到帧里再炸。
@@ -22,7 +25,7 @@ import (
 var (
 	typeContext     = reflect.TypeOf((*ui.Context)(nil))
 	typeElement     = reflect.TypeOf(ui.Element{})
-	typeColor       = reflect.TypeOf(ui.Color{})
+	typeColor       = reflect.TypeOf(style.Color{})
 	typeBitmap      = reflect.TypeOf((*ui.Bitmap)(nil))
 	typeImageSource = reflect.TypeOf((*ui.ImageSource)(nil)).Elem()
 	typeSVG         = reflect.TypeOf((*ui.SVG)(nil))
@@ -109,7 +112,8 @@ type at struct {
 }
 
 // newSeeder 从注册表条目备好取参上下文。
-func newSeeder(a *App, c *ui.Context, w comp, i int, anchor ui.Element) *seeder {
+func newSeeder(a *App, w comp, i int, anchor ui.Element) *seeder {
+	c := ui.Current()
 	names, types := paramHints(w.params)
 	s := &seeder{
 		app: a, c: c, key: w.pkg + "." + w.name, pkg: w.pkg, anchor: anchor, card: i,
@@ -287,10 +291,14 @@ func (s *seeder) value(t reflect.Type, a at) (reflect.Value, bool) {
 	case typeDuration:
 		return reflect.ValueOf(time.Duration(120+a.pick()%7*60) * time.Millisecond), true
 	case typeScroll:
-		return s.held(t, a, func() any { return new(ui.ScrollState) }), true
+		return s.held(t, a, func() any {
+			// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
+			return new(ui.ScrollState)
+		}), true
 	case typeRouter:
 		return s.held(t, a, func() any { return ui.NewRouter("/demo/one") }), true
 	case typeHandle:
+		// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
 		h := new(ui.Handle)
 		s.anchor.Bind(h) // 绑到舞台盒子：控件拿到的是一个真存在的元素
 		return reflect.ValueOf(h), true

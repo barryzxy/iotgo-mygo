@@ -5,6 +5,7 @@ import (
 	"strconv"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,7 +28,8 @@ type Sensor struct {
 type SensorsOptions struct{ Title, Open, Closed, AllClosed, Count, Empty string }
 
 // Sensors lists door and window sensors with their state.
-func Sensors(c *ui.Context, sensors []Sensor, o SensorsOptions) ui.Element {
+func Sensors(sensors []Sensor, o SensorsOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Sensors")
 	def(&o.Open, "Open")
 	def(&o.Closed, "Closed")
@@ -47,28 +49,32 @@ func Sensors(c *ui.Context, sensors []Sensor, o SensorsOptions) ui.Element {
 	}
 	unique("Sensors", names)
 	t := c.Theme()
-	root := card(c).Role(ui.RoleList)
+	root := card().Role(ui.RoleList)
 	root.Children(func() {
-		kit.CardHead(c, "shield-check", o.Title, func() {
+		kit.CardHead("shield-check", o.Title, func() {
 			if len(sensors) == 0 {
 				return
 			}
 			if open == 0 {
-				kit.Chip(c, o.AllClosed, t.Success)
+				kit.Chip(o.AllClosed, style.Palette.Success)
 			} else {
-				kit.Chip(c, fmt.Sprintf(o.Count, open), t.Warning)
+				kit.Chip(fmt.Sprintf(o.Count, open), style.Palette.Warning)
 			}
 		})
-		list := ui.Column(c).FillWidth().Padding(t.Space(1.5), 0)
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(style.Width(style.Fill), style.Padding(t.Space(1.5), 0))
 		list.Children(func() {
 			if len(sensors) == 0 {
-				kit.Muted(c, o.Empty).FontSize(t.Rem(0.8)).FillWidth().TextAlign(ui.Center).Padding(t.Space(5), t.Space(3))
+				kit.Muted(o.Empty).FontSize(t.Rem(0.8)).FillWidth().TextAlign(style.Center).Padding(t.Space(5), t.Space(3))
 				return
 			}
 			for i, s := range sensors {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(strconv.Quote(s.Name))
-				row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Role(ui.RoleListItem)
-				kit.Stagger(c, list, row, i).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(2), t.Space(3))).Role(ui.RoleListItem)
+				kit.Stagger(list, row, i).Children(func() {
 					mark := "door-closed"
 					switch {
 					case s.Kind == DoorSensor && s.Open:
@@ -76,24 +82,28 @@ func Sensors(c *ui.Context, sensors []Sensor, o SensorsOptions) ui.Element {
 					case s.Kind == WindowSensor:
 						mark = "app-window"
 					}
-					tile(c, mark, t.Warning, t.Space(9), s.Open)
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.25)).Children(func() {
-						ui.Text(c, s.Name).FontSize(t.Rem(0.84)).Bold().FillWidth().MinWidth(0).SingleLine()
-						ui.Row(c).FillWidth().Gap(t.Space(2)).Children(func() {
+					tile(mark, style.Palette.Warning, t.Space(9), s.Open)
+					// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.25))).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(s.Name).Style(style.FontSize(t.Rem(0.84)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
+						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 							if s.Room != "" {
-								kit.Muted(c, s.Room).FontSize(t.Rem(0.7)).Shrink(0).MaxWidth(t.Space(28)).SingleLine()
+								kit.Muted(s.Room).FontSize(t.Rem(0.7)).Shrink(0).MaxWidth(t.Space(28)).SingleLine()
 							}
 							if s.Since != "" {
-								kit.Muted(c, s.Since).FontSize(t.Rem(0.7)).Grow(1).MinWidth(0).SingleLine()
+								kit.Muted(s.Since).FontSize(t.Rem(0.7)).Grow(1).MinWidth(0).SingleLine()
 							}
 						})
 					})
-					state, ink := o.Closed, t.Success
+					state, ink := o.Closed, style.Palette.Success
 					if s.Open {
-						state, ink = o.Open, t.Warning
+						state, ink = o.Open, style.Palette.Warning
 					}
 					c.Key(state)
-					kit.Arrive(kit.Chip(c, state, ink), ui.Pose{Scale: 0.8, Fade: 1}, 0)
+					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+					kit.Arrive(kit.Chip(state, ink), style.Transform{Scale: 0.8}, 0)
 				})
 			}
 		})

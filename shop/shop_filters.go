@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type ShopFiltersOptions struct {
 }
 
 // ShopFilters edits price, brands and a minimum rating; cue Toggle.
-func ShopFilters(c *ui.Context, low, high *float64, brands []string, chosen *[]bool, rating *int, o ShopFiltersOptions) ui.Element {
+func ShopFilters(low, high *float64, brands []string, chosen *[]bool, rating *int, o ShopFiltersOptions) ui.Element {
+	c := ui.Current()
 	if low == nil || high == nil || len(brands) == 0 || chosen == nil || len(*chosen) != len(brands) || rating == nil || *rating < 0 || *rating > 4 {
 		panic(fmt.Sprintf("shop: ShopFilters needs bound filters, one flag per brand and a rating in 0..4, got %d brands", len(brands)))
 	}
@@ -40,41 +42,50 @@ func ShopFilters(c *ui.Context, low, high *float64, brands []string, chosen *[]b
 	}
 	active += int(unit(*rating > 0)) + int(unit(*low > o.Min || *high < o.Max))
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	section := func(title string, last bool, body func()) {
-		ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).BorderWidth(0, 0, 1, 0).BorderColor(t.Border.Alpha(unit(!last))).Children(func() {
-			ui.Text(c, title).Bold().FontSize(t.Rem(0.85)).Shrink(0)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .BorderColor(s.Palette.Border.Alpha(unit(!last))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3)), s.BorderColor(s.Palette.Border.Alpha(unit(!last))), s.BorderWidth(0, 0, 1, 0)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.NoShrink(true))
 			body()
 		})
 	}
 	root.Children(func() {
-		kit.CardHead(c, "sliders-horizontal", o.Title, func() {
+		kit.CardHead("sliders-horizontal", o.Title, func() {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key("active")
-			kit.Chip(c, fmt.Sprint(active), t.Accent).Opacity(unit(active > 0))
+			kit.Chip(fmt.Sprint(active), s.Palette.Accent).Style(ui.LiveOpacity(unit(active > 0)))
 		})
 		section(o.Price, false, func() {
-			slider := choice.RangeSlider(c, o.Price, low, high, o.Min, o.Max, o.Step, choice.RangeSliderOptions{})
+			slider := choice.RangeSlider(o.Price, low, high, o.Min, o.Max, o.Step, choice.RangeSliderOptions{})
 			if slider.Changed() {
 				root.SetChanged()
 			}
-			kit.Muted(c, moneyText(c, *low, o.Currency)+" – "+moneyText(c, *high, o.Currency)).FontSize(t.Rem(0.8)).
+			kit.Muted(moneyText(*low, o.Currency) + " – " + moneyText(*high, o.Currency)).FontSize(t.Rem(0.8)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 		section(o.Brands, false, func() {
-			ui.Grid(c).Columns(2).FillWidth().Gap(t.Space(1)).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Style(s.Columns(s.Repeat(2, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(1))).Children(func() {
 				for i, brand := range brands {
 					if brand == "" || slices.Index(brands, brand) != i {
 						panic(fmt.Sprintf("shop: ShopFilters brand %q must be unique text", brand))
 					}
 					c.Key(brand)
 					on := (*chosen)[i]
-					b := kit.Press(ui.ButtonBase(c).Label(brand).Row().Gap(t.Space(2)).AlignItems(ui.Center).
-						Padding(t.Space(1), t.Space(1.5)).Radius(t.Radius).Checked(on))
-					b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					b := kit.Press(ui.ButtonBase().Label(brand).Style(s.Direction(s.Horizontal), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1.5)), s.Radius(t.Radius)).Checked(on))
+					b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
 					b.Children(func() {
-						checkbox(c, on)
-						ui.Text(c, brand).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
+						checkbox(on)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(brand).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					})
 					if b.Clicked() {
 						(*chosen)[i] = !on
@@ -89,13 +100,14 @@ func ShopFilters(c *ui.Context, low, high *float64, brands []string, chosen *[]b
 			for n := 4; n >= 1; n-- {
 				c.Key(n)
 				on := *rating == n
-				b := kit.Press(ui.ButtonBase(c).Label(fmt.Sprintf(o.Stars, n)).FillWidth().Row().Gap(t.Space(2)).AlignItems(ui.Center).Justify(ui.Start).
-					Padding(t.Space(1), t.Space(1.5)).Radius(t.Radius).Checked(on))
-				b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())).Mix(t.Accent.Alpha(0.1), unit(on)), ui.Snappy))
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Stars, n)).Style(s.Width(s.Fill), s.Direction(s.Horizontal), s.Gap(t.Space(2)), s.Align(s.Center), s.Justify(s.Start), s.Padding(t.Space(1), t.Space(1.5)), s.Radius(t.Radius)).Checked(on))
+				b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
 				b.Children(func() {
-					radio(c, on)
-					stars(c, float64(n), t.Space(3.5))
-					kit.Muted(c, o.Up).FontSize(t.Rem(0.8)).Shrink(0)
+					radio(on)
+					stars(float64(n), t.Space(3.5))
+					kit.Muted(o.Up).FontSize(t.Rem(0.8)).Shrink(0)
 				})
 				if b.Clicked() {
 					*rating = n

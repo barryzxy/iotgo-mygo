@@ -8,6 +8,6 @@ import (
 type SliderOptions = ValueSliderOptions
 
 // Slider is ValueSlider under MyGo's native name; both stay in sync.
-func Slider(c *ui.Context, label string, value *float64, lo, hi float64, o SliderOptions) ui.Element {
-	return ValueSlider(c, label, value, lo, hi, o)
+func Slider(label string, value *float64, lo, hi float64, o SliderOptions) ui.Element {
+	return ValueSlider(label, value, lo, hi, o)
 }

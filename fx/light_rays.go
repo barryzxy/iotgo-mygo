@@ -5,14 +5,16 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // LightRays fans swaying rays from the top left behind content.
-func LightRays(c *ui.Context, content func()) ui.Element {
-	root := scene(c, content)
+func LightRays(content func()) ui.Element {
+	c := ui.Current()
+	root := scene(content)
 	t := c.Theme()
-	k := float64(phase(c, root, 8*time.Second))
+	k := float64(phase(root, 8*time.Second))
 	const n = 7
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 		far := float32(math.Hypot(float64(r.W), float64(r.H)))
@@ -24,7 +26,7 @@ func LightRays(c *ui.Context, content func()) ui.Element {
 			ray.MoveTo(r.X, r.Y).
 				LineTo(r.X+far*float32(math.Cos(mid-half)), r.Y+far*float32(math.Sin(mid-half))).
 				LineTo(r.X+far*float32(math.Cos(mid+half)), r.Y+far*float32(math.Sin(mid+half)))
-			p.FillPathGradient(ray.Close(), ui.LinearGradient{From: t.Accent.Alpha(a), To: t.Accent.Alpha(0), Angle: 135})
+			p.FillPathGradient(ray.Close(), ui.LinearGradient{From: s.Palette.Accent.Alpha(a), To: s.Palette.Accent.Alpha(0), Angle: 135})
 		}
 	})).Children(content)
 }

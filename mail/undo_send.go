@@ -3,6 +3,7 @@ package mail
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -10,26 +11,38 @@ import (
 type UndoSendOptions struct{ Sent, Undo string }
 
 // UndoSend undoes a sent message; cue Close.
-func UndoSend(c *ui.Context, visible *bool, o UndoSendOptions) ui.Element {
+func UndoSend(visible *bool, o UndoSendOptions) ui.Element {
+	c := ui.Current()
 	if visible == nil {
 		panic("mail: UndoSend needs state")
 	}
 	def(&o.Sent, "Message sent")
 	def(&o.Undo, "Undo")
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(2), t.Space(2), t.Space(3)).
-		Radius(t.Radius).Background(t.Text).TextColor(t.Background).Shadow(0, 4, 12, 0, kit.Shade(0.18)).Role(ui.RoleStatus)
+	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(2), t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
+		Text), s.TextColor(s.Palette.
+		Background), s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.18)})).Role(ui.RoleStatus)
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	shown := root.AnimateTo("visible", unit(*visible), ui.Snappy)
-	root.Opacity(shown).Translate(0, t.Space(3)*(1-shown))
+	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+	// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+	root.Style(ui.LiveOpacity(shown)).Translate(0, t.Space(3)*(1-shown))
 	root.Children(func() {
-		glyph(c, "circle-check", 16).TextColor(t.Success.Mix(t.Background, 0.25))
-		ui.Text(c, o.Sent).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
-		undo := kit.Press(ui.ButtonBase(c).Label(o.Undo).Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius).Shrink(0).Disabled(!*visible))
-		undo.Background(undo.AnimateColor("bg", t.Background.Alpha(0.12*unit(undo.Hovered())), ui.Snappy))
+		// TODO(mygo 1.0): .TextColor(t.Success.Mix(t.Background, 0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		glyph("circle-check", 16).Style(s.TextColor(t.Success.Mix(t.Background, 0.25)))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(o.Sent).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		undo := kit.Press(ui.ButtonBase().Label(o.Undo).Style(s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius), s.NoShrink(true)).Disabled(!*visible))
+		undo.Background(undo.AnimateColor("bg", s.Palette.Background.Alpha(0.12*unit(undo.Hovered())), ui.Snappy))
 		undo.TextColor(t.Accent.Mix(t.Background, 0.35)).Children(func() {
-			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				glyph(c, "undo-2", 14)
-				ui.Text(c, o.Undo).FontSize(t.Rem(0.82)).Bold().Shrink(0)
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+				glyph("undo-2", 14)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Undo).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
 		if undo.Clicked() && *visible {

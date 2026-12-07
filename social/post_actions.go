@@ -3,6 +3,7 @@ package social
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -10,7 +11,8 @@ import (
 type PostActionsOptions struct{ Like, Comment, Share, Save string }
 
 // PostActions toggles like and save, comment and share; cue Pop.
-func PostActions(c *ui.Context, state *PostState, o PostActionsOptions) ui.Element {
+func PostActions(state *PostState, o PostActionsOptions) ui.Element {
+	c := ui.Current()
 	if state == nil {
 		panic("social: PostActions needs state")
 	}
@@ -19,32 +21,39 @@ func PostActions(c *ui.Context, state *PostState, o PostActionsOptions) ui.Eleme
 	def(&o.Share, "Share")
 	def(&o.Save, "Save")
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Gap(t.Space(1)).Justify(ui.SpaceBetween).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Justify(s.SpaceBetween)).Role(ui.RoleGroup)
 	root.Children(func() {
 		actions := []struct {
 			id, label, mark string
 			on              bool
-			ink             ui.Color
+			ink             s.Color
 		}{
-			{"like", o.Like, "heart", state.Liked, t.Danger},
-			{"comment", o.Comment, "message-circle", false, t.Accent},
-			{"share", o.Share, "repeat-2", false, t.Success},
-			{"save", o.Save, "bookmark", state.Saved, t.Accent},
+			{"like", o.Like, "heart", state.Liked, s.Palette.Danger},
+			{"comment", o.Comment, "message-circle", false, s.Palette.Accent},
+			{"share", o.Share, "repeat-2", false, s.Palette.Success},
+			{"save", o.Save, "bookmark", state.Saved, s.Palette.Accent},
 		}
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for _, action := range actions {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(action.id)
-			b := kit.Press(ui.ButtonBase(c).Label(action.label).Padding(t.Space(1.5), t.Space(2.5)).Radius(999).Shrink(0).Checked(action.on))
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(action.label).Style(s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(999), s.NoShrink(true)).Checked(action.on))
 			hover := unit(b.Hovered())
 			b.Background(b.AnimateColor("bg", t.Background.Mix(action.ink.Alpha(0.1), max(hover, unit(action.on))), ui.Snappy))
 			b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(action.ink, max(hover*0.7, unit(action.on))), ui.Snappy))
 			b.Children(func() {
-				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 					c.Key(action.on)
-					mark := glyph(c, action.mark, 16)
+					mark := glyph(action.mark, 16)
 					if action.on {
-						kit.Arrive(mark, ui.Pose{Scale: 1.5, Fade: 0.5}, 0)
+						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 0.5 was left out)
+						kit.Arrive(mark, s.Transform{Scale: 1.5}, 0)
 					}
-					ui.Text(c, action.label).FontSize(t.Rem(0.8)).Bold().Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(action.label).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
 			if b.Clicked() {

@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type ToolCallOptions struct {
 }
 
 // ToolCall shows a tool name, arguments and status; it expands.
-func ToolCall(c *ui.Context, name, args string, state StepState, open *bool, o ToolCallOptions) ui.Element {
+func ToolCall(name, args string, state StepState, open *bool, o ToolCallOptions) ui.Element {
+	c := ui.Current()
 	if name == "" || open == nil || state > StepFailed {
 		panic(fmt.Sprintf("agent: ToolCall %q needs a name, open and a known state, got %d", name, state))
 	}
@@ -27,30 +29,38 @@ func ToolCall(c *ui.Context, name, args string, state StepState, open *bool, o T
 	def(&o.Failed, "Failed")
 	def(&o.Input, "Input")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Radius(t.Radius).Background(t.Background).Border(1, t.Border).Clip()
+	root := ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip))
 	var head ui.Element
 	root.Children(func() {
-		head = ui.ButtonBase(c).Label(name).Row().FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).
-			Padding(t.Space(2), t.Space(3)).Checked(*open)
-		head.Background(head.AnimateColor("bg", t.SurfaceHover.Alpha(unit(head.Hovered())), ui.Snappy))
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		head = ui.ButtonBase().Label(name).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3))).Checked(*open)
+		head.Background(head.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(head.Hovered())), ui.Snappy))
 		head.Children(func() {
-			mark(c, state)
-			ui.Icon(c, icon.Must("wrench")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
-			ui.Text(c, name).Bold().Font("monospace").FontSize(t.Rem(0.85)).Shrink(0).SingleLine()
-			kit.Muted(c, args).Font("monospace").FontSize(t.Rem(0.8)).Grow(1).SingleLine()
-			stateBadge(c, state, o.Pending, o.Running, o.Done, o.Failed)
-			ch := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
+			mark(state)
+			ui.Icon(icon.Must("wrench")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(name).Style(s.FontWeight(s.Bold), s.Font("monospace"), s.FontSize(t.Rem(0.85)), s.NoShrink(true), s.SingleLine(true))
+			kit.Muted(args).Font("monospace").FontSize(t.Rem(0.8)).Grow(1).SingleLine()
+			stateBadge(state, o.Pending, o.Running, o.Done, o.Failed)
+			ch := ui.Icon(icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			ch.Rotate(180 * ch.AnimateTo("turn", unit(*open), ui.Snappy))
 		})
-		layout.Collapse(c, *open, func() {
-			ui.Column(c).FillWidth().Gap(t.Space(1.5)).Padding(t.Space(2), t.Space(3), t.Space(3)).Children(func() {
-				kit.Muted(c, o.Input).FontSize(t.Rem(0.7)).Bold()
+		layout.Collapse(*open, func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5))).Padding(t.Space(2), t.Space(3), t.Space(3)).Children(func() {
+				kit.Muted(o.Input).FontSize(t.Rem(0.7)).Bold()
 				text := args
 				if text == "" {
 					text = "{}"
 				}
-				ui.Text(c, text).Font("monospace").FontSize(t.Rem(0.8)).FillWidth().Wrap().Padding(t.Space(2)).
-					Radius(t.Radius).Background(t.Surface)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(text).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.Width(s.Fill), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
+					Surface))
 			})
 		})
 	})

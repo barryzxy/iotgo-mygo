@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type PropertiesOptions struct {
 }
 
 // Properties shows a file's size, type, dates and path.
-func Properties(c *ui.Context, item FileItem, path, kind string, created time.Time, o PropertiesOptions) ui.Element {
+func Properties(item FileItem, path, kind string, created time.Time, o PropertiesOptions) ui.Element {
+	c := ui.Current()
 	validFile("Properties", item)
 	if path == "" || kind == "" || created.IsZero() {
 		panic(fmt.Sprintf("files: Properties %q needs a path, a type and a creation time", item.Name))
@@ -30,34 +32,56 @@ func Properties(c *ui.Context, item FileItem, path, kind string, created time.Ti
 		o.FormatDate = func(t time.Time) string { return t.Format("Jan 2, 2006 at 15:04") }
 	}
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup).Label(item.Name)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Role(ui.RoleGroup).Label(item.Name)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(3)).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			fileTile(c, item, t.Space(11))
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				ui.Text(c, item.Name).Bold().FillWidth().SingleLine()
-				kit.Muted(c, kind).FontSize(t.Rem(0.8))
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3)), s.BorderColor(s.Palette.Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
+			fileTile(item, t.Space(11))
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+				ui.Text(item.Name).Style(s.FontWeight(s.Bold), s.Width(s.Fill), s.SingleLine(true))
+				kit.Muted(kind).FontSize(t.Rem(0.8))
 			})
 		})
-		ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3))).Children(func() {
 			field := func(i int, name string, value func()) {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				ui.Row(c).FillWidth().Gap(t.Space(3)).Children(func() {
-					kit.Muted(c, name).FontSize(t.Rem(0.8)).Width(t.Space(20)).Shrink(0)
-					ui.Column(c).Grow(1).MinWidth(0).Children(value)
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Children(func() {
+					kit.Muted(name).FontSize(t.Rem(0.8)).Width(t.Space(20)).Shrink(0)
+					ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(value)
 				})
 			}
 			field(0, o.Size, func() {
-				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					sizeText(c, item.Size).FontSize(t.Rem(0.85)).TextColor(t.Text)
-					kit.Muted(c, fmt.Sprintf(o.Bytes, item.Size)).FontSize(t.Rem(0.75))
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					sizeText(item.Size).Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.Text))
+					kit.Muted(fmt.Sprintf(o.Bytes, item.Size)).FontSize(t.Rem(0.75))
 				})
 			})
-			field(1, o.Type, func() { ui.Text(c, kind).FontSize(t.Rem(0.85)) })
-			field(2, o.Modified, func() { ui.Text(c, o.FormatDate(item.Modified)).FontSize(t.Rem(0.85)) })
-			field(3, o.Created, func() { ui.Text(c, o.FormatDate(created)).FontSize(t.Rem(0.85)) })
-			field(4, o.Path, func() { ui.Text(c, path).Font("monospace").FontSize(t.Rem(0.8)).Wrap() })
+			field(1, o.Type, func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(kind).Style(s.FontSize(t.Rem(0.85)))
+			})
+			field(2, o.Modified, func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.FormatDate(item.Modified)).Style(s.FontSize(t.Rem(0.85)))
+			})
+			field(3, o.Created, func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.FormatDate(created)).Style(s.FontSize(t.Rem(0.85)))
+			})
+			field(4, o.Path, func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(path).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)))
+			})
 		})
 	})
 	return root

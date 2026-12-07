@@ -5,6 +5,6 @@ import (
 )
 
 // PrimaryButton is Solid under MyGo's native name; both stay in sync.
-func PrimaryButton(c *ui.Context, label string) ui.Element {
-	return Solid(c, label)
+func PrimaryButton(label string) ui.Element {
+	return Solid(label)
 }

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -26,7 +27,8 @@ type arrival struct {
 }
 
 // Streaming scrolls its line left as values arrive.
-func Streaming(c *ui.Context, label string, vs []float64, o StreamingOptions) ui.Element {
+func Streaming(label string, vs []float64, o StreamingOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(vs) == 0 {
 		panic("chart: Streaming needs a label and values")
 	}
@@ -39,7 +41,9 @@ func Streaming(c *ui.Context, label string, vs []float64, o StreamingOptions) ui
 	}
 	def(&o.Format, "%g")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	st := ui.Local(root, "arrival", func() arrival { return arrival{n: len(vs)} })
 	if len(vs) != st.n {
 		st.k = max(0, min(len(vs)-st.n, o.Window))
@@ -48,8 +52,10 @@ func Streaming(c *ui.Context, label string, vs []float64, o StreamingOptions) ui
 	}
 	const dur = 300 * time.Millisecond
 	shift := float32(0)
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if u := float32(c.Now().Sub(st.at)) / float32(dur); st.k > 0 && u < 1 && !c.Preferences().ReduceMotion {
 		shift = float32(st.k) * (1 - ui.EaseOut(u))
+		// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
 		c.AnimationFrame()
 	}
 	seen := vs[max(0, len(vs)-o.Window-st.k):]
@@ -60,11 +66,12 @@ func Streaming(c *ui.Context, label string, vs []float64, o StreamingOptions) ui
 	y := mc.NewLinear(lo, hi).Nice(4)
 	ticks := y.Ticks(4)
 	return root.Children(func() {
-		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.End).Children(func() {
-			kit.Muted(c, label).FontSize(t.Rem(0.8))
-			kit.Numeric(c, fmt.Sprintf(o.Format, vs[len(vs)-1])).Bold().ContentTransition(ui.ContentTransition{Numeric: true})
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.End)).Children(func() {
+			kit.Muted(label).FontSize(t.Rem(0.8))
+			kit.Numeric(fmt.Sprintf(o.Format, vs[len(vs)-1])).Bold().ContentTransition(ui.ContentTransition{Numeric: true})
 		})
-		plot(c, label, mc.Axes{Left: ticks}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{Left: ticks}, o.Height, func(area ui.Element) {
 			g := grow(area)
 			bot, top := area.AnimateTo("lo", float32(y.Lo), ui.Snappy), area.AnimateTo("hi", float32(y.Hi), ui.Snappy)
 			xs, ys := make([]float32, len(seen)), make([]float32, len(seen))
@@ -74,9 +81,10 @@ func Streaming(c *ui.Context, label string, vs []float64, o StreamingOptions) ui
 			}
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
-				p.StrokePath(mc.Line(r, xs, ys, mc.CurveMonotone).Trim(0, g), 2, t.Accent)
+				// TODO(mygo 1.0): .Trim is not in 1.0: see docs/ui/migration.md
+				p.StrokePath(mc.Line(r, xs, ys, mc.CurveMonotone).Trim(0, g), 2, s.Palette.Accent)
 				last := len(xs) - 1
-				p.FillPath(new(ui.Path).Circle(mc.X(r, xs[last]), mc.Y(r, ys[last]), t.Space(1.25)), t.Accent)
+				p.FillPath(new(ui.Path).Circle(mc.X(r, xs[last]), mc.Y(r, ys[last]), t.Space(1.25)), s.Palette.Accent)
 			}))
 		})
 	})

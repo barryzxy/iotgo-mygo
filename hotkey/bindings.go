@@ -142,7 +142,8 @@ func (b *Bindings) Conflicts(id, keys string) []string {
 // 所以根视图的派发会被对话框天然挡住；裸键在焦点吃文本时让路，否则输入
 // 框里打 n 就成「新建」了，但功能键不在此列，见 EditsField；未开 Repeat 的
 // 动作不吃自动重复，按住不会抖。
-func (b *Bindings) Dispatch(c *ui.Context) string {
+func (b *Bindings) Dispatch() string {
+	c := ui.Current()
 	fired := ""
 	for _, a := range b.order {
 		keys := b.KeysOf(a.ID)
@@ -153,6 +154,9 @@ func (b *Bindings) Dispatch(c *ui.Context) string {
 		if mods == 0 && c.FocusTakesText() && EditsField(key) {
 			continue
 		}
+		// TODO(mygo 1.0):  (left as it is: the if has an init, an else, or leaves the function)
+		// TODO(mygo 1.0): c.Shortcut(mods, key) is gone: use ui.Shortcut(mods, key, func() { … })
+		// TODO(mygo 1.0): c.Shortcut is gone: use ui.Shortcut(mods, key, func() { … })
 		if c.Shortcut(mods, key) {
 			if !a.Repeat && c.ShortcutRepeated() {
 				continue
@@ -166,8 +170,8 @@ func (b *Bindings) Dispatch(c *ui.Context) string {
 
 // Caps 渲染某个动作当前生效键串的键帽行。空串或未注册的 ID 画不出东西，
 // 返回的是零宽的行，调用方可无条件嵌进自己的布局里。
-func (b *Bindings) Caps(c *ui.Context, id string, p Options) ui.Element {
-	return Caps(c, b.KeysOf(id), p)
+func (b *Bindings) Caps(id string, p Options) ui.Element {
+	return Caps(b.KeysOf(id), p)
 }
 
 // Tip 是动作的 tooltip 文案：「动作名 (Ctrl+S)」。没录键时只给动作名，

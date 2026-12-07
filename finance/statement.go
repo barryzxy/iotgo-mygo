@@ -4,6 +4,7 @@ import (
 	"strconv"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -11,7 +12,8 @@ import (
 type StatementOptions struct{ In, Out, Total string }
 
 // Statement shows a month's rows, money in and out, net.
-func Statement(c *ui.Context, month string, rows []Transaction, currency string, o StatementOptions) ui.Element {
+func Statement(month string, rows []Transaction, currency string, o StatementOptions) ui.Element {
+	c := ui.Current()
 	if month == "" || len(rows) == 0 || currency == "" {
 		panic("finance: Statement needs a month, rows and a currency")
 	}
@@ -34,25 +36,32 @@ func Statement(c *ui.Context, month string, rows []Transaction, currency string,
 		panic("finance: Statement total overflow")
 	}
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		kit.CardHead(c, "file-text", month, func() { kit.Chip(c, strconv.Itoa(len(rows)), t.TextMuted) })
-		ui.Row(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3), t.Space(3), 0, t.Space(3)).Children(func() {
-			fact(c, o.In, moneyText(c, in, currency))
-			fact(c, o.Out, moneyText(c, out, currency))
+		kit.CardHead("file-text", month, func() { kit.Chip(strconv.Itoa(len(rows)), s.Palette.TextMuted) })
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3), t.Space(3), 0, t.Space(3))).Children(func() {
+			fact(o.In, moneyText(in, currency))
+			fact(o.Out, moneyText(out, currency))
 		})
-		list := ui.Column(c).FillWidth().Padding(t.Space(1), t.Space(3))
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(3)))
 		list.Children(func() {
 			for i, row := range rows {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				kit.Stagger(c, list, txRow(c, row, currency), i)
+				kit.Stagger(list, txRow(row, currency), i)
 			}
 		})
-		ui.Row(c).FillWidth().AlignItems(ui.Center).Padding(t.Space(3)).BorderWidth(1, 0, 0, 0).BorderColor(t.Border).
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Padding(t.Space(3)), s.BorderColor(s.Palette.Border), s.BorderWidth(1, 0, 0, 0)).
 			Children(func() {
-				ui.Text(c, o.Total).Bold().Grow(1).MinWidth(0).SingleLine()
-				money(c, total, currency).Bold().FontSize(t.Rem(1.1)).TextColor(changeInk(t, total)).Shrink(0).
+				ui.Text(o.Total).Style(s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				money(total, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)), s.TextColor(changeInk(t, total)), s.NoShrink(true)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 	})

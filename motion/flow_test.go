@@ -11,16 +11,18 @@ import (
 )
 
 func TestRings(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Rings(c, RingsOptions{}).Label("rings") }), 200, 200)
+	tt := ui.NewTester(padded(func() { Rings(RingsOptions{}).Label("rings") }), 200, 200)
 	r := find(t, tt, "rings")
 	moves(t, tt, "rings", func() float32 { return float32(inked(tt, r)) })
-	panics(t, "negative count", func() { render(func(c *ui.Context) { Rings(c, RingsOptions{Count: -1}) }) })
+	panics(t, "negative count", func() { render(func() { Rings(RingsOptions{Count: -1}) }) })
 }
 
 func TestMorph(t *testing.T) {
 	open, changes := false, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Morph(c, "Panel", &open, func() { ui.Text(c, "Inside") }).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if Morph("Panel", &open, func() { ui.Text("Inside") }).Changed() {
 			changes++
 		}
 	}), 400, 300)
@@ -44,8 +46,8 @@ func TestMorph(t *testing.T) {
 
 func TestSharedMove(t *testing.T) {
 	open := -1
-	tt := ui.NewTester(func(c *ui.Context) {
-		SharedMove(c, []string{"Alpha", "Beta"}, &open, func(i int) { ui.Text(c, fmt.Sprint("Details ", i)) }, SharedMoveOptions{})
+	tt := ui.NewTester(func() {
+		SharedMove([]string{"Alpha", "Beta"}, &open, func(i int) { ui.Text(fmt.Sprint("Details ", i)) }, SharedMoveOptions{})
 	}, 400, 300)
 	row := find(t, tt, "Beta")
 	before := baseline()
@@ -65,13 +67,13 @@ func TestSharedMove(t *testing.T) {
 	}
 	cues(t, before, sound.Open, sound.Close)
 	panics(t, "open out of range", func() {
-		render(func(c *ui.Context) { o := 2; SharedMove(c, []string{"a"}, &o, func(int) {}, SharedMoveOptions{}) })
+		render(func() { o := 2; SharedMove([]string{"a"}, &o, func(int) {}, SharedMoveOptions{}) })
 	})
 }
 
 func TestShuffle(t *testing.T) {
 	items := []string{"a", "b", "c", "d", "e"}
-	tt := ui.NewTester(func(c *ui.Context) { Shuffle(c, items, ShuffleOptions{}) }, 300, 400)
+	tt := ui.NewTester(func() { Shuffle(items, ShuffleOptions{}) }, 300, 400)
 	ys := func() []float32 {
 		var out []float32
 		for _, s := range items {
@@ -87,13 +89,13 @@ func TestShuffle(t *testing.T) {
 	if slices.Equal(start, ys()) {
 		t.Error("order did not change")
 	}
-	panics(t, "duplicate", func() { render(func(c *ui.Context) { Shuffle(c, []string{"a", "a"}, ShuffleOptions{}) }) })
+	panics(t, "duplicate", func() { render(func() { Shuffle([]string{"a", "a"}, ShuffleOptions{}) }) })
 }
 
 func TestArriveList(t *testing.T) {
 	items := []string{"b", "c"}
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) { ArriveList(c, items) }, 300, 300)
+	tt := ui.NewTester(func() { ArriveList(items) }, 300, 300)
 	cues(t, before)
 	y0 := find(t, tt, "b").Y
 	items = []string{"a", "b", "c"}
@@ -109,7 +111,7 @@ func TestArriveList(t *testing.T) {
 
 func TestPresence(t *testing.T) {
 	shown := true
-	tt := ui.NewTester(padded(func(c *ui.Context) { Presence(c, shown, func() { ui.Text(c, "Hi") }) }), 200, 200)
+	tt := ui.NewTester(padded(func() { Presence(shown, func() { ui.Text("Hi") }) }), 200, 200)
 	find(t, tt, "Hi")
 	shown = false
 	tt.Frame()
@@ -125,10 +127,10 @@ func TestPresence(t *testing.T) {
 
 func TestExpand(t *testing.T) {
 	n := 1
-	tt := ui.NewTester(func(c *ui.Context) {
-		Expand(c, func() {
+	tt := ui.NewTester(func() {
+		Expand(func() {
 			for i := range n {
-				ui.Text(c, fmt.Sprint("Line ", i))
+				ui.Text(fmt.Sprint("Line ", i))
 			}
 		}).Label("box")
 	}, 300, 300)
@@ -145,8 +147,8 @@ func TestExpand(t *testing.T) {
 
 func TestCrossFade(t *testing.T) {
 	b := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		CrossFade(c, b, func() { dot(c) }, func() { ui.Text(c, "Second") })
+	tt := ui.NewTester(padded(func() {
+		CrossFade(b, func() { dot() }, func() { ui.Text("Second") })
 	}), 200, 200)
 	th := ui.LightTheme()
 	r := find(t, tt, "dot")

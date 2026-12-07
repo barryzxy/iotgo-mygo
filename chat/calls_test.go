@@ -6,13 +6,15 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestCallBanner(t *testing.T) {
 	joined, changed := false, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if CallBanner(c, "Call in progress", &joined, CallBannerOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if CallBanner("Call in progress", &joined, CallBannerOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 200)
@@ -30,13 +32,14 @@ func TestCallBanner(t *testing.T) {
 	if joined || changed != 2 {
 		t.Errorf("joined %v changed %d", joined, changed)
 	}
-	panics(t, "no title", func() { render(func(c *ui.Context) { CallBanner(c, "", &joined, CallBannerOptions{}) }) })
+	panics(t, "no title", func() { render(func() { CallBanner("", &joined, CallBannerOptions{}) }) })
 }
 
 func TestJumpToLatest(t *testing.T) {
 	count, changed := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if JumpToLatest(c, count, JumpToLatestOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if JumpToLatest(count, JumpToLatestOptions{}).Changed() {
 			changed++
 		}
 	}), 400, 200)
@@ -61,14 +64,15 @@ func TestJumpToLatest(t *testing.T) {
 	if !tt.HasText("1 new message") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	panics(t, "negative count", func() { render(func(c *ui.Context) { JumpToLatest(c, -1, JumpToLatestOptions{}) }) })
+	panics(t, "negative count", func() { render(func() { JumpToLatest(-1, JumpToLatestOptions{}) }) })
 }
 
 func TestMessageStatus(t *testing.T) {
 	state := Sending
 	retried, changed := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if MessageStatus(c, state, func() { retried++ }, MessageStatusOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if MessageStatus(state, func() { retried++ }, MessageStatusOptions{}).Changed() {
 			changed++
 		}
 	}), 400, 200)
@@ -87,16 +91,17 @@ func TestMessageStatus(t *testing.T) {
 		t.Errorf("retried %d changed %d", retried, changed)
 	}
 	cues(t, before, sound.Send)
-	panics(t, "nil retry", func() { render(func(c *ui.Context) { MessageStatus(c, Sending, nil, MessageStatusOptions{}) }) })
+	panics(t, "nil retry", func() { render(func() { MessageStatus(Sending, nil, MessageStatusOptions{}) }) })
 	panics(t, "unknown state", func() {
-		render(func(c *ui.Context) { MessageStatus(c, 9, func() {}, MessageStatusOptions{}) })
+		render(func() { MessageStatus(9, func() {}, MessageStatusOptions{}) })
 	})
 }
 
 func TestTranslate(t *testing.T) {
 	shown, changed := false, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Translate(c, "See you at noon", "On se voit à midi", &shown, TranslateOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Translate("See you at noon", "On se voit à midi", &shown, TranslateOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -117,15 +122,15 @@ func TestTranslate(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "empty original", func() {
-		render(func(c *ui.Context) { Translate(c, "", "x", &shown, TranslateOptions{}) })
+		render(func() { Translate("", "x", &shown, TranslateOptions{}) })
 	})
 }
 
 func TestCodeMessage(t *testing.T) {
 	code := "fmt.Println(\"hi\")"
 	copied := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, cp := CodeMessage(c, "go", code, CodeMessageOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, cp := CodeMessage("go", code, CodeMessageOptions{})
 		if cp.Clicked() {
 			copied++
 		}
@@ -137,19 +142,19 @@ func TestCodeMessage(t *testing.T) {
 		t.Errorf("copied %d clipboard %q", copied, tt.Clipboard())
 	}
 	cues(t, before, sound.Pop)
-	panics(t, "no code", func() { render(func(c *ui.Context) { CodeMessage(c, "go", "", CodeMessageOptions{}) }) })
+	panics(t, "no code", func() { render(func() { CodeMessage("go", "", CodeMessageOptions{}) }) })
 }
 
 func TestMarkdownMessage(t *testing.T) {
 	m := Message{Sender: "Ana", Text: "**Bold** and `code`", At: now}
-	tt := ui.NewTester(padded(func(c *ui.Context) { MarkdownMessage(c, m) }), 500, 300)
+	tt := ui.NewTester(padded(func() { MarkdownMessage(m) }), 500, 300)
 	settles(t, tt, "markdown")
 	joined := strings.Join(tt.Texts(), " ")
 	if !strings.Contains(joined, "Bold") || !strings.Contains(joined, "code") {
 		t.Errorf("texts %q", joined)
 	}
-	fenced := ui.NewTester(padded(func(c *ui.Context) {
-		MarkdownMessage(c, Message{Sender: "Ana", Text: "```go\nfmt.Println(1)\n```", At: now})
+	fenced := ui.NewTester(padded(func() {
+		MarkdownMessage(Message{Sender: "Ana", Text: "```go\nfmt.Println(1)\n```", At: now})
 	}), 500, 300)
 	settles(t, fenced, "fenced")
 	recent := baseline()
@@ -158,8 +163,8 @@ func TestMarkdownMessage(t *testing.T) {
 		t.Errorf("clipboard %q", fenced.Clipboard())
 	}
 	cues(t, recent, sound.Pop)
-	linked := ui.NewTester(padded(func(c *ui.Context) {
-		MarkdownMessage(c, Message{Sender: "Ana", Text: "[Read docs](https://example.com/docs)", At: now})
+	linked := ui.NewTester(padded(func() {
+		MarkdownMessage(Message{Sender: "Ana", Text: "[Read docs](https://example.com/docs)", At: now})
 	}), 500, 300)
 	settles(t, linked, "linked")
 	again := baseline()
@@ -170,11 +175,12 @@ func TestMarkdownMessage(t *testing.T) {
 	}
 	cues(t, again, sound.Open)
 	src := "[Jump to target](#target)\n\n" + strings.Repeat("A filler paragraph.\n\n", 20) + "# Target\n"
+	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 	st := ui.ScrollState{}
-	scrolled := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(10).Children(func() {
-			ui.Scroll(c).Height(150).TrackScroll(&st).Children(func() {
-				MarkdownMessage(c, Message{Sender: "Ana", Text: src, At: now})
+	scrolled := ui.NewTester(func() {
+		ui.Column().Style(style.Padding(10)).Children(func() {
+			ui.ScrollView().Style(style.Height(150)).TrackScroll(&st).Children(func() {
+				MarkdownMessage(Message{Sender: "Ana", Text: src, At: now})
 			})
 		})
 	}, 400, 300)
@@ -189,10 +195,10 @@ func TestMarkdownMessage(t *testing.T) {
 	cues(t, third, sound.Open)
 	flat := "[Jump to target](#target)\n\nBeginning.\n\n" + strings.Repeat("A filler paragraph.\n\n", 20) + "# !!!\n\nDestination.\n"
 	st2 := ui.ScrollState{}
-	quiet := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(10).Children(func() {
-			ui.Scroll(c).Height(150).TrackScroll(&st2).Children(func() {
-				MarkdownMessage(c, Message{Sender: "Ana", Text: flat, At: now})
+	quiet := ui.NewTester(func() {
+		ui.Column().Style(style.Padding(10)).Children(func() {
+			ui.ScrollView().Style(style.Height(150)).TrackScroll(&st2).Children(func() {
+				MarkdownMessage(Message{Sender: "Ana", Text: flat, At: now})
 			})
 		})
 	}, 400, 300)
@@ -200,8 +206,8 @@ func TestMarkdownMessage(t *testing.T) {
 	if st2.Y != 0 {
 		t.Errorf("empty slug scrolled without a click: Y %v", st2.Y)
 	}
-	hd := ui.NewTester(padded(func(c *ui.Context) {
-		MarkdownMessage(c, Message{Sender: "Ana", Text: "# See [Read docs](https://example.com/docs)", At: now})
+	hd := ui.NewTester(padded(func() {
+		MarkdownMessage(Message{Sender: "Ana", Text: "# See [Read docs](https://example.com/docs)", At: now})
 	}), 500, 300)
 	settles(t, hd, "heading")
 	fourth := baseline()
@@ -212,10 +218,10 @@ func TestMarkdownMessage(t *testing.T) {
 	cues(t, fourth, sound.Open)
 	dup := "Go [Jump](#target) now.\n\n# Target\n\n" + strings.Repeat("A filler paragraph.\n\n", 30) + "# Target\n"
 	st3 := ui.ScrollState{}
-	dups := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(10).Children(func() {
-			ui.Scroll(c).Height(150).TrackScroll(&st3).Children(func() {
-				MarkdownMessage(c, Message{Sender: "Ana", Text: dup, At: now})
+	dups := ui.NewTester(func() {
+		ui.Column().Style(style.Padding(10)).Children(func() {
+			ui.ScrollView().Style(style.Height(150)).TrackScroll(&st3).Children(func() {
+				MarkdownMessage(Message{Sender: "Ana", Text: dup, At: now})
 			})
 		})
 	}, 400, 300)
@@ -225,13 +231,14 @@ func TestMarkdownMessage(t *testing.T) {
 	if st3.Y != 0 {
 		t.Errorf("duplicate headings jumped past the first: Y %v of %v", st3.Y, st3.MaxY)
 	}
-	panics(t, "bad message", func() { render(func(c *ui.Context) { MarkdownMessage(c, Message{Sender: "a"}) }) })
+	panics(t, "bad message", func() { render(func() { MarkdownMessage(Message{Sender: "a"}) }) })
 }
 
 func TestHoldToRecord(t *testing.T) {
 	recording, changed, cancelled := false, 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root := HoldToRecord(c, "Voice note", &recording, func() { cancelled++ }, HoldToRecordOptions{})
+	tt := ui.NewTester(padded(func() {
+		root := HoldToRecord("Voice note", &recording, func() { cancelled++ }, HoldToRecordOptions{})
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if root.Changed() {
 			changed++
 		}
@@ -277,14 +284,14 @@ func TestHoldToRecord(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle, sound.Toggle, sound.Toggle, sound.Close, sound.Toggle, sound.Close)
 	panics(t, "nil cancel", func() {
-		render(func(c *ui.Context) { HoldToRecord(c, "x", &recording, nil, HoldToRecordOptions{}) })
+		render(func() { HoldToRecord("x", &recording, nil, HoldToRecordOptions{}) })
 	})
 }
 
 func TestChatHeader(t *testing.T) {
 	voice, video, changed := 0, 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, v, d := ChatHeader(c, "Ana Reyes", "Online", nil, ChatHeaderOptions{})
+	tt := ui.NewTester(padded(func() {
+		root, v, d := ChatHeader("Ana Reyes", "Online", nil, ChatHeaderOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -307,7 +314,7 @@ func TestChatHeader(t *testing.T) {
 	}
 	cues(t, before, sound.Tap, sound.Tap)
 	panics(t, "no status", func() {
-		render(func(c *ui.Context) { ChatHeader(c, "Ana", "", nil, ChatHeaderOptions{}) })
+		render(func() { ChatHeader("Ana", "", nil, ChatHeaderOptions{}) })
 	})
 }
 
@@ -316,8 +323,8 @@ func TestChatWindow(t *testing.T) {
 	var sent []string
 	changed := 0
 	voice, attach := 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		root, _, v, _, at := ChatWindow(c, "Ana Reyes", "Online", list, func(s string) { sent = append(sent, s) }, ChatWindowOptions{Height: 300})
+	tt := ui.NewTester(func() {
+		root, _, v, _, at := ChatWindow("Ana Reyes", "Online", list, func(s string) { sent = append(sent, s) }, ChatWindowOptions{Height: 300})
 		if root.Changed() {
 			changed++
 		}
@@ -352,6 +359,6 @@ func TestChatWindow(t *testing.T) {
 	}
 	cues(t, again, sound.Tap, sound.Tap)
 	panics(t, "nil send", func() {
-		render(func(c *ui.Context) { ChatWindow(c, "Ana", "Online", list, nil, ChatWindowOptions{}) })
+		render(func() { ChatWindow("Ana", "Online", list, nil, ChatWindowOptions{}) })
 	})
 }

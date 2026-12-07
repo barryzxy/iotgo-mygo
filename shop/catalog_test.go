@@ -11,7 +11,7 @@ import (
 )
 
 func TestReviews(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Reviews(c, testReviews(), ReviewsOptions{}) }), 500, 450)
+	tt := ui.NewTester(padded(func() { Reviews(testReviews(), ReviewsOptions{}) }), 500, 450)
 	settles(t, tt)
 	if !tt.HasText("4.0") || !tt.HasText("2 reviews") || !tt.HasText("Great") {
 		t.Errorf("texts %q", tt.Texts())
@@ -20,8 +20,8 @@ func TestReviews(t *testing.T) {
 
 func TestReviewCard(t *testing.T) {
 	helpful := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ReviewCard(c, testReviews()[0], &helpful, ReviewCardOptions{})
+	tt := ui.NewTester(padded(func() {
+		ReviewCard(testReviews()[0], &helpful, ReviewCardOptions{})
 	}), 500, 250)
 	settles(t, tt)
 	before := baseline()
@@ -36,8 +36,8 @@ func TestReviewCardOverflow(t *testing.T) {
 	helpful := false
 	review := testReviews()[0]
 	review.Helpful = math.MaxInt
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ReviewCard(c, review, &helpful, ReviewCardOptions{})
+	tt := ui.NewTester(padded(func() {
+		ReviewCard(review, &helpful, ReviewCardOptions{})
 	}), 500, 250)
 	settles(t, tt)
 	click(t, tt, fmt.Sprintf("Helpful (%d)", math.MaxInt))
@@ -48,7 +48,7 @@ func TestReviewCardOverflow(t *testing.T) {
 
 func TestWishlist(t *testing.T) {
 	saved := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { Wishlist(c, testProduct(), "USD", &saved, WishlistOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Wishlist(testProduct(), "USD", &saved, WishlistOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Save")
@@ -62,7 +62,7 @@ func TestCompare(t *testing.T) {
 	products := []Product{testProduct(), testProduct()}
 	products[1].Name = "Floor lamp"
 	specs := []CompareSpec{{Name: "Material", Values: []string{"Wood", "Metal"}}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Compare(c, products, specs, "USD") }), 500, 300)
+	tt := ui.NewTester(padded(func() { Compare(products, specs, "USD") }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("Floor lamp") || !tt.HasText("Metal") {
 		t.Errorf("texts %q", tt.Texts())
@@ -73,7 +73,7 @@ func TestCategories(t *testing.T) {
 	selected := -1
 	p := testProduct()
 	categories := []Category{{Name: "Lighting", Image: p.Image}, {Name: "Desks", Image: p.Image}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Categories(c, categories, &selected, CategoriesOptions{}) }), 500, 350)
+	tt := ui.NewTester(padded(func() { Categories(categories, &selected, CategoriesOptions{}) }), 500, 350)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Desks")
@@ -86,8 +86,8 @@ func TestCategories(t *testing.T) {
 func TestShopFilters(t *testing.T) {
 	low, high, rating := 0.0, 1000.0, 0
 	chosen := []bool{false, false}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ShopFilters(c, &low, &high, []string{"A", "B"}, &chosen, &rating, ShopFiltersOptions{})
+	tt := ui.NewTester(padded(func() {
+		ShopFilters(&low, &high, []string{"A", "B"}, &chosen, &rating, ShopFiltersOptions{})
 	}), 500, 400)
 	settles(t, tt)
 	before := baseline()
@@ -102,8 +102,8 @@ func TestShopFilters(t *testing.T) {
 func TestShopFiltersRatingVisible(t *testing.T) {
 	low, high, rating := 0.0, 1000.0, 1
 	chosen := []bool{false}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ShopFilters(c, &low, &high, []string{"A"}, &chosen, &rating, ShopFiltersOptions{})
+	tt := ui.NewTester(padded(func() {
+		ShopFilters(&low, &high, []string{"A"}, &chosen, &rating, ShopFiltersOptions{})
 	}), 500, 400)
 	settles(t, tt)
 	before := bytes.Clone(tt.Image().Pix)
@@ -118,8 +118,8 @@ func TestShopFiltersRatingVisible(t *testing.T) {
 func TestShopFiltersCopy(t *testing.T) {
 	low, high, rating := 0.0, 1000.0, 0
 	chosen := []bool{false}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ShopFilters(c, &low, &high, []string{"A"}, &chosen, &rating, ShopFiltersOptions{Stars: "%d stars minimum"})
+	tt := ui.NewTester(padded(func() {
+		ShopFilters(&low, &high, []string{"A"}, &chosen, &rating, ShopFiltersOptions{Stars: "%d stars minimum"})
 	}), 500, 400)
 	if !tt.HasText("4 stars minimum") {
 		t.Errorf("custom rating label %q", tt.Texts())
@@ -128,8 +128,8 @@ func TestShopFiltersCopy(t *testing.T) {
 
 func TestSortBar(t *testing.T) {
 	sort := "Featured"
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		SortBar(c, 2, &sort, []string{"Featured", "Price"}, SortBarOptions{})
+	tt := ui.NewTester(padded(func() {
+		SortBar(2, &sort, []string{"Featured", "Price"}, SortBarOptions{})
 	}), 500, 180)
 	settles(t, tt)
 	before := baseline()

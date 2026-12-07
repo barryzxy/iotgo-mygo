@@ -15,8 +15,8 @@ func TestPinnedTable(t *testing.T) {
 	for i := range 6 {
 		cols = append(cols, Column{Title: fmt.Sprintf("C%d", i), Width: 120})
 	}
-	tt := ui.NewTester(func(c *ui.Context) {
-		PinnedTable(c, "Wide", cols, 3, func(r, col int) { ui.Text(c, fmt.Sprintf("r%dc%d", r, col)) })
+	tt := ui.NewTester(func() {
+		PinnedTable("Wide", cols, 3, func(r, col int) { ui.Textf("r%dc%d", r, col) })
 	}, 400, 300)
 	pin, far := find(t, tt, "r1c0"), find(t, tt, "r1c1")
 	tt.Scroll(far.X, far.Y, 300, 0)
@@ -31,14 +31,14 @@ func TestPinnedTable(t *testing.T) {
 		t.Errorf("row 2 misaligned: %v and %v", a.Y, b.Y)
 	}
 	panics(t, "unsized", func() {
-		render(func(c *ui.Context) { PinnedTable(c, "x", []Column{{Title: "a"}, {Title: "b"}}, 1, func(int, int) {}) })
+		render(func() { PinnedTable("x", []Column{{Title: "a"}, {Title: "b"}}, 1, func(int, int) {}) })
 	})
 }
 
 func TestTotalsRow(t *testing.T) {
 	sums := []int64{10, 7}
-	tt := ui.NewTester(func(c *ui.Context) {
-		TotalsRow(c, "Totals", []Column{{Title: "Item"}, {Title: "Qty"}, {Title: "Cost"}}, sums, TotalsRowOptions{})
+	tt := ui.NewTester(func() {
+		TotalsRow("Totals", []Column{{Title: "Item"}, {Title: "Qty"}, {Title: "Cost"}}, sums, TotalsRowOptions{})
 	}, 500, 100)
 	if !tt.HasText("Total") || !tt.HasText("10") {
 		t.Fatalf("shows %q", tt.Texts())
@@ -50,15 +50,15 @@ func TestTotalsRow(t *testing.T) {
 	}
 	settles(t, tt, "roll")
 	panics(t, "count", func() {
-		render(func(c *ui.Context) { TotalsRow(c, "x", []Column{{Title: "a"}}, []int64{1}, TotalsRowOptions{}) })
+		render(func() { TotalsRow("x", []Column{{Title: "a"}}, []int64{1}, TotalsRowOptions{}) })
 	})
 }
 
 func TestHeatTable(t *testing.T) {
 	th := ui.LightTheme()
 	values := [][]float64{{0, 10}}
-	tt := ui.NewTester(func(c *ui.Context) {
-		HeatTable(c, "Load", []string{"Mon"}, []string{"AM", "PM"}, values, HeatTableOptions{})
+	tt := ui.NewTester(func() {
+		HeatTable("Load", []string{"Mon"}, []string{"AM", "PM"}, values, HeatTableOptions{})
 	}, 500, 200)
 	settles(t, tt, "heat")
 	am, pm := find(t, tt, "Mon, AM"), find(t, tt, "Mon, PM")
@@ -76,16 +76,17 @@ func TestHeatTable(t *testing.T) {
 		t.Error("AM did not heat")
 	}
 	panics(t, "NaN", func() {
-		render(func(c *ui.Context) {
-			HeatTable(c, "x", []string{"a"}, []string{"b"}, [][]float64{{math.NaN()}}, HeatTableOptions{})
+		render(func() {
+			HeatTable("x", []string{"a"}, []string{"b"}, [][]float64{{math.NaN()}}, HeatTableOptions{})
 		})
 	})
 }
 
 func TestMatrix(t *testing.T) {
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var marks ui.Selection[[2]int]
-	tt := ui.NewTester(func(c *ui.Context) {
-		Matrix(c, "Access", []string{"Ada", "Grace"}, []string{"Read", "Write"}, &marks, MatrixOptions{})
+	tt := ui.NewTester(func() {
+		Matrix("Access", []string{"Ada", "Grace"}, []string{"Read", "Write"}, &marks, MatrixOptions{})
 	}, 500, 300)
 	before := baseline()
 	click(t, tt, "Grace, Write")
@@ -101,8 +102,8 @@ func TestMatrix(t *testing.T) {
 
 func TestPaginated(t *testing.T) {
 	page := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		Paginated(c, "People", who, 25, func(r, col int) { ui.Text(c, fmt.Sprintf("p%d-%d", r, col)) }, &page, PaginatedOptions{})
+	tt := ui.NewTester(func() {
+		Paginated("People", who, 25, func(r, col int) { ui.Textf("p%d-%d", r, col) }, &page, PaginatedOptions{})
 	}, 500, 600)
 	if !tt.HasText("p9-0") || tt.HasText("p10-0") || !tt.HasText("Page 1 of 3") {
 		t.Fatalf("page 1 %q", tt.Texts())
@@ -126,15 +127,15 @@ func TestPaginated(t *testing.T) {
 	}
 	cues(t, before, sound.Tick, sound.Tick)
 	panics(t, "page", func() {
-		render(func(c *ui.Context) { p := 3; Paginated(c, "x", who, 25, func(int, int) {}, &p, PaginatedOptions{}) })
+		render(func() { p := 3; Paginated("x", who, 25, func(int, int) {}, &p, PaginatedOptions{}) })
 	})
 }
 
 func TestDiffListAndInventory(t *testing.T) {
 	th := ui.LightTheme()
-	tt := ui.NewTester(func(c *ui.Context) {
-		DiffList(c, "Changes", []DiffItem{{ChangeAdded, "logo.svg"}, {ChangeRemoved, "old.png"}}, DiffListOptions{})
-		Inventory(c, "Stock", []Stock{{"A-1", "Bolts", 2, 100}, {"A-2", "Nuts", 90, 100}}, InventoryOptions{})
+	tt := ui.NewTester(func() {
+		DiffList("Changes", []DiffItem{{ChangeAdded, "logo.svg"}, {ChangeRemoved, "old.png"}}, DiffListOptions{})
+		Inventory("Stock", []Stock{{"A-1", "Bolts", 2, 100}, {"A-2", "Nuts", 90, 100}}, InventoryOptions{})
 	}, 700, 400)
 	settles(t, tt, "lists")
 	if !tt.HasText("logo.svg") || !tt.HasText("2 / 100") {
@@ -148,9 +149,9 @@ func TestDiffListAndInventory(t *testing.T) {
 		t.Error("stock bars are not colored by level")
 	}
 	panics(t, "over", func() {
-		render(func(c *ui.Context) { Inventory(c, "x", []Stock{{"a", "b", 5, 4}}, InventoryOptions{}) })
+		render(func() { Inventory("x", []Stock{{"a", "b", 5, 4}}, InventoryOptions{}) })
 	})
 	panics(t, "kind", func() {
-		render(func(c *ui.Context) { DiffList(c, "x", []DiffItem{{9, "a"}}, DiffListOptions{}) })
+		render(func() { DiffList("x", []DiffItem{{9, "a"}}, DiffListOptions{}) })
 	})
 }

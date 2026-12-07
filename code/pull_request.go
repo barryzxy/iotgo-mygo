@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -65,7 +66,8 @@ type PullRequestOptions struct {
 }
 
 // PullRequest is a title, status, branches, checks and reviewers card.
-func PullRequest(c *ui.Context, pr PR, o PullRequestOptions) ui.Element {
+func PullRequest(pr PR, o PullRequestOptions) ui.Element {
+	c := ui.Current()
 	if pr.Title == "" || pr.Author == "" || pr.Head == "" || pr.Base == "" || pr.Number < 1 || pr.State >= prStateCount ||
 		pr.Added < 0 || pr.Removed < 0 {
 		panic(fmt.Sprintf("code: PullRequest %q needs a number, author, branches, a known state and counts", pr.Title))
@@ -83,68 +85,83 @@ func PullRequest(c *ui.Context, pr PR, o PullRequestOptions) ui.Element {
 	def(&o.Closed, "Closed")
 	def(&o.Passing, "%d of %d passing")
 	t := c.Theme()
-	name, glyph, ink := o.Open, "git-pull-request", t.Success
+	name, glyph, ink := o.Open, "git-pull-request", style.Palette.Success
 	switch pr.State {
 	case PRMerged:
-		name, glyph, ink = o.Merged, "git-merge", t.Accent
+		name, glyph, ink = o.Merged, "git-merge", style.Palette.Accent
 	case PRClosed:
-		name, glyph, ink = o.Closed, "git-pull-request-closed", t.Danger
+		name, glyph, ink = o.Closed, "git-pull-request-closed", style.Palette.Danger
 	}
-	root := kit.Card(c).FillWidth().Label(pr.Title)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Label(pr.Title)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2.5)).Padding(t.Space(3)).Children(func() {
-			ui.Box(c).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999).Background(ink.Alpha(0.12)).TextColor(ink).
-				Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(1)).Children(func() {
-				ui.Row(c).FillWidth().Gap(t.Space(2)).Children(func() {
-					ui.Text(c, pr.Title).Bold().Grow(1).MinWidth(0).Wrap()
-					kit.Muted(c, "#"+strconv.Itoa(pr.Number)).Shrink(0)
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Padding(t.Space(3))).Children(func() {
+			// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).
+				Children(func() { ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(1))).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
+					ui.Text(pr.Title).Style(style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0))
+					kit.Muted("#" + strconv.Itoa(pr.Number)).Shrink(0)
 				})
-				ui.Row(c).Wrap().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					kit.Muted(c, pr.Author).FontSize(t.Rem(0.8)).Shrink(0)
-					branchChip(c, pr.Head)
-					ui.Icon(c, icon.Must("arrow-right")).Size(12, 12).TextColor(t.TextMuted)
-					branchChip(c, pr.Base)
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Wrap(true), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
+					kit.Muted(pr.Author).FontSize(t.Rem(0.8)).Shrink(0)
+					branchChip(pr.Head)
+					ui.Icon(icon.Must("arrow-right")).Size(12, 12).Style(style.TextColor(style.Palette.TextMuted))
+					branchChip(pr.Base)
 				})
 			})
-			kit.Chip(c, name, ink)
+			kit.Chip(name, ink)
 		})
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Background(t.Surface).
-			BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(2), t.Space(3)), style.Background(style.Palette.Surface), style.BorderColor(style.Palette.
+			Border), style.BorderWidth(1, 0, 0, 0)).Children(func() {
 			if len(pr.Checks) > 0 {
-				checkTally(c, pr.Checks, o.Passing)
+				checkTally(pr.Checks, o.Passing)
 			}
-			ui.Box(c).Grow(1)
-			kit.Numeric(c, "+"+strconv.Itoa(pr.Added)).FontSize(t.Rem(0.75)).Bold().TextColor(t.Success).Shrink(0)
-			kit.Numeric(c, "−"+strconv.Itoa(pr.Removed)).FontSize(t.Rem(0.75)).Bold().TextColor(t.Danger).Shrink(0)
+			ui.Box().Style(style.Grow(1))
+			kit.Numeric("+" + strconv.Itoa(pr.Added)).FontSize(t.Rem(0.75)).Bold().TextColor(style.Palette.Success).Shrink(0)
+			kit.Numeric("−" + strconv.Itoa(pr.Removed)).FontSize(t.Rem(0.75)).Bold().TextColor(style.Palette.Danger).Shrink(0)
 			if len(pr.Reviewers) > 0 {
-				display.AvatarGroup(c, pr.Reviewers, display.AvatarGroupOptions{})
+				display.AvatarGroup(pr.Reviewers, display.AvatarGroupOptions{})
 			}
 		})
 	})
 }
 
 // branchChip is a branch name in a mono pill.
-func branchChip(c *ui.Context, name string) {
+func branchChip(name string) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Text(c, name).Font("monospace").FontSize(t.Rem(0.75)).TextColor(t.Accent).Shrink(0).
-		Padding(0, t.Space(1.5)).Radius(t.Radius).Background(t.Accent.Alpha(0.1))
+	// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Background(style.Palette.Accent.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Text(name).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.TextColor(style.Palette.Accent), style.NoShrink(true), style.Padding(0, t.Space(1.5)), style.Radius(t.Radius), style.Background(style.Palette.
+		Accent.Alpha(0.1)))
 }
 
 // checkTally is a state bar and passing count; pending pulses.
-func checkTally(c *ui.Context, checks []Check, format string) {
+func checkTally(checks []Check, format string) {
+	c := ui.Current()
 	t := c.Theme()
 	var n [checkStateCount]int
 	for _, k := range checks {
 		n[k.State]++
 	}
-	bar := ui.Box(c).Size(t.Space(20), t.Space(1.5)).Shrink(0).Radius(999).Background(t.Border)
+	bar := ui.Box().Size(t.Space(20), t.Space(1.5)).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.Border))
 	pulse := float32(1)
 	if n[CheckPending] > 0 {
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 		pulse = 0.45 + 0.55*float32(1-2*abs(bar.Loop("pulse", 1200*time.Millisecond, ui.Linear)-0.5))
 	}
-	inks := [checkStateCount]ui.Color{CheckPending: t.Warning.Alpha(pulse), CheckPass: t.Success, CheckFail: t.Danger}
+	inks := [checkStateCount]style.Color{CheckPending: style.Palette.Warning.Alpha(pulse), CheckPass: style.Palette.Success, CheckFail: style.Palette.Danger}
 	bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 		x := r.X
 		for _, s := range []CheckState{CheckPass, CheckFail, CheckPending} {
@@ -154,5 +171,5 @@ func checkTally(c *ui.Context, checks []Check, format string) {
 			}
 		}
 	}))
-	kit.Muted(c, fmt.Sprintf(format, n[CheckPass], len(checks))).FontSize(t.Rem(0.75)).Shrink(0)
+	kit.Muted(fmt.Sprintf(format, n[CheckPass], len(checks))).FontSize(t.Rem(0.75)).Shrink(0)
 }

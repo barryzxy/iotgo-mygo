@@ -6,6 +6,7 @@ import (
 	"strconv"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type FPSOptions struct {
 }
 
 // FPS shows the frame rate with its recent history.
-func FPS(c *ui.Context, history []float64, o FPSOptions) ui.Element {
+func FPS(history []float64, o FPSOptions) ui.Element {
+	c := ui.Current()
 	_, hi := bounds("FPS", history)
 	for _, v := range history {
 		if v < 0 {
@@ -32,14 +34,14 @@ func FPS(c *ui.Context, history []float64, o FPSOptions) ui.Element {
 	def(&o.Unit, "fps")
 	def(&o.Low, "%d dropped")
 	t := c.Theme()
-	ink := func(v float64) ui.Color {
+	ink := func(v float64) s.Color {
 		switch {
 		case v >= o.Target*0.9:
-			return t.Success
+			return s.Palette.Success
 		case v >= o.Target*0.5:
-			return t.Warning
+			return s.Palette.Warning
 		}
-		return t.Danger
+		return s.Palette.Danger
 	}
 	now := history[len(history)-1]
 	dropped := 0
@@ -50,18 +52,21 @@ func FPS(c *ui.Context, history []float64, o FPSOptions) ui.Element {
 	}
 	// Divide before the headroom factor so it cannot overflow.
 	frac := func(v float64) float32 { return float32(v / max(hi, o.Target) / 1.15) }
-	root := card(c).Row().Gap(t.Space(4)).AlignItems(ui.Center).Padding(t.Space(4)).Role(ui.RoleStatus)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(4)), s.Align(s.Center), s.Padding(t.Space(4))).Role(ui.RoleStatus)
 	root.Children(func() {
-		ui.Column(c).Shrink(0).Children(func() {
-			n := kit.Numeric(c, strconv.FormatFloat(math.Round(now), 'g', 4, 64)).FontSize(t.Rem(2)).Bold().Shrink(0).
+		ui.Column().Style(s.NoShrink(true)).Children(func() {
+			n := kit.Numeric(strconv.FormatFloat(math.Round(now), 'g', 4, 64)).FontSize(t.Rem(2)).Bold().Shrink(0).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 			n.TextColor(n.AnimateColor("ink", ink(now), ui.Snappy))
-			kit.Muted(c, o.Unit).FontSize(t.Rem(0.75)).Bold()
+			kit.Muted(o.Unit).FontSize(t.Rem(0.75)).Bold()
 			if dropped > 0 {
-				kit.Chip(c, fmt.Sprintf(o.Low, dropped), t.Warning).Margin(t.Space(1), 0, 0, 0)
+				kit.Chip(fmt.Sprintf(o.Low, dropped), s.Palette.Warning).Margin(t.Space(1), 0, 0, 0)
 			}
 		})
-		chart := ui.Box(c).Grow(1).MinWidth(0).Height(t.Space(18))
+		// TODO(mygo 1.0): .Height(t.Space(18)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		chart := ui.Box().Style(s.Grow(1), s.MinWidth(0), s.Height(t.Space(18)))
 		chart.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			n := len(history)
 			w := r.W / float32(n)
@@ -71,7 +76,7 @@ func FPS(c *ui.Context, history []float64, o FPSOptions) ui.Element {
 				p.Fill(ui.Rect{X: r.X + float32(i)*w + gap/2, Y: r.Y + r.H - h, W: w - gap, H: h}, ink(v).Alpha(0.75), t.Space(0.5))
 			}
 			ty := r.Y + r.H - r.H*frac(o.Target)
-			p.Line(r.X, ty, r.X+r.W, ty, 1, t.TextMuted.Alpha(0.5))
+			p.Line(r.X, ty, r.X+r.W, ty, 1, s.Palette.TextMuted.Alpha(0.5))
 		}))
 	})
 	return root

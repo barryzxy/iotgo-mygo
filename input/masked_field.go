@@ -3,6 +3,7 @@ package input
 import (
 	"strings"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,8 @@ type MaskedFieldOptions struct {
 }
 
 // MaskedField fills a mask such as ###-##-####.
-func MaskedField(c *ui.Context, label string, value *string, mask string, o MaskedFieldOptions) ui.Element {
+func MaskedField(label string, value *string, mask string, o MaskedFieldOptions) ui.Element {
+	c := ui.Current()
 	if value == nil || !strings.Contains(mask, "#") {
 		panic("input: MaskedField needs a value and digit slots")
 	}
@@ -24,10 +26,12 @@ func MaskedField(c *ui.Context, label string, value *string, mask string, o Mask
 		o.Placeholder = mask
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	return root.Children(func() {
-		ui.Text(c, o.Label).FontWeight(500)
-		in := ui.TextInput(c, value).FillWidth().Placeholder(o.Placeholder).Padding(t.Space(2), t.Space(3)).Radius(t.Radius).Background(t.Background).Border(1, t.Border)
+		ui.Text(o.Label).Style(s.FontWeight(500))
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		in := ui.TextInput(value).Placeholder(o.Placeholder).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		if changed(root, in) {
 			*value = applyDigitMask(*value, mask)
 		}

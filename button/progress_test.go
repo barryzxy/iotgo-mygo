@@ -10,10 +10,11 @@ import (
 
 func TestDownloadButton(t *testing.T) {
 	progress, clicks := 0.0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if DownloadButton(c, "Download", progress).Clicked() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		DownloadButton("Download", progress).OnClick(func() {
 			clicks++
-		}
+		})
 	}, 300, 200)
 	before := baseline()
 	if err := tt.Click("Download"); err != nil {
@@ -32,14 +33,14 @@ func TestDownloadButton(t *testing.T) {
 		t.Error("completion did not play Success")
 	}
 	panics(t, "Download progress", func() {
-		ui.Render(func(c *ui.Context) { DownloadButton(c, "Download", math.NaN()) }, 10, 10, 1)
+		ui.Render(func() { DownloadButton("Download", math.NaN()) }, 10, 10, 1)
 	})
 }
 
 func TestUploadButton(t *testing.T) {
 	path := ""
 	progress := 0.0
-	tt := ui.NewTester(func(c *ui.Context) { UploadButton(c, "Upload", &path, progress) }, 300, 200)
+	tt := ui.NewTester(func() { UploadButton("Upload", &path, progress) }, 300, 200)
 	before := baseline()
 	progress = 1
 	tt.Frame()
@@ -47,12 +48,12 @@ func TestUploadButton(t *testing.T) {
 	if !appended(before, sound.Success) {
 		t.Error("completion did not play Success")
 	}
-	panics(t, "Upload path", func() { ui.Render(func(c *ui.Context) { UploadButton(c, "Upload", nil, 0) }, 10, 10, 1) })
+	panics(t, "Upload path", func() { ui.Render(func() { UploadButton("Upload", nil, 0) }, 10, 10, 1) })
 }
 
 func TestSubmitButton(t *testing.T) {
 	state := SubmitIdle
-	tt := ui.NewTester(func(c *ui.Context) { SubmitButton(c, "Submit", state) }, 300, 200)
+	tt := ui.NewTester(func() { SubmitButton("Submit", state) }, 300, 200)
 	before := baseline()
 	state = SubmitSuccess
 	tt.Frame()
@@ -71,5 +72,5 @@ func TestSubmitButton(t *testing.T) {
 	if err := tt.Click("Submit"); err != nil {
 		t.Fatal(err)
 	}
-	panics(t, "Submit state", func() { ui.Render(func(c *ui.Context) { SubmitButton(c, "Submit", SubmitState(9)) }, 10, 10, 1) })
+	panics(t, "Submit state", func() { ui.Render(func() { SubmitButton("Submit", SubmitState(9)) }, 10, 10, 1) })
 }

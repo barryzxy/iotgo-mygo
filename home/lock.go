@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type LockOptions struct {
 }
 
 // Lock locks and unlocks after a held press; cue Success.
-func Lock(c *ui.Context, name string, locked *bool, o LockOptions) ui.Element {
+func Lock(name string, locked *bool, o LockOptions) ui.Element {
+	c := ui.Current()
 	if o.Hold == 0 {
 		o.Hold = 600 * time.Millisecond
 	}
@@ -31,20 +33,25 @@ func Lock(c *ui.Context, name string, locked *bool, o LockOptions) ui.Element {
 	def(&o.HoldLock, "Hold to lock")
 	def(&o.HoldOpen, "Hold to unlock")
 	t := c.Theme()
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(5), t.Space(4)).AlignItems(ui.Center).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(5), t.Space(4)), s.Align(s.Center)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	since := ui.Local(root, "since", func() time.Time { return time.Time{} })
 	presses := ui.Local(root, "presses", func() int { return 0 })
 	held := ui.Local(root, "held", func() bool { return false })
 	done := ui.Local(root, "done", func() bool { return false })
 	root.Children(func() {
-		ui.Text(c, name).FontSize(t.Rem(0.92)).Bold().Shrink(0)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.92)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(name).Style(s.FontSize(t.Rem(0.92)), s.FontWeight(s.Bold), s.NoShrink(true))
 		label := o.Unlock
 		if !*locked {
 			label = o.Lock
 		}
 		size := t.Space(22)
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("lock")
-		b := kit.Press(ui.ButtonBase(c).Label(fmt.Sprintf(label, name)).Size(size, size).Shrink(0).Center().Radius(999))
+		b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(label, name)).Size(size, size).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
 		now := c.Now()
 		// Dragged's ok holds for the whole press, inside or out.
 		_, _, down := b.Dragged()
@@ -59,6 +66,7 @@ func Lock(c *ui.Context, name string, locked *bool, o LockOptions) ui.Element {
 		}
 		if pressed && !*done {
 			if left := o.Hold - now.Sub(*since); left > 0 {
+				// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 				c.After(left + time.Millisecond)
 			} else {
 				*locked, *done = !*locked, true
@@ -67,10 +75,10 @@ func Lock(c *ui.Context, name string, locked *bool, o LockOptions) ui.Element {
 				kit.Log("Lock", "turned", "locked", *locked)
 			}
 		}
-		ink := t.Success
+		ink := s.Palette.Success
 		mark := "lock"
 		if !*locked {
-			ink, mark = t.Warning, "lock-open"
+			ink, mark = s.Palette.Warning, "lock-open"
 		}
 		frames := []ui.Keyframe{{Value: 0}, {At: 200 * time.Millisecond, Value: 0, Ease: ui.EaseOut}}
 		run := ui.KeyframeOptions{Run: uint64(2**presses + 1)}
@@ -91,16 +99,20 @@ func Lock(c *ui.Context, name string, locked *bool, o LockOptions) ui.Element {
 		}))
 		b.Children(func() {
 			c.Key(mark)
-			kit.Arrive(glyph(c, mark, size*0.36), ui.Pose{Scale: 0.5, Rotate: -20, Fade: 1}, 0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(glyph(mark, size*0.36), s.Transform{Scale: 0.5, Rotate: -20}, 0)
 		})
 		state, hint := o.Locked, o.HoldOpen
 		if !*locked {
 			state, hint = o.Unlocked, o.HoldLock
 		}
-		ui.Column(c).AlignItems(ui.Center).Gap(t.Space(0.5)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Align(s.Center), s.Gap(t.Space(0.5))).Children(func() {
 			c.Key(state)
-			kit.Arrive(ui.Text(c, state).FontSize(t.Rem(1)).Bold().TextColor(ink).Shrink(0), ui.Pose{Y: t.Space(1), Fade: 1}, 0)
-			kit.Muted(c, hint).FontSize(t.Rem(0.72)).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(ui.Text(state).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true)), s.Transform{Y: t.Space(1)}, 0)
+			kit.Muted(hint).FontSize(t.Rem(0.72)).Shrink(0)
 		})
 	})
 	return root

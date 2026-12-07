@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,8 @@ import (
 type ScheduleSendOptions struct{ Label, DateFormat string }
 
 // ScheduleSend selects send-later choices; cue Select.
-func ScheduleSend(c *ui.Context, choice *time.Time, options []time.Time, o ScheduleSendOptions) ui.Element {
+func ScheduleSend(choice *time.Time, options []time.Time, o ScheduleSendOptions) ui.Element {
+	c := ui.Current()
 	if choice == nil || len(options) == 0 {
 		panic("schedule: ScheduleSend needs choices")
 	}
@@ -30,31 +32,37 @@ func ScheduleSend(c *ui.Context, choice *time.Time, options []time.Time, o Sched
 	def(&o.Label, "Schedule send")
 	def(&o.DateFormat, "Jan 02 15:04")
 	t := c.Theme()
-	root := card(c)
+	root := card()
 	root.Children(func() {
-		kit.CardHead(c, "send", o.Label, nil)
-		list := ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(t.Space(2))
+		kit.CardHead("send", o.Label, nil)
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(t.Space(2)))
 		list.Children(func() {
 			for i, option := range options {
 				text, on := option.Format(o.DateFormat), choice.Equal(option)
-				name, ink := "moon", t.Accent
+				name, ink := "moon", s.Palette.Accent
 				switch h := option.Hour(); {
 				case h < 12:
-					name, ink = "sunrise", t.Warning
+					name, ink = "sunrise", s.Palette.Warning
 				case h < 18:
-					name, ink = "sun", t.Warning
+					name, ink = "sun", s.Palette.Warning
 				}
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(instant(option))
-				b := kit.Press(ui.ButtonBase(c).Label(text).FillWidth().AlignItems(ui.Stretch).Padding(t.Space(1.5), t.Space(2)).
-					Radius(t.Radius).Checked(on))
-				b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(0.7*unit(b.Hovered())).Mix(t.Accent.Alpha(0.12), unit(on)), ui.Snappy))
-				kit.Stagger(c, list, b, i).Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-						tile(c, name, ink)
-						ui.Text(c, text).FontSize(t.Rem(0.85)).Bold().Grow(1).MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(text).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(on))
+				b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.7*unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
+				kit.Stagger(list, b, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+						tile(name, ink)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(text).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 						if on {
 							c.Key("check")
-							kit.Arrive(glyph(c, "circle-check", 16).TextColor(t.Accent), ui.Pose{Scale: 0.4, Fade: 1}, 0)
+							// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+							kit.Arrive(glyph("circle-check", 16).Style(s.TextColor(s.Palette.Accent)), s.Transform{Scale: 0.4}, 0)
 						}
 					})
 				})

@@ -15,13 +15,13 @@ func TestTrashTellsFoldersApart(t *testing.T) {
 		{Name: "report.pdf", Size: 2, Modified: at, Path: "Marketing"},
 	}
 	restored := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) { Trash(c, "Trash", items, &restored, TrashOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { Trash("Trash", items, &restored, TrashOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("Finance") || !tt.HasText("Marketing") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 	panics(t, func() {
-		ui.Render(func(c *ui.Context) { Trash(c, "x", []FileItem{items[0], items[0]}, &restored, TrashOptions{}) }, 100, 100, 1)
+		ui.Render(func() { Trash("x", []FileItem{items[0], items[0]}, &restored, TrashOptions{}) }, 100, 100, 1)
 	})
 }
 
@@ -37,13 +37,13 @@ func TestUploadedNeverOverflows(t *testing.T) {
 		}
 	}
 	uploads := []UploadItem{{Name: "disk.img", Size: math.MaxInt64, Progress: 1}}
-	render := func(c *ui.Context) { UploadList(c, "Uploads", &uploads, UploadListOptions{}) }
+	render := func() { UploadList("Uploads", &uploads, UploadListOptions{}) }
 	ui.Render(render, 500, 300, 1)
 }
 
 func TestRecentFilesSelectionAnimates(t *testing.T) {
 	opened := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) { RecentFiles(c, "Recent", sampleFiles(), &opened, RecentFilesOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { RecentFiles("Recent", sampleFiles(), &opened, RecentFilesOptions{}) }), 500, 250)
 	settles(t, tt)
 	opened = 1
 	tt.Frame()

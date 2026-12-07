@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -12,7 +13,8 @@ import (
 type PolarAreaOptions = PieOptions
 
 // PolarArea sizes equal wedges by value.
-func PolarArea(c *ui.Context, label string, names []string, vs []float64, at *int, o PolarAreaOptions) ui.Element {
+func PolarArea(label string, names []string, vs []float64, at *int, o PolarAreaOptions) ui.Element {
+	c := ui.Current()
 	values("PolarArea", label, names, vs)
 	top := 0.0
 	for _, v := range vs {
@@ -28,7 +30,8 @@ func PolarArea(c *ui.Context, label string, names []string, vs []float64, at *in
 	n := len(vs)
 	step := 2 * math.Pi / float64(n)
 	outer := size/2 - t.Space(1)
-	root := ui.Column(c).Gap(t.Space(3)).AlignItems(ui.Center)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Gap(t.Space(3)), style.Align(style.Center))
 	return root.Children(func() {
 		shown := springs(root, "v", vs)
 		reach := func(i int) float32 {
@@ -60,7 +63,7 @@ func PolarArea(c *ui.Context, label string, names []string, vs []float64, at *in
 					p.FillPath(mc.Sector(cx, cy, 0, reach(i)*g, s), ink)
 				}
 			},
-		}.build(c, root, at, nil)
-		legend(c, names)
+		}.build(root, at, nil)
+		legend(names)
 	})
 }

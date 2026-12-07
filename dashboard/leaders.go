@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type Leader struct {
 type LeadersOptions struct{ Title string }
 
 // Leaders ranks performers by score; the top three wear medals.
-func Leaders(c *ui.Context, people []Leader, o LeadersOptions) ui.Element {
+func Leaders(people []Leader, o LeadersOptions) ui.Element {
+	c := ui.Current()
 	if len(people) == 0 {
 		panic("dashboard: Leaders needs people")
 	}
@@ -35,37 +37,49 @@ func Leaders(c *ui.Context, people []Leader, o LeadersOptions) ui.Element {
 	def(&o.Title, "Leaderboard")
 	peak := max(1, people[0].Score)
 	t := c.Theme()
-	medals := [...]ui.Color{t.Warning, t.TextMuted, t.Warning.Mix(t.Danger, 0.45)}
-	root := card(c)
+	medals := [...]s.Color{s.Palette.Warning, s.Palette.TextMuted, t.Warning.Mix(t.Danger, 0.45)}
+	root := card()
 	root.Children(func() {
-		kit.CardHead(c, "trophy", o.Title, nil)
-		list := ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(theme.InsetRow.Pad(c))
+		kit.CardHead("trophy", o.Title, nil)
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(theme.InsetRow.Pad()))
 		list.Children(func() {
 			for i, person := range people {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(person.Name)
-				row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetBar.Pad(c)).Radius(t.Radius)
-				row.Background(row.AnimateColor("bg", t.SurfaceHover.Alpha(unit(row.Hovered())), ui.Snappy))
-				kit.Stagger(c, list, row, i).Children(func() {
-					rank := ui.Box(c).Size(t.Space(6), t.Space(6)).Shrink(0).Center().Radius(999)
-					ink := t.TextMuted
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(theme.InsetBar.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(theme.InsetBar.Pad()), s.Radius(t.Radius))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+				row.Background(row.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(row.Hovered())), ui.Snappy))
+				kit.Stagger(list, row, i).Children(func() {
+					rank := ui.Box().Size(t.Space(6), t.Space(6)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))
+					ink := s.Palette.TextMuted
 					if i < len(medals) {
 						ink = medals[i]
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						rank.Background(ink.Alpha(0.18))
 					}
 					rank.Children(func() {
-						kit.Numeric(c, strconv.Itoa(i+1)).FontSize(t.Rem(0.75)).Bold().TextColor(ink).Shrink(0)
+						kit.Numeric(strconv.Itoa(i + 1)).FontSize(t.Rem(0.75)).Bold().TextColor(ink).Shrink(0)
 					})
-					display.Avatar(c, person.Name, nil)
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(1)).Children(func() {
-						ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-							ui.Text(c, person.Name).Bold().FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
-							kit.Numeric(c, number(c, person.Score)).Bold().FontSize(t.Rem(0.85)).Shrink(0).
+					display.Avatar(person.Name, nil)
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(person.Name).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+							kit.Numeric(number(person.Score)).Bold().FontSize(t.Rem(0.85)).Shrink(0).
 								ContentTransition(ui.ContentTransition{Numeric: true})
 						})
 						if person.Detail != "" {
-							kit.Muted(c, person.Detail).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+							kit.Muted(person.Detail).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
 						}
-						progress(c, float64(person.Score)/float64(peak), t.Accent)
+						progress(float64(person.Score)/float64(peak), s.Palette.Accent)
 					})
 				})
 			}

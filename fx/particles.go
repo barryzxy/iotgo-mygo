@@ -4,21 +4,23 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Particles drifts dots behind content, wrapping at the edges.
-func Particles(c *ui.Context, content func()) ui.Element {
-	root := scene(c, content)
+func Particles(content func()) ui.Element {
+	c := ui.Current()
+	root := scene(content)
 	t := c.Theme()
-	k := phase(c, root, 30*time.Second)
+	k := phase(root, 30*time.Second)
 	const n = 40
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 		for i := range n {
 			x := fract(rnd(i, 1) + laps(i, 3)*k)
 			y := fract(rnd(i, 2) + laps(i, 4)*k)
 			var dot ui.Path
-			p.FillPath(dot.Circle(r.X+x*r.W, r.Y+y*r.H, t.Space(0.5)+t.Space(0.5)*rnd(i, 5)), t.Accent.Alpha(0.35))
+			p.FillPath(dot.Circle(r.X+x*r.W, r.Y+y*r.H, t.Space(0.5)+t.Space(0.5)*rnd(i, 5)), s.Palette.Accent.Alpha(0.35))
 		}
 	})).Children(content)
 }

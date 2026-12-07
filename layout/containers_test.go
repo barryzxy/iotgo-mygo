@@ -6,19 +6,21 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestStackGapsAndResizes(t *testing.T) {
 	more := false
 	var gap float32
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		gap = c.Theme().Space(4)
-		Stack(c, 4, func() {
-			ui.Text(c, "Alpha")
-			ui.Text(c, "Beta")
+		Stack(4, func() {
+			ui.Text("Alpha")
+			ui.Text("Beta")
 			if more {
-				ui.Text(c, "Gamma")
+				ui.Text("Gamma")
 			}
 		})
 	}, 300, 300)
@@ -34,11 +36,12 @@ func TestStackGapsAndResizes(t *testing.T) {
 
 func TestInlineWraps(t *testing.T) {
 	var gap float32
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		gap = c.Theme().Space(2)
-		Inline(c, 2, func() {
+		Inline(2, func() {
 			for _, s := range []string{"Alpha", "Beta", "Gamma", "Delta", "Epsilon"} {
-				ui.Text(c, s)
+				ui.Text(s)
 			}
 		})
 	}, 160, 300)
@@ -52,19 +55,19 @@ func TestInlineWraps(t *testing.T) {
 }
 
 func TestLayersOverlapAndFade(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Layers(c, []func(){func() { ui.Text(c, "Back") }, func() { ui.Text(c, "Front") }})
+	tt := ui.NewTester(func() {
+		Layers([]func(){func() { ui.Text("Back") }, func() { ui.Text("Front") }})
 	}, 300, 200)
 	settles(t, tt, "Layers fade")
 	if b, f := find(t, tt, "Back"), find(t, tt, "Front"); b.X != f.X || b.Y != f.Y {
 		t.Errorf("layers apart: %v %v", b, f)
 	}
-	panics(t, "Layers(nil)", func() { ui.Render(func(c *ui.Context) { Layers(c, nil) }, 10, 10, 1) })
+	panics(t, "Layers(nil)", func() { ui.Render(func() { Layers(nil) }, 10, 10, 1) })
 }
 
 func TestCentered(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Centered(c, func() { ui.Text(c, "Mid") })
+	tt := ui.NewTester(func() {
+		Centered(func() { ui.Text("Mid") })
 	}, 300, 200)
 	settles(t, tt, "Centered scale")
 	r := find(t, tt, "Mid")
@@ -76,10 +79,11 @@ func TestCentered(t *testing.T) {
 func TestContainerWidth(t *testing.T) {
 	var pad, rem float32
 	width := float32(400)
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		// 从档位取，不写死数字：Container 的横向留白就是 InsetSection 那一档。
-		pad, rem = theme.InsetSection.Pad(c), c.Theme().Rem(64)
-		Container(c, ContainerOptions{MaxWidth: width}, func() { ui.Text(c, "Edge") })
+		c := ui.Current()
+		pad, rem = theme.InsetSection.Pad(), c.Theme().Rem(64)
+		Container(ContainerOptions{MaxWidth: width}, func() { ui.Text("Edge") })
 	}, 1200, 200)
 	if x := find(t, tt, "Edge").X; abs(x-((1200-width)/2+pad)) > 0.5 {
 		t.Errorf("content at %v", x)
@@ -91,7 +95,7 @@ func TestContainerWidth(t *testing.T) {
 		t.Errorf("default width puts content at %v", x)
 	}
 	panics(t, "negative MaxWidth", func() {
-		ui.Render(func(c *ui.Context) { Container(c, ContainerOptions{MaxWidth: -1}, nil) }, 10, 10, 1)
+		ui.Render(func() { Container(ContainerOptions{MaxWidth: -1}, nil) }, 10, 10, 1)
 	})
 }
 
@@ -107,8 +111,8 @@ func inked(tt *ui.Tester, x int, y0, y1 float32) bool {
 }
 
 func TestSectionDividerGrows(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Section(c, "Title", func() { ui.Text(c, "Body") })
+	tt := ui.NewTester(func() {
+		Section("Title", func() { ui.Text("Body") })
 	}, 300, 200)
 	title, body := find(t, tt, "Title"), find(t, tt, "Body")
 	if body.Y <= title.Y {
@@ -125,12 +129,13 @@ func TestSectionDividerGrows(t *testing.T) {
 
 func TestSurfaces(t *testing.T) {
 	var th ui.Theme
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		th = *c.Theme()
-		ui.Column(c).Gap(10).Children(func() {
-			Panel(c, func() { ui.Box(c).Size(100, 40) })
-			Inset(c, func() { ui.Box(c).Size(100, 40) })
-			Well(c, func() { ui.Box(c).Size(100, 40) })
+		ui.Column().Style(style.Gap(10)).Children(func() {
+			Panel(func() { ui.Box().Size(100, 40) })
+			Inset(func() { ui.Box().Size(100, 40) })
+			Well(func() { ui.Box().Size(100, 40) })
 		})
 	}, 300, 300)
 	tt.Advance(time.Second)
@@ -151,9 +156,9 @@ func TestSurfaces(t *testing.T) {
 }
 
 func TestCardLifts(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(20).Children(func() {
-			Card(c, func() { ui.Box(c).Size(100, 60) })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Padding(20)).Children(func() {
+			Card(func() { ui.Box().Size(100, 60) })
 		})
 	}, 300, 200)
 	tt.Move(70, 50)
@@ -162,10 +167,14 @@ func TestCardLifts(t *testing.T) {
 
 func TestFrameClips(t *testing.T) {
 	var th ui.Theme
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		th = *c.Theme()
-		ui.Column(c).Padding(20).Children(func() {
-			Frame(c, func() { ui.Box(c).Size(100, 60).Background(th.Accent) })
+		ui.Column().Style(style.Padding(20)).Children(func() {
+			Frame(func() {
+				// TODO(mygo 1.0): .Background(th.Accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Size(100, 60).Style(style.Background(th.Accent))
+			})
 		})
 	}, 300, 200)
 	settles(t, tt, "Frame fade")
@@ -176,21 +185,25 @@ func TestFrameClips(t *testing.T) {
 
 func TestAspectBox(t *testing.T) {
 	var th ui.Theme
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		th = *c.Theme()
-		ui.Column(c).Width(300).Children(func() {
-			AspectBox(c, 2, func() { ui.Box(c).Fill().Background(th.Accent) })
+		ui.Column().Style(style.Width(300)).Children(func() {
+			AspectBox(2, func() {
+				// TODO(mygo 1.0): .Background(th.Accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(th.Accent))
+			})
 		})
 	}, 300, 300)
 	if img := tt.Image(); !near(img, 150, 140, th.Accent) || near(img, 150, 160, th.Accent) {
 		t.Error("AspectBox is not 300x150")
 	}
-	panics(t, "ratio 0", func() { ui.Render(func(c *ui.Context) { AspectBox(c, 0, nil) }, 10, 10, 1) })
+	panics(t, "ratio 0", func() { ui.Render(func() { AspectBox(0, nil) }, 10, 10, 1) })
 }
 
 func TestAppFrame(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		AppFrame(c, func() { ui.Text(c, "Top") }, func() { ui.Text(c, "Body") }, func() { ui.Text(c, "Status") })
+	tt := ui.NewTester(func() {
+		AppFrame(func() { ui.Text("Top") }, func() { ui.Text("Body") }, func() { ui.Text("Status") })
 	}, 400, 300)
 	top, body, st := find(t, tt, "Top"), find(t, tt, "Body"), find(t, tt, "Status")
 	if !(top.Y < body.Y && body.Y < st.Y) {
@@ -208,15 +221,15 @@ func TestAppFrame(t *testing.T) {
 
 func TestHolyGrail(t *testing.T) {
 	aside := true
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		s := HolyGrailSlots{
-			Header: func() { ui.Text(c, "Head") }, Nav: func() { ui.Text(c, "Nav") },
-			Main: func() { ui.Text(c, "Main") }, Footer: func() { ui.Text(c, "Foot") },
+			Header: func() { ui.Text("Head") }, Nav: func() { ui.Text("Nav") },
+			Main: func() { ui.Text("Main") }, Footer: func() { ui.Text("Foot") },
 		}
 		if aside {
-			s.Aside = func() { ui.Text(c, "Aside") }
+			s.Aside = func() { ui.Text("Aside") }
 		}
-		HolyGrail(c, s)
+		HolyGrail(s)
 	}, 600, 400)
 	nav, main, side := find(t, tt, "Nav"), find(t, tt, "Main"), find(t, tt, "Aside")
 	if !(nav.X < main.X && main.X < side.X) || find(t, tt, "Head").Y >= main.Y || find(t, tt, "Foot").Y <= main.Y {
@@ -228,28 +241,28 @@ func TestHolyGrail(t *testing.T) {
 	if tt.HasText("Aside") {
 		t.Error("aside still shown")
 	}
-	panics(t, "no Main", func() { ui.Render(func(c *ui.Context) { HolyGrail(c, HolyGrailSlots{}) }, 10, 10, 1) })
+	panics(t, "no Main", func() { ui.Render(func() { HolyGrail(HolyGrailSlots{}) }, 10, 10, 1) })
 }
 
 func TestRejectsBadNumbers(t *testing.T) {
 	nan, inf := float32(math.NaN()), float32(math.Inf(1))
 	none := func() {}
 	cases := map[string]func(c *ui.Context){
-		"Stack gap -1":        func(c *ui.Context) { Stack(c, -1, none) },
-		"Stack gap NaN":       func(c *ui.Context) { Stack(c, nan, none) },
-		"Inline gap Inf":      func(c *ui.Context) { Inline(c, inf, none) },
-		"Container NaN":       func(c *ui.Context) { Container(c, ContainerOptions{MaxWidth: nan}, none) },
-		"Container Inf":       func(c *ui.Context) { Container(c, ContainerOptions{MaxWidth: inf}, none) },
-		"AspectBox NaN":       func(c *ui.Context) { AspectBox(c, nan, none) },
-		"AspectBox Inf":       func(c *ui.Context) { AspectBox(c, inf, none) },
-		"AutoGrid NaN":        func(c *ui.Context) { AutoGrid(c, nan, nil) },
-		"AutoGrid Inf":        func(c *ui.Context) { AutoGrid(c, inf, nil) },
-		"SplitPane size NaN":  func(c *ui.Context) { SplitPane(c, &nan, none, none) },
-		"SplitStack size Inf": func(c *ui.Context) { SplitStack(c, &inf, none, none) },
-		"SplitPane size -1":   func(c *ui.Context) { SplitPane(c, new(float32(-1)), none, none) },
-		"SplitStack size -1":  func(c *ui.Context) { SplitStack(c, new(float32(-1)), none, none) },
+		"Stack gap -1":        func() { Stack(-1, none) },
+		"Stack gap NaN":       func() { Stack(nan, none) },
+		"Inline gap Inf":      func() { Inline(inf, none) },
+		"Container NaN":       func() { Container(ContainerOptions{MaxWidth: nan}, none) },
+		"Container Inf":       func() { Container(ContainerOptions{MaxWidth: inf}, none) },
+		"AspectBox NaN":       func() { AspectBox(nan, none) },
+		"AspectBox Inf":       func() { AspectBox(inf, none) },
+		"AutoGrid NaN":        func() { AutoGrid(nan, nil) },
+		"AutoGrid Inf":        func() { AutoGrid(inf, nil) },
+		"SplitPane size NaN":  func() { SplitPane(&nan, none, none) },
+		"SplitStack size Inf": func() { SplitStack(&inf, none, none) },
+		"SplitPane size -1":   func() { SplitPane(new(float32(-1)), none, none) },
+		"SplitStack size -1":  func() { SplitStack(new(float32(-1)), none, none) },
 	}
 	for what, build := range cases {
-		panics(t, what, func() { ui.Render(func(c *ui.Context) { build(c) }, 10, 10, 1) })
+		panics(t, what, func() { ui.Render(func() { build() }, 10, 10, 1) })
 	}
 }

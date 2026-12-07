@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type DeviceShare struct {
 type DevicesOptions struct{ Title string }
 
 // Devices shows device shares as tiles over one split bar.
-func Devices(c *ui.Context, shares []DeviceShare, o DevicesOptions) ui.Element {
+func Devices(shares []DeviceShare, o DevicesOptions) ui.Element {
+	c := ui.Current()
 	if len(shares) == 0 || len(shares) > 4 {
 		panic("dashboard: Devices needs 1–4 shares")
 	}
@@ -37,13 +39,17 @@ func Devices(c *ui.Context, shares []DeviceShare, o DevicesOptions) ui.Element {
 	}
 	def(&o.Title, "Devices")
 	t := c.Theme()
-	root := card(c)
+	root := card()
 	root.Children(func() {
-		kit.CardHead(c, "monitor-smartphone", o.Title, nil)
-		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Children(func() {
-			row := ui.Row(c).FillWidth().Gap(t.Space(2))
+		kit.CardHead("monitor-smartphone", o.Title, nil)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(theme.InsetCard.Pad())).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 			row.Children(func() {
 				for i, share := range shares {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(share.Kind)
 					glyph := share.Icon
 					if glyph == "" {
@@ -52,24 +58,30 @@ func Devices(c *ui.Context, shares []DeviceShare, o DevicesOptions) ui.Element {
 					if glyph == "" {
 						glyph = "monitor-smartphone"
 					}
-					box := ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(3), t.Space(1)).
-						Radius(t.Radius)
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					box := ui.Column().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Gap(t.Space(1)), style.Align(style.Center), style.Padding(t.Space(3), t.Space(1)), style.Radius(t.Radius))
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					box.Background(box.AnimateColor("bg", t.Surface.Mix(palette(t, i).Alpha(0.1), unit(box.Hovered())), ui.Snappy))
-					kit.Stagger(c, row, box, i).Children(func() {
-						tile(c, glyph, palette(t, i))
-						kit.Numeric(c, fmt.Sprintf("%.0f%%", 100*share.Share)).Bold().FontSize(t.Rem(1.2)).Shrink(0).
+					kit.Stagger(row, box, i).Children(func() {
+						tile(glyph, palette(t, i))
+						kit.Numeric(fmt.Sprintf("%.0f%%", 100*share.Share)).Bold().FontSize(t.Rem(1.2)).Shrink(0).
 							ContentTransition(ui.ContentTransition{Numeric: true})
-						kit.Muted(c, share.Kind).FontSize(t.Rem(0.75)).MaxWidth(t.Space(30)).SingleLine()
+						kit.Muted(share.Kind).FontSize(t.Rem(0.75)).MaxWidth(t.Space(30)).SingleLine()
 					})
 				}
 			})
-			bar := ui.Box(c).FillWidth().Height(t.Space(2.5))
+			// TODO(mygo 1.0): .Height(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(2.5)))
 			ws := make([]float32, len(shares))
 			for i, share := range shares {
+				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				ws[i] = bar.AnimateTo(fmt.Sprint("s", i), float32(share.Share), ui.Smooth)
 			}
 			bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
-				p.Fill(r, t.SurfaceHover, 999)
+				p.Fill(r, style.Palette.SurfaceHover, 999)
 				x := r.X
 				for i, s := range ws {
 					if w := r.W * s; w > 0 {

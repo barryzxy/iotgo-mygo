@@ -10,11 +10,12 @@ import (
 )
 
 // ClickBurst bursts particles from each click over content.
-func ClickBurst(c *ui.Context, content func()) ui.Element {
-	root := scene(c, content)
+func ClickBurst(content func()) ui.Element {
+	c := ui.Current()
+	root := scene(content)
 	t := c.Theme()
 	const life = 600 * time.Millisecond
-	list, now := taps(c, root, "ClickBurst", sound.Pop, life), c.Now()
+	list, now := taps(root, "ClickBurst", sound.Pop, life), c.Now()
 	cols := palette(t)
 	const n = 12
 	return root.Children(content).DrawOver(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {

@@ -10,8 +10,10 @@ import (
 
 func TestDrawer(t *testing.T) {
 	open, changed := false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Drawer(c, "Filters", &open, DrawerOptions{}, func() { ui.Text(c, "Price") }).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if Drawer("Filters", &open, DrawerOptions{}, func() { ui.Text("Price") }).Changed() {
 			changed++
 		}
 	}, 800, 500)
@@ -33,7 +35,7 @@ func TestDrawer(t *testing.T) {
 	cues(t, before, sound.Open, sound.Close)
 
 	open = true
-	tr := ui.NewTester(func(c *ui.Context) { Drawer(c, "Filters", &open, DrawerOptions{}, func() { ui.Text(c, "Price") }) }, 800, 500)
+	tr := ui.NewTester(func() { Drawer("Filters", &open, DrawerOptions{}, func() { ui.Text("Price") }) }, 800, 500)
 	tr.SetDirection(ui.RightToLeft)
 	settles(t, tr, "right to left")
 	if r := find(t, tr, "Filters"); r.X > 400 {
@@ -43,8 +45,10 @@ func TestDrawer(t *testing.T) {
 
 func TestBottomSheet(t *testing.T) {
 	open, snap, changed := true, 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if BottomSheet(c, "Details", &open, &snap, BottomSheetOptions{}, func() { ui.Text(c, "Notes") }).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if BottomSheet("Details", &open, &snap, BottomSheetOptions{}, func() { ui.Text("Notes") }).Changed() {
 			changed++
 		}
 	}, 600, 700)
@@ -81,16 +85,16 @@ func TestBottomSheet(t *testing.T) {
 	}
 	cues(t, before, sound.Swipe, sound.Swipe, sound.Swipe)
 	panics(t, "falling heights", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			o, s := true, 0
-			BottomSheet(c, "x", &o, &s, BottomSheetOptions{Heights: []float32{300, 100}}, func() {})
+			BottomSheet("x", &o, &s, BottomSheetOptions{Heights: []float32{300, 100}}, func() {})
 		})
 	})
 }
 
 func TestTopSheet(t *testing.T) {
 	open := false
-	tt := ui.NewTester(func(c *ui.Context) { TopSheet(c, "Search", &open, TopSheetOptions{}, func() { ui.Text(c, "Query") }) }, 600, 500)
+	tt := ui.NewTester(func() { TopSheet("Search", &open, TopSheetOptions{}, func() { ui.Text("Query") }) }, 600, 500)
 	before := baseline()
 	open = true
 	tt.Frame()
@@ -112,9 +116,10 @@ func TestTopSheet(t *testing.T) {
 func TestInspector(t *testing.T) {
 	open, changed := false, 0
 	props := []Prop{{"Width", "320"}, {"Height", "240"}}
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Text(c, "Canvas")
-		if Inspector(c, "Layer", props, &open, InspectorOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		ui.Text("Canvas")
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Inspector("Layer", props, &open, InspectorOptions{}).Changed() {
 			changed++
 		}
 	}, 800, 500)
@@ -134,6 +139,6 @@ func TestInspector(t *testing.T) {
 	}
 	cues(t, before, sound.Open)
 	panics(t, "nameless prop", func() {
-		render(func(c *ui.Context) { o := true; Inspector(c, "x", []Prop{{"", "1"}}, &o, InspectorOptions{}) })
+		render(func() { o := true; Inspector("x", []Prop{{"", "1"}}, &o, InspectorOptions{}) })
 	})
 }

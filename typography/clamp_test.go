@@ -13,9 +13,10 @@ func TestClamp(t *testing.T) {
 	open, changed := false, 0
 	height := float32(0)
 	text := strings.Repeat("many wrapping words ", 20)
-	tt := ui.NewTester(func(c *ui.Context) {
-		root := Clamp(c, text, 2, &open, ClampOptions{})
+	tt := ui.NewTester(func() {
+		root := Clamp(text, 2, &open, ClampOptions{})
 		height = root.LayoutBounds().H
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if root.Changed() {
 			changed++
 		}
@@ -56,6 +57,6 @@ func TestClamp(t *testing.T) {
 }
 
 func TestClampValidation(t *testing.T) {
-	panics(t, "Clamp lines", func() { ui.Render(func(c *ui.Context) { Clamp(c, "Text", 0, new(bool), ClampOptions{}) }, 10, 10, 1) })
-	panics(t, "Clamp open", func() { ui.Render(func(c *ui.Context) { Clamp(c, "Text", 2, nil, ClampOptions{}) }, 10, 10, 1) })
+	panics(t, "Clamp lines", func() { ui.Render(func() { Clamp("Text", 0, new(bool), ClampOptions{}) }, 10, 10, 1) })
+	panics(t, "Clamp open", func() { ui.Render(func() { Clamp("Text", 2, nil, ClampOptions{}) }, 10, 10, 1) })
 }

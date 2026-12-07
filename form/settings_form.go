@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,7 +30,8 @@ type SettingGroup struct {
 }
 
 // SettingsForm lays out grouped switch and select rows.
-func SettingsForm(c *ui.Context, groups []SettingGroup) ui.Element {
+func SettingsForm(groups []SettingGroup) ui.Element {
+	c := ui.Current()
 	if len(groups) == 0 {
 		panic("form: SettingsForm needs groups")
 	}
@@ -41,12 +43,13 @@ func SettingsForm(c *ui.Context, groups []SettingGroup) ui.Element {
 		}
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(6))
+	// TODO(mygo 1.0): .Gap(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(6)))
 	return root.Children(func() {
 		for _, g := range groups {
-			layout.Section(c, g.Title, func() {
+			layout.Section(g.Title, func() {
 				for _, s := range g.Settings {
-					if !settingRow(c, s) {
+					if !settingRow(s) {
 						continue
 					}
 					root.SetChanged()
@@ -80,32 +83,36 @@ func bound(s Setting) int {
 }
 
 // settingRow draws one setting; it reports whether it changed.
-func settingRow(c *ui.Context, s Setting) bool {
+func settingRow(s Setting) bool {
+	c := ui.Current()
 	t := c.Theme()
 	if s.On != nil {
-		return choice.ToggleRow(c, s.Title, s.Description, s.On).Changed()
+		return choice.ToggleRow(s.Title, s.Description, s.On).Changed()
 	}
 	edited := false
 	text := func() {
-		col := ui.Column(c).Gap(t.Space(0.5))
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		col := ui.Column().Style(style.Gap(t.Space(0.5)))
 		if s.Stacked {
 			// Stacked rows give the text the whole line; beside a control the column
 			// only takes what is left over.
+			// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
 			col = col.FillWidth()
 		} else {
+			// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 			col = col.Grow(1)
 		}
 		col.Children(func() {
-			ui.Text(c, s.Title).FontWeight(500)
+			ui.Text(s.Title).Style(style.FontWeight(500))
 			if s.Description != "" {
-				kit.Muted(c, s.Description)
+				kit.Muted(s.Description)
 			}
 		})
 	}
 	draw := func() {
 		text()
 		if s.Control != nil {
-			field := s.Control(c)
+			field := s.Control()
 			if !field.Valid() {
 				panic(fmt.Sprintf("form: setting %q control drew nothing", s.Title))
 			}
@@ -113,12 +120,14 @@ func settingRow(c *ui.Context, s Setting) bool {
 			edited = field.Changed() || field.Clicked()
 			return
 		}
-		edited = choice.Dropdown(c, s.Title, s.Choices, s.Choice).Changed()
+		edited = choice.Dropdown(s.Title, s.Choices, s.Choice).Changed()
 	}
 	if s.Stacked {
-		ui.Column(c).FillWidth().MinWidth(0).Gap(t.Space(2)).Children(draw)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Width(style.Fill), style.MinWidth(0), style.Gap(t.Space(2))).Children(draw)
 	} else {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(draw)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(draw)
 	}
 	return edited
 }

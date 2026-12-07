@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,8 @@ type AlertDialogOptions struct {
 
 // AlertDialog shows a title and message over action buttons, like
 // AppKit's alert. Chosen taps play a cue and report through OnChosen.
-func AlertDialog(c *ui.Context, title, message string, open *bool, o AlertDialogOptions) ui.Element {
+func AlertDialog(title, message string, open *bool, o AlertDialogOptions) ui.Element {
+	c := ui.Current()
 	if title == "" || open == nil {
 		panic(fmt.Sprintf("overlay: AlertDialog %q needs open", title))
 	}
@@ -29,21 +31,26 @@ func AlertDialog(c *ui.Context, title, message string, open *bool, o AlertDialog
 		o.Buttons = []string{"OK"}
 	}
 	t := c.Theme()
-	root := ui.Box(c)
-	if dialog(c, open, t.Space(100), title, nil, func() {
-		ui.Text(c, title).Bold().FontSize(t.Rem(1.1))
-		kit.Muted(c, message)
-		ui.Row(c).FillWidth().Gap(t.Space(2)).Justify(ui.End).Children(func() {
+	root := ui.Box()
+	// TODO(mygo 1.0): Dismissed() is gone: overlays close by their open signal
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+	if dialog(open, t.Space(100), title, nil, func() {
+		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)))
+		kit.Muted(message)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Justify(s.End)).Children(func() {
 			for i, label := range o.Buttons {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
 				var b ui.Element
 				switch {
 				case i < len(o.Buttons)-1:
-					b = button.Ghost(c, label)
+					b = button.Ghost(label)
 				case o.Destructive:
-					b = button.Destructive(c, label)
+					b = button.Destructive(label)
 				default:
-					b = button.Solid(c, label)
+					b = button.Solid(label)
 				}
 				if b.Clicked() {
 					*open = false

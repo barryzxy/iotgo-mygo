@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,8 @@ import (
 type NPSWidgetOptions struct{ Title, Score, Promoters, Passives, Detractors string }
 
 // NPSWidget shows the score on a scale over three groups.
-func NPSWidget(c *ui.Context, promoters, passives, detractors int, o NPSWidgetOptions) ui.Element {
+func NPSWidget(promoters, passives, detractors int, o NPSWidgetOptions) ui.Element {
+	c := ui.Current()
 	if promoters < 0 || passives < 0 || detractors < 0 {
 		panic("dashboard: NPSWidget needs counts of zero or more")
 	}
@@ -28,51 +30,61 @@ func NPSWidget(c *ui.Context, promoters, passives, detractors int, o NPSWidgetOp
 	def(&o.Detractors, "Detractors")
 	score := int(math.Round(100 * (float64(promoters) - float64(detractors)) / total))
 	t := c.Theme()
-	ink := t.Danger
+	ink := s.Palette.Danger
 	switch {
 	case score >= 50:
-		ink = t.Success
+		ink = s.Palette.Success
 	case score >= 0:
-		ink = t.Warning
+		ink = s.Palette.Warning
 	}
 	groups := []struct {
 		name  string
 		count int
-		ink   ui.Color
-	}{{o.Promoters, promoters, t.Success}, {o.Passives, passives, t.Warning}, {o.Detractors, detractors, t.Danger}}
-	root := card(c)
+		ink   s.Color
+	}{{o.Promoters, promoters, s.Palette.Success}, {o.Passives, passives, s.Palette.Warning}, {o.Detractors, detractors, s.Palette.Danger}}
+	root := card()
 	root.Children(func() {
-		kit.CardHead(c, "smile", o.Title, nil)
-		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Children(func() {
-			kit.Numeric(c, fmt.Sprintf(o.Score, score)).Bold().FontSize(t.Rem(1.8)).TextColor(ink).Shrink(0).
+		kit.CardHead("smile", o.Title, nil)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetCard.Pad())).Children(func() {
+			kit.Numeric(fmt.Sprintf(o.Score, score)).Bold().FontSize(t.Rem(1.8)).TextColor(ink).Shrink(0).
 				ContentTransition(ui.ContentTransition{Numeric: true})
-			scale := ui.Box(c).FillWidth().Height(t.Space(4))
+			// TODO(mygo 1.0): .Height(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			scale := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(4)))
+			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			at := scale.AnimateTo("score", float32(score+100)/200, ui.Smooth)
 			scale.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				y := r.Y + r.H/2
-				seg := []ui.Color{t.Danger, t.Warning, t.Success}
+				seg := []s.Color{s.Palette.Danger, s.Palette.Warning, s.Palette.Success}
 				for i, col := range seg {
 					w := r.W / 3
 					p.Fill(ui.Rect{X: r.X + w*float32(i) + t.Space(0.25), Y: y - t.Space(0.5), W: w - t.Space(0.5), H: t.Space(1)}, col.Alpha(0.35), 999)
 				}
 				x, d := r.X+t.Space(1.5)+(r.W-t.Space(3))*at, t.Space(3.5)
-				p.Fill(ui.Rect{X: x - d/2, Y: y - d/2, W: d, H: d}, t.Background, 999)
+				p.Fill(ui.Rect{X: x - d/2, Y: y - d/2, W: d, H: d}, s.Palette.Background, 999)
 				p.Fill(ui.Rect{X: x - d/3, Y: y - d/3, W: 2 * d / 3, H: 2 * d / 3}, ink, 999)
 			}))
-			list := ui.Column(c).FillWidth().Gap(t.Space(2))
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 			list.Children(func() {
 				for i, g := range groups {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(i)
 					share := float64(g.count) / total
-					line := ui.Column(c).FillWidth().Gap(t.Space(1))
-					kit.Stagger(c, list, line, i).Children(func() {
-						ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-							ui.Box(c).Size(t.Space(2.5), t.Space(2.5)).Shrink(0).Radius(999).Background(g.ink)
-							ui.Text(c, g.name).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
-							kit.Numeric(c, number(c, g.count)).FontSize(t.Rem(0.8)).TextColor(t.TextMuted).Shrink(0)
-							kit.Numeric(c, fmt.Sprintf("%.0f%%", 100*share)).Bold().FontSize(t.Rem(0.85)).Width(t.Space(10)).TextAlign(ui.End).Shrink(0)
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					line := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
+					kit.Stagger(list, line, i).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+							// TODO(mygo 1.0): .Background(g.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.NoShrink(true), s.Radius(999), s.Background(g.ink))
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(g.name).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+							kit.Numeric(number(g.count)).FontSize(t.Rem(0.8)).TextColor(s.Palette.TextMuted).Shrink(0)
+							kit.Numeric(fmt.Sprintf("%.0f%%", 100*share)).Bold().FontSize(t.Rem(0.85)).Width(t.Space(10)).TextAlign(s.End).Shrink(0)
 						})
-						progress(c, share, g.ink)
+						progress(share, g.ink)
 					})
 				}
 			})

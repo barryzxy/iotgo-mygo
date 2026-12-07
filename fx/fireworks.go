@@ -10,9 +10,11 @@ import (
 )
 
 // Fireworks rises shells that open into sparks when run changes.
-func Fireworks(c *ui.Context, run uint64, content func()) ui.Element {
-	root := scene(c, content)
+func Fireworks(run uint64, content func()) ui.Element {
+	c := ui.Current()
+	root := scene(content)
 	t := c.Theme()
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	played := ui.Local(root, "played", func() uint64 { return run })
 	if run != *played {
 		*played = run
@@ -34,6 +36,7 @@ func Fireworks(c *ui.Context, run uint64, content func()) ui.Element {
 			}
 			x, top := r.X+r.W*(0.25+0.25*float32(i)), r.Y+r.H*(0.25+0.1*rnd(i, 1))
 			col := cols[i%len(cols)]
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if u < climb {
 				f := ui.EaseOut(u / climb)
 				var shell ui.Path

@@ -4,17 +4,20 @@ import (
 	"math"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Sparkles blinks small stars around content.
-func Sparkles(c *ui.Context, content func()) ui.Element {
+func Sparkles(content func()) ui.Element {
+	c := ui.Current()
 	if content == nil {
 		panic("fx: Sparkles needs content")
 	}
 	t := c.Theme()
-	root := ui.Box(c).AlignSelf(ui.Start).Padding(t.Space(4))
-	k := float64(phase(c, root, 2400*time.Millisecond))
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Box().Style(style.AlignSelf(style.Start), style.Padding(t.Space(4)))
+	k := float64(phase(root, 2400*time.Millisecond))
 	big := t.Space(1.5)
 	const n = 8
 	return root.Children(content).DrawOver(func(p *ui.Painter, r ui.Rect) {
@@ -28,7 +31,7 @@ func Sparkles(c *ui.Context, content func()) ui.Element {
 			var star ui.Path
 			star.MoveTo(x, y-o).LineTo(x+in, y-in).LineTo(x+o, y).LineTo(x+in, y+in).LineTo(x, y+o).
 				LineTo(x-in, y+in).LineTo(x-o, y).LineTo(x-in, y-in).Close()
-			p.FillPath(&star, t.Warning)
+			p.FillPath(&star, style.Palette.Warning)
 		}
 	})
 }

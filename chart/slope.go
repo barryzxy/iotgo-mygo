@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -13,7 +14,8 @@ import (
 type SlopeOptions = LineOptions
 
 // Slope joins each name's values across two columns.
-func Slope(c *ui.Context, label string, names []string, from, to Series, at *int, o SlopeOptions) ui.Element {
+func Slope(label string, names []string, from, to Series, at *int, o SlopeOptions) ui.Element {
+	c := ui.Current()
 	vals, cols := table("Slope", label, names, []Series{from, to})
 	chosen("Slope", label, at, len(names))
 	def(&o.Format, "%g")
@@ -27,9 +29,9 @@ func Slope(c *ui.Context, label string, names []string, from, to Series, at *int
 	xs := [2]float32{0.15, 0.85}
 	bottom := []mc.Tick{{At: xs[0], Label: cols[0]}, {At: xs[1], Label: cols[1]}}
 	f := func(v float64) string { return fmt.Sprintf(o.Format, v) }
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(style.Width(style.Fill))
 	return root.Children(func() {
-		plot(c, label, mc.Axes{Left: ticks, Bottom: bottom}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{Left: ticks, Bottom: bottom}, o.Height, func(area ui.Element) {
 			g := grow(area)
 			aims := [2][]float32{}
 			for s := range aims {
@@ -41,15 +43,15 @@ func Slope(c *ui.Context, label string, names []string, from, to Series, at *int
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
 				for _, x := range xs {
-					p.Line(mc.X(r, x), r.Y, mc.X(r, x), r.Y+r.H, 1, t.Border)
+					p.Line(mc.X(r, x), r.Y, mc.X(r, x), r.Y+r.H, 1, style.Palette.Border)
 				}
 				for i := range a {
-					ink := t.TextMuted
+					ink := style.Palette.TextMuted
 					switch {
 					case vals[1][i] > vals[0][i]:
-						ink = t.Success
+						ink = style.Palette.Success
 					case vals[1][i] < vals[0][i]:
-						ink = t.Danger
+						ink = style.Palette.Danger
 					}
 					if *at >= 0 && *at != i {
 						ink = ink.Alpha(0.3)
@@ -62,12 +64,13 @@ func Slope(c *ui.Context, label string, names []string, from, to Series, at *int
 			for i, n := range names {
 				tip := fmt.Sprintf("%s: %s %s, %s %s", n, cols[0], f(vals[0][i]), cols[1], f(vals[1][i]))
 				for s := range 2 {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(fmt.Sprint(s, ".", i))
-					dot(c, root, at, i, xs[s], aims[s][i], t.Space(3), tone(t, 0), tip, "Slope")
+					dot(root, at, i, xs[s], aims[s][i], t.Space(3), tone(t, 0), tip, "Slope")
 				}
 				c.Key(fmt.Sprint("name.", i))
-				mc.Anchor(c, xs[1], aims[1][i], ui.Start, ui.Center, func() {
-					kit.Muted(c, n).NoWrap().FontSize(t.Rem(0.75)).Margin(0, 0, 0, t.Space(2.5)).Opacity(g)
+				mc.Anchor(xs[1], aims[1][i], style.Start, style.Center, func() {
+					kit.Muted(n).NoWrap().FontSize(t.Rem(0.75)).Margin(0, 0, 0, t.Space(2.5)).Style(ui.LiveOpacity(g))
 				}).Transition(spring)
 			}
 		})

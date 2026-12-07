@@ -3,6 +3,7 @@ package flow
 import (
 	"math"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -35,7 +36,7 @@ const (
 // the face it sits on.
 type portMarks struct {
 	on bool
-	bg ui.Color
+	bg style.Color
 }
 
 // drawnLink is a pipe as the painter needs it: its route in the screen's
@@ -128,7 +129,7 @@ func paintLinks(p *ui.Painter, r ui.Rect, zoom float32, pal Palette, links []dra
 // ports squares both ends of one pipe. Half of each lies under the node's
 // own face, which is what makes it read as a socket rather than as the
 // last pixel of a line.
-func ports(p *ui.Painter, r ui.Rect, zoom float32, pal Palette, l drawnLink, col ui.Color, marks portMarks) {
+func ports(p *ui.Painter, r ui.Rect, zoom float32, pal Palette, l drawnLink, col style.Color, marks portMarks) {
 	size := pal.PortSize * zoom
 	if !marks.on || size < 2 {
 		// A socket under two DIPs is a smudge: the same cut paintGrid makes of
@@ -139,7 +140,7 @@ func ports(p *ui.Painter, r ui.Rect, zoom float32, pal Palette, l drawnLink, col
 		at := endAt(r, l.pts, zoom, atEnd == 1)
 		box := ui.Rect{X: at.X - size/2, Y: at.Y - size/2, W: size, H: size}
 		p.Fill(box, col, 1.5)
-		p.Stroke(box, marks.bg, 1.5, max(1, zoom))
+		p.Border(box, marks.bg, max(1, zoom), 1.5)
 	}
 }
 
@@ -210,7 +211,7 @@ func flowDash(l drawnLink, now float64, zoom float32) (on, off, offset float32) 
 // head paints an arrowhead s long at a port: its point on the port, its
 // base back along the pipe. A direction of nothing gets no head, so a link
 // whose last leg has no length does not show a dot at its end.
-func head(p *ui.Painter, at, d Point, s float32, c ui.Color) {
+func head(p *ui.Painter, at, d Point, s float32, c style.Color) {
 	if s <= 0 || (d.X == 0 && d.Y == 0) {
 		return
 	}

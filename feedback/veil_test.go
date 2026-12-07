@@ -4,13 +4,14 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestLoadingVeilSkeleton(t *testing.T) {
 	loading := true
-	tt := ui.NewTester(func(c *ui.Context) {
-		LoadingVeil(c, loading, LoadingVeilOptions{Lines: 3, Avatar: true}, func() { ui.Text(c, "Report").Padding(40) })
+	tt := ui.NewTester(func() {
+		LoadingVeil(loading, LoadingVeilOptions{Lines: 3, Avatar: true}, func() { ui.Text("Report").Style(s.Padding(40)) })
 	}, 400, 300)
 	if tt.HasText("Report") || tt.HasText("Loading") {
 		t.Fatalf("skeleton veil shows %q", tt.Texts())
@@ -26,12 +27,13 @@ func TestLoadingVeilSkeleton(t *testing.T) {
 
 func TestToasterPlacement(t *testing.T) {
 	added, place := false, ToastPlacement(0)
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		if !added {
 			added = true
 			c.AddToast(ui.Toast{ID: "a", Title: "Hello", Timeout: -1})
 		}
-		Toaster(c, ToasterOptions{Placement: place})
+		Toaster(ToasterOptions{Placement: place})
 	}, 500, 300)
 	tt.Advance(time.Second)
 	low := find(t, tt, "Hello")

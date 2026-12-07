@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/motion"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type Logo struct{ Name, Icon string }
 type LogoCloudOptions struct{ Title string }
 
 // LogoCloud scrolls customer logos in a loop; hover pauses it.
-func LogoCloud(c *ui.Context, logos []Logo, o LogoCloudOptions) ui.Element {
+func LogoCloud(logos []Logo, o LogoCloudOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Trusted by teams at")
 	if len(logos) < 2 {
 		panic(fmt.Sprintf("marketing: LogoCloud %q needs two logos or more", o.Title))
@@ -29,15 +31,21 @@ func LogoCloud(c *ui.Context, logos []Logo, o LogoCloudOptions) ui.Element {
 	}
 	unique("LogoCloud", names)
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(4), 0).Role(ui.RoleGroup).Label(o.Title)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(4), 0)).Role(ui.RoleGroup).Label(o.Title)
 	root.Children(func() {
-		kit.Muted(c, o.Title).FontSize(t.Rem(0.76)).Bold().FillWidth().TextAlign(ui.Center).Wrap()
-		motion.Marquee(c, motion.MarqueeOptions{}, func() {
-			ui.Row(c).Gap(t.Space(8)).AlignItems(ui.Center).Padding(0, t.Space(4)).TextColor(t.TextMuted).Children(func() {
+		kit.Muted(o.Title).FontSize(t.Rem(0.76)).Bold().FillWidth().TextAlign(s.Center).Wrap()
+		motion.Marquee(motion.MarqueeOptions{}, func() {
+			// TODO(mygo 1.0): .Gap(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(8)), s.Align(s.Center), s.Padding(0, t.Space(4)), s.TextColor(s.Palette.TextMuted)).Children(func() {
 				for _, l := range logos {
-					ui.Row(c).Shrink(0).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-						glyph(c, l.Icon, 20)
-						ui.Text(c, l.Name).FontSize(t.Rem(1)).Bold().Shrink(0)
+					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.NoShrink(true), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+						glyph(l.Icon, 20)
+						// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(l.Name).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.NoShrink(true))
 					})
 				}
 			})

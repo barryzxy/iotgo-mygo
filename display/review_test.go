@@ -6,16 +6,18 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/i18n"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestWatermarkDoesNotBlockContent(t *testing.T) {
 	clicks := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		Watermark(c, "DRAFT", func() {
-			if ui.Button(c, "Inside").Size(160, 80).Clicked() {
+	tt := ui.NewTester(func() {
+		Watermark("DRAFT", func() {
+			// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			ui.Button("Inside").Size(160, 80).OnClick(func() {
 				clicks++
-			}
+			})
 		})
 	}, 300, 200)
 	tt.ClickAt(25, 10)
@@ -26,10 +28,10 @@ func TestWatermarkDoesNotBlockContent(t *testing.T) {
 
 func TestLevelLeavesRoomDuringFill(t *testing.T) {
 	progress := 0.75
-	var accent ui.Color
-	tt := ui.NewTester(func(c *ui.Context) {
-		accent = c.Theme().Accent
-		Level(c, 2, progress, LevelOptions{})
+	var accent s.Color
+	tt := ui.NewTester(func() {
+		accent = s.Palette.Accent
+		Level(2, progress, LevelOptions{})
 	}, 300, 200)
 	tt.Frame()
 	progress = 1
@@ -45,7 +47,7 @@ func TestLevelLeavesRoomDuringFill(t *testing.T) {
 }
 
 func TestCounterKeepsLargeTargets(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Counter(c, 16777217) }, 400, 200)
+	tt := ui.NewTester(func() { Counter(16777217) }, 400, 200)
 	tt.Advance(2 * time.Second)
 	if !tt.HasText("16777217") {
 		t.Errorf("texts %q", tt.Texts())
@@ -53,7 +55,7 @@ func TestCounterKeepsLargeTargets(t *testing.T) {
 }
 
 func TestCounterKeepsHugeTargets(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Counter(c, 9007199254740993) }, 500, 200)
+	tt := ui.NewTester(func() { Counter(9007199254740993) }, 500, 200)
 	tt.Advance(2 * time.Second)
 	if !tt.HasText("9007199254740993") {
 		t.Errorf("texts %q", tt.Texts())
@@ -62,12 +64,12 @@ func TestCounterKeepsHugeTargets(t *testing.T) {
 
 func TestPriceRejectsNaNOldPrice(t *testing.T) {
 	panics(t, "Price old NaN", func() {
-		ui.Render(func(c *ui.Context) { Price(c, 10, math.NaN(), "USD") }, 10, 10, 1)
+		ui.Render(func() { Price(10, math.NaN(), "USD") }, 10, 10, 1)
 	})
 }
 
 func TestLiveClockSecondBoundary(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { LiveClock(c) }, 300, 200)
+	tt := ui.NewTester(func() { LiveClock() }, 300, 200)
 	at := tt.Now()
 	shown := i18n.FormatDate("en", at, i18n.DateOptions{Time: i18n.MediumStyle})
 	wait := time.Second - time.Duration(at.Nanosecond())
@@ -81,9 +83,9 @@ func TestLiveClockSecondBoundary(t *testing.T) {
 func TestCountdownTargetFraction(t *testing.T) {
 	target := time.Now().Add(60*time.Second + 250*time.Millisecond)
 	builds := 0
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		builds++
-		CountdownTo(c, target)
+		CountdownTo(target)
 	}, 400, 200)
 	tt.Frame()
 	built := builds
@@ -97,12 +99,13 @@ func TestCountdownTargetFraction(t *testing.T) {
 func TestCountdownWholeSecondBoundary(t *testing.T) {
 	var target time.Time
 	builds := 0
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		builds++
 		if target.IsZero() {
 			target = c.Now().Add(65 * time.Second)
 		}
-		CountdownTo(c, target)
+		CountdownTo(target)
 	}, 400, 200)
 	built := builds
 	tt.Advance(time.Second)

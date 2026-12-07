@@ -9,7 +9,7 @@ import (
 
 func TestCountedField(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { CountedField(c, "Bio", &value, CountedFieldOptions{Max: 10}) }, 400, 200)
+	tt := ui.NewTester(func() { CountedField("Bio", &value, CountedFieldOptions{Max: 10}) }, 400, 200)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	tt.Type("123456789")
@@ -21,8 +21,8 @@ func TestCountedField(t *testing.T) {
 
 func TestAdornedField(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		AdornedField(c, "Amount", &value, func() { ui.Text(c, "$") }, func() { ui.Text(c, "USD") }, AdornedFieldOptions{})
+	tt := ui.NewTester(func() {
+		AdornedField("Amount", &value, func() { ui.Text("$") }, func() { ui.Text("USD") }, AdornedFieldOptions{})
 	}, 400, 200)
 	find(t, tt, "$")
 	tt.Key(0, ui.KeyTab)
@@ -35,8 +35,9 @@ func TestAdornedField(t *testing.T) {
 
 func TestClearableField(t *testing.T) {
 	value, changed := "", 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if ClearableField(c, "Name", &value, ClearableFieldOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ClearableField("Name", &value, ClearableFieldOptions{}).Changed() {
 			changed++
 		}
 	}, 400, 200)
@@ -54,7 +55,7 @@ func TestClearableField(t *testing.T) {
 
 func TestFloatingLabel(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { FloatingLabel(c, "Email", &value, FloatingLabelOptions{}) }, 400, 200)
+	tt := ui.NewTester(func() { FloatingLabel("Email", &value, FloatingLabelOptions{}) }, 400, 200)
 	before := tt.Image()
 	tt.Key(0, ui.KeyTab)
 	settles(t, tt, "FloatingLabel focus")
@@ -69,7 +70,7 @@ func TestFloatingLabel(t *testing.T) {
 
 func TestUnderlineField(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { UnderlineField(c, "Name", &value, UnderlineFieldOptions{}) }, 400, 200)
+	tt := ui.NewTester(func() { UnderlineField("Name", &value, UnderlineFieldOptions{}) }, 400, 200)
 	tt.Key(0, ui.KeyTab)
 	settles(t, tt, "UnderlineField focus")
 	tt.Type("Ada")
@@ -80,7 +81,7 @@ func TestUnderlineField(t *testing.T) {
 
 func TestFilledField(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { FilledField(c, "Name", &value, FilledFieldOptions{}) }, 400, 200)
+	tt := ui.NewTester(func() { FilledField("Name", &value, FilledFieldOptions{}) }, 400, 200)
 	tt.Key(0, ui.KeyTab)
 	settles(t, tt, "FilledField focus")
 	tt.Type("Ada")
@@ -91,7 +92,7 @@ func TestFilledField(t *testing.T) {
 
 func TestJSONField(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { JSONField(c, &value, JSONFieldOptions{}) }, 500, 300)
+	tt := ui.NewTester(func() { JSONField(&value, JSONFieldOptions{}) }, 500, 300)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("{")
 	if !tt.HasText("Enter valid JSON.") {
@@ -106,7 +107,7 @@ func TestJSONField(t *testing.T) {
 
 func TestRegexField(t *testing.T) {
 	pattern := "a+"
-	tt := ui.NewTester(func(c *ui.Context) { RegexField(c, &pattern, "aa ba", RegexFieldOptions{}) }, 400, 200)
+	tt := ui.NewTester(func() { RegexField(&pattern, "aa ba", RegexFieldOptions{}) }, 400, 200)
 	find(t, tt, "2 matches")
 	tt.Key(0, ui.KeyTab)
 	tt.Key(ui.Cmd, ui.KeyA)
@@ -118,7 +119,7 @@ func TestRegexField(t *testing.T) {
 
 func TestKeyValueField(t *testing.T) {
 	rows := []KeyValueRow{}
-	tt := ui.NewTester(func(c *ui.Context) { KeyValueField(c, &rows, KeyValueFieldOptions{}) }, 500, 300)
+	tt := ui.NewTester(func() { KeyValueField(&rows, KeyValueFieldOptions{}) }, 500, 300)
 	before := baseline()
 	if err := tt.Click("Add row"); err != nil {
 		t.Fatal(err)
@@ -143,7 +144,7 @@ func TestKeyValueField(t *testing.T) {
 
 func TestListField(t *testing.T) {
 	items := []string{}
-	tt := ui.NewTester(func(c *ui.Context) { ListField(c, "Items", &items, ListFieldOptions{}) }, 500, 300)
+	tt := ui.NewTester(func() { ListField("Items", &items, ListFieldOptions{}) }, 500, 300)
 	before := baseline()
 	if err := tt.Click("Add item"); err != nil {
 		t.Fatal(err)

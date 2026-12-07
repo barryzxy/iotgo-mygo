@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/input"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -25,24 +26,27 @@ type PaymentFormOptions struct {
 }
 
 // PaymentForm takes card, expiry, CVC and name, then pays.
-func PaymentForm(c *ui.Context, value *Payment, o PaymentFormOptions) (root, pay ui.Element) {
+func PaymentForm(value *Payment, o PaymentFormOptions) (root, pay ui.Element) {
+	c := ui.Current()
 	if value == nil {
 		panic("form: PaymentForm needs a value")
 	}
 	def(&o.Name, "Name on card")
 	def(&o.Pay, "Pay")
 	t := c.Theme()
-	root = ui.Column(c).FillWidth().Gap(t.Space(4))
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(4)))
 	root.Children(func() {
-		edited(root, input.CardNumberField(c, &value.Number, o.Card))
-		FormRow(c, []func(){
-			func() { edited(root, input.ExpiryField(c, &value.Expiry, o.Expiry)) },
-			func() { edited(root, input.CVCField(c, &value.CVC, o.CVC)) },
+		edited(root, input.CardNumberField(&value.Number, o.Card))
+		FormRow([]func(){
+			func() { edited(root, input.ExpiryField(&value.Expiry, o.Expiry)) },
+			func() { edited(root, input.CVCField(&value.CVC, o.CVC)) },
 		})
-		FieldGroup(c, o.Name, FieldGroupOptions{}, func() {
-			edited(root, ui.TextInput(c, &value.Name).FillWidth())
+		FieldGroup(o.Name, FieldGroupOptions{}, func() {
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep value.Name in a *ui.Signal and pass it
+			edited(root, ui.TextInput(&value.Name).Style(style.Width(style.Fill)))
 		})
-		pay = primary(c, o.Pay).Disabled(!payable(value))
+		pay = primary(o.Pay).Disabled(!payable(value))
 	})
 	if kit.Clicked(pay, sound.Success) {
 		kit.Log("PaymentForm", "pay")

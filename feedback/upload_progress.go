@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,10 +17,13 @@ type Upload struct {
 	Progress float64
 }
 
+// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 var rowMotion = ui.ElementTransition{Animation: &ui.Snappy, Position: true, Exit: &ui.Motion{Collapse: true}}
 
 // UploadProgress is file rows with bars that come and go.
-func UploadProgress(c *ui.Context, uploads []Upload) ui.Element {
+func UploadProgress(uploads []Upload) ui.Element {
+	c := ui.Current()
 	names := make([]string, len(uploads))
 	for i, u := range uploads {
 		fraction("UploadProgress", u.Progress)
@@ -29,23 +33,28 @@ func UploadProgress(c *ui.Context, uploads []Upload) ui.Element {
 		names[i] = u.Name
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(3))
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)))
 	return root.Children(func() {
 		for _, u := range uploads {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(u.Name)
-			row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center)
-			kit.Arrive(row, ui.Pose{Y: t.Space(2), Fade: 1}, 0).Transition(rowMotion).Children(func() {
-				glyph, tint := "file", t.TextMuted
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(row, s.Transform{Y: t.Space(2)}, 0).Transition(rowMotion).Children(func() {
+				glyph, tint := "file", s.Palette.TextMuted
 				if u.Progress == 1 {
-					glyph, tint = "circle-check", t.Success
+					glyph, tint = "circle-check", s.Palette.Success
 				}
-				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(tint).ContentTransition(ui.ContentTransition{})
-				ui.Column(c).Grow(1).Gap(t.Space(1)).Children(func() {
-					ui.Row(c).Children(func() {
-						ui.Text(c, u.Name).Grow(1).MaxLines(1)
-						kit.Numeric(c, fmt.Sprintf("%.0f%%", u.Progress*100)).TextColor(t.TextMuted).FontSize(t.Rem(0.85))
+				ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(tint)).ContentTransition(ui.ContentTransition{})
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Grow(1), s.Gap(t.Space(1))).Children(func() {
+					ui.Row().Children(func() {
+						ui.Text(u.Name).Style(s.Grow(1), s.MaxLines(1))
+						kit.Numeric(fmt.Sprintf("%.0f%%", u.Progress*100)).TextColor(s.Palette.TextMuted).FontSize(t.Rem(0.85))
 					})
-					Progress(c, u.Name, u.Progress)
+					Progress(u.Name, u.Progress)
 				})
 			})
 		}

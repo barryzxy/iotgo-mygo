@@ -2,34 +2,45 @@ package mail
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // mailFace is a message's avatar, sender, subject, preview and time.
-func mailFace(c *ui.Context, m Mail) {
+func mailFace(m Mail) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-		dot := ui.Box(c).Size(t.Space(1.5), t.Space(1.5)).Shrink(0).Radius(999)
-		dot.Background(dot.AnimateColor("unread", t.Accent.Alpha(unit(m.Unread)), ui.Snappy))
-		avatar(c, m.Sender, 9)
-		ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-			ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				sender := ui.Text(c, m.Sender).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+		dot := ui.Box().Size(t.Space(1.5), t.Space(1.5)).Style(s.NoShrink(true), s.Radius(999))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+		dot.Background(dot.AnimateColor("unread", s.Palette.Accent.Alpha(unit(m.Unread)), ui.Snappy))
+		avatar(m.Sender, 9)
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				sender := ui.Text(m.Sender).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				if m.Attached {
-					glyph(c, "paperclip", 12).TextColor(t.TextMuted)
+					glyph("paperclip", 12).Style(s.TextColor(s.Palette.TextMuted))
 				}
-				when := kit.Muted(c, m.Time).FontSize(t.Rem(0.7)).Shrink(0)
+				when := kit.Muted(m.Time).FontSize(t.Rem(0.7)).Shrink(0)
 				if m.Unread {
+					// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
 					sender.Bold()
-					when.Bold().TextColor(t.Accent)
+					when.Bold().TextColor(s.Palette.Accent)
 				}
 			})
-			subject := ui.Text(c, m.Subject).FontSize(t.Rem(0.8)).FillWidth().MinWidth(0).SingleLine()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			subject := ui.Text(m.Subject).Style(s.FontSize(t.Rem(0.8)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 			if m.Unread {
+				// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
 				subject.Bold()
 			}
 			if m.Preview != "" {
-				kit.Muted(c, m.Preview).FontSize(t.Rem(0.75)).FillWidth().MinWidth(0).SingleLine()
+				kit.Muted(m.Preview).FontSize(t.Rem(0.75)).FillWidth().MinWidth(0).SingleLine()
 			}
 		})
 	})

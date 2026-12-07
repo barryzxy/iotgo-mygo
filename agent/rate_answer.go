@@ -5,6 +5,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,8 @@ type RateAnswerOptions struct {
 }
 
 // RateAnswer takes a thumb, then a reason, then sends.
-func RateAnswer(c *ui.Context, rating *int, reasons []string, reason *int, sent *bool, o RateAnswerOptions) (root, send ui.Element) {
+func RateAnswer(rating *int, reasons []string, reason *int, sent *bool, o RateAnswerOptions) (root, send ui.Element) {
+	c := ui.Current()
 	if rating == nil || *rating < -1 || *rating > 1 || reason == nil || *reason < -1 || *reason >= len(reasons) || sent == nil {
 		panic("agent: RateAnswer needs a rating from -1 to 1, a reason or -1 and sent")
 	}
@@ -31,24 +33,35 @@ func RateAnswer(c *ui.Context, rating *int, reasons []string, reason *int, sent 
 	def(&o.Send, "Send feedback")
 	def(&o.Thanks, "Thanks for the feedback")
 	t := c.Theme()
-	root = ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Radius(t.Radius).Background(t.Background).
-		Border(1, t.Border).Role(ui.RoleGroup).Label(o.Question)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border)).Role(ui.RoleGroup).Label(o.Question)
 	root.Children(func() {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if *sent {
-			done := ui.Row(c.Key("sent")).Gap(t.Space(2)).AlignItems(ui.Center).TextColor(t.Success)
-			kit.Arrive(done, ui.Pose{Scale: 0.9, Fade: 1}, 0).Children(func() {
-				ui.Icon(c, icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx)
-				ui.Text(c, o.Thanks).Bold()
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			done := ui.Row().Key("sent").Style(s.Gap(t.Space(2)), s.Align(s.Center), s.TextColor(s.Palette.Success))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(done, s.Transform{Scale: 0.9}, 0).Children(func() {
+				ui.Icon(icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx)
+				ui.Text(o.Thanks).Style(s.FontWeight(s.Bold))
 			})
 			return
 		}
-		ui.Row(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, o.Question).FontSize(t.Rem(0.9)).Grow(1).MinWidth(0).Wrap()
-			up := round(c, o.Like, "thumbs-up").Checked(*rating == 1)
-			down := round(c, o.Dislike, "thumbs-down").Checked(*rating == -1)
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(o.Question).Style(s.FontSize(t.Rem(0.9)), s.Grow(1), s.MinWidth(0))
+			up := round(o.Like, "thumbs-up").Checked(*rating == 1)
+			down := round(o.Dislike, "thumbs-down").Checked(*rating == -1)
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			up.TextColor(up.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(*rating == 1)), ui.Snappy))
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			down.TextColor(down.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(*rating == -1)), ui.Snappy))
 			v := 0
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			switch {
 			case up.Clicked():
 				v = 1
@@ -67,15 +80,23 @@ func RateAnswer(c *ui.Context, rating *int, reasons []string, reason *int, sent 
 			return
 		}
 		if len(reasons) > 0 {
-			chips := ui.Row(c.Key(*rating)).FillWidth().Wrap().Gap(t.Space(1.5)).FocusGroup(ui.Horizontal)
-			kit.Arrive(chips, ui.Pose{Y: t.Space(1), Fade: 1}, 0).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			chips := ui.Row().Key(*rating).Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5))).FocusGroup(ui.Horizontal)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(chips, s.Transform{Y: t.Space(1)}, 0).Children(func() {
 				for i, r := range reasons {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(r)
 					on := i == *reason
-					b := kit.Press(ui.ButtonBase(c).Label(r).Padding(t.Space(1), t.Space(2.5)).Radius(999).Checked(on))
+					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					b := kit.Press(ui.ButtonBase().Label(r).Style(s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999)).Checked(on))
 					b.Border(1, b.AnimateColor("ring", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
-					b.Background(b.AnimateColor("bg", t.Background.Mix(t.Accent.Alpha(0.12), unit(on)).Mix(t.SurfaceHover, 0.5*unit(b.Hovered() && !on)), ui.Snappy))
-					b.Children(func() { ui.Text(c, r).FontSize(t.Rem(0.85)).Shrink(0).MaxWidth(t.Space(60)).Wrap() })
+					b.Background(b.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.12), unit(on)).Mix(t.SurfaceHover, 0.5*unit(b.Hovered() && !on)), ui.Snappy))
+					b.Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .MaxWidth(t.Space(60)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(r).Style(s.FontSize(t.Rem(0.85)), s.NoShrink(true), s.MaxWidth(t.Space(60)))
+					})
 					if b.Clicked() && !on {
 						*reason = i
 						root.SetChanged()
@@ -86,14 +107,16 @@ func RateAnswer(c *ui.Context, rating *int, reasons []string, reason *int, sent 
 			})
 		}
 		ready := len(reasons) == 0 || *reason >= 0
-		send = kit.Press(ui.ButtonBase(c).Label(o.Send).AlignSelf(ui.End).Row().Gap(t.Space(1.5)).AlignItems(ui.Center).
-			Padding(t.Space(1.5), t.Space(3)).Radius(t.Radius)).Disabled(!ready)
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		send = kit.Press(ui.ButtonBase().Label(o.Send).Style(s.AlignSelf(s.End), s.Direction(s.Horizontal), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))).Disabled(!ready)
 		send.Background(send.AnimateColor("bg", t.SurfaceHover.Mix(t.Accent.Mix(t.AccentHover, unit(send.Hovered())), unit(ready)), ui.Snappy)).
 			TextColor(send.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(ready)), ui.Snappy)).Children(func() {
-			ui.Icon(c, icon.Must("send")).Size(theme.IconSizePx, theme.IconSizePx)
-			ui.Text(c, o.Send).Bold().Shrink(0)
+			ui.Icon(icon.Must("send")).Size(theme.IconSizePx, theme.IconSizePx)
+			ui.Text(o.Send).Style(s.FontWeight(s.Bold), s.NoShrink(true))
 		})
-		kit.Arrive(send, ui.Pose{Y: t.Space(1), Fade: 1}, 0)
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(send, s.Transform{Y: t.Space(1)}, 0)
 	})
 	if !*sent && *rating != 0 && send.Clicked() && (len(reasons) == 0 || *reason >= 0) {
 		*sent = true

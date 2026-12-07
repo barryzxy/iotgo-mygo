@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,9 +19,11 @@ type asking struct {
 }
 
 // ask is a one-line dialog submitting a draft.
-func ask(c *ui.Context, a asking, value *string, open *bool) (root, send ui.Element) {
+func ask(a asking, value *string, open *bool) (root, send ui.Element) {
+	c := ui.Current()
 	t := c.Theme()
-	root = ui.Box(c)
+	root = ui.Box()
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	draft := ui.Local(root, "draft", func() string { return *value })
 	was := ui.Local(root, "was", func() bool { return false })
 	opening := *open && !*was
@@ -28,9 +31,12 @@ func ask(c *ui.Context, a asking, value *string, open *bool) (root, send ui.Elem
 		*draft = *value
 	}
 	*was = *open
-	if dialog(c, open, t.Space(100), a.title, nil, func() {
-		ui.Text(c, a.title).Bold().FontSize(t.Rem(1.1))
-		field := ui.TextInput(c, draft).Label(a.label).FillWidth().AutoFocus()
+	// TODO(mygo 1.0): Dismissed() is gone: overlays close by their open signal
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+	if dialog(open, t.Space(100), a.title, nil, func() {
+		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(a.title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)))
+		field := ui.TextInput(draft).Label(a.label).Style(s.Width(s.Fill)).AutoFocus()
 		if opening && a.rename {
 			end := utf8.RuneCountInString(*draft)
 			if dot := strings.LastIndex(*draft, "."); dot > 0 {
@@ -40,12 +46,14 @@ func ask(c *ui.Context, a asking, value *string, open *bool) (root, send ui.Elem
 		}
 		ok := strings.TrimSpace(*draft) != "" && (!a.rename || *draft != *value)
 		submitted := false
-		ui.Row(c).FillWidth().Gap(t.Space(2)).Justify(ui.End).Children(func() {
-			if button.Ghost(c, a.cancel).Clicked() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Justify(s.End)).Children(func() {
+			if button.Ghost(a.cancel).Clicked() {
 				*open = false
 				root.SetChanged()
 			}
-			send = primary(c, a.submit, t.Accent, t.AccentText).Disabled(!ok)
+			send = primary(a.submit, s.Palette.Accent, s.Palette.AccentText).Disabled(!ok)
+			// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 			submitted = ok && (send.Clicked() || field.Submitted())
 		})
 		if submitted {

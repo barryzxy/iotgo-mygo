@@ -5,6 +5,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type PlayButtonOptions struct {
 }
 
 // PlayButton crosses play and pause icons when toggled.
-func PlayButton(c *ui.Context, playing *bool, o PlayButtonOptions) ui.Element {
+func PlayButton(playing *bool, o PlayButtonOptions) ui.Element {
+	c := ui.Current()
 	if playing == nil {
 		panic("button: PlayButton needs state")
 	}
@@ -23,14 +25,16 @@ func PlayButton(c *ui.Context, playing *bool, o PlayButtonOptions) ui.Element {
 		o.Label = "Play"
 	}
 	t := c.Theme()
-	root := kit.Press(ui.ButtonBase(c).Label(o.Label).Tooltip(o.Label).AlignSelf(ui.Start).Size(t.Space(10), t.Space(10)).Center().
-		Radius(999).Background(t.Surface).Border(1, t.Border).Checked(*playing))
+	root := kit.Press(ui.ButtonBase().Label(o.Label).Tooltip(o.Label).Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.
+		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border)).Size(t.Space(10), t.Space(10)).
+		Checked(*playing))
 	root.Children(func() {
 		name := "play"
 		if *playing {
 			name = "pause"
 		}
-		ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+		ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 	})
 	if root.Clicked() {
 		*playing = !*playing

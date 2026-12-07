@@ -12,8 +12,8 @@ import (
 func TestActionButtonRunsTheAction(t *testing.T) {
 	runs := 0
 	b := hotkey.NewBindings(hotkey.Action{ID: "comm", Label: "Comm", Default: "f1", Run: func() { runs++ }})
-	tt := ui.NewTester(func(c *ui.Context) {
-		ActionButton(c, b, "comm", ActionButtonOptions{})
+	tt := ui.NewTester(func() {
+		ActionButton(b, "comm", ActionButtonOptions{})
 	}, 300, 200)
 	if !tt.HasText("Comm") {
 		t.Fatalf("the action's label never reached the face: %q", tt.Texts())
@@ -30,9 +30,9 @@ func TestActionButtonRunsTheAction(t *testing.T) {
 func TestActionButtonSharesOneRunWithTheKey(t *testing.T) {
 	runs := 0
 	b := hotkey.NewBindings(hotkey.Action{ID: "comm", Label: "Comm", Default: "f1", Run: func() { runs++ }})
-	tt := ui.NewTester(func(c *ui.Context) {
-		ActionButton(c, b, "comm", ActionButtonOptions{})
-		b.Dispatch(c)
+	tt := ui.NewTester(func() {
+		ActionButton(b, "comm", ActionButtonOptions{})
+		b.Dispatch()
 	}, 300, 200)
 	tt.Frame()
 	tt.Key(0, ui.KeyF1)
@@ -51,8 +51,8 @@ func TestActionButtonSharesOneRunWithTheKey(t *testing.T) {
 func TestActionButtonGreysOutWithTheAction(t *testing.T) {
 	runs, on := 0, false
 	b := hotkey.NewBindings(hotkey.Action{ID: "comm", Label: "Comm", Enabled: func() bool { return on }, Run: func() { runs++ }})
-	tt := ui.NewTester(func(c *ui.Context) {
-		ActionButton(c, b, "comm", ActionButtonOptions{})
+	tt := ui.NewTester(func() {
+		ActionButton(b, "comm", ActionButtonOptions{})
 	}, 300, 200)
 	tt.Frame()
 	if err := tt.Click("Comm"); err != nil {
@@ -74,8 +74,8 @@ func TestActionButtonGreysOutWithTheAction(t *testing.T) {
 // 用户在设置页改了键，按钮说出来的键位要跟着换：键串抄了第二遍的地方就是这里会落后。
 func TestActionButtonKeyTracking(t *testing.T) {
 	b := hotkey.NewBindings(hotkey.Action{ID: "comm", Label: "Comm", Default: "f2"})
-	tt := ui.NewTester(func(c *ui.Context) {
-		ActionButton(c, b, "comm", ActionButtonOptions{})
+	tt := ui.NewTester(func() {
+		ActionButton(b, "comm", ActionButtonOptions{})
 	}, 300, 200)
 	tt.Frame()
 	said := describe(t, tt, "Comm")
@@ -94,8 +94,8 @@ func TestActionButtonKeyTracking(t *testing.T) {
 // 没绑键的动作仍要有一句可念的说明，否则读屏的人只听到一个名字。
 func TestActionButtonFallsBackToTheHint(t *testing.T) {
 	b := hotkey.NewBindings(hotkey.Action{ID: "comm", Label: "Comm", Hint: "Toggles the port", Run: func() {}})
-	tt := ui.NewTester(func(c *ui.Context) {
-		ActionButton(c, b, "comm", ActionButtonOptions{})
+	tt := ui.NewTester(func() {
+		ActionButton(b, "comm", ActionButtonOptions{})
 	}, 300, 200)
 	tt.Frame()
 	if said := describe(t, tt, "Comm"); said != "Toggles the port" {
@@ -111,7 +111,7 @@ func TestActionButtonRejectsUnknownAction(t *testing.T) {
 			t.Error("an unregistered action id drew nothing instead of failing")
 		}
 	}()
-	ui.Render(func(c *ui.Context) { ActionButton(c, b, "nope", ActionButtonOptions{}) }, 10, 10, 1)
+	ui.Render(func() { ActionButton(b, "nope", ActionButtonOptions{}) }, 10, 10, 1)
 }
 
 // describe reads what a control tells a screen reader.

@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type Activity struct {
 type ActivityFeedOptions struct{ Title, Empty string }
 
 // ActivityFeed lists recent events; new rows slide in.
-func ActivityFeed(c *ui.Context, events []Activity, o ActivityFeedOptions) ui.Element {
+func ActivityFeed(events []Activity, o ActivityFeedOptions) ui.Element {
+	c := ui.Current()
 	ids := make([]string, len(events))
 	for i, event := range events {
 		if event.Text == "" || event.Time == "" {
@@ -31,38 +33,47 @@ func ActivityFeed(c *ui.Context, events []Activity, o ActivityFeedOptions) ui.El
 	def(&o.Title, "Activity")
 	def(&o.Empty, "No activity yet")
 	t := c.Theme()
-	root := card(c)
+	root := card()
 	root.Children(func() {
-		kit.CardHead(c, "activity", o.Title, nil)
-		list := ui.Column(c).FillWidth().Padding(t.Space(1), t.Space(3), t.Space(2), t.Space(3))
+		kit.CardHead("activity", o.Title, nil)
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(3), t.Space(2), t.Space(3)))
 		list.Children(func() {
 			if len(events) == 0 {
-				ui.Column(c.Key("empty")).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(theme.InsetSection.Pad(c)).Transition(kit.Enter).
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(theme.InsetSection.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				ui.Column().Key("empty").Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(theme.InsetSection.Pad())).Transition(kit.Enter).
 					Children(func() {
-						ui.Icon(c, icon.Must("inbox")).Size(20, 20).TextColor(t.TextMuted)
-						kit.Muted(c, o.Empty).FontSize(t.Rem(0.85))
+						ui.Icon(icon.Must("inbox")).Size(20, 20).Style(s.TextColor(s.Palette.TextMuted))
+						kit.Muted(o.Empty).FontSize(t.Rem(0.85))
 					})
 			}
 			for i, event := range events {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(event.ID)
-				row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2), 0).
-					BorderWidth(0, 0, 1, 0).BorderColor(t.Border.Alpha(unit(i < len(events)-1)))
-				kit.Stagger(c, list, row, i).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .BorderColor(s.Palette.Border.Alpha(unit(i < len(events)-1))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), 0), s.BorderColor(s.Palette.
+					Border.Alpha(unit(i < len(events)-1))), s.BorderWidth(0, 0, 1, 0))
+				kit.Stagger(list, row, i).Children(func() {
 					if event.Actor != "" {
-						display.Avatar(c, event.Actor, nil)
+						display.Avatar(event.Actor, nil)
 					} else {
 						glyph := event.Icon
 						if glyph == "" {
 							glyph = "zap"
 						}
-						tile(c, glyph, palette(t, i))
+						tile(glyph, palette(t, i))
 					}
 					spans := []ui.Span{{Text: event.Text}}
 					if event.Actor != "" {
-						spans = []ui.Span{{Text: event.Actor + " ", Weight: 700}, {Text: event.Text}}
+						spans = []ui.Span{{Text: event.Actor + " ", Style: s.FontWeight(700)}, {Text: event.Text}}
 					}
-					ui.RichText(c, spans...).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).Wrap()
-					kit.Muted(c, event.Time).FontSize(t.Rem(0.75)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Spans(spans).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.Wrap(true))
+					kit.Muted(event.Time).FontSize(t.Rem(0.75)).Shrink(0)
 				})
 			}
 		})

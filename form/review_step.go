@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,26 +23,29 @@ type ReviewStepOptions struct {
 }
 
 // ReviewStep summarizes sections; Edit sets *edit to that section.
-func ReviewStep(c *ui.Context, sections []ReviewSection, edit *int, o ReviewStepOptions) ui.Element {
+func ReviewStep(sections []ReviewSection, edit *int, o ReviewStepOptions) ui.Element {
+	c := ui.Current()
 	if len(sections) == 0 || edit == nil {
 		panic("form: ReviewStep needs sections and an edit index")
 	}
 	def(&o.Edit, "Edit")
 	def(&o.EditFor, "Edit %s")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(5))
+	// TODO(mygo 1.0): .Gap(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(5)))
 	return root.Children(func() {
 		for i, s := range sections {
-			ui.Column(c).FillWidth().Gap(t.Space(2)).Children(func() {
-				ui.Row(c).FillWidth().AlignItems(ui.Center).Children(func() {
-					ui.Text(c, s.Title).FontWeight(600).Grow(1)
-					if button.Ghost(c, o.Edit).Label(fmt.Sprintf(o.EditFor, s.Title)).Clicked() {
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
+				ui.Row().Style(style.Width(style.Fill), style.Align(style.Center)).Children(func() {
+					ui.Text(s.Title).Style(style.FontWeight(600), style.Grow(1))
+					if button.Ghost(o.Edit).Label(fmt.Sprintf(o.EditFor, s.Title)).Clicked() {
 						*edit = i
 						root.SetChanged()
 						kit.Log("ReviewStep", "edit", "section", i)
 					}
 				})
-				display.DescriptionList(c, s.Items)
+				display.DescriptionList(s.Items)
 			})
 		}
 	})

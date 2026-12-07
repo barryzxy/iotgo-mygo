@@ -11,7 +11,7 @@ import (
 func TestIconToolbar(t *testing.T) {
 	used := [2]int{-1, -1}
 	groups := [][]NavItem{{{"Bold", "bold"}, {"Italic", "italic"}}, {{"Link", "link"}}}
-	tt := ui.NewTester(func(c *ui.Context) { IconToolbar(c, "Format", groups, &used) }, 400, 100)
+	tt := ui.NewTester(func() { IconToolbar("Format", groups, &used) }, 400, 100)
 	before := baseline()
 	click(t, tt, "Link")
 	click(t, tt, "Italic")
@@ -19,14 +19,15 @@ func TestIconToolbar(t *testing.T) {
 		t.Errorf("used %v", used)
 	}
 	cues(t, before, sound.Tap, sound.Tap)
-	panics(t, "empty group", func() { render(func(c *ui.Context) { u := [2]int{}; IconToolbar(c, "x", [][]NavItem{{}}, &u) }) })
+	panics(t, "empty group", func() { render(func() { u := [2]int{}; IconToolbar("x", [][]NavItem{{}}, &u) }) })
 }
 
 func TestDockBar(t *testing.T) {
 	opened, changed := -1, 0
 	apps := []NavItem{{"Files", "folder"}, {"Mail", "mail"}}
-	tt := ui.NewTester(func(c *ui.Context) {
-		if DockBar(c, "Dock", apps, &opened).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if DockBar("Dock", apps, &opened).Changed() {
 			changed++
 		}
 	}, 400, 120)
@@ -36,7 +37,7 @@ func TestDockBar(t *testing.T) {
 		t.Errorf("opened %d, changed %d", opened, changed)
 	}
 	cues(t, before, sound.Tap)
-	panics(t, "bad opened", func() { render(func(c *ui.Context) { o := 2; DockBar(c, "x", apps, &o) }) })
+	panics(t, "bad opened", func() { render(func() { o := 2; DockBar("x", apps, &o) }) })
 }
 
 // menuCase drives one popover menu: open, then pick.
@@ -53,18 +54,18 @@ func TestMenusPick(t *testing.T) {
 	accountOpen, item := false, -1
 	langs, langOpen, lang := []string{"English", "Deutsch"}, false, 0
 	for _, m := range []menuCase{
-		{"AppSwitcher", "Apps", "Calendar", func(c *ui.Context) ui.Element { return AppSwitcher(c, "Apps", apps, &app, &appsOpen) }, sound.Select, func() bool { return app == 1 && !appsOpen }},
-		{"WorkspaceSwitcher", "Workspace", "Globex", func(c *ui.Context) ui.Element {
-			return WorkspaceSwitcher(c, "Workspace", spaces, &space, &spacesOpen)
+		{"AppSwitcher", "Apps", "Calendar", func() ui.Element { return AppSwitcher("Apps", apps, &app, &appsOpen) }, sound.Select, func() bool { return app == 1 && !appsOpen }},
+		{"WorkspaceSwitcher", "Workspace", "Globex", func() ui.Element {
+			return WorkspaceSwitcher("Workspace", spaces, &space, &spacesOpen)
 		}, sound.Select, func() bool { return space == 1 && !spacesOpen }},
-		{"AccountNav", "Ada Lovelace", "Sign out", func(c *ui.Context) ui.Element {
-			return AccountNav(c, "Ada Lovelace", nil, []string{"Profile", "Sign out"}, &item, &accountOpen)
+		{"AccountNav", "Ada Lovelace", "Sign out", func() ui.Element {
+			return AccountNav("Ada Lovelace", nil, []string{"Profile", "Sign out"}, &item, &accountOpen)
 		}, sound.Tap, func() bool { return item == 1 && !accountOpen }},
-		{"LanguageMenu", "Language", "Deutsch", func(c *ui.Context) ui.Element { return LanguageMenu(c, "Language", langs, &lang, &langOpen) }, sound.Select, func() bool { return lang == 1 && !langOpen }},
+		{"LanguageMenu", "Language", "Deutsch", func() ui.Element { return LanguageMenu("Language", langs, &lang, &langOpen) }, sound.Select, func() bool { return lang == 1 && !langOpen }},
 	} {
 		changed := 0
-		tt := ui.NewTester(func(c *ui.Context) {
-			if m.view(c).Changed() {
+		tt := ui.NewTester(func() {
+			if m.view().Changed() {
 				changed++
 			}
 		}, 500, 400)
@@ -80,7 +81,7 @@ func TestMenusPick(t *testing.T) {
 		}
 		cues(t, before, sound.Open, m.pickCue)
 	}
-	tw := ui.NewTester(func(c *ui.Context) { WorkspaceSwitcher(c, "W", spaces, &space, &spacesOpen) }, 300, 100)
+	tw := ui.NewTester(func() { WorkspaceSwitcher("W", spaces, &space, &spacesOpen) }, 300, 100)
 	if !tw.HasText("Globex") {
 		t.Error("the trigger does not show the picked workspace")
 	}
@@ -88,8 +89,9 @@ func TestMenusPick(t *testing.T) {
 
 func TestSortMenu(t *testing.T) {
 	key, desc, open, changed := 0, false, false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if SortMenu(c, "Sort", []string{"Name", "Date"}, &key, &desc, &open, SortMenuOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if SortMenu("Sort", []string{"Name", "Date"}, &key, &desc, &open, SortMenuOptions{}).Changed() {
 			changed++
 		}
 	}, 400, 400)
@@ -110,7 +112,7 @@ func TestSortMenu(t *testing.T) {
 
 func TestZoomControl(t *testing.T) {
 	zoom := 1.0
-	tt := ui.NewTester(func(c *ui.Context) { ZoomControl(c, "Zoom", &zoom, ZoomControlOptions{}) }, 400, 100)
+	tt := ui.NewTester(func() { ZoomControl("Zoom", &zoom, ZoomControlOptions{}) }, 400, 100)
 	before := baseline()
 	click(t, tt, "Fit")
 	click(t, tt, "Zoom in")
@@ -125,11 +127,12 @@ func TestZoomControl(t *testing.T) {
 	}
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick, sound.Tick)
 	for name, z := range map[string]float64{"too far": 5, "NaN": math.NaN()} {
-		panics(t, name, func() { render(func(c *ui.Context) { ZoomControl(c, "x", &z, ZoomControlOptions{}) }) })
+		panics(t, name, func() { render(func() { ZoomControl("x", &z, ZoomControlOptions{}) }) })
 	}
 	fit, fitChanges := 1.0, 0
-	tf := ui.NewTester(func(c *ui.Context) {
-		if ZoomControl(c, "Zoom", &fit, ZoomControlOptions{FitTo: 0.9}).Changed() {
+	tf := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ZoomControl("Zoom", &fit, ZoomControlOptions{FitTo: 0.9}).Changed() {
 			fitChanges++
 		}
 	}, 400, 100)
@@ -139,15 +142,16 @@ func TestZoomControl(t *testing.T) {
 		t.Errorf("fit %v, changes %d", fit, fitChanges)
 	}
 	panics(t, "infinite step", func() {
-		render(func(c *ui.Context) { z := 1.0; ZoomControl(c, "x", &z, ZoomControlOptions{Step: math.Inf(1)}) })
+		render(func() { z := 1.0; ZoomControl("x", &z, ZoomControlOptions{Step: math.Inf(1)}) })
 	})
 }
 
 func TestFilterBar(t *testing.T) {
 	var selected []string
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if FilterBar(c, "Status", []string{"Open", "Closed"}, &selected, FilterBarOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if FilterBar("Status", []string{"Open", "Closed"}, &selected, FilterBarOptions{}).Changed() {
 			changed++
 		}
 	}, 500, 100)
@@ -169,7 +173,7 @@ func TestFilterBar(t *testing.T) {
 
 func TestViewSwitch(t *testing.T) {
 	view := 0
-	tt := ui.NewTester(func(c *ui.Context) { ViewSwitch(c, "View", &view, ViewSwitchOptions{}) }, 300, 100)
+	tt := ui.NewTester(func() { ViewSwitch("View", &view, ViewSwitchOptions{}) }, 300, 100)
 	before := baseline()
 	click(t, tt, "Board")
 	if view != 2 {

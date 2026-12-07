@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/i18n"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,8 @@ type BirthdayPickerOptions struct {
 }
 
 // BirthdayPicker is day, month and year selects.
-func BirthdayPicker(c *ui.Context, label string, date *time.Time, o BirthdayPickerOptions) ui.Element {
+func BirthdayPicker(label string, date *time.Time, o BirthdayPickerOptions) ui.Element {
+	c := ui.Current()
 	if o.Years == 0 {
 		o.Years = 120
 	}
@@ -34,17 +36,19 @@ func BirthdayPicker(c *ui.Context, label string, date *time.Time, o BirthdayPick
 		panic(fmt.Sprintf("datetime: BirthdayPicker %q needs a date from %d to %d", label, first, last))
 	}
 	t := c.Theme()
-	months := i18n.Months(locale(c), i18n.Wide, true)
+	months := i18n.Months(locale(), i18n.Wide, true)
 	dayNames, years := numbers(1, daysIn(*date)), numbers(last, first)
 	day, month, year := strconv.Itoa(date.Day()), months[date.Month()-1], strconv.Itoa(date.Year())
-	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(2)).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2))).Label(label)
 	return root.Children(func() {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("day")
-		changed := choice.Dropdown(c, o.Day, dayNames, &day).Changed()
+		changed := choice.Dropdown(o.Day, dayNames, &day).Changed()
 		c.Key("month")
-		changed = choice.Dropdown(c, o.Month, months[:], &month).Changed() || changed
+		changed = choice.Dropdown(o.Month, months[:], &month).Changed() || changed
 		c.Key("year")
-		changed = choice.Dropdown(c, o.Year, years, &year).Changed() || changed
+		changed = choice.Dropdown(o.Year, years, &year).Changed() || changed
 		if changed {
 			d := slices.Index(dayNames, day) + 1
 			*date = withYearMonth(date.AddDate(0, 0, d-date.Day()), last-slices.Index(years, year),

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,7 @@ func drag(tt *ui.Tester, x, y, dx, dy float32) {
 }
 
 // spot is the mean position of pixels exactly k.
-func spot(tt *ui.Tester, k ui.Color) (float32, float32) {
+func spot(tt *ui.Tester, k style.Color) (float32, float32) {
 	img, n := tt.Image(), float32(0)
 	var sx, sy float32
 	for y := img.Bounds().Min.Y; y < img.Bounds().Max.Y; y++ {
@@ -35,8 +36,10 @@ func spot(tt *ui.Tester, k ui.Color) (float32, float32) {
 
 func TestCardStack(t *testing.T) {
 	top, changes := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if CardStack(c, 3, &top, func(i int) { ui.Box(c).Size(160, 80).Label(fmt.Sprint("Card ", i)) }, CardStackOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if CardStack(3, &top, func(i int) { ui.Box().Size(160, 80).Label(fmt.Sprint("Card ", i)) }, CardStackOptions{}).Changed() {
 			changes++
 		}
 	}), 400, 300)
@@ -61,9 +64,9 @@ func TestCardStack(t *testing.T) {
 
 func TestSwipeActions(t *testing.T) {
 	chosen := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		SwipeActions(c, []string{"Archive", "Delete"}, &chosen, func() {
-			ui.Box(c).Size(300, 48).Background(c.Theme().Accent).Label("row")
+	tt := ui.NewTester(padded(func() {
+		SwipeActions([]string{"Archive", "Delete"}, &chosen, func() {
+			ui.Box().Size(300, 48).Style(style.Background(style.Palette.Accent)).Label("row")
 		})
 	}), 400, 200)
 	th := ui.LightTheme()
@@ -87,8 +90,9 @@ func TestSwipeActions(t *testing.T) {
 
 func TestThrowable(t *testing.T) {
 	slot, changes := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Throwable(c, "Tile", &slot, ThrowableOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Throwable("Tile", &slot, ThrowableOptions{}).Changed() {
 			changes++
 		}
 	}), 400, 200)
@@ -113,25 +117,26 @@ func TestThrowable(t *testing.T) {
 		t.Error("app slot 0 did not bring the tile back")
 	}
 	panics(t, "slot past slots", func() {
-		render(func(c *ui.Context) { s := 3; Throwable(c, "x", &s, ThrowableOptions{}) })
+		render(func() { s := 3; Throwable("x", &s, ThrowableOptions{}) })
 	})
 }
 
 // spaced builds view under a theme with the given spacing.
 func spaced(spacing *float32, view func(c *ui.Context)) func(c *ui.Context) {
-	return func(c *ui.Context) {
+	return func() {
+		c := ui.Current()
 		th := *c.Theme()
 		th.Spacing = *spacing
 		c.SetTheme(&th)
-		ui.Column(c).Padding(40).Children(func() { view(c) })
+		ui.Column().Style(style.Padding(40)).Children(func() { view() })
 	}
 }
 
 func TestDragsFollowSpacing(t *testing.T) {
 	spacing, slot, chosen := float32(4), 2, -1
-	tt := ui.NewTester(spaced(&spacing, func(c *ui.Context) {
-		Throwable(c, "Tile", &slot, ThrowableOptions{})
-		SwipeActions(c, []string{"A", "B"}, &chosen, func() { ui.Box(c).Size(300, 48).Background(c.Theme().Accent).Label("row") })
+	tt := ui.NewTester(spaced(&spacing, func() {
+		Throwable("Tile", &slot, ThrowableOptions{})
+		SwipeActions([]string{"A", "B"}, &chosen, func() { ui.Box().Size(300, 48).Style(style.Background(style.Palette.Accent)).Label("row") })
 	}), 600, 300)
 	th := ui.LightTheme()
 	r := find(t, tt, "row")
@@ -152,8 +157,8 @@ func TestDragsFollowSpacing(t *testing.T) {
 
 func TestCardStackSpacingMidFlight(t *testing.T) {
 	spacing, top := float32(4), 0
-	tt := ui.NewTester(spaced(&spacing, func(c *ui.Context) {
-		CardStack(c, 2, &top, func(i int) { ui.Box(c).Size(160, 80).Label(fmt.Sprint("Card ", i)) }, CardStackOptions{})
+	tt := ui.NewTester(spaced(&spacing, func() {
+		CardStack(2, &top, func(i int) { ui.Box().Size(160, 80).Label(fmt.Sprint("Card ", i)) }, CardStackOptions{})
 	}), 400, 300)
 	r := find(t, tt, "Card 0")
 	before := baseline()
@@ -170,8 +175,9 @@ func TestCardStackSpacingMidFlight(t *testing.T) {
 
 func TestThrowableDirectionChange(t *testing.T) {
 	slot, changes := 2, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Throwable(c, "Tile", &slot, ThrowableOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Throwable("Tile", &slot, ThrowableOptions{}).Changed() {
 			changes++
 		}
 	}), 400, 200)
@@ -197,11 +203,12 @@ func catch(tt *ui.Tester, x, y, dx float32) {
 
 func TestCaughtDragsWait(t *testing.T) {
 	top, chosen, slot, changes := 0, -1, 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ui.Column(c).Gap(40).Children(func() {
-			CardStack(c, 2, &top, func(i int) { ui.Box(c).Size(160, 80).Label(fmt.Sprint("Card ", i)) }, CardStackOptions{})
-			SwipeActions(c, []string{"A", "B"}, &chosen, func() { ui.Box(c).Size(300, 48).Label("row") })
-			if Throwable(c, "Tile", &slot, ThrowableOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		ui.Column().Style(style.Gap(40)).Children(func() {
+			CardStack(2, &top, func(i int) { ui.Box().Size(160, 80).Label(fmt.Sprint("Card ", i)) }, CardStackOptions{})
+			SwipeActions([]string{"A", "B"}, &chosen, func() { ui.Box().Size(300, 48).Label("row") })
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if Throwable("Tile", &slot, ThrowableOptions{}).Changed() {
 				changes++
 			}
 		})
@@ -226,8 +233,8 @@ func TestCaughtDragsWait(t *testing.T) {
 }
 func TestPullRefresh(t *testing.T) {
 	busy := false
-	tt := ui.NewTester(func(c *ui.Context) {
-		PullRefresh(c, &busy, PullRefreshOptions{}, func() { ui.Box(c).Size(300, 200).Label("feed") })
+	tt := ui.NewTester(func() {
+		PullRefresh(&busy, PullRefreshOptions{}, func() { ui.Box().Size(300, 200).Label("feed") })
 	}, 300, 300)
 	r := find(t, tt, "feed")
 	drag(tt, 150, 100, 0, 30)
@@ -259,7 +266,7 @@ func TestPullRefresh(t *testing.T) {
 }
 
 func TestMagnet(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Magnet(c, func() { dot(c) }, MagnetOptions{}) }), 300, 300)
+	tt := ui.NewTester(padded(func() { Magnet(func() { dot() }, MagnetOptions{}) }), 300, 300)
 	r := find(t, tt, "dot")
 	tt.Move(r.X-20, r.Y-20)
 	tt.Frame()
@@ -276,7 +283,7 @@ func TestMagnet(t *testing.T) {
 }
 
 func TestFollower(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Follower(c, FollowerOptions{}) }, 300, 200)
+	tt := ui.NewTester(func() { Follower(FollowerOptions{}) }, 300, 200)
 	th := ui.LightTheme()
 	tt.Advance(time.Second)
 	cx, cy := spot(tt, th.Accent)

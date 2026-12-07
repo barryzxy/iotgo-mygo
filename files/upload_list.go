@@ -10,6 +10,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -35,7 +36,8 @@ func uploaded(u UploadItem) int64 {
 }
 
 // UploadList shows upload bars with cancel; cue Close.
-func UploadList(c *ui.Context, label string, uploads *[]UploadItem, o UploadListOptions) ui.Element {
+func UploadList(label string, uploads *[]UploadItem, o UploadListOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || uploads == nil {
 		panic(fmt.Sprintf("files: UploadList %q needs a label and uploads", label))
 	}
@@ -53,52 +55,68 @@ func UploadList(c *ui.Context, label string, uploads *[]UploadItem, o UploadList
 	def(&o.Of, "of")
 	def(&o.Done, "Done")
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleList).Label(label)
+	root := kit.Card().FillWidth().Role(ui.RoleList).Label(label)
 	cancel := -1
 	root.Children(func() {
-		kit.CardHead(c, "cloud-upload", label, func() {
+		kit.CardHead("cloud-upload", label, func() {
 			if n := len(*uploads); n > 0 {
-				kit.Numeric(c, strconv.Itoa(int(total/float64(n)*100+0.5))+"%").FontSize(t.Rem(0.75)).Bold().TextColor(t.Accent).
+				kit.Numeric(strconv.Itoa(int(total/float64(n)*100+0.5)) + "%").FontSize(t.Rem(0.75)).Bold().TextColor(s.Palette.Accent).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			}
 		})
-		ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(t.Space(2)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(t.Space(2))).Children(func() {
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if len(*uploads) == 0 {
-				ui.Column(c.Key("empty")).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(3)).Transition(kit.Enter).Children(func() {
-					ui.Icon(c, icon.Must("cloud-upload")).Size(20, 20).TextColor(t.TextMuted)
-					kit.Muted(c, o.Empty).FontSize(t.Rem(0.85))
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				ui.Column().Key("empty").Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(3))).Transition(kit.Enter).Children(func() {
+					ui.Icon(icon.Must("cloud-upload")).Size(20, 20).Style(s.TextColor(s.Palette.TextMuted))
+					kit.Muted(o.Empty).FontSize(t.Rem(0.85))
 				})
 			}
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, u := range *uploads {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(u.Name)
-				row := ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(1.5)).Radius(t.Radius).Transition(rowExit)
-				kit.Stagger(c, root, row, i).Children(func() {
-					fileTile(c, FileItem{Name: u.Name}, t.Space(8))
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(1)).Children(func() {
-						ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-							ui.Text(c, u.Name).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
-							kit.Numeric(c, strconv.Itoa(int(u.Progress*100))+"%").FontSize(t.Rem(0.75)).TextColor(t.TextMuted).Shrink(0)
+				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(1.5)), s.Radius(t.Radius)).Transition(rowExit)
+				kit.Stagger(root, row, i).Children(func() {
+					fileTile(FileItem{Name: u.Name}, t.Space(8))
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(u.Name).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+							kit.Numeric(strconv.Itoa(int(u.Progress*100)) + "%").FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted).Shrink(0)
 						})
-						ink := t.Accent
+						ink := s.Palette.Accent
 						if u.Progress == 1 {
-							ink = t.Success
+							ink = s.Palette.Success
 						}
-						progressBar(c, u.Progress, ink)
-						ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
-							sizeText(c, uploaded(u)).FontSize(t.Rem(0.7))
-							kit.Muted(c, o.Of).FontSize(t.Rem(0.7))
-							sizeText(c, u.Size).FontSize(t.Rem(0.7))
+						progressBar(u.Progress, ink)
+						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							sizeText(uploaded(u)).Style(s.FontSize(t.Rem(0.7)))
+							kit.Muted(o.Of).FontSize(t.Rem(0.7))
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							sizeText(u.Size).Style(s.FontSize(t.Rem(0.7)))
 						})
 					})
 					if u.Progress == 1 {
-						ui.Icon(c, icon.Must("circle-check")).Size(18, 18).Shrink(0).TextColor(t.Success).Label(o.Done + " " + u.Name)
+						ui.Icon(icon.Must("circle-check")).Size(18, 18).Style(s.NoShrink(true), s.TextColor(s.Palette.Success)).Label(o.Done + " " + u.Name)
 						return
 					}
 					name := o.Cancel + " " + u.Name
-					b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(7), t.Space(7)).Shrink(0).Center().Radius(999))
-					b.Background(b.AnimateColor("bg", t.Danger.Alpha(0.12*unit(b.Hovered())), ui.Snappy)).
+					b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(7), t.Space(7)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+					b.Background(b.AnimateColor("bg", s.Palette.Danger.Alpha(0.12*unit(b.Hovered())), ui.Snappy)).
 						TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(b.Hovered())), ui.Snappy)).
-						Children(func() { ui.Icon(c, icon.Must("x")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
+						Children(func() { ui.Icon(icon.Must("x")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 					if b.Clicked() {
 						cancel = i
 					}

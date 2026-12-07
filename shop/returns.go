@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,8 @@ import (
 type ReturnsOptions struct{ Reason string }
 
 // Returns picks an item and a reason chip; cue Select.
-func Returns(c *ui.Context, items []Product, currency string, reasons []string, selected *int, reason *string, o ReturnsOptions) ui.Element {
+func Returns(items []Product, currency string, reasons []string, selected *int, reason *string, o ReturnsOptions) ui.Element {
+	c := ui.Current()
 	if len(items) == 0 || currency == "" || len(reasons) == 0 || selected == nil || reason == nil || *selected < -1 || *selected >= len(items) {
 		panic("shop: Returns needs items, a currency, reasons, an item or -1 and a reason")
 	}
@@ -34,23 +36,30 @@ func Returns(c *ui.Context, items []Product, currency string, reasons []string, 
 	}
 	def(&o.Reason, "Reason for return")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(3)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Role(ui.RoleGroup)
 	root.Children(func() {
-		list := ui.Column(c).FillWidth().Gap(t.Space(2)).FocusGroup(ui.Vertical)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).FocusGroup(ui.Vertical)
 		list.Children(func() {
 			for i, p := range items {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(p.Name)
 				on := i == *selected
-				b := kit.Press(ui.ButtonBase(c).Label(p.Name).Row().FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).
-					Padding(t.Space(2)).Radius(t.Radius).Checked(on))
-				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent.Alpha(0.08), unit(on)), ui.Snappy))
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(p.Name).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius)).Checked(on))
+				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.08), unit(on)), ui.Snappy))
 				b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
-				kit.Stagger(c, list, b, i).Children(func() {
-					radio(c, on)
-					thumb(c, p.Image, t.Space(11))
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-						ui.Text(c, p.Name).Bold().FontSize(t.Rem(0.85)).FillWidth().SingleLine()
-						money(c, p.Price, currency).FontSize(t.Rem(0.75)).TextColor(t.TextMuted)
+				kit.Stagger(list, b, i).Children(func() {
+					radio(on)
+					thumb(p.Image, t.Space(11))
+					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(p.Name).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.Width(s.Fill), s.SingleLine(true))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						money(p.Price, currency).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted))
 					})
 				})
 				if b.Clicked() && !on {
@@ -61,21 +70,29 @@ func Returns(c *ui.Context, items []Product, currency string, reasons []string, 
 				}
 			}
 		})
-		ui.Text(c, o.Reason).Bold().FontSize(t.Rem(0.85)).Shrink(0)
-		ui.Row(c).FillWidth().Wrap().Gap(t.Space(1.5)).Children(func() {
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(o.Reason).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.NoShrink(true))
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5))).Children(func() {
 			for i, r := range reasons {
 				c.Key(r)
 				on := *reason == r
-				b := kit.Press(ui.ButtonBase(c).Label(r).Radius(999).Checked(on))
-				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent.Alpha(0.12), unit(on)), ui.Snappy))
+				b := kit.Press(ui.ButtonBase().Label(r).Style(s.Radius(999)).Checked(on))
+				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
 				b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
 				b.TextColor(b.AnimateColor("ink", t.Text.Mix(t.Accent, unit(on)), ui.Snappy))
 				b.Children(func() {
-					ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(2.5)).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(2.5))).Children(func() {
+						// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 						if on {
-							kit.Arrive(ui.Icon(c, icon.Must("check")).Size(12, 12), ui.Pose{Scale: 0.4, Fade: 1}, 0)
+							// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+							kit.Arrive(ui.Icon(icon.Must("check")).Size(12, 12), s.Transform{Scale: 0.4}, 0)
 						}
-						ui.Text(c, r).FontSize(t.Rem(0.8)).Shrink(0).MaxWidth(t.Space(60)).Wrap()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .MaxWidth(t.Space(60)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(r).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true), s.MaxWidth(t.Space(60)))
 					})
 				})
 				if b.Clicked() && !on {

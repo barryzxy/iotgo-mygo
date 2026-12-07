@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type BulkBarOptions struct {
 }
 
 // BulkBar slides up actions while count > 0.
-func BulkBar(c *ui.Context, count int, actions []Action, chosen *int, o BulkBarOptions) (root, clear ui.Element) {
+func BulkBar(count int, actions []Action, chosen *int, o BulkBarOptions) (root, clear ui.Element) {
+	c := ui.Current()
 	actionsValid("BulkBar", actions)
 	if count < 0 || chosen == nil || *chosen < -1 || *chosen >= len(actions) {
 		panic("data: BulkBar needs a count and a choice")
@@ -28,29 +30,38 @@ func BulkBar(c *ui.Context, count int, actions []Action, chosen *int, o BulkBarO
 	def(&o.Selected, "%d selected")
 	def(&o.Clear, "Clear selection")
 	t := c.Theme()
-	fill, ink := t.Inverse, t.InverseText
+	fill, ink := s.Palette.Inverse, s.Palette.InverseText
 	if fill.A == 0 {
-		fill = t.Text
+		fill = s.Palette.Text
 	}
 	if ink.A == 0 {
-		ink = t.Background
+		ink = s.Palette.Background
 	}
-	root = ui.Box(c).FillWidth()
+	root = ui.Box().Style(s.Width(s.Fill))
 	root.Children(func() {
 		if count == 0 {
 			return
 		}
-		bar := ui.Row(c.Key("bar")).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius*1.5).
-			Background(fill).TextColor(ink).Shadow(0, t.Space(2), t.Space(6), 0, kit.Shade(0.2)).
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Shadow(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+		// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+		// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
+		bar := ui.Row().Key("bar").Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius*1.5), s.Background(fill), s.TextColor(ink), s.Shadow(s.BoxShadow{X: 0, Y: t.Space(2), Blur: t.Space(6), Spread: 0, Color: kit.Shade(0.2)})).
 			Transition(ui.ElementTransition{Animation: &ui.Snappy, Exit: &ui.Motion{Y: t.Space(6)}})
-		kit.Arrive(bar, ui.Pose{Y: t.Space(6), Fade: 1}, 0).Children(func() {
-			kit.Numeric(c, fmt.Sprintf(o.Selected, count)).Bold().Grow(1)
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(bar, s.Transform{Y: t.Space(6)}, 0).Children(func() {
+			kit.Numeric(fmt.Sprintf(o.Selected, count)).Bold().Grow(1)
 			for i, a := range actions {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				b := kit.Press(ui.ButtonBase(c).Label(a.Label).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius))
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(a.Label).Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius)))
 				b.Background(b.AnimateColor("bg", ink.Alpha(0.12*unit(b.Hovered())), ui.Snappy)).Children(func() {
-					ui.Icon(c, icon.Must(a.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
-					ui.Text(c, a.Label)
+					ui.Icon(icon.Must(a.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
+					ui.Text(a.Label)
 				})
 				if b.Clicked() {
 					*chosen = i
@@ -59,8 +70,8 @@ func BulkBar(c *ui.Context, count int, actions []Action, chosen *int, o BulkBarO
 					kit.Log("BulkBar", "chose", "index", i, "count", count)
 				}
 			}
-			clear = kit.Press(ui.ButtonBase(c).Label(o.Clear).Tooltip(o.Clear).Size(t.Space(8), t.Space(8)).Center().Radius(t.Radius))
-			clear.Children(func() { ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx) })
+			clear = kit.Press(ui.ButtonBase().Label(o.Clear).Tooltip(o.Clear).Size(t.Space(8), t.Space(8)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)))
+			clear.Children(func() { ui.Icon(icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx) })
 			if clear.Clicked() {
 				sound.Play(sound.Tap)
 				kit.Log("BulkBar", "cleared")

@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,8 @@ const (
 type TrueFalseOptions struct{ True, False, Right, Wrong, Explain string }
 
 // TrueFalse answers a statement once; cues Success, Error.
-func TrueFalse(c *ui.Context, statement string, truth bool, said *Said, o TrueFalseOptions) ui.Element {
+func TrueFalse(statement string, truth bool, said *Said, o TrueFalseOptions) ui.Element {
+	c := ui.Current()
 	if said == nil || strings.TrimSpace(statement) == "" || *said < Unsaid || *said > SaidFalse {
 		panic(fmt.Sprintf("learn: TrueFalse %q needs a statement and an answer state", statement))
 	}
@@ -35,38 +37,49 @@ func TrueFalse(c *ui.Context, statement string, truth bool, said *Said, o TrueFa
 	if truth {
 		answer = SaidTrue
 	}
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(style.Gap(t.Space(3)), style.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Start).Children(func() {
-			tile(c, "message-circle-question", t.Accent, t.Space(9))
-			ui.Text(c, statement).FontSize(t.Rem(0.95)).Bold().Grow(1).MinWidth(0).Wrap()
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Start)).Children(func() {
+			tile("message-circle-question", style.Palette.Accent, t.Space(9))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(statement).Style(style.FontSize(t.Rem(0.95)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0))
 		})
-		ui.Row(c).FillWidth().Gap(t.Space(2)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 			for _, s := range []Said{SaidTrue, SaidFalse} {
 				label, mark := o.True, "check"
 				if s == SaidFalse {
 					label, mark = o.False, "x"
 				}
 				on := *said == s
-				ink := t.Accent
+				ink := style.Palette.Accent
 				switch {
 				case *said != Unsaid && s == answer:
-					ink = t.Success
+					ink = style.Palette.Success
 				case on:
-					ink = t.Danger
+					ink = style.Palette.Danger
 				}
 				lit := *said != Unsaid && (on || s == answer)
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(s)
-				b := kit.Press(ui.ButtonBase(c).Label(label).Grow(1).Basis(0).MinWidth(0).Height(t.Space(16)).Column().Center().
-					Gap(t.Space(1)).Radius(t.Radius * 1.2).Checked(on).Disabled(*said != Unsaid))
-				b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(0.6).Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.14), unit(lit)), ui.Snappy))
+				// TODO(mygo 1.0): .Height(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(label).Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Height(t.Space(16)), style.Direction(style.Vertical), style.Align(style.Center), style.Justify(style.Center), style.Gap(t.Space(1)), style.Radius(t.Radius*1.2)).Checked(on).Disabled(*said != Unsaid))
+				b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(0.6).Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.14), unit(lit)), ui.Snappy))
 				b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(lit)), ui.Snappy))
 				b.TextColor(b.AnimateColor("ink", t.Text.Mix(ink, unit(lit)), ui.Snappy))
 				b.Children(func() {
-					g := glyph(c, mark, 22)
+					g := glyph(mark, 22)
+					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 					k := g.AnimateTo("pop", 1+0.2*unit(on), ui.Bouncy)
+					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 					g.Scale(k, k)
-					ui.Text(c, label).FontSize(t.Rem(0.88)).Bold().MaxWidth(t.Space(30)).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(label).Style(style.FontSize(t.Rem(0.88)), style.FontWeight(style.Bold), style.MaxWidth(t.Space(30)), style.SingleLine(true))
 				})
 				if b.Clicked() && *said == Unsaid {
 					*said = s
@@ -80,20 +93,29 @@ func TrueFalse(c *ui.Context, statement string, truth bool, said *Said, o TrueFa
 				}
 			}
 		})
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if *said != Unsaid {
-			ink, mark, word := t.Danger, "circle-x", o.Wrong
+			ink, mark, word := style.Palette.Danger, "circle-x", o.Wrong
 			if *said == answer {
-				ink, mark, word = t.Success, "circle-check", o.Right
+				ink, mark, word = style.Palette.Success, "circle-check", o.Right
 			}
 			c.Key("verdict")
-			note := ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(t.Space(2.5), t.Space(3)).Radius(t.Radius).Background(ink.Alpha(0.1))
-			kit.Arrive(note, ui.Pose{Y: t.Space(1.5), Fade: 1}, 0).Children(func() {
-				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).TextColor(ink).Children(func() {
-					glyph(c, mark, 16)
-					ui.Text(c, word).FontSize(t.Rem(0.85)).Bold().MinWidth(0).SingleLine()
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Background(ink.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			note := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Padding(t.Space(2.5), t.Space(3)), style.Radius(t.Radius), style.Background(ink.Alpha(0.1)))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(note, style.Transform{Y: t.Space(1.5)}, 0).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center), style.TextColor(ink)).Children(func() {
+					glyph(mark, 16)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(word).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.MinWidth(0), style.SingleLine(true))
 				})
 				if o.Explain != "" {
-					ui.Text(c, o.Explain).FontSize(t.Rem(0.78)).TextColor(t.Text.Mix(t.TextMuted, 0.3)).FillWidth().Wrap()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.TextMuted, 0.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(o.Explain).Style(style.FontSize(t.Rem(0.78)), style.TextColor(t.Text.Mix(t.TextMuted, 0.3)), style.Width(style.Fill))
 				}
 			})
 		}

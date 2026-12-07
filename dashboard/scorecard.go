@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type ScoreGoal struct {
 type ScorecardOptions struct{ Title, Met, Behind, Count, Of string }
 
 // Scorecard lists goals with progress and a status per row.
-func Scorecard(c *ui.Context, goals []ScoreGoal, o ScorecardOptions) ui.Element {
+func Scorecard(goals []ScoreGoal, o ScorecardOptions) ui.Element {
+	c := ui.Current()
 	if len(goals) == 0 {
 		panic("dashboard: Scorecard needs goals")
 	}
@@ -40,32 +42,40 @@ func Scorecard(c *ui.Context, goals []ScoreGoal, o ScorecardOptions) ui.Element 
 	def(&o.Count, "%d of %d met")
 	def(&o.Of, "%s of %s")
 	t := c.Theme()
-	root := card(c)
+	root := card()
 	root.Children(func() {
-		kit.CardHead(c, "clipboard-check", o.Title, func() {
-			kit.Chip(c, fmt.Sprintf(o.Count, met, len(goals)), t.Success.Mix(t.Warning, unit(met < len(goals))))
+		kit.CardHead("clipboard-check", o.Title, func() {
+			kit.Chip(fmt.Sprintf(o.Count, met, len(goals)), t.Success.Mix(t.Warning, unit(met < len(goals))))
 		})
-		list := ui.Column(c).FillWidth().Padding(t.Space(1), t.Space(3), t.Space(2), t.Space(3))
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(3), t.Space(2), t.Space(3)))
 		list.Children(func() {
 			for i, goal := range goals {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(goal.Label)
 				done := goal.Current >= goal.Target
-				text, ink, glyph := o.Behind, t.Warning, "circle-alert"
+				text, ink, glyph := o.Behind, s.Palette.Warning, "circle-alert"
 				if done {
-					text, ink, glyph = o.Met, t.Success, "circle-check"
+					text, ink, glyph = o.Met, s.Palette.Success, "circle-check"
 				}
-				row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2), 0).
-					BorderWidth(0, 0, 1, 0).BorderColor(t.Border.Alpha(unit(i < len(goals)-1)))
-				kit.Stagger(c, list, row, i).Children(func() {
-					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0).TextColor(ink)
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(1)).Children(func() {
-						ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-							ui.Text(c, goal.Label).Bold().FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
-							kit.Muted(c, fmt.Sprintf(o.Of, number(c, goal.Current), number(c, goal.Target))).FontSize(t.Rem(0.75)).Shrink(0)
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .BorderColor(s.Palette.Border.Alpha(unit(i < len(goals)-1))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), 0), s.BorderColor(s.Palette.
+					Border.Alpha(unit(i < len(goals)-1))), s.BorderWidth(0, 0, 1, 0))
+				kit.Stagger(list, row, i).Children(func() {
+					ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.NoShrink(true), s.TextColor(ink))
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(goal.Label).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+							kit.Muted(fmt.Sprintf(o.Of, number(goal.Current), number(goal.Target))).FontSize(t.Rem(0.75)).Shrink(0)
 						})
-						progress(c, min(1, goal.Current/goal.Target), ink)
+						progress(min(1, goal.Current/goal.Target), ink)
 					})
-					kit.Chip(c, text, ink)
+					kit.Chip(text, ink)
 				})
 			}
 		})

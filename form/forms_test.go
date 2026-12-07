@@ -13,8 +13,8 @@ func TestContactForm(t *testing.T) {
 	var v Contact
 	sent := 0
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		if _, send := ContactForm(c, &v, ContactFormOptions{}); send.Clicked() {
+	tt := ui.NewTester(func() {
+		if _, send := ContactForm(&v, ContactFormOptions{}); send.Clicked() {
 			sent++
 		}
 	}, 400, 500)
@@ -37,15 +37,15 @@ func TestContactForm(t *testing.T) {
 		t.Fatalf("sent %d, value %+v", sent, v)
 	}
 	cues(t, before, sound.Send)
-	panics(t, "nil value", func() { render(func(c *ui.Context) { ContactForm(c, nil, ContactFormOptions{}) }) })
+	panics(t, "nil value", func() { render(func() { ContactForm(nil, ContactFormOptions{}) }) })
 }
 
 func TestLoginBox(t *testing.T) {
 	var v Login
 	problem, signed := "", 0
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		if _, submit := LoginBox(c, &v, LoginBoxOptions{Error: problem}); submit.Clicked() {
+	tt := ui.NewTester(func() {
+		if _, submit := LoginBox(&v, LoginBoxOptions{Error: problem}); submit.Clicked() {
 			signed++
 		}
 	}, 400, 500)
@@ -72,8 +72,8 @@ func TestFeedbackForm(t *testing.T) {
 	var v Feedback
 	sent, changed := 0, 0
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		root, send := FeedbackForm(c, &v, FeedbackFormOptions{})
+	tt := ui.NewTester(func() {
+		root, send := FeedbackForm(&v, FeedbackFormOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -98,8 +98,8 @@ func TestNewsletterForm(t *testing.T) {
 	var email string
 	subscribed := 0
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		if _, sub := NewsletterForm(c, &email, NewsletterFormOptions{}); sub.Clicked() {
+	tt := ui.NewTester(func() {
+		if _, sub := NewsletterForm(&email, NewsletterFormOptions{}); sub.Clicked() {
 			subscribed++
 		}
 	}, 400, 120)
@@ -122,8 +122,8 @@ func TestPaymentForm(t *testing.T) {
 	var v Payment
 	paid := 0
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		if _, pay := PaymentForm(c, &v, PaymentFormOptions{}); pay.Clicked() {
+	tt := ui.NewTester(func() {
+		if _, pay := PaymentForm(&v, PaymentFormOptions{}); pay.Clicked() {
 			paid++
 		}
 	}, 600, 500)
@@ -165,8 +165,8 @@ func TestPayable(t *testing.T) {
 
 func TestPaymentFormCopy(t *testing.T) {
 	var v Payment
-	tt := ui.NewTester(func(c *ui.Context) {
-		PaymentForm(c, &v, PaymentFormOptions{Card: input.CardNumberFieldOptions{Label: "Kortnummer"},
+	tt := ui.NewTester(func() {
+		PaymentForm(&v, PaymentFormOptions{Card: input.CardNumberFieldOptions{Label: "Kortnummer"},
 			Expiry: input.ExpiryFieldOptions{Label: "Utgång"}, CVC: input.CVCFieldOptions{Label: "Kod"}})
 	}, 600, 500)
 	for _, s := range []string{"Kortnummer", "Utgång", "Kod"} {

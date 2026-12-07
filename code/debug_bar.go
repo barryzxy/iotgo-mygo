@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type DebugBarOptions struct {
 }
 
 // DebugBar has a status pill and five debugger actions.
-func DebugBar(c *ui.Context, running bool, o DebugBarOptions) (root, cont, over, into, out, stop ui.Element) {
+func DebugBar(running bool, o DebugBarOptions) (root, cont, over, into, out, stop ui.Element) {
+	c := ui.Current()
 	def(&o.Continue, "Continue")
 	def(&o.Over, "Step over")
 	def(&o.Into, "Step in")
@@ -26,32 +28,46 @@ func DebugBar(c *ui.Context, running bool, o DebugBarOptions) (root, cont, over,
 	def(&o.Paused, "Paused")
 	def(&o.Running, "Running")
 	t := c.Theme()
-	root = ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(1.5)).Radius(999).
-		Background(t.Background).Border(1, t.Border).Shadow(0, 1, 3, 0, kit.Shade(0.06)).FocusGroup(ui.Horizontal).
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1.5)), s.Radius(999), s.Background(s.Palette.
+		Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)})).FocusGroup(ui.Horizontal).
 		Role(ui.RoleToolbar).Label("Debug")
-	kit.Arrive(root, ui.Pose{Y: -t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: -t.Space(2)}, 0)
 	root.Children(func() {
-		ui.Icon(c, icon.Must("grip-vertical")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted.Alpha(0.6))
-		status, ink := o.Paused, t.Warning
+		// TODO(mygo 1.0): .TextColor(s.Palette.TextMuted.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Icon(icon.Must("grip-vertical")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.TextColor(s.Palette.TextMuted.Alpha(0.6)))
+		status, ink := o.Paused, s.Palette.Warning
 		if running {
-			status, ink = o.Running, t.Success
+			status, ink = o.Running, s.Palette.Success
 		}
-		pill := ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(2.5)).Radius(999)
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		pill := ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999))
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		pill.Background(pill.AnimateColor("bg", ink.Alpha(0.12), ui.Snappy)).TextColor(pill.AnimateColor("ink", ink, ui.Snappy))
 		pill.Children(func() {
-			dot := ui.Box(c).Size(t.Space(2), t.Space(2)).Radius(999).Background(ink)
+			dot := ui.Box().Size(t.Space(2), t.Space(2)).Style(s.Radius(999), s.Background(ink))
 			if running {
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 				ph := dot.Loop("pulse", 1200*time.Millisecond, ui.EaseInOut)
-				dot.Opacity(0.4 + 0.6*float32(1-2*abs(ph-0.5)))
+				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+				dot.Style(ui.LiveOpacity(0.4 + 0.6*float32(1-2*abs(ph-0.5))))
 			}
-			ui.Text(c, status).FontSize(t.Rem(0.75)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{})
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(status).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
 		})
-		ui.Box(c).Size(1, t.Space(5)).Margin(0, t.Space(1)).Background(t.Border)
-		cont = round(c, o.Continue, "play").Disabled(running).TextColor(t.Success)
-		over = round(c, o.Over, "redo-dot").Disabled(running)
-		into = round(c, o.Into, "arrow-down-to-dot").Disabled(running)
-		out = round(c, o.Out, "arrow-up-from-dot").Disabled(running)
-		stop = round(c, o.Stop, "square").TextColor(t.Danger)
+		// TODO(mygo 1.0): .Margin(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Size(1, t.Space(5)).Style(s.Margin(0, t.Space(1)), s.Background(s.Palette.Border))
+		cont = round(o.Continue, "play").Disabled(running).Style(s.TextColor(s.Palette.Success))
+		over = round(o.Over, "redo-dot").Disabled(running)
+		into = round(o.Into, "arrow-down-to-dot").Disabled(running)
+		out = round(o.Out, "arrow-up-from-dot").Disabled(running)
+		stop = round(o.Stop, "square").Style(s.TextColor(s.Palette.Danger))
 	})
 	act := func(btn ui.Element, event string, enabled bool) {
 		if enabled && btn.Clicked() {

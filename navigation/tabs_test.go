@@ -12,16 +12,16 @@ import (
 func TestTabsSlide(t *testing.T) {
 	names := []string{"One", "Two", "Three"}
 	for name, build := range map[string]func(*ui.Context, *int) ui.Element{
-		"UnderlineTabs": func(c *ui.Context, a *int) ui.Element {
-			return UnderlineTabs(c, "Tabs", names, a, UnderlineTabsOptions{})
+		"UnderlineTabs": func(a *int) ui.Element {
+			return UnderlineTabs("Tabs", names, a, UnderlineTabsOptions{})
 		},
-		"PillTabs": func(c *ui.Context, a *int) ui.Element { return PillTabs(c, "Tabs", names, a, PillTabsOptions{}) },
-		"VerticalTabs": func(c *ui.Context, a *int) ui.Element {
-			return VerticalTabs(c, "Tabs", names, a, VerticalTabsOptions{})
+		"PillTabs": func(a *int) ui.Element { return PillTabs("Tabs", names, a, PillTabsOptions{}) },
+		"VerticalTabs": func(a *int) ui.Element {
+			return VerticalTabs("Tabs", names, a, VerticalTabsOptions{})
 		},
 	} {
 		active := 0
-		tt := ui.NewTester(func(c *ui.Context) { build(c, &active) }, 500, 300)
+		tt := ui.NewTester(func() { build(&active) }, 500, 300)
 		before := baseline()
 		click(t, tt, "Two")
 		if active != 1 || !tt.FramePending() {
@@ -43,8 +43,9 @@ func TestTabsSlide(t *testing.T) {
 
 func TestClosableTabs(t *testing.T) {
 	names, active, changed := []string{"A", "B", "C"}, 1, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if ClosableTabs(c, "Files", &names, &active, ClosableTabsOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ClosableTabs("Files", &names, &active, ClosableTabsOptions{}).Changed() {
 			changed++
 		}
 	}, 700, 100)
@@ -78,7 +79,7 @@ func TestClosableTabs(t *testing.T) {
 	}
 	settles(t, tt, "ClosableTabs")
 	twins, a := []string{"A", "A"}, 0
-	render(func(c *ui.Context) { ClosableTabs(c, "x", &twins, &a, ClosableTabsOptions{}) })
+	render(func() { ClosableTabs("x", &twins, &a, ClosableTabsOptions{}) })
 }
 
 func TestScrollTabs(t *testing.T) {
@@ -87,8 +88,8 @@ func TestScrollTabs(t *testing.T) {
 		names = append(names, fmt.Sprintf("Tab %d", i+1))
 	}
 	active, changed, arrows := 0, 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		root, back, forth := ScrollTabs(c, "Tabs", names, &active, ScrollTabsOptions{})
+	tt := ui.NewTester(func() {
+		root, back, forth := ScrollTabs("Tabs", names, &active, ScrollTabsOptions{})
 		if root.Changed() {
 			changed++
 		}

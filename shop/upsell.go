@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ import (
 type UpsellOptions struct{ Add, Added string }
 
 // Upsell is a row of related products; cue Pop.
-func Upsell(c *ui.Context, label string, products []Product, currency string, added *[]bool, o UpsellOptions) ui.Element {
+func Upsell(label string, products []Product, currency string, added *[]bool, o UpsellOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(products) == 0 || currency == "" || added == nil || len(*added) != len(products) {
 		panic(fmt.Sprintf("shop: Upsell %q needs products, a currency and one added flag each", label))
 	}
@@ -28,30 +30,37 @@ func Upsell(c *ui.Context, label string, products []Product, currency string, ad
 	def(&o.Add, "Add %s")
 	def(&o.Added, "Added %s")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(2.5)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2.5))).Role(ui.RoleGroup)
 	root.Children(func() {
-		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, icon.Must("sparkles")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
-			ui.Text(c, label).Bold().Shrink(0)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+			ui.Icon(icon.Must("sparkles")).Size(theme.IconSizePx, theme.IconSizePx).Style(style.TextColor(style.Palette.Accent))
+			ui.Text(label).Style(style.FontWeight(style.Bold), style.NoShrink(true))
 		})
-		row := ui.Row(c).FillWidth().Gap(t.Space(2.5))
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)))
 		row.Children(func() {
 			for i, p := range products {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(p.Name)
 				on := (*added)[i]
-				card := ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(1)).Padding(0, 0, t.Space(2), 0).
-					Radius(t.Radius).Clip().Border(1, t.Border)
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				card := ui.Column().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Gap(t.Space(1)), style.Padding(0, 0, t.Space(2), 0), style.Radius(t.Radius), style.Overflow(style.Clip), style.BorderWidth(1), style.BorderColor(style.Palette.
+					Border))
 				var b ui.Element
-				kit.Stagger(c, row, card, i).Children(func() {
-					ui.Grid(c).Columns(1).FillWidth().Children(func() {
-						ui.Image(c, p.Image).ColumnStart(1).RowStart(1).FillWidth().AspectRatio(1).Fit(ui.Cover)
+				kit.Stagger(row, card, i).Children(func() {
+					ui.Box().Style(style.Columns(style.Repeat(1, style.Fr(1))), style.Width(style.Fill)).Children(func() {
+						ui.Image(p.Image).Fit(ui.Cover).Style(style.ColumnStart(1), style.RowStart(1), style.Width(style.Fill), style.AspectRatio(1))
 						name := fmt.Sprintf(o.Add, p.Name)
 						if on {
 							name = fmt.Sprintf(o.Added, p.Name)
 						}
-						b = kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).ColumnStart(1).RowStart(1).AlignSelf(ui.End).JustifySelf(ui.End).
-							Margin(t.Space(1.5)).Size(t.Space(8), t.Space(8)).Center().Radius(999).Checked(on).Disabled(p.Stock == 0).
-							Shadow(0, 1, 3, 0, kit.Shade(0.12)).TextColor(t.AccentText))
+						// TODO(mygo 1.0): .Margin(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						b = kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(style.ColumnStart(1), style.RowStart(1), style.AlignSelf(style.End), style.JustifySelf(style.End), style.Margin(t.Space(1.5)), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.12)}), style.TextColor(style.Palette.
+							AccentText)).Size(t.Space(8), t.Space(8)).Checked(on).Disabled(p.Stock == 0),
+						)
 						b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.Success, unit(on)), ui.Snappy))
 						pop := max(0, b.AnimateTo("pop", unit(on), ui.Bouncy))
 						s := 1 + 0.8*pop*(1-pop)
@@ -60,11 +69,16 @@ func Upsell(c *ui.Context, label string, products []Product, currency string, ad
 							if on {
 								glyph = "check"
 							}
-							ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).Scale(s, s).ContentTransition(ui.ContentTransition{})
+							// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+							ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).Scale(s, s).ContentTransition(ui.ContentTransition{})
 						})
 					})
-					ui.Text(c, p.Name).FontSize(t.Rem(0.8)).Padding(0, t.Space(2)).FillWidth().SingleLine()
-					money(c, p.Price, currency).Bold().FontSize(t.Rem(0.85)).Padding(0, t.Space(2))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(p.Name).Style(style.FontSize(t.Rem(0.8)), style.Padding(0, t.Space(2)), style.Width(style.Fill), style.SingleLine(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					money(p.Price, currency).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.85)), style.Padding(0, t.Space(2)))
 				})
 				if b.Clicked() && !on && p.Stock > 0 {
 					(*added)[i] = true

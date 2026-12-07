@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,7 +31,8 @@ type SiteFooterOptions struct {
 }
 
 // SiteFooter shows links, socials and legal text; cue Tap.
-func SiteFooter(c *ui.Context, brand string, columns []FooterColumn, o SiteFooterOptions) ui.Element {
+func SiteFooter(brand string, columns []FooterColumn, o SiteFooterOptions) ui.Element {
+	c := ui.Current()
 	if strings.TrimSpace(brand) == "" || len(columns) == 0 {
 		panic(fmt.Sprintf("marketing: SiteFooter %q needs a brand and link columns", brand))
 	}
@@ -66,49 +68,69 @@ func SiteFooter(c *ui.Context, brand string, columns []FooterColumn, o SiteFoote
 		sound.Play(sound.Tap)
 		kit.Log("SiteFooter", "opened", args...)
 	}
-	root = ui.Column(c).FillWidth().Gap(t.Space(5)).Padding(t.Space(6), t.Space(5)).BorderWidth(1, 0, 0, 0).BorderColor(t.Border).
+	// TODO(mygo 1.0): .Gap(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(5)), style.Padding(t.Space(6), t.Space(5)), style.BorderColor(style.Palette.Border), style.BorderWidth(1, 0, 0, 0)).
 		Role(ui.RoleGroup)
 	root.Children(func() {
-		top := ui.Row(c).FillWidth().Wrap().Gap(t.Space(6))
+		// TODO(mygo 1.0): .Gap(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		top := ui.Row().Style(style.Width(style.Fill), style.Wrap(true), style.Gap(t.Space(6)))
 		top.Children(func() {
-			ui.Column(c).Grow(2).Basis(t.Space(50)).MinWidth(0).Gap(t.Space(2)).Children(func() {
-				ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-					tile(c, "sparkles", t.Accent, t.Space(8))
-					ui.Text(c, brand).FontSize(t.Rem(1)).Bold().Shrink(0).MaxWidth(t.Space(60)).SingleLine()
+			// TODO(mygo 1.0): .Basis(t.Space(50)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.Grow(2), style.Basis(t.Space(50)), style.MinWidth(0), style.Gap(t.Space(2))).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+					tile("sparkles", style.Palette.Accent, t.Space(8))
+					// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .MaxWidth(t.Space(60)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(brand).Style(style.FontSize(t.Rem(1)), style.FontWeight(style.Bold), style.NoShrink(true), style.MaxWidth(t.Space(60)), style.SingleLine(true))
 				})
 				if o.Tagline != "" {
-					kit.Muted(c, o.Tagline).FontSize(t.Rem(0.8)).FillWidth().Wrap()
+					kit.Muted(o.Tagline).FontSize(t.Rem(0.8)).FillWidth().Wrap()
 				}
-				ui.Row(c).Wrap().Gap(t.Space(1.5)).Padding(t.Space(1), 0, 0, 0).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Wrap(true), style.Gap(t.Space(1.5)), style.Padding(t.Space(1), 0, 0, 0)).Children(func() {
 					for i, s := range o.Socials {
+						// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 						c.Key(strconv.Quote(s.Label))
-						if arrow(c, s.Label, s.Icon).Clicked() {
+						arrow(s.Label, s.Icon).OnClick(func() {
 							open(s.URL, "social", i)
-						}
+						})
 					}
 				})
 			})
 			for i, col := range columns {
 				c.Key(strconv.Quote(col.Title))
-				group := ui.Column(c).Grow(1).Basis(t.Space(28)).MinWidth(0).Gap(t.Space(1)).AlignItems(ui.Start)
-				kit.Stagger(c, top, group, i).Children(func() {
-					ui.Text(c, col.Title).FontSize(t.Rem(0.78)).Bold().FillWidth().MinWidth(0).Padding(0, 0, t.Space(1), 0).SingleLine()
+				// TODO(mygo 1.0): .Basis(t.Space(28)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				group := ui.Column().Style(style.Grow(1), style.Basis(t.Space(28)), style.MinWidth(0), style.Gap(t.Space(1)), style.Align(style.Start))
+				kit.Stagger(top, group, i).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(col.Title).Style(style.FontSize(t.Rem(0.78)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.Padding(0, 0, t.Space(1), 0), style.SingleLine(true))
 					for j, l := range col.Links {
 						c.Key(strconv.Quote(l.Label))
-						b := ui.ButtonBase(c).Label(l.Label).AlignItems(ui.Start).Padding(t.Space(0.5), 0)
+						// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						b := ui.ButtonBase().Label(l.Label).Style(style.Align(style.Start), style.Padding(t.Space(0.5), 0))
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(b.Hovered())), ui.Snappy))
 						b.Children(func() {
-							ui.Text(c, l.Label).FontSize(t.Rem(0.8)).MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(l.Label).Style(style.FontSize(t.Rem(0.8)), style.MinWidth(0), style.SingleLine(true))
 						})
-						if b.Clicked() {
+						b.OnClick(func() {
 							open(l.URL, "column", i, "link", j)
-						}
+						})
 					}
 				})
 			}
 		})
 		if o.Legal != "" {
-			kit.Muted(c, o.Legal).FontSize(t.Rem(0.72)).FillWidth().Padding(t.Space(4), 0, 0, 0).BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Wrap()
+			kit.Muted(o.Legal).FontSize(t.Rem(0.72)).FillWidth().Padding(t.Space(4), 0, 0, 0).BorderWidth(1, 0, 0, 0).BorderColor(style.Palette.Border).Wrap()
 		}
 	})
 	return root

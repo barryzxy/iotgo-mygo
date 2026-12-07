@@ -3,6 +3,7 @@ package social
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -10,7 +11,8 @@ import (
 type FeedOptions struct{ New string }
 
 // Feed lists posts and reveals new posts; cue Notify.
-func Feed(c *ui.Context, posts []PostData, fresh *bool, o FeedOptions) ui.Element {
+func Feed(posts []PostData, fresh *bool, o FeedOptions) ui.Element {
+	c := ui.Current()
 	if len(posts) == 0 || fresh == nil {
 		panic("social: Feed needs posts and state")
 	}
@@ -22,21 +24,31 @@ func Feed(c *ui.Context, posts []PostData, fresh *bool, o FeedOptions) ui.Elemen
 	unique("Feed", ids)
 	def(&o.New, "New posts")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(2.5)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5))).Role(ui.RoleGroup)
 	root.Children(func() {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("new")
-		ui.Column(c).FillWidth().AlignItems(ui.Center).Children(func() {
+		ui.Column().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {
 			if !*fresh {
 				return
 			}
-			pill := kit.Press(ui.ButtonBase(c).Label(o.New).Padding(t.Space(1.5), t.Space(3.5)).Radius(999).
-				Shadow(0, 2, 8, 0, t.Text.Alpha(0.16)).TextColor(t.AccentText))
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Shadow(s.Palette.Text.Alpha(0.16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			pill := kit.Press(ui.ButtonBase().Label(o.New).Style(s.Padding(t.Space(1.5), t.Space(3.5)), s.Radius(999), s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 8, Spread: 0, Color: s.Palette.
+				Text.Alpha(0.16)}), s.TextColor(s.Palette.
+				AccentText)))
 			pill.Background(pill.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(pill.Hovered())), ui.Snappy))
+			// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+			// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 			pill.Transition(ui.ElementTransition{Exit: &ui.Motion{Y: -t.Space(3)}})
-			kit.Arrive(pill, ui.Pose{Y: -t.Space(3), Fade: 1}, 0).Children(func() {
-				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					glyph(c, "arrow-up", 14)
-					ui.Text(c, o.New).FontSize(t.Rem(0.8)).Bold().Shrink(0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(pill, s.Transform{Y: -t.Space(3)}, 0).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+					glyph("arrow-up", 14)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(o.New).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
 			if pill.Clicked() {
@@ -47,12 +59,15 @@ func Feed(c *ui.Context, posts []PostData, fresh *bool, o FeedOptions) ui.Elemen
 			}
 		})
 		c.Key("posts")
-		list := ui.Column(c).FillWidth().Gap(t.Space(2.5))
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)))
 		list.Children(func() {
 			for i, post := range posts {
 				c.Key(post.ID)
-				row := ui.Column(c).FillWidth().Gap(t.Space(2.5)).Padding(t.Space(3)).Radius(t.Radius).Border(1, t.Border).Background(t.Background)
-				kit.Stagger(c, list, row, i).Children(func() { postBody(c, post) })
+				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Background))
+				kit.Stagger(list, row, i).Children(func() { postBody(post) })
 			}
 		})
 	})

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,15 +22,15 @@ func rectOf(t *testing.T, tt *ui.Tester, name string) ui.Rect {
 }
 
 func TestLobbySeatKeyName(t *testing.T) {
-	ui.Render(func(c *ui.Context) {
-		Lobby(c, []Seat{{Name: "game.emptySeat:1", Host: true}}, 2, LobbyOptions{})
+	ui.Render(func() {
+		Lobby([]Seat{{Name: "game.emptySeat:1", Host: true}}, 2, LobbyOptions{})
 	}, 400, 400, 1)
 }
 
 func TestChessClockKeepsUsedTime(t *testing.T) {
 	left := [2]time.Duration{5 * time.Minute, 5 * time.Minute}
 	turn := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) { ChessClock(c, &left, &turn, ChessClockOptions{}) }), 420, 300)
+	tt := ui.NewTester(padded(func() { ChessClock(&left, &turn, ChessClockOptions{}) }), 420, 300)
 	tt.Advance(10 * time.Second)
 	turn = -1
 	tt.Frame()
@@ -41,7 +42,7 @@ func TestChessClockKeepsUsedTime(t *testing.T) {
 func TestSpinWheelFollowsPick(t *testing.T) {
 	names := []string{"Gold", "Silver", "Bronze", "Iron"}
 	picked := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) { SpinWheel(c, names, &picked, SpinWheelOptions{}) }), 400, 500)
+	tt := ui.NewTester(padded(func() { SpinWheel(names, &picked, SpinWheelOptions{}) }), 400, 500)
 	settles(t, tt)
 	picked = 2
 	tt.Frame()
@@ -85,7 +86,7 @@ func TestSpinWheelFollowsPick(t *testing.T) {
 func TestStatPointsRefundCap(t *testing.T) {
 	stats := []Stat{{Name: "Strength", Value: 5}}
 	points := 1
-	tt := ui.NewTester(padded(func(c *ui.Context) { StatPoints(c, &stats, &points, StatPointsOptions{}) }), 400, 300)
+	tt := ui.NewTester(padded(func() { StatPoints(&stats, &points, StatPointsOptions{}) }), 400, 300)
 	settles(t, tt)
 	click(t, tt, "Raise Strength")
 	points = math.MaxInt
@@ -101,11 +102,12 @@ func TestTurnTimerHugeTurn(t *testing.T) {
 	total := time.Duration(math.MaxInt64)
 	before := baseline()
 	var end time.Time
-	tt := ui.NewTester(padded(func(c *ui.Context) {
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
 		if end.IsZero() {
 			end = c.Now().Add(total)
 		}
-		TurnTimer(c, "Maya Chen", end, total, TurnTimerOptions{})
+		TurnTimer("Maya Chen", end, total, TurnTimerOptions{})
 	}), 400, 300)
 	tt.Frame()
 	if got := heard(before); slices.Contains(got, sound.Warning) {
@@ -116,7 +118,7 @@ func TestTurnTimerHugeTurn(t *testing.T) {
 func TestSlotMachineSpinKeepsFocus(t *testing.T) {
 	reels := [3]int{0, 0, 0}
 	symbols := []string{"cherry", "citrus", "grape", "bell"}
-	tt := ui.NewTester(padded(func(c *ui.Context) { SlotMachine(c, symbols, &reels, SlotMachineOptions{Rand: fixed(3)}) }), 400, 400)
+	tt := ui.NewTester(padded(func() { SlotMachine(symbols, &reels, SlotMachineOptions{Rand: fixed(3)}) }), 400, 400)
 	settles(t, tt)
 	tt.Key(0, ui.KeyTab)
 	tt.Frame()
@@ -131,7 +133,7 @@ func TestSlotMachineSpinKeepsFocus(t *testing.T) {
 
 func TestPlayingCardInterruptAndStill(t *testing.T) {
 	up := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { PlayingCard(c, Card{Rank: "Q", Suit: SuitHearts}, &up, PlayingCardOptions{}) }), 300, 300)
+	tt := ui.NewTester(padded(func() { PlayingCard(Card{Rank: "Q", Suit: SuitHearts}, &up, PlayingCardOptions{}) }), 300, 300)
 	settles(t, tt)
 	click(t, tt, "Face-down card")
 	tt.Advance(100 * time.Millisecond)
@@ -157,9 +159,9 @@ func TestHandReservesFan(t *testing.T) {
 		cards[i] = Card{Rank: r, Suit: SuitClubs}
 	}
 	picked := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Hand(c, cards, &picked, HandOptions{})
-		ui.Text(c, "After the hand")
+	tt := ui.NewTester(padded(func() {
+		Hand(cards, &picked, HandOptions{})
+		ui.Text("After the hand")
 	}), 900, 600)
 	settles(t, tt)
 	after := rectOf(t, tt, "After the hand")
@@ -177,8 +179,8 @@ func TestSkillTreeWideRow(t *testing.T) {
 	}
 	var learned []string
 	points := 3
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ui.Column(c).Width(300).Children(func() { SkillTree(c, skills, &learned, &points, SkillTreeOptions{}) })
+	tt := ui.NewTester(padded(func() {
+		ui.Column().Style(style.Width(300)).Children(func() { SkillTree(skills, &learned, &points, SkillTreeOptions{}) })
 	}), 320, 400)
 	settles(t, tt)
 	a, b := rectOf(t, tt, "Learn Skill 1"), rectOf(t, tt, "Learn Skill 2")
@@ -189,25 +191,25 @@ func TestSkillTreeWideRow(t *testing.T) {
 
 func TestBigNumbersStayInside(t *testing.T) {
 	teams := [2]Team{{"Kiln", math.MaxInt}, {"Glaze", math.MaxInt - 1}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ui.Column(c).Width(300).Children(func() { Scoreboard(c, &teams, ScoreboardOptions{}) })
+	tt := ui.NewTester(padded(func() {
+		ui.Column().Style(style.Width(300)).Children(func() { Scoreboard(&teams, ScoreboardOptions{}) })
 	}), 320, 400)
 	settles(t, tt)
 	l, r := rectOf(t, tt, fmt.Sprint(math.MaxInt)), rectOf(t, tt, fmt.Sprint(math.MaxInt-1))
 	if l.X < 10 || l.X+l.W > r.X || r.X+r.W > 310 {
 		t.Errorf("scores %v %v overlap or leave the card", l, r)
 	}
-	tt = ui.NewTester(padded(func(c *ui.Context) {
-		ui.Column(c).Width(300).Children(func() {
-			Leaderboard(c, []Player{{Name: "Maya Chen", Score: 42, Prev: math.MaxInt}}, LeaderboardOptions{})
+	tt = ui.NewTester(padded(func() {
+		ui.Column().Style(style.Width(300)).Children(func() {
+			Leaderboard([]Player{{Name: "Maya Chen", Score: 42, Prev: math.MaxInt}}, LeaderboardOptions{})
 		})
 	}), 320, 400)
 	settles(t, tt)
 	if m, s := rectOf(t, tt, fmt.Sprint(math.MaxInt-1)), rectOf(t, tt, "42"); m.X+m.W > s.X {
 		t.Errorf("movement %v runs into the score %v", m, s)
 	}
-	tt = ui.NewTester(padded(func(c *ui.Context) {
-		ui.Column(c).Width(300).Children(func() { XPBar(c, math.MaxInt, 1, 2, XPBarOptions{}) })
+	tt = ui.NewTester(padded(func() {
+		ui.Column().Style(style.Width(300)).Children(func() { XPBar(math.MaxInt, 1, 2, XPBarOptions{}) })
 	}), 320, 400)
 	settles(t, tt)
 	n, xp := rectOf(t, tt, fmt.Sprint(math.MaxInt)), rectOf(t, tt, "1 / 2 XP")
@@ -218,7 +220,7 @@ func TestBigNumbersStayInside(t *testing.T) {
 
 func TestHeartsBreakInside(t *testing.T) {
 	lives := 3
-	tt := ui.NewTester(padded(func(c *ui.Context) { Hearts(c, lives, 3, HeartsOptions{}) }), 300, 200)
+	tt := ui.NewTester(padded(func() { Hearts(lives, 3, HeartsOptions{}) }), 300, 200)
 	settles(t, tt)
 	lives = 2
 	tt.Frame()
@@ -237,8 +239,8 @@ func TestHeartsBreakInside(t *testing.T) {
 }
 
 func TestJoystickNaN(t *testing.T) {
-	panics(t, "needs x and y", func(c *ui.Context) {
+	panics(t, "needs x and y", func() {
 		x, y := float32(math.NaN()), float32(0)
-		Joystick(c, &x, &y, JoystickOptions{})
+		Joystick(&x, &y, JoystickOptions{})
 	})
 }

@@ -3,6 +3,7 @@ package feedback
 import (
 	"math"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -10,13 +11,14 @@ import (
 // into a circle and back. The rotation reads only while the shape is angular
 // and vanishes at the circle, so the eye sees a breathing spin rather than a
 // flat arc. It is a distinct motion from Spinner's fixed circular arc.
-func MorphLoader(c *ui.Context, label string) ui.Element {
+func MorphLoader(label string) ui.Element {
+	c := ui.Current()
 	if label == "" {
 		panic("feedback: MorphLoader needs a label")
 	}
 	t := c.Theme()
 	size := t.Space(6)
-	return ui.Box(c).Size(size, size).Shrink(0).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
+	return ui.Box().Size(size, size).Style(s.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
 		p.AnimationFrame()
 		cx, cy, half := r.X+r.W/2, r.Y+r.H/2, r.W/2
 		// Inset so the turning square's diagonal never leaves the box.
@@ -24,8 +26,8 @@ func MorphLoader(c *ui.Context, label string) ui.Element {
 		ph := float32(p.Now().UnixMilli()%1200) / 1200
 		turn := ph * 360
 		corner := (side / 2) * (0.5 - 0.5*float32(math.Cos(float64(ph)*2*math.Pi)))
-		p.Transform(ui.Rotation(turn), cx, cy, func() {
-			p.Fill(ui.Rect{X: cx - side/2, Y: cy - side/2, W: side, H: side}, t.Accent, corner)
+		p.Transform(ui.Rotation(turn).Around(cx, cy), func() {
+			p.Fill(ui.Rect{X: cx - side/2, Y: cy - side/2, W: side, H: side}, s.Palette.Accent, corner)
 		})
 	})
 }

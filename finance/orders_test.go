@@ -11,8 +11,8 @@ import (
 
 func TestOrderTicket(t *testing.T) {
 	quantity := 1
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		OrderTicket(c, &quantity, 100, "USD", OrderTicketOptions{})
+	tt := ui.NewTester(padded(func() {
+		OrderTicket(&quantity, 100, "USD", OrderTicketOptions{})
 	}), 500, 250)
 	settles(t, tt)
 	before := baseline()
@@ -26,8 +26,8 @@ func TestOrderTicket(t *testing.T) {
 
 func TestOrderTicketOverflow(t *testing.T) {
 	quantity := math.MaxInt
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		OrderTicket(c, &quantity, 100, "USD", OrderTicketOptions{})
+	tt := ui.NewTester(padded(func() {
+		OrderTicket(&quantity, 100, "USD", OrderTicketOptions{})
 	}), 500, 250)
 	settles(t, tt)
 	click(t, tt, "Increase")
@@ -37,8 +37,8 @@ func TestOrderTicketOverflow(t *testing.T) {
 }
 
 func TestOrderBook(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		OrderBook(c, testLevels(), testAsks(), "USD", OrderBookOptions{})
+	tt := ui.NewTester(padded(func() {
+		OrderBook(testLevels(), testAsks(), "USD", OrderBookOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("Bids") || !tt.HasText("USD 99.00") {
@@ -48,8 +48,8 @@ func TestOrderBook(t *testing.T) {
 
 func TestOrderBookFlashLifetime(t *testing.T) {
 	rows := testLevels()
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		OrderBook(c, rows, testAsks(), "USD", OrderBookOptions{})
+	tt := ui.NewTester(padded(func() {
+		OrderBook(rows, testAsks(), "USD", OrderBookOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	settles(t, tt)
@@ -69,7 +69,7 @@ func TestOrderBookFlashLifetime(t *testing.T) {
 }
 
 func TestDepth(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Depth(c, testLevels(), testAsks(), "USD", DepthOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { Depth(testLevels(), testAsks(), "USD", DepthOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("Bids") || !tt.HasText("Asks") {
 		t.Errorf("texts %q", tt.Texts())
@@ -79,8 +79,8 @@ func TestDepth(t *testing.T) {
 func TestPriceAlert(t *testing.T) {
 	active := false
 	before := baseline()
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		PriceAlert(c, Above, 100, 120, "USD", &active, PriceAlertOptions{})
+	tt := ui.NewTester(padded(func() {
+		PriceAlert(Above, 100, 120, "USD", &active, PriceAlertOptions{})
 	}), 500, 180)
 	settles(t, tt)
 	if !active || !tt.HasText("Price alert triggered") {
@@ -91,8 +91,8 @@ func TestPriceAlert(t *testing.T) {
 
 func TestConverter(t *testing.T) {
 	amount := "10"
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Converter(c, &amount, 2, "USD", "EUR", ConverterOptions{})
+	tt := ui.NewTester(padded(func() {
+		Converter(&amount, 2, "USD", "EUR", ConverterOptions{})
 	}), 500, 220)
 	settles(t, tt)
 	before := baseline()
@@ -108,8 +108,8 @@ func TestConverter(t *testing.T) {
 
 func TestConverterOverflow(t *testing.T) {
 	amount := "1e308"
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Converter(c, &amount, 2, "USD", "EUR", ConverterOptions{})
+	tt := ui.NewTester(padded(func() {
+		Converter(&amount, 2, "USD", "EUR", ConverterOptions{})
 	}), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("Enter a number") {
@@ -119,8 +119,8 @@ func TestConverterOverflow(t *testing.T) {
 
 func TestInvoice(t *testing.T) {
 	lines := []Charge{{Label: "Service", Amount: 100}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Invoice(c, "INV-1", "Due", lines, 10, "USD", InvoiceOptions{})
+	tt := ui.NewTester(padded(func() {
+		Invoice("INV-1", "Due", lines, 10, "USD", InvoiceOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("INV-1") || !tt.HasText("USD 110.00") {
@@ -130,8 +130,8 @@ func TestInvoice(t *testing.T) {
 
 func TestPaymentRequest(t *testing.T) {
 	paid := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		PaymentRequest(c, 100, "Ana", "USD", &paid, PaymentRequestOptions{})
+	tt := ui.NewTester(padded(func() {
+		PaymentRequest(100, "Ana", "USD", &paid, PaymentRequestOptions{})
 	}), 500, 180)
 	settles(t, tt)
 	before := baseline()
@@ -145,7 +145,7 @@ func TestPaymentRequest(t *testing.T) {
 func TestBills(t *testing.T) {
 	paid := []bool{false}
 	bills := []Bill{{Name: "Electricity", Due: "Friday", Amount: 80}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Bills(c, bills, &paid, "USD", BillsOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Bills(bills, &paid, "USD", BillsOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Pay")
@@ -157,7 +157,7 @@ func TestBills(t *testing.T) {
 
 func TestSubscriptions(t *testing.T) {
 	rows := []Subscription{{Name: "Music", Next: "Nov 1", Amount: 10}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Subscriptions(c, rows, "USD", SubscriptionsOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Subscriptions(rows, "USD", SubscriptionsOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Music") || !tt.HasText("Nov 1") {
 		t.Errorf("texts %q", tt.Texts())
@@ -166,7 +166,7 @@ func TestSubscriptions(t *testing.T) {
 
 func TestNetWorth(t *testing.T) {
 	points := []NetPoint{{Label: "Jan", Assets: 100, Debts: 20}, {Label: "Feb", Assets: 150, Debts: 50}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { NetWorth(c, points, "USD", NetWorthOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { NetWorth(points, "USD", NetWorthOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("USD 100.00") || !tt.HasText("Net worth") {
 		t.Errorf("texts %q", tt.Texts())

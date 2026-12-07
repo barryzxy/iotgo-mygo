@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,7 +31,8 @@ type ModalOptions struct {
 }
 
 // Modal is a titled dialog scaling in over a dim.
-func Modal(c *ui.Context, title string, open *bool, o ModalOptions, content func()) ui.Element {
+func Modal(title string, open *bool, o ModalOptions, content func()) ui.Element {
+	c := ui.Current()
 	if title == "" || open == nil || content == nil {
 		panic(fmt.Sprintf("overlay: Modal %q needs open and content", title))
 	}
@@ -40,24 +42,27 @@ func Modal(c *ui.Context, title string, open *bool, o ModalOptions, content func
 	if width == 0 {
 		width = t.Space(110)
 	}
-	root := ui.Box(c)
+	root := ui.Box()
 	var dimmed bool
-	if dialog(c, open, width, title, &dimmed, func() {
-		if heading(c, title, o.Close).Clicked() {
+	// TODO(mygo 1.0): Dismissed() is gone: overlays close by their open signal
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+	if dialog(open, width, title, &dimmed, func() {
+		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		heading(title, o.Close).OnClick(func() {
 			*open = false
 			root.SetChanged()
-		}
+		})
 		content()
 		switch {
 		case o.Footer != nil:
 			o.Footer()
 		case o.Confirm != "":
-			tone := t.Accent
+			tone := s.Palette.Accent
 			if o.Danger {
-				tone = t.Danger
+				tone = s.Palette.Danger
 			}
-			ui.Row(c).FillWidth().Justify(ui.End).Children(func() {
-				if primary(c, o.Confirm, tone, t.AccentText).Clicked() {
+			ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(func() {
+				primary(o.Confirm, tone, s.Palette.AccentText).OnClick(func() {
 					*open = false
 					root.SetChanged()
 					if o.Danger {
@@ -68,7 +73,7 @@ func Modal(c *ui.Context, title string, open *bool, o ModalOptions, content func
 					if o.Confirmed != nil {
 						o.Confirmed()
 					}
-				}
+				})
 			})
 		}
 	}).Dismissed() {

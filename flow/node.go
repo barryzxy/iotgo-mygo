@@ -3,6 +3,7 @@ package flow
 import (
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,7 @@ type rowView struct {
 	text  string
 	state State
 	kind  RowKind
-	color ui.Color
+	color style.Color
 	trend []float64
 }
 
@@ -32,7 +33,7 @@ type nodeView struct {
 // own shows the node's, which is how a stage's four lamps can share one
 // answer. bg is the canvas the screen sits on, which a faceless node's text
 // has to read against.
-func contentOf(n *Node, pal Palette, v *values, bg ui.Color) nodeView {
+func contentOf(n *Node, pal Palette, v *values, bg style.Color) nodeView {
 	np := pal.Node(n.Style, n.Shape, bg)
 	self := v.value(n.Tag)
 	own := stateOf(self)
@@ -100,7 +101,7 @@ func about(st State, q uint8, l Labels) string {
 // about from the same geometry, so a triangle is only hit where it is
 // drawn; its name, rows and lamps are native text, which keeps the theme,
 // the tooltip and assistive technology for free.
-func (s *screen) buildNode(c *ui.Context, n Node, nv nodeView, pal Palette) ui.Element {
+func (s *screen) buildNode(n Node, nv nodeView, pal Palette) ui.Element {
 	zoom := s.zoom
 	box := nodeRect(n.Box, zoom)
 	np := pal.Node(n.Style, n.Shape, s.bg)
@@ -113,14 +114,17 @@ func (s *screen) buildNode(c *ui.Context, n Node, nv nodeView, pal Palette) ui.E
 		border, width = pal.Accent, width*2
 	}
 	radius := np.Radius * zoom
-	el := ui.Box(c.Key(n.ID)).Absolute().Left(box.X).Top(box.Y).Size(box.W, box.H).
+	// TODO(mygo 1.0): .Left(box.X) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Top(box.Y) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	el := ui.Box().Key(n.ID).Style(style.Position(style.Absolute), style.Left(box.X), style.Top(box.Y)).Size(box.W, box.H).
 		Draw(func(p *ui.Painter, r ui.Rect) {
 			shapeFor(&n, r, radius).paint(p, np.Fill, border, width)
 		})
 	if nv.quality == QualityUncertain {
 		// An answer whose source would not say when it measured it is shown,
 		// but shown as see-through, so it reads as an estimate.
-		el = el.Opacity(0.6)
+		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+		el = el.Style(ui.LiveOpacity(0.6))
 	}
 	// A primitive is only hit where it paints, so the corner a triangle
 	// leaves empty belongs to the canvas. A symbol is line art with nothing
@@ -130,7 +134,8 @@ func (s *screen) buildNode(c *ui.Context, n Node, nv nodeView, pal Palette) ui.E
 			return shapeFor(&n, r, radius).contains(x, y)
 		})
 	}
-	el = el.Role(ui.RoleGroup).Label(n.Title).Description(about(nv.state, nv.quality, s.labels)).Cursor(ui.CursorPointer).
+	// TODO(mygo 1.0): .Cursor is an attribute now: put s.Cursor(…) in the element's Style, given a signal or a function of the state
+	el = el.Role(ui.RoleGroup).Label(n.Title).Description(about(nv.state, nv.quality, s.labels)).Cursor(style.CursorPointer).
 		// A node takes the keyboard focus, which is what lets Tab walk the
 		// parts of a screen and Enter do what a press does without anyone
 		// having to reach for the pointer. Only the nodes a screen shows are
@@ -147,7 +152,7 @@ func (s *screen) buildNode(c *ui.Context, n Node, nv nodeView, pal Palette) ui.E
 			el = el.Tooltip(tip)
 		}
 	}
-	el.Children(func() { s.buildContent(c, n, nv, np, pal) })
+	el.Children(func() { s.buildContent(n, nv, np, pal) })
 	return el
 }
 
@@ -156,7 +161,7 @@ func (s *screen) buildNode(c *ui.Context, n Node, nv nodeView, pal Palette) ui.E
 // own state to itself, as its parts each
 // say theirs; a symbol keeps its name under the art; a stage centers what it
 // has.
-func (s *screen) buildContent(c *ui.Context, n Node, nv nodeView, np nodePaint, pal Palette) {
+func (s *screen) buildContent(n Node, nv nodeView, np nodePaint, pal Palette) {
 	zoom := s.zoom
 	box := nodeRect(n.Box, zoom)
 	radius := np.Radius * zoom
@@ -169,42 +174,55 @@ func (s *screen) buildContent(c *ui.Context, n Node, nv nodeView, np nodePaint, 
 	pad := max(3, round(row*0.6))
 	dot := round(pal.DotSize * zoom)
 
-	body := ui.Column(c).Fill().Padding(pad, pad, pad, pad).Gap(gap)
+	// TODO(mygo 1.0): .Padding(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	body := ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(pad, pad, pad, pad), style.Gap(gap))
 	switch n.Shape {
 	case ShapeGroup:
-		body.Justify(ui.Start).AlignItems(ui.Start)
+		// TODO(mygo 1.0): .AlignItems is an attribute now: put s.AlignItems(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
+		body.Justify(style.Start).AlignItems(style.Start)
 	case ShapePath:
-		body.Justify(ui.End).AlignItems(ui.Center)
+		// TODO(mygo 1.0): .AlignItems is an attribute now: put s.AlignItems(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
+		body.Justify(style.End).AlignItems(style.Center)
 	default:
+		// TODO(mygo 1.0): .Center is an attribute now: put s.Center(…) in the element's Style, given a signal or a function of the state
 		body.Center()
 	}
 	body.Children(func() {
 		if n.Title != "" {
-			text := ui.Text(c, n.Title).FontSize(title).TextColor(np.Text).TextAlign(ui.Center)
+			// TODO(mygo 1.0): .FontSize(title) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(np.Text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			text := ui.Text(n.Title).Style(style.FontSize(title), style.TextColor(np.Text), style.TextAlign(style.Center))
 			if n.Shape == ShapeGroup {
 				// A frame's name is written across the top of it, as a
 				// legend is, rather than beside the parts it holds.
+				// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
 				text = text.FillWidth()
 			}
 		}
+		// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		switch {
 		case n.RowLayout == RowBracket && len(nv.rows) > 1:
 			// The bracket and the shares under it are laid over the whole
 			// inside of the frame, so a frame that is not stretched by its
 			// parent still asks for its full width.
-			ui.Column(c.Key("rows")).FillWidth().Gap(gap).Children(func() {
+			// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Key("rows").Style(style.Width(style.Fill), style.Gap(gap)).Children(func() {
 				line := max(1, round(pal.PipeWidth*zoom*0.5))
-				ui.Box(c.Key("bracket")).FillWidth().Height(round(dot * 2)).Draw(func(p *ui.Painter, r ui.Rect) {
+				// TODO(mygo 1.0): .Height(round(dot * 2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Key("bracket").Style(style.Width(style.Fill), style.Height(round(dot*2))).Draw(func(p *ui.Painter, r ui.Rect) {
 					for _, seg := range bracketSegs(r.W, r.H, len(nv.rows)) {
 						p.Line(r.X+seg[0], r.Y+seg[1], r.X+seg[2], r.Y+seg[3], line, pal.Pipe)
 					}
 				})
 				// Each item takes an equal share of the width, which is
 				// what puts the ticks of the bracket over them.
-				ui.Row(c.Key("row")).Children(func() {
+				ui.Row().Key("row").Children(func() {
 					for i, r := range nv.rows {
-						cell := ui.Box(c.Key(-i - 1)).Grow(1).MinWidth(0)
-						cell.Children(func() { s.buildRow(c, i, r, row, gap, dot, pal, true) })
+						cell := ui.Box().Key(-i-1).Style(style.Grow(1), style.MinWidth(0))
+						cell.Children(func() { s.buildRow(i, r, row, gap, dot, pal, true) })
 					}
 				})
 			})
@@ -215,22 +233,24 @@ func (s *screen) buildContent(c *ui.Context, n Node, nv nodeView, np nodePaint, 
 			// stands beside it.
 			widths := make([]float32, len(nv.rows))
 			for i, r := range nv.rows {
-				widths[i] = rowWidth(c, r, row, gap, dot)
+				widths[i] = rowWidth(r, row, gap, dot)
 			}
 			cols := gridColumns(widths, box.W-pad*2, gap*2)
-			ui.Row(c.Key("rows")).FillWidth().Gap(gap * 2).AlignItems(ui.Start).Children(func() {
+			// TODO(mygo 1.0): .Gap(gap * 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Key("rows").Style(style.Width(style.Fill), style.Gap(gap*2), style.Align(style.Start)).Children(func() {
 				for col := range cols {
-					cell := ui.Column(c.Key(-col - 1)).Grow(1).MinWidth(0).Gap(gap)
+					// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					cell := ui.Column().Key(-col-1).Style(style.Grow(1), style.MinWidth(0), style.Gap(gap))
 					cell.Children(func() {
 						for i := col; i < len(nv.rows); i += cols {
-							s.buildRow(c, i, nv.rows[i], row, gap, dot, pal, true)
+							s.buildRow(i, nv.rows[i], row, gap, dot, pal, true)
 						}
 					})
 				}
 			})
 		default:
 			for i, r := range nv.rows {
-				s.buildRow(c, i, r, row, gap, dot, pal, false)
+				s.buildRow(i, r, row, gap, dot, pal, false)
 			}
 		}
 	})
@@ -238,7 +258,9 @@ func (s *screen) buildContent(c *ui.Context, n Node, nv nodeView, np nodePaint, 
 	if n.Tag != "" && n.Shape != ShapeGroup {
 		x, y := markAt(&n, ui.Rect{W: box.W, H: box.H}, radius, dot, pad)
 		lamp = Point{X: x, Y: y}
-		stateDot(c, "own", nv.own, pal, dot).Absolute().Left(x).Top(y)
+		// TODO(mygo 1.0): .Left(x) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Top(y) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		stateDot("own", nv.own, pal, dot).Style(style.Position(style.Absolute), style.Left(x), style.Top(y))
 	}
 	if marks(nv.quality) {
 		// The badge keeps clear of the lamp, so a node whose source is down
@@ -250,7 +272,9 @@ func (s *screen) buildContent(c *ui.Context, n Node, nv nodeView, np nodePaint, 
 			taken = []Point{lamp}
 		}
 		x, y := markAt(&n, ui.Rect{W: box.W, H: box.H}, radius, size, pad, taken...)
-		qualityMark(c, nv.quality, pal, size).Absolute().Left(x).Top(y)
+		// TODO(mygo 1.0): .Left(x) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Top(y) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		qualityMark(nv.quality, pal, size).Style(style.Position(style.Absolute), style.Left(x), style.Top(y))
 	}
 }
 
@@ -259,7 +283,7 @@ func (s *screen) buildContent(c *ui.Context, n Node, nv nodeView, np nodePaint, 
 // square, in the color of why it is
 // marked. It says "this number came from somewhere else" without taking
 // the number away.
-func qualityMark(c *ui.Context, q uint8, pal Palette, size float32) ui.Element {
+func qualityMark(q uint8, pal Palette, size float32) ui.Element {
 	color := pal.Accent
 	switch q {
 	case QualityBad:
@@ -268,8 +292,9 @@ func qualityMark(c *ui.Context, q uint8, pal Palette, size float32) ui.Element {
 		color = pal.StateWarn
 	}
 	line := max(1, round(size/6))
-	return ui.Box(c.Key("quality")).Size(size, size).Border(line, color).
-		Background(color.Alpha(0.12)).
+	// TODO(mygo 1.0): .Border(color) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Background(color.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Box().Key("quality").Size(size, size).Style(style.BorderWidth(line), style.BorderColor(color), style.Background(color.Alpha(0.12))).
 		Draw(func(p *ui.Painter, r ui.Rect) {
 			right, bottom := r.X+r.W, r.Y+r.H
 			p.Line(r.X, bottom, right, r.Y, line, color)
@@ -285,24 +310,30 @@ func qualityMark(c *ui.Context, q uint8, pal Palette, size float32) ui.Element {
 // the lamp first and lets the label keep
 // its own width, as the columns of a
 // grid do.
-func (s *screen) buildRow(c *ui.Context, i int, r rowView, size, gap, dot float32, pal Palette, compact bool) {
-	line := ui.Row(c.Key(i)).Gap(gap).AlignItems(ui.Center)
+func (s *screen) buildRow(i int, r rowView, size, gap, dot float32, pal Palette, compact bool) {
+	line := ui.Row().Key(i).Style(style.Gap(gap), style.Align(style.Center))
 	if !compact {
+		// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
 		line = line.FillWidth()
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if r.kind == RowIndicator {
 		line.Children(func() {
-			stateDot(c, "dot", r.state, pal, dot)
-			ui.Text(c, r.label).FontSize(size).TextColor(r.color)
+			stateDot("dot", r.state, pal, dot)
+			// TODO(mygo 1.0): .TextColor(r.color) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(r.label).Style(style.FontSize(size), style.TextColor(r.color))
 		})
 		return
 	}
-	line.Justify(ui.SpaceBetween).Children(func() {
-		ui.Text(c, r.label).FontSize(size).TextColor(r.color.Alpha(0.75)).Grow(1).MinWidth(0)
+	// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
+	line.Justify(style.SpaceBetween).Children(func() {
+		// TODO(mygo 1.0): .TextColor(r.color.Alpha(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(r.label).Style(style.FontSize(size), style.TextColor(r.color.Alpha(0.75)), style.Grow(1), style.MinWidth(0))
 		if r.kind == RowTrend {
-			trendMark(c, r.trend, size, r.color)
+			trendMark(r.trend, size, r.color)
 		}
-		ui.Text(c, r.text).FontSize(size).TextColor(r.color).NoWrap()
+		// TODO(mygo 1.0): .TextColor(r.color) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(r.text).Style(style.FontSize(size), style.TextColor(r.color), style.NoWrap(true))
 	})
 }
 
@@ -311,12 +342,14 @@ func (s *screen) buildRow(c *ui.Context, i int, r rowView, size, gap, dot float3
 // word its tag reports at the other end.
 // The words are measured as they are drawn, at the size the node's rows are
 // set in, which is what tells a grid how many columns its node can hold.
-func rowWidth(c *ui.Context, r rowView, size, gap, dot float32) float32 {
-	label, _ := c.MeasureText(0, ui.Span{Text: r.label, Size: size})
+func rowWidth(r rowView, size, gap, dot float32) float32 {
+	c := ui.Current()
+	// TODO(mygo 1.0): c.MeasureText is gone: lay the text out with ui.ShapeText, or its spans with ui.ShapeRichText, and read its Width and Height
+	label, _ := c.MeasureText(0, ui.Span{Text: r.label, Style: style.FontSize(size)})
 	if r.kind == RowIndicator {
 		return dot + gap + label
 	}
-	value, _ := c.MeasureText(0, ui.Span{Text: r.text, Size: size})
+	value, _ := c.MeasureText(0, ui.Span{Text: r.text, Style: style.FontSize(size)})
 	w, _ := trendSize(size)
 	if r.kind == RowTrend {
 		return label + gap + w + gap + value
@@ -440,10 +473,14 @@ func bracketSegs(w, h float32, items int) [][4]float32 {
 // breathes rather than sits there, and a fine edge of its own keeps it from
 // running into whatever it sits on — dark on a light face, as the reference
 // screens edge their red hearts.
-func stateDot(c *ui.Context, key any, st State, pal Palette, size float32) ui.Element {
-	d := ui.Box(c.Key(key)).Size(size, size).Radius(size / 2)
+func stateDot(key any, st State, pal Palette, size float32) ui.Element {
+	d := ui.Box().Key(key).Size(size, size).Style(style.Radius(size / 2))
+	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	d = d.Background(d.AnimateColor("state", pal.StateColor(st), ui.Snappy)).
 		Border(max(1, round(size/12)), pal.DotBorder)
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if st == StateAlarm || st == StateFault {
 		// An alarm breathes to be noticed; a fault, whose color is already
 		// the alarm's mixed with the warning's, flashes quicker than it.
@@ -451,7 +488,9 @@ func stateDot(c *ui.Context, key any, st State, pal Palette, size float32) ui.El
 		if st == StateFault {
 			period = 700 * time.Millisecond
 		}
-		d = d.Opacity(0.55 + 0.45*d.Loop("pulse", period, ui.Bounce(ui.EaseInOut)))
+		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
+		d = d.Style(ui.LiveOpacity(0.55 + 0.45*d.Loop("pulse", period, ui.Bounce(ui.EaseInOut))))
 	}
 	return d
 }

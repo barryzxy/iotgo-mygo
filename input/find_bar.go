@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,7 +31,8 @@ type FindBarOptions struct {
 // current at the one it shows. Enter steps to the next match, Shift+Enter to the
 // previous, Escape closes. Changed reports a match switch or a new query so the app
 // can recount and scroll the shown match into view — the same split ui.FindBar uses.
-func FindBar(c *ui.Context, open *bool, query *string, matches int, current *int, o FindBarOptions) ui.Element {
+func FindBar(open *bool, query *string, matches int, current *int, o FindBarOptions) ui.Element {
+	c := ui.Current()
 	if open == nil || query == nil || current == nil {
 		panic("input: FindBar needs open, query and current")
 	}
@@ -53,14 +55,17 @@ func FindBar(c *ui.Context, open *bool, query *string, matches int, current *int
 	if opt.NoMatches == "" {
 		opt.NoMatches = "No matches"
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if !*open {
 		// Closed: an element that paints nothing, exactly as the native bar does.
-		return ui.Box(c)
+		return ui.Box()
 	}
 	t := c.Theme()
-	root := ui.Row(c).Shrink(0).AlignItems(ui.Center).Gap(t.Space(1)).
-		Radius(t.Radius).Background(t.Background).Border(1, t.Border).
-		Padding(theme.InsetChip.Pad(c))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(theme.InsetChip.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.NoShrink(true), s.Align(s.Center), s.Gap(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.
+		Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border), s.Padding(theme.InsetChip.Pad()))
 	// step moves current by delta, wrapping at both ends like the native bar, and
 	// only reports a change when it actually lands on a different match.
 	step := func(delta int) {
@@ -77,8 +82,8 @@ func FindBar(c *ui.Context, open *bool, query *string, matches int, current *int
 		}
 	}
 	root.Label("Find").Children(func() {
-		field := ui.TextInputBase(c, query).Grow(1).Basis(0).Placeholder(opt.Placeholder).
-			Padding(0, t.Space(1)).Label(opt.Placeholder)
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		field := ui.TextInputBase(query).Placeholder(opt.Placeholder).Style(s.Grow(1), s.Basis(0), s.Padding(0, t.Space(1))).Label(opt.Placeholder)
 		field.AutoFocus()
 		field.OnTextKey(func(k ui.TextKey) bool {
 			switch k.Key {
@@ -109,15 +114,15 @@ func FindBar(c *ui.Context, open *bool, query *string, matches int, current *int
 			count = opt.NoMatches
 		}
 		if count != "" {
-			kit.Muted(c, count).FontSize(t.Rem(0.85)).Shrink(0)
+			kit.Muted(count).FontSize(t.Rem(0.85)).Shrink(0)
 		}
-		if prev := findStepper(c, opt.Prev, "chevron-up", matches == 0); kit.Clicked(prev, sound.Tap) {
+		if prev := findStepper(opt.Prev, "chevron-up", matches == 0); kit.Clicked(prev, sound.Tap) {
 			step(-1)
 		}
-		if next := findStepper(c, opt.Next, "chevron-down", matches == 0); kit.Clicked(next, sound.Tap) {
+		if next := findStepper(opt.Next, "chevron-down", matches == 0); kit.Clicked(next, sound.Tap) {
 			step(1)
 		}
-		if done := findStepper(c, opt.Done, "x", false); kit.Clicked(done, sound.Close) {
+		if done := findStepper(opt.Done, "x", false); kit.Clicked(done, sound.Close) {
 			*open = false
 			root.SetChanged()
 		}
@@ -127,10 +132,11 @@ func FindBar(c *ui.Context, open *bool, query *string, matches int, current *int
 
 // findStepper is one of a FindBar's square icon buttons. Off disables it without
 // removing it, so the row never jitters as matches come and go.
-func findStepper(c *ui.Context, label, glyph string, off bool) ui.Element {
+func findStepper(label, glyph string, off bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Tooltip(label).Size(t.Space(6), t.Space(6)).
-		Center().Radius(t.Radius).TextColor(t.TextMuted).Disabled(off))
-	b.Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
+	b := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Size(t.Space(6), t.Space(6)).
+		Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.TextColor(s.Palette.TextMuted)).Disabled(off))
+	b.Children(func() { ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 	return b
 }

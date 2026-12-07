@@ -6,6 +6,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,7 +31,7 @@ func enc(v float64) uint8 {
 }
 
 // hsv splits c into hue degrees, saturation and value.
-func hsv(c ui.Color) (h, s, v float64) {
+func hsv(c style.Color) (h, s, v float64) {
 	r, g, b := float64(c.R)/255, float64(c.G)/255, float64(c.B)/255
 	hi, lo := max(r, g, b), min(r, g, b)
 	if hi > 0 {
@@ -54,16 +55,17 @@ func hue(r, g, b, hi, lo float64) float64 {
 }
 
 // fromHSV builds a color from hue, saturation, value and alpha.
-func fromHSV(h, s, v float64, a uint8) ui.Color {
+func fromHSV(h, s, v float64, a uint8) style.Color {
 	f := func(n float64) uint8 {
 		k := math.Mod(n+h/60, 6)
 		return uint8((v-v*s*max(0, min(k, 4-k, 1)))*255 + 0.5)
 	}
-	return ui.Color{R: f(5), G: f(3), B: f(1), A: a}
+	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
+	return style.Color{R: f(5), G: f(3), B: f(1), A: a}
 }
 
 // hsl splits c into hue degrees, saturation and lightness.
-func hsl(c ui.Color) (h, s, l float64) {
+func hsl(c style.Color) (h, s, l float64) {
 	r, g, b := float64(c.R)/255, float64(c.G)/255, float64(c.B)/255
 	hi, lo := max(r, g, b), min(r, g, b)
 	l = (hi + lo) / 2
@@ -74,17 +76,18 @@ func hsl(c ui.Color) (h, s, l float64) {
 }
 
 // fromHSL builds a color from hue, saturation, lightness and alpha.
-func fromHSL(h, s, l float64, a uint8) ui.Color {
+func fromHSL(h, s, l float64, a uint8) style.Color {
 	k := s * min(l, 1-l)
 	f := func(n float64) uint8 {
 		m := math.Mod(n+h/30, 12)
 		return uint8((l-k*max(-1, min(m-3, 9-m, 1)))*255 + 0.5)
 	}
-	return ui.Color{R: f(0), G: f(8), B: f(4), A: a}
+	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
+	return style.Color{R: f(0), G: f(8), B: f(4), A: a}
 }
 
 // oklab turns c into Oklab lightness, a and b.
-func oklab(c ui.Color) (l, a, b float64) {
+func oklab(c style.Color) (l, a, b float64) {
 	r, g, bl := lin(c.R), lin(c.G), lin(c.B)
 	x := math.Cbrt(0.4122214708*r + 0.5363325363*g + 0.0514459929*bl)
 	y := math.Cbrt(0.2119034982*r + 0.6806995451*g + 0.1073969566*bl)
@@ -95,7 +98,7 @@ func oklab(c ui.Color) (l, a, b float64) {
 }
 
 // oklch turns c into Oklch lightness, chroma and hue degrees.
-func oklch(c ui.Color) (l, ch, h float64) {
+func oklch(c style.Color) (l, ch, h float64) {
 	l, a, b := oklab(c)
 	return l, math.Hypot(a, b), math.Mod(math.Atan2(b, a)*180/math.Pi+360, 360)
 }
@@ -117,16 +120,16 @@ func inSRGB(l, ch, h float64) bool {
 }
 
 // luminance is c's WCAG relative luminance.
-func luminance(c ui.Color) float64 { return 0.2126*lin(c.R) + 0.7152*lin(c.G) + 0.0722*lin(c.B) }
+func luminance(c style.Color) float64 { return 0.2126*lin(c.R) + 0.7152*lin(c.G) + 0.0722*lin(c.B) }
 
 // ratio is the WCAG contrast ratio of a and b.
-func ratio(a, b ui.Color) float64 {
+func ratio(a, b style.Color) float64 {
 	x, y := luminance(a), luminance(b)
 	return (max(x, y) + 0.05) / (min(x, y) + 0.05)
 }
 
 // hexOf writes c as #RRGGBB, or #RRGGBBAA when translucent.
-func hexOf(c ui.Color) string {
+func hexOf(c style.Color) string {
 	if c.A == 255 {
 		return fmt.Sprintf("#%02X%02X%02X", c.R, c.G, c.B)
 	}
@@ -134,12 +137,12 @@ func hexOf(c ui.Color) string {
 }
 
 // parseHex reads #rgb, #rgba, #rrggbb or #rrggbbaa.
-func parseHex(s string) (ui.Color, bool) {
+func parseHex(s string) (style.Color, bool) {
 	h := strings.TrimPrefix(strings.TrimSpace(s), "#")
 	if n := len(h); n != 3 && n != 4 && n != 6 && n != 8 || strings.Trim(h, "0123456789abcdefABCDEF") != "" {
-		return ui.Color{}, false
+		return style.Color{}, false
 	}
-	return ui.Hex("#" + h), true
+	return style.Hex("#" + h), true
 }
 
 // sim are Machado's full-severity matrices: protan, deutan, tritan.
@@ -150,10 +153,11 @@ var sim = [3][9]float64{
 }
 
 // seen is c as eyes of kind k see it.
-func seen(c ui.Color, k int) ui.Color {
+func seen(c style.Color, k int) style.Color {
 	m := sim[k]
 	r, g, b := lin(c.R), lin(c.G), lin(c.B)
-	return ui.Color{R: enc(m[0]*r + m[1]*g + m[2]*b), G: enc(m[3]*r + m[4]*g + m[5]*b), B: enc(m[6]*r + m[7]*g + m[8]*b), A: c.A}
+	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
+	return style.Color{R: enc(m[0]*r + m[1]*g + m[2]*b), G: enc(m[3]*r + m[4]*g + m[5]*b), B: enc(m[6]*r + m[7]*g + m[8]*b), A: c.A}
 }
 
 // checker paints a two-tone check under translucent colors.
@@ -170,9 +174,11 @@ func checker(p *ui.Painter, r ui.Rect, t *ui.Theme) {
 }
 
 // swatch is a chip of col over a check.
-func swatch(c *ui.Context, col ui.Color, w, h float32) ui.Element {
+func swatch(col style.Color, w, h float32) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := ui.Box(c).Size(w, h).Shrink(0).Radius(t.Radius).Border(1, t.Border).Role(ui.RoleImage).Label(hexOf(col))
+	b := ui.Box().Size(w, h).Style(style.NoShrink(true), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Role(ui.RoleImage).Label(hexOf(col))
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	shown := b.AnimateColor("col", col, ui.Snappy)
 	return b.Draw(func(p *ui.Painter, r ui.Rect) {
 		p.Clip(r, t.Radius, func() {

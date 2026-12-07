@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,8 @@ type InventoryOptions struct {
 }
 
 // Inventory is a slot grid; dragging swaps slots; cue Drop.
-func Inventory(c *ui.Context, slots *[]Item, o InventoryOptions) ui.Element {
+func Inventory(slots *[]Item, o InventoryOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Inventory")
 	if slots == nil || len(*slots) == 0 || o.Columns < 0 {
 		panic(fmt.Sprintf("game: Inventory %q needs slots", o.Title))
@@ -45,43 +47,59 @@ func Inventory(c *ui.Context, slots *[]Item, o InventoryOptions) ui.Element {
 		o.Columns = 5
 	}
 	t := c.Theme()
-	root := card(c).Role(ui.RoleGroup)
+	root := card().Role(ui.RoleGroup)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	id := ui.Local(root, "id", func() *int { return new(int) })
 	from, to := -1, -1
 	root.Children(func() {
-		kit.CardHead(c, "backpack", o.Title, func() { kit.Chip(c, fmt.Sprintf(o.Used, used, len(*slots)), t.Accent) })
-		grid := ui.Grid(c).Columns(o.Columns).FillWidth().Gap(t.Space(2)).Padding(t.Space(3))
+		kit.CardHead("backpack", o.Title, func() { kit.Chip(fmt.Sprintf(o.Used, used, len(*slots)), s.Palette.Accent) })
+		// TODO(mygo 1.0): .Columns(o.Columns) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Columns(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		grid := ui.Box().Style(s.Columns(s.Repeat(o.Columns, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3)))
 		grid.Children(func() {
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, it := range *slots {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				slot := ui.Box(c).AspectRatio(1).Center().Radius(t.Radius).Focusable()
+				slot := ui.Box().Style(s.AspectRatio(1), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)).Focusable()
+				// TODO(mygo 1.0): ui.DragOver is gone: use el.OnDragOver(func(v T, over bool) { … })
 				_, over := ui.DragOver[slotDrag](slot)
 				ink := rarityInk(t, it.Rarity)
 				if it.Name == "" {
-					ink = t.Border
+					ink = s.Palette.Border
 					slot.Label(fmt.Sprintf(o.Empty, i+1))
 				} else {
 					label := it.Name
 					if it.Count > 1 {
 						label = fmt.Sprintf(o.Slot, it.Name, it.Count)
 					}
-					slot.Label(label).Cursor(ui.CursorGrab).Drag(slotDrag{grid: *id, from: i})
+					// TODO(mygo 1.0): .Cursor is an attribute now: put s.Cursor(…) in the element's Style, given a signal or a function of the state
+					slot.Label(label).Cursor(s.CursorGrab).Drag(slotDrag{grid: *id, from: i})
 				}
-				slot.Background(slot.AnimateColor("bg", t.SurfaceHover.Alpha(0.5).Mix(ink.Alpha(0.12), unit(it.Name != "")).
-					Mix(t.Accent.Alpha(0.2), unit(over)), ui.Snappy))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				slot.Background(slot.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.5).Mix(ink.Alpha(0.12), unit(it.Name != "")).
+					Mix(s.Palette.Accent.Alpha(0.2), unit(over)), ui.Snappy))
+				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				slot.Border(1, slot.AnimateColor("line", ink.Alpha(0.6).Mix(t.Accent, unit(over)), ui.Snappy))
-				kit.Stagger(c, grid, slot, i).Children(func() {
+				kit.Stagger(grid, slot, i).Children(func() {
 					if it.Name == "" {
 						return
 					}
 					c.Key(it.Name)
-					kit.Arrive(glyph(c, it.Icon, 22).TextColor(ink), ui.Pose{Scale: 0.6, Fade: 1}, 0)
+					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+					kit.Arrive(glyph(it.Icon, 22).Style(s.TextColor(ink)), s.Transform{Scale: 0.6}, 0)
 					if it.Count > 1 {
-						ui.Box(c).Absolute().Right(t.Space(1)).Bottom(t.Space(0.5)).Children(func() {
-							kit.Numeric(c, fmt.Sprint(it.Count)).Font("monospace").FontSize(t.Rem(0.62)).Bold().Shrink(0)
+						// TODO(mygo 1.0): .Right(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Bottom(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Bottom(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Box().Style(s.Position(s.Absolute), s.Right(t.Space(1)), s.Bottom(t.Space(0.5))).Children(func() {
+							kit.Numeric(fmt.Sprint(it.Count)).Font("monospace").FontSize(t.Rem(0.62)).Bold().Shrink(0)
 						})
 					}
 				})
+				// TODO(mygo 1.0): ui.Drop is gone: use el.OnDrop(func(v T, at ui.Point) { … })
 				if d, ok := ui.Drop[slotDrag](slot); ok && d.grid == *id && d.from != i {
 					from, to = d.from, i
 				}

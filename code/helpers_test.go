@@ -8,11 +8,12 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func padded(view func(c *ui.Context)) func(c *ui.Context) {
-	return func(c *ui.Context) { ui.Column(c).Padding(10).Gap(8).Children(func() { view(c) }) }
+	return func() { ui.Column().Style(style.Padding(10), style.Gap(8)).Children(func() { view() }) }
 }
 
 func find(t *testing.T, tt *ui.Tester, s string) ui.Rect {
@@ -91,4 +92,4 @@ func at(tt *ui.Tester, x, y float32, c color.RGBA) bool {
 	return near(p.R, c.R) && near(p.G, c.G) && near(p.B, c.B)
 }
 
-func rgba(c ui.Color) color.RGBA { return color.RGBA{c.R, c.G, c.B, 255} }
+func rgba(c style.Color) color.RGBA { return color.RGBA{c.R, c.G, c.B, 255} }

@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,31 +14,31 @@ import (
 type Palette struct {
 	// Canvas is behind the whole screen, NodeFill the face of a node and
 	// NodeBorder its outline.
-	Canvas     ui.Color
-	NodeFill   ui.Color
-	NodeBorder ui.Color
+	Canvas     style.Color
+	NodeFill   style.Color
+	NodeBorder style.Color
 	// Pipe is a dead line, PipeLive one that carries, PipeAlarm one whose
 	// tag says the operator must act, and Flow the dash that runs along it.
-	Pipe      ui.Color
-	PipeLive  ui.Color
-	PipeAlarm ui.Color
-	Flow      ui.Color
+	Pipe      style.Color
+	PipeLive  style.Color
+	PipeAlarm style.Color
+	Flow      style.Color
 	// Grid tiles the canvas when it is not transparent.
-	Grid ui.Color
+	Grid style.Color
 
-	Text      ui.Color
-	TextMuted ui.Color
-	Accent    ui.Color
+	Text      style.Color
+	TextMuted style.Color
+	Accent    style.Color
 
 	// The state colors, for dots and for a node whose tag says that much.
-	StateOn      ui.Color
-	StateOff     ui.Color
-	StateWarn    ui.Color
-	StateAlarm   ui.Color
-	StateFault   ui.Color
-	StateUnknown ui.Color
+	StateOn      style.Color
+	StateOff     style.Color
+	StateWarn    style.Color
+	StateAlarm   style.Color
+	StateFault   style.Color
+	StateUnknown style.Color
 	// DotBorder outlines a state dot, so a dark dot shows on a dark face.
-	DotBorder ui.Color
+	DotBorder style.Color
 
 	// Measures, in the screen's units.
 	NodeRadius  float32
@@ -101,7 +102,7 @@ func DefaultPalette(t *ui.Theme) Palette {
 	}
 	p.StateOff = t.TextMuted.Alpha(0.45)
 	p.StateFault = t.Danger.Mix(t.Warning, 0.5)
-	p.Grid = ui.Transparent
+	p.Grid = style.Transparent
 	// A lamp sitting on a face as light as the reference screens' is edged
 	// dark, which is what makes a red heart read as a heart rather than as
 	// a smudge. On a face as dark as the canvas the canvas's own color
@@ -113,7 +114,7 @@ func DefaultPalette(t *ui.Theme) Palette {
 }
 
 // StateColor is the color a state shows in.
-func (p Palette) StateColor(s State) ui.Color {
+func (p Palette) StateColor(s State) style.Color {
 	switch s {
 	case StateOff:
 		return p.StateOff
@@ -131,7 +132,7 @@ func (p Palette) StateColor(s State) ui.Color {
 
 // Background is the canvas color, with the screen's own override if it has
 // one.
-func (p Palette) Background(d *Doc) ui.Color {
+func (p Palette) Background(d *Doc) style.Color {
 	if d != nil && d.Background != "" {
 		if c, ok := parseColor(d.Background); ok {
 			return c
@@ -143,7 +144,7 @@ func (p Palette) Background(d *Doc) ui.Color {
 // nodePaint is a node's look once the palette and its own style are added
 // up.
 type nodePaint struct {
-	Fill, Border, Text  ui.Color
+	Fill, Border, Text  style.Color
 	Radius, BorderWidth float32
 }
 
@@ -151,7 +152,7 @@ type nodePaint struct {
 // screen sits on. A group's face stays transparent, so its frame reads as a
 // frame rather than a box to click, and a symbol stays line art, so its
 // strokes are what show rather than a filled blob of its own outline.
-func (p Palette) Node(s Style, shape ShapeKind, bg ui.Color) nodePaint {
+func (p Palette) Node(s Style, shape ShapeKind, bg style.Color) nodePaint {
 	n := nodePaint{
 		Fill:        p.NodeFill,
 		Border:      p.NodeBorder,
@@ -161,7 +162,7 @@ func (p Palette) Node(s Style, shape ShapeKind, bg ui.Color) nodePaint {
 	}
 	switch shape {
 	case ShapeGroup, ShapePath:
-		n.Fill = ui.Transparent
+		n.Fill = style.Transparent
 	}
 	if c, ok := parseColor(s.Fill); ok && s.Fill != "" {
 		n.Fill = c
@@ -183,19 +184,19 @@ func (p Palette) Node(s Style, shape ShapeKind, bg ui.Color) nodePaint {
 	// theme's text is meant for the theme's surfaces, and a control room's
 	// canvas may be the opposite of them.
 	if n.Fill.A == 0 && s.Text == "" && luminance(bg) < 0.5 {
-		n.Text = n.Text.Mix(ui.Hex("#f8fafc"), 0.9)
+		n.Text = n.Text.Mix(style.Hex("#f8fafc"), 0.9)
 	}
 	return n
 }
 
 // luminance is how bright a color reads, 0 for black and 1 for white: enough
 // to tell a canvas an operator can read light text on from one they cannot.
-func luminance(c ui.Color) float32 {
+func luminance(c style.Color) float32 {
 	return (0.2126*float32(c.R) + 0.7152*float32(c.G) + 0.0722*float32(c.B)) / 255
 }
 
 // Row resolves a row's style over the palette and its node's look.
-func (p Palette) Row(s Style, node nodePaint) ui.Color {
+func (p Palette) Row(s Style, node nodePaint) style.Color {
 	if c, ok := parseColor(s.Text); ok && s.Text != "" {
 		return c
 	}
@@ -208,7 +209,7 @@ func (p Palette) Row(s Style, node nodePaint) ui.Color {
 // linkPaint is a link's look once resolved, with both its colors so the
 // painter can mix them by whether the line is live.
 type linkPaint struct {
-	Dead, Live, Alarm ui.Color
+	Dead, Live, Alarm style.Color
 	Width             float32
 	Dash              []float32
 	Arrows            ArrowMode
@@ -239,32 +240,32 @@ func (p Palette) Link(s LinkStyle) linkPaint {
 // parseColor reads "#rgb", "#rgba", "#rrggbb" and "#rrggbbaa", as a
 // screen's style fields write them. Unlike ui.Hex it does not panic,
 // because the string may come from a config file the app edited.
-func parseColor(s string) (ui.Color, bool) {
+func parseColor(s string) (style.Color, bool) {
 	h := strings.TrimPrefix(strings.TrimSpace(s), "#")
 	if h == "" || len(h)%4 != 0 && len(h) != 3 && len(h) != 6 {
-		return ui.Color{}, false
+		return style.Color{}, false
 	}
 	digits := make([]uint8, 0, len(h))
 	for i := 0; i < len(h); i++ {
 		v, err := strconv.ParseUint(h[i:i+1], 16, 8)
 		if err != nil {
-			return ui.Color{}, false
+			return style.Color{}, false
 		}
 		digits = append(digits, uint8(v))
 	}
 	at := func(i int) uint8 { return digits[i]<<4 | digits[i] }
 	switch len(digits) {
 	case 3:
-		return ui.RGB(at(0), at(1), at(2)), true
+		return style.RGB(at(0), at(1), at(2)), true
 	case 4:
-		return ui.RGBA(at(0), at(1), at(2), float32(digits[3])/15), true
+		return style.RGBA(at(0), at(1), at(2), float32(digits[3])/15), true
 	case 6:
-		return ui.RGB(digits[0]<<4|digits[1], digits[2]<<4|digits[3], digits[4]<<4|digits[5]), true
+		return style.RGB(digits[0]<<4|digits[1], digits[2]<<4|digits[3], digits[4]<<4|digits[5]), true
 	case 8:
 		r := digits[0]<<4 | digits[1]
 		g := digits[2]<<4 | digits[3]
 		b := digits[4]<<4 | digits[5]
-		return ui.RGBA(r, g, b, float32(digits[6]<<4|digits[7])/255), true
+		return style.RGBA(r, g, b, float32(digits[6]<<4|digits[7])/255), true
 	}
-	return ui.Color{}, false
+	return style.Color{}, false
 }

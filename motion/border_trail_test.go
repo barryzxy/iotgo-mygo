@@ -4,14 +4,15 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // TestBorderTrailRenders checks the card shows its content and survives frames.
 func TestBorderTrailRenders(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		BorderTrail(c, BorderTrailOptions{}, func() {
-			ui.Text(c, "trail-body")
+	tt := ui.NewTester(func() {
+		BorderTrail(BorderTrailOptions{}, func() {
+			ui.Text("trail-body")
 		})
 	}, 240, 120)
 	tt.Frame()
@@ -26,12 +27,12 @@ func TestBorderTrailRenders(t *testing.T) {
 
 // TestBorderTrailReverseDefaults checks the non-default knobs render too.
 func TestBorderTrailReverseDefaults(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		BorderTrail(c, BorderTrailOptions{
+	tt := ui.NewTester(func() {
+		BorderTrail(BorderTrailOptions{
 			Reverse: true, Duration: time.Second, BorderWidth: 3, Radius: 20,
-			TrailColor: ui.Hex("#123456"), PeakColor: ui.Hex("#abcdef"),
-			Background: ui.Hex("#012345"), Padding: 8,
-		}, func() { ui.Text(c, "rev") })
+			TrailColor: s.Hex("#123456"), PeakColor: s.Hex("#abcdef"),
+			Background: s.Hex("#012345"), Padding: 8,
+		}, func() { ui.Text("rev") })
 	}, 200, 100)
 	tt.Frame()
 	if !tt.HasText("rev") {
@@ -46,7 +47,7 @@ func TestBorderTrailNeedsContent(t *testing.T) {
 			t.Error("nil content did not panic")
 		}
 	}()
-	ui.NewTester(func(c *ui.Context) {
-		BorderTrail(c, BorderTrailOptions{}, nil)
+	ui.NewTester(func() {
+		BorderTrail(BorderTrailOptions{}, nil)
 	}, 100, 100).Frame()
 }

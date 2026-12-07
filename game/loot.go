@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,8 @@ import (
 type LootOptions struct{ Open, Count string }
 
 // Loot is a chest that opens to items; cue Pop.
-func Loot(c *ui.Context, items []Item, opened *bool, o LootOptions) ui.Element {
+func Loot(items []Item, opened *bool, o LootOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Open, "Open chest")
 	if opened == nil || len(items) == 0 || len(items) > 8 {
 		panic(fmt.Sprintf("game: Loot %q needs a state and 1 to 8 items", o.Open))
@@ -29,32 +31,41 @@ func Loot(c *ui.Context, items []Item, opened *bool, o LootOptions) ui.Element {
 	unique("Loot", names)
 	def(&o.Count, "× %d")
 	t := c.Theme()
-	root := card(c).Gap(t.Space(4)).Padding(t.Space(5), t.Space(4)).AlignItems(ui.Center).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5), t.Space(4)), s.Align(s.Center)).Role(ui.RoleGroup)
 	root.Children(func() {
 		best := Common
 		for _, it := range items {
 			best = max(best, it.Rarity)
 		}
 		ink := rarityInk(t, best)
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(*opened)
-		chest := ui.Box(c).Size(t.Space(20), t.Space(20)).Shrink(0).Center().Radius(t.Radius * 1.5).Background(ink.Alpha(0.12)).TextColor(ink)
+		// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		chest := ui.Box().Size(t.Space(20), t.Space(20)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*1.5), s.Background(ink.Alpha(0.12)), s.TextColor(ink))
 		if *opened {
-			kit.Arrive(chest, ui.Pose{Scale: 1.25, Rotate: -8, Fade: 0.3}, 0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 0.3 was left out)
+			kit.Arrive(chest, s.Transform{Scale: 1.25, Rotate: -8}, 0)
 		}
 		chest.Children(func() {
 			mark := "package"
 			if *opened {
 				mark = "package-open"
 			}
-			glyph(c, mark, 40)
+			glyph(mark, 40)
 		})
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if !*opened {
-			b := kit.Press(ui.ButtonBase(c).Label(o.Open).Padding(t.Space(2), t.Space(5)).Radius(999).Shrink(0))
-			b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy)).TextColor(t.AccentText)
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(o.Open).Style(s.Padding(t.Space(2), t.Space(5)), s.Radius(999), s.NoShrink(true)))
+			b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy)).TextColor(s.Palette.AccentText)
 			b.Children(func() {
-				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					glyph(c, "key-round", 16)
-					ui.Text(c, o.Open).FontSize(t.Rem(0.85)).Bold().Shrink(0)
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+					glyph("key-round", 16)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(o.Open).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
 			if b.Clicked() {
@@ -65,18 +76,26 @@ func Loot(c *ui.Context, items []Item, opened *bool, o LootOptions) ui.Element {
 			}
 			return
 		}
-		ui.Row(c).Wrap().Gap(t.Space(2)).Justify(ui.Center).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Wrap(true), s.Gap(t.Space(2)), s.Justify(s.Center)).Children(func() {
 			for i, it := range items {
 				tone := rarityInk(t, it.Rarity)
 				c.Key(it.Name)
-				cell := ui.Column(c).Width(t.Space(20)).Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(2)).Radius(t.Radius).
-					Border(1, tone.Alpha(0.6)).Background(tone.Alpha(0.08))
-				kit.Arrive(cell, ui.Pose{Y: -t.Space(10), Scale: 0.4, Fade: 1}, 150*time.Millisecond+time.Duration(i)*110*time.Millisecond).
+				// TODO(mygo 1.0): .Width(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Border(tone.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Background(tone.Alpha(0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				cell := ui.Column().Style(s.Width(t.Space(20)), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(tone.Alpha(0.6)), s.Background(tone.Alpha(0.08)))
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(cell, s.Transform{Y: -t.Space(10), Scale: 0.4}, 150*time.Millisecond+time.Duration(i)*110*time.Millisecond).
 					Children(func() {
-						glyph(c, it.Icon, 22).TextColor(tone)
-						ui.Text(c, it.Name).FontSize(t.Rem(0.68)).Bold().FillWidth().TextAlign(ui.Center).SingleLine()
+						// TODO(mygo 1.0): .TextColor(tone) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						glyph(it.Icon, 22).Style(s.TextColor(tone))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(it.Name).Style(s.FontSize(t.Rem(0.68)), s.FontWeight(s.Bold), s.Width(s.Fill), s.TextAlign(s.Center), s.SingleLine(true))
 						if it.Count > 1 {
-							kit.Muted(c, fmt.Sprintf(o.Count, it.Count)).Font("monospace").FontSize(t.Rem(0.62)).Shrink(0)
+							kit.Muted(fmt.Sprintf(o.Count, it.Count)).Font("monospace").FontSize(t.Rem(0.62)).Shrink(0)
 						}
 					})
 			}

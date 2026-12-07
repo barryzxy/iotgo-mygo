@@ -7,13 +7,14 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestTypewriter(t *testing.T) {
 	text := "Hi there you"
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) { Typewriter(c, text, TypewriterOptions{}) }, 300, 80)
+	tt := ui.NewTester(func() { Typewriter(text, TypewriterOptions{}) }, 300, 80)
 	tt.Advance(160 * time.Millisecond)
 	part := find(t, tt, text).W
 	tt.Advance(time.Second)
@@ -32,14 +33,14 @@ func TestTypewriter(t *testing.T) {
 		t.Error("new text never typed")
 	}
 	before = baseline()
-	burst := ui.NewTester(func(c *ui.Context) { Typewriter(c, "a b c d", TypewriterOptions{Every: time.Millisecond}) }, 300, 80)
+	burst := ui.NewTester(func() { Typewriter("a b c d", TypewriterOptions{Every: time.Millisecond}) }, 300, 80)
 	burst.Advance(20 * time.Millisecond)
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick, sound.Tick)
-	panics(t, "empty", func() { render(func(c *ui.Context) { Typewriter(c, "", TypewriterOptions{}) }) })
+	panics(t, "empty", func() { render(func() { Typewriter("", TypewriterOptions{}) }) })
 }
 
 func TestScramble(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Scramble(c, "CRYCHIC", ScrambleOptions{}) }, 300, 80)
+	tt := ui.NewTester(func() { Scramble("CRYCHIC", ScrambleOptions{}) }, 300, 80)
 	if looks(tt, "CRYCHIC") {
 		t.Error("starts settled")
 	}
@@ -47,12 +48,12 @@ func TestScramble(t *testing.T) {
 	if !looks(tt, "CRYCHIC") {
 		t.Error("never settled")
 	}
-	tt2 := ui.NewTester(func(c *ui.Context) { Scramble(c, "AB C", ScrambleOptions{Glyphs: "#"}) }, 300, 80)
+	tt2 := ui.NewTester(func() { Scramble("AB C", ScrambleOptions{Glyphs: "#"}) }, 300, 80)
 	if !looks(tt2, "## #") {
 		t.Error("custom glyphs not drawn")
 	}
 	// A longer Duration is still noisy where the default short one has settled.
-	slow := ui.NewTester(func(c *ui.Context) { Scramble(c, "CRYCHIC", ScrambleOptions{Duration: 4 * time.Second}) }, 300, 80)
+	slow := ui.NewTester(func() { Scramble("CRYCHIC", ScrambleOptions{Duration: 4 * time.Second}) }, 300, 80)
 	slow.Advance(700 * time.Millisecond)
 	if looks(slow, "CRYCHIC") {
 		t.Error("long duration settled too early")
@@ -61,8 +62,9 @@ func TestScramble(t *testing.T) {
 
 func TestWordRotate(t *testing.T) {
 	turns := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if WordRotate(c, []string{"fast", "calm"}, WordRotateOptions{Every: time.Second}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if WordRotate([]string{"fast", "calm"}, WordRotateOptions{Every: time.Second}).Changed() {
 			turns++
 		}
 	}, 300, 80)
@@ -74,22 +76,22 @@ func TestWordRotate(t *testing.T) {
 	if turns != 2 || !tt.FramePending() {
 		t.Errorf("turns %d, pending %v", turns, tt.FramePending())
 	}
-	panics(t, "empty word", func() { render(func(c *ui.Context) { WordRotate(c, []string{""}, WordRotateOptions{}) }) })
+	panics(t, "empty word", func() { render(func() { WordRotate([]string{""}, WordRotateOptions{}) }) })
 }
 
 func TestWordFade(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { WordFade(c, "one two three") }, 300, 80)
+	tt := ui.NewTester(func() { WordFade("one two three") }, 300, 80)
 	y0 := find(t, tt, "three").Y
 	settles(t, tt, "words")
 	if y1 := find(t, tt, "three").Y; y0 <= y1 {
 		t.Errorf("last word did not rise: %v to %v", y0, y1)
 	}
-	panics(t, "blank", func() { render(func(c *ui.Context) { WordFade(c, "  ") }) })
+	panics(t, "blank", func() { render(func() { WordFade("  ") }) })
 }
 
 func TestLetterPull(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(30).Children(func() { LetterPull(c, "Crychic") })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Padding(30)).Children(func() { LetterPull("Crychic") })
 	}, 300, 120)
 	r := find(t, tt, "Crychic")
 	if n := inked(tt, r); n != 0 {
@@ -102,7 +104,7 @@ func TestLetterPull(t *testing.T) {
 }
 
 func TestWaveText(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { WaveText(c, "Wave") }, 300, 80)
+	tt := ui.NewTester(func() { WaveText("Wave") }, 300, 80)
 	r := find(t, tt, "Wave")
 	a := inkRows(tt, r)
 	tt.Advance(300 * time.Millisecond)
@@ -136,14 +138,17 @@ func inkRows(tt *ui.Tester, r ui.Rect) []int {
 // looks compares tt's frame with a plain Text of s.
 func looks(tt *ui.Tester, s string, features ...string) bool {
 	b := tt.Image().Bounds()
-	ref := ui.NewTester(func(c *ui.Context) { ui.Text(c, s).FontFeatures(features...) }, b.Dx(), b.Dy())
+	ref := ui.NewTester(func() {
+		// TODO(mygo 1.0): .FontFeatures is an attribute now: put s.FontFeatures(…) in the element's Style, given a signal or a function of the state
+		ui.Text(s).FontFeatures(features...)
+	}, b.Dx(), b.Dy())
 	r := ui.Rect{W: float32(b.Dx()), H: float32(b.Dy())}
 	return slices.Equal(inkRows(tt, r), inkRows(ref, r))
 }
 
 func TestNumberTicker(t *testing.T) {
 	v := 1000.0
-	tt := ui.NewTester(func(c *ui.Context) { NumberTicker(c, v, NumberTickerOptions{}) }, 300, 80)
+	tt := ui.NewTester(func() { NumberTicker(v, NumberTickerOptions{}) }, 300, 80)
 	if !looks(tt, "0", "tnum") {
 		t.Error("does not start at 0")
 	}
@@ -165,16 +170,16 @@ func TestNumberTicker(t *testing.T) {
 	if !looks(tt, "500", "tnum") {
 		t.Error("does not end at 500")
 	}
-	tt2 := ui.NewTester(func(c *ui.Context) { NumberTicker(c, 2.5, NumberTickerOptions{From: 2.5, Format: "%.1f"}) }, 300, 80)
+	tt2 := ui.NewTester(func() { NumberTicker(2.5, NumberTickerOptions{From: 2.5, Format: "%.1f"}) }, 300, 80)
 	if !looks(tt2, "2.5", "tnum") || tt2.FramePending() {
 		t.Error("format or from ignored")
 	}
-	panics(t, "NaN", func() { render(func(c *ui.Context) { NumberTicker(c, math.NaN(), NumberTickerOptions{}) }) })
+	panics(t, "NaN", func() { render(func() { NumberTicker(math.NaN(), NumberTickerOptions{}) }) })
 }
 
 func TestRollingDigits(t *testing.T) {
 	v := int64(41)
-	tt := ui.NewTester(func(c *ui.Context) { RollingDigits(c, v) }, 300, 80)
+	tt := ui.NewTester(func() { RollingDigits(v) }, 300, 80)
 	find(t, tt, "41")
 	v = 42
 	tt.Frame()

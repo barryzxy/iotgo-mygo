@@ -3,19 +3,24 @@ package button
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // CloseButton turns its cross ninety degrees on hover.
-func CloseButton(c *ui.Context, label string) ui.Element {
+func CloseButton(label string) ui.Element {
+	c := ui.Current()
 	if label == "" {
 		panic("button: CloseButton needs a label")
 	}
 	t := c.Theme()
-	root := kit.Press(ui.ButtonBase(c).Label(label).Tooltip(label).AlignSelf(ui.Start).Size(t.Space(10), t.Space(10)).Center().
-		Radius(t.Radius).Background(t.Surface).Border(1, t.Border))
+	root := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.
+		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border)).Size(t.Space(10), t.Space(10)))
 	root.Children(func() {
-		cross := ui.Text(c, "×")
+		cross := ui.Text("×")
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		cross.Rotate(cross.AnimateTo("turn", 90*unit(root.Hovered()), ui.Snappy))
 	})
 	if root.Clicked() {

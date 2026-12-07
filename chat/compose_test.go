@@ -12,8 +12,8 @@ func TestComposer(t *testing.T) {
 	draft, changed := "", 0
 	var sent []string
 	var attached int
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, send, attach := Composer(c, &draft, func(s string) { sent = append(sent, s) }, ComposerOptions{})
+	tt := ui.NewTester(padded(func() {
+		root, send, attach := Composer(&draft, func(s string) { sent = append(sent, s) }, ComposerOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -61,12 +61,12 @@ func TestComposer(t *testing.T) {
 		t.Errorf("attached %d", attached)
 	}
 	cues(t, third, sound.Tap)
-	panics(t, "nil send", func() { render(func(c *ui.Context) { Composer(c, &draft, nil, ComposerOptions{}) }) })
+	panics(t, "nil send", func() { render(func() { Composer(&draft, nil, ComposerOptions{}) }) })
 }
 
 func TestQuickReplies(t *testing.T) {
 	chosen := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) { QuickReplies(c, "Quick replies", []string{"Yes", "No", "Later"}, &chosen) }), 500, 200)
+	tt := ui.NewTester(padded(func() { QuickReplies("Quick replies", []string{"Yes", "No", "Later"}, &chosen) }), 500, 200)
 	tt.Frame()
 	if !tt.FramePending() {
 		t.Error("chips do not arrive")
@@ -78,19 +78,20 @@ func TestQuickReplies(t *testing.T) {
 		t.Errorf("chosen %d", chosen)
 	}
 	cues(t, before, sound.Send)
-	panics(t, "no replies", func() { render(func(c *ui.Context) { QuickReplies(c, "x", nil, &chosen) }) })
+	panics(t, "no replies", func() { render(func() { QuickReplies("x", nil, &chosen) }) })
 	panics(t, "choice out of range", func() {
 		n := 3
-		render(func(c *ui.Context) { QuickReplies(c, "x", []string{"a"}, &n) })
+		render(func() { QuickReplies("x", []string{"a"}, &n) })
 	})
 }
 
 func TestAttachment(t *testing.T) {
 	clicked := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Attachment(c, "report.pdf", 1234567).Clicked() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): this handler changes clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		Attachment("report.pdf", 1234567).OnClick(func() {
 			clicked++
-		}
+		})
 	}), 400, 200)
 	tt.Frame()
 	if !tt.FramePending() {
@@ -106,13 +107,14 @@ func TestAttachment(t *testing.T) {
 		t.Errorf("clicked %d", clicked)
 	}
 	cues(t, before, sound.Tap)
-	panics(t, "negative size", func() { render(func(c *ui.Context) { Attachment(c, "x", -1) }) })
+	panics(t, "negative size", func() { render(func() { Attachment("x", -1) }) })
 }
 
 func TestImageMessage(t *testing.T) {
 	open, changed := false, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if ImageMessage(c, "Photo", red, &open, ImageMessageOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ImageMessage("Photo", red, &open, ImageMessageOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 400)
@@ -136,17 +138,18 @@ func TestImageMessage(t *testing.T) {
 		t.Errorf("after Escape: open %v changed %d", open, changed)
 	}
 	cues(t, before, sound.Open, sound.Close)
-	panics(t, "nil image", func() { render(func(c *ui.Context) { ImageMessage(c, "x", nil, &open, ImageMessageOptions{}) }) })
+	panics(t, "nil image", func() { render(func() { ImageMessage("x", nil, &open, ImageMessageOptions{}) }) })
 	panics(t, "negative width", func() {
-		render(func(c *ui.Context) { ImageMessage(c, "x", red, &open, ImageMessageOptions{Width: -1}) })
+		render(func() { ImageMessage("x", red, &open, ImageMessageOptions{Width: -1}) })
 	})
 }
 
 func TestVoiceMessage(t *testing.T) {
 	playing, changed := false, 0
 	levels := []float64{0.2, 0.8, 0.5, 1, 0.3}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if VoiceMessage(c, "Voice note", levels, 3*time.Second, &playing, VoiceMessageOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if VoiceMessage("Voice note", levels, 3*time.Second, &playing, VoiceMessageOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 200)
@@ -170,6 +173,6 @@ func TestVoiceMessage(t *testing.T) {
 	}
 	settles(t, tt, "voice")
 	panics(t, "zero length", func() {
-		render(func(c *ui.Context) { VoiceMessage(c, "x", levels, 0, &playing, VoiceMessageOptions{}) })
+		render(func() { VoiceMessage("x", levels, 0, &playing, VoiceMessageOptions{}) })
 	})
 }

@@ -13,8 +13,8 @@ import (
 func TestNodeEditorInputKeepsNoElement(t *testing.T) {
 	g := twoNodes()
 	g.Reset(64)
-	tt := ui.NewTester(func(c *ui.Context) {
-		NodeEditor(c, "节点编辑", g, NodeEditorOptions{Height: 300})
+	tt := ui.NewTester(func() {
+		NodeEditor("节点编辑", g, NodeEditorOptions{Height: 300})
 	}, 400, 300)
 	tt.Press(50, 20)
 	tt.Move(70, 30)

@@ -9,10 +9,11 @@ import (
 )
 
 // Aurora moves soft bands of theme colors behind content.
-func Aurora(c *ui.Context, content func()) ui.Element {
-	root := scene(c, content)
+func Aurora(content func()) ui.Element {
+	c := ui.Current()
+	root := scene(content)
 	t := c.Theme()
-	k := float64(phase(c, root, 12*time.Second))
+	k := float64(phase(root, 12*time.Second))
 	cols := palette(t)[:3]
 	amp, step := t.Space(5), t.Space(2)
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {

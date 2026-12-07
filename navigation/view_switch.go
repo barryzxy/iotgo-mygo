@@ -12,12 +12,12 @@ type ViewSwitchOptions struct {
 }
 
 // ViewSwitch picks a list, grid or board view by icon.
-func ViewSwitch(c *ui.Context, label string, view *int, o ViewSwitchOptions) ui.Element {
+func ViewSwitch(label string, view *int, o ViewSwitchOptions) ui.Element {
 	def(&o.List, "List")
 	def(&o.Grid, "Grid")
 	def(&o.Board, "Board")
 	items := []choice.SegmentItem{{Label: o.List, Icon: "list"}, {Label: o.Grid, Icon: "layout-grid"}, {Label: o.Board, Icon: "kanban"}}
-	root := choice.IconSegments(c, label, items, view)
+	root := choice.IconSegments(label, items, view)
 	if root.Changed() {
 		kit.Log("ViewSwitch", "switched", "index", *view)
 	}

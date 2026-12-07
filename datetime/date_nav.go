@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/i18n"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type DateNavOptions struct {
 }
 
 // DateNav steps a date back, to today, or forward.
-func DateNav(c *ui.Context, day *time.Time, o DateNavOptions) ui.Element {
+func DateNav(day *time.Time, o DateNavOptions) ui.Element {
+	c := ui.Current()
 	if day == nil || day.IsZero() || o.Unit < UnitDay || o.Unit > UnitYear {
 		panic(fmt.Sprintf("datetime: DateNav needs a day and a known unit, not %d", o.Unit))
 	}
@@ -27,7 +29,7 @@ func DateNav(c *ui.Context, day *time.Time, o DateNavOptions) ui.Element {
 	def(&o.Next, "Next")
 	def(&o.Today, "Today")
 	t := c.Theme()
-	loc := locale(c)
+	loc := locale()
 	now := c.Now()
 	shown := *day
 	write := func(skeleton string, x time.Time) string {
@@ -55,23 +57,25 @@ func DateNav(c *ui.Context, day *time.Time, o DateNavOptions) ui.Element {
 		}
 		return day.AddDate(0, 0, n)
 	}
-	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(2)).AlignItems(ui.Center)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center))
 	move := func(to time.Time, event string) {
 		*day = to
 		root.SetChanged()
 		kit.Log("DateNav", event)
 	}
 	return root.Children(func() {
-		if button.IconButton(c, o.Previous, "chevron-left", button.IconButtonOptions{}).Clicked() {
+		if button.IconButton(o.Previous, "chevron-left", button.IconButtonOptions{}).Clicked() {
 			move(step(-1), "previous")
 		}
-		ui.Box(c).MinWidth(t.Space(52)).Center().Children(func() {
-			kit.Slide(c, index, func() { ui.Text(c, title).Bold().SingleLine() })
+		// TODO(mygo 1.0): .MinWidth(t.Space(52)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Style(s.MinWidth(t.Space(52)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+			kit.Slide(index, func() { ui.Text(title).Style(s.FontWeight(s.Bold), s.SingleLine(true)) })
 		})
-		if button.IconButton(c, o.Next, "chevron-right", button.IconButtonOptions{}).Clicked() {
+		if button.IconButton(o.Next, "chevron-right", button.IconButtonOptions{}).Clicked() {
 			move(step(1), "next")
 		}
-		if button.Outline(c, o.Today).Disabled(sameDay(*day, now)).Clicked() {
+		if button.Outline(o.Today).Disabled(sameDay(*day, now)).Clicked() {
 			move(onDay(now, *day), "today")
 		}
 	})

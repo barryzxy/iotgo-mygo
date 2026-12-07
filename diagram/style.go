@@ -5,15 +5,17 @@ import (
 	"math"
 	"strings"
 
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // bold weighs Pele's bold, heading and title text.
 const bold = 700
 
+// TODO(mygo 1.0): ui.Transform is ui.Matrix in 1.0, whose zero value collapses the plane (ui.Transform{} was no transform): start from ui.Identity; p.Transform takes the origin as m.Around(x, y); 3D is an element's s.Pose(s.Transform{…}) or s.RotateX/s.RotateY/s.TranslateZ/s.Perspective
 // style is what an element inherits, as SVG does.
 type style struct {
-	fill, stroke              ui.Color
+	fill, stroke              mygostyle.Color
 	fillA, strokeA, alpha     float32
 	width                     float32
 	dash                      []float32
@@ -25,7 +27,7 @@ type style struct {
 	weight                    int
 	italic, underline, struck bool
 	family, anchor            string
-	t                         ui.Transform
+	t                         ui.Matrix
 	run                       int
 }
 
@@ -236,16 +238,17 @@ func step(v int, bounds ...int) int {
 	return n
 }
 
+// TODO(mygo 1.0): ui.Transform is ui.Matrix in 1.0, whose zero value collapses the plane (ui.Transform{} was no transform): start from ui.Identity; p.Transform takes the origin as m.Around(x, y); 3D is an element's s.Pose(s.Transform{…}) or s.RotateX/s.RotateY/s.TranslateZ/s.Perspective
 // transform reads a list of translate and rotate.
-func transform(v string) (ui.Transform, error) {
-	var t ui.Transform
+func transform(v string) (ui.Matrix, error) {
+	var t ui.Matrix
 	for _, call := range strings.SplitAfter(v, ")") {
 		name, body, ok := strings.Cut(strings.TrimSpace(call), "(")
 		if !ok {
 			continue
 		}
 		n, ok := lengths(strings.TrimSuffix(body, ")"))
-		var op ui.Transform
+		var op ui.Matrix
 		switch {
 		case ok && name == "translate" && len(n) == 1:
 			op = ui.Translation(n[0], 0)

@@ -7,17 +7,20 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // AnnouncePill is a tagged news link; cue Tap.
-func AnnouncePill(c *ui.Context, tag, text string) ui.Element {
+func AnnouncePill(tag, text string) ui.Element {
+	c := ui.Current()
 	if strings.TrimSpace(tag) == "" || strings.TrimSpace(text) == "" {
 		panic(fmt.Sprintf("marketing: AnnouncePill %q needs a tag and text", text))
 	}
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(text).Shrink(0).Padding(t.Space(1), t.Space(3), t.Space(1), t.Space(1)).Radius(999).
-		Border(1, t.Border))
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(text).Style(s.NoShrink(true), s.Padding(t.Space(1), t.Space(3), t.Space(1), t.Space(1)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border)))
 	hover := b.AnimateTo("hover", unit(b.Hovered()), ui.Snappy)
 	b.Background(t.Background.Mix(t.SurfaceHover, hover))
 	sheen := b.Keyframes("sheen", []ui.Keyframe{{Value: 0}, {At: 400 * time.Millisecond, Value: 0},
@@ -25,15 +28,22 @@ func AnnouncePill(c *ui.Context, tag, text string) ui.Element {
 	b.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 		if sheen > 0 && sheen < 1 {
 			w := r.H * 2
-			p.Fill(ui.Rect{X: r.X - w + (r.W+w)*sheen, Y: r.Y, W: w, H: r.H}, t.Accent.Alpha(0.12), 0)
+			p.Fill(ui.Rect{X: r.X - w + (r.W+w)*sheen, Y: r.Y, W: w, H: r.H}, s.Palette.Accent.Alpha(0.12), 0)
 		}
 	}))
-	kit.Arrive(b, ui.Pose{Y: t.Space(2), Fade: 1}, 0).Children(func() {
-		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, tag).FontSize(t.Rem(0.7)).Bold().TextColor(t.AccentText).Shrink(0).Padding(t.Space(0.5), t.Space(2)).
-				Radius(999).Background(t.Accent)
-			ui.Text(c, text).FontSize(t.Rem(0.8)).MinWidth(0).MaxWidth(t.Space(80)).SingleLine()
-			glyph(c, "arrow-right", 14).TextColor(t.TextMuted).Translate(t.Space(0.75)*hover, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(b, s.Transform{Y: t.Space(2)}, 0).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(tag).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.TextColor(s.Palette.AccentText), s.NoShrink(true), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(999), s.Background(s.Palette.
+				Accent))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .MaxWidth(t.Space(80)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(text).Style(s.FontSize(t.Rem(0.8)), s.MinWidth(0), s.MaxWidth(t.Space(80)), s.SingleLine(true))
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+			glyph("arrow-right", 14).Style(s.TextColor(s.Palette.TextMuted)).Translate(t.Space(0.75)*hover, 0)
 		})
 	})
 	if b.Clicked() {

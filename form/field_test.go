@@ -8,8 +8,11 @@ import (
 
 func TestFieldChainsDescriptionAndError(t *testing.T) {
 	email := "nope"
-	tt := ui.NewTester(func(c *ui.Context) {
-		Field(c, "Email", func() { ui.TextInput(c, &email) }).
+	tt := ui.NewTester(func() {
+		Field("Email", func() {
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep email in a *ui.Signal and pass it
+			ui.TextInput(&email)
+		}).
 			Description("For receipts.").Error("Enter an email address.")
 	}, 360, 200)
 	tt.Frame()
@@ -20,9 +23,9 @@ func TestFieldChainsDescriptionAndError(t *testing.T) {
 		t.Fatalf("error text missing: %q", tt.Texts())
 	}
 	panics(t, "no label", func() {
-		ui.Render(func(c *ui.Context) { Field(c, "", func() {}) }, 360, 200, 1)
+		ui.Render(func() { Field("", func() {}) }, 360, 200, 1)
 	})
 	panics(t, "no content", func() {
-		ui.Render(func(c *ui.Context) { Field(c, "Email", nil) }, 360, 200, 1)
+		ui.Render(func() { Field("Email", nil) }, 360, 200, 1)
 	})
 }

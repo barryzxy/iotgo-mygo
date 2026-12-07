@@ -50,7 +50,8 @@ type ActionButtonOptions struct {
 //		Variant: button.ButtonSolid, Icon: "plug",
 //	})
 //	btn.Grow(1)
-func ActionButton(c *ui.Context, b *hotkey.Bindings, id string, o ActionButtonOptions) ui.Element {
+func ActionButton(b *hotkey.Bindings, id string, o ActionButtonOptions) ui.Element {
+	c := ui.Current()
 	if b == nil {
 		panic("components: ActionButton needs a *hotkey.Bindings to read the action from")
 	}
@@ -60,6 +61,7 @@ func ActionButton(c *ui.Context, b *hotkey.Bindings, id string, o ActionButtonOp
 		panic("components: no action is registered under " + id)
 	}
 	keys := b.KeysOf(id)
+	// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 	el := button.Button(c.Key(id), a.Label, button.ButtonOptions{
 		Variant:  o.Variant,
 		Icon:     o.Icon,

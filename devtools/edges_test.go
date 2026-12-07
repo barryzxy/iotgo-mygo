@@ -8,13 +8,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // plain paints the page the card's color.
 func plain(view func(c *ui.Context)) func(c *ui.Context) {
-	return func(c *ui.Context) {
-		ui.Column(c).FillWidth().FillHeight().Padding(10).Background(c.Theme().Background).Children(func() { view(c) })
+	return func() {
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Padding(10), style.Background(style.Palette.Background)).Children(func() { view() })
 	}
 }
 
@@ -42,7 +43,7 @@ func TestFollowResumes(t *testing.T) {
 		lines[i] = LogLine{ID: fmt.Sprint(i), Time: "10:00", Message: fmt.Sprintf("job %02d done", i), Level: LevelInfo}
 	}
 	query, follow := "", false
-	tt := ui.NewTester(padded(func(c *ui.Context) { LogView(c, lines, &query, &follow, LogViewOptions{}) }), 600, 420)
+	tt := ui.NewTester(padded(func() { LogView(lines, &query, &follow, LogViewOptions{}) }), 600, 420)
 	settles(t, tt)
 	if r, ok := tt.Find("job 39 done"); ok && r.H > 0 && r.Y+r.H <= 420 {
 		t.Fatalf("the last line shows before Follow: %v", r)
@@ -58,7 +59,7 @@ func TestFollowResumes(t *testing.T) {
 func TestFlameReorderKeepsPick(t *testing.T) {
 	root := Frame{Name: "main", Value: 100, Children: []Frame{{Name: "checkout", Value: 50}, {Name: "products", Value: 50}}}
 	selected := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { FlameGraph(c, root, &selected, FlameGraphOptions{}) }), 600, 300)
+	tt := ui.NewTester(padded(func() { FlameGraph(root, &selected, FlameGraphOptions{}) }), 600, 300)
 	settles(t, tt)
 	r, ok := tt.Find("checkout")
 	if !ok {
@@ -81,7 +82,7 @@ func TestTracesAxisMatchesBars(t *testing.T) {
 		{ID: "b", Parent: "a", Name: "charge", Service: "pay", Duration: 400 * time.Millisecond},
 	}
 	selected := ""
-	tt := ui.NewTester(plain(func(c *ui.Context) { Traces(c, spans, &selected, TracesOptions{}) }), 600, 300)
+	tt := ui.NewTester(plain(func() { Traces(spans, &selected, TracesOptions{}) }), 600, 300)
 	settles(t, tt)
 	tick, ok := tt.Find("400 ms")
 	if !ok {
@@ -108,7 +109,7 @@ func TestTracesAxisMatchesBars(t *testing.T) {
 func TestTraceTicksDoNotOverflow(t *testing.T) {
 	spans := []Span{{ID: "a", Name: "batch", Service: "jobs", Duration: math.MaxInt64 / 2}}
 	selected := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { Traces(c, spans, &selected, TracesOptions{}) }), 600, 300)
+	tt := ui.NewTester(padded(func() { Traces(spans, &selected, TracesOptions{}) }), 600, 300)
 	settles(t, tt)
 	for _, s := range tt.Texts() {
 		if strings.HasPrefix(s, "-") {
@@ -118,11 +119,11 @@ func TestTraceTicksDoNotOverflow(t *testing.T) {
 }
 
 func TestMetricsChangeBounds(t *testing.T) {
-	panics(t, `"Latency" change overflows`, func(c *ui.Context) {
-		Metrics(c, []Metric{{Name: "Latency", Points: []float64{1e-306, 10}}}, MetricsOptions{})
+	panics(t, `"Latency" change overflows`, func() {
+		Metrics([]Metric{{Name: "Latency", Points: []float64{1e-306, 10}}}, MetricsOptions{})
 	})
 	metrics := []Metric{{Name: "Signups", Points: []float64{1, 1.234567e100}}, {Name: "Queue", Points: []float64{3, 4}}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Metrics(c, metrics, MetricsOptions{}) }), 320, 300)
+	tt := ui.NewTester(padded(func() { Metrics(metrics, MetricsOptions{}) }), 320, 300)
 	settles(t, tt)
 	// Names fill their tiles, so they mark each tile's edges.
 	left, _ := tt.Find("Signups")
@@ -141,13 +142,13 @@ func TestMetricsChangeBounds(t *testing.T) {
 
 func TestChartsScaleHugeValues(t *testing.T) {
 	huge := 1.7e308
-	tt := ui.NewTester(plain(func(c *ui.Context) { Memory(c, []float64{0.3 * huge, 0.6 * huge}, huge, MemoryOptions{}) }), 400, 320)
+	tt := ui.NewTester(plain(func() { Memory([]float64{0.3 * huge, 0.6 * huge}, huge, MemoryOptions{}) }), 400, 320)
 	settles(t, tt)
 	heap, _ := tt.Find("Heap")
 	if n := inked(tt.Image(), image.Rect(20, int(heap.Y)+80, 380, 320)); n < 4000 {
 		t.Errorf("Memory chart drew %d pixels at huge values", n)
 	}
-	tt = ui.NewTester(plain(func(c *ui.Context) { FPS(c, []float64{0.5 * huge, huge}, FPSOptions{}) }), 320, 160)
+	tt = ui.NewTester(plain(func() { FPS([]float64{0.5 * huge, huge}, FPSOptions{}) }), 320, 160)
 	settles(t, tt)
 	if n := inked(tt.Image(), image.Rect(160, 0, 305, 160)); n < 2000 {
 		t.Errorf("FPS chart drew %d pixels at huge values", n)
@@ -159,7 +160,7 @@ func TestCPUManyCores(t *testing.T) {
 	for i := range cores {
 		cores[i] = float64(i+50) / 100
 	}
-	tt := ui.NewTester(padded(func(c *ui.Context) { CPU(c, cores, CPUOptions{}) }), 320, 300)
+	tt := ui.NewTester(padded(func() { CPU(cores, CPUOptions{}) }), 320, 300)
 	settles(t, tt)
 	a, _ := tt.Find("50%")
 	b, _ := tt.Find("51%")
@@ -181,10 +182,10 @@ func TestLongTextKeepsNeighbors(t *testing.T) {
 	events := []Event{{ID: "1", Time: "10:00", Name: long, Detail: "paid"}}
 	query, follow := "", false
 	lines := []LogLine{{ID: "1", Time: "10:00", Message: "charged card", Source: "internal/" + long + ".go:88", Level: LevelInfo}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		StateTree(c, state, StateTreeOptions{})
-		Events(c, events, &filter, EventsOptions{})
-		LogView(c, lines, &query, &follow, LogViewOptions{Height: 60})
+	tt := ui.NewTester(padded(func() {
+		StateTree(state, StateTreeOptions{})
+		Events(events, &filter, EventsOptions{})
+		LogView(lines, &query, &follow, LogViewOptions{Height: 60})
 	}), 320, 700)
 	settles(t, tt)
 	for _, s := range []string{"42", "paid", "charged card"} {

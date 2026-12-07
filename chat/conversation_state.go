@@ -6,6 +6,7 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // ConversationState holds one transcript's scroll and following. Keep it beside
 // the app data; replacing the transcript replaces this state.
 type ConversationState struct {

@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -12,7 +13,8 @@ import (
 type LollipopOptions = LineOptions
 
 // Lollipop draws a stem up to a dot per label.
-func Lollipop(c *ui.Context, label string, labels []string, vs []float64, at *int, o LollipopOptions) ui.Element {
+func Lollipop(label string, labels []string, vs []float64, at *int, o LollipopOptions) ui.Element {
+	c := ui.Current()
 	values("Lollipop", label, labels, vs)
 	chosen("Lollipop", label, at, len(labels))
 	def(&o.Format, "%g")
@@ -20,9 +22,9 @@ func Lollipop(c *ui.Context, label string, labels []string, vs []float64, at *in
 	x := mc.NewBand(labels...)
 	y := mc.NewLinear(extent(vs...)).Nice(4)
 	ticks := y.Ticks(4)
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
-		plot(c, label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
 			g := float64(grow(area))
 			base := y.At(0)
 			aims := make([]float32, len(vs))
@@ -38,9 +40,10 @@ func Lollipop(c *ui.Context, label string, labels []string, vs []float64, at *in
 				}
 			}))
 			for i, v := range vs {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
 				tip := labels[i] + ": " + fmt.Sprintf(o.Format, v)
-				dot(c, root, at, i, x.At(i), y.At(v*g), t.Space(3.5), tone(t, 0), tip, "Lollipop")
+				dot(root, at, i, x.At(i), y.At(v*g), t.Space(3.5), tone(t, 0), tip, "Lollipop")
 			}
 		})
 	})

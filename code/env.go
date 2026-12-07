@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,8 @@ type EnvOptions struct {
 const mask = "••••••••"
 
 // Env shows KEY=value rows, values masked until shown; cue Toggle.
-func Env(c *ui.Context, label string, vars []EnvVar, shown *bool, o EnvOptions) ui.Element {
+func Env(label string, vars []EnvVar, shown *bool, o EnvOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || shown == nil {
 		panic(fmt.Sprintf("code: Env %q needs a label and a bound toggle", label))
 	}
@@ -38,36 +40,45 @@ func Env(c *ui.Context, label string, vars []EnvVar, shown *bool, o EnvOptions) 
 	def(&o.Hide, "Hide values")
 	def(&o.Empty, "No variables")
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup).Label(label)
+	root := kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
 	var toggle ui.Element
 	root.Children(func() {
-		kit.CardHead(c, "key-round", label, func() {
+		kit.CardHead("key-round", label, func() {
 			name, glyph := o.Show, "eye"
 			if *shown {
 				name, glyph = o.Hide, "eye-off"
 			}
-			toggle = round(c, name, glyph).Size(t.Space(7), t.Space(7))
-			toggle.Background(toggle.AnimateColor("on", t.SurfaceHover.Alpha(unit(toggle.Hovered())).Mix(t.Accent.Alpha(0.14), unit(*shown)), ui.Snappy))
+			toggle = round(name, glyph).Size(t.Space(7), t.Space(7))
+			toggle.Background(toggle.AnimateColor("on", s.Palette.SurfaceHover.Alpha(unit(toggle.Hovered())).Mix(s.Palette.Accent.Alpha(0.14), unit(*shown)), ui.Snappy))
 		})
-		ui.Column(c).FillWidth().Padding(t.Space(1), 0).Children(func() {
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), 0)).Children(func() {
 			if len(vars) == 0 {
-				kit.Muted(c, o.Empty).FontSize(t.Rem(0.85)).Padding(t.Space(3)).AlignSelf(ui.Center)
+				kit.Muted(o.Empty).FontSize(t.Rem(0.85)).Padding(t.Space(3)).AlignSelf(s.Center)
 			}
 			for i, v := range vars {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(v.Key)
-				row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1.25), t.Space(3)).
-					BorderWidth(0, 0, 1, 0).BorderColor(t.Border.Alpha(unit(i < len(vars)-1)))
-				kit.Stagger(c, root, row, i).Children(func() {
-					ui.Text(c, v.Key).Font("monospace").FontSize(t.Rem(0.8)).Bold().Shrink(0)
-					kit.Muted(c, "=").Font("monospace").FontSize(t.Rem(0.8)).Shrink(0)
-					value, ink := v.Value, t.Text
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .BorderColor(s.Palette.Border.Alpha(unit(i < len(vars)-1))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.25), t.Space(3)), s.BorderColor(s.Palette.
+					Border.Alpha(unit(i < len(vars)-1))), s.BorderWidth(0, 0, 1, 0))
+				kit.Stagger(root, row, i).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(v.Key).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
+					kit.Muted("=").Font("monospace").FontSize(t.Rem(0.8)).Shrink(0)
+					value, ink := v.Value, s.Palette.Text
 					if !*shown {
-						value, ink = mask, t.TextMuted
+						value, ink = mask, s.Palette.TextMuted
 					}
-					ui.Text(c, value).Font("monospace").FontSize(t.Rem(0.8)).TextColor(ink).Grow(1).MinWidth(0).SingleLine().
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(value).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.TextColor(ink), s.Grow(1), s.MinWidth(0), s.SingleLine(true)).
 						ContentTransition(ui.ContentTransition{})
-					lock := ui.Icon(c, icon.Must("lock")).Size(12, 12).Shrink(0).TextColor(t.TextMuted)
-					lock.Opacity(lock.AnimateTo("hidden", unit(!*shown), ui.Snappy))
+					lock := ui.Icon(icon.Must("lock")).Size(12, 12).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
+					// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+					lock.Style(ui.LiveOpacity(lock.AnimateTo("hidden", unit(!*shown), ui.Snappy)))
 				})
 			}
 		})

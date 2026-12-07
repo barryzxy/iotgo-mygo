@@ -10,15 +10,16 @@ import (
 
 func TestGeofenceRejectsSteps(t *testing.T) {
 	for _, step := range []float64{math.Inf(1), 5000} {
-		panics(t, "steps", func(c *ui.Context) { r := 500.0; Geofence(c, studio, &r, GeofenceOptions{Step: step}) })
+		panics(t, "steps", func() { r := 500.0; Geofence(studio, &r, GeofenceOptions{Step: step}) })
 	}
 }
 
 func TestMapCanvasPanWrapsAndClamps(t *testing.T) {
 	view := View{Center: Point{Lat: 85, Lng: 0}, Zoom: 3}
 	changes := 0
-	tt := ui.NewTester(padded(within(400, func(c *ui.Context) {
-		if MapCanvas(c, &view, nil, MapCanvasOptions{MinZoom: 3}).Changed() {
+	tt := ui.NewTester(padded(within(400, func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if MapCanvas(&view, nil, MapCanvasOptions{MinZoom: 3}).Changed() {
 			changes++
 		}
 	})), 520, 500)
@@ -64,18 +65,18 @@ func TestLongCopyStaysInside(t *testing.T) {
 		view  func(c *ui.Context)
 		texts []string
 	}{
-		{"Directions", func(c *ui.Context) {
-			Directions(c, []Step{{Text: "Head north", Turn: "arrow-up", Meters: 2000, Minutes: 7}}, DirectionsOptions{Time: walk, Units: u})
+		{"Directions", func() {
+			Directions([]Step{{Text: "Head north", Turn: "arrow-up", Meters: 2000, Minutes: 7}}, DirectionsOptions{Time: walk, Units: u})
 		}, []string{"Directions", "Approximately 2.0 kilometers", "Estimated walking time 7 minutes"}},
-		{"Distance", func(c *ui.Context) {
-			Distance(c, 2000, DistanceOptions{Minutes: 7, Time: walk, Units: u})
+		{"Distance", func() {
+			Distance(2000, DistanceOptions{Minutes: 7, Time: walk, Units: u})
 		}, []string{"Approximately 2.0 kilometers", "Estimated walking time 7 minutes"}},
-		{"Elevation", func(c *ui.Context) {
-			Elevation(c, []float64{100, 180}, 2000, ElevationOptions{High: "Highest point on the whole route %s", Low: "Lowest point on the whole route %s", Units: u})
+		{"Elevation", func() {
+			Elevation([]float64{100, 180}, 2000, ElevationOptions{High: "Highest point on the whole route %s", Low: "Lowest point on the whole route %s", Units: u})
 		}, []string{"Highest point on the whole route Approximately 180 meters", "Lowest point on the whole route Approximately 100 meters", "Approximately 2.0 kilometers"}},
-		{"Geofence", func(c *ui.Context) {
+		{"Geofence", func() {
 			r := 500.0
-			Geofence(c, studio, &r, GeofenceOptions{Units: Units{Meters: "Approximately %s meters from the studio", Kilometers: "Approximately %s kilometers from the studio"}})
+			Geofence(studio, &r, GeofenceOptions{Units: Units{Meters: "Approximately %s meters from the studio", Kilometers: "Approximately %s kilometers from the studio"}})
 		}, []string{"Approximately 100 meters from the studio", "Approximately 2.0 kilometers from the studio"}},
 	} {
 		tt := ui.NewTester(padded(within(320, c.view)), 520, 900)
@@ -101,7 +102,7 @@ func TestLongCopyStaysInside(t *testing.T) {
 func TestTerrainSeamless(t *testing.T) {
 	shot := func(lat, lng float64) *image.RGBA {
 		view := View{Center: Point{Lat: lat, Lng: lng}, Zoom: 14}
-		tt := ui.NewTester(padded(within(400, func(c *ui.Context) { MapCanvas(c, &view, nil, MapCanvasOptions{}) })), 420, 400)
+		tt := ui.NewTester(padded(within(400, func() { MapCanvas(&view, nil, MapCanvasOptions{}) })), 420, 400)
 		settles(t, tt)
 		return tt.Image()
 	}
@@ -121,7 +122,7 @@ func TestTerrainSeamless(t *testing.T) {
 }
 
 func TestPinPaintsInsideItsBox(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Pin(c, "Studio", PinOptions{}) }), 400, 300)
+	tt := ui.NewTester(padded(func() { Pin("Studio", PinOptions{}) }), 400, 300)
 	settles(t, tt)
 	b := rectOf(t, tt, "Studio")
 	img := tt.Image()

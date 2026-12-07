@@ -2,6 +2,7 @@ package desktop
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -9,13 +10,16 @@ import (
 type ClockItemOptions struct{ Format string }
 
 // ClockItem is a menu bar clock; it turns each minute.
-func ClockItem(c *ui.Context, o ClockItemOptions) ui.Element {
+func ClockItem(o ClockItemOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Format, "Mon Jan 2  15:04")
 	t := c.Theme()
-	now := minute(c)
-	root := ui.Row(c).Padding(t.Space(1), t.Space(2)).Radius(t.Radius).Role(ui.RoleStatus)
-	kit.Arrive(root, ui.Pose{Y: -t.Space(1), Fade: 1}, 0)
+	now := minute()
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Padding(t.Space(1), t.Space(2)), s.Radius(t.Radius)).Role(ui.RoleStatus)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: -t.Space(1)}, 0)
 	return root.Children(func() {
-		kit.Numeric(c, now.Format(o.Format)).FontSize(t.Rem(0.78)).Shrink(0).MaxWidth(t.Space(60)).SingleLine()
+		kit.Numeric(now.Format(o.Format)).FontSize(t.Rem(0.78)).Shrink(0).MaxWidth(t.Space(60)).SingleLine()
 	})
 }

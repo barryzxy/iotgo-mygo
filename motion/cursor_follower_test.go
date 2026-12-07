@@ -3,20 +3,21 @@ package motion
 import (
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // badgeStage returns a builder whose badge paints a labelled 16px accent box so
 // a test can locate it with Find while moving the pointer.
-func badgeStage(c *ui.Context, o CursorFollowerOptions) {
-	CursorFollower(c, nil, func() {
-		ui.Box(c).Size(16, 16).Background(c.Theme().Accent).Label("badge")
+func badgeStage(o CursorFollowerOptions) {
+	CursorFollower(nil, func() {
+		ui.Box().Size(16, 16).Style(s.Background(s.Palette.Accent)).Label("badge")
 	}, o)
 }
 
 func TestCursorFollower(t *testing.T) {
 	// A short stage so a pointer at y=160 is clearly outside its hover area.
-	build := func(c *ui.Context) { badgeStage(c, CursorFollowerOptions{Height: 80}) }
+	build := func() { badgeStage(CursorFollowerOptions{Height: 80}) }
 	tt := ui.NewTester(build, 300, 200)
 	tt.Frame()
 	if _, ok := tt.Find("badge"); ok {
@@ -43,7 +44,7 @@ func TestCursorFollower(t *testing.T) {
 }
 
 func TestCursorFollowerReduceMotion(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { badgeStage(c, CursorFollowerOptions{}) }, 300, 200)
+	tt := ui.NewTester(func() { badgeStage(CursorFollowerOptions{}) }, 300, 200)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Move(120, 24)
 	tt.Frame()
@@ -55,6 +56,6 @@ func TestCursorFollowerReduceMotion(t *testing.T) {
 		t.Error("still mode kept animating the follow")
 	}
 	panics(t, "no badge", func() {
-		render(func(c *ui.Context) { CursorFollower(c, nil, nil, CursorFollowerOptions{}) })
+		render(func() { CursorFollower(nil, nil, CursorFollowerOptions{}) })
 	})
 }

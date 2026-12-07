@@ -11,7 +11,7 @@ import (
 
 func TestPost(t *testing.T) {
 	state := PostState{}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Post(c, testPost(), &state, PostOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { Post(testPost(), &state, PostOptions{}) }), 500, 400)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Like")
@@ -23,7 +23,7 @@ func TestPost(t *testing.T) {
 
 func TestFeed(t *testing.T) {
 	fresh := true
-	tt := ui.NewTester(padded(func(c *ui.Context) { Feed(c, []PostData{testPost()}, &fresh, FeedOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { Feed([]PostData{testPost()}, &fresh, FeedOptions{}) }), 500, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "New posts")
@@ -35,8 +35,8 @@ func TestFeed(t *testing.T) {
 
 func TestPostComposer(t *testing.T) {
 	draft, added, sent := "Hello", false, false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, send := PostComposer(c, &draft, nil, &added, PostComposerOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, send := PostComposer(&draft, nil, &added, PostComposerOptions{})
 		sent = sent || send.Changed()
 	}), 500, 350)
 	settles(t, tt)
@@ -50,8 +50,8 @@ func TestPostComposer(t *testing.T) {
 
 func TestPostComposerLimit(t *testing.T) {
 	draft, added, sent := "too long", false, false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, send := PostComposer(c, &draft, nil, &added, PostComposerOptions{Limit: 3})
+	tt := ui.NewTester(padded(func() {
+		_, send := PostComposer(&draft, nil, &added, PostComposerOptions{Limit: 3})
 		sent = sent || send.Changed()
 	}), 500, 350)
 	settles(t, tt)
@@ -66,7 +66,7 @@ func TestPostComposerLimit(t *testing.T) {
 
 func TestPostActions(t *testing.T) {
 	state := PostState{}
-	tt := ui.NewTester(padded(func(c *ui.Context) { PostActions(c, &state, PostActionsOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { PostActions(&state, PostActionsOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Share")
@@ -80,8 +80,8 @@ func TestPostActions(t *testing.T) {
 func TestCommentThread(t *testing.T) {
 	draft, sent := "Thanks", false
 	comments := []Comment{{ID: "c1", Text: "First", Author: testUser(), Replies: []Comment{{ID: "c2", Text: "Nested", Author: testUser()}}}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, send := CommentThread(c, comments, &draft, CommentThreadOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, send := CommentThread(comments, &draft, CommentThreadOptions{})
 		sent = sent || send.Changed()
 	}), 500, 400)
 	settles(t, tt)
@@ -95,7 +95,7 @@ func TestCommentThread(t *testing.T) {
 
 func TestProfileHeader(t *testing.T) {
 	following := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { ProfileHeader(c, testUser(), &following, ProfileHeaderOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { ProfileHeader(testUser(), &following, ProfileHeaderOptions{}) }), 500, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Follow")
@@ -106,7 +106,7 @@ func TestProfileHeader(t *testing.T) {
 }
 
 func TestProfileStats(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { ProfileStats(c, 12, 1200, 40, ProfileStatsOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { ProfileStats(12, 1200, 40, ProfileStatsOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("1,200") || !tt.HasText("Followers") {
 		t.Errorf("texts %q", tt.Texts())
@@ -115,8 +115,8 @@ func TestProfileStats(t *testing.T) {
 
 func TestWhoToFollow(t *testing.T) {
 	following := map[string]bool{}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		WhoToFollow(c, []User{testUser()}, &following, WhoToFollowOptions{})
+	tt := ui.NewTester(padded(func() {
+		WhoToFollow([]User{testUser()}, &following, WhoToFollowOptions{})
 	}), 500, 180)
 	settles(t, tt)
 	before := baseline()
@@ -130,7 +130,7 @@ func TestWhoToFollow(t *testing.T) {
 func TestStoryRing(t *testing.T) {
 	opened := ""
 	stories := []Story{{ID: "s1", User: testUser()}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { StoryRing(c, stories, &opened) }), 500, 220)
+	tt := ui.NewTester(padded(func() { StoryRing(stories, &opened) }), 500, 220)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Ana")
@@ -142,7 +142,7 @@ func TestStoryRing(t *testing.T) {
 
 func TestHashtag(t *testing.T) {
 	opened := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { Hashtag(c, "#mygo", 42, &opened, HashtagOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Hashtag("#mygo", 42, &opened, HashtagOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "#mygo")
@@ -154,7 +154,7 @@ func TestHashtag(t *testing.T) {
 
 func TestTrending(t *testing.T) {
 	topics := []Topic{{Tag: "#mygo", Posts: 42}, {Tag: "#ui", Posts: 20}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Trending(c, topics, TrendingOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { Trending(topics, TrendingOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("#mygo") || !tt.HasText("42 posts") {
 		t.Errorf("texts %q", tt.Texts())
@@ -164,8 +164,9 @@ func TestTrending(t *testing.T) {
 func TestPollPost(t *testing.T) {
 	choices := []PollChoice{{Text: "Yes", Votes: 2}, {Text: "No", Votes: 1}}
 	voted := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		PollPost(c, "Ship?", &choices, c.Now().Add(time.Hour), &voted, PollPostOptions{})
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
+		PollPost("Ship?", &choices, c.Now().Add(time.Hour), &voted, PollPostOptions{})
 	}), 500, 350)
 	settles(t, tt)
 	before := baseline()
@@ -178,7 +179,7 @@ func TestPollPost(t *testing.T) {
 
 func TestMediaPost(t *testing.T) {
 	images := []ui.ImageSource{ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 2, 2)))}
-	tt := ui.NewTester(padded(func(c *ui.Context) { MediaPost(c, images) }), 500, 300)
+	tt := ui.NewTester(padded(func() { MediaPost(images) }), 500, 300)
 	tt.Frame()
 	if !tt.FramePending() {
 		t.Error("no arrival motion")
@@ -187,8 +188,8 @@ func TestMediaPost(t *testing.T) {
 
 func TestMentions(t *testing.T) {
 	text, selected := "Hi @a", ""
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Mentions(c, &text, []User{testUser()}, &selected, MentionsOptions{})
+	tt := ui.NewTester(padded(func() {
+		Mentions(&text, []User{testUser()}, &selected, MentionsOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	before := baseline()
@@ -203,7 +204,7 @@ func TestMentions(t *testing.T) {
 
 func TestUserCard(t *testing.T) {
 	open := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { UserCard(c, testUser(), &open) }), 500, 250)
+	tt := ui.NewTester(padded(func() { UserCard(testUser(), &open) }), 500, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Ana")
@@ -215,7 +216,7 @@ func TestUserCard(t *testing.T) {
 
 func TestFollowers(t *testing.T) {
 	following := map[string]bool{}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Followers(c, []User{testUser()}, &following, FollowersOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Followers([]User{testUser()}, &following, FollowersOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Follow back Ana")
@@ -227,7 +228,7 @@ func TestFollowers(t *testing.T) {
 
 func TestProfileBadges(t *testing.T) {
 	badges := []Badge{{ID: "b1", Name: "Creator", Icon: "award"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { ProfileBadges(c, badges) }), 500, 180)
+	tt := ui.NewTester(padded(func() { ProfileBadges(badges) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Creator") {
 		t.Errorf("texts %q", tt.Texts())
@@ -236,7 +237,7 @@ func TestProfileBadges(t *testing.T) {
 
 func TestReactionBar(t *testing.T) {
 	reactions := []Reaction{{ID: "heart", Name: "Heart", Icon: "heart", Count: 2}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { ReactionBar(c, &reactions) }), 500, 180)
+	tt := ui.NewTester(padded(func() { ReactionBar(&reactions) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Heart")
@@ -248,8 +249,8 @@ func TestReactionBar(t *testing.T) {
 
 func TestMentionsClosesAfterSpace(t *testing.T) {
 	text, selected := "Hi @ana ", ""
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Mentions(c, &text, []User{testUser()}, &selected, MentionsOptions{})
+	tt := ui.NewTester(padded(func() {
+		Mentions(&text, []User{testUser()}, &selected, MentionsOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	if _, ok := tt.Find("@ana"); ok {

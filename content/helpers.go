@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 )
@@ -27,34 +28,43 @@ func unit(v bool) float32 {
 }
 
 // glyph is a Lucide icon size DIP square.
-func glyph(c *ui.Context, name string, size float32) ui.Element {
-	return ui.Icon(c, icon.Must(name)).Size(size, size).Shrink(0)
+func glyph(name string, size float32) ui.Element {
+	return ui.Icon(icon.Must(name)).Size(size, size).Style(style.NoShrink(true))
 }
 
 // card is the shared arriving card surface.
-func card(c *ui.Context) ui.Element {
-	return kit.Arrive(surface(c), ui.Pose{Y: c.Theme().Space(2), Fade: 1}, 0)
+func card() ui.Element {
+	c := ui.Current()
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(surface(), style.Transform{Y: c.Theme().Space(2)}, 0)
 }
 
 // surface is a card that leaves arrival to its caller.
-func surface(c *ui.Context) ui.Element {
+func surface() ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return ui.Column(c).FillWidth().Radius(t.Radius*1.5).Border(1, t.Border).Background(t.Background).Shadow(0, 1, 3, 0, t.Text.Alpha(0.06))
+	// TODO(mygo 1.0): .Shadow(style.Palette.Text.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.Text.Alpha(0.06)}))
 }
 
 // tile is a tinted icon square.
-func tile(c *ui.Context, mark string, ink ui.Color, size float32) ui.Element {
+func tile(mark string, ink style.Color, size float32) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	box := ui.Box(c).Size(size, size).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).TextColor(ink)
-	return box.Children(func() { glyph(c, mark, size*0.5) })
+	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	box := ui.Box().Size(size, size).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink))
+	return box.Children(func() { glyph(mark, size*0.5) })
 }
 
 // head is a card title row with an icon tile.
-func head(c *ui.Context, mark, title string) {
+func head(mark, title string) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-		tile(c, mark, t.Accent, t.Space(8))
-		ui.Text(c, title).FontSize(t.Rem(0.95)).Bold().Grow(1).MinWidth(0).SingleLine()
+	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center)).Children(func() {
+		tile(mark, style.Palette.Accent, t.Space(8))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(title).Style(style.FontSize(t.Rem(0.95)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 	})
 }
 
@@ -70,23 +80,28 @@ func unique(component string, items []string) {
 }
 
 // avatar is a photo or initials circle units wide.
-func avatar(c *ui.Context, name string, photo *ui.Bitmap, units float32) ui.Element {
+func avatar(name string, photo *ui.Bitmap, units float32) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return display.Avatar(c, name, photo).Size(t.Space(units), t.Space(units)).FontSize(t.Rem(units * 0.08)).Shrink(0).AlignSelf(ui.Center)
+	return display.Avatar(name, photo).Size(t.Space(units), t.Space(units)).FontSize(t.Rem(units * 0.08)).Shrink(0).AlignSelf(style.Center)
 }
 
 // dot joins two meta texts with a drawn dot.
-func dot(c *ui.Context) {
+func dot() {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Box(c).Size(t.Space(0.75), t.Space(0.75)).Shrink(0).Radius(999).Background(t.TextMuted.Alpha(0.6))
+	// TODO(mygo 1.0): .Background(style.Palette.TextMuted.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Box().Size(t.Space(0.75), t.Space(0.75)).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.TextMuted.Alpha(0.6)))
 }
 
 // meta wraps short facts, each capped to the line.
-func meta(c *ui.Context, parts ...string) {
+func meta(parts ...string) {
+	c := ui.Current()
 	t := c.Theme()
-	row := ui.Row(c).FillWidth().MinWidth(0).Wrap().Gap(t.Space(1.5)).AlignItems(ui.Center)
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	row := ui.Row().Style(style.Width(style.Fill), style.MinWidth(0), style.Wrap(true), style.Gap(t.Space(1.5)), style.Align(style.Center))
 	seen := row.LayoutBounds().W
-	kit.Settle(c, row, []float32{seen}, func() []float32 { return []float32{row.LayoutBounds().W} })
+	kit.Settle(row, []float32{seen}, func() []float32 { return []float32{row.LayoutBounds().W} })
 	room := t.Space(40)
 	if seen > 0 {
 		room = seen
@@ -98,10 +113,10 @@ func meta(c *ui.Context, parts ...string) {
 				continue
 			}
 			if !first {
-				dot(c)
+				dot()
 			}
 			first = false
-			kit.Muted(c, s).FontSize(t.Rem(0.74)).Shrink(0).MaxWidth(room).SingleLine()
+			kit.Muted(s).FontSize(t.Rem(0.74)).Shrink(0).MaxWidth(room).SingleLine()
 		}
 	})
 }
@@ -111,7 +126,8 @@ type highlighter struct {
 	theme *editor.Theme
 }
 
-func newHighlighter(c *ui.Context, lang string) *highlighter {
+func newHighlighter(lang string) *highlighter {
+	c := ui.Current()
 	h := &highlighter{theme: editor.DefaultTheme(c.Theme())}
 	if l := editor.LanguageNamed(lang); l != nil {
 		h.tok = l.Tokenizer
@@ -122,7 +138,7 @@ func newHighlighter(c *ui.Context, lang string) *highlighter {
 // line returns the spans of a line, tabs as spaces.
 func (h *highlighter) line(state uint64, line string) ([]ui.Span, uint64) {
 	if h.tok == nil {
-		return []ui.Span{{Text: untab(line), Color: h.theme.Text}}, 0
+		return []ui.Span{{Text: untab(line), Style: style.TextColor(h.theme.Text)}}, 0
 	}
 	toks, next := h.tok.Tokenize(line, state, nil)
 	out := make([]ui.Span, 0, len(toks)+1)
@@ -135,11 +151,11 @@ func (h *highlighter) line(state uint64, line string) ([]ui.Span, uint64) {
 		if ink.A == 0 {
 			ink = h.theme.Text
 		}
-		out = append(out, ui.Span{Text: untab(line[at:tk.End]), Color: ink})
+		out = append(out, ui.Span{Text: untab(line[at:tk.End]), Style: style.TextColor(ink)})
 		at = tk.End
 	}
 	if at < len(line) {
-		out = append(out, ui.Span{Text: untab(line[at:]), Color: h.theme.Text})
+		out = append(out, ui.Span{Text: untab(line[at:]), Style: style.TextColor(h.theme.Text)})
 	}
 	return out, next
 }

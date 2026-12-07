@@ -9,7 +9,7 @@ import (
 )
 
 // Duration is a human duration with rolling digits.
-func Duration(c *ui.Context, d time.Duration) ui.Element {
+func Duration(d time.Duration) ui.Element {
 	if d < 0 {
 		panic("typography: Duration must be non-negative")
 	}
@@ -22,5 +22,5 @@ func Duration(c *ui.Context, d time.Duration) ui.Element {
 	default:
 		text = fmt.Sprintf("%ds", d/time.Second)
 	}
-	return kit.Numeric(c, text)
+	return kit.Numeric(text)
 }

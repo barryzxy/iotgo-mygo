@@ -23,17 +23,21 @@ type ShortcutButtonOptions struct {
 // 听键是消费式的，一次只给一个控件，所以同一个键不要再交给 hotkey.Bindings.Dispatch
 // 或宿主的 OnWindowShortcut，否则后画的那半边永远拿不到。一屏要绑好几个动作时，
 // 用 Bindings 集中派发、控件那边只传 ButtonOptions.Keys。
-func ShortcutButton(c *ui.Context, label string, keys string, o ShortcutButtonOptions) ui.Element {
+func ShortcutButton(label string, keys string, o ShortcutButtonOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || keys == "" {
 		panic("button: ShortcutButton needs a label and keys")
 	}
-	b := Button(c, label, ButtonOptions{Variant: ButtonQuiet, Disabled: o.Disabled, Keys: keys})
+	b := Button(label, ButtonOptions{Variant: ButtonQuiet, Disabled: o.Disabled, Keys: keys})
 	mods, key, bound := hotkey.Binding(keys, o.Platform)
 	// 禁用时连 c.Shortcut 都不问：把键吃掉又什么都不做，等于把这个键从别的
 	// 监听者手里偷走了。
+	// TODO(mygo 1.0): IsDisabled is gone: a drawing reads p.Disabled(), true while the element or one it is inside is disabled
 	if b.IsDisabled() {
 		return b
 	}
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+	// TODO(mygo 1.0): c.Shortcut is gone: use ui.Shortcut(mods, key, func() { … })
 	if clicked := b.Clicked(); clicked || (bound && c.Shortcut(mods, key)) {
 		b.SetChanged()
 		// 点击那一路 Button 已经响过一声，只有键这一路要自己补。

@@ -5,6 +5,7 @@ import (
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,8 @@ import (
 type CreditScoreOptions struct{ Title, Note, Poor, Fair, Good, Excellent string }
 
 // CreditScore shows a score on a banded, sweeping arc.
-func CreditScore(c *ui.Context, score int, o CreditScoreOptions) ui.Element {
+func CreditScore(score int, o CreditScoreOptions) ui.Element {
+	c := ui.Current()
 	if score < 300 || score > 850 {
 		panic(fmt.Sprintf("finance: CreditScore %d must be 300–850", score))
 	}
@@ -24,9 +26,9 @@ func CreditScore(c *ui.Context, score int, o CreditScoreOptions) ui.Element {
 	t := c.Theme()
 	bands := []struct {
 		from int
-		ink  ui.Color
+		ink  s.Color
 		name string
-	}{{300, t.Danger, o.Poor}, {550, t.Warning, o.Fair}, {650, t.Accent, o.Good}, {750, t.Success, o.Excellent}}
+	}{{300, s.Palette.Danger, o.Poor}, {550, s.Palette.Warning, o.Fair}, {650, s.Palette.Accent, o.Good}, {750, s.Palette.Success, o.Excellent}}
 	band := bands[0]
 	for _, b := range bands {
 		if score >= b.from {
@@ -34,13 +36,18 @@ func CreditScore(c *ui.Context, score int, o CreditScoreOptions) ui.Element {
 		}
 	}
 	at := func(v int) float32 { return float32(v-300) / 550 }
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		kit.CardHead(c, "gauge", o.Title, nil)
-		ui.Column(c).FillWidth().AlignItems(ui.Center).Gap(t.Space(1)).Padding(t.Space(4), t.Space(3), t.Space(3), t.Space(3)).Children(func() {
-			arc := ui.Box(c).Size(t.Space(56), t.Space(30))
+		kit.CardHead("gauge", o.Title, nil)
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(1)), s.Padding(t.Space(4), t.Space(3), t.Space(3), t.Space(3))).Children(func() {
+			arc := ui.Box().Size(t.Space(56), t.Space(30))
+			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			sweep := arc.AnimateTo("score", at(score), ui.Smooth)
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			ink := arc.AnimateColor("ink", band.ink, ui.Snappy)
 			arc.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				stroke := t.Space(3)
@@ -59,21 +66,23 @@ func CreditScore(c *ui.Context, score int, o CreditScoreOptions) ui.Element {
 				angle := math.Pi * float64(1+sweep)
 				x, y := cx+rad*float32(math.Cos(angle)), cy+rad*float32(math.Sin(angle))
 				d := stroke + t.Space(1.5)
-				p.Fill(ui.Rect{X: x - d/2, Y: y - d/2, W: d, H: d}, t.Background, 999)
+				p.Fill(ui.Rect{X: x - d/2, Y: y - d/2, W: d, H: d}, s.Palette.Background, 999)
 				p.Fill(ui.Rect{X: x - stroke/2, Y: y - stroke/2, W: stroke, H: stroke}, ink, 999)
 			}))
 			arc.Children(func() {
-				ui.Column(c).FillWidth().FillHeight().AlignItems(ui.Center).Justify(ui.End).Gap(t.Space(0.5)).Children(func() {
-					kit.Numeric(c, fmt.Sprint(score)).Bold().FontSize(t.Rem(2.2)).Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
-					kit.Chip(c, band.name, band.ink)
+				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.End), s.Gap(t.Space(0.5))).Children(func() {
+					kit.Numeric(fmt.Sprint(score)).Bold().FontSize(t.Rem(2.2)).Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+					kit.Chip(band.name, band.ink)
 				})
 			})
-			ui.Row(c).Width(t.Space(56)).Children(func() {
-				kit.Muted(c, "300").FontSize(t.Rem(0.7)).Grow(1)
-				kit.Muted(c, "850").FontSize(t.Rem(0.7)).Shrink(0)
+			// TODO(mygo 1.0): .Width(t.Space(56)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(t.Space(56))).Children(func() {
+				kit.Muted("300").FontSize(t.Rem(0.7)).Grow(1)
+				kit.Muted("850").FontSize(t.Rem(0.7)).Shrink(0)
 			})
 			if o.Note != "" {
-				kit.Muted(c, o.Note).FontSize(t.Rem(0.75)).Shrink(0)
+				kit.Muted(o.Note).FontSize(t.Rem(0.75)).Shrink(0)
 			}
 		})
 	})

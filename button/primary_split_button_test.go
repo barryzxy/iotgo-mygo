@@ -8,8 +8,8 @@ import (
 
 func TestPrimarySplitButtonMatchesSplitButton(t *testing.T) {
 	sel, clicks := 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		_, main := PrimarySplitButton(c, "Save", []string{"Save As…", "Save All"}, &sel)
+	tt := ui.NewTester(func() {
+		_, main := PrimarySplitButton("Save", []string{"Save As…", "Save All"}, &sel)
 		if main.Clicked() {
 			clicks++
 		}
@@ -24,8 +24,8 @@ func TestPrimarySplitButtonMatchesSplitButton(t *testing.T) {
 		t.Fatalf("clicks %d, want the click SplitButton would report", clicks)
 	}
 	panics(t, "no targets", func() {
-		ui.Render(func(c *ui.Context) {
-			PrimarySplitButton(c, "Save", nil, &sel)
+		ui.Render(func() {
+			PrimarySplitButton("Save", nil, &sel)
 		}, 300, 80, 1)
 	})
 }

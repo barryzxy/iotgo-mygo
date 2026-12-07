@@ -3,6 +3,7 @@ package tonal
 
 import (
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,7 @@ const (
 )
 
 // Scheme returns a theme seeded from a color.
-func Scheme(base *ui.Theme, seed ui.Color) *ui.Theme {
+func Scheme(base *ui.Theme, seed s.Color) *ui.Theme {
 	if base == nil {
 		base = ui.LightTheme()
 	}
@@ -44,7 +45,7 @@ func Scheme(base *ui.Theme, seed ui.Color) *ui.Theme {
 }
 
 // Light returns a light theme seeded from a color.
-func Light(seed ui.Color) *ui.Theme { return Scheme(ui.LightTheme(), seed) }
+func Light(seed s.Color) *ui.Theme { return Scheme(ui.LightTheme(), seed) }
 
 // Dark returns a dark theme seeded from a color.
-func Dark(seed ui.Color) *ui.Theme { return Scheme(ui.DarkTheme(), seed) }
+func Dark(seed s.Color) *ui.Theme { return Scheme(ui.DarkTheme(), seed) }

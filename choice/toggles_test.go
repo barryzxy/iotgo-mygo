@@ -4,17 +4,18 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestIconToggles(t *testing.T) {
 	var star, eye, lock, mute bool
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Row(c).Gap(8).Children(func() {
-			IconToggle(c, "Favorite", "star", "star-off", &star)
-			VisibilityToggle(c, "Show password", &eye)
-			LockToggle(c, "Unlock", &lock)
-			MuteToggle(c, "Mute", &mute)
+	tt := ui.NewTester(func() {
+		ui.Row().Style(style.Gap(8)).Children(func() {
+			IconToggle("Favorite", "star", "star-off", &star)
+			VisibilityToggle("Show password", &eye)
+			LockToggle("Unlock", &lock)
+			MuteToggle("Mute", &mute)
 		})
 	}, 300, 80)
 	before := baseline()
@@ -27,15 +28,16 @@ func TestIconToggles(t *testing.T) {
 	cues(t, before, sound.Toggle, sound.Toggle, sound.Toggle, sound.Toggle)
 	settles(t, tt, "icon swaps")
 	panics(t, "unknown icon", func() {
-		ui.Render(func(c *ui.Context) { IconToggle(c, "x", "nope-nope", "star", &star) }, 50, 50, 1)
+		ui.Render(func() { IconToggle("x", "nope-nope", "star", &star) }, 50, 50, 1)
 	})
 }
 
 func TestDayToggles(t *testing.T) {
 	var days [7]bool
 	changes := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if DayToggles(c, "Repeat", &days, DayTogglesOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if DayToggles("Repeat", &days, DayTogglesOptions{}).Changed() {
 			changes++
 		}
 	}, 400, 80)
@@ -51,7 +53,7 @@ func TestDayToggles(t *testing.T) {
 
 func TestTriCheck(t *testing.T) {
 	s := TriMixed
-	tt := ui.NewTester(func(c *ui.Context) { TriCheck(c, "All files", &s) }, 200, 80)
+	tt := ui.NewTester(func() { TriCheck("All files", &s) }, 200, 80)
 	before := baseline()
 	click(t, tt, "All files")
 	if s != TriOn {
@@ -67,7 +69,7 @@ func TestTriCheck(t *testing.T) {
 
 func TestLabeledSwitch(t *testing.T) {
 	on := false
-	tt := ui.NewTester(func(c *ui.Context) { LabeledSwitch(c, "Autosave", &on, LabeledSwitchOptions{Off: "Nein"}) }, 300, 80)
+	tt := ui.NewTester(func() { LabeledSwitch("Autosave", &on, LabeledSwitchOptions{Off: "Nein"}) }, 300, 80)
 	find(t, tt, "Nein")
 	before := baseline()
 	click(t, tt, "Autosave")

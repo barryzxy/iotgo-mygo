@@ -118,8 +118,8 @@ func TestDiagramHistoryControlsRollTheScreen(t *testing.T) {
 	doc.NodeByID("amp").Title = "Renamed"
 	doc.Commit()
 	told := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{
 			Doc:     doc,
 			Options: ViewOptions{EnableHistory: true},
 			Change:  func() { told++ },
@@ -153,8 +153,8 @@ func TestDiagramWallScreenOffersNoUndo(t *testing.T) {
 	doc.ResetHistory(8)
 	doc.NodeByID("amp").Title = "Renamed"
 	doc.Commit()
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{Doc: doc, Options: ViewOptions{EnableZoom: true, ShowFitButton: true}})
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{Doc: doc, Options: ViewOptions{EnableZoom: true, ShowFitButton: true}})
 	}, 400, 200)
 	tt.Frame()
 	if _, ok := tt.Find("Undo"); ok {

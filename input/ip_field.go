@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type IPFieldOptions struct {
 }
 
 // IPField edits four octets and validates their range.
-func IPField(c *ui.Context, value *string, o IPFieldOptions) ui.Element {
+func IPField(value *string, o IPFieldOptions) ui.Element {
+	c := ui.Current()
 	if value == nil {
 		panic("input: IPField needs a value")
 	}
@@ -29,11 +31,14 @@ func IPField(c *ui.Context, value *string, o IPFieldOptions) ui.Element {
 		o.Error = "Each octet must be 0 through 255."
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	pendingCaret := ui.Local(root, "pendingCaret", func() int { return -1 })
 	return root.Children(func() {
-		ui.Text(c, o.Label).FontWeight(500)
-		in := ui.TextInput(c, value).FillWidth().Placeholder(o.Placeholder).Padding(t.Space(2), t.Space(3)).Radius(t.Radius).Background(t.Background).Border(1, t.Border)
+		ui.Text(o.Label).Style(style.FontWeight(500))
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		in := ui.TextInput(value).Placeholder(o.Placeholder).Style(style.Width(style.Fill), style.Padding(t.Space(2), t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 		if *pendingCaret >= 0 {
 			in.SetTextSelection(*pendingCaret, *pendingCaret)
 			*pendingCaret = -1
@@ -45,8 +50,11 @@ func IPField(c *ui.Context, value *string, o IPFieldOptions) ui.Element {
 				*pendingCaret = len(formatted)
 			}
 		}
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if *value != "" && !validIPv4(*value) {
-			kit.Arrive(ui.Text(c, o.Error).TextColor(t.Danger).FontSize(t.Rem(0.85)), ui.Pose{Fade: 1}, 0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(ui.Text(o.Error).Style(style.TextColor(style.Palette.Danger), style.FontSize(t.Rem(0.85))), style.Transform{}, 0)
 		}
 	})
 }

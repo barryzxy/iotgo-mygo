@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type DayHours struct {
 type StoreHoursOptions struct{ Title, Open, Closed, Shut, Closes, Opens string }
 
 // StoreHours shows open now, the next change and the week.
-func StoreHours(c *ui.Context, now time.Time, hours []DayHours, o StoreHoursOptions) ui.Element {
+func StoreHours(now time.Time, hours []DayHours, o StoreHoursOptions) ui.Element {
+	c := ui.Current()
 	if len(hours) != 7 || now.IsZero() {
 		panic(fmt.Sprintf("shop: StoreHours needs seven days and the time, got %d days", len(hours)))
 	}
@@ -47,54 +49,74 @@ func StoreHours(c *ui.Context, now time.Time, hours []DayHours, o StoreHoursOpti
 	t := c.Theme()
 	open, next := openAt(hours, now)
 	today := int(now.Weekday())
-	root := kit.Card(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		status, ink := o.Closed, t.Danger
+		status, ink := o.Closed, s.Palette.Danger
 		if open {
-			status, ink = o.Open, t.Success
+			status, ink = o.Open, s.Palette.Success
 		}
-		ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-			ui.Box(c).Size(t.Space(10), t.Space(10)).Shrink(0).Center().Radius(t.Radius).Background(t.Surface).TextColor(t.TextMuted).
-				Children(func() { ui.Icon(c, icon.Must("store")).Size(18, 18) })
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				ui.Text(c, o.Title).Bold().FillWidth().SingleLine()
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
+			ui.Box().Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.TextColor(s.Palette.TextMuted)).
+				Children(func() { ui.Icon(icon.Must("store")).Size(18, 18) })
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+				ui.Text(o.Title).Style(s.FontWeight(s.Bold), s.Width(s.Fill), s.SingleLine(true))
 				if next != "" {
 					line := fmt.Sprintf(o.Closes, next)
 					if !open {
 						line = fmt.Sprintf(o.Opens, hours[nextDay(hours, now)].Day, next)
 					}
-					kit.Muted(c, line).FontSize(t.Rem(0.75))
+					kit.Muted(line).FontSize(t.Rem(0.75))
 				}
 			})
-			pill := ui.Row(c).Shrink(0).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(2.5)).Radius(999)
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			pill := ui.Row().Style(s.NoShrink(true), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999))
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			pill.Background(pill.AnimateColor("bg", ink.Alpha(0.12), ui.Snappy)).TextColor(ink)
-			kit.Arrive(pill, ui.Pose{Scale: 0.8, Fade: 1}, 150*time.Millisecond).Children(func() {
-				ui.Box(c).Size(t.Space(2), t.Space(2)).Radius(999).Background(ink)
-				ui.Text(c, status).FontSize(t.Rem(0.8)).Bold().Shrink(0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(pill, s.Transform{Scale: 0.8}, 150*time.Millisecond).Children(func() {
+				ui.Box().Size(t.Space(2), t.Space(2)).Style(s.Radius(999), s.Background(ink))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(status).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
-		list := ui.Column(c).FillWidth().Gap(t.Space(0.5))
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)))
 		list.Children(func() {
 			for i, day := range hours {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
 				on := i == today
-				row := ui.Row(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(1.5), t.Space(2)).Radius(t.Space(1.5)).
-					Background(t.Accent.Alpha(0.08 * unit(on)))
-				kit.Stagger(c, list, row, i).Children(func() {
-					name := ui.Text(c, day.Day).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0)
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Radius(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.08 * unit(on))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Space(1.5)), s.Background(s.Palette.
+					Accent.Alpha(0.08*unit(on))))
+				kit.Stagger(list, row, i).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					name := ui.Text(day.Day).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))
 					text := day.Open + "–" + day.Close
 					if day.Open == "" {
 						text = o.Shut
 					}
-					value := kit.Numeric(c, text).FontSize(t.Rem(0.85)).Shrink(0)
+					value := kit.Numeric(text).FontSize(t.Rem(0.85)).Shrink(0)
 					switch {
 					case on:
-						name.Bold().TextColor(t.Accent)
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
+						name.Bold().TextColor(s.Palette.Accent)
 						value.Bold()
 					case day.Open == "":
-						name.TextColor(t.TextMuted)
-						value.TextColor(t.TextMuted)
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						name.TextColor(s.Palette.TextMuted)
+						value.TextColor(s.Palette.TextMuted)
 					}
 				})
 			}

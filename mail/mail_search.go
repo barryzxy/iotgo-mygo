@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type MailQuery struct {
 type MailSearchOptions struct{ Search, From, Attachments, Links string }
 
 // MailSearch edits text, sender, and filter chips.
-func MailSearch(c *ui.Context, query *MailQuery, o MailSearchOptions) ui.Element {
+func MailSearch(query *MailQuery, o MailSearchOptions) ui.Element {
+	c := ui.Current()
 	if query == nil {
 		panic("mail: MailSearch needs a query")
 	}
@@ -27,14 +29,22 @@ func MailSearch(c *ui.Context, query *MailQuery, o MailSearchOptions) ui.Element
 	def(&o.Attachments, "Has attachment")
 	def(&o.Links, "Has link")
 	t := c.Theme()
-	root := card(c).Gap(t.Space(2)).Padding(t.Space(2.5))
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(2)), s.Padding(t.Space(2.5)))
 	root.Children(func() {
 		field := func(mark, label string, text *string) {
-			box := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2.5)).Radius(999).Border(1, t.Border)
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			box := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 			box.Children(func() {
-				glyph(c, mark, 14).TextColor(t.TextMuted)
-				in := ui.TextInputBase(c, text).Label(label).Placeholder(label).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0)
+				glyph(mark, 14).Style(s.TextColor(s.Palette.TextMuted))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				in := ui.TextInputBase(text).Placeholder(label).Label(label).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))
+				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				box.BorderColor(box.AnimateColor("line", t.Border.Mix(t.Accent, unit(in.Focused())), ui.Snappy))
+				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 				if in.Changed() {
 					root.SetChanged()
 					sound.Play(sound.Tick)
@@ -44,27 +54,34 @@ func MailSearch(c *ui.Context, query *MailQuery, o MailSearchOptions) ui.Element
 		}
 		field("search", o.Search, &query.Text)
 		field("user", o.From, &query.From)
-		ui.Row(c).FillWidth().Wrap().Gap(t.Space(1.5)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5))).Children(func() {
 			filters := []struct {
 				label, mark string
 				value       *bool
 			}{{o.Attachments, "paperclip", &query.Attachments}, {o.Links, "link", &query.Links}}
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, filter := range filters {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
 				on := *filter.value
-				chip := kit.Press(ui.ButtonBase(c).Label(filter.label).Padding(t.Space(1), t.Space(2.5)).Radius(999).Shrink(0).Checked(on))
-				chip.Background(chip.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(chip.Hovered())).Mix(t.Accent.Alpha(0.12), unit(on)), ui.Snappy))
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				chip := kit.Press(ui.ButtonBase().Label(filter.label).Style(s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999), s.NoShrink(true)).Checked(on))
+				chip.Background(chip.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(chip.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
 				chip.Border(1, chip.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
 				chip.TextColor(chip.AnimateColor("ink", t.Text.Mix(t.Accent, unit(on)), ui.Snappy))
 				chip.Children(func() {
-					ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 						c.Key(on)
 						mark := filter.mark
 						if on {
 							mark = "check"
 						}
-						kit.Arrive(glyph(c, mark, 12), ui.Pose{Scale: 0.5, Fade: 1}, 0)
-						ui.Text(c, filter.label).FontSize(t.Rem(0.78)).Shrink(0)
+						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+						kit.Arrive(glyph(mark, 12), s.Transform{Scale: 0.5}, 0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(filter.label).Style(s.FontSize(t.Rem(0.78)), s.NoShrink(true))
 					})
 				})
 				if chip.Clicked() {

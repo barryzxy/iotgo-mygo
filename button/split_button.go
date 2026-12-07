@@ -5,21 +5,24 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // SplitButton pairs a main action with a chevron menu.
-func SplitButton(c *ui.Context, label string, targets []string, selected *int) (root, main ui.Element) {
+func SplitButton(label string, targets []string, selected *int) (root, main ui.Element) {
+	c := ui.Current()
 	if len(targets) == 0 || selected == nil || *selected < -1 || *selected >= len(targets) {
 		panic("button: SplitButton needs targets and valid selection")
 	}
 	t := c.Theme()
-	root = ui.Row(c).AlignSelf(ui.Start).AlignItems(ui.Stretch)
+	root = ui.Row().Style(s.AlignSelf(s.Start), s.Align(s.Stretch))
 	root.Children(func() {
-		main = Solid(c, label).Radius(t.Radius, 0, 0, t.Radius)
-		chevron := textBase(c, label+" menu").FillHeight().Radius(0, t.Radius, t.Radius, 0).
-			Background(t.Accent).TextColor(t.AccentText)
-		chevron.Children(func() { ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx) })
+		main = Solid(label).Style(s.Radius(t.Radius, 0, 0, t.Radius))
+		chevron := textBase(label+" menu").Style(s.Height(s.Fill), s.Background(s.Palette.
+			Accent), s.TextColor(s.Palette.
+			AccentText), s.Radius(0, t.Radius, t.Radius, 0))
+		chevron.Children(func() { ui.Icon(icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx) })
 		chevron.Menu(func(m *ui.Menu) {
 			chosen := false
 			for i, target := range targets {

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,8 @@ type AgentBoardOptions struct {
 }
 
 // AgentBoard shows agents as cards in status columns; cards move.
-func AgentBoard(c *ui.Context, label string, agents []BoardAgent, o AgentBoardOptions) ui.Element {
+func AgentBoard(label string, agents []BoardAgent, o AgentBoardOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(agents) == 0 {
 		panic(fmt.Sprintf("agent: AgentBoard %q needs a label and agents", label))
 	}
@@ -40,9 +42,11 @@ func AgentBoard(c *ui.Context, label string, agents []BoardAgent, o AgentBoardOp
 	def(&o.Empty, "None")
 	t := c.Theme()
 	names := [4]string{o.Status.Idle, o.Status.Working, o.Status.Blocked, o.Status.Done}
-	root := ui.Grid(c).Columns(2).FillWidth().Gap(t.Space(2)).Role(ui.RoleGroup).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Box().Style(style.Columns(style.Repeat(2, style.Fr(1))), style.Width(style.Fill), style.Gap(t.Space(2))).Role(ui.RoleGroup).Label(label)
 	board := root.ID()
 	// Cards arrive once in their first column; moves fly.
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	born := ui.Local(root, "born", func() time.Time { return c.Now() })
 	first := ui.Local(root, "first", func() map[string]RunState {
 		m := map[string]RunState{}
@@ -53,10 +57,13 @@ func AgentBoard(c *ui.Context, label string, agents []BoardAgent, o AgentBoardOp
 	})
 	young := c.Now().Sub(*born) < time.Second
 	if young {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(time.Second - c.Now().Sub(*born))
 	}
 	return root.Children(func() {
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for _, state := range []RunState{Working, Blocked, Idle, Done} {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(state)
 			n := 0
 			for _, a := range agents {
@@ -64,15 +71,18 @@ func AgentBoard(c *ui.Context, label string, agents []BoardAgent, o AgentBoardOp
 					n++
 				}
 			}
-			ui.Column(c).MinWidth(0).Gap(t.Space(2)).Padding(t.Space(2)).Radius(t.Radius).Background(t.Surface).
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.MinWidth(0), style.Gap(t.Space(2)), style.Padding(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.Surface)).
 				Role(ui.RoleList).Label(names[state]).Children(func() {
-				ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					AgentStatus(c, state, o.Status)
-					ui.Box(c).Grow(1)
-					kit.Numeric(c, strconv.Itoa(n)).FontSize(t.Rem(0.8)).TextColor(t.TextMuted)
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
+					AgentStatus(state, o.Status)
+					ui.Box().Style(style.Grow(1))
+					kit.Numeric(strconv.Itoa(n)).FontSize(t.Rem(0.8)).TextColor(style.Palette.TextMuted)
 				})
 				if n == 0 {
-					kit.Muted(c, o.Empty).FontSize(t.Rem(0.8)).Padding(t.Space(2))
+					kit.Muted(o.Empty).FontSize(t.Rem(0.8)).Padding(t.Space(2))
 				}
 				k := 0
 				for _, a := range agents {
@@ -80,23 +90,26 @@ func AgentBoard(c *ui.Context, label string, agents []BoardAgent, o AgentBoardOp
 						continue
 					}
 					c.Key(a.Name)
-					card := kit.Card(c).FillWidth().Gap(t.Space(1.5)).Padding(t.Space(2)).Role(ui.RoleListItem).Label(a.Name).
+					// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+					card := kit.Card().FillWidth().Gap(t.Space(1.5)).Padding(t.Space(2)).Role(ui.RoleListItem).Label(a.Name).
 						Transition(ui.ElementTransition{Animation: &ui.Snappy, Position: true, Match: boardCard{board, a.Name}})
 					if s, ok := (*first)[a.Name]; ok && s != a.Status {
 						delete(*first, a.Name)
 					}
 					if _, ok := (*first)[a.Name]; ok && young {
-						kit.Arrive(card, ui.Pose{Y: t.Space(2), Scale: 0.96, Fade: 1}, time.Duration(k)*50*time.Millisecond)
+						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+						kit.Arrive(card, style.Transform{Y: t.Space(2), Scale: 0.96}, time.Duration(k)*50*time.Millisecond)
 					}
 					k++
 					kit.Lift(card)
 					card.Children(func() {
-						ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-							AgentAvatar(c, a.Name, nil, a.Status == Working)
-							ui.Text(c, a.Name).Bold().Grow(1).MinWidth(0).SingleLine()
+						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+							AgentAvatar(a.Name, nil, a.Status == Working)
+							ui.Text(a.Name).Style(style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 						})
 						if a.Task != "" {
-							kit.Muted(c, a.Task).FontSize(t.Rem(0.8)).Wrap()
+							kit.Muted(a.Task).FontSize(t.Rem(0.8)).Wrap()
 						}
 					})
 				}

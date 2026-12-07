@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -33,7 +34,8 @@ type SleepOptions struct {
 }
 
 // Sleep draws the night's stages as stepped bars.
-func Sleep(c *ui.Context, spans []SleepSpan, o SleepOptions) ui.Element {
+func Sleep(spans []SleepSpan, o SleepOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Sleep")
 	if len(spans) == 0 {
 		panic(fmt.Sprintf("health: Sleep %q needs spans", o.Title))
@@ -55,28 +57,35 @@ func Sleep(c *ui.Context, spans []SleepSpan, o SleepOptions) ui.Element {
 		def(&o.Names[i], n)
 	}
 	t := c.Theme()
-	inks := [4]ui.Color{t.Warning, t.Accent.Mix(t.Danger, 0.35), t.Accent.Alpha(0.55), t.Accent.Mix(t.Text, 0.35)}
+	inks := [4]style.Color{style.Palette.Warning, t.Accent.Mix(t.Danger, 0.35), style.Palette.Accent.Alpha(0.55), t.Accent.Mix(t.Text, 0.35)}
 	span := func(m int) string {
 		if m < 60 {
 			return fmt.Sprintf(o.Short, m)
 		}
 		return fmt.Sprintf(o.Span, m/60, m%60)
 	}
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(style.Gap(t.Space(3)), style.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-			kit.Arrive(tile(c, "moon", t.Accent, t.Space(11)), ui.Pose{Scale: 0.6, Rotate: -20, Fade: 1}, 0)
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				kit.Muted(c, o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
-				kit.Numeric(c, fmt.Sprintf(o.Asleep, span(total-each[Awake]))).FontSize(t.Rem(1.2)).Bold().FillWidth().MinWidth(0).SingleLine()
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(func() {
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(tile("moon", style.Palette.Accent, t.Space(11)), style.Transform{Scale: 0.6, Rotate: -20}, 0)
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
+				kit.Muted(o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+				kit.Numeric(fmt.Sprintf(o.Asleep, span(total-each[Awake]))).FontSize(t.Rem(1.2)).Bold().FillWidth().MinWidth(0).SingleLine()
 			})
 		})
-		chart := ui.Box(c).FillWidth().Height(t.Space(28))
+		// TODO(mygo 1.0): .Height(t.Space(28)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		chart := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(28)))
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 		k := chart.Keyframes("draw", []ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 		chart.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			lane := r.H / 4
 			for i := range 4 {
-				p.Line(r.X, r.Y+lane*float32(i+1), r.X+r.W, r.Y+lane*float32(i+1), 1, t.Border.Alpha(0.6))
+				p.Line(r.X, r.Y+lane*float32(i+1), r.X+r.W, r.Y+lane*float32(i+1), 1, style.Palette.Border.Alpha(0.6))
 			}
 			p.Clip(ui.Rect{X: r.X, Y: r.Y, W: r.W * k, H: r.H}, 0, func() {
 				at := 0
@@ -89,19 +98,24 @@ func Sleep(c *ui.Context, spans []SleepSpan, o SleepOptions) ui.Element {
 			})
 		}))
 		if !o.Start.IsZero() {
-			ui.Row(c).FillWidth().Justify(ui.SpaceBetween).Children(func() {
-				kit.Muted(c, o.Start.Format(o.Clock)).FontSize(t.Rem(0.66)).Shrink(0)
-				kit.Muted(c, o.Start.Add(time.Duration(total)*time.Minute).Format(o.Clock)).FontSize(t.Rem(0.66)).Shrink(0)
+			ui.Row().Style(style.Width(style.Fill), style.Justify(style.SpaceBetween)).Children(func() {
+				kit.Muted(o.Start.Format(o.Clock)).FontSize(t.Rem(0.66)).Shrink(0)
+				kit.Muted(o.Start.Add(time.Duration(total) * time.Minute).Format(o.Clock)).FontSize(t.Rem(0.66)).Shrink(0)
 			})
 		}
-		legend := ui.Grid(c).Columns(2).FillWidth().Gap(t.Space(2))
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		legend := ui.Box().Style(style.Columns(style.Repeat(2, style.Fr(1))), style.Width(style.Fill), style.Gap(t.Space(2)))
 		legend.Children(func() {
 			for i, name := range o.Names {
-				cell := ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).MinWidth(0)
-				kit.Stagger(c, legend, cell, i).Children(func() {
-					ui.Box(c).Size(t.Space(2.5), t.Space(2.5)).Shrink(0).Radius(t.Space(0.75)).Background(inks[i])
-					kit.Muted(c, name).FontSize(t.Rem(0.72)).Grow(1).MinWidth(0).SingleLine()
-					ui.Text(c, span(each[i])).FontSize(t.Rem(0.76)).Bold().Shrink(0)
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				cell := ui.Row().Style(style.Gap(t.Space(2)), style.Align(style.Center), style.MinWidth(0))
+				kit.Stagger(legend, cell, i).Children(func() {
+					// TODO(mygo 1.0): .Radius(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Background(inks[i]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(style.NoShrink(true), style.Radius(t.Space(0.75)), style.Background(inks[i]))
+					kit.Muted(name).FontSize(t.Rem(0.72)).Grow(1).MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(span(each[i])).Style(style.FontSize(t.Rem(0.76)), style.FontWeight(style.Bold), style.NoShrink(true))
 				})
 			}
 		})

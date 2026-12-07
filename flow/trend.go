@@ -3,6 +3,7 @@ package flow
 import (
 	"math"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -74,10 +75,10 @@ func trendPoints(vals []float64, w, h float32) []Point {
 // it is drawn from were worked out before
 // the frame, and a shape this small is
 // not worth a pointer of its own.
-func trendMark(c *ui.Context, vals []float64, size float32, color ui.Color) ui.Element {
+func trendMark(vals []float64, size float32, color s.Color) ui.Element {
 	w, h := trendSize(size)
 	line := trendLine(h)
-	return ui.Box(c.Key("trend")).Size(w, h).Draw(func(p *ui.Painter, r ui.Rect) {
+	return ui.Box().Key("trend").Size(w, h).Draw(func(p *ui.Painter, r ui.Rect) {
 		pts := trendPoints(vals, r.W, r.H)
 		for i := 1; i < len(pts); i++ {
 			p.Line(r.X+pts[i-1].X, r.Y+pts[i-1].Y, r.X+pts[i].X, r.Y+pts[i].Y, line, color)

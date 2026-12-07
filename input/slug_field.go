@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type SlugFieldOptions struct {
 }
 
 // SlugField derives a slug from a title until locked.
-func SlugField(c *ui.Context, title string, slug *string, locked *bool, o SlugFieldOptions) ui.Element {
+func SlugField(title string, slug *string, locked *bool, o SlugFieldOptions) ui.Element {
+	c := ui.Current()
 	if slug == nil || locked == nil {
 		panic("input: SlugField needs slug and lock state")
 	}
@@ -26,28 +28,32 @@ func SlugField(c *ui.Context, title string, slug *string, locked *bool, o SlugFi
 		o.Label = "Slug"
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	lastTitle := ui.Local(root, "title", func() string { return "" })
 	return root.Children(func() {
-		ui.Text(c, o.Label).FontWeight(500)
+		ui.Text(o.Label).Style(style.FontWeight(500))
 		if !*locked && title != *lastTitle {
 			*slug = slugify(title)
 		}
 		*lastTitle = title
-		row := ui.Row(c).FillWidth().AlignItems(ui.Center).Radius(t.Radius).Background(t.Background).Border(1, t.Border)
+		row := ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 		row.Children(func() {
-			in := ui.TextInputBase(c, slug).Grow(1).Placeholder(o.Label).Padding(t.Space(2), t.Space(3))
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			in := ui.TextInputBase(slug).Placeholder(o.Label).Style(style.Grow(1), style.Padding(t.Space(2), t.Space(3)))
 			if changed(root, in) {
 				*slug = slugify(*slug)
 				*locked = true
 			}
-			lock := ui.ButtonBase(c).Label("Lock " + o.Label).Padding(t.Space(2)).TextColor(t.TextMuted)
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			lock := ui.ButtonBase().Label("Lock "+o.Label).Style(style.Padding(t.Space(2)), style.TextColor(style.Palette.TextMuted))
 			kit.Press(lock).Children(func() {
 				name := "lock-open"
 				if *locked {
 					name = "lock"
 				}
-				ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+				ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 			})
 			if kit.Clicked(lock, sound.Toggle) {
 				*locked = !*locked

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 
 	"github.com/barryzxy/iotgo-mygo/theme"
-	"github.com/egoist/mygo/ui"
+	s "github.com/egoist/mygo/style"
 )
 
 // colorJSON carries a ui.Color as four bytes so it survives the wire without
@@ -14,13 +14,14 @@ type colorJSON struct {
 }
 
 // toColor snapshots the color's sRGB channels.
-func toColor(c ui.Color) colorJSON {
+func toColor(c s.Color) colorJSON {
 	return colorJSON{RGBA: [4]uint8{c.R, c.G, c.B, c.A}}
 }
 
 // color rebuilds a plain sRGB color from the stored channels.
-func (c colorJSON) color() ui.Color {
-	return ui.Color{R: c.RGBA[0], G: c.RGBA[1], B: c.RGBA[2], A: c.RGBA[3]}
+func (c colorJSON) color() s.Color {
+	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
+	return s.Color{R: c.RGBA[0], G: c.RGBA[1], B: c.RGBA[2], A: c.RGBA[3]}
 }
 
 // portJSON mirrors Port; Kind and Side travel as their integer values.

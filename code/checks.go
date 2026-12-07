@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type ChecksOptions struct {
 }
 
 // Checks lists CI checks with spinners, results and run times.
-func Checks(c *ui.Context, label string, checks []Check, o ChecksOptions) ui.Element {
+func Checks(label string, checks []Check, o ChecksOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(checks) == 0 {
 		panic(fmt.Sprintf("code: Checks %q needs a label and checks", label))
 	}
@@ -30,31 +32,41 @@ func Checks(c *ui.Context, label string, checks []Check, o ChecksOptions) ui.Ele
 	def(&o.Passing, "%d of %d passing")
 	def(&o.Running, "Running…")
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleList).Label(label)
+	root := kit.Card().FillWidth().Role(ui.RoleList).Label(label)
 	root.Children(func() {
-		kit.CardHead(c, "shield-check", label, func() { checkTally(c, checks, o.Passing) })
-		ui.Column(c).FillWidth().Padding(t.Space(1)).Children(func() {
+		kit.CardHead("shield-check", label, func() { checkTally(checks, o.Passing) })
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1))).Children(func() {
 			for i, k := range checks {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(k.Name)
-				row := ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius).
+				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).
 					Role(ui.RoleListItem).Label(k.Name)
-				row.Background(row.AnimateColor("bg", t.Danger.Alpha(0.06*unit(k.State == CheckFail)), ui.Snappy))
-				kit.Stagger(c, root, row, i).Children(func() {
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				row.Background(row.AnimateColor("bg", s.Palette.Danger.Alpha(0.06*unit(k.State == CheckFail)), ui.Snappy))
+				kit.Stagger(root, row, i).Children(func() {
+					// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 					switch k.State {
 					case CheckPending:
-						e := ui.Icon(c, iconSpin).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Warning)
+						e := ui.Icon(iconSpin).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Warning))
+						// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+						// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 						e.Rotate(e.Loop("spin", 1200*time.Millisecond, ui.Linear) * 360)
 					case CheckPass:
-						ui.Icon(c, iconCheckCircle).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Success).ContentTransition(ui.ContentTransition{})
+						ui.Icon(iconCheckCircle).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Success)).ContentTransition(ui.ContentTransition{})
 					case CheckFail:
-						ui.Icon(c, iconXCircle).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Danger).ContentTransition(ui.ContentTransition{})
+						ui.Icon(iconXCircle).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Danger)).ContentTransition(ui.ContentTransition{})
 					}
-					ui.Text(c, k.Name).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(k.Name).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					when := o.Running
 					if k.State != CheckPending {
 						when = took(k.Duration)
 					}
-					kit.Numeric(c, when).FontSize(t.Rem(0.75)).TextColor(t.TextMuted).Shrink(0).ContentTransition(ui.ContentTransition{})
+					kit.Numeric(when).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted).Shrink(0).ContentTransition(ui.ContentTransition{})
 				})
 			}
 		})

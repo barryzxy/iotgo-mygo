@@ -3,11 +3,12 @@ package input
 import (
 	"testing"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // strokes lists border rows down the column x.
-func strokes(tt *ui.Tester, x int, border ui.Color) []int {
+func strokes(tt *ui.Tester, x int, border style.Color) []int {
 	img := tt.Image()
 	var ys []int
 	on := false
@@ -26,23 +27,24 @@ func TestFieldsDrawOneFrame(t *testing.T) {
 	var f float64
 	var locked bool
 	fields := map[string]func(c *ui.Context){
-		"SearchField":     func(c *ui.Context) { SearchField(c, &s, SearchFieldOptions{}) },
-		"ClearableField":  func(c *ui.Context) { ClearableField(c, "Name", &s, ClearableFieldOptions{}) },
-		"CardNumberField": func(c *ui.Context) { CardNumberField(c, &s, CardNumberFieldOptions{}) },
-		"AdornedField":    func(c *ui.Context) { AdornedField(c, "Price", &s, nil, nil, AdornedFieldOptions{}) },
-		"PasswordField":   func(c *ui.Context) { PasswordField(c, "Password", &s, PasswordFieldOptions{}) },
-		"FileNameField":   func(c *ui.Context) { FileNameField(c, "File", &s, "txt", FileNameFieldOptions{}) },
-		"PercentField":    func(c *ui.Context) { PercentField(c, "Rate", &f) },
-		"PhoneField":      func(c *ui.Context) { PhoneField(c, "Phone", &s, PhoneFieldOptions{}) },
-		"SlugField":       func(c *ui.Context) { SlugField(c, "Title", &s, &locked, SlugFieldOptions{}) },
-		"URLField":        func(c *ui.Context) { URLField(c, "Site", &s, URLFieldOptions{}) },
+		"SearchField":     func() { SearchField(&s, SearchFieldOptions{}) },
+		"ClearableField":  func() { ClearableField("Name", &s, ClearableFieldOptions{}) },
+		"CardNumberField": func() { CardNumberField(&s, CardNumberFieldOptions{}) },
+		"AdornedField":    func() { AdornedField("Price", &s, nil, nil, AdornedFieldOptions{}) },
+		"PasswordField":   func() { PasswordField("Password", &s, PasswordFieldOptions{}) },
+		"FileNameField":   func() { FileNameField("File", &s, "txt", FileNameFieldOptions{}) },
+		"PercentField":    func() { PercentField("Rate", &f) },
+		"PhoneField":      func() { PhoneField("Phone", &s, PhoneFieldOptions{}) },
+		"SlugField":       func() { SlugField("Title", &s, &locked, SlugFieldOptions{}) },
+		"URLField":        func() { URLField("Site", &s, URLFieldOptions{}) },
 	}
 	for name, field := range fields {
 		s, f, locked = "", 0, false
 		var th *ui.Theme
-		tt := ui.NewTester(func(c *ui.Context) {
+		tt := ui.NewTester(func() {
+			c := ui.Current()
 			th = c.Theme()
-			ui.Column(c).Width(400).Padding(10).Children(func() { field(c) })
+			ui.Column().Style(style.Width(400), style.Padding(10)).Children(func() { field() })
 		}, 420, 160)
 		tt.Frame()
 		ys := strokes(tt, 240, th.Border)

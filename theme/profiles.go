@@ -3,12 +3,12 @@
 // 色值携带，交给调用方喂给 tonal.Scheme），因此保持在 tier0。
 package theme
 
-import "github.com/egoist/mygo/ui"
+import s "github.com/egoist/mygo/style"
 
 // Profile 是一套命名的外观预设。Accent 只作色值携带，Density/Material 走语言层。
 type Profile struct {
 	Name           string
-	Accent         ui.Color
+	Accent         s.Color
 	Radius         float32
 	FontSize       float32
 	Sans           string
@@ -19,11 +19,11 @@ type Profile struct {
 
 // profiles 是内置主题档，每套突出一个不同的轴向。
 var profiles = []Profile{
-	{Name: "default", Accent: ui.RGB(79, 70, 229), Radius: 6},
-	{Name: "compact", Accent: ui.RGB(79, 70, 229), Radius: 6, ThinScrollbars: true, Density: DensityCompact},
-	{Name: "roomy", Accent: ui.RGB(37, 99, 235), Radius: 10, Density: DensityRoomy},
-	{Name: "flat", Accent: ui.RGB(13, 148, 136), Radius: 4, Material: MaterialFlat},
-	{Name: "rounded", Accent: ui.RGB(124, 58, 237), Radius: 14, Material: MaterialElevated},
+	{Name: "default", Accent: s.RGB(79, 70, 229), Radius: 6},
+	{Name: "compact", Accent: s.RGB(79, 70, 229), Radius: 6, ThinScrollbars: true, Density: DensityCompact},
+	{Name: "roomy", Accent: s.RGB(37, 99, 235), Radius: 10, Density: DensityRoomy},
+	{Name: "flat", Accent: s.RGB(13, 148, 136), Radius: 4, Material: MaterialFlat},
+	{Name: "rounded", Accent: s.RGB(124, 58, 237), Radius: 14, Material: MaterialElevated},
 }
 
 // Profiles 返回内置主题档，按展示顺序；返回副本防外部改写。

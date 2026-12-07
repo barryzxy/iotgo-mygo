@@ -15,7 +15,7 @@ type MentionMenuOptions struct {
 }
 
 // MentionMenu pops people matching query under the caller's field.
-func MentionMenu(c *ui.Context, label string, field ui.Element, query string, people []string, chosen *int, open *bool, o MentionMenuOptions) ui.Element {
+func MentionMenu(label string, field ui.Element, query string, people []string, chosen *int, open *bool, o MentionMenuOptions) ui.Element {
 	if label == "" || len(people) == 0 || chosen == nil || open == nil || *chosen < -1 || *chosen >= len(people) {
 		panic(fmt.Sprintf("overlay: MentionMenu %q needs people, a choice or -1, and open", label))
 	}
@@ -25,8 +25,8 @@ func MentionMenu(c *ui.Context, label string, field ui.Element, query string, pe
 		}
 	}
 	def(&o.Empty, "No one found")
-	root := ui.Box(c)
-	suggest(c, root, field, label, query, len(people), func(i int) string { return people[i] }, func(int) string { return "user" }, open,
+	root := ui.Box()
+	suggest(root, field, label, query, len(people), func(i int) string { return people[i] }, func(int) string { return "user" }, open,
 		func(i int) {
 			*chosen, *open = i, false
 			root.SetChanged()

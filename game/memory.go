@@ -8,6 +8,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type MemoryOptions struct {
 }
 
 // Memory turns cards to find pairs; cues Swipe, Success.
-func Memory(c *ui.Context, faces []string, matched *[]bool, o MemoryOptions) ui.Element {
+func Memory(faces []string, matched *[]bool, o MemoryOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Moves, "%d moves")
 	if matched == nil || len(faces) < 4 || len(faces)%2 == 1 || len(*matched) != len(faces) || o.Columns < 0 ||
 		o.Turns != nil && *o.Turns < 0 {
@@ -46,7 +48,10 @@ func Memory(c *ui.Context, faces []string, matched *[]bool, o MemoryOptions) ui.
 		o.Columns = 4
 	}
 	t := c.Theme()
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	open := ui.Local(root, "open", func() []int { return nil })
 	moves := ui.Local(root, "moves", func() int { return 0 })
 	shut := ui.Local(root, "shut", func() time.Time { return time.Time{} })
@@ -55,6 +60,8 @@ func Memory(c *ui.Context, faces []string, matched *[]bool, o MemoryOptions) ui.
 		*open = nil
 	}
 	if len(*open) == 2 {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
+		// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md
 		c.After(shut.Sub(now))
 	}
 	done := true
@@ -62,17 +69,22 @@ func Memory(c *ui.Context, faces []string, matched *[]bool, o MemoryOptions) ui.
 		done = done && m
 	}
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			glyph(c, "brain", 16).TextColor(t.Accent)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+			glyph("brain", 16).Style(s.TextColor(s.Palette.Accent))
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(done)
 			if done {
-				kit.Arrive(kit.Chip(c, fmt.Sprintf(o.Done, *moves), t.Success), ui.Pose{Scale: 0.7, Fade: 1}, 0)
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(kit.Chip(fmt.Sprintf(o.Done, *moves), s.Palette.Success), s.Transform{Scale: 0.7}, 0)
 			} else {
-				kit.Numeric(c, fmt.Sprintf(o.Moves, *moves)).FontSize(t.Rem(0.8)).Bold().Shrink(0).
+				kit.Numeric(fmt.Sprintf(o.Moves, *moves)).FontSize(t.Rem(0.8)).Bold().Shrink(0).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			}
 		})
-		grid := ui.Grid(c).Columns(o.Columns).FillWidth().Gap(t.Space(2))
+		// TODO(mygo 1.0): .Columns(o.Columns) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Columns(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		grid := ui.Box().Style(s.Columns(s.Repeat(o.Columns, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2)))
 		grid.Children(func() {
 			for i, f := range faces {
 				up := (*matched)[i] || slices.Contains(*open, i)
@@ -81,25 +93,28 @@ func Memory(c *ui.Context, faces []string, matched *[]bool, o MemoryOptions) ui.
 					label = f
 				}
 				c.Key(i)
-				b := kit.Press(ui.ButtonBase(c).Label(label).AspectRatio(0.8).Radius(t.Radius).Disabled((*matched)[i]))
-				ink := t.Accent
+				b := kit.Press(ui.ButtonBase().Label(label).Style(s.AspectRatio(0.8), s.Radius(t.Radius)).Disabled((*matched)[i]))
+				ink := s.Palette.Accent
 				if (*matched)[i] {
-					ink = t.Success
+					ink = s.Palette.Success
 				}
 				b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.Background, unit(up)), ui.Snappy))
 				b.Border(1, b.AnimateColor("line", t.Accent.Mix(ink, unit(up)), ui.Snappy))
-				kit.Stagger(c, grid, b, i).Children(func() {
+				kit.Stagger(grid, b, i).Children(func() {
 					c.Key(up)
-					content := ui.Box(c).FillWidth().FillHeight().Center()
+					content := ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center))
 					content.Children(func() {
 						if up {
-							glyph(c, f, 24).TextColor(ink)
+							glyph(f, 24).Style(s.TextColor(ink))
 						} else {
-							glyph(c, "sparkles", 16).TextColor(t.AccentText.Alpha(0.6))
+							// TODO(mygo 1.0): .TextColor(s.Palette.AccentText.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							glyph("sparkles", 16).Style(s.TextColor(s.Palette.AccentText.Alpha(0.6)))
 						}
 					})
 					// The face swaps edge-on, like a turned card.
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 					k := content.Keyframes("turn", []ui.Keyframe{{Value: 0}, {At: 220 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 					content.Scale(max(0.05, k), 1)
 				})
 				if b.Clicked() && !up && len(*open) < 2 && !(*matched)[i] {

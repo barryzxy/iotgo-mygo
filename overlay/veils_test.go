@@ -9,16 +9,17 @@ import (
 )
 
 // pressable is a button counting its clicks into hits.
-func pressable(c *ui.Context, label string, hits *int) {
-	if ui.ButtonBase(c).Label(label).Size(120, 40).Clicked() {
+func pressable(label string, hits *int) {
+	// TODO(mygo 1.0): this handler changes *hits, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	ui.ButtonBase().Label(label).Size(120, 40).OnClick(func() {
 		*hits++
-	}
+	})
 }
 
 func TestBusyVeil(t *testing.T) {
 	busy, hits := false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		BusyVeil(c, busy, "Saving", func() { pressable(c, "Edit", &hits) })
+	tt := ui.NewTester(func() {
+		BusyVeil(busy, "Saving", func() { pressable("Edit", &hits) })
 	}, 400, 300)
 	click(t, tt, "Edit")
 	if hits != 1 || tt.HasText("Saving") {
@@ -46,14 +47,16 @@ func TestBusyVeil(t *testing.T) {
 	if _, ok := tt.Find("Saving"); ok {
 		t.Errorf("veil stayed: %q", tt.Texts())
 	}
-	panics(t, "no message", func() { render(func(c *ui.Context) { BusyVeil(c, true, "", func() {}) }) })
+	panics(t, "no message", func() { render(func() { BusyVeil(true, "", func() {}) }) })
 }
 
 func TestDropOverlay(t *testing.T) {
 	var files, got []string
 	over, changed := false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if dropOverlay(c, ui.Box(c), &files, DropOverlayOptions{}, func() { ui.Text(c, "Inbox") }, over, got).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if dropOverlay(ui.Box(), &files, DropOverlayOptions{}, func() { ui.Text("Inbox") }, over, got).Changed() {
 			changed++
 		}
 		got = nil
@@ -74,14 +77,15 @@ func TestDropOverlay(t *testing.T) {
 	}
 	cues(t, before, sound.Drop)
 	settles(t, tt, "veil gone")
-	render(func(c *ui.Context) { DropOverlay(c, &files, DropOverlayOptions{}, func() {}) })
-	panics(t, "no files", func() { render(func(c *ui.Context) { DropOverlay(c, nil, DropOverlayOptions{}, func() {}) }) })
+	render(func() { DropOverlay(&files, DropOverlayOptions{}, func() {}) })
+	panics(t, "no files", func() { render(func() { DropOverlay(nil, DropOverlayOptions{}, func() {}) }) })
 }
 
 func TestLockOverlay(t *testing.T) {
 	locked, hits, changed := true, 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if LockOverlay(c, "Vault", &locked, LockOverlayOptions{Text: "Unlock to see notes."}, func() { pressable(c, "Edit", &hits) }).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if LockOverlay("Vault", &locked, LockOverlayOptions{Text: "Unlock to see notes."}, func() { pressable("Edit", &hits) }).Changed() {
 			changed++
 		}
 	}, 400, 400)
@@ -113,8 +117,8 @@ func TestLockOverlay(t *testing.T) {
 
 func TestPaywall(t *testing.T) {
 	hits, upgrades := 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if _, up := Paywall(c, "Go Pro", "Charts need Pro.", PaywallOptions{}, func() { pressable(c, "Chart", &hits) }); up.Clicked() {
+	tt := ui.NewTester(func() {
+		if _, up := Paywall("Go Pro", "Charts need Pro.", PaywallOptions{}, func() { pressable("Chart", &hits) }); up.Clicked() {
 			upgrades++
 		}
 	}, 400, 400)
@@ -130,7 +134,7 @@ func TestPaywall(t *testing.T) {
 		t.Errorf("hits %d, upgrades %d", hits, upgrades)
 	}
 	cues(t, before, sound.Open)
-	panics(t, "no title", func() { render(func(c *ui.Context) { Paywall(c, "", "", PaywallOptions{}, func() {}) }) })
+	panics(t, "no title", func() { render(func() { Paywall("", "", PaywallOptions{}, func() {}) }) })
 }
 
 func TestEmojiPicker(t *testing.T) {
@@ -139,8 +143,9 @@ func TestEmojiPicker(t *testing.T) {
 		{"Animals", []Emoji{{"🐶", "dog"}, {"🐱", "cat"}}},
 	}
 	chosen, changed := "", 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if EmojiPicker(c, "Emoji", groups, &chosen, EmojiPickerOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if EmojiPicker("Emoji", groups, &chosen, EmojiPickerOptions{}).Changed() {
 			changed++
 		}
 	}, 400, 400)
@@ -166,9 +171,9 @@ func TestEmojiPicker(t *testing.T) {
 		t.Errorf("no matches: %q", tt.Texts())
 	}
 	panics(t, "twin names", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			s := ""
-			EmojiPicker(c, "x", []EmojiGroup{{"A", []Emoji{{"🐶", "dog"}}}, {"B", []Emoji{{"🐕", "dog"}}}}, &s, EmojiPickerOptions{})
+			EmojiPicker("x", []EmojiGroup{{"A", []Emoji{{"🐶", "dog"}}}, {"B", []Emoji{{"🐕", "dog"}}}}, &s, EmojiPickerOptions{})
 		})
 	})
 }

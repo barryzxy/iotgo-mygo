@@ -6,40 +6,48 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Combobox is a styled combobox with a scaling popup.
-func Combobox(c *ui.Context, label string, selected *string, options []string) ui.Element {
+func Combobox(label string, selected *string, options []string) ui.Element {
+	c := ui.Current()
 	if selected == nil || !slices.Contains(options, *selected) {
 		panic("input: Combobox needs a selected option")
 	}
 	t := c.Theme()
-	root := ui.Box(c).FillWidth()
+	root := ui.Box().Style(s.Width(s.Fill))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	text := ui.Local(root, "text", func() string { return *selected })
 	return root.Children(func() {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("combo")
-		combo := ui.ComboboxBase(c, text)
+		combo := ui.ComboboxBase(text)
 		combo.Input.FillWidth().Label(label).Placeholder(label).Padding(t.Space(2), t.Space(3)).Radius(t.Radius).
-			Background(t.Background).Border(1, t.Border)
+			Background(s.Palette.Background).Border(1, s.Palette.Border)
 		if !combo.Input.Focused() && *text != *selected {
 			*text = *selected
 		}
 		combo.Popup(func(panel ui.Element) {
-			panel.Padding(t.Space(1)).Radius(t.Radius).Background(t.Background).Border(1, t.Border)
-			kit.Arrive(panel, ui.Pose{Scale: 0.96, Fade: 1}, 0)
+			panel.Padding(t.Space(1)).Radius(t.Radius).Background(s.Palette.Background).Border(1, s.Palette.Border)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(panel, s.Transform{Scale: 0.96}, 0)
 			shown := options
 			if combo.Filtering() {
 				shown = matchingOptions(options, *text)
 			}
 			for _, option := range shown {
+				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 				item := combo.Item(option).Padding(t.Space(2), t.Space(3)).Radius(t.Radius - t.Space(0.5))
 				if item.Highlighted() {
-					item.Background(t.Accent).TextColor(t.AccentText)
+					item.Background(s.Palette.Accent).TextColor(s.Palette.AccentText)
 				}
-				item.Children(func() { ui.Text(c, option) })
+				item.Children(func() { ui.Text(option) })
 			}
 		})
+		// TODO(mygo 1.0): .Chosen is not in 1.0: see docs/ui/migration.md
 		if chosen, ok := combo.Chosen(); ok {
 			*selected = chosen
 			*text = chosen

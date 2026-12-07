@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -32,10 +33,11 @@ func TestButtonClicks(t *testing.T) {
 	}
 	for _, tc := range cases {
 		clicks := 0
-		tt := ui.NewTester(func(c *ui.Context) {
-			if Button(c, "Go", ButtonOptions{Variant: tc.give}).Clicked() {
+		tt := ui.NewTester(func() {
+			// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			Button("Go", ButtonOptions{Variant: tc.give}).OnClick(func() {
 				clicks++
-			}
+			})
 		}, 300, 200)
 		before := baseline()
 		if err := tt.Click("Go"); err != nil {
@@ -50,12 +52,12 @@ func TestButtonClicks(t *testing.T) {
 // TestButtonShapes checks stretch, tight padding and blocked clicks.
 func TestButtonShapes(t *testing.T) {
 	widths := map[string]float32{}
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Width(240).Children(func() {
-			widths["plain"] = Button(c, "Continue", ButtonOptions{}).LayoutBounds().W
-			widths["dense"] = Button(c, "Continue", ButtonOptions{Dense: true}).LayoutBounds().W
-			widths["full"] = Button(c, "Continue", ButtonOptions{Full: true}).LayoutBounds().W
-			widths["icon"] = Button(c, "Continue", ButtonOptions{Icon: "save"}).LayoutBounds().W
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Width(240)).Children(func() {
+			widths["plain"] = Button("Continue", ButtonOptions{}).LayoutBounds().W
+			widths["dense"] = Button("Continue", ButtonOptions{Dense: true}).LayoutBounds().W
+			widths["full"] = Button("Continue", ButtonOptions{Full: true}).LayoutBounds().W
+			widths["icon"] = Button("Continue", ButtonOptions{Icon: "save"}).LayoutBounds().W
 		})
 	}, 300, 200)
 	tt.Frame()
@@ -70,17 +72,18 @@ func TestButtonShapes(t *testing.T) {
 		t.Errorf("icon %v did not widen plain %v", widths["icon"], widths["plain"])
 	}
 	panics(t, "unknown icon", func() {
-		ui.Render(func(c *ui.Context) { Button(c, "Go", ButtonOptions{Icon: "not-a-glyph"}) }, 200, 100, 1)
+		ui.Render(func() { Button("Go", ButtonOptions{Icon: "not-a-glyph"}) }, 200, 100, 1)
 	})
 }
 
 // TestButtonBusySwallows checks the spinner eats clicks and stops.
 func TestButtonBusySwallows(t *testing.T) {
 	busy, clicks := true, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Button(c, "Save", ButtonOptions{Busy: busy}).Clicked() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		Button("Save", ButtonOptions{Busy: busy}).OnClick(func() {
 			clicks++
-		}
+		})
 	}, 300, 200)
 	before := baseline()
 	if err := tt.Click("Save"); err != nil {
@@ -105,8 +108,8 @@ func TestButtonBusySwallows(t *testing.T) {
 
 // TestIconButtonFlatHovers proves the flat state draws hover itself.
 func TestIconButtonFlatHovers(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		IconButton(c, "Edit", "pencil", IconButtonOptions{Flat: true, Size: 28})
+	tt := ui.NewTester(func() {
+		IconButton("Edit", "pencil", IconButtonOptions{Flat: true, Size: 28})
 	}, 200, 160)
 	tt.Frame()
 	tt.Frame()
@@ -116,7 +119,7 @@ func TestIconButtonFlatHovers(t *testing.T) {
 	}
 	// 图标规范红线 1：没有无障碍名的 icon-only 按钮当场就炸，不能静默画一个哑图标。
 	panics(t, "icon button without label", func() {
-		ui.Render(func(c *ui.Context) { IconButton(c, "", "pencil", IconButtonOptions{Flat: true}) }, 60, 60, 1)
+		ui.Render(func() { IconButton("", "pencil", IconButtonOptions{Flat: true}) }, 60, 60, 1)
 	})
 	x, y := int(r.X+r.W/2), int(r.Y+r.H/2)
 	idle := tt.Image().RGBAAt(x, y)
@@ -144,8 +147,8 @@ func TestIconButtonFlatHovers(t *testing.T) {
 // TestIconButtonActive tints the chosen square.
 func TestIconButtonActive(t *testing.T) {
 	active := false
-	tt := ui.NewTester(func(c *ui.Context) {
-		IconButton(c, "Bold", "bold", IconButtonOptions{Flat: true, Active: active})
+	tt := ui.NewTester(func() {
+		IconButton("Bold", "bold", IconButtonOptions{Flat: true, Active: active})
 	}, 200, 160)
 	r := find(t, tt, "Bold")
 	x, y := int(r.X+r.W/2), int(r.Y+r.H/2)
@@ -164,9 +167,9 @@ func TestIconButtonActive(t *testing.T) {
 func TestButtonKeysKeepsTheBareKeyOnTheFace(t *testing.T) {
 	// 留出上沿的余地：出框的浮动元素会被布局翻到对面去，那不是这里要问的。
 	shoot := func(keys string) (word, caps ui.Rect) {
-		tt := ui.NewTester(func(c *ui.Context) {
-			ui.Column(c).Padding(30, 30).Children(func() {
-				Button(c, "Save", ButtonOptions{Keys: keys})
+		tt := ui.NewTester(func() {
+			ui.Column().Style(s.Padding(30, 30)).Children(func() {
+				Button("Save", ButtonOptions{Keys: keys})
 			})
 		}, 300, 200)
 		tt.Frame()
@@ -191,8 +194,8 @@ func TestButtonKeysKeepsTheBareKeyOnTheFace(t *testing.T) {
 	}
 	// 脸上的键帽是画给眼睛的。按钮在无障碍树里是一个叶子，键帽不成节点，所以按钮
 	// 自己得把它说出去，否则读屏的人只听到「Save」，不知道这个键本来就能按。
-	tt := ui.NewTester(func(c *ui.Context) {
-		Button(c, "Save", ButtonOptions{Keys: "f1"})
+	tt := ui.NewTester(func() {
+		Button("Save", ButtonOptions{Keys: "f1"})
 	}, 300, 200)
 	tt.Frame()
 	info, ok := tt.Access("Save")
@@ -207,8 +210,8 @@ func TestButtonKeysKeepsTheBareKeyOnTheFace(t *testing.T) {
 // TestButtonKeysMoveAChordOffTheFace: 组合键撑不进按钮的脸，未揭示时框内没有它，
 // 按住揭示键才浮到按钮下方。
 func TestButtonKeysMoveAChordOffTheFace(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Button(c, "Save", ButtonOptions{Keys: "mod+shift+o"})
+	tt := ui.NewTester(func() {
+		Button("Save", ButtonOptions{Keys: "mod+shift+o"})
 	}, 300, 200)
 	tt.Frame()
 	if _, ok := tt.Find("Ctrl"); ok {
@@ -231,8 +234,8 @@ func TestButtonKeysMoveAChordOffTheFace(t *testing.T) {
 // change on its own.
 func TestBusyButtonDropsItsKeycap(t *testing.T) {
 	busy := false
-	tt := ui.NewTester(func(c *ui.Context) {
-		Button(c, "Save", ButtonOptions{Keys: "f1", Busy: busy})
+	tt := ui.NewTester(func() {
+		Button("Save", ButtonOptions{Keys: "f1", Busy: busy})
 	}, 300, 200)
 	tt.Frame()
 	if _, ok := tt.Find("F1"); !ok {
@@ -251,8 +254,8 @@ func TestBusyButtonDropsItsKeycap(t *testing.T) {
 // to be findable, so it floats out while the reveal key is held.
 func TestIconButtonKeysKeepTheSquare(t *testing.T) {
 	keys := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		IconButton(c, "Save", "save", IconButtonOptions{Keys: keys})
+	tt := ui.NewTester(func() {
+		IconButton("Save", "save", IconButtonOptions{Keys: keys})
 	}, 200, 160)
 	tt.Frame()
 	plain := find(t, tt, "Save")

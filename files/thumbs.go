@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ import (
 type ThumbsOptions struct{ Zoom string }
 
 // Thumbs shows tiles sized by a zoom slider; cue Tick.
-func Thumbs(c *ui.Context, label string, list []FileItem, zoom *float64, selected *int, o ThumbsOptions) ui.Element {
+func Thumbs(label string, list []FileItem, zoom *float64, selected *int, o ThumbsOptions) ui.Element {
+	c := ui.Current()
 	validFiles("Thumbs", label, list)
 	unique("Thumbs", label, list)
 	if zoom == nil || selected == nil || !(*zoom >= 0.5 && *zoom <= 2) || math.IsInf(*zoom, 0) || *selected < -1 || *selected >= len(list) {
@@ -23,32 +25,40 @@ func Thumbs(c *ui.Context, label string, list []FileItem, zoom *float64, selecte
 	}
 	def(&o.Zoom, "Zoom")
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup).Label(label)
+	root := kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
-		kit.CardHead(c, "images", label, func() {
-			ui.Row(c).Width(t.Space(40)).Shrink(0).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, icon.Must("zoom-out")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
-				s := ui.Slider(c, zoom, 0.5, 2).Label(o.Zoom).Grow(1)
+		kit.CardHead("images", label, func() {
+			// TODO(mygo 1.0): .Width(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(style.Width(t.Space(40)), style.NoShrink(true), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
+				ui.Icon(icon.Must("zoom-out")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(style.NoShrink(true), style.TextColor(style.Palette.TextMuted))
+				s := ui.Slider(zoom, 0.5, 2).Label(o.Zoom).Style(style.Grow(1))
 				if kit.Changed(s, sound.Tick) {
 					root.SetChanged()
 					kit.Log("Thumbs", "zoom", "value", *zoom)
 				}
-				ui.Icon(c, icon.Must("zoom-in")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
+				ui.Icon(icon.Must("zoom-in")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(style.NoShrink(true), style.TextColor(style.Palette.TextMuted))
 			})
 		})
 		side := root.AnimateTo("side", t.Space(24)*float32(*zoom), ui.Snappy)
-		ui.Row(c).FillWidth().Wrap().Gap(t.Space(2)).Padding(t.Space(3)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Wrap(true), style.Gap(t.Space(2)), style.Padding(t.Space(3))).Children(func() {
 			for i, f := range list {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(fileKey(f))
 				on := i == *selected
-				tile := kit.Press(ui.ButtonBase(c).Label(f.Name).Column().Gap(t.Space(1.5)).AlignItems(ui.Center).Width(side).
-					Padding(t.Space(2)).Radius(t.Radius).Checked(on))
-				kit.Stagger(c, root, tile, i)
-				tile.Background(tile.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(tile.Hovered())).Mix(t.Accent.Alpha(0.1), unit(on)), ui.Snappy))
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Width(side) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				tile := kit.Press(ui.ButtonBase().Label(f.Name).Style(style.Direction(style.Vertical), style.Gap(t.Space(1.5)), style.Align(style.Center), style.Width(side), style.Padding(t.Space(2)), style.Radius(t.Radius)).Checked(on))
+				kit.Stagger(root, tile, i)
+				tile.Background(tile.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(tile.Hovered())).Mix(style.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
 				tile.Border(1, tile.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
 				tile.Children(func() {
-					fileTile(c, f, side*0.55)
-					ui.Text(c, f.Name).FontSize(t.Rem(0.75)).Bold().TextAlign(ui.Center).FillWidth().SingleLine()
+					fileTile(f, side*0.55)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(f.Name).Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.TextAlign(style.Center), style.Width(style.Fill), style.SingleLine(true))
 				})
 				if tile.Clicked() && !on {
 					*selected = i

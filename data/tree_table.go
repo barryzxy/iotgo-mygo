@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,8 +31,10 @@ type shownRow struct {
 	path  string
 }
 
+// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 // TreeTable is an outline table; paths join with "/".
-func TreeTable(c *ui.Context, label string, cols []Column, rows []TreeRow, open *ui.Selection[string], o TreeTableOptions) ui.Element {
+func TreeTable(label string, cols []Column, rows []TreeRow, open *ui.Selection[string], o TreeTableOptions) ui.Element {
+	c := ui.Current()
 	columns("TreeTable", label, cols)
 	if open == nil {
 		panic(fmt.Sprintf("data: TreeTable %q needs open rows", label))
@@ -60,26 +63,29 @@ func TreeTable(c *ui.Context, label string, cols []Column, rows []TreeRow, open 
 		}
 	}
 	walk(rows, 0, "")
-	root := frame(c, label)
+	root := frame(label)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.Local(root, "list", func() ui.ListState { return ui.ListState{} })
 	list.Key = func(i int) any { return shown[i].path }
 	root.Children(func() {
-		head(c, root, "TreeTable", cols, nil, nil)
-		body(c, root, list, len(shown), o.Height, func(i int) {
+		head(root, "TreeTable", cols, nil, nil)
+		body(root, list, len(shown), o.Height, func(i int) {
 			s := shown[i]
-			line(c, hovered(c, false), cols, nil, func(col int) {
+			line(hovered(false), cols, nil, func(col int) {
 				if col > 0 {
-					ui.Text(c, s.row.Cells[col]).SingleLine()
+					ui.Text(s.row.Cells[col]).Style(style.SingleLine(true))
 					return
 				}
-				ui.Box(c).Width(t.Space(4) * float32(s.depth)).Shrink(0)
+				// TODO(mygo 1.0): .Width(t.Space(4) * float32(s.depth)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Style(style.Width(t.Space(4)*float32(s.depth)), style.NoShrink(true))
 				if len(s.row.Children) == 0 {
-					ui.Box(c).Width(t.Space(6)).Shrink(0)
+					// TODO(mygo 1.0): .Width(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Box().Style(style.Width(t.Space(6)), style.NoShrink(true))
 				} else {
 					on := open.Has(s.path)
-					b := kit.Press(ui.ButtonBase(c).Label(fmt.Sprintf(o.Expand, s.row.Cells[0])).Size(t.Space(6), t.Space(6)).Shrink(0).
-						Center().Radius(t.Radius)).Expanded(on)
-					b.Children(func() { chevron(c, on) })
+					b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Expand, s.row.Cells[0])).Size(t.Space(6), t.Space(6)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius))).Expanded(on)
+					b.Children(func() { chevron(on) })
 					if b.Clicked() {
 						toggle(open, s.path)
 						root.SetChanged()
@@ -87,7 +93,7 @@ func TreeTable(c *ui.Context, label string, cols []Column, rows []TreeRow, open 
 						kit.Log("TreeTable", "toggled", "depth", s.depth, "open", !on)
 					}
 				}
-				ui.Text(c, s.row.Cells[0]).SingleLine()
+				ui.Text(s.row.Cells[0]).Style(style.SingleLine(true))
 			})
 		})
 	})

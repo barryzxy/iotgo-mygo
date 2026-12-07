@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -19,7 +20,8 @@ type ViolinOptions struct {
 }
 
 // Violin mirrors each group's density.
-func Violin(c *ui.Context, label string, groups []Group, at *int, o ViolinOptions) ui.Element {
+func Violin(label string, groups []Group, at *int, o ViolinOptions) ui.Element {
+	c := ui.Current()
 	names, all := sample("Violin", label, groups)
 	chosen("Violin", label, at, len(groups))
 	def(&o.Format, "%g")
@@ -59,10 +61,11 @@ func Violin(c *ui.Context, label string, groups []Group, at *int, o ViolinOption
 	describe := func(i int) string {
 		return fmt.Sprintf(o.Tip, names[i], fmt.Sprintf(o.Format, meds[i]), len(groups[i].Values))
 	}
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(s.Width(s.Fill))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	hover := ui.Local(root, "hover", func() int { return -1 })
 	return root.Children(func() {
-		plot(c, label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
 			g := grow(area)
 			shown := make([][]float64, len(dens))
 			for i, ds := range dens {
@@ -93,10 +96,10 @@ func Violin(c *ui.Context, label string, groups []Group, at *int, o ViolinOption
 					}
 					p.FillPath(&path, ink.Alpha(0.7))
 					med := mc.Y(r, y.At(mids[i]))
-					p.Line(mid-half/3, med, mid+half/3, med, 2, t.Background)
+					p.Line(mid-half/3, med, mid+half/3, med, 2, s.Palette.Background)
 				}
 			}))
-			follow(c, root, area, at, hover, xs, 1, describe, "Violin")
+			follow(root, area, at, hover, xs, 1, describe, "Violin")
 		})
 	})
 }

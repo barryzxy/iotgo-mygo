@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type DeliveryOption struct {
 type DeliveryOptions struct{ Free string }
 
 // Delivery picks a speed from priced radio cards; cue Select.
-func Delivery(c *ui.Context, label string, choices []DeliveryOption, currency string, selected *int, o DeliveryOptions) ui.Element {
+func Delivery(label string, choices []DeliveryOption, currency string, selected *int, o DeliveryOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(choices) == 0 || currency == "" || selected == nil || *selected < 0 || *selected >= len(choices) {
 		panic(fmt.Sprintf("shop: Delivery %q needs choices, a currency and a selection", label))
 	}
@@ -32,28 +34,34 @@ func Delivery(c *ui.Context, label string, choices []DeliveryOption, currency st
 	}
 	def(&o.Free, "Free")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(2)).FocusGroup(ui.Vertical).Role(ui.RoleRadioGroup).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).FocusGroup(ui.Vertical).Role(ui.RoleRadioGroup).Label(label)
 	root.Children(func() {
 		for i, ch := range choices {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(ch.Name)
 			on := i == *selected
-			b := kit.Press(ui.ButtonBase(c).Label(ch.Name).Row().FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).
-				Padding(t.Space(3)).Radius(t.Radius).Checked(on))
-			b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent.Alpha(0.08), unit(on)), ui.Snappy))
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(ch.Name).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3)), s.Radius(t.Radius)).Checked(on))
+			b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.08), unit(on)), ui.Snappy))
 			b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
-			kit.Stagger(c, root, b, i).Children(func() {
-				radio(c, on)
-				ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-					ui.Text(c, ch.Name).Bold().FillWidth().SingleLine()
-					ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).TextColor(t.TextMuted).Children(func() {
-						ui.Icon(c, icon.Must("truck")).Size(12, 12)
-						ui.Text(c, ch.Date).FontSize(t.Rem(0.75)).Shrink(0)
+			kit.Stagger(root, b, i).Children(func() {
+				radio(on)
+				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+					ui.Text(ch.Name).Style(s.FontWeight(s.Bold), s.Width(s.Fill), s.SingleLine(true))
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
+						ui.Icon(icon.Must("truck")).Size(12, 12)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(ch.Date).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 					})
 				})
 				if ch.Price == 0 {
-					kit.Chip(c, o.Free, t.Success)
+					kit.Chip(o.Free, s.Palette.Success)
 				} else {
-					money(c, ch.Price, currency).Bold().Shrink(0)
+					money(ch.Price, currency).Style(s.FontWeight(s.Bold), s.NoShrink(true))
 				}
 			})
 			if b.Clicked() && !on {

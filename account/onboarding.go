@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type Step struct {
 type OnboardingOptions struct{ Title, Count, Finished string }
 
 // Onboarding is a getting-started checklist; cue Toggle.
-func Onboarding(c *ui.Context, steps *[]Step, o OnboardingOptions) ui.Element {
+func Onboarding(steps *[]Step, o OnboardingOptions) ui.Element {
+	c := ui.Current()
 	if steps == nil || len(*steps) == 0 {
 		panic("account: Onboarding needs steps")
 	}
@@ -38,43 +40,59 @@ func Onboarding(c *ui.Context, steps *[]Step, o OnboardingOptions) ui.Element {
 	def(&o.Count, "%d of %d done")
 	def(&o.Finished, "You're all set")
 	t := c.Theme()
-	root := card(c).Role(ui.RoleList)
+	root := card().Role(ui.RoleList)
 	root.Children(func() {
-		ui.Column(c).FillWidth().Gap(t.Space(2.5)).Padding(t.Space(4), t.Space(4), t.Space(2), t.Space(4)).Children(func() {
-			ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-				tile(c, "rocket", t.Accent, t.Space(10))
-				ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-					ui.Text(c, o.Title).FontSize(t.Rem(1.02)).Bold().Wrap().FillWidth()
-					kit.Numeric(c, fmt.Sprintf(o.Count, done, len(*steps))).FontSize(t.Rem(0.78)).TextColor(t.TextMuted)
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Padding(t.Space(4), t.Space(4), t.Space(2), t.Space(4))).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(func() {
+				tile("rocket", style.Palette.Accent, t.Space(10))
+				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(1.02)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(o.Title).Style(style.FontSize(t.Rem(1.02)), style.FontWeight(style.Bold), style.Width(style.Fill))
+					kit.Numeric(fmt.Sprintf(o.Count, done, len(*steps))).FontSize(t.Rem(0.78)).TextColor(style.Palette.TextMuted)
 				})
 			})
-			ink := t.Accent
+			ink := style.Palette.Accent
 			if done == len(*steps) {
-				ink = t.Success
+				ink = style.Palette.Success
 			}
-			meter(c, float32(done)/float32(len(*steps)), ink)
+			meter(float32(done)/float32(len(*steps)), ink)
 			if done == len(*steps) {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key("finished")
-				note(c, "party-popper", o.Finished, t.Success)
+				note("party-popper", o.Finished, style.Palette.Success)
 			}
 		})
-		list := ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(t.Space(1.5))
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(0.5)), style.Padding(t.Space(1.5)))
 		list.Children(func() {
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, s := range *steps {
 				c.Key(s.ID)
-				b := kit.Press(ui.ButtonBase(c).Label(s.Title).FillWidth().Padding(t.Space(2)).Radius(t.Radius).Checked(s.Done))
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(s.Title).Style(style.Width(style.Fill), style.Padding(t.Space(2)), style.Radius(t.Radius)).Checked(s.Done))
 				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
-				kit.Stagger(c, list, b, i).Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Start).Children(func() {
-						tick(c, s.Done, b.Hovered())
-						ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-							title := ui.Text(c, s.Title).FontSize(t.Rem(0.85)).Bold().Wrap().FillWidth()
+				kit.Stagger(list, b, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Start)).Children(func() {
+						tick(s.Done, b.Hovered())
+						// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							title := ui.Text(s.Title).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.Width(style.Fill))
+							// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+							// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 							title.TextColor(title.AnimateColor("ink", t.Text.Mix(t.TextMuted, unit(s.Done)), ui.Snappy))
 							if s.Done {
+								// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
 								title.Strikethrough()
 							}
 							if s.Detail != "" {
-								kit.Muted(c, s.Detail).FontSize(t.Rem(0.75)).Wrap().FillWidth()
+								kit.Muted(s.Detail).FontSize(t.Rem(0.75)).Wrap().FillWidth()
 							}
 						})
 					})

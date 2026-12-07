@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,8 @@ type StudyStreakOptions struct {
 }
 
 // StudyStreak shows a week of study days against a goal.
-func StudyStreak(c *ui.Context, days []StudyDay, streak int, o StudyStreakOptions) ui.Element {
+func StudyStreak(days []StudyDay, streak int, o StudyStreakOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Study streak")
 	if len(days) == 0 || len(days) > 7 || streak < 0 || o.Goal < 0 {
 		panic(fmt.Sprintf("learn: StudyStreak %q needs 1 to 7 days, a streak and a goal of at least 0", o.Title))
@@ -51,57 +53,73 @@ func StudyStreak(c *ui.Context, days []StudyDay, streak int, o StudyStreakOption
 		o.Goal = 20
 	}
 	t := c.Theme()
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-			flame := tile(c, "flame", t.Warning, t.Space(11))
-			kit.Arrive(flame, ui.Pose{Scale: 0.5, Rotate: -20, Fade: 1}, 0)
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				kit.Muted(c, o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
-				kit.Numeric(c, fmt.Sprintf(o.Streak, streak)).FontSize(t.Rem(1.1)).Bold().FillWidth().MinWidth(0).SingleLine().
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+			flame := tile("flame", s.Palette.Warning, t.Space(11))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(flame, s.Transform{Scale: 0.5, Rotate: -20}, 0)
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+				kit.Muted(o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+				kit.Numeric(fmt.Sprintf(o.Streak, streak)).FontSize(t.Rem(1.1)).Bold().FillWidth().MinWidth(0).SingleLine().
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			})
-			kit.Chip(c, fmt.Sprintf(o.Week, fmt.Sprintf(o.Minutes, total)), t.Accent)
+			kit.Chip(fmt.Sprintf(o.Week, fmt.Sprintf(o.Minutes, total)), s.Palette.Accent)
 		})
-		week := ui.Row(c).FillWidth().Gap(t.Space(1)).Justify(ui.SpaceBetween)
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		week := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Justify(s.SpaceBetween))
 		week.Children(func() {
 			size := t.Space(8)
 			for i, d := range days {
 				share := float32(min(1, float64(d.Minutes)/float64(o.Goal)))
 				met := d.Minutes >= o.Goal
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				col := ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(1.5), 0).Radius(t.Radius)
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				col := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(1.5), 0), s.Radius(t.Radius))
 				if d.Today {
-					col.Background(t.Accent.Alpha(0.08))
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					col.Background(s.Palette.Accent.Alpha(0.08))
 				}
-				kit.Stagger(c, week, col, i).Children(func() {
-					lab := ui.Text(c, d.Label).FontSize(t.Rem(0.66)).Bold().FillWidth().MinWidth(0).TextAlign(ui.Center).SingleLine()
+				kit.Stagger(week, col, i).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.66)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					lab := ui.Text(d.Label).Style(s.FontSize(t.Rem(0.66)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 					if d.Today {
-						lab.TextColor(t.Accent)
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						lab.TextColor(s.Palette.Accent)
 					} else {
-						lab.TextColor(t.TextMuted)
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						lab.TextColor(s.Palette.TextMuted)
 					}
-					day := ui.Box(c).Size(size, size).Shrink(0).Center().Radius(999)
+					day := ui.Box().Size(size, size).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 					grow := day.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 500 * time.Millisecond, Value: 1, Ease: ui.EaseOut}},
 						ui.KeyframeOptions{Delay: time.Duration(i) * 60 * time.Millisecond})
 					arc := grow * share
 					if met {
-						day.Background(t.Warning.Alpha(0.2 * grow)).TextColor(t.Warning)
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+						day.Background(s.Palette.Warning.Alpha(0.2 * grow)).TextColor(s.Palette.Warning)
 					}
 					day.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 						w := t.Space(0.75)
 						cx, cy, rr := r.X+r.W/2, r.Y+r.H/2, r.W/2-w/2
-						p.StrokePath(ring(cx, cy, rr), w, t.SurfaceHover)
+						p.StrokePath(ring(cx, cy, rr), w, s.Palette.SurfaceHover)
 						if arc > 0 {
-							p.StrokePath(ring(cx, cy, rr).Trim(0, arc), w, t.Warning)
+							p.StrokePath(ring(cx, cy, rr).Trim(0, arc), w, s.Palette.Warning)
 						}
 					}))
 					day.Children(func() {
 						if met {
-							glyph(c, "flame", 16)
+							glyph("flame", 16)
 						}
 					})
-					kit.Muted(c, fmt.Sprintf(o.Minutes, d.Minutes)).FontSize(t.Rem(0.6)).FillWidth().MinWidth(0).TextAlign(ui.Center).SingleLine()
+					kit.Muted(fmt.Sprintf(o.Minutes, d.Minutes)).FontSize(t.Rem(0.6)).FillWidth().MinWidth(0).TextAlign(s.Center).SingleLine()
 				})
 			}
 		})

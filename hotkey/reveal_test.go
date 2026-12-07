@@ -3,15 +3,16 @@ package hotkey
 import (
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // 浮旗只在按住揭示键时出现：没按时画不出任何东西，也就不会占住布局、把
 // 按钮往上顶。这是 ui.Overlay 而非行内子元素的意义所在。
 func TestFloatAppearsOnlyWhileRevealed(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Row(c).Padding(24).Children(func() {
-			Float(c, ui.ButtonBase(c).Label("Open"), "mod+shift+o", Options{Variant: Outlined})
+	tt := ui.NewTester(func() {
+		ui.Row().Style(s.Padding(24)).Children(func() {
+			Float(ui.ButtonBase().Label("Open"), "mod+shift+o", Options{Variant: Outlined})
 		})
 	}, 320, 240)
 	tt.Frame()
@@ -36,8 +37,8 @@ func TestFloatAppearsOnlyWhileRevealed(t *testing.T) {
 
 // 裸单键不走浮旗：它该画在控件脸上，看见就是按得到，再浮一层只是噪声。
 func TestFloatSkipsBareKeys(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Float(c, ui.ButtonBase(c).Label("Open"), "f1", Options{Variant: Outlined})
+	tt := ui.NewTester(func() {
+		Float(ui.ButtonBase().Label("Open"), "f1", Options{Variant: Outlined})
 	}, 320, 240)
 	tt.Frame()
 	tt.HoldModifiers(ui.Alt)

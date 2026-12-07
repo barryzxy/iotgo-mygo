@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/fx"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,23 +20,29 @@ type ThinkingOptions struct {
 }
 
 // Thinking is a shimmering label with the elapsed time.
-func Thinking(c *ui.Context, since time.Time, o ThinkingOptions) ui.Element {
+func Thinking(since time.Time, o ThinkingOptions) ui.Element {
+	c := ui.Current()
 	if since.IsZero() {
 		panic("agent: Thinking needs a start time")
 	}
 	def(&o.Label, "Thinking")
 	def(&o.Format, "%ds")
 	t := c.Theme()
-	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(3)).
-		Radius(999).Background(t.Surface).Role(ui.RoleStatus).Label(o.Label)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(style.AlignSelf(style.Start), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(1.5), t.Space(3)), style.Radius(999), style.Background(style.Palette.
+		Surface)).Role(ui.RoleStatus).Label(o.Label)
 	took := max(0, c.Now().Sub(since))
+	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 	c.After(time.Second - took%time.Second)
 	return root.Children(func() {
-		brain := ui.Icon(c, icon.Must("brain")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
+		brain := ui.Icon(icon.Must("brain")).Size(theme.IconSizePx, theme.IconSizePx).Style(style.TextColor(style.Palette.Accent))
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 		ph := float64(brain.Loop("pulse", 1400*time.Millisecond, ui.Linear))
 		s := float32(1 + 0.08*math.Sin(2*math.Pi*ph))
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		brain.Scale(s, s)
-		fx.ShinyText(c, o.Label)
-		kit.Numeric(c, fmt.Sprintf(o.Format, int64(took/time.Second))).FontSize(t.Rem(0.8)).TextColor(t.TextMuted)
+		fx.ShinyText(o.Label)
+		kit.Numeric(fmt.Sprintf(o.Format, int64(took/time.Second))).FontSize(t.Rem(0.8)).TextColor(style.Palette.TextMuted)
 	})
 }

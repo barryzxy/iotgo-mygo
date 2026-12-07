@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type StepperOptions struct {
 }
 
 // Stepper is minus and plus around a rolling value.
-func Stepper(c *ui.Context, label string, value *float64, lo, hi, step float64, o StepperOptions) ui.Element {
+func Stepper(label string, value *float64, lo, hi, step float64, o StepperOptions) ui.Element {
+	c := ui.Current()
 	sliderArgs("Stepper", label, value, lo, hi, step)
 	if step == 0 {
 		panic("choice: Stepper needs a step")
@@ -34,8 +36,11 @@ func Stepper(c *ui.Context, label string, value *float64, lo, hi, step float64, 
 		o.Increase = "Increase %s"
 	}
 	t := c.Theme()
-	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(1)).Padding(t.Space(0.5)).Radius(t.Radius).Background(t.Surface).
-		Border(1, t.Border).Label(label).FocusGroup(ui.Horizontal)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1)), s.Padding(t.Space(0.5)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border)).Label(label).FocusGroup(ui.Horizontal)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	down := ui.Local(root, "down", func() bool { return false })
 	set := func(v float64) {
 		v = snap(min(hi, max(lo, v)), lo, step)
@@ -51,21 +56,27 @@ func Stepper(c *ui.Context, label string, value *float64, lo, hi, step float64, 
 		}
 	}
 	button := func(name, glyph string, off bool) ui.Element {
-		b := ui.ButtonBase(c).Label(fmt.Sprintf(name, label)).Disabled(off).Size(t.Space(7), t.Space(7)).Radius(t.Radius - t.Space(0.5))
-		bg := ui.Color{}
+		// TODO(mygo 1.0): .Radius(t.Radius - t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		b := ui.ButtonBase().Label(fmt.Sprintf(name, label)).Disabled(off).Size(t.Space(7), t.Space(7)).Style(s.Radius(t.Radius - t.Space(0.5)))
+		bg := s.Color{}
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		if b.Hovered() {
-			bg = t.SurfaceHover
+			bg = s.Palette.SurfaceHover
 		}
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		b.Background(b.AnimateColor("bg", bg, quick))
-		return kit.Press(b).Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
+		return kit.Press(b).Children(func() { ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 	}
 	return root.Children(func() {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("minus")
+		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 		if button(o.Decrease, "minus", *value <= lo).Clicked() || root.Shortcut(0, ui.KeyDown) {
 			set(*value - step)
 		}
-		kit.Numeric(c, fmt.Sprintf(o.Format, *value)).ContentTransition(ui.ContentTransition{Numeric: true, Down: *down}).
-			MinWidth(t.Space(10)).TextAlign(ui.Center).Bold()
+		kit.Numeric(fmt.Sprintf(o.Format, *value)).ContentTransition(ui.ContentTransition{Numeric: true, Down: *down}).
+			MinWidth(t.Space(10)).TextAlign(s.Center).Bold()
 		c.Key("plus")
 		if button(o.Increase, "plus", *value >= hi).Clicked() || root.Shortcut(0, ui.KeyUp) {
 			set(*value + step)

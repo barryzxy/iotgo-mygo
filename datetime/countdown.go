@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type CountdownOptions struct {
 }
 
 // Countdown runs a ring down to zero, then cues Warning.
-func Countdown(c *ui.Context, total time.Duration, o CountdownOptions) ui.Element {
+func Countdown(total time.Duration, o CountdownOptions) ui.Element {
+	c := ui.Current()
 	if total <= 0 {
 		panic(fmt.Sprintf("datetime: Countdown total %v must be positive", total))
 	}
@@ -25,12 +27,15 @@ func Countdown(c *ui.Context, total time.Duration, o CountdownOptions) ui.Elemen
 	def(&o.Pause, "Pause")
 	def(&o.Reset, "Reset")
 	t := c.Theme()
-	root := ui.Column(c).AlignSelf(ui.Start).AlignItems(ui.Center).Gap(t.Space(3))
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.AlignSelf(style.Start), style.Align(style.Center), style.Gap(t.Space(3)))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	running := ui.Local(root, "running", func() bool { return false })
 	ends := ui.Local(root, "ends", func() time.Time { return time.Time{} })
 	left := ui.Local(root, "left", func() time.Duration { return total })
 	now := c.Now()
 	if *running {
+		// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md
 		*left = max(ends.Sub(now), 0)
 		if *left == 0 {
 			*running = false
@@ -38,26 +43,28 @@ func Countdown(c *ui.Context, total time.Duration, o CountdownOptions) ui.Elemen
 			root.SetChanged()
 			kit.Log("Countdown", "done")
 		} else {
+			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(min(*left, *left%time.Second+time.Millisecond))
 		}
 	}
 	return root.Children(func() {
-		ring(c, float32(*left)/float32(total), t.Accent, func() {
-			kit.Numeric(c, clock(*left)).FontSize(t.Rem(1.75)).FontWeight(600)
+		ring(float32(*left)/float32(total), style.Palette.Accent, func() {
+			kit.Numeric(clock(*left)).FontSize(t.Rem(1.75)).FontWeight(600)
 		})
-		ui.Row(c).Gap(t.Space(2)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Gap(t.Space(2))).Children(func() {
 			if *running {
-				if button.Outline(c, o.Pause).Clicked() {
+				if button.Outline(o.Pause).Clicked() {
 					*running = false
 					root.SetChanged()
 					kit.Log("Countdown", "paused")
 				}
-			} else if button.Solid(c, o.Start).Disabled(*left == 0).Clicked() {
+			} else if button.Solid(o.Start).Disabled(*left == 0).Clicked() {
 				*ends, *running = now.Add(*left), true
 				root.SetChanged()
 				kit.Log("Countdown", "started")
 			}
-			if button.Ghost(c, o.Reset).Disabled(*left == total).Clicked() {
+			if button.Ghost(o.Reset).Disabled(*left == total).Clicked() {
 				*left, *running = total, false
 				root.SetChanged()
 				kit.Log("Countdown", "reset")

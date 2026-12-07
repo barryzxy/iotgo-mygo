@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type Section struct {
 }
 
 // RecordView shows one record's fields in sections; it fades in.
-func RecordView(c *ui.Context, label string, sections []Section) ui.Element {
+func RecordView(label string, sections []Section) ui.Element {
+	c := ui.Current()
 	if label == "" || len(sections) == 0 {
 		panic(fmt.Sprintf("data: RecordView %q needs sections", label))
 	}
@@ -25,19 +27,25 @@ func RecordView(c *ui.Context, label string, sections []Section) ui.Element {
 	}
 	unique("RecordView", label, titles)
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(5)).Role(ui.RoleGroup).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(5))).Role(ui.RoleGroup).Label(label)
 	return root.Children(func() {
 		for i, s := range sections {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(s.Title)
-			sec := ui.Column(c).FillWidth().Gap(t.Space(2)).Role(ui.RoleGroup).Label(s.Title)
-			kit.Arrive(sec, ui.Pose{Y: t.Space(2), Fade: 1}, time.Duration(i)*60*time.Millisecond).Children(func() {
-				kit.Muted(c, s.Title).Bold().FontSize(t.Rem(0.8))
-				ui.Column(c).FillWidth().Dividers(1, t.Border).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			sec := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Role(ui.RoleGroup).Label(s.Title)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(sec, style.Transform{Y: t.Space(2)}, time.Duration(i)*60*time.Millisecond).Children(func() {
+				kit.Muted(s.Title).Bold().FontSize(t.Rem(0.8))
+				ui.Column().Style(style.Width(style.Fill)).Dividers(style.Rule{Width: 1, Color: style.Palette.Border}).Children(func() {
 					for k, f := range s.Fields {
 						c.Key(k)
-						ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(1.5), 0).Children(func() {
-							kit.Muted(c, f.Key).Width(t.Space(36)).Shrink(0)
-							ui.Text(c, f.Value).Grow(1)
+						// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(t.Space(1.5), 0)).Children(func() {
+							kit.Muted(f.Key).Width(t.Space(36)).Shrink(0)
+							ui.Text(f.Value).Style(style.Grow(1))
 						})
 					}
 				})

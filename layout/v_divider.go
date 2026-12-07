@@ -1,9 +1,13 @@
 package layout
 
-import "github.com/egoist/mygo/ui"
+import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+	// VDivider is a vertical hairline growing from center.
+)
 
-// VDivider is a vertical hairline growing from center.
-func VDivider(c *ui.Context) ui.Element {
-	line := ui.Box(c).FillHeight().Width(1).Background(c.Theme().Border)
+func VDivider() ui.Element {
+	line := ui.Box().Style(s.Height(s.Fill), s.Width(1), s.Background(s.Palette.Border))
+	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 	return line.Scale(1, grow(line))
 }

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type CycleOptions struct {
 }
 
 // Cycle marks today on a ring of the cycle's days.
-func Cycle(c *ui.Context, day, length int, o CycleOptions) ui.Element {
+func Cycle(day, length int, o CycleOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Cycle")
 	if o.Period == 0 {
 		o.Period = 5
@@ -44,15 +46,20 @@ func Cycle(c *ui.Context, day, length int, o CycleOptions) ui.Element {
 		}
 		return 3
 	}
-	inks := [4]ui.Color{t.Danger, t.SurfaceHover, t.Success, t.SurfaceHover.Mix(t.Border, 0.5)}
+	inks := [4]s.Color{s.Palette.Danger, s.Palette.SurfaceHover, s.Palette.Success, t.SurfaceHover.Mix(t.Border, 0.5)}
 	now := phase(day)
-	ink := [4]ui.Color{t.Danger, t.Accent, t.Success, t.Warning}[now]
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).AlignItems(ui.Center).Role(ui.RoleGroup)
+	ink := [4]s.Color{s.Palette.Danger, s.Palette.Accent, s.Palette.Success, s.Palette.Warning}[now]
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4)), s.Align(s.Center)).Role(ui.RoleGroup)
 	root.Children(func() {
-		ui.Text(c, o.Title).FontSize(t.Rem(0.9)).Bold().FillWidth().MinWidth(0).SingleLine()
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(o.Title).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 		size := t.Space(44)
-		wheel := ui.Box(c).Size(size, size).Shrink(0).Center()
+		wheel := ui.Box().Size(size, size).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 		grow := wheel.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		at := wheel.AnimateTo("day", float32(day), ui.Smooth)
 		wheel.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			w := size * 0.1
@@ -67,14 +74,17 @@ func Cycle(c *ui.Context, day, length int, o CycleOptions) ui.Element {
 			}
 			th := 2 * math.Pi * (float64(at) - 0.5) / float64(length)
 			mx, my := cx+rr*float32(math.Sin(th)), cy-rr*float32(math.Cos(th))
-			p.FillPath(ring(mx, my, w*0.75), t.Background)
+			p.FillPath(ring(mx, my, w*0.75), s.Palette.Background)
 			p.StrokePath(ring(mx, my, w*0.75), t.Space(0.5), ink)
 		}))
 		wheel.Children(func() {
-			ui.Column(c).Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
-				kit.Numeric(c, fmt.Sprintf(o.Day, day)).FontSize(t.Rem(1.4)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
+				kit.Numeric(fmt.Sprintf(o.Day, day)).FontSize(t.Rem(1.4)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(now)
-				kit.Arrive(kit.Chip(c, o.Phases[now], ink), ui.Pose{Scale: 0.7, Fade: 1}, 0)
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(kit.Chip(o.Phases[now], ink), s.Transform{Scale: 0.7}, 0)
 			})
 		})
 		left := length - day + 1
@@ -82,7 +92,7 @@ func Cycle(c *ui.Context, day, length int, o CycleOptions) ui.Element {
 		if left == 1 {
 			next = o.Tomorrow
 		}
-		kit.Muted(c, next).FontSize(t.Rem(0.8)).FillWidth().TextAlign(ui.Center).Wrap()
+		kit.Muted(next).FontSize(t.Rem(0.8)).FillWidth().TextAlign(s.Center).Wrap()
 	})
 	return root
 }

@@ -12,8 +12,9 @@ import (
 func TestRegexTester(t *testing.T) {
 	pattern, text := "a+", "banana"
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if RegexTester(c, "Rx", &pattern, &text, RegexTesterOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if RegexTester("Rx", &pattern, &text, RegexTesterOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 400)
@@ -38,7 +39,7 @@ func TestRegexTester(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "no fields", func() {
-		render(func(c *ui.Context) { RegexTester(c, "x", nil, nil, RegexTesterOptions{}) })
+		render(func() { RegexTester("x", nil, nil, RegexTesterOptions{}) })
 	})
 
 	pattern, text = "foo|bar", "foo\nbar"
@@ -49,8 +50,8 @@ func TestRegexTester(t *testing.T) {
 		t.Errorf("matches share a line: %v %v", foo, bar)
 	}
 
-	custom := ui.NewTester(padded(func(c *ui.Context) {
-		RegexTester(c, "Rx", &pattern, &text, RegexTesterOptions{Pattern: "Motif", Matches: "%d Treffer"})
+	custom := ui.NewTester(padded(func() {
+		RegexTester("Rx", &pattern, &text, RegexTesterOptions{Pattern: "Motif", Matches: "%d Treffer"})
 	}), 500, 400)
 	settles(t, custom, "custom")
 	if !custom.HasText("Motif") || !custom.HasText("2 Treffer") {
@@ -84,9 +85,9 @@ func TestRegexTester(t *testing.T) {
 		t.Errorf("space beside match lost: %q", tt.Texts())
 	}
 
-	errCustom := ui.NewTester(padded(func(c *ui.Context) {
+	errCustom := ui.NewTester(padded(func() {
 		bad := "["
-		RegexTester(c, "Rx", &bad, &text, RegexTesterOptions{FormatError: func(error) string { return "Motif invalide" }})
+		RegexTester("Rx", &bad, &text, RegexTesterOptions{FormatError: func(error) string { return "Motif invalide" }})
 	}), 500, 300)
 	settles(t, errCustom, "err custom")
 	if !errCustom.HasText("Motif invalide") {
@@ -97,8 +98,8 @@ func TestRegexTester(t *testing.T) {
 func TestJSONFormat(t *testing.T) {
 	text := `{"a":1}`
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, _, _ := JSONFormat(c, "JSON", &text, JSONFormatOptions{})
+	tt := ui.NewTester(padded(func() {
+		root, _, _ := JSONFormat("JSON", &text, JSONFormatOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -122,7 +123,7 @@ func TestJSONFormat(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "no text", func() {
-		render(func(c *ui.Context) { JSONFormat(c, "x", nil, JSONFormatOptions{}) })
+		render(func() { JSONFormat("x", nil, JSONFormatOptions{}) })
 	})
 
 	text = `{"id":9007199254740993}`
@@ -148,9 +149,9 @@ func TestJSONFormat(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 
-	custom := ui.NewTester(padded(func(c *ui.Context) {
+	custom := ui.NewTester(padded(func() {
 		bad := "{"
-		JSONFormat(c, "JSON", &bad, JSONFormatOptions{FormatError: func(error) string { return "JSON invalide" }})
+		JSONFormat("JSON", &bad, JSONFormatOptions{FormatError: func(error) string { return "JSON invalide" }})
 	}), 500, 300)
 	settles(t, custom, "custom json")
 	click(t, custom, "Format")
@@ -162,8 +163,8 @@ func TestJSONFormat(t *testing.T) {
 func TestBase64Tool(t *testing.T) {
 	text, encode := "hi", true
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if root, _ := Base64Tool(c, "Base64", &text, &encode, Base64ToolOptions{}); root.Changed() {
+	tt := ui.NewTester(padded(func() {
+		if root, _ := Base64Tool("Base64", &text, &encode, Base64ToolOptions{}); root.Changed() {
 			changed++
 		}
 	}), 500, 400)
@@ -186,14 +187,14 @@ func TestBase64Tool(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "no encode", func() {
-		render(func(c *ui.Context) { Base64Tool(c, "x", &text, nil, Base64ToolOptions{}) })
+		render(func() { Base64Tool("x", &text, nil, Base64ToolOptions{}) })
 	})
 }
 
 func TestHashTool(t *testing.T) {
 	text := "abc"
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		HashTool(c, "Hash", &text, HashToolOptions{})
+	tt := ui.NewTester(padded(func() {
+		HashTool("Hash", &text, HashToolOptions{})
 	}), 500, 300)
 	settles(t, tt, "hash")
 	if !tt.HasText("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad") {
@@ -206,15 +207,15 @@ func TestHashTool(t *testing.T) {
 	}
 	settles(t, tt, "hash")
 	panics(t, "no text", func() {
-		render(func(c *ui.Context) { HashTool(c, "x", nil, HashToolOptions{}) })
+		render(func() { HashTool("x", nil, HashToolOptions{}) })
 	})
 }
 
 func TestUnixTime(t *testing.T) {
 	epoch := int64(1700000000)
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if root, _ := UnixTime(c, "Unix", &epoch, UnixTimeOptions{}); root.Changed() {
+	tt := ui.NewTester(padded(func() {
+		if root, _ := UnixTime("Unix", &epoch, UnixTimeOptions{}); root.Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -252,14 +253,14 @@ func TestUnixTime(t *testing.T) {
 		t.Fatalf("stale error %q", tt.Texts())
 	}
 	panics(t, "no epoch", func() {
-		render(func(c *ui.Context) { UnixTime(c, "x", nil, UnixTimeOptions{}) })
+		render(func() { UnixTime("x", nil, UnixTimeOptions{}) })
 	})
 }
 
 func TestPackageCard(t *testing.T) {
 	changed, copied := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, copy := PackageCard(c, Package{Name: "github.com/egoist/mygo", Version: "v0.5.5", Downloads: 12400, License: "MIT"}, PackageCardOptions{})
+	tt := ui.NewTester(padded(func() {
+		root, copy := PackageCard(Package{Name: "github.com/egoist/mygo", Version: "v0.5.5", Downloads: 12400, License: "MIT"}, PackageCardOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -278,11 +279,11 @@ func TestPackageCard(t *testing.T) {
 	}
 	cues(t, before, sound.Pop)
 	panics(t, "empty version", func() {
-		render(func(c *ui.Context) { PackageCard(c, Package{Name: "x", Downloads: 1}, PackageCardOptions{}) })
+		render(func() { PackageCard(Package{Name: "x", Downloads: 1}, PackageCardOptions{}) })
 	})
 
-	custom := ui.NewTester(padded(func(c *ui.Context) {
-		PackageCard(c, Package{Name: "pkg", Version: "1.0", Downloads: 5}, PackageCardOptions{Install: "install %s@%s"})
+	custom := ui.NewTester(padded(func() {
+		PackageCard(Package{Name: "pkg", Version: "1.0", Downloads: 5}, PackageCardOptions{Install: "install %s@%s"})
 	}), 500, 300)
 	settles(t, custom, "custom card")
 	if !custom.HasText("install pkg@1.0") {
@@ -293,8 +294,8 @@ func TestPackageCard(t *testing.T) {
 func TestREPLStaleDraft(t *testing.T) {
 	history := []REPLLine{}
 	draft := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		REPL(c, "REPL", &history, &draft, REPLOptions{})
+	tt := ui.NewTester(padded(func() {
+		REPL("REPL", &history, &draft, REPLOptions{})
 	}), 500, 400)
 	settles(t, tt, "stale repl")
 	click(t, tt, "1 + 2 * 3")
@@ -311,8 +312,8 @@ func TestREPL(t *testing.T) {
 	history := []REPLLine{{In: "1+1", Out: "2"}}
 	draft := ""
 	changed, runs := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, send := REPL(c, "REPL", &history, &draft, REPLOptions{})
+	tt := ui.NewTester(padded(func() {
+		root, send := REPL("REPL", &history, &draft, REPLOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -341,13 +342,13 @@ func TestREPL(t *testing.T) {
 		t.Fatalf("history %v", history)
 	}
 	panics(t, "no history", func() {
-		render(func(c *ui.Context) { REPL(c, "x", nil, &draft, REPLOptions{}) })
+		render(func() { REPL("x", nil, &draft, REPLOptions{}) })
 	})
 
 	h := []REPLLine{}
 	d := ""
-	errCustom := ui.NewTester(padded(func(c *ui.Context) {
-		REPL(c, "REPL", &h, &d, REPLOptions{FormatError: func(error) string { return "Erreur personnalisee" }})
+	errCustom := ui.NewTester(padded(func() {
+		REPL("REPL", &h, &d, REPLOptions{FormatError: func(error) string { return "Erreur personnalisee" }})
 	}), 500, 400)
 	settles(t, errCustom, "err repl")
 	click(t, errCustom, "1 + 2 * 3")

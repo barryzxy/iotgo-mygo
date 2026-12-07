@@ -10,6 +10,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,22 +31,27 @@ func unit(v bool) float32 {
 }
 
 // glyph is a Lucide icon size DIP square.
-func glyph(c *ui.Context, name string, size float32) ui.Element {
-	return ui.Icon(c, icon.Must(name)).Size(size, size).Shrink(0)
+func glyph(name string, size float32) ui.Element {
+	return ui.Icon(icon.Must(name)).Size(size, size).Style(style.NoShrink(true))
 }
 
 // card is the shared arriving card surface.
-func card(c *ui.Context) ui.Element {
+func card() ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return kit.Arrive(ui.Column(c).FillWidth().Radius(t.Radius*1.5).Border(1, t.Border).Background(t.Background).
-		Shadow(0, 1, 3, 0, t.Text.Alpha(0.06)), ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): .Shadow(style.Palette.Text.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.
+		Text.Alpha(0.06)})), style.Transform{Y: t.Space(2)}, 0)
 }
 
 // tile is a tinted icon square.
-func tile(c *ui.Context, mark string, ink ui.Color, size float32) ui.Element {
+func tile(mark string, ink style.Color, size float32) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	box := ui.Box(c).Size(size, size).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).TextColor(ink)
-	return box.Children(func() { glyph(c, mark, size*0.5) })
+	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	box := ui.Box().Size(size, size).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink))
+	return box.Children(func() { glyph(mark, size*0.5) })
 }
 
 // unique panics when items repeat or are blank.
@@ -119,7 +125,7 @@ func terrain(p *ui.Painter, r ui.Rect, t *ui.Theme, center Point, zoom float64) 
 		}
 		p.StrokePath(&river, max(4, float32(k*0.0012)), t.Accent.Mix(t.Background, 0.7))
 	}
-	road := func(step float64, width float32, ink ui.Color) {
+	road := func(step float64, width float32, ink style.Color) {
 		if k*step < 18 {
 			return
 		}
@@ -137,7 +143,7 @@ func terrain(p *ui.Painter, r ui.Rect, t *ui.Theme, center Point, zoom float64) 
 }
 
 // pin paints a map pin tipped at x, y.
-func pin(p *ui.Painter, x, y, size float32, ink, hole ui.Color) {
+func pin(p *ui.Painter, x, y, size float32, ink, hole style.Color) {
 	head := y - size
 	var tip ui.Path
 	tip.MoveTo(x-size*0.5, head+size*0.3).LineTo(x+size*0.5, head+size*0.3).LineTo(x, y).Close()
@@ -232,7 +238,8 @@ func fit(pts []Point, r ui.Rect) (Point, float64) {
 }
 
 // number groups n's digits for the locale.
-func number(c *ui.Context, n any) string {
+func number(n any) string {
+	c := ui.Current()
 	return i18n.FormatNumber(c.Region().FormatLocale(c.Locale()), n, i18n.NumberOptions{Integer: true})
 }
 
@@ -258,15 +265,14 @@ func star(r ui.Rect) *ui.Path {
 }
 
 // rating draws five stars filled to score of 5.
-func rating(c *ui.Context, score float64, size float32) {
-	t := c.Theme()
-	ui.Row(c).Gap(size * 0.15).Shrink(0).Children(func() {
+func rating(score float64, size float32) {
+	ui.Row().Style(style.Gap(size*0.15), style.NoShrink(true)).Children(func() {
 		for i := range 5 {
 			fill := float32(max(0, min(1, score-float64(i))))
-			ui.Box(c).Size(size, size).Shrink(0).Draw(func(p *ui.Painter, r ui.Rect) {
-				p.FillPath(star(r), t.TextMuted.Alpha(0.25))
+			ui.Box().Size(size, size).Style(style.NoShrink(true)).Draw(func(p *ui.Painter, r ui.Rect) {
+				p.FillPath(star(r), style.Palette.TextMuted.Alpha(0.25))
 				if fill > 0 {
-					p.Clip(ui.Rect{X: r.X, Y: r.Y, W: r.W * fill, H: r.H}, 0, func() { p.FillPath(star(r), t.Warning) })
+					p.Clip(ui.Rect{X: r.X, Y: r.Y, W: r.W * fill, H: r.H}, 0, func() { p.FillPath(star(r), style.Palette.Warning) })
 				}
 			})
 		}

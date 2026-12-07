@@ -4,6 +4,7 @@ import (
 	"math"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/shader"
 )
@@ -25,13 +26,14 @@ func Fragment(dst vec4, pos vec2) vec4 {
 `)
 
 // Mesh shifts a four-corner color mesh behind content.
-func Mesh(c *ui.Context, content func()) ui.Element {
-	root := scene(c, content)
+func Mesh(content func()) ui.Element {
+	c := ui.Current()
+	root := scene(content)
 	t := c.Theme()
 	cols := palette(t)
-	k := 4 * phase(c, root, 16*time.Second)
+	k := 4 * phase(root, 16*time.Second)
 	step, f := int(k), k-float32(math.Floor(float64(k)))
-	corner := func(i int) ui.Color {
+	corner := func(i int) s.Color {
 		a, b := cols[(i+step)%4], cols[(i+step+1)%4]
 		return a.Mix(b, f).Mix(t.Surface, 0.5)
 	}

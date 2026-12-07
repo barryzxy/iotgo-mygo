@@ -9,7 +9,7 @@ import (
 
 func TestTimelineStationaryTrack(t *testing.T) {
 	tasks := []TimelineTask{{Title: "Task", Start: 0.1, End: 0.11}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Timeline(c, &tasks, TimelineOptions{}) }), 700, 220)
+	tt := ui.NewTester(padded(func() { Timeline(&tasks, TimelineOptions{}) }), 700, 220)
 	settles(t, tt)
 	r, _ := tt.Find("Task")
 	before := baseline()
@@ -25,7 +25,7 @@ func TestTimelineStationaryTrack(t *testing.T) {
 
 func TestBoardDuplicateSourceIndex(t *testing.T) {
 	lanes := []Lane{{Title: "A", Cards: []Task{{ID: "f1", Title: "Fix"}, {ID: "o", Title: "Other"}, {ID: "f3", Title: "Fix"}}}, {Title: "B"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Board(c, &lanes, BoardOptions{}) }), 700, 400)
+	tt := ui.NewTester(padded(func() { Board(&lanes, BoardOptions{}) }), 700, 400)
 	settles(t, tt)
 	var r ui.Rect
 	first, _ := tt.Find("Fix")
@@ -46,8 +46,8 @@ func TestSprintHeaderNextChange(t *testing.T) {
 	now := time.Now()
 	midnight := time.Date(now.Year(), now.Month(), now.Day()+1, 0, 0, 0, 0, now.Location())
 	start, end := now.Add(-24*time.Hour), midnight.AddDate(0, 0, 1).Add(time.Hour)
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		SprintHeader(c, "Sprint 1", start, end, SprintHeaderOptions{})
+	tt := ui.NewTester(padded(func() {
+		SprintHeader("Sprint 1", start, end, SprintHeaderOptions{})
 	}), 500, 180)
 	tt.Frame()
 	if !tt.HasText("2 days left") {
@@ -61,7 +61,7 @@ func TestSprintHeaderNextChange(t *testing.T) {
 
 func TestTimeTrackerResume(t *testing.T) {
 	running, total := false, time.Duration(0)
-	tt := ui.NewTester(padded(func(c *ui.Context) { TimeTracker(c, &running, &total, TimeTrackerOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { TimeTracker(&running, &total, TimeTrackerOptions{}) }), 500, 180)
 	settles(t, tt)
 	click(t, tt, "Start")
 	tt.Advance(100 * time.Millisecond)

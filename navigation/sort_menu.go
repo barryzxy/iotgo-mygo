@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,14 +17,15 @@ type SortMenuOptions struct {
 }
 
 // SortMenu picks a sort key and direction; the arrow turns.
-func SortMenu(c *ui.Context, label string, keys []string, key *int, desc, open *bool, o SortMenuOptions) ui.Element {
+func SortMenu(label string, keys []string, key *int, desc, open *bool, o SortMenuOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(keys) == 0 || key == nil || desc == nil || open == nil || !valid(*key, len(keys)) {
 		panic(fmt.Sprintf("navigation: SortMenu %q needs keys, a key, a direction and open", label))
 	}
 	def(&o.Ascending, "Ascending")
 	def(&o.Descending, "Descending")
 	t := c.Theme()
-	root := ui.Box(c).AlignSelf(ui.Start)
+	root := ui.Box().Style(s.AlignSelf(s.Start))
 	was, shownKey, shownDesc := *open, *key, *desc
 	pick := func(event string, value int) {
 		*open = false
@@ -31,25 +33,32 @@ func SortMenu(c *ui.Context, label string, keys []string, key *int, desc, open *
 		kit.Log("SortMenu", event, "value", value)
 	}
 	root.Children(func() {
-		trigger := kit.Press(ui.ButtonBase(c).Label(label).Gap(t.Space(1.5)).Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius)).Expanded(*open)
-		trigger.Background(trigger.AnimateColor("bg", t.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
-			ui.Text(c, keys[*key]).SingleLine().ContentTransition(ui.ContentTransition{})
-			arrow := ui.Icon(c, icon.Must("arrow-up")).Size(theme.IconSizePx, theme.IconSizePx)
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		trigger := kit.Press(ui.ButtonBase().Label(label).Style(s.Gap(t.Space(1.5)), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius))).Expanded(*open)
+		trigger.Background(trigger.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
+			ui.Text(keys[*key]).Style(s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
+			arrow := ui.Icon(icon.Must("arrow-up")).Size(theme.IconSizePx, theme.IconSizePx)
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			arrow.Rotate(180 * arrow.AnimateTo("turn", unit(*desc), ui.Snappy))
 		})
-		popup(c, trigger, open, func() {
-			ui.Column(c).Width(t.Space(48)).Gap(t.Space(0.5)).Children(func() {
+		popup(trigger, open, func() {
+			// TODO(mygo 1.0): .Width(t.Space(48)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Width(t.Space(48)), s.Gap(t.Space(0.5))).Children(func() {
 				for i, k := range keys {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(i)
-					if kit.Clicked(checked(c, k, i == shownKey, nil), sound.Select) {
+					if kit.Clicked(checked(k, i == shownKey, nil), sound.Select) {
 						*key = i
 						pick("key", i)
 					}
 				}
-				ui.Box(c.Key("rule")).FillWidth().Height(1).Background(t.Border)
+				ui.Box().Key("rule").Style(s.Width(s.Fill), s.Height(1), s.Background(s.Palette.Border))
 				for i, name := range []string{o.Ascending, o.Descending} {
 					c.Key(fmt.Sprint("dir", i))
-					if kit.Clicked(checked(c, name, shownDesc == (i == 1), nil), sound.Select) {
+					if kit.Clicked(checked(name, shownDesc == (i == 1), nil), sound.Select) {
 						*desc = i == 1
 						pick("direction", i)
 					}

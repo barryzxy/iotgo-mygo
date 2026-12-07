@@ -13,11 +13,12 @@ func TestTakeKeepsTheFirstDrop(t *testing.T) {
 	var files []string
 	changed := 0
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		root := ui.Box(c)
+	tt := ui.NewTester(func() {
+		root := ui.Box()
 		dropped := files
 		files = nil
 		take(root, &path, dropped, "Test")
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if root.Changed() {
 			changed++
 		}
@@ -34,8 +35,8 @@ func TestFileField(t *testing.T) {
 	path := ""
 	browsed, changed := 0, 0
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		root, browse := FileField(c, "Attachment", &path, FileFieldOptions{})
+	tt := ui.NewTester(func() {
+		root, browse := FileField("Attachment", &path, FileFieldOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -56,7 +57,7 @@ func TestFileField(t *testing.T) {
 		t.Errorf("path %q, changed %d, browsed %d", path, changed, browsed)
 	}
 	cues(t, before, sound.Open, sound.Delete)
-	panics(t, "nil path", func() { render(func(c *ui.Context) { FileField(c, "A", nil, FileFieldOptions{}) }) })
+	panics(t, "nil path", func() { render(func() { FileField("A", nil, FileFieldOptions{}) }) })
 }
 
 func TestImageField(t *testing.T) {
@@ -64,8 +65,8 @@ func TestImageField(t *testing.T) {
 	pic := ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 4, 4)))
 	replaced := 0
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		if _, replace := ImageField(c, "Photo", &path, pic, ImageFieldOptions{}); replace.Clicked() {
+	tt := ui.NewTester(func() {
+		if _, replace := ImageField("Photo", &path, pic, ImageFieldOptions{}); replace.Clicked() {
 			replaced++
 		}
 	}, 400, 120)
@@ -86,8 +87,8 @@ func TestBugReport(t *testing.T) {
 	v := Bug{Severity: "Low"}
 	sent, attached := 0, 0
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		_, send, attach := BugReport(c, &v, []string{"Low", "High"}, BugReportOptions{})
+	tt := ui.NewTester(func() {
+		_, send, attach := BugReport(&v, []string{"Low", "High"}, BugReportOptions{})
 		if send.Clicked() {
 			sent++
 		}
@@ -104,5 +105,5 @@ func TestBugReport(t *testing.T) {
 		t.Errorf("sent %d, attached %d, value %+v", sent, attached, v)
 	}
 	cues(t, before, sound.Open, sound.Send)
-	panics(t, "no severities", func() { render(func(c *ui.Context) { BugReport(c, &v, nil, BugReportOptions{}) }) })
+	panics(t, "no severities", func() { render(func() { BugReport(&v, nil, BugReportOptions{}) }) })
 }

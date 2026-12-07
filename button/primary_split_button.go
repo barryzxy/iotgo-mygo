@@ -6,6 +6,6 @@ import (
 
 // PrimarySplitButton is SplitButton under MyGo's native name; both stay in sync.
 // The native one returns handle parts; the library keeps SplitButton's pair shape.
-func PrimarySplitButton(c *ui.Context, label string, targets []string, selected *int) (root, main ui.Element) {
-	return SplitButton(c, label, targets, selected)
+func PrimarySplitButton(label string, targets []string, selected *int) (root, main ui.Element) {
+	return SplitButton(label, targets, selected)
 }

@@ -5,6 +5,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type CollapsibleNavOptions struct {
 }
 
 // CollapsibleNav folds a side nav to icons.
-func CollapsibleNav(c *ui.Context, label string, list []NavItem, active *int, open *bool, o CollapsibleNavOptions) ui.Element {
+func CollapsibleNav(label string, list []NavItem, active *int, open *bool, o CollapsibleNavOptions) ui.Element {
+	c := ui.Current()
 	items("CollapsibleNav", label, list, active)
 	if open == nil {
 		panic("navigation: CollapsibleNav needs an open state")
@@ -24,19 +26,26 @@ func CollapsibleNav(c *ui.Context, label string, list []NavItem, active *int, op
 	def(&o.Expand, "Expand")
 	t := c.Theme()
 	narrow, wide := t.Space(16), t.Space(56)
-	root := ui.Column(c).Gap(t.Space(0.5)).Padding(t.Space(2)).Clip().FocusGroup(ui.Vertical).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Gap(t.Space(0.5)), s.Padding(t.Space(2)), s.Overflow(s.Clip)).FocusGroup(ui.Vertical).Label(label)
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	k := root.AnimateTo("open", unit(*open), ui.Bouncy)
 	id := root.ID()
+	// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
 	root.Width(narrow + (wide-narrow)*k).Children(func() {
 		name, glyph := o.Collapse, "panel-left-close"
 		if !*open {
 			name, glyph = o.Expand, "panel-left-open"
 		}
-		b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).FillWidth().Radius(t.Radius)).Expanded(*open)
-		b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
-			ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetRow.Pad(c)).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
-				ui.Text(c, name).SingleLine().TextColor(t.TextMuted).Opacity(k)
+		b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(s.Fill), s.Radius(t.Radius))).Expanded(*open)
+		b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetRow.Pad()), s.Align(s.Center)).Children(func() {
+				ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+				// TODO(mygo 1.0): .Opacity(k) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(name).Style(s.SingleLine(true), s.TextColor(s.Palette.TextMuted), s.Opacity(k))
 			})
 		})
 		if kit.Clicked(b, sound.Toggle) {
@@ -44,7 +53,7 @@ func CollapsibleNav(c *ui.Context, label string, list []NavItem, active *int, op
 			root.SetChanged()
 			kit.Log("CollapsibleNav", "toggled", "open", *open)
 		}
-		if navList(c, "CollapsibleNav", id, list, active, 1-k) {
+		if navList("CollapsibleNav", id, list, active, 1-k) {
 			root.SetChanged()
 		}
 	})

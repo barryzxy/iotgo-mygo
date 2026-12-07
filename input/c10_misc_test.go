@@ -11,8 +11,9 @@ import (
 func TestRichEditor(t *testing.T) {
 	doc := richtext.NewDocument(richtext.NewText("Hello"))
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if RichEditor(c, doc).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if RichEditor(doc).Changed() {
 			changed++
 		}
 	}, 500, 300)
@@ -27,8 +28,9 @@ func TestRichEditor(t *testing.T) {
 
 func TestMarkdownEditor(t *testing.T) {
 	source, changed := "", 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if MarkdownEditor(c, &source, MarkdownEditorOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if MarkdownEditor(&source, MarkdownEditorOptions{}).Changed() {
 			changed++
 		}
 	}, 700, 300)
@@ -52,7 +54,7 @@ func TestMarkdownEditor(t *testing.T) {
 
 func TestNoteInput(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { NoteInput(c, &value, "Write a note") }, 500, 300)
+	tt := ui.NewTester(func() { NoteInput(&value, "Write a note") }, 500, 300)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	settles(t, tt, "NoteInput placeholder")
@@ -64,8 +66,9 @@ func TestNoteInput(t *testing.T) {
 
 func TestQuantityInput(t *testing.T) {
 	value, changed := 1, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if QuantityInput(c, "Items", &value, QuantityInputOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if QuantityInput("Items", &value, QuantityInputOptions{}).Changed() {
 			changed++
 		}
 	}, 400, 200)
@@ -81,7 +84,7 @@ func TestQuantityInput(t *testing.T) {
 
 func TestIPField(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { IPField(c, &value, IPFieldOptions{}) }, 400, 200)
+	tt := ui.NewTester(func() { IPField(&value, IPFieldOptions{}) }, 400, 200)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("192168001001")
 	if value != "192.168.001.001" || tt.HasText("Each octet") {
@@ -96,7 +99,7 @@ func TestIPField(t *testing.T) {
 
 func TestPortField(t *testing.T) {
 	value := 80
-	tt := ui.NewTester(func(c *ui.Context) { PortField(c, "Port", &value, PortFieldOptions{}) }, 400, 200)
+	tt := ui.NewTester(func() { PortField("Port", &value, PortFieldOptions{}) }, 400, 200)
 	tt.Key(0, ui.KeyTab)
 	tt.Key(ui.Cmd, ui.KeyA)
 	tt.Type("70000")
@@ -112,7 +115,7 @@ func TestPortField(t *testing.T) {
 
 func TestMaskedField(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { MaskedField(c, "Serial", &value, "###-##", MaskedFieldOptions{}) }, 400, 200)
+	tt := ui.NewTester(func() { MaskedField("Serial", &value, "###-##", MaskedFieldOptions{}) }, 400, 200)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("123456")
 	if value != "123-45" {
@@ -122,8 +125,8 @@ func TestMaskedField(t *testing.T) {
 
 func TestTemplateField(t *testing.T) {
 	value := "Hello "
-	tt := ui.NewTester(func(c *ui.Context) {
-		TemplateField(c, "Template", &value, []string{"name", "date"}, TemplateFieldOptions{})
+	tt := ui.NewTester(func() {
+		TemplateField("Template", &value, []string{"name", "date"}, TemplateFieldOptions{})
 	}, 500, 300)
 	before := baseline()
 	if err := tt.Click("Insert variable"); err != nil {
@@ -140,8 +143,8 @@ func TestTemplateField(t *testing.T) {
 func TestAutosizeInput(t *testing.T) {
 	value := ""
 	width := float32(0)
-	tt := ui.NewTester(func(c *ui.Context) {
-		width = AutosizeInput(c, &value, AutosizeInputOptions{Placeholder: "Name"}).LayoutBounds().W
+	tt := ui.NewTester(func() {
+		width = AutosizeInput(&value, AutosizeInputOptions{Placeholder: "Name"}).LayoutBounds().W
 	}, 500, 200)
 	tt.Frame()
 	initial := width
@@ -157,8 +160,8 @@ func TestAutosizeInput(t *testing.T) {
 
 func TestInputGroup(t *testing.T) {
 	host, port, clicked := "", "", 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		_, action := InputGroup(c, []string{"Host", "Port"}, []*string{&host, &port}, "Connect")
+	tt := ui.NewTester(func() {
+		_, action := InputGroup([]string{"Host", "Port"}, []*string{&host, &port}, "Connect")
 		if action.Clicked() {
 			clicked++
 		}
@@ -181,7 +184,7 @@ func TestInputGroup(t *testing.T) {
 
 func TestFileNameField(t *testing.T) {
 	name := ""
-	tt := ui.NewTester(func(c *ui.Context) { FileNameField(c, "File", &name, "pdf", FileNameFieldOptions{}) }, 400, 200)
+	tt := ui.NewTester(func() { FileNameField("File", &name, "pdf", FileNameFieldOptions{}) }, 400, 200)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("report")
 	if name != "report" || !tt.HasText(".pdf") {
@@ -191,7 +194,7 @@ func TestFileNameField(t *testing.T) {
 
 func TestConfirmPassword(t *testing.T) {
 	password, confirm := "", ""
-	tt := ui.NewTester(func(c *ui.Context) { ConfirmPassword(c, &password, &confirm, ConfirmPasswordOptions{}) }, 400, 240)
+	tt := ui.NewTester(func() { ConfirmPassword(&password, &confirm, ConfirmPasswordOptions{}) }, 400, 240)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	tt.Type("secret")

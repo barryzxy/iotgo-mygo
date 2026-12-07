@@ -7,22 +7,24 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // fabBase returns a floating action without its cue.
-func fabBase(c *ui.Context, label, iconName string) ui.Element {
+func fabBase(label, iconName string) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Size(t.Space(14), t.Space(14)).Center().Radius(999).
-		TextColor(t.AccentText).Shadow(0, 2, 6, 0, kit.Shade(0.18)))
-	bg := t.Accent
+	b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(14), t.Space(14)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.
+		AccentText), s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 6, Spread: 0, Color: kit.Shade(0.18)})))
+	bg := s.Palette.Accent
 	if b.Pressed() {
-		bg = t.AccentPressed
+		bg = s.Palette.AccentPressed
 	} else if b.Hovered() {
-		bg = t.AccentHover
+		bg = s.Palette.AccentHover
 	}
 	b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
-		ui.Icon(c, icon.Must(iconName)).Size(theme.IconSizePx, theme.IconSizePx)
+		ui.Icon(icon.Must(iconName)).Size(theme.IconSizePx, theme.IconSizePx)
 	})
 	scale := b.Keyframes("arrive", []ui.Keyframe{
 		{Value: 0.5},
@@ -33,8 +35,8 @@ func fabBase(c *ui.Context, label, iconName string) ui.Element {
 }
 
 // Fab bounces in with a pop cue.
-func Fab(c *ui.Context, label, iconName string) ui.Element {
-	b := fabBase(c, label, iconName)
+func Fab(label, iconName string) ui.Element {
+	b := fabBase(label, iconName)
 	kit.Clicked(b, sound.Pop)
 	return b
 }

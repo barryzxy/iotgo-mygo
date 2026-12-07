@@ -17,8 +17,9 @@ func toolPairs() []Pair {
 func TestMatchPairsLinks(t *testing.T) {
 	matched := make([]bool, 3)
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if MatchPairs(c, toolPairs(), []int{2, 0, 1}, &matched, MatchPairsOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if MatchPairs(toolPairs(), []int{2, 0, 1}, &matched, MatchPairsOptions{}).Changed() {
 			changed++
 		}
 	}), 460, 400)
@@ -46,9 +47,9 @@ func TestMatchPairsLinks(t *testing.T) {
 	if !exact(tt, "All matched") {
 		t.Errorf("all matched: %q", tt.Texts())
 	}
-	panics(t, "permutation", func(c *ui.Context) {
+	panics(t, "permutation", func() {
 		m := make([]bool, 3)
-		MatchPairs(c, toolPairs(), []int{0, 0, 1}, &m, MatchPairsOptions{})
+		MatchPairs(toolPairs(), []int{0, 0, 1}, &m, MatchPairsOptions{})
 	})
 }
 
@@ -56,8 +57,8 @@ func TestMatchPairsHeldPick(t *testing.T) {
 	pairs := toolPairs()
 	matched := make([]bool, 3)
 	picks := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		MatchPairs(c, pairs, []int{2, 0, 1}, &matched, MatchPairsOptions{Picks: &picks})
+	tt := ui.NewTester(padded(func() {
+		MatchPairs(pairs, []int{2, 0, 1}, &matched, MatchPairsOptions{Picks: &picks})
 	}), 460, 400)
 	settles(t, tt)
 	click(t, tt, "Rib")
@@ -74,7 +75,7 @@ func TestMatchPairsHeldPick(t *testing.T) {
 func TestMatchPairsLineDrawsAfterReorder(t *testing.T) {
 	pairs := toolPairs()
 	matched := make([]bool, 3)
-	tt := ui.NewTester(padded(func(c *ui.Context) { MatchPairs(c, pairs, []int{2, 0, 1}, &matched, MatchPairsOptions{}) }), 460, 400)
+	tt := ui.NewTester(padded(func() { MatchPairs(pairs, []int{2, 0, 1}, &matched, MatchPairsOptions{}) }), 460, 400)
 	settles(t, tt)
 	click(t, tt, "Rib")
 	click(t, tt, "Smooths walls")
@@ -109,8 +110,9 @@ func TestMatchPairsLineDrawsAfterReorder(t *testing.T) {
 
 func TestReportsAndIdentity(t *testing.T) {
 	text, checked, changed := "", false, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if FillBlank(c, "Bisque hardens the pot so", "can go on.", "glaze", &text, &checked, FillBlankOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if FillBlank("Bisque hardens the pot so", "can go on.", "glaze", &text, &checked, FillBlankOptions{}).Changed() {
 			changed++
 		}
 	}), 420, 300)
@@ -125,7 +127,7 @@ func TestReportsAndIdentity(t *testing.T) {
 	}
 	q := clayQuestion()
 	picked, done := -1, false
-	tt = ui.NewTester(padded(func(c *ui.Context) { Quiz(c, q, &picked, &done, QuizOptions{}) }), 420, 500)
+	tt = ui.NewTester(padded(func() { Quiz(q, &picked, &done, QuizOptions{}) }), 420, 500)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Stoneware", func() { q.Choices[0], q.Choices[1] = q.Choices[1], q.Choices[0]; q.Answer = 1 })
 	if picked != -1 {
@@ -133,7 +135,7 @@ func TestReportsAndIdentity(t *testing.T) {
 	}
 	followed := false
 	k := Teacher{Name: "Priya Nair", Rating: 4.9}
-	tt = ui.NewTester(padded(func(c *ui.Context) { Instructor(c, k, &followed, InstructorOptions{}) }), 400, 500)
+	tt = ui.NewTester(padded(func() { Instructor(k, &followed, InstructorOptions{}) }), 400, 500)
 	settles(t, tt)
 	click(t, tt, "Follow")
 	k.Bio = "Priya teaches beginners."
@@ -147,8 +149,8 @@ func TestReportsAndIdentity(t *testing.T) {
 
 func TestTrueFalseOnce(t *testing.T) {
 	said := Unsaid
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		TrueFalse(c, "Porcelain fires hotter than earthenware.", true, &said, TrueFalseOptions{Explain: "Cone 10 against cone 06."})
+	tt := ui.NewTester(padded(func() {
+		TrueFalse("Porcelain fires hotter than earthenware.", true, &said, TrueFalseOptions{Explain: "Cone 10 against cone 06."})
 	}), 420, 400)
 	settles(t, tt)
 	before := baseline()
@@ -159,15 +161,16 @@ func TestTrueFalseOnce(t *testing.T) {
 	if said != SaidFalse || !exact(tt, "Not quite") || !exact(tt, "Cone 10 against cone 06.") {
 		t.Errorf("said %d: %q", said, tt.Texts())
 	}
-	panics(t, "answer state", func(c *ui.Context) { s := Said(7); TrueFalse(c, "x", true, &s, TrueFalseOptions{}) })
+	panics(t, "answer state", func() { s := Said(7); TrueFalse("x", true, &s, TrueFalseOptions{}) })
 }
 
 func TestOrderStepsDrop(t *testing.T) {
 	correct := []string{"Wedge", "Center", "Open", "Pull"}
 	steps := []string{"Center", "Wedge", "Open", "Pull"}
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if OrderSteps(c, &steps, correct, OrderStepsOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if OrderSteps(&steps, correct, OrderStepsOptions{}).Changed() {
 			changed++
 		}
 	}), 420, 500)
@@ -182,15 +185,15 @@ func TestOrderStepsDrop(t *testing.T) {
 	if !slices.Equal(steps, correct) || changed != 1 || !exact(tt, "In order") {
 		t.Errorf("steps %v: %q", steps, tt.Texts())
 	}
-	panics(t, "not the answer's steps", func(c *ui.Context) {
+	panics(t, "not the answer's steps", func() {
 		s := []string{"Wedge", "Glaze", "Open", "Pull"}
-		OrderSteps(c, &s, correct, OrderStepsOptions{})
+		OrderSteps(&s, correct, OrderStepsOptions{})
 	})
 }
 
 func TestHintRevealOpens(t *testing.T) {
 	shown := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { HintReveal(c, "Brace your elbows.", &shown, HintRevealOptions{}) }), 400, 400)
+	tt := ui.NewTester(padded(func() { HintReveal("Brace your elbows.", &shown, HintRevealOptions{}) }), 400, 400)
 	settles(t, tt)
 	if exact(tt, "Brace your elbows.") {
 		t.Fatal("the hint shows before it is asked for")
@@ -205,12 +208,12 @@ func TestHintRevealOpens(t *testing.T) {
 
 func TestCertificateDate(t *testing.T) {
 	a := Award{Name: "Maya Chen", Course: "Wheel Throwing", Issuer: "Clay School", Date: time.Date(2026, 10, 18, 0, 0, 0, 0, time.UTC)}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Certificate(c, a, CertificateOptions{}) }), 460, 600)
+	tt := ui.NewTester(padded(func() { Certificate(a, CertificateOptions{}) }), 460, 600)
 	settles(t, tt)
 	if !exact(tt, "October 18, 2026") || !exact(tt, "Maya Chen") {
 		t.Errorf("certificate: %q", tt.Texts())
 	}
-	panics(t, "date", func(c *ui.Context) { Certificate(c, Award{Name: "a", Course: "b", Issuer: "c"}, CertificateOptions{}) })
+	panics(t, "date", func() { Certificate(Award{Name: "a", Course: "b", Issuer: "c"}, CertificateOptions{}) })
 }
 
 func TestGradeBands(t *testing.T) {
@@ -218,22 +221,22 @@ func TestGradeBands(t *testing.T) {
 		score         float64
 		letter, shown string
 	}{{89.99, "B", "89.9%"}, {90, "A", "90%"}, {59.5, "F", "59.5%"}, {100, "A", "100%"}} {
-		tt := ui.NewTester(padded(func(ctx *ui.Context) { Grade(ctx, c.score, GradeOptions{}) }), 300, 200)
+		tt := ui.NewTester(padded(func() { Grade(c.score, GradeOptions{}) }), 300, 200)
 		settles(t, tt)
 		if !exact(tt, c.letter) || !exact(tt, c.shown) {
 			t.Errorf("%v: %q", c.score, tt.Texts())
 		}
 	}
-	panics(t, "0 to 100", func(c *ui.Context) { Grade(c, math.NaN(), GradeOptions{}) })
-	panics(t, "0 to 100", func(c *ui.Context) { Grade(c, 100.5, GradeOptions{}) })
+	panics(t, "0 to 100", func() { Grade(math.NaN(), GradeOptions{}) })
+	panics(t, "0 to 100", func() { Grade(100.5, GradeOptions{}) })
 }
 
 func TestStudyTimerSessions(t *testing.T) {
 	sessions := 0
 	changed, runs, skips := 0, 0, 0
 	o := StudyTimerOptions{Focus: time.Minute, Rest: 30 * time.Second}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, run, skip := StudyTimer(c, &sessions, o)
+	tt := ui.NewTester(padded(func() {
+		root, run, skip := StudyTimer(&sessions, o)
 		if root.Changed() {
 			changed++
 		}
@@ -267,28 +270,28 @@ func TestStudyTimerSessions(t *testing.T) {
 	if sessions != 1 || skips != 1 || !exact(tt, "Break") {
 		t.Errorf("a skipped focus counted: sessions %d skips %d", sessions, skips)
 	}
-	panics(t, "24 h", func(c *ui.Context) { s := 0; StudyTimer(c, &s, StudyTimerOptions{Focus: 25 * time.Hour}) })
+	panics(t, "24 h", func() { s := 0; StudyTimer(&s, StudyTimerOptions{Focus: 25 * time.Hour}) })
 }
 
 func TestNotesCounts(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Notes(c, nil, NotesOptions{}) }), 420, 300)
+	tt := ui.NewTester(padded(func() { Notes(nil, NotesOptions{}) }), 420, 300)
 	settles(t, tt)
 	if !exact(tt, "No highlights yet") {
 		t.Errorf("empty: %q", tt.Texts())
 	}
-	tt = ui.NewTester(padded(func(c *ui.Context) { Notes(c, []Highlight{{Quote: "Patience applied evenly."}}, NotesOptions{}) }), 420, 300)
+	tt = ui.NewTester(padded(func() { Notes([]Highlight{{Quote: "Patience applied evenly."}}, NotesOptions{}) }), 420, 300)
 	settles(t, tt)
 	if !exact(tt, "1 highlight") {
 		t.Errorf("one: %q", tt.Texts())
 	}
-	panics(t, "tint", func(c *ui.Context) { Notes(c, []Highlight{{Quote: "a", Tint: 4}}, NotesOptions{}) })
+	panics(t, "tint", func() { Notes([]Highlight{{Quote: "a", Tint: 4}}, NotesOptions{}) })
 }
 
 func TestSyllabusFolds(t *testing.T) {
 	weeks := []Week{{Title: "Wedging", Topics: []string{"Clay bodies"}, Done: true}, {Title: "Centering", Topics: []string{"Speed", "Coning"}},
 		{Title: "Cylinders", Topics: []string{"Opening"}}}
 	open := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) { Syllabus(c, weeks, &open, SyllabusOptions{}) }), 420, 500)
+	tt := ui.NewTester(padded(func() { Syllabus(weeks, &open, SyllabusOptions{}) }), 420, 500)
 	settles(t, tt)
 	if !exact(tt, "This week") || !exact(tt, "1 topic") || !exact(tt, "2 topics") {
 		t.Errorf("weeks: %q", tt.Texts())
@@ -306,16 +309,16 @@ func TestSyllabusFolds(t *testing.T) {
 	if !exact(tt, "Coning") {
 		t.Errorf("open week shows no topics: %q", tt.Texts())
 	}
-	panics(t, "done after an open one", func(c *ui.Context) {
+	panics(t, "done after an open one", func() {
 		o := -1
-		Syllabus(c, []Week{{Title: "a", Topics: []string{"x"}}, {Title: "b", Topics: []string{"y"}, Done: true}}, &o, SyllabusOptions{})
+		Syllabus([]Week{{Title: "a", Topics: []string{"x"}}, {Title: "b", Topics: []string{"y"}, Done: true}}, &o, SyllabusOptions{})
 	})
 }
 
 func TestInstructorFollows(t *testing.T) {
 	followed := false
 	k := Teacher{Name: "Priya Nair", Role: "Ceramicist", Rating: 4.9, Students: 12480, Courses: 6}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Instructor(c, k, &followed, InstructorOptions{}) }), 400, 500)
+	tt := ui.NewTester(padded(func() { Instructor(k, &followed, InstructorOptions{}) }), 400, 500)
 	settles(t, tt)
 	if !exact(tt, "12,480") || !exact(tt, "4.9") {
 		t.Errorf("stats: %q", tt.Texts())
@@ -326,16 +329,17 @@ func TestInstructorFollows(t *testing.T) {
 	if !followed || !exact(tt, "Following") {
 		t.Errorf("followed %v: %q", followed, tt.Texts())
 	}
-	panics(t, "rating of 0 to 5", func(c *ui.Context) {
+	panics(t, "rating of 0 to 5", func() {
 		f := false
-		Instructor(c, Teacher{Name: "a", Rating: 5.1}, &f, InstructorOptions{})
+		Instructor(Teacher{Name: "a", Rating: 5.1}, &f, InstructorOptions{})
 	})
 }
 
 func TestRecallGrades(t *testing.T) {
 	grade, changed := -1, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Recall(c, [4]string{"<1m", "6m", "1d", "4d"}, &grade, RecallOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Recall([4]string{"<1m", "6m", "1d", "4d"}, &grade, RecallOptions{}).Changed() {
 			changed++
 		}
 	}), 420, 300)
@@ -347,19 +351,19 @@ func TestRecallGrades(t *testing.T) {
 	if grade != 2 || changed != 1 {
 		t.Errorf("grade %d changed %d", grade, changed)
 	}
-	panics(t, "next-review time", func(c *ui.Context) { g := -1; Recall(c, [4]string{"a", "", "c", "d"}, &g, RecallOptions{}) })
+	panics(t, "next-review time", func() { g := -1; Recall([4]string{"a", "", "c", "d"}, &g, RecallOptions{}) })
 }
 
 func TestProgressTotals(t *testing.T) {
 	modules := []Module{{Title: "Basics", Done: 4, Total: 4}, {Title: "Forms", Done: 2, Total: 5}, {Title: "Glazing", Total: 4}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Progress(c, modules, ProgressOptions{}) }), 420, 400)
+	tt := ui.NewTester(padded(func() { Progress(modules, ProgressOptions{}) }), 420, 400)
 	settles(t, tt)
 	for _, s := range []string{"46%", "6 of 13 lessons done", "2 of 5"} {
 		if !exact(tt, s) {
 			t.Errorf("missing %q: %q", s, tt.Texts())
 		}
 	}
-	panics(t, "total that fits", func(c *ui.Context) {
-		Progress(c, []Module{{Title: "a", Total: math.MaxInt}, {Title: "b", Total: 1}}, ProgressOptions{})
+	panics(t, "total that fits", func() {
+		Progress([]Module{{Title: "a", Total: math.MaxInt}, {Title: "b", Total: 1}}, ProgressOptions{})
 	})
 }

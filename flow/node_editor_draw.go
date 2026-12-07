@@ -2,6 +2,7 @@ package flow
 
 import (
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -45,7 +46,7 @@ func paint(p *ui.Painter, v view, g *FlowGraph, st *editState) {
 		}
 	}
 	if animated {
-		p.After(edPacketTick)
+		p.RepaintAfter(edPacketTick)
 	}
 	if st.link >= 0 {
 		v.temp(p, g, st)
@@ -65,7 +66,7 @@ func paint(p *ui.Painter, v view, g *FlowGraph, st *editState) {
 
 // edgeInk picks an edge's stroke: its own color wins, else the selection
 // accent, else the neutral border. The zero color means "inherit".
-func (v view) edgeInk(e FlowEdge, selected bool) ui.Color {
+func (v view) edgeInk(e FlowEdge, selected bool) style.Color {
 	if e.Color.A != 0 {
 		return e.Color
 	}
@@ -76,7 +77,7 @@ func (v view) edgeInk(e FlowEdge, selected bool) ui.Color {
 }
 
 // edge strokes the routed polyline between two nodes.
-func (v view) edge(p *ui.Painter, g *FlowGraph, e FlowEdge, a, b int, ink ui.Color, w float32) {
+func (v view) edge(p *ui.Painter, g *FlowGraph, e FlowEdge, a, b int, ink style.Color, w float32) {
 	from, to := g.edgePorts(a, b, e.SourcePort, e.TargetPort)
 	p.StrokePolyline(v.path(from, to), w, ink)
 }
@@ -85,7 +86,7 @@ func (v view) edge(p *ui.Painter, g *FlowGraph, e FlowEdge, a, b int, ink ui.Col
 //
 // It anchors on the routed path so the pill tracks bends rather than floating
 // off a curved edge; the caller skips it once zoom is too small to read.
-func (v view) edgeLabel(p *ui.Painter, g *FlowGraph, e FlowEdge, a, b int, ink ui.Color) {
+func (v view) edgeLabel(p *ui.Painter, g *FlowGraph, e FlowEdge, a, b int, ink style.Color) {
 	from, to := g.edgePorts(a, b, e.SourcePort, e.TargetPort)
 	pts := v.path(from, to)
 	m := pts[len(pts)/2]
@@ -97,7 +98,7 @@ func (v view) edgeLabel(p *ui.Painter, g *FlowGraph, e FlowEdge, a, b int, ink u
 	pillH := fs + v.size(6)
 	box := ui.Rect{X: m[0] - pillW/2, Y: m[1] - pillH/2, W: pillW, H: pillH}
 	p.Fill(box, v.t.Surface, v.t.Radius*0.5)
-	p.Stroke(box, v.t.Border, v.t.Radius*0.5, 1)
+	p.Border(box, v.t.Border, 1, v.t.Radius*0.5)
 	p.Text(m[0], m[1]+fs/2, e.Label, fs, ink)
 }
 
@@ -150,7 +151,7 @@ func (v view) node(p *ui.Painter, n FlowNode, sel bool) {
 	if n.Status != theme.StatusNeutral && !sel {
 		line, _ = v.col.Solid(n.Status)
 	}
-	p.Stroke(box, line, v.t.Radius, 1.5)
+	p.Border(box, line, 1.5, v.t.Radius)
 	if n.Status != theme.StatusNeutral {
 		v.status(p, n, box)
 	}
@@ -175,7 +176,7 @@ func (v view) node(p *ui.Painter, n FlowNode, sel bool) {
 
 // nodeText draws the label, an optional subtitle, and any field rows. A bare
 // node keeps the label centred; a dense one stacks lines from the top.
-func (v view) nodeText(p *ui.Painter, box ui.Rect, n FlowNode, text ui.Color) {
+func (v view) nodeText(p *ui.Painter, box ui.Rect, n FlowNode, text style.Color) {
 	fs := v.size(13)
 	if fs < 6 {
 		return
@@ -225,7 +226,7 @@ func (v view) group(p *ui.Painter, box ui.Rect, n FlowNode, sel bool) {
 	if sel {
 		line = v.t.Accent
 	}
-	p.Stroke(box, line, v.t.Radius, 1)
+	p.Border(box, line, 1, v.t.Radius)
 	name := n.Label
 	if name == "" {
 		name = n.ID
@@ -251,7 +252,7 @@ func (v view) annotation(p *ui.Painter, box ui.Rect, n FlowNode, sel bool) {
 }
 
 // port draws a small connection dot at a world point.
-func (v view) port(p *ui.Painter, w Pt, ink ui.Color) {
+func (v view) port(p *ui.Painter, w Pt, ink style.Color) {
 	x, y := v.screen(w)
 	r := v.size(edPortR)
 	p.Fill(ui.Rect{X: x - r, Y: y - r, W: 2 * r, H: 2 * r}, ink, r)
@@ -264,7 +265,7 @@ func (v view) status(p *ui.Painter, n FlowNode, box ui.Rect) {
 	cx, cy := box.X+box.W-v.size(10), box.Y+v.size(10)
 	if n.Busy {
 		rr := r + v.size(2)
-		p.Stroke(ui.Rect{X: cx - rr, Y: cy - rr, W: 2 * rr, H: 2 * rr}, bg.Alpha(0.5), rr, 1.5)
+		p.Border(ui.Rect{X: cx - rr, Y: cy - rr, W: 2 * rr, H: 2 * rr}, bg.Alpha(0.5), 1.5, rr)
 	}
 	p.Fill(ui.Rect{X: cx - r, Y: cy - r, W: 2 * r, H: 2 * r}, bg, r)
 }
@@ -277,7 +278,7 @@ func (v view) minimap(p *ui.Painter, g *FlowGraph, st *editState) {
 	lo, hi := bbox(g)
 	mx, my := v.r.X+v.r.W-edMapW-8, v.r.Y+8
 	p.Fill(ui.Rect{X: mx, Y: my, W: edMapW, H: edMapH}, v.t.Background, v.t.Radius)
-	p.Stroke(ui.Rect{X: mx, Y: my, W: edMapW, H: edMapH}, v.t.Border, v.t.Radius, 1)
+	p.Border(ui.Rect{X: mx, Y: my, W: edMapW, H: edMapH}, v.t.Border, 1, v.t.Radius)
 	s := scale(lo, hi)
 	for _, n := range g.Nodes {
 		px := mx + 4 + float32((n.X-lo.X)*s)
@@ -288,7 +289,7 @@ func (v view) minimap(p *ui.Painter, g *FlowGraph, st *editState) {
 	b := st.cam.ToWorld(Pt{X: float64(v.r.W), Y: float64(v.r.H)})
 	vx := mx + 4 + float32((a.X-lo.X)*s)
 	vy := my + 4 + float32((a.Y-lo.Y)*s)
-	p.Stroke(ui.Rect{X: vx, Y: vy, W: float32((b.X - a.X) * s), H: float32((b.Y - a.Y) * s)}, v.t.Accent, 2, 1)
+	p.Border(ui.Rect{X: vx, Y: vy, W: float32((b.X - a.X) * s), H: float32((b.Y - a.Y) * s)}, v.t.Accent, 1, 2)
 }
 
 // bbox returns the world bounds around every node box.

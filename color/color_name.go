@@ -5,17 +5,19 @@ import (
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // NamedColor is a color and what people call it.
 type NamedColor struct {
 	Name  string
-	Color ui.Color
+	Color s.Color
 }
 
 // ColorName shows the nearest of names for value; it cross-fades.
-func ColorName(c *ui.Context, value ui.Color, names []NamedColor) ui.Element {
+func ColorName(value s.Color, names []NamedColor) ui.Element {
+	c := ui.Current()
 	if len(names) == 0 {
 		panic("color: ColorName needs names")
 	}
@@ -31,11 +33,12 @@ func ColorName(c *ui.Context, value ui.Color, names []NamedColor) ui.Element {
 		}
 	}
 	t := c.Theme()
-	return ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-		swatch(c, value, t.Space(8), t.Space(8))
-		ui.Column(c).Children(func() {
-			ui.Text(c, best).Bold().ContentTransition(ui.ContentTransition{})
-			kit.Muted(c, hexOf(value)).ContentTransition(ui.ContentTransition{})
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+		swatch(value, t.Space(8), t.Space(8))
+		ui.Column().Children(func() {
+			ui.Text(best).Style(s.FontWeight(s.Bold)).ContentTransition(ui.ContentTransition{})
+			kit.Muted(hexOf(value)).ContentTransition(ui.ContentTransition{})
 		})
 	})
 }

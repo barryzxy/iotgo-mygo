@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,8 @@ type KeyGroup struct {
 }
 
 // KeyTable lists keyboard shortcuts as key caps by group.
-func KeyTable(c *ui.Context, label string, groups []KeyGroup) ui.Element {
+func KeyTable(label string, groups []KeyGroup) ui.Element {
+	c := ui.Current()
 	if label == "" || len(groups) == 0 {
 		panic(fmt.Sprintf("code: KeyTable %q needs a label and groups", label))
 	}
@@ -38,26 +40,40 @@ func KeyTable(c *ui.Context, label string, groups []KeyGroup) ui.Element {
 		}
 	}
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup).Label(label)
+	root := kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
-		kit.CardHead(c, "keyboard", label, nil)
-		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(2), t.Space(3), t.Space(3), t.Space(3)).Children(func() {
+		kit.CardHead("keyboard", label, nil)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(t.Space(2), t.Space(3), t.Space(3), t.Space(3))).Children(func() {
 			for gi, g := range groups {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(g.Name)
-				col := ui.Column(c).FillWidth().Gap(t.Space(0.5))
-				kit.Arrive(col, ui.Pose{Y: t.Space(2), Fade: 1}, time.Duration(gi)*60*time.Millisecond).Children(func() {
-					kit.Muted(c, g.Name).FontSize(t.Rem(0.7)).Bold().Padding(0, 0, t.Space(1), 0)
+				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				col := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(0.5)))
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(col, style.Transform{Y: t.Space(2)}, time.Duration(gi)*60*time.Millisecond).Children(func() {
+					kit.Muted(g.Name).FontSize(t.Rem(0.7)).Bold().Padding(0, 0, t.Space(1), 0)
 					for si, s := range g.Shortcuts {
 						c.Key(si)
-						ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1), 0).
-							BorderWidth(0, 0, 1, 0).BorderColor(t.Border.Alpha(unit(si < len(g.Shortcuts)-1))).Children(func() {
-							ui.Text(c, s.Action).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).Wrap()
-							ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Shrink(0).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .BorderColor(style.Palette.Border.Alpha(unit(si < len(g.Shortcuts)-1))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(1), 0), style.BorderColor(style.Palette.
+							Border.Alpha(unit(si < len(g.Shortcuts)-1))), style.BorderWidth(0, 0, 1, 0)).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(s.Action).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0))
+							// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Row().Style(style.Gap(t.Space(1)), style.Align(style.Center), style.NoShrink(true)).Children(func() {
 								for ki, k := range strings.Split(s.Keys, "+") {
 									c.Key(ki)
-									ui.Text(c, k).Font("monospace").FontSize(t.Rem(0.75)).Bold().Shrink(0).MinWidth(t.Space(6)).TextAlign(ui.Center).
-										Padding(t.Space(0.5), t.Space(1.5)).Background(t.Background).BorderWidth(1, 1, 2, 1).BorderColor(t.Border).
-										Radius(t.Space(1))
+									// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+									// TODO(mygo 1.0): .MinWidth(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+									// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+									// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+									ui.Text(k).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.NoShrink(true), style.MinWidth(t.Space(6)), style.TextAlign(style.Center), style.Padding(t.Space(0.5), t.Space(1.5)), style.Background(style.Palette.
+										Background), style.BorderColor(style.Palette.
+										Border), style.Radius(t.Space(1)), style.BorderWidth(1, 1, 2, 1))
 								}
 							})
 						})

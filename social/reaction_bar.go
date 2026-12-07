@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type Reaction struct {
 }
 
 // ReactionBar toggles reactions and counts; cue Pop.
-func ReactionBar(c *ui.Context, reactions *[]Reaction) ui.Element {
+func ReactionBar(reactions *[]Reaction) ui.Element {
+	c := ui.Current()
 	if reactions == nil || len(*reactions) == 0 {
 		panic("social: ReactionBar needs reactions")
 	}
@@ -30,24 +32,28 @@ func ReactionBar(c *ui.Context, reactions *[]Reaction) ui.Element {
 	}
 	unique("ReactionBar", ids)
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Wrap().Gap(t.Space(1.5)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5))).Role(ui.RoleGroup)
 	root.Children(func() {
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, reaction := range *reactions {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(reaction.ID)
 			on := reaction.Active
-			b := kit.Press(ui.ButtonBase(c).Label(reaction.Name).Row().Gap(t.Space(1.5)).AlignItems(ui.Center).Shrink(0).
-				Padding(t.Space(1), t.Space(2.5)).Radius(999).Checked(on).Disabled(!on && reaction.Count == math.MaxInt))
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(reaction.Name).Style(s.Direction(s.Horizontal), s.Gap(t.Space(1.5)), s.Align(s.Center), s.NoShrink(true), s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999)).Checked(on).Disabled(!on && reaction.Count == math.MaxInt))
 			hover := unit(b.Hovered())
-			b.Background(b.AnimateColor("bg", t.Surface.Mix(t.SurfaceHover, hover).Mix(t.Accent.Alpha(0.14), unit(on)), ui.Snappy))
-			b.Border(1, b.AnimateColor("line", t.Border.Alpha(0).Mix(t.Accent, unit(on)), ui.Snappy))
+			b.Background(b.AnimateColor("bg", t.Surface.Mix(t.SurfaceHover, hover).Mix(s.Palette.Accent.Alpha(0.14), unit(on)), ui.Snappy))
+			b.Border(1, b.AnimateColor("line", s.Palette.Border.Alpha(0).Mix(t.Accent, unit(on)), ui.Snappy))
 			b.TextColor(b.AnimateColor("ink", t.Text.Mix(t.Accent, unit(on)), ui.Snappy))
-			kit.Stagger(c, root, b, i).Children(func() {
+			kit.Stagger(root, b, i).Children(func() {
 				c.Key(on)
-				mark := glyph(c, reaction.Icon, 16)
+				mark := glyph(reaction.Icon, 16)
 				if on {
-					kit.Arrive(mark, ui.Pose{Scale: 1.6, Rotate: -15}, 0)
+					kit.Arrive(mark, s.Transform{Scale: 1.6, Rotate: -15}, 0)
 				}
-				kit.Numeric(c, number(c, reaction.Count)).FontSize(t.Rem(0.8)).Bold().Shrink(0)
+				kit.Numeric(number(reaction.Count)).FontSize(t.Rem(0.8)).Bold().Shrink(0)
 			})
 			if b.Clicked() && (on || reaction.Count < math.MaxInt) {
 				(*reactions)[i].Active = !on

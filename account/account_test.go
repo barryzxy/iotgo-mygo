@@ -13,8 +13,8 @@ func TestSignIn(t *testing.T) {
 	value := Credentials{Email: "ana@example.com", Password: "password"}
 	action := ""
 	sent := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, submit := SignIn(c, &value, []string{"Google"}, &action, SignInOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, submit := SignIn(&value, []string{"Google"}, &action, SignInOptions{})
 		sent = sent || submit.Changed()
 	}), 500, 450)
 	settles(t, tt)
@@ -29,8 +29,8 @@ func TestSignIn(t *testing.T) {
 func TestSignInError(t *testing.T) {
 	value := Credentials{}
 	action, message := "", ""
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		SignIn(c, &value, nil, &action, SignInOptions{Error: message})
+	tt := ui.NewTester(padded(func() {
+		SignIn(&value, nil, &action, SignInOptions{Error: message})
 	}), 500, 400)
 	settles(t, tt)
 	before := baseline()
@@ -45,8 +45,8 @@ func TestSignInError(t *testing.T) {
 func TestSignUp(t *testing.T) {
 	value := SignUpValue{Name: "Ana", Email: "ana@example.com", Password: "password", Terms: true}
 	sent := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, submit := SignUp(c, &value, SignUpOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, submit := SignUp(&value, SignUpOptions{})
 		sent = sent || submit.Changed()
 	}), 500, 400)
 	settles(t, tt)
@@ -60,8 +60,8 @@ func TestSignUp(t *testing.T) {
 
 func TestForgotPassword(t *testing.T) {
 	email, sent := "ana@example.com", false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, send := ForgotPassword(c, &email, ForgotPasswordOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, send := ForgotPassword(&email, ForgotPasswordOptions{})
 		sent = sent || send.Changed()
 	}), 500, 220)
 	settles(t, tt)
@@ -76,8 +76,8 @@ func TestForgotPassword(t *testing.T) {
 func TestResetPassword(t *testing.T) {
 	value := ResetValue{Password: "Password1!", Confirm: "Password1!"}
 	sent := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, submit := ResetPassword(c, &value, ResetPasswordOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, submit := ResetPassword(&value, ResetPasswordOptions{})
 		sent = sent || submit.Changed()
 	}), 500, 350)
 	settles(t, tt)
@@ -91,7 +91,7 @@ func TestResetPassword(t *testing.T) {
 
 func TestProviders(t *testing.T) {
 	chosen := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { Providers(c, []string{"Google"}, &chosen, ProvidersOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Providers([]string{"Google"}, &chosen, ProvidersOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Google")
@@ -103,7 +103,7 @@ func TestProviders(t *testing.T) {
 
 func TestMagicLink(t *testing.T) {
 	resent := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) { MagicLink(c, "ana@example.com", &resent, MagicLinkOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { MagicLink("ana@example.com", &resent, MagicLinkOptions{}) }), 500, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Resend")
@@ -115,8 +115,8 @@ func TestMagicLink(t *testing.T) {
 
 func TestTwoFactor(t *testing.T) {
 	code, resent, verified, reported := "123456", 0, false, false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, verify := TwoFactor(c, &code, &resent, &verified, TwoFactorOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, verify := TwoFactor(&code, &resent, &verified, TwoFactorOptions{})
 		reported = reported || verify.Changed()
 	}), 500, 250)
 	settles(t, tt)
@@ -130,7 +130,7 @@ func TestTwoFactor(t *testing.T) {
 
 func TestBackupCodes(t *testing.T) {
 	copied := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) { BackupCodes(c, []string{"ABCD-1234"}, &copied, BackupCodesOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { BackupCodes([]string{"ABCD-1234"}, &copied, BackupCodesOptions{}) }), 500, 220)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "ABCD-1234")
@@ -142,7 +142,7 @@ func TestBackupCodes(t *testing.T) {
 
 func TestPasskey(t *testing.T) {
 	added := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { Passkey(c, &added, PasskeyOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { Passkey(&added, PasskeyOptions{}) }), 500, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Add passkey")
@@ -154,7 +154,7 @@ func TestPasskey(t *testing.T) {
 
 func TestSessions(t *testing.T) {
 	sessions := []Session{{ID: "s1", Device: "Laptop", Last: "now"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Sessions(c, &sessions, SessionsOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { Sessions(&sessions, SessionsOptions{}) }), 500, 220)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Sign out Laptop")
@@ -167,7 +167,7 @@ func TestSessions(t *testing.T) {
 
 func TestDevicesList(t *testing.T) {
 	devices := []Device{{ID: "d1", Name: "Laptop", Last: "now"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { DevicesList(c, &devices, DevicesListOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { DevicesList(&devices, DevicesListOptions{}) }), 500, 220)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Remove Laptop")
@@ -179,8 +179,8 @@ func TestDevicesList(t *testing.T) {
 
 func TestProfileSettings(t *testing.T) {
 	profile, saved := Profile{Name: "Ana", Handle: "@ana"}, false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, save := ProfileSettings(c, &profile, ProfileSettingsOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, save := ProfileSettings(&profile, ProfileSettingsOptions{})
 		saved = saved || save.Changed()
 	}), 500, 400)
 	settles(t, tt)
@@ -195,7 +195,7 @@ func TestProfileSettings(t *testing.T) {
 func TestAvatarEditor(t *testing.T) {
 	var image ui.ImageSource = ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 2, 2)))
 	change := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { AvatarEditor(c, &image, &change, AvatarEditorOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { AvatarEditor(&image, &change, AvatarEditorOptions{}) }), 500, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Remove")
@@ -207,8 +207,8 @@ func TestAvatarEditor(t *testing.T) {
 
 func TestChangeEmail(t *testing.T) {
 	email, sent := "ana@example.com", false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, verify := ChangeEmail(c, &email, ChangeEmailOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, verify := ChangeEmail(&email, ChangeEmailOptions{})
 		sent = sent || verify.Changed()
 	}), 500, 180)
 	settles(t, tt)
@@ -223,8 +223,8 @@ func TestChangeEmail(t *testing.T) {
 func TestChangePassword(t *testing.T) {
 	value := PasswordChange{Current: "oldpassword", New: "newpassword"}
 	sent := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, submit := ChangePassword(c, &value, ChangePasswordOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, submit := ChangePassword(&value, ChangePasswordOptions{})
 		sent = sent || submit.Changed()
 	}), 500, 300)
 	settles(t, tt)
@@ -238,7 +238,7 @@ func TestChangePassword(t *testing.T) {
 
 func TestSecurityScore(t *testing.T) {
 	steps := []SecurityStep{{Title: "Add passkey"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { SecurityScore(c, 80, steps, SecurityScoreOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { SecurityScore(80, steps, SecurityScoreOptions{}) }), 500, 250)
 	settles(t, tt)
 	if !tt.HasText("80") || !tt.HasText("Add passkey") {
 		t.Errorf("texts %q", tt.Texts())
@@ -247,7 +247,7 @@ func TestSecurityScore(t *testing.T) {
 
 func TestAPIKeys(t *testing.T) {
 	keys := []APIKey{{ID: "k1", Name: "CI", Prefix: "ck_", Secret: "secret"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { APIKeys(c, &keys, APIKeysOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { APIKeys(&keys, APIKeysOptions{}) }), 500, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Copy CI")
@@ -264,7 +264,7 @@ func TestAPIKeys(t *testing.T) {
 func TestPlanCard(t *testing.T) {
 	change := false
 	plan := Plan{Name: "Pro", Price: "$10", Features: []string{"All"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { PlanCard(c, plan, true, &change, PlanCardOptions{}) }), 500, 350)
+	tt := ui.NewTester(padded(func() { PlanCard(plan, true, &change, PlanCardOptions{}) }), 500, 350)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Change plan")
@@ -276,7 +276,7 @@ func TestPlanCard(t *testing.T) {
 
 func TestUsage(t *testing.T) {
 	resources := []Resource{{Name: "Storage", Unit: "GB", Used: 8, Limit: 10}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Usage(c, resources, UsageOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { Usage(resources, UsageOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("8 of 10 GB") {
 		t.Errorf("texts %q", tt.Texts())
@@ -286,7 +286,7 @@ func TestUsage(t *testing.T) {
 func TestInvoiceList(t *testing.T) {
 	downloaded := ""
 	invoices := []Invoice{{ID: "i1", Number: "INV-1", Date: "Oct 1", Amount: "$10", URL: "https://example.test/i"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { InvoiceList(c, invoices, &downloaded, InvoiceListOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { InvoiceList(invoices, &downloaded, InvoiceListOptions{}) }), 500, 220)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Download INV-1")

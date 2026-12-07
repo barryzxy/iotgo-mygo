@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type ChartCardOptions struct {
 }
 
 // ChartCard frames a chart under a title, value and change.
-func ChartCard(c *ui.Context, title, value string, delta float64, o ChartCardOptions, content func()) ui.Element {
+func ChartCard(title, value string, delta float64, o ChartCardOptions, content func()) ui.Element {
+	c := ui.Current()
 	if title == "" || content == nil {
 		panic("chart: ChartCard needs a title and content")
 	}
@@ -26,26 +28,32 @@ func ChartCard(c *ui.Context, title, value string, delta float64, o ChartCardOpt
 	def(&o.Delta, "%+.1f%%")
 	t := c.Theme()
 	good := (delta >= 0) != o.Down
-	ink, glyph := t.Success, "trending-up"
+	ink, glyph := s.Palette.Success, "trending-up"
 	if delta < 0 {
 		glyph = "trending-down"
 	}
 	if !good {
-		ink = t.Danger
+		ink = s.Palette.Danger
 	}
-	card := kit.Card(c).FillWidth().Padding(t.Space(4)).Gap(t.Space(3))
-	kit.Arrive(card, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	card := kit.Card().FillWidth().Padding(t.Space(4)).Gap(t.Space(3))
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(card, s.Transform{Y: t.Space(2)}, 0)
 	return card.Children(func() {
-		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(t.Space(2)).Children(func() {
-			kit.Muted(c, title).Grow(1).FontSize(t.Rem(0.85))
-			badge := ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(0.5), t.Space(2)).Radius(999)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(2))).Children(func() {
+			kit.Muted(title).Grow(1).FontSize(t.Rem(0.85))
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			badge := ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(999))
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			badge.Background(badge.AnimateColor("bg", ink.Alpha(0.12), ui.Snappy)).Children(func() {
-				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(ink).ContentTransition(ui.ContentTransition{})
-				kit.Numeric(c, fmt.Sprintf(o.Delta, delta)).FontSize(t.Rem(0.8)).Bold().TextColor(ink).
+				ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(ink)).ContentTransition(ui.ContentTransition{})
+				kit.Numeric(fmt.Sprintf(o.Delta, delta)).FontSize(t.Rem(0.8)).Bold().TextColor(ink).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 		})
-		kit.Numeric(c, value).FontSize(t.Rem(1.6)).Bold().ContentTransition(ui.ContentTransition{Numeric: true})
+		kit.Numeric(value).FontSize(t.Rem(1.6)).Bold().ContentTransition(ui.ContentTransition{Numeric: true})
 		content()
 	})
 }

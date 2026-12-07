@@ -34,6 +34,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/project"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/barryzxy/iotgo-mygo/typography"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -47,93 +48,93 @@ type shot struct {
 // 不脑补参数；需要状态绑定的（Pager）用一个捕获的局部变量喂进去。
 func shots() []shot {
 	return []shot{
-		{"badge", func(c *ui.Context) {
-			display.Badge(c, "运行", display.BadgeOptions{Variant: display.BadgeSuccess})
-			display.Badge(c, "暂停", display.BadgeOptions{Variant: display.BadgeWarning})
-			display.Badge(c, "故障", display.BadgeOptions{Variant: display.BadgeDanger})
+		{"badge", func() {
+			display.Badge("运行", display.BadgeOptions{Variant: display.BadgeSuccess})
+			display.Badge("暂停", display.BadgeOptions{Variant: display.BadgeWarning})
+			display.Badge("故障", display.BadgeOptions{Variant: display.BadgeDanger})
 		}},
-		{"tag", func(c *ui.Context) {
-			display.Tag(c, "modbus", display.TagOptions{})
-			display.Tag(c, "mqtt", display.TagOptions{})
+		{"tag", func() {
+			display.Tag("modbus", display.TagOptions{})
+			display.Tag("mqtt", display.TagOptions{})
 		}},
-		{"heading", func(c *ui.Context) {
-			typography.Title(c, "设备总览")
-			typography.Caption(c, "Caption 说明这一行的用途").TextColor(c.Theme().TextMuted)
+		{"heading", func() {
+			typography.Title("设备总览")
+			typography.Caption("Caption 说明这一行的用途").TextColor(style.Palette.TextMuted)
 		}},
-		{"pageheader", func(c *ui.Context) {
-			layout.PageHeader(c, "组件示例", layout.PageHeaderOptions{Subtitle: "一行标题加副标题"})
+		{"pageheader", func() {
+			layout.PageHeader("组件示例", layout.PageHeaderOptions{Subtitle: "一行标题加副标题"})
 		}},
-		{"pager", func(c *ui.Context) {
+		{"pager", func() {
 			page := 2
-			navigation.Pager(c, "分页", &page, 8, navigation.PagerOptions{})
+			navigation.Pager("分页", &page, 8, navigation.PagerOptions{})
 		}},
 		// 以下六件是反射造参满足不了领域不变量的高约束组件（demo 里只能显示
 		// 占位卡），手写合法 fixture 补进样张，纳入 TestShotsRender 的视觉回归网。
-		{"depth", func(c *ui.Context) {
-			finance.Depth(c,
+		{"depth", func() {
+			finance.Depth(
 				[]finance.BookLevel{{Price: 100, Amount: 12}, {Price: 98, Amount: 20}},
 				[]finance.BookLevel{{Price: 102, Amount: 15}, {Price: 105, Amount: 9}},
 				"USDT", finance.DepthOptions{})
 		}},
-		{"allocation", func(c *ui.Context) {
-			finance.Allocation(c, "资产配置", []finance.AllocationPart{
+		{"allocation", func() {
+			finance.Allocation("资产配置", []finance.AllocationPart{
 				{Name: "股票", Share: 0.5}, {Name: "债券", Share: 0.3}, {Name: "现金", Share: 0.2},
 			})
 		}},
-		{"zoomchart", func(c *ui.Context) {
+		{"zoomchart", func() {
 			from, to := 1, 4
-			chart.ZoomChart(c, "周成交", []string{"一", "二", "三", "四", "五"},
+			chart.ZoomChart("周成交", []string{"一", "二", "三", "四", "五"},
 				[]chart.Series{{Name: "量", Values: []float64{3, 5, 4, 7, 6}}}, &from, &to, chart.ZoomChartOptions{})
 		}},
-		{"weekdaybars", func(c *ui.Context) {
+		{"weekdaybars", func() {
 			at := 2
-			chart.WeekdayBars(c, "每日活跃", []chart.Series{
+			chart.WeekdayBars("每日活跃", []chart.Series{
 				{Name: "本周", Values: []float64{4, 6, 5, 8, 7, 3, 2}},
 				{Name: "上周", Values: []float64{3, 5, 6, 7, 5, 4, 3}},
 			}, &at, chart.WeekdayBarsOptions{})
 		}},
-		{"anomaly", func(c *ui.Context) {
-			dashboard.Anomaly(c, []dashboard.Point{
+		{"anomaly", func() {
+			dashboard.Anomaly([]dashboard.Point{
 				{Label: "00:00", Value: 10}, {Label: "01:00", Value: 12},
 				{Label: "02:00", Value: 48}, {Label: "03:00", Value: 11},
 			}, []int{2}, dashboard.AnomalyOptions{})
 		}},
-		{"apirow", func(c *ui.Context) {
-			content.APIRow(c, "GET", "/v1/devices", "列出全部设备", content.APIRowOptions{})
-			content.APIRow(c, "POST", "/v1/devices", "新建设备", content.APIRowOptions{Deprecated: true})
+		{"apirow", func() {
+			content.APIRow("GET", "/v1/devices", "列出全部设备", content.APIRowOptions{})
+			content.APIRow("POST", "/v1/devices", "新建设备", content.APIRowOptions{Deprecated: true})
 		}},
-		{"cycle", func(c *ui.Context) {
-			health.Cycle(c, 8, 28, health.CycleOptions{})
+		{"cycle", func() {
+			health.Cycle(8, 28, health.CycleOptions{})
 		}},
-		{"difftable", func(c *ui.Context) {
-			data.DiffTable(c, "点表变更", []data.Column{{Title: "字段"}, {Title: "值"}},
+		{"difftable", func() {
+			data.DiffTable("点表变更", []data.Column{{Title: "字段"}, {Title: "值"}},
 				[]data.DiffRow{
 					{Change: data.ChangeSame, Cells: []string{"波特率", "9600"}},
 					{Change: data.ChangeEdited, Cells: []string{"校验", "偶"}, Before: []string{"校验", "无"}},
 					{Change: data.ChangeAdded, Cells: []string{"超时", "3s"}},
 				}, data.DiffTableOptions{})
 		}},
-		{"timerangeslider", func(c *ui.Context) {
+		{"timerangeslider", func() {
 			from, to := 9*time.Hour, 17*time.Hour
-			datetime.TimeRangeSlider(c, "推送时段", &from, &to, datetime.TimeRangeSliderOptions{})
+			datetime.TimeRangeSlider("推送时段", &from, &to, datetime.TimeRangeSliderOptions{})
 		}},
-		{"timeline", func(c *ui.Context) {
+		{"timeline", func() {
 			tasks := []project.TimelineTask{
 				{Title: "设计", Start: 0, End: 0.35}, {Title: "开发", Start: 0.3, End: 0.8},
 				{Title: "验收", Start: 0.75, End: 1},
 			}
-			project.Timeline(c, &tasks, project.TimelineOptions{Ticks: []string{"一", "二", "三", "四"}})
+			project.Timeline(&tasks, project.TimelineOptions{Ticks: []string{"一", "二", "三", "四"}})
 		}},
-		{"stickynote", func(c *ui.Context) {
-			content.StickyNote(c, "记得复核寄存器映射", content.StickyNoteOptions{Tint: 0, Tilt: -3})
+		{"stickynote", func() {
+			content.StickyNote("记得复核寄存器映射", content.StickyNoteOptions{Tint: 0, Tilt: -3})
 		}},
-		{"devices", func(c *ui.Context) {
-			dashboard.Devices(c, []dashboard.DeviceShare{
+		{"devices", func() {
+			dashboard.Devices([]dashboard.DeviceShare{
 				{Kind: "桌面", Share: 0.55}, {Kind: "移动", Share: 0.30}, {Kind: "平板", Share: 0.15},
 			}, dashboard.DevicesOptions{})
 		}},
-		{"creditscore", func(c *ui.Context) {
-			finance.CreditScore(c, 720, finance.CreditScoreOptions{})
+		{"creditscore", func() {
+			finance.CreditScore(720, finance.CreditScoreOptions{})
 		}},
 	}
 }
@@ -141,12 +142,15 @@ func shots() []shot {
 // frame 给一张样张套上主题与容器：先 Base 定明暗，再 Apply 派生 token，
 // 与 demo 的安装点同一套调用，保证样张和活页面一致。
 func frame(dark bool, s shot) func(c *ui.Context) {
-	return func(c *ui.Context) {
+	return func() {
+		c := ui.Current()
 		c.SetTheme(theme.Base(dark))
-		theme.Apply(c, theme.Options{})
+		theme.Apply(theme.Options{})
 		t := c.Theme()
-		ui.Column(c).Gap(t.Space(3)).Padding(t.Space(4)).Background(t.Background).
-			Children(func() { s.draw(c) })
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Gap(t.Space(3)), style.Padding(t.Space(4)), style.Background(style.Palette.Background)).
+			Children(func() { s.draw() })
 	}
 }
 

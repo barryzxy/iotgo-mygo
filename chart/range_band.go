@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -19,7 +20,8 @@ type RangeBandOptions struct {
 }
 
 // RangeBand draws a line inside a lo–hi band.
-func RangeBand(c *ui.Context, label string, labels []string, mid, lo, hi []float64, at *int, o RangeBandOptions) ui.Element {
+func RangeBand(label string, labels []string, mid, lo, hi []float64, at *int, o RangeBandOptions) ui.Element {
+	c := ui.Current()
 	values("RangeBand", label, labels, mid)
 	if len(lo) != len(labels) || len(hi) != len(labels) {
 		panic(fmt.Sprintf("chart: RangeBand %q needs a low and high per label", label))
@@ -55,23 +57,25 @@ func RangeBand(c *ui.Context, label string, labels []string, mid, lo, hi []float
 		return out
 	}
 	describe := func(i int) string { return fmt.Sprintf(o.Tip, labels[i], f(mid[i]), f(lo[i]), f(hi[i])) }
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(s.Width(s.Fill))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	hover := ui.Local(root, "hover", func() int { return -1 })
 	return root.Children(func() {
-		plot(c, label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
 			g := grow(area)
 			aim := at32(mid)
 			ym, yl, yh := eased(area, "m", aim), eased(area, "l", at32(lo)), eased(area, "h", at32(hi))
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
-				p.FillPath(mc.Area(r, xs, yl, yh, mc.CurveMonotone), t.Accent.Alpha(0.18*g))
-				p.StrokePath(mc.Line(r, xs, ym, mc.CurveMonotone).Trim(0, g), 2, t.Accent)
+				p.FillPath(mc.Area(r, xs, yl, yh, mc.CurveMonotone), s.Palette.Accent.Alpha(0.18*g))
+				// TODO(mygo 1.0): .Trim is not in 1.0: see docs/ui/migration.md
+				p.StrokePath(mc.Line(r, xs, ym, mc.CurveMonotone).Trim(0, g), 2, s.Palette.Accent)
 			}))
 			if i := *at; i >= 0 {
-				mc.Point(c, xs[i], aim[i], t.Space(3), t.Space(3)).Radius(999).Background(t.Background).
-					Border(2, t.Accent).Transition(spring)
+				mc.Point(xs[i], aim[i], t.Space(3), t.Space(3)).Radius(999).Background(s.Palette.Background).
+					Border(2, s.Palette.Accent).Transition(spring)
 			}
-			follow(c, root, area, at, hover, xs, 1, describe, "RangeBand")
+			follow(root, area, at, hover, xs, 1, describe, "RangeBand")
 		})
 	})
 }

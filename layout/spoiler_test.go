@@ -3,15 +3,16 @@ package layout
 import (
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // A body taller than MaxHeight gets a toggle that expands it in place.
 func TestSpoilerExpands(t *testing.T) {
 	open := false
-	tt := ui.NewTester(func(c *ui.Context) {
-		Spoiler(c, SpoilerOptions{Expanded: &open, MaxHeight: 40}, func() {
-			ui.Box(c).FillWidth().Height(300)
+	tt := ui.NewTester(func() {
+		Spoiler(SpoilerOptions{Expanded: &open, MaxHeight: 40}, func() {
+			ui.Box().Style(s.Width(s.Fill), s.Height(300))
 		})
 	}, 300, 400)
 	find(t, tt, "Show more")
@@ -27,9 +28,9 @@ func TestSpoilerExpands(t *testing.T) {
 
 // Content that fits shows whole, so no control appears.
 func TestSpoilerFits(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Spoiler(c, SpoilerOptions{MaxHeight: 200}, func() {
-			ui.Box(c).FillWidth().Height(40)
+	tt := ui.NewTester(func() {
+		Spoiler(SpoilerOptions{MaxHeight: 200}, func() {
+			ui.Box().Style(s.Width(s.Fill), s.Height(40))
 		})
 	}, 300, 400)
 	tt.Frame()

@@ -1,6 +1,7 @@
 package flow
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,13 +18,14 @@ type NodeToolbarOptions struct {
 //
 // The toolbar rides the camera because every control edit invalidates and
 // the whole editor subtree rebuilds in that frame, recomputing the anchor.
-func NodeToolbar(c *ui.Context, st *EditorState, o NodeToolbarOptions, content func()) (root ui.Element) {
+func NodeToolbar(st *EditorState, o NodeToolbarOptions, content func()) (root ui.Element) {
+	c := ui.Current()
 	t := c.Theme()
 	gap := o.Gap
 	if gap == 0 {
 		gap = float32(t.Space(1.5))
 	}
-	root = ui.Box(c).Absolute().Top(0).Right(0).Bottom(0).Left(0).PassThrough().Fill()
+	root = ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Right(0), s.Bottom(0), s.Left(0), s.Width(s.Fill), s.Height(s.Fill)).PassThrough(true)
 	root.Children(func() {
 		x, y, _, ok := toolbarAnchor(st, o.Graph)
 		if !ok {
@@ -31,7 +33,10 @@ func NodeToolbar(c *ui.Context, st *EditorState, o NodeToolbarOptions, content f
 		}
 		// Anchor at the node's top-left and lift by the gap; the card is
 		// host content, so its own height and look stay the host's call.
-		ui.Box(c).Absolute().Left(x).Top(y).Translate(0, -gap).Children(content)
+		// TODO(mygo 1.0): .Left(x) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Top(y) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+		ui.Box().Style(s.Position(s.Absolute), s.Left(x), s.Top(y)).Translate(0, -gap).Children(content)
 	})
 	return root
 }

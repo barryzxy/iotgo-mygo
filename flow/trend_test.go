@@ -77,9 +77,9 @@ func TestTrendRowAsksNoFrames(t *testing.T) {
 		MustDoc()
 	trend := []float64{2, 5, 4, 9}
 	var view View
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		doc.Nodes[0].Rows[1].Trend = trend
-		Diagram(c, DiagramProps{
+		Diagram(DiagramProps{
 			Doc:    doc,
 			View:   &view,
 			Values: Snapshot{"tide.cm": {Number: 9, Valid: true, State: StateOn}},

@@ -12,7 +12,7 @@ func TestCanvasPickSounds(t *testing.T) {
 	g := twoNodes()
 	g.Reset(64)
 	var st *EditorState
-	tt := editorWith(t, g, &st, func(c *ui.Context, s *EditorState) {})
+	tt := editorWith(t, g, &st, func(s *EditorState) {})
 	tt.Frame()
 	before := baseline()
 	tt.Press(50, 20)
@@ -36,7 +36,7 @@ func TestCanvasMoveSounds(t *testing.T) {
 	g := twoNodes()
 	g.Reset(64)
 	var st *EditorState
-	tt := editorWith(t, g, &st, func(c *ui.Context, s *EditorState) {})
+	tt := editorWith(t, g, &st, func(s *EditorState) {})
 	tt.Frame()
 	before := baseline()
 	tt.Press(50, 20)
@@ -63,8 +63,8 @@ func TestCanvasMoveSounds(t *testing.T) {
 func TestCanvasLinkSounds(t *testing.T) {
 	g := twoNodes()
 	g.Reset(64)
-	tt := ui.NewTester(func(c *ui.Context) {
-		NodeEditor(c, "画布", g, NodeEditorOptions{Height: 300})
+	tt := ui.NewTester(func() {
+		NodeEditor("画布", g, NodeEditorOptions{Height: 300})
 	}, 400, 300)
 	tt.Frame()
 	before := baseline()

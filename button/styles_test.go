@@ -23,8 +23,8 @@ func TestTextStyles(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			clicks := 0
-			tt := ui.NewTester(func(c *ui.Context) {
-				if tc.build(c, "Continue").Clicked() {
+			tt := ui.NewTester(func() {
+				if tc.build("Continue").Clicked() {
 					clicks++
 				}
 			}, 300, 200)
@@ -47,14 +47,14 @@ func TestIconButtons(t *testing.T) {
 		name  string
 		build func(*ui.Context, string) ui.Element
 	}{
-		{"IconButton", func(c *ui.Context, label string) ui.Element {
-			return IconButton(c, label, "pencil", IconButtonOptions{})
+		{"IconButton", func(label string) ui.Element {
+			return IconButton(label, "pencil", IconButtonOptions{})
 		}},
-		{"IconLabel", func(c *ui.Context, label string) ui.Element { return IconLabel(c, label, "pencil") }},
+		{"IconLabel", func(label string) ui.Element { return IconLabel(label, "pencil") }},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			tt := ui.NewTester(func(c *ui.Context) { tc.build(c, "Edit") }, 300, 200)
+			tt := ui.NewTester(func() { tc.build("Edit") }, 300, 200)
 			r := find(t, tt, "Edit")
 			tt.Move(r.X+r.W/2, r.Y+r.H/2)
 			settles(t, tt, tc.name)
@@ -67,15 +67,16 @@ func TestIconButtons(t *testing.T) {
 			}
 		})
 	}
-	panics(t, "IconButton label", func() { ui.Render(func(c *ui.Context) { IconButton(c, "", "pencil", IconButtonOptions{}) }, 10, 10, 1) })
+	panics(t, "IconButton label", func() { ui.Render(func() { IconButton("", "pencil", IconButtonOptions{}) }, 10, 10, 1) })
 }
 
 func TestFab(t *testing.T) {
 	clicks := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Fab(c, "Add", "plus").Clicked() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		Fab("Add", "plus").OnClick(func() {
 			clicks++
-		}
+		})
 	}, 300, 200)
 	settles(t, tt, "Fab arrival")
 	pops := baseline()

@@ -48,8 +48,8 @@ func TestDiagramTabsThroughItsNodes(t *testing.T) {
 		MustDoc()
 	var view View
 	var clicked []string
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{
 			Doc:         doc,
 			View:        &view,
 			OnNodeClick: func(n NodeRef) { clicked = append(clicked, n.ID) },
@@ -85,8 +85,8 @@ func TestDiagramKeyboardZooms(t *testing.T) {
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").
 		MustDoc()
 	var view View
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{
 			Doc:     doc,
 			View:    &view,
 			Options: ViewOptions{EnableZoom: true, ShowFitButton: true},
@@ -145,8 +145,8 @@ func TestDiagramArrowsPanTheScreen(t *testing.T) {
 		Node("far", ShapeRect).At(1300, 600, 200, 160).Title("Far").
 		MustDoc()
 	var view View
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{Doc: doc, View: &view, Options: ViewOptions{EnablePan: true}})
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{Doc: doc, View: &view, Options: ViewOptions{EnablePan: true}})
 	}, 400, 200)
 	tt.Frame()
 	if view.Scroll.X != 0 || view.Scroll.Y != 0 {
@@ -175,8 +175,8 @@ func TestDiagramClicksALink(t *testing.T) {
 	var view View
 	var hits []LinkRef
 	var clicked []string
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{
 			Doc:         doc,
 			View:        &view,
 			OnNodeClick: func(n NodeRef) { clicked = append(clicked, n.ID) },
@@ -225,8 +225,8 @@ func TestDiagramClicksAPipeOnAScrolledScreen(t *testing.T) {
 		MustDoc()
 	var view View
 	var hits []LinkRef
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{
 			Doc:         doc,
 			View:        &view,
 			Options:     ViewOptions{EnableZoom: true, EnablePan: true},
@@ -266,8 +266,8 @@ func TestDiagramDragDoesNotClickALink(t *testing.T) {
 		MustDoc()
 	var view View
 	var hits []LinkRef
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{
 			Doc:         doc,
 			View:        &view,
 			Options:     ViewOptions{EnablePan: true},
@@ -295,8 +295,8 @@ func TestDiagramPanEndsWhenThePointerLetsGo(t *testing.T) {
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").
 		MustDoc()
 	var view View
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{Doc: doc, View: &view, Options: ViewOptions{EnablePan: true}})
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{Doc: doc, View: &view, Options: ViewOptions{EnablePan: true}})
 	}, 400, 200)
 	tt.Frame()
 	view.Zoom = 2

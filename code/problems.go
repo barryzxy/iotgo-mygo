@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -35,7 +36,8 @@ type ProblemsOptions struct {
 }
 
 // Problems lists errors and warnings by file under their tallies.
-func Problems(c *ui.Context, label string, problems []Problem, selected *int, o ProblemsOptions) ui.Element {
+func Problems(label string, problems []Problem, selected *int, o ProblemsOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(problems) == 0 || selected == nil || *selected < -1 || *selected >= len(problems) {
 		panic(fmt.Sprintf("code: Problems %q needs a label, problems and a choice or -1", label))
 	}
@@ -48,7 +50,7 @@ func Problems(c *ui.Context, label string, problems []Problem, selected *int, o 
 	}
 	def(&o.Line, "Ln %d")
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Padding(0, 0, t.Space(1), 0).Role(ui.RoleList).Label(label)
+	root := kit.Card().FillWidth().Padding(0, 0, t.Space(1), 0).Role(ui.RoleList).Label(label)
 	var order []string
 	byFile := map[string][]int{}
 	for i, p := range problems {
@@ -58,64 +60,78 @@ func Problems(c *ui.Context, label string, problems []Problem, selected *int, o 
 		byFile[p.File] = append(byFile[p.File], i)
 	}
 	return root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2.5), t.Space(3)).
-			BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			ui.Text(c, label).FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
-			tally := func(glyph string, ink ui.Color, n int) {
-				ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).TextColor(ink).Children(func() {
-					ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx)
-					kit.Numeric(c, strconv.Itoa(n)).FontSize(t.Rem(0.75)).Bold().Shrink(0)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2.5), t.Space(3)), s.BorderColor(s.Palette.
+			Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(label).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+			tally := func(glyph string, ink s.Color, n int) {
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.TextColor(ink)).Children(func() {
+					ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx)
+					kit.Numeric(strconv.Itoa(n)).FontSize(t.Rem(0.75)).Bold().Shrink(0)
 				})
 			}
-			tally("circle-x", t.Danger, count[ProbError])
-			tally("triangle-alert", t.Warning, count[ProbWarning])
+			tally("circle-x", s.Palette.Danger, count[ProbError])
+			tally("triangle-alert", s.Palette.Warning, count[ProbWarning])
 		})
-		ui.Column(c).FillWidth().Padding(t.Space(1)).FocusGroup(ui.Vertical).Children(func() {
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1))).FocusGroup(ui.Vertical).Children(func() {
 			k := 0
 			for _, file := range order {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(file)
-				ui.Column(c).FillWidth().Children(func() { k = problemGroup(c, root, file, byFile[file], problems, selected, o.Line, k) })
+				ui.Column().Style(s.Width(s.Fill)).Children(func() { k = problemGroup(root, file, byFile[file], problems, selected, o.Line, k) })
 			}
 		})
 	})
 }
 
 // problemGroup builds a file's rows; it returns the stagger.
-func problemGroup(c *ui.Context, root ui.Element, file string, rows []int, problems []Problem, selected *int, line string, k int) int {
+func problemGroup(root ui.Element, file string, rows []int, problems []Problem, selected *int, line string, k int) int {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2), t.Space(0.5), t.Space(2)).Children(func() {
-		ui.Icon(c, icon.Must(glyphFor(file))).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted)
-		ui.Text(c, file).Font("monospace").FontSize(t.Rem(0.8)).Bold().Shrink(0)
-		kit.Numeric(c, strconv.Itoa(len(rows))).FontSize(t.Rem(0.7)).Bold().TextColor(t.TextMuted).
-			Padding(0, t.Space(1.5)).Radius(999).Background(t.Surface)
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2), t.Space(0.5), t.Space(2))).Children(func() {
+		ui.Icon(icon.Must(glyphFor(file))).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.TextColor(s.Palette.TextMuted))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(file).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
+		kit.Numeric(strconv.Itoa(len(rows))).FontSize(t.Rem(0.7)).Bold().TextColor(s.Palette.TextMuted).
+			Padding(0, t.Space(1.5)).Radius(999).Background(s.Palette.Surface)
 	})
 	seen := map[string]int{}
 	for _, i := range rows {
 		p := problems[i]
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(ident(seen, fmt.Sprintf("%d %d %q", p.Severity, p.Line, p.Message)))
-		problemRow(c, root, i, k, p, selected, line)
+		problemRow(root, i, k, p, selected, line)
 		k++
 	}
 	return k
 }
 
 // problemRow builds one selectable problem row.
-func problemRow(c *ui.Context, root ui.Element, i, k int, p Problem, selected *int, line string) {
+func problemRow(root ui.Element, i, k int, p Problem, selected *int, line string) {
+	c := ui.Current()
 	t := c.Theme()
 	on := i == *selected
-	glyph, ink := "triangle-alert", t.Warning
+	glyph, ink := "triangle-alert", s.Palette.Warning
 	if p.Severity == ProbError {
-		glyph, ink = "circle-x", t.Danger
+		glyph, ink = "circle-x", s.Palette.Danger
 	}
-	b := kit.Press(ui.ButtonBase(c).Label(p.Message).FillWidth().AlignItems(ui.Stretch).Padding(t.Space(1.25), t.Space(2), t.Space(1.25), t.Space(6)).
-		Radius(t.Radius).Checked(on))
-	kit.Stagger(c, root, b, k)
-	b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())).Mix(t.Accent.Alpha(0.12), unit(on)), ui.Snappy))
+	// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(p.Message).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.25), t.Space(2), t.Space(1.25), t.Space(6)), s.Radius(t.Radius)).Checked(on))
+	kit.Stagger(root, b, k)
+	b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
 	b.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(ink)
-			ui.Text(c, p.Message).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
-			kit.Numeric(c, fmt.Sprintf(line, p.Line)).Font("monospace").FontSize(t.Rem(0.75)).TextColor(t.TextMuted).Shrink(0)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+			ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true), s.TextColor(ink))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(p.Message).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+			kit.Numeric(fmt.Sprintf(line, p.Line)).Font("monospace").FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted).Shrink(0)
 		})
 	})
 	if b.Clicked() && !on {

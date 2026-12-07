@@ -6,15 +6,16 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/feedback"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestActionBar(t *testing.T) {
 	dirty := false
 	saved, cancelled := 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Size(400, 300).Children(func() {
-			_, save, cancel := ActionBar(c, dirty, ActionBarOptions{}, func() { ui.Text(c, "content") })
+	tt := ui.NewTester(func() {
+		ui.Column().Size(400, 300).Children(func() {
+			_, save, cancel := ActionBar(dirty, ActionBarOptions{}, func() { ui.Text("content") })
 			if save.Clicked() {
 				saved++
 			}
@@ -50,8 +51,8 @@ func TestDirtyBar(t *testing.T) {
 	dirty := true
 	discarded, saved := 0, 0
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		_, discard, save := DirtyBar(c, dirty, DirtyBarOptions{})
+	tt := ui.NewTester(func() {
+		_, discard, save := DirtyBar(dirty, DirtyBarOptions{})
 		if discard.Clicked() {
 			discarded++
 		}
@@ -76,15 +77,19 @@ func TestDirtyBar(t *testing.T) {
 }
 
 func TestErrorSummary(t *testing.T) {
+	// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
 	var name, email ui.Handle
 	a, b := "", ""
 	var errs []feedback.FormError
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Gap(8).Children(func() {
-			ErrorSummary(c, errs, ErrorSummaryOptions{})
-			ui.TextInput(c.Key("name"), &a).Label("Name").Bind(&name)
-			ui.TextInput(c.Key("email"), &b).Label("Email").Bind(&email)
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Gap(8)).Children(func() {
+			ErrorSummary(errs, ErrorSummaryOptions{})
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep a in a *ui.Signal and pass it
+			// TODO(mygo 1.0): Bind is gone: keep the element with .Ref(&el)
+			ui.TextInput(&a).Key("name").Label("Name").Bind(&name)
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep b in a *ui.Signal and pass it
+			ui.TextInput(&b).Key("email").Label("Email").Bind(&email)
 		})
 	}, 400, 400)
 	if tt.HasText("Fix 0 problems") {
@@ -104,8 +109,8 @@ func TestErrorSummary(t *testing.T) {
 
 func TestHelpPopover(t *testing.T) {
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(20).Children(func() { HelpPopover(c, "About the slug", "The slug is the last part of the link.") })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(20)).Children(func() { HelpPopover("About the slug", "The slug is the last part of the link.") })
 	}, 400, 300)
 	click(t, tt, "About the slug")
 	settles(t, tt, "HelpPopover")
@@ -119,11 +124,11 @@ func TestHelpPopover(t *testing.T) {
 	settles(t, tt, "HelpPopover again")
 	find(t, tt, "The slug is the last part of the link.")
 	cues(t, before, sound.Open, sound.Open)
-	panics(t, "no help", func() { render(func(c *ui.Context) { HelpPopover(c, "A", "") }) })
+	panics(t, "no help", func() { render(func() { HelpPopover("A", "") }) })
 }
 
 func TestRequiredLegend(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { RequiredLegend(c, RequiredLegendOptions{Text: "Needed"}) }, 300, 60)
+	tt := ui.NewTester(func() { RequiredLegend(RequiredLegendOptions{Text: "Needed"}) }, 300, 60)
 	if !tt.FramePending() {
 		t.Error("legend did not fade in")
 	}
@@ -136,9 +141,13 @@ func TestAutosaveForm(t *testing.T) {
 	var text string
 	var edits uint64
 	saves := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if AutosaveForm(c, &edits, AutosaveFormOptions{}, func() {
-			if ui.TextInput(c, &text).Label("Note").Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if AutosaveForm(&edits, AutosaveFormOptions{}, func() {
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep text in a *ui.Signal and pass it
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if ui.TextInput(&text).Label("Note").Changed() {
 				edits++
 			}
 		}).Changed() {
@@ -161,6 +170,6 @@ func TestAutosaveForm(t *testing.T) {
 		t.Errorf("saved %d times, want once", saves)
 	}
 	panics(t, "negative delay", func() {
-		render(func(c *ui.Context) { AutosaveForm(c, &edits, AutosaveFormOptions{Delay: -1}, func() {}) })
+		render(func() { AutosaveForm(&edits, AutosaveFormOptions{Delay: -1}, func() {}) })
 	})
 }

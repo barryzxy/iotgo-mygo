@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ import (
 type RangeBarOptions struct{ Compare, Previous, Next, Format, Day, Days string }
 
 // RangeBar steps a range by its length; cue Select.
-func RangeBar(c *ui.Context, start, end *time.Time, compare *bool, o RangeBarOptions) ui.Element {
+func RangeBar(start, end *time.Time, compare *bool, o RangeBarOptions) ui.Element {
+	c := ui.Current()
 	if start == nil || end == nil || start.After(*end) || compare == nil {
 		panic("dashboard: RangeBar needs a start before its end and a compare flag")
 	}
@@ -32,17 +34,20 @@ func RangeBar(c *ui.Context, start, end *time.Time, compare *bool, o RangeBarOpt
 	span := int(day(*end) - day(*start))
 	step := max(1, span)
 	t := c.Theme()
-	root := kit.Card(c).Row().FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Padding(theme.InsetBar.Pad(c)).Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().Row().FillWidth().Gap(t.Space(1)).AlignItems(s.Center).Padding(theme.InsetBar.Pad()).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, action := range []struct {
 			name, glyph string
 			days        int
 		}{{o.Previous, "chevron-left", -step}, {o.Next, "chevron-right", step}} {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
-			b := kit.Press(ui.ButtonBase(c).Label(action.name).Tooltip(action.name).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999))
-			b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
-			b.Children(func() { ui.Icon(c, icon.Must(action.glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
+			b := kit.Press(ui.ButtonBase().Label(action.name).Tooltip(action.name).Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+			b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
+			b.Children(func() { ui.Icon(icon.Must(action.glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 			if b.Clicked() {
 				*start, *end = start.AddDate(0, 0, action.days), end.AddDate(0, 0, action.days)
 				root.SetChanged()
@@ -50,27 +55,33 @@ func RangeBar(c *ui.Context, start, end *time.Time, compare *bool, o RangeBarOpt
 				kit.Log("RangeBar", "shifted", "days", action.days)
 			}
 		}
-		ui.Row(c).Grow(1).MinWidth(0).Gap(t.Space(2)).AlignItems(ui.Center).Padding(0, t.Space(1)).Children(func() {
-			ui.Icon(c, icon.Must("calendar")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
-			ui.Text(c, start.Format(o.Format)+" – "+end.Format(o.Format)).FontSize(t.Rem(0.85)).Bold().Grow(1).MinWidth(0).SingleLine().
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(0, t.Space(1))).Children(func() {
+			ui.Icon(icon.Must("calendar")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(start.Format(o.Format)+" – "+end.Format(o.Format)).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true)).
 				ContentTransition(ui.ContentTransition{})
 			length := o.Days
 			if span == 1 {
 				length = o.Day
 			}
-			kit.Chip(c, fmt.Sprintf(length, span), t.TextMuted)
+			kit.Chip(fmt.Sprintf(length, span), s.Palette.TextMuted)
 		})
-		b := kit.Press(ui.ButtonBase(c).Label(o.Compare).Shrink(0).Radius(999).Border(1, t.Border).Checked(*compare))
-		b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())).Mix(t.Accent.Alpha(0.14), unit(*compare)), ui.Snappy)).
+		b := kit.Press(ui.ButtonBase().Label(o.Compare).Style(s.NoShrink(true), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Checked(*compare))
+		b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.14), unit(*compare)), ui.Snappy)).
 			TextColor(b.AnimateColor("ink", t.Text.Mix(t.Accent, unit(*compare)), ui.Snappy))
 		b.Children(func() {
-			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(2.5)).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(2.5))).Children(func() {
 				glyph := "git-compare"
 				if *compare {
 					glyph = "check"
 				}
-				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).ContentTransition(ui.ContentTransition{})
-				ui.Text(c, o.Compare).FontSize(t.Rem(0.8)).Bold().Shrink(0)
+				ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).ContentTransition(ui.ContentTransition{})
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Compare).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
 		if b.Clicked() {

@@ -17,21 +17,21 @@ func TestWheelsPick(t *testing.T) {
 		// x, y find part 0 from the box center.
 		x, y float32
 	}{
-		{"Pie", func(c *ui.Context, at *int) { Pie(c, "Users", names, vs, at, PieOptions{}) }, 30, -40},
-		{"Donut", func(c *ui.Context, at *int) { Donut(c, "Users", names, vs, at, DonutOptions{}) }, 30, -80},
-		{"PolarArea", func(c *ui.Context, at *int) { PolarArea(c, "Users", names, vs, at, PolarAreaOptions{}) }, 20, -60},
-		{"RadialBars", func(c *ui.Context, at *int) { RadialBars(c, "Users", names, vs, at, RadialBarsOptions{}) }, 20, -96},
-		{"Sunburst", func(c *ui.Context, at *int) {
-			Sunburst(c, "Users", []Node{{Name: "iOS", Children: []Node{{Name: "Phone", Value: 4}, {Name: "Pad", Value: 2}}}, {Name: "Web", Value: 3}}, at, SunburstOptions{})
+		{"Pie", func(at *int) { Pie("Users", names, vs, at, PieOptions{}) }, 30, -40},
+		{"Donut", func(at *int) { Donut("Users", names, vs, at, DonutOptions{}) }, 30, -80},
+		{"PolarArea", func(at *int) { PolarArea("Users", names, vs, at, PolarAreaOptions{}) }, 20, -60},
+		{"RadialBars", func(at *int) { RadialBars("Users", names, vs, at, RadialBarsOptions{}) }, 20, -96},
+		{"Sunburst", func(at *int) {
+			Sunburst("Users", []Node{{Name: "iOS", Children: []Node{{Name: "Phone", Value: 4}, {Name: "Pad", Value: 2}}}, {Name: "Web", Value: 3}}, at, SunburstOptions{})
 		}, 20, -40},
-		{"Radar", func(c *ui.Context, at *int) {
-			Radar(c, "Skills", names, []Series{{Name: "Ada", Values: vs}}, at, RadarOptions{})
+		{"Radar", func(at *int) {
+			Radar("Skills", names, []Series{{Name: "Ada", Values: vs}}, at, RadarOptions{})
 		}, 0, -50},
 	}
 	for _, k := range cases {
 		t.Run(k.name, func(t *testing.T) {
 			at := -1
-			tt := ui.NewTester(func(c *ui.Context) { k.view(c, &at) }, 500, 500)
+			tt := ui.NewTester(func() { k.view(&at) }, 500, 500)
 			if !tt.FramePending() {
 				t.Error("nothing grows in")
 			}
@@ -67,18 +67,18 @@ func TestDrawnPick(t *testing.T) {
 		view func(c *ui.Context, at *int)
 		tip  string
 	}{
-		{"Area", func(c *ui.Context, at *int) { Area(c, "x", months, two, at, AreaOptions{}) }, "Feb: Web 5, App 2"},
-		{"StackedArea", func(c *ui.Context, at *int) { StackedArea(c, "x", months, two, at, StackedAreaOptions{}) }, "Feb: Web 5, App 2"},
-		{"StepLine", func(c *ui.Context, at *int) { StepLine(c, "x", months, two, at, StepLineOptions{}) }, "Feb: Web 5, App 2"},
-		{"OHLC", func(c *ui.Context, at *int) { OHLC(c, "x", candles, at, OHLCOptions{}) }, "Feb: open 13, high 15, low 11, close 12"},
-		{"Violin", func(c *ui.Context, at *int) {
-			Violin(c, "x", []Group{{"Jan", []float64{1, 2, 3}}, {"Feb", []float64{2, 4, 4, 6}}, {"Mar", []float64{5}}}, at, ViolinOptions{})
+		{"Area", func(at *int) { Area("x", months, two, at, AreaOptions{}) }, "Feb: Web 5, App 2"},
+		{"StackedArea", func(at *int) { StackedArea("x", months, two, at, StackedAreaOptions{}) }, "Feb: Web 5, App 2"},
+		{"StepLine", func(at *int) { StepLine("x", months, two, at, StepLineOptions{}) }, "Feb: Web 5, App 2"},
+		{"OHLC", func(at *int) { OHLC("x", candles, at, OHLCOptions{}) }, "Feb: open 13, high 15, low 11, close 12"},
+		{"Violin", func(at *int) {
+			Violin("x", []Group{{"Jan", []float64{1, 2, 3}}, {"Feb", []float64{2, 4, 4, 6}}, {"Mar", []float64{5}}}, at, ViolinOptions{})
 		}, "Feb: median 4, 4 values"},
 	}
 	for _, k := range cases {
 		t.Run(k.name, func(t *testing.T) {
 			at := -1
-			tt := ui.NewTester(func(c *ui.Context) { k.view(c, &at) }, 500, 300)
+			tt := ui.NewTester(func() { k.view(&at) }, 500, 300)
 			settles(t, tt, "chart")
 			feb := find(t, tt, "Feb")
 			tt.Move(feb.X+feb.W/2, 120)
@@ -99,11 +99,11 @@ func TestDrawnPick(t *testing.T) {
 
 func TestSingleValueCharts(t *testing.T) {
 	v := 40.0
-	tt := ui.NewTester(func(c *ui.Context) {
-		GaugeChart(c, "Load", v, 0, 100, GaugeChartOptions{Bands: []float64{60, 85}})
-		Bullet(c, "Revenue", v, 50, BulletOptions{Bands: []float64{30, 60, 90}})
-		Sparkline(c, "Trend", []float64{1, 4, 2, v}, SparklineOptions{})
-		SparkBars(c, "Daily", []float64{1, 4, 2, v}, SparkBarsOptions{})
+	tt := ui.NewTester(func() {
+		GaugeChart("Load", v, 0, 100, GaugeChartOptions{Bands: []float64{60, 85}})
+		Bullet("Revenue", v, 50, BulletOptions{Bands: []float64{30, 60, 90}})
+		Sparkline("Trend", []float64{1, 4, 2, v}, SparklineOptions{})
+		SparkBars("Daily", []float64{1, 4, 2, v}, SparkBarsOptions{})
 	}, 600, 600)
 	if !tt.FramePending() {
 		t.Error("nothing grows in")
@@ -120,13 +120,13 @@ func TestSingleValueCharts(t *testing.T) {
 		t.Error("needle did not spring")
 	}
 	settles(t, tt, "spring")
-	panics(t, "gauge range", func() { render(func(c *ui.Context) { GaugeChart(c, "x", 120, 0, 100, GaugeChartOptions{}) }) })
-	panics(t, "bands", func() { render(func(c *ui.Context) { Bullet(c, "x", 1, 2, BulletOptions{Bands: []float64{5, 3}}) }) })
-	panics(t, "spark NaN", func() { render(func(c *ui.Context) { Sparkline(c, "x", []float64{math.NaN()}, SparklineOptions{}) }) })
+	panics(t, "gauge range", func() { render(func() { GaugeChart("x", 120, 0, 100, GaugeChartOptions{}) }) })
+	panics(t, "bands", func() { render(func() { Bullet("x", 1, 2, BulletOptions{Bands: []float64{5, 3}}) }) })
+	panics(t, "spark NaN", func() { render(func() { Sparkline("x", []float64{math.NaN()}, SparklineOptions{}) }) })
 	panics(t, "loop", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			n := -1
-			Sankey(c, "x", []string{"a", "b"}, []Flow{{0, 1, 1}, {1, 0, 1}}, &n, SankeyOptions{})
+			Sankey("x", []string{"a", "b"}, []Flow{{0, 1, 1}, {1, 0, 1}}, &n, SankeyOptions{})
 		})
 	})
 }

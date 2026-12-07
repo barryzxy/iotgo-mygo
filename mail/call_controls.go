@@ -3,6 +3,7 @@ package mail
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type CallState struct {
 type CallControlsOptions struct{ Mute, Video, Share, End string }
 
 // CallControls toggles call controls; cue Toggle.
-func CallControls(c *ui.Context, state *CallState, o CallControlsOptions) ui.Element {
+func CallControls(state *CallState, o CallControlsOptions) ui.Element {
+	c := ui.Current()
 	if state == nil {
 		panic("mail: CallControls needs state")
 	}
@@ -24,29 +26,33 @@ func CallControls(c *ui.Context, state *CallState, o CallControlsOptions) ui.Ele
 	def(&o.Share, "Share")
 	def(&o.End, "End")
 	t := c.Theme()
-	root := card(c).Row().Gap(t.Space(5)).Justify(ui.Center).Padding(t.Space(3), t.Space(4))
+	// TODO(mygo 1.0): .Gap(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(5)), s.Justify(s.Center), s.Padding(t.Space(3), t.Space(4)))
 	root.Children(func() {
-		quiet := t.SurfaceHover
+		quiet := s.Palette.SurfaceHover
 		controls := []struct {
 			label, on, off string
 			value          *bool
-			ink            ui.Color
+			ink            s.Color
 			alarm          bool
 		}{
-			{o.Mute, "mic-off", "mic", &state.Muted, t.Danger, state.Muted},
-			{o.Video, "video", "video-off", &state.Video, t.Danger, !state.Video},
-			{o.Share, "monitor-up", "monitor-up", &state.Sharing, t.Accent, state.Sharing},
+			{o.Mute, "mic-off", "mic", &state.Muted, s.Palette.Danger, state.Muted},
+			{o.Video, "video", "video-off", &state.Video, s.Palette.Danger, !state.Video},
+			{o.Share, "monitor-up", "monitor-up", &state.Sharing, s.Palette.Accent, state.Sharing},
 		}
 		for i, control := range controls {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
-			mark, bg, ink := control.off, quiet, t.Text
+			mark, bg, ink := control.off, quiet, s.Palette.Text
 			if *control.value {
 				mark = control.on
 			}
 			if control.alarm {
 				bg, ink = control.ink.Alpha(0.14), control.ink
 			}
-			b := roundAction(c, control.label, mark, bg, ink).Checked(*control.value).Disabled(state.Ended)
+			b := roundAction(control.label, mark, bg, ink).Checked(*control.value).Disabled(state.Ended)
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if b.Clicked() && !state.Ended {
 				*control.value = !*control.value
 				root.SetChanged()
@@ -54,7 +60,8 @@ func CallControls(c *ui.Context, state *CallState, o CallControlsOptions) ui.Ele
 				kit.Log("CallControls", "toggled", "control", i, "on", *control.value)
 			}
 		}
-		end := roundAction(c, o.End, "phone-off", t.Danger, t.AccentText).Disabled(state.Ended)
+		end := roundAction(o.End, "phone-off", s.Palette.Danger, s.Palette.AccentText).Disabled(state.Ended)
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		if end.Clicked() && !state.Ended {
 			state.Ended = true
 			root.SetChanged()

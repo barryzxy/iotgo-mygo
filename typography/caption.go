@@ -6,6 +6,7 @@ import (
 )
 
 // Caption is small muted text with cross-fading changes.
-func Caption(c *ui.Context, text string) ui.Element {
-	return kit.Muted(c, text).FontSize(c.Theme().Rem(0.85)).ContentTransition(ui.ContentTransition{})
+func Caption(text string) ui.Element {
+	c := ui.Current()
+	return kit.Muted(text).FontSize(c.Theme().Rem(0.85)).ContentTransition(ui.ContentTransition{})
 }

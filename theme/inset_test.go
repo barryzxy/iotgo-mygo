@@ -10,9 +10,9 @@ import (
 // insetFrame 跑一帧把 Context 交给断言；内边距档位只在有主题时才算得出来。
 func insetFrame(t *testing.T, fn func(c *ui.Context)) {
 	t.Helper()
-	ui.NewTesterWith(func(c *ui.Context) {
-		fn(c)
-		ui.Box(c)
+	ui.NewTesterWith(func() {
+		fn()
+		ui.Box()
 	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)}).Frame()
 }
 
@@ -40,22 +40,24 @@ func TestInsetsSitOnTheGrid(t *testing.T) {
 // 或直接放大间距基准，容器要跟着收放，而不是停在写死的 DIP 上。
 func TestInsetsFollowSpacing(t *testing.T) {
 	defer Use(Default())
-	insetFrame(t, func(c *ui.Context) {
+	insetFrame(t, func() {
+		c := ui.Current()
 		tt := c.Theme()
-		if got := InsetCard.Pad(c); got != tt.Space(3.5) {
+		if got := InsetCard.Pad(); got != tt.Space(3.5) {
 			t.Errorf("InsetCard.Pad = %v，want %v", got, tt.Space(3.5))
 		}
 	})
 
 	// 密度加倍时档位同步加倍，证明它是 Space 的倍数而不是常量。
-	insetFrame(t, func(c *ui.Context) {
+	insetFrame(t, func() {
+		c := ui.Current()
 		wide := *c.Theme()
 		wide.Spacing = 8
 		c.SetTheme(&wide)
-		if got := InsetCard.Pad(c); got != 28 {
+		if got := InsetCard.Pad(); got != 28 {
 			t.Errorf("Spacing=8 时 InsetCard.Pad = %v，want 28", got)
 		}
-		if got := InsetBadge.Pad(c); got != 8 {
+		if got := InsetBadge.Pad(); got != 8 {
 			t.Errorf("Spacing=8 时 InsetBadge.Pad = %v，want 8", got)
 		}
 	})
@@ -64,9 +66,9 @@ func TestInsetsFollowSpacing(t *testing.T) {
 // 越界的档位收到最宽一档：绘制路径上的 panic 会让整扇窗口黑掉。
 func TestInsetClampsUnknownTier(t *testing.T) {
 	defer Use(Default())
-	insetFrame(t, func(c *ui.Context) {
+	insetFrame(t, func() {
 		odd := Inset(len(insets) + 3)
-		if got, want := odd.Pad(c), InsetSection.Pad(c); got != want {
+		if got, want := odd.Pad(), InsetSection.Pad(); got != want {
 			t.Errorf("未知档位 = %v，want %v", got, want)
 		}
 	})

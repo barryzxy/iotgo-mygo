@@ -4,6 +4,7 @@ import (
 	"cmp"
 
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,11 +17,11 @@ type TextOptions struct {
 	// Weight overrides the role's weight.
 	Weight int
 	// Color overrides the inherited text color; alpha zero means inherit.
-	Color ui.Color
+	Color s.Color
 	// Lines caps the text: one line truncates, more lines clamp.
 	Lines int
 	// Align justifies the text on its main axis.
-	Align ui.Align
+	Align s.Alignment
 	// Mono switches to the monospace stack.
 	Mono bool
 	// Tooltip names cut-off text; empty falls back to the text itself.
@@ -33,8 +34,8 @@ type TextOptions struct {
 }
 
 // Text draws text in a type role, scaled by the theme.
-func Text(c *ui.Context, text string, o TextOptions) ui.Element {
-	st := theme.Style(c, o.Role)
+func Text(text string, o TextOptions) ui.Element {
+	st := theme.Style(o.Role)
 	st.Size = cmp.Or(o.Size, st.Size)
 	if o.Weight != 0 {
 		st.Weight = o.Weight
@@ -42,7 +43,7 @@ func Text(c *ui.Context, text string, o TextOptions) ui.Element {
 	if o.Mono {
 		st.Font = theme.MonoFont()
 	}
-	el := st.Apply(ui.Text(c, text))
+	el := st.Apply(ui.Text(text))
 	if o.Color.A != 0 {
 		el = el.TextColor(o.Color)
 	}
@@ -55,7 +56,7 @@ func Text(c *ui.Context, text string, o TextOptions) ui.Element {
 	if o.Lines > 0 && o.Tooltip != "" {
 		el = el.Tooltip(o.Tooltip)
 	}
-	if o.Align != ui.Start {
+	if o.Align != s.Start {
 		el = el.TextAlign(o.Align)
 	}
 	if o.Transition {

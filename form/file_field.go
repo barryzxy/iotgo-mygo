@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type FileFieldOptions struct {
 }
 
 // FileField takes a dropped file; browse opens the caller's picker.
-func FileField(c *ui.Context, label string, path *string, o FileFieldOptions) (root, browse ui.Element) {
+func FileField(label string, path *string, o FileFieldOptions) (root, browse ui.Element) {
+	c := ui.Current()
 	if label == "" || path == nil {
 		panic("form: FileField needs a label and a path")
 	}
@@ -25,27 +27,31 @@ func FileField(c *ui.Context, label string, path *string, o FileFieldOptions) (r
 	def(&o.Browse, "Browse")
 	def(&o.Remove, "Remove file")
 	t := c.Theme()
-	root = ui.Row(c).Label(label).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Radius(t.Radius)
-	border := t.Border
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = ui.Row().Label(label).Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius))
+	border := s.Palette.Border
 	if root.FileDragOver() {
-		border = t.Accent
+		border = s.Palette.Accent
 	}
 	root.Border(1, root.AnimateColor("border", border, ui.Snappy))
 	take(root, path, root.DroppedFiles(), "FileField")
 	root.Children(func() {
-		ui.Icon(c, icon.Must("paperclip")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
+		ui.Icon(icon.Must("paperclip")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if *path == "" {
-			ui.Text(c, o.Empty).Grow(1).SingleLine().TextColor(t.TextMuted).ContentTransition(ui.ContentTransition{})
+			ui.Text(o.Empty).Style(s.Grow(1), s.SingleLine(true), s.TextColor(s.Palette.TextMuted)).ContentTransition(ui.ContentTransition{})
 		} else {
-			ui.Text(c, filepath.Base(*path)).Grow(1).SingleLine().ContentTransition(ui.ContentTransition{})
+			ui.Text(filepath.Base(*path)).Style(s.Grow(1), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 		}
-		if *path != "" && cross(c, o.Remove).Clicked() {
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+		if *path != "" && cross(o.Remove).Clicked() {
 			*path = ""
 			root.SetChanged()
 			sound.Play(sound.Delete)
 			kit.Log("FileField", "removed")
 		}
-		browse = plain(c, o.Browse)
+		browse = plain(o.Browse)
 	})
 	kit.Clicked(browse, sound.Open)
 	return root, browse

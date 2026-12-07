@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -24,7 +25,8 @@ type BuildStep struct {
 type BuildLogOptions struct{ Title, Running, Passed, Failed string }
 
 // BuildLog shows timed build steps; folds report changes; cue Toggle.
-func BuildLog(c *ui.Context, steps []BuildStep, o BuildLogOptions) ui.Element {
+func BuildLog(steps []BuildStep, o BuildLogOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Build")
 	if len(steps) == 0 {
 		panic(fmt.Sprintf("devtools: BuildLog %q needs steps", o.Title))
@@ -49,21 +51,23 @@ func BuildLog(c *ui.Context, steps []BuildStep, o BuildLogOptions) ui.Element {
 	def(&o.Passed, "Passed")
 	def(&o.Failed, "Failed")
 	t := c.Theme()
-	root := card(c).Role(ui.RoleList)
+	root := card().Role(ui.RoleList)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	open := ui.Local(root, "open", func() map[string]bool { return map[string]bool{} })
 	root.Children(func() {
-		kit.CardHead(c, "hammer", o.Title, func() {
-			kit.Muted(c, took(total)).Font("monospace").FontSize(t.Rem(0.7)).Shrink(0)
+		kit.CardHead("hammer", o.Title, func() {
+			kit.Muted(took(total)).Font("monospace").FontSize(t.Rem(0.7)).Shrink(0)
 			switch {
 			case failed:
-				kit.Chip(c, o.Failed, t.Danger)
+				kit.Chip(o.Failed, style.Palette.Danger)
 			case busy:
-				kit.Chip(c, o.Running, t.Accent)
+				kit.Chip(o.Running, style.Palette.Accent)
 			default:
-				kit.Chip(c, o.Passed, t.Success)
+				kit.Chip(o.Passed, style.Palette.Success)
 			}
 		})
-		list := ui.Column(c).FillWidth().Padding(t.Space(1.5))
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(style.Width(style.Fill), style.Padding(t.Space(1.5)))
 		list.Children(func() {
 			for i, s := range steps {
 				shown, set := (*open)[s.Name]
@@ -71,29 +75,37 @@ func BuildLog(c *ui.Context, steps []BuildStep, o BuildLogOptions) ui.Element {
 					shown = s.State == StepFailed
 				}
 				shown = shown && len(s.Lines) > 0
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(s.Name)
-				step := ui.Column(c).FillWidth()
-				kit.Stagger(c, list, step, i).Children(func() {
+				step := ui.Column().Style(style.Width(style.Fill))
+				kit.Stagger(list, step, i).Children(func() {
 					head := func() {
-						ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-							chev := glyph(c, "chevron-right", 14).TextColor(t.TextMuted).Opacity(unit(len(s.Lines) > 0))
+						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+							// TODO(mygo 1.0): .Opacity(unit(len(s.Lines) > 0)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							chev := glyph("chevron-right", 14).Style(style.TextColor(style.Palette.TextMuted), style.Opacity(unit(len(s.Lines) > 0)))
+							// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+							// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 							chev.Rotate(90 * chev.AnimateTo("turn", unit(shown), ui.Snappy))
-							stepMark(c, s.State)
-							ink := t.Text
+							stepMark(s.State)
+							ink := style.Palette.Text
 							if s.State == StepFailed {
-								ink = t.Danger
+								ink = style.Palette.Danger
 							}
-							ui.Text(c, s.Name).FontSize(t.Rem(0.8)).Bold().TextColor(ink).Grow(1).MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(s.Name).Style(style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold), style.TextColor(ink), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 							if s.State != StepPending {
-								kit.Numeric(c, took(s.Duration)).Font("monospace").FontSize(t.Rem(0.7)).TextColor(t.TextMuted).Shrink(0)
+								kit.Numeric(took(s.Duration)).Font("monospace").FontSize(t.Rem(0.7)).TextColor(style.Palette.TextMuted).Shrink(0)
 							}
 						})
 					}
 					if len(s.Lines) == 0 {
-						ui.Column(c).FillWidth().Padding(t.Space(2)).Children(head)
+						// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Column().Style(style.Width(style.Fill), style.Padding(t.Space(2))).Children(head)
 						return
 					}
-					b := kit.Press(ui.ButtonBase(c).Label(s.Name).FillWidth().Padding(t.Space(2)).Radius(t.Radius).Expanded(shown))
+					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					b := kit.Press(ui.ButtonBase().Label(s.Name).Style(style.Width(style.Fill), style.Padding(t.Space(2)), style.Radius(t.Radius)).Expanded(shown))
 					b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
 					b.Children(head)
 					if b.Clicked() {
@@ -102,7 +114,7 @@ func BuildLog(c *ui.Context, steps []BuildStep, o BuildLogOptions) ui.Element {
 						sound.Play(sound.Toggle)
 						kit.Log("BuildLog", "toggled", "index", i, "open", !shown)
 					}
-					layout.Collapse(c, shown, func() { buildLines(c, s.Lines) })
+					layout.Collapse(shown, func() { buildLines(s.Lines) })
 				})
 			}
 		})
@@ -111,15 +123,21 @@ func BuildLog(c *ui.Context, steps []BuildStep, o BuildLogOptions) ui.Element {
 }
 
 // buildLines is numbered build output.
-func buildLines(c *ui.Context, lines []string) {
+func buildLines(lines []string) {
+	c := ui.Current()
 	t := c.Theme()
 	// Padding indents; a margin beside FillWidth overflows.
-	ui.Column(c).FillWidth().Padding(0, 0, t.Space(1.5), t.Space(7)).Children(func() {
-		ui.Column(c).FillWidth().Padding(t.Space(2), t.Space(2.5)).Radius(t.Radius).Background(t.SurfaceHover.Alpha(0.7)).Children(func() {
+	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Column().Style(style.Width(style.Fill), style.Padding(0, 0, t.Space(1.5), t.Space(7))).Children(func() {
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(style.Palette.SurfaceHover.Alpha(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Width(style.Fill), style.Padding(t.Space(2), t.Space(2.5)), style.Radius(t.Radius), style.Background(style.Palette.SurfaceHover.Alpha(0.7))).Children(func() {
 			for i, l := range lines {
-				ui.Row(c).FillWidth().Gap(t.Space(2.5)).Children(func() {
-					kit.Muted(c, strconv.Itoa(i+1)).Font("monospace").FontSize(t.Rem(0.68)).Width(t.Space(6)).Shrink(0).TextAlign(ui.End)
-					ui.Text(c, l).Font("monospace").FontSize(t.Rem(0.7)).Grow(1).MinWidth(0).Wrap()
+				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5))).Children(func() {
+					kit.Muted(strconv.Itoa(i + 1)).Font("monospace").FontSize(t.Rem(0.68)).Width(t.Space(6)).Shrink(0).TextAlign(style.End)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(l).Style(style.Font("monospace"), style.FontSize(t.Rem(0.7)), style.Grow(1), style.MinWidth(0))
 				})
 			}
 		})

@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,8 @@ type MoodOptions struct {
 var moodFaces = [5]string{"angry", "frown", "meh", "smile", "laugh"}
 
 // Mood picks today's mood below a week; cue Select.
-func Mood(c *ui.Context, week []MoodDay, mood *int, o MoodOptions) ui.Element {
+func Mood(week []MoodDay, mood *int, o MoodOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Mood")
 	if mood == nil || *mood < -1 || *mood > 4 || len(week) > 7 {
 		panic(fmt.Sprintf("health: Mood %q needs a mood of -1 to 4 and at most 7 past days", o.Title))
@@ -41,42 +43,54 @@ func Mood(c *ui.Context, week []MoodDay, mood *int, o MoodOptions) ui.Element {
 		def(&o.Names[i], n)
 	}
 	t := c.Theme()
-	inks := [5]ui.Color{t.Danger, t.Warning, t.TextMuted, t.Accent, t.Success}
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	inks := [5]s.Color{s.Palette.Danger, s.Palette.Warning, s.Palette.TextMuted, s.Palette.Accent, s.Palette.Success}
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
-		ui.Text(c, o.Title).FontSize(t.Rem(0.9)).Bold().FillWidth().MinWidth(0).SingleLine()
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(o.Title).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 		if len(week) > 0 {
-			days := ui.Row(c).FillWidth().Gap(t.Space(1)).Justify(ui.SpaceBetween)
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			days := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Justify(s.SpaceBetween))
 			days.Children(func() {
 				for i, d := range week {
-					col := ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(1)).AlignItems(ui.Center)
-					kit.Stagger(c, days, col, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					col := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(1)), s.Align(s.Center))
+					kit.Stagger(days, col, i).Children(func() {
 						if d.Mood < 0 {
-							ui.Box(c).Size(t.Space(6), t.Space(6)).Shrink(0).Radius(999).Border(1, t.Border)
+							ui.Box().Size(t.Space(6), t.Space(6)).Style(s.NoShrink(true), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 						} else {
-							glyph(c, moodFaces[d.Mood], 24).TextColor(inks[d.Mood])
+							// TODO(mygo 1.0): .TextColor(inks[d.Mood]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							glyph(moodFaces[d.Mood], 24).Style(s.TextColor(inks[d.Mood]))
 						}
-						kit.Muted(c, d.Label).FontSize(t.Rem(0.62)).FillWidth().MinWidth(0).TextAlign(ui.Center).SingleLine()
+						kit.Muted(d.Label).FontSize(t.Rem(0.62)).FillWidth().MinWidth(0).TextAlign(s.Center).SingleLine()
 					})
 				}
 			})
 		}
-		kit.Muted(c, o.Prompt).FontSize(t.Rem(0.8)).FillWidth().Wrap()
-		pick := ui.Row(c).FillWidth().Gap(t.Space(1.5)).Role(ui.RoleRadioGroup)
+		kit.Muted(o.Prompt).FontSize(t.Rem(0.8)).FillWidth().Wrap()
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		pick := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5))).Role(ui.RoleRadioGroup)
 		pick.Children(func() {
 			for i, name := range o.Names {
 				on := *mood == i
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				b := kit.Press(ui.ButtonBase(c).Label(name).Role(ui.RoleRadio).Checked(on).Grow(1).Basis(0).MinWidth(0).Column().Center().
-					Gap(t.Space(1)).Padding(t.Space(2), 0).Radius(t.Radius))
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(name).Role(ui.RoleRadio).Checked(on).Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Direction(s.Vertical), s.Align(s.Center), s.Justify(s.Center), s.Gap(t.Space(1)), s.Padding(t.Space(2), 0), s.Radius(t.Radius)))
 				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(inks[i].Alpha(0.14), unit(on)), ui.Snappy))
 				b.Border(1, b.AnimateColor("line", t.Border.Mix(inks[i], unit(on)), ui.Snappy))
 				b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(inks[i], unit(on)), ui.Snappy))
 				b.Children(func() {
-					g := glyph(c, moodFaces[i], 26)
+					g := glyph(moodFaces[i], 26)
+					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 					k := g.AnimateTo("pop", 1+0.2*unit(on), ui.Bouncy)
+					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 					g.Scale(k, k)
-					ui.Text(c, name).FontSize(t.Rem(0.66)).Bold().FillWidth().MinWidth(0).TextAlign(ui.Center).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.66)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(name).Style(s.FontSize(t.Rem(0.66)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 				})
 				if b.Clicked() && !on {
 					*mood = i

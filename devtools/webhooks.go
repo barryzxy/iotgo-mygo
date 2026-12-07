@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type Delivery struct {
 type WebhooksOptions struct{ Title, Retry, Again, Attempt, Attempts, Timeout, Failing, Delivered string }
 
 // Webhooks lists deliveries; Retry sets retry; cue Send.
-func Webhooks(c *ui.Context, deliveries []Delivery, retry *string, o WebhooksOptions) ui.Element {
+func Webhooks(deliveries []Delivery, retry *string, o WebhooksOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Webhooks")
 	if retry == nil || len(deliveries) == 0 {
 		panic(fmt.Sprintf("devtools: Webhooks %q needs deliveries and a retry target", o.Title))
@@ -44,60 +46,76 @@ func Webhooks(c *ui.Context, deliveries []Delivery, retry *string, o WebhooksOpt
 	def(&o.Failing, "%d failing")
 	def(&o.Delivered, "All delivered")
 	t := c.Theme()
-	root := card(c).Role(ui.RoleList)
+	root := card().Role(ui.RoleList)
 	root.Children(func() {
-		kit.CardHead(c, "webhook", o.Title, func() {
+		kit.CardHead("webhook", o.Title, func() {
 			if failing > 0 {
-				kit.Chip(c, fmt.Sprintf(o.Failing, failing), t.Danger)
+				kit.Chip(fmt.Sprintf(o.Failing, failing), s.Palette.Danger)
 				return
 			}
-			kit.Chip(c, o.Delivered, t.Success)
+			kit.Chip(o.Delivered, s.Palette.Success)
 		})
-		list := ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(t.Space(1.5))
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5)))
 		list.Children(func() {
 			for i, d := range deliveries {
 				bad := failed(d)
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(d.ID)
-				row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2)).Radius(t.Radius)
-				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())).Mix(t.Danger.Alpha(0.05), unit(bad)), ui.Snappy))
-				kit.Stagger(c, list, row, i).Children(func() {
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.75)).Children(func() {
-						ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-							ui.Box(c).Padding(t.Space(0.5), t.Space(1.5)).Radius(t.Radius * 0.6).Background(t.Accent.Alpha(0.1)).
-								TextColor(t.Accent).Shrink(0).Children(func() {
-								ui.Text(c, d.Event).Font("monospace").FontSize(t.Rem(0.7)).Bold().Shrink(0).MaxWidth(t.Space(32)).SingleLine()
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())).Mix(s.Palette.Danger.Alpha(0.05), unit(bad)), ui.Snappy))
+				kit.Stagger(list, row, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.75))).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+							// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Box().Style(s.Padding(t.Space(0.5), t.Space(1.5)), s.Radius(t.Radius*0.6), s.Background(s.Palette.Accent.Alpha(0.1)), s.TextColor(s.Palette.
+								Accent), s.NoShrink(true)).Children(func() {
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								// TODO(mygo 1.0): .MaxWidth(t.Space(32)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Text(d.Event).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(32)), s.SingleLine(true))
 							})
 							if d.When != "" {
-								kit.Muted(c, d.When).FontSize(t.Rem(0.68)).MinWidth(0).SingleLine()
+								kit.Muted(d.When).FontSize(t.Rem(0.68)).MinWidth(0).SingleLine()
 							}
 						})
-						kit.Muted(c, d.URL).Font("monospace").FontSize(t.Rem(0.7)).FillWidth().MinWidth(0).SingleLine()
+						kit.Muted(d.URL).Font("monospace").FontSize(t.Rem(0.7)).FillWidth().MinWidth(0).SingleLine()
 					})
-					ui.Column(c).Shrink(0).Gap(t.Space(0.75)).AlignItems(ui.End).Children(func() {
-						code, ink := strconv.Itoa(d.Status), t.Success
+					// TODO(mygo 1.0): .Gap(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.NoShrink(true), s.Gap(t.Space(0.75)), s.Align(s.End)).Children(func() {
+						code, ink := strconv.Itoa(d.Status), s.Palette.Success
 						if d.Status == 0 {
 							code = o.Timeout
 						}
 						if bad {
-							ink = t.Danger
+							ink = s.Palette.Danger
 						}
-						kit.Chip(c, code, ink)
+						kit.Chip(code, ink)
 						format := o.Attempts
 						if d.Attempts == 1 {
 							format = o.Attempt
 						}
-						kit.Muted(c, fmt.Sprintf(format, d.Attempts)).FontSize(t.Rem(0.65)).Shrink(0)
+						kit.Muted(fmt.Sprintf(format, d.Attempts)).FontSize(t.Rem(0.65)).Shrink(0)
 					})
 					if !bad {
 						return
 					}
-					b := outline(c, fmt.Sprintf(o.Retry, d.Event), o.Again, "rotate-cw", t.Accent)
-					if b.Clicked() {
+					b := outline(fmt.Sprintf(o.Retry, d.Event), o.Again, "rotate-cw", s.Palette.Accent)
+					// TODO(mygo 1.0): this handler changes *retry, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					b.OnClick(func() {
 						*retry = d.ID
 						root.SetChanged()
 						sound.Play(sound.Send)
 						kit.Log("Webhooks", "retry", "index", i, "attempts", d.Attempts)
-					}
+					})
 				})
 			}
 		})

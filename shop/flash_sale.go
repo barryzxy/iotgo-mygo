@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type FlashSaleOptions struct {
 }
 
 // FlashSale is a sale banner counting down in rolling tiles.
-func FlashSale(c *ui.Context, title string, ends time.Time, o FlashSaleOptions) ui.Element {
+func FlashSale(title string, ends time.Time, o FlashSaleOptions) ui.Element {
+	c := ui.Current()
 	if title == "" || ends.IsZero() {
 		panic(fmt.Sprintf("shop: FlashSale %q needs a title and an end time", title))
 	}
@@ -25,9 +27,13 @@ func FlashSale(c *ui.Context, title string, ends time.Time, o FlashSaleOptions) 
 	def(&o.Minutes, "min")
 	def(&o.Seconds, "sec")
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(3)).Radius(t.Radius).
-		Background(t.Danger).TextColor(t.AccentText).Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: -t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
+		Danger), s.TextColor(s.Palette.
+		AccentText)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: -t.Space(2)}, 0)
 	now := c.Now()
 	left := max(0, ends.Sub(now))
 	// Whole seconds from Unix times: Sub saturates past 292 years.
@@ -40,34 +46,50 @@ func FlashSale(c *ui.Context, title string, ends time.Time, o FlashSaleOptions) 
 		if frac == 0 {
 			frac = time.Second
 		}
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(min(left, frac+time.Millisecond))
 	}
 	root.Children(func() {
-		ui.Box(c).Size(t.Space(10), t.Space(10)).Shrink(0).Center().Radius(999).Background(t.AccentText.Alpha(0.18)).
-			Children(func() { ui.Icon(c, icon.Must("zap")).Size(18, 18) })
-		ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-			ui.Text(c, title).Bold().FontSize(t.Rem(1.05)).FillWidth().SingleLine()
+		// TODO(mygo 1.0): .Background(s.Palette.AccentText.Alpha(0.18)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.AccentText.Alpha(0.18))).
+			Children(func() { ui.Icon(icon.Must("zap")).Size(18, 18) })
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.05)), s.Width(s.Fill), s.SingleLine(true))
 			if o.Subtitle != "" {
-				ui.Text(c, o.Subtitle).FontSize(t.Rem(0.8)).TextColor(t.AccentText.Alpha(0.85)).FillWidth().Wrap()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(s.Palette.AccentText.Alpha(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Subtitle).Style(s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.AccentText.Alpha(0.85)), s.Width(s.Fill))
 			}
 		})
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if left == 0 {
-			ui.Text(c, o.Ended).Bold().Shrink(0).Padding(t.Space(1), t.Space(2.5)).Radius(999).Background(t.AccentText.Alpha(0.18))
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Background(s.Palette.AccentText.Alpha(0.18)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(o.Ended).Style(s.FontWeight(s.Bold), s.NoShrink(true), s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999), s.Background(s.Palette.AccentText.Alpha(0.18)))
 			return
 		}
 		parts := [3]int64{secs / 3600, secs / 60 % 60, secs % 60}
 		units := [3]string{o.Hours, o.Minutes, o.Seconds}
-		ui.Row(c).Shrink(0).Gap(t.Space(1)).AlignItems(ui.Start).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.NoShrink(true), s.Gap(t.Space(1)), s.Align(s.Start)).Children(func() {
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, v := range parts {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
 				if i > 0 {
-					ui.Text(c, ":").Bold().Padding(t.Space(1), 0, 0, 0)
+					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(":").Style(s.FontWeight(s.Bold), s.Padding(t.Space(1), 0, 0, 0))
 				}
-				ui.Column(c).Gap(t.Space(0.5)).AlignItems(ui.Center).Children(func() {
-					kit.Numeric(c, fmt.Sprintf("%02d", v)).Bold().FontSize(t.Rem(1.05)).MinWidth(t.Space(9)).TextAlign(ui.Center).
-						Padding(t.Space(1), t.Space(1.5)).Radius(t.Space(1.5)).Background(t.AccentText.Alpha(0.18)).
+				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Gap(t.Space(0.5)), s.Align(s.Center)).Children(func() {
+					kit.Numeric(fmt.Sprintf("%02d", v)).Bold().FontSize(t.Rem(1.05)).MinWidth(t.Space(9)).TextAlign(s.Center).
+						Padding(t.Space(1), t.Space(1.5)).Radius(t.Space(1.5)).Background(s.Palette.AccentText.Alpha(0.18)).
 						ContentTransition(ui.ContentTransition{Numeric: true})
-					ui.Text(c, units[i]).FontSize(t.Rem(0.65)).TextColor(t.AccentText.Alpha(0.85)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(s.Palette.AccentText.Alpha(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(units[i]).Style(s.FontSize(t.Rem(0.65)), s.TextColor(s.Palette.AccentText.Alpha(0.85)), s.NoShrink(true))
 				})
 			}
 		})

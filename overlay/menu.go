@@ -5,6 +5,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,30 +19,37 @@ type MenuItem struct {
 }
 
 // Menu is a button opening a styled list of items.
-func Menu(c *ui.Context, label string, list []MenuItem, chosen *int, open *bool) ui.Element {
+func Menu(label string, list []MenuItem, chosen *int, open *bool) ui.Element {
+	c := ui.Current()
 	items("Menu", label, list, chosen)
 	if open == nil {
 		panic("overlay: Menu needs open")
 	}
 	t := c.Theme()
-	root := ui.Box(c).AlignSelf(ui.Start)
+	root := ui.Box().Style(s.AlignSelf(s.Start))
 	shown := *chosen
 	root.Children(func() {
-		trigger := kit.Press(ui.ButtonBase(c).Label(label).Gap(t.Space(1.5)).Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius)).Expanded(*open)
-		trigger.Background(trigger.AnimateColor("bg", t.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
-			ui.Text(c, label).SingleLine()
-			chev := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		trigger := kit.Press(ui.ButtonBase().Label(label).Style(s.Gap(t.Space(1.5)), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius))).Expanded(*open)
+		trigger.Background(trigger.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
+			ui.Text(label).Style(s.SingleLine(true))
+			chev := ui.Icon(icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			chev.Rotate(180 * chev.AnimateTo("turn", unit(*open), ui.Snappy))
 		})
 		if trigger.Clicked() {
 			*open = !*open
 			root.SetChanged()
 		}
-		if ui.PopoverBase(c, trigger, open, func(panel ui.Element) {
-			panel.Margin(t.Space(1), 0, 0, 0).Padding(t.Space(1)).Radius(t.Radius).Background(t.Background).Border(1, t.Border).
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if ui.PopoverBase(trigger, open, func(panel ui.Element) {
+			panel.Margin(t.Space(1), 0, 0, 0).Padding(t.Space(1)).Radius(t.Radius).Background(s.Palette.Background).Border(1, s.Palette.Border).
 				Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(0.5, 0)
-			kit.Arrive(panel, ui.Pose{Scale: 0.95, Fade: 1}, 0)
-			entries(c, list, shown, func(i int) {
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
+			entries(list, shown, func(i int) {
 				*chosen, *open = i, false
 				root.SetChanged()
 				sound.Play(sound.Select)

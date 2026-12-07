@@ -2,6 +2,7 @@ package schedule
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -9,20 +10,25 @@ import (
 type EventCardOptions struct{ DateFormat string }
 
 // EventCard shows title, time, place, and a color bar.
-func EventCard(c *ui.Context, event Event, o EventCardOptions) ui.Element {
+func EventCard(event Event, o EventCardOptions) ui.Element {
+	c := ui.Current()
 	validEvent("EventCard", event)
 	def(&o.DateFormat, "Mon, Jan 2")
 	t := c.Theme()
 	ink := inks(t)[event.Tint]
-	root := kit.Card(c).FillWidth().Row().Gap(t.Space(3)).AlignItems(ui.Stretch).Padding(t.Space(3)).Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{X: -t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Row().Gap(t.Space(3)).AlignItems(s.Stretch).Padding(t.Space(3)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{X: -t.Space(2)}, 0)
 	root.Children(func() {
-		ui.Box(c).Width(t.Space(1)).Shrink(0).Radius(999).Background(ink)
-		ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(1)).Children(func() {
-			ui.Text(c, event.Title).Bold().SingleLine().MinWidth(0)
-			meta(c, "clock", event.Start.Format(o.DateFormat)+" · "+eventText(event, event.Start.Location()))
+		// TODO(mygo 1.0): .Width(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Style(s.Width(t.Space(1)), s.NoShrink(true), s.Radius(999), s.Background(ink))
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
+			ui.Text(event.Title).Style(s.FontWeight(s.Bold), s.SingleLine(true), s.MinWidth(0))
+			meta("clock", event.Start.Format(o.DateFormat)+" · "+eventText(event, event.Start.Location()))
 			if event.Place != "" {
-				meta(c, "map-pin", event.Place)
+				meta("map-pin", event.Place)
 			}
 		})
 	})
@@ -30,10 +36,13 @@ func EventCard(c *ui.Context, event Event, o EventCardOptions) ui.Element {
 }
 
 // meta is a muted icon and text line.
-func meta(c *ui.Context, name, text string) {
+func meta(name, text string) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).MinWidth(0).TextColor(t.TextMuted).Children(func() {
-		glyph(c, name, 12)
-		ui.Text(c, text).FontSize(t.Rem(0.75)).SingleLine().Grow(1).MinWidth(0)
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.MinWidth(0), s.TextColor(s.Palette.TextMuted)).Children(func() {
+		glyph(name, 12)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(text).Style(s.FontSize(t.Rem(0.75)), s.SingleLine(true), s.Grow(1), s.MinWidth(0))
 	})
 }

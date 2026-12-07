@@ -37,7 +37,8 @@ func IsFlat() bool { return snap().Effects.Material == MaterialFlat }
 
 // ShadowsOf 返回某层在当前明暗下的投影层，从低到高。
 // 返回值属于调用方：可以改，不会影响发布中的语言。
-func ShadowsOf(c *ui.Context, layer Layer) []Shadow {
+func ShadowsOf(layer Layer) []Shadow {
+	c := ui.Current()
 	dark := false
 	if t := c.Theme(); t != nil {
 		dark = t.Dark
@@ -61,8 +62,8 @@ func onlyInset(sh []Shadow) []Shadow {
 }
 
 // Paint 把某层投影画到元素上，按从低到高的顺序叠加。
-func Paint(el ui.Element, c *ui.Context, layer Layer) ui.Element {
-	for _, sh := range ShadowsOf(c, layer) {
+func Paint(el ui.Element, layer Layer) ui.Element {
+	for _, sh := range ShadowsOf(layer) {
 		if sh.Inset {
 			el = el.InsetShadow(sh.X, sh.Y, sh.Blur, sh.Spread, sh.Color)
 			continue

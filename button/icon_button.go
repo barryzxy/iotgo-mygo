@@ -5,6 +5,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -24,7 +25,8 @@ type IconButtonOptions struct {
 }
 
 // IconButton is a square icon button with a required label.
-func IconButton(c *ui.Context, label, iconName string, o IconButtonOptions) ui.Element {
+func IconButton(label, iconName string, o IconButtonOptions) ui.Element {
+	c := ui.Current()
 	if label == "" {
 		panic("button: IconButton needs a label")
 	}
@@ -40,25 +42,25 @@ func IconButton(c *ui.Context, label, iconName string, o IconButtonOptions) ui.E
 	if o.Size > 0 {
 		slot = o.Size
 	}
-	b := kit.Press(ui.ButtonBase(c).Label(label).Size(slot, slot).Center().Radius(t.Radius).Checked(o.Active))
+	b := kit.Press(ui.ButtonBase().Label(label).Size(slot, slot).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)).Checked(o.Active))
 	// 无障碍名与 tooltip 都读 Tip：没录键时它就是原来的 label，录了键则带上
 	// 「(Ctrl+S)」。本仓不再自己拼括号，拼法与 Bindings 清单共用一套。
 	b.Tooltip(hotkey.Tip(label, o.Keys, hotkey.Auto))
-	idle, hover, press, ink := t.Surface, t.SurfaceHover, t.SurfacePressed, t.Text
+	idle, hover, press, ink := s.Palette.Surface, s.Palette.SurfaceHover, s.Palette.SurfacePressed, s.Palette.Text
 	if o.Flat {
-		idle, ink = t.Surface.Alpha(0), t.TextMuted
+		idle, ink = s.Palette.Surface.Alpha(0), s.Palette.TextMuted
 	}
 	if o.Active {
-		idle, ink = t.Accent.Alpha(0.12), t.Accent
+		idle, ink = s.Palette.Accent.Alpha(0.12), s.Palette.Accent
 	}
 	b.Background(b.AnimateColor("bg", fill(b, idle, hover, press), ui.Snappy)).TextColor(ink)
 	if !o.Flat {
-		b.Border(1, t.Border)
+		b.Border(1, s.Palette.Border)
 	}
-	b.Children(func() { ui.Icon(c, icon.Must(iconName)).Size(glyph, glyph) })
+	b.Children(func() { ui.Icon(icon.Must(iconName)).Size(glyph, glyph) })
 	kit.Clicked(b, sound.Tap)
 	// 组合键的提醒只在按住揭示键时出现，且不占布局：方格脸装不下键帽，但用户
 	// 按住 Alt 时总得看得见它。裸键不浮，tooltip 已经说了。
-	hotkey.Float(c, b, o.Keys, hotkey.Options{Variant: hotkey.Outlined})
+	hotkey.Float(b, o.Keys, hotkey.Options{Variant: hotkey.Outlined})
 	return b
 }

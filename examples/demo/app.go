@@ -10,6 +10,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -45,8 +46,8 @@ type App struct {
 	volume    float64 // 音量
 	holdName  string  // 主题页输入框的绑定值：控件吃指针，得跨帧活着
 
-	applied ui.Color // 这一帧真装出去的强调色，装错了一看就知道
-	dark    bool     // 这一帧真装出去的是不是深色
+	applied style.Color // 这一帧真装出去的强调色，装错了一看就知道
+	dark    bool        // 这一帧真装出去的是不是深色
 
 	holds  map[string]any    // 指针参数缓存，控件才有状态可维持
 	broken map[string]string // 自动造参失败的组件与原因
@@ -131,25 +132,25 @@ func callable(w comp) bool {
 }
 
 // view 是窗口根视图：主题在这里装（这里是唯一的安装点），然后交给 AppFrame。
-func (a *App) view(c *ui.Context) {
+func (a *App) view() {
 	a.halted = false
-	a.install(c)
-	layout.AppFrame(c, func() { a.topBar(c) }, func() { a.body(c) }, func() { a.statusBar(c) })
+	a.install()
+	layout.AppFrame(func() { a.topBar() }, func() { a.body() }, func() { a.statusBar() })
 }
 
 // body 是侧栏加主区。主区按页签换页，两侧都要 MinWidth/MinHeight 归零，
 // 否则长内容会把窗口撑到没有边界。
-func (a *App) body(c *ui.Context) {
-	ui.Row(c).Grow(1).FillWidth().MinHeight(0).AlignItems(ui.Stretch).Children(func() {
-		a.sidebar(c)
-		ui.Column(c).Grow(1).MinWidth(0).MinHeight(0).Children(func() {
+func (a *App) body() {
+	ui.Row().Style(style.Grow(1), style.Width(style.Fill), style.MinHeight(0), style.Align(style.Stretch)).Children(func() {
+		a.sidebar()
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.MinHeight(0)).Children(func() {
 			switch a.tab {
 			case 1:
-				a.catalogPage(c)
+				a.catalogPage()
 			case 2:
-				a.themePage(c)
+				a.themePage()
 			default:
-				a.demoPage(c)
+				a.demoPage()
 			}
 		})
 	})

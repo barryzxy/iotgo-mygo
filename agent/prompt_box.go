@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type PromptBoxOptions struct {
 }
 
 // PromptBox is a large prompt input with model and attach.
-func PromptBox(c *ui.Context, draft *string, model string, onSend func(text string), o PromptBoxOptions) (root, send, attach ui.Element) {
+func PromptBox(draft *string, model string, onSend func(text string), o PromptBoxOptions) (root, send, attach ui.Element) {
+	c := ui.Current()
 	if draft == nil || model == "" || onSend == nil {
 		panic("agent: PromptBox needs a draft, a model and a send func")
 	}
@@ -26,13 +28,15 @@ func PromptBox(c *ui.Context, draft *string, model string, onSend func(text stri
 	def(&o.Send, "Send")
 	def(&o.Hint, "Enter to send · Shift+Enter for a new line")
 	t := c.Theme()
-	root = ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Radius(t.Radius*2).Background(t.Background).
-		Shadow(0, 1, 3, 0, kit.Shade(0.06))
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3)), s.Radius(t.Radius*2), s.Background(s.Palette.Background), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)}))
 	root.Border(1, root.AnimateColor("ring", t.Border.Mix(t.Accent, unit(root.FocusWithin())), ui.Snappy))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	pending := ui.Local(root, "pending", func() string { return "" })
 	blank := strings.TrimSpace(*draft) == ""
 	root.Children(func() {
-		in := ui.TextAreaBase(c, draft).FillWidth().Lines(2, 8).Placeholder(o.Placeholder).Label(o.Placeholder).OnTextKey(func(k ui.TextKey) bool {
+		in := ui.TextAreaBase(draft).Lines(2, 8).Placeholder(o.Placeholder).OnTextKey(func(k ui.TextKey) bool {
 			if k.Key != ui.KeyEnter || k.Mods != 0 {
 				return false
 			}
@@ -41,26 +45,32 @@ func PromptBox(c *ui.Context, draft *string, model string, onSend func(text stri
 				k.SetText("")
 			}
 			return true
-		})
+		}).Style(s.Width(s.Fill)).Label(o.Placeholder)
+
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if in.Changed() {
 			root.SetChanged()
 		}
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			attach = round(c, o.Attach, "paperclip")
-			ui.Row(c).Shrink(0).Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(2)).Radius(999).Background(t.Surface).
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+			attach = round(o.Attach, "paperclip")
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.NoShrink(true), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(2)), s.Radius(999), s.Background(s.Palette.Surface)).
 				Children(func() {
-					ui.Icon(c, icon.Must("sparkles")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
-					ui.Text(c, model).FontSize(t.Rem(0.8)).Shrink(0)
+					ui.Icon(icon.Must("sparkles")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(model).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 				})
-			kit.Muted(c, o.Hint).FontSize(t.Rem(0.75)).Grow(1).MinWidth(0).SingleLine()
-			send = kit.Press(ui.ButtonBase(c).Label(o.Send).Tooltip(o.Send).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999)).
+			kit.Muted(o.Hint).FontSize(t.Rem(0.75)).Grow(1).MinWidth(0).SingleLine()
+			send = kit.Press(ui.ButtonBase().Label(o.Send).Tooltip(o.Send).Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).
 				Disabled(blank)
-			bg := t.SurfaceHover
+			bg := s.Palette.SurfaceHover
 			if !blank {
 				bg = t.Accent.Mix(t.AccentHover, unit(send.Hovered()))
 			}
 			send.Background(send.AnimateColor("bg", bg, ui.Snappy)).TextColor(send.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(!blank)), ui.Snappy)).
-				Children(func() { ui.Icon(c, icon.Must("arrow-up")).Size(theme.IconSizePx, theme.IconSizePx) })
+				Children(func() { ui.Icon(icon.Must("arrow-up")).Size(theme.IconSizePx, theme.IconSizePx) })
 		})
 	})
 	if kit.Clicked(attach, sound.Tap) {

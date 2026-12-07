@@ -11,8 +11,9 @@ import (
 func TestRepost(t *testing.T) {
 	action := ""
 	changes := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Repost(c, &action, RepostOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Repost(&action, RepostOptions{}).Changed() {
 			changes++
 		}
 	}), 500, 250)
@@ -32,7 +33,7 @@ func TestRepost(t *testing.T) {
 
 func TestBookmark(t *testing.T) {
 	saved := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { Bookmark(c, &saved, BookmarkOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Bookmark(&saved, BookmarkOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Save")
@@ -45,7 +46,7 @@ func TestBookmark(t *testing.T) {
 func TestCommunity(t *testing.T) {
 	joined := false
 	community := CommunityData{ID: "ui", Name: "UI", Description: "Build", Members: 42}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Community(c, community, &joined, CommunityOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { Community(community, &joined, CommunityOptions{}) }), 500, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Join")
@@ -57,7 +58,7 @@ func TestCommunity(t *testing.T) {
 
 func TestGroupCard(t *testing.T) {
 	group := GroupData{ID: "ui", Name: "UI", Privacy: "Public", Members: 42}
-	tt := ui.NewTester(padded(func(c *ui.Context) { GroupCard(c, group, GroupCardOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { GroupCard(group, GroupCardOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("Public") || !tt.HasText("42 members") {
 		t.Errorf("texts %q", tt.Texts())
@@ -67,8 +68,8 @@ func TestGroupCard(t *testing.T) {
 func TestInvite(t *testing.T) {
 	invited := map[string]bool{}
 	link := "https://example.test/i"
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Invite(c, link, []User{testUser()}, &invited, InviteOptions{})
+	tt := ui.NewTester(padded(func() {
+		Invite(link, []User{testUser()}, &invited, InviteOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	before := baseline()
@@ -90,7 +91,7 @@ func TestInvite(t *testing.T) {
 
 func TestRanking(t *testing.T) {
 	rows := []RankedUser{{User: testUser(), Score: 100}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Ranking(c, rows, RankingOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Ranking(rows, RankingOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("100 pts") || !tt.HasText("Ana") {
 		t.Errorf("texts %q", tt.Texts())
@@ -100,7 +101,7 @@ func TestRanking(t *testing.T) {
 func TestReview(t *testing.T) {
 	img := ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 2, 2)))
 	review := ReviewData{ID: "r1", Author: testUser(), Rating: 5, Text: "Great work", Photos: []ui.ImageSource{img}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Review(c, review) }), 500, 400)
+	tt := ui.NewTester(padded(func() { Review(review) }), 500, 400)
 	settles(t, tt)
 	if !tt.HasText("Great work") {
 		t.Errorf("texts %q", tt.Texts())
@@ -108,7 +109,7 @@ func TestReview(t *testing.T) {
 }
 
 func TestTestimonial(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Testimonial(c, "Native feel", "Ana", "Designer") }), 500, 250)
+	tt := ui.NewTester(padded(func() { Testimonial("Native feel", "Ana", "Designer") }), 500, 250)
 	settles(t, tt)
 	if !tt.HasText("Native feel") || !tt.HasText("Designer") {
 		t.Errorf("texts %q", tt.Texts())
@@ -118,7 +119,7 @@ func TestTestimonial(t *testing.T) {
 func TestQuestion(t *testing.T) {
 	question := QuestionData{ID: "q1", Title: "Native?", Body: "How?", Answers: 2}
 	vote := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) { Question(c, &question, &vote, QuestionOptions{}) }), 500, 350)
+	tt := ui.NewTester(padded(func() { Question(&question, &vote, QuestionOptions{}) }), 500, 350)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Upvote")
@@ -131,8 +132,8 @@ func TestQuestion(t *testing.T) {
 func TestQuestionVoteCopy(t *testing.T) {
 	question := QuestionData{ID: "q1", Title: "Native?", Body: "How?"}
 	vote := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Question(c, &question, &vote, QuestionOptions{Up: "赞成", Down: "反对"})
+	tt := ui.NewTester(padded(func() {
+		Question(&question, &vote, QuestionOptions{Up: "赞成", Down: "反对"})
 	}), 500, 350)
 	settles(t, tt)
 	click(t, tt, "赞成")
@@ -143,7 +144,7 @@ func TestQuestionVoteCopy(t *testing.T) {
 
 func TestVoteArrows(t *testing.T) {
 	score, vote := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) { VoteArrows(c, &score, &vote, VoteArrowsOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { VoteArrows(&score, &vote, VoteArrowsOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Upvote")
@@ -156,7 +157,7 @@ func TestVoteArrows(t *testing.T) {
 
 func TestNotificationsFeed(t *testing.T) {
 	notices := []SocialNotification{{ID: "n1", Kind: "like", Actors: []string{"Ana"}, Time: "now"}, {ID: "n2", Kind: "follow", Actors: []string{"Ben"}, Time: "1m"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { NotificationsFeed(c, notices, NotificationsFeedOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { NotificationsFeed(notices, NotificationsFeedOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("Likes") || !tt.HasText("New followers") {
 		t.Errorf("texts %q", tt.Texts())
@@ -165,7 +166,7 @@ func TestNotificationsFeed(t *testing.T) {
 
 func TestProfileComplete(t *testing.T) {
 	steps := []ProfileStep{{ID: "photo", Title: "Add photo", Done: true}, {ID: "bio", Title: "Add bio"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { ProfileComplete(c, steps, ProfileCompleteOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { ProfileComplete(steps, ProfileCompleteOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("1/2 complete") {
 		t.Errorf("texts %q", tt.Texts())
@@ -173,7 +174,7 @@ func TestProfileComplete(t *testing.T) {
 }
 
 func TestVerified(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Verified(c, "Verified", VerifiedOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Verified("Verified", VerifiedOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Verified") {
 		t.Errorf("texts %q", tt.Texts())
@@ -183,7 +184,7 @@ func TestVerified(t *testing.T) {
 func TestSocialLinks(t *testing.T) {
 	opened := ""
 	links := []SocialLink{{ID: "gh", Name: "GitHub", Icon: "link", URL: "https://github.com"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { SocialLinks(c, links, &opened) }), 500, 180)
+	tt := ui.NewTester(padded(func() { SocialLinks(links, &opened) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "GitHub")
@@ -196,7 +197,7 @@ func TestSocialLinks(t *testing.T) {
 func TestLive(t *testing.T) {
 	img := ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 2, 2)))
 	live := LiveData{ID: "l1", Title: "UI review", Streamer: "Ana", Viewers: 42, Cover: img}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Live(c, live, LiveOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { Live(live, LiveOptions{}) }), 500, 400)
 	settles(t, tt)
 	if !tt.HasText("42 watching") || !tt.HasText("LIVE") {
 		t.Errorf("texts %q", tt.Texts())
@@ -206,7 +207,7 @@ func TestLive(t *testing.T) {
 func TestGift(t *testing.T) {
 	gifts := []GiftData{{ID: "flower", Name: "Flower", Icon: "flower"}}
 	selected := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) { Gift(c, &gifts, &selected, GiftOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { Gift(&gifts, &selected, GiftOptions{}) }), 500, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Flower")
@@ -217,7 +218,7 @@ func TestGift(t *testing.T) {
 }
 
 func TestShareCount(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { ShareCount(c, 42, ShareCountOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { ShareCount(42, ShareCountOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("42 shares") {
 		t.Errorf("texts %q", tt.Texts())

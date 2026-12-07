@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type SessionTimeoutOptions struct {
 }
 
 // SessionTimeout counts down to deadline; it closes itself at zero.
-func SessionTimeout(c *ui.Context, deadline time.Time, open *bool, o SessionTimeoutOptions) (root, stay, leave ui.Element) {
+func SessionTimeout(deadline time.Time, open *bool, o SessionTimeoutOptions) (root, stay, leave ui.Element) {
+	c := ui.Current()
 	if deadline.IsZero() || open == nil {
 		panic("overlay: SessionTimeout needs a deadline and open")
 	}
@@ -29,7 +31,7 @@ func SessionTimeout(c *ui.Context, deadline time.Time, open *bool, o SessionTime
 	def(&o.Stay, "Stay signed in")
 	def(&o.Leave, "Sign out")
 	t := c.Theme()
-	root = ui.Box(c)
+	root = ui.Box()
 	now := c.Now()
 	left := deadline.Sub(now)
 	if *open && left <= 0 {
@@ -39,6 +41,7 @@ func SessionTimeout(c *ui.Context, deadline time.Time, open *bool, o SessionTime
 	}
 	secs := int64((left + time.Second - 1) / time.Second)
 	if *open {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(left - time.Duration(secs-1)*time.Second)
 	}
 	shut := func(why string) {
@@ -47,19 +50,26 @@ func SessionTimeout(c *ui.Context, deadline time.Time, open *bool, o SessionTime
 		sound.Play(sound.Tap)
 		kit.Log("SessionTimeout", why)
 	}
-	if dialog(c, open, t.Space(90), o.Title, nil, func() {
-		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			clock := ui.Icon(c, icon.Must("timer")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Warning)
+	// TODO(mygo 1.0): Dismissed() is gone: overlays close by their open signal
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+	if dialog(open, t.Space(90), o.Title, nil, func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+			clock := ui.Icon(icon.Must("timer")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Warning))
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 			clock.Rotate(12 * (clock.Loop("tick", time.Second, ui.Bounce(ui.EaseInOut)) - 0.5))
-			ui.Text(c, o.Title).Bold().FontSize(t.Rem(1.1))
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(o.Title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)))
 		})
-		kit.Numeric(c, fmt.Sprintf(o.Text, max(secs, 0))).TextColor(t.TextMuted)
-		ui.Row(c).FillWidth().Gap(t.Space(2)).Justify(ui.End).Children(func() {
-			leave = quiet(c, o.Leave)
+		kit.Numeric(fmt.Sprintf(o.Text, max(secs, 0))).TextColor(s.Palette.TextMuted)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Justify(s.End)).Children(func() {
+			leave = quiet(o.Leave)
 			if leave.Clicked() {
 				shut("left")
 			}
-			stay = primary(c, o.Stay, t.Accent, t.AccentText)
+			stay = primary(o.Stay, s.Palette.Accent, s.Palette.AccentText)
 			if stay.Clicked() {
 				shut("stayed")
 			}

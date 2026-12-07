@@ -4,16 +4,17 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestMeterColorsByThreshold(t *testing.T) {
 	th := ui.LightTheme()
-	sample := func(value float64, want ui.Color) {
+	sample := func(value float64, want s.Color) {
 		t.Helper()
-		tt := ui.NewTester(func(c *ui.Context) {
-			ui.Column(c).Width(400).Children(func() {
-				Meter(c, "Load", value, 0, 100, MeterOptions{Warning: 70, Critical: 90})
+		tt := ui.NewTester(func() {
+			ui.Column().Style(s.Width(400)).Children(func() {
+				Meter("Load", value, 0, 100, MeterOptions{Warning: 70, Critical: 90})
 			})
 		}, 400, 80)
 		tt.Advance(2 * time.Second)
@@ -31,11 +32,11 @@ func TestMeterColorsByThreshold(t *testing.T) {
 
 func TestMeterPanics(t *testing.T) {
 	panics(t, "Meter empty label", func() {
-		tt := ui.NewTester(func(c *ui.Context) { Meter(c, "", 1, 0, 2, MeterOptions{}) }, 200, 40)
+		tt := ui.NewTester(func() { Meter("", 1, 0, 2, MeterOptions{}) }, 200, 40)
 		tt.Frame()
 	})
 	panics(t, "Meter lo >= hi", func() {
-		tt := ui.NewTester(func(c *ui.Context) { Meter(c, "x", 1, 2, 1, MeterOptions{}) }, 200, 40)
+		tt := ui.NewTester(func() { Meter("x", 1, 2, 1, MeterOptions{}) }, 200, 40)
 		tt.Frame()
 	})
 }

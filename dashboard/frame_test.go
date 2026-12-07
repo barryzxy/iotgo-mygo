@@ -10,8 +10,10 @@ import (
 
 func TestWidgetFrameMenuSurvivesNote(t *testing.T) {
 	note, changes := "", 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if WidgetFrame(c, "Signups", WidgetFrameOptions{Note: note}, func() { ui.Text(c, "1,246") }).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if WidgetFrame("Signups", WidgetFrameOptions{Note: note}, func() { ui.Text("1,246") }).Changed() {
 			changes++
 		}
 	}), 500, 300)
@@ -36,7 +38,7 @@ func TestMRRNetIsExact(t *testing.T) {
 		{1 << 53, 1, 1 << 53, "Net new +USD 1.00"},
 		{1e308, 1e308, 1e308, "Net new +USD"},
 	} {
-		tt := ui.NewTester(padded(func(c *ui.Context) { MRR(c, 1000, tc.new, tc.expansion, tc.churn, "USD", MRROptions{}) }), 500, 400)
+		tt := ui.NewTester(padded(func() { MRR(1000, tc.new, tc.expansion, tc.churn, "USD", MRROptions{}) }), 500, 400)
 		tt.Frame()
 		found := false
 		for _, s := range tt.Texts() {
@@ -48,9 +50,9 @@ func TestMRRNetIsExact(t *testing.T) {
 			t.Errorf("MRR %g+%g-%g: texts %q, want %q", tc.new, tc.expansion, tc.churn, tt.Texts(), tc.want)
 		}
 	}
-	panicsSaying(t, `"MRR" net overflows`, func(c *ui.Context) { MRR(c, 0, math.MaxFloat64, math.MaxFloat64, 0, "USD", MRROptions{}) })
+	panicsSaying(t, `"MRR" net overflows`, func() { MRR(0, math.MaxFloat64, math.MaxFloat64, 0, "USD", MRROptions{}) })
 }
 
 func TestWidgetFramePanicNamesTitle(t *testing.T) {
-	panicsSaying(t, `"Revenue"`, func(c *ui.Context) { WidgetFrame(c, "Revenue", WidgetFrameOptions{}, nil) })
+	panicsSaying(t, `"Revenue"`, func() { WidgetFrame("Revenue", WidgetFrameOptions{}, nil) })
 }

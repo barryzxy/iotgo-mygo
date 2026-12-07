@@ -3,15 +3,16 @@ package choice
 import (
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestSliderDelegatesToValueSlider(t *testing.T) {
 	v := 20.0
 	var r ui.Rect
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(40).Children(func() {
-			r = Slider(c, "Volume", &v, 0, 100, SliderOptions{}).Width(220).LayoutBounds()
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(40)).Children(func() {
+			r = Slider("Volume", &v, 0, 100, SliderOptions{}).Style(s.Width(220)).LayoutBounds()
 		})
 	}, 320, 140)
 	tt.Frame()

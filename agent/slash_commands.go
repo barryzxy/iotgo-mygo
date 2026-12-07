@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,8 @@ type SlashCommandsOptions struct {
 }
 
 // SlashCommands lists the commands matching a "/" prompt.
-func SlashCommands(c *ui.Context, label string, commands []Command, query string, chosen *string, o SlashCommandsOptions) ui.Element {
+func SlashCommands(label string, commands []Command, query string, chosen *string, o SlashCommandsOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(commands) == 0 || chosen == nil {
 		panic(fmt.Sprintf("agent: SlashCommands %q needs a label, commands and a choice", label))
 	}
@@ -37,31 +39,38 @@ func SlashCommands(c *ui.Context, label string, commands []Command, query string
 	def(&o.Empty, "No matching commands")
 	t := c.Theme()
 	q := strings.ToLower(strings.TrimPrefix(strings.TrimSpace(query), "/"))
-	root := ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(t.Space(1)).Radius(t.Radius).Background(t.Background).
-		Border(1, t.Border).Shadow(0, 4, 12, 0, kit.Shade(0.12)).FocusGroup(ui.Vertical).Role(ui.RoleList).Label(label)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border), s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.12)})).FocusGroup(ui.Vertical).Role(ui.RoleList).Label(label)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
 		n := 0
 		for _, cmd := range commands {
 			if !strings.HasPrefix(strings.ToLower(cmd.Name[1:]), q) {
 				continue
 			}
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(cmd.Name)
 			on := cmd.Name == *chosen
-			b := kit.Press(ui.ButtonBase(c).Label(cmd.Name).Row().FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).
-				Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius).Checked(on))
-			kit.Arrive(b, ui.Pose{Y: t.Space(1), Fade: 1}, time.Duration(n)*25*time.Millisecond)
+			// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(cmd.Name).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(on))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(b, s.Transform{Y: t.Space(1)}, time.Duration(n)*25*time.Millisecond)
 			n++
-			bg := t.SurfaceHover.Alpha(unit(b.Hovered()))
+			bg := s.Palette.SurfaceHover.Alpha(unit(b.Hovered()))
 			if on {
-				bg = t.Accent.Alpha(0.12)
+				bg = s.Palette.Accent.Alpha(0.12)
 			}
 			b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
-				tile(c, cmd.Icon, t.Accent, t.Space(7))
-				ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-					ui.Text(c, cmd.Name).Font("monospace").FontSize(t.Rem(0.85)).Bold().SingleLine()
+				tile(cmd.Icon, s.Palette.Accent, t.Space(7))
+				ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(cmd.Name).Style(s.Font("monospace"), s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.SingleLine(true))
 					if cmd.Description != "" {
-						kit.Muted(c, cmd.Description).FontSize(t.Rem(0.8)).MinWidth(0).SingleLine()
+						kit.Muted(cmd.Description).FontSize(t.Rem(0.8)).MinWidth(0).SingleLine()
 					}
 				})
 			})
@@ -73,9 +82,11 @@ func SlashCommands(c *ui.Context, label string, commands []Command, query string
 			}
 		}
 		if n == 0 {
-			ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(3)).Children(func() {
-				ui.Icon(c, icon.Must("search-x")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
-				kit.Muted(c, o.Empty)
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(3))).Children(func() {
+				ui.Icon(icon.Must("search-x")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+				kit.Muted(o.Empty)
 			})
 		}
 	})

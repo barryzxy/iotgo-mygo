@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type TrashOptions struct {
 }
 
 // Trash lists deleted items to restore; cue Success.
-func Trash(c *ui.Context, label string, items []FileItem, restored *int, o TrashOptions) ui.Element {
+func Trash(label string, items []FileItem, restored *int, o TrashOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || restored == nil || *restored < -1 || *restored >= len(items) {
 		panic(fmt.Sprintf("files: Trash %q needs a label and a restore index or -1", label))
 	}
@@ -34,37 +36,48 @@ func Trash(c *ui.Context, label string, items []FileItem, restored *int, o Trash
 		o.FormatDate = shortDate
 	}
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleList).Label(label)
+	root := kit.Card().FillWidth().Role(ui.RoleList).Label(label)
 	root.Children(func() {
-		kit.CardHead(c, "trash-2", label, func() {
-			kit.Numeric(c, strconv.Itoa(len(items))).FontSize(t.Rem(0.75)).TextColor(t.TextMuted).ContentTransition(ui.ContentTransition{Numeric: true})
+		kit.CardHead("trash-2", label, func() {
+			kit.Numeric(strconv.Itoa(len(items))).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted).ContentTransition(ui.ContentTransition{Numeric: true})
 		})
-		ui.Column(c).FillWidth().Padding(t.Space(1)).Children(func() {
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1))).Children(func() {
 			if len(items) == 0 {
-				ui.Column(c.Key("empty")).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(4)).Transition(kit.Enter).Children(func() {
-					ui.Icon(c, icon.Must("trash-2")).Size(20, 20).TextColor(t.TextMuted)
-					kit.Muted(c, o.Empty).FontSize(t.Rem(0.85))
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				ui.Column().Key("empty").Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(4))).Transition(kit.Enter).Children(func() {
+					ui.Icon(icon.Must("trash-2")).Size(20, 20).Style(s.TextColor(s.Palette.TextMuted))
+					kit.Muted(o.Empty).FontSize(t.Rem(0.85))
 				})
 			}
 			for i, f := range items {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(fileKey(f))
-				row := ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius).Transition(rowExit)
-				kit.Stagger(c, root, row, i).Children(func() {
-					ui.Box(c).Opacity(0.6).Children(func() { fileTile(c, f, t.Space(8)) })
-					ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-						ui.Text(c, f.Name).FontSize(t.Rem(0.85)).FillWidth().SingleLine()
+				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Transition(rowExit)
+				kit.Stagger(root, row, i).Children(func() {
+					ui.Box().Style(s.Opacity(0.6)).Children(func() { fileTile(f, t.Space(8)) })
+					ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(f.Name).Style(s.FontSize(t.Rem(0.85)), s.Width(s.Fill), s.SingleLine(true))
 						meta := fmt.Sprintf(o.Deleted, o.FormatDate(f.Modified))
 						if f.Path != "" {
 							meta += " · " + f.Path
 						}
-						kit.Muted(c, meta).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+						kit.Muted(meta).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
 					})
 					name := o.Restore + " " + f.Name
-					b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(o.Restore).Padding(t.Space(1), t.Space(2.5)).Radius(t.Radius).Border(1, t.Border))
+					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					b := kit.Press(ui.ButtonBase().Label(name).Tooltip(o.Restore).Style(s.Padding(t.Space(1), t.Space(2.5)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)))
 					b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy)).Children(func() {
-						ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-							ui.Icon(c, icon.Must("rotate-ccw")).Size(12, 12)
-							ui.Text(c, o.Restore).FontSize(t.Rem(0.8)).Shrink(0)
+						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+							ui.Icon(icon.Must("rotate-ccw")).Size(12, 12)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(o.Restore).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 						})
 					})
 					if b.Clicked() {
@@ -76,10 +89,12 @@ func Trash(c *ui.Context, label string, items []FileItem, restored *int, o Trash
 				})
 			}
 		})
-		ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Background(t.Surface).
-			BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
-			ui.Icon(c, icon.Must("info")).Size(12, 12).TextColor(t.TextMuted)
-			kit.Muted(c, o.Note).FontSize(t.Rem(0.75))
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Background(s.Palette.Surface), s.BorderColor(s.Palette.
+			Border), s.BorderWidth(1, 0, 0, 0)).Children(func() {
+			ui.Icon(icon.Must("info")).Size(12, 12).Style(s.TextColor(s.Palette.TextMuted))
+			kit.Muted(o.Note).FontSize(t.Rem(0.75))
 		})
 	})
 	return root

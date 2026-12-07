@@ -4,17 +4,20 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestStaggerDelaysOnlyYoungLists(t *testing.T) {
 	rows := 3
-	tt := ui.NewTester(func(c *ui.Context) {
-		list := ui.Column(c).Padding(10)
+	tt := ui.NewTester(func() {
+		c := ui.Current()
+		list := ui.Column().Style(style.Padding(10))
 		list.Children(func() {
 			for i := range rows {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				Stagger(c, list, ui.Box(c).Size(100, 20).Background(c.Theme().Accent), i)
+				Stagger(list, ui.Box().Size(100, 20).Style(style.Background(style.Palette.Accent)), i)
 			}
 		})
 	}, 200, 200)
@@ -33,11 +36,11 @@ func TestStaggerDelaysOnlyYoungLists(t *testing.T) {
 }
 
 func TestCardHeadAndChip(t *testing.T) {
-	var accent ui.Color
-	tt := ui.NewTester(func(c *ui.Context) {
-		accent = c.Theme().Accent
-		Card(c).Width(300).Children(func() {
-			CardHead(c, "file", "Invoices", func() { Chip(c, "3 new", accent) })
+	var accent style.Color
+	tt := ui.NewTester(func() {
+		accent = style.Palette.Accent
+		Card().Style(style.Width(300)).Children(func() {
+			CardHead("file", "Invoices", func() { Chip("3 new", accent) })
 		})
 	}, 400, 200)
 	tt.Frame()

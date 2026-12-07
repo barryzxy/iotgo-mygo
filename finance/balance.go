@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,8 @@ import (
 type BalanceOptions struct{ Label, Show, Hide, Mask, Change string }
 
 // Balance shows rolling digits with a hide toggle; cue Toggle.
-func Balance(c *ui.Context, amount float64, currency string, hidden *bool, o BalanceOptions) ui.Element {
+func Balance(amount float64, currency string, hidden *bool, o BalanceOptions) ui.Element {
+	c := ui.Current()
 	if hidden == nil || !finite(amount) || currency == "" {
 		panic(fmt.Sprintf("finance: Balance needs a finite amount, a currency and bound state, got %v", amount))
 	}
@@ -23,36 +25,45 @@ func Balance(c *ui.Context, amount float64, currency string, hidden *bool, o Bal
 	def(&o.Hide, "Hide balance")
 	def(&o.Mask, "••••••")
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	var b ui.Element
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-			tile(c, "wallet", t.Accent)
-			kit.Muted(c, o.Label).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
+			tile("wallet", s.Palette.Accent)
+			kit.Muted(o.Label).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
 			name, glyph := o.Hide, "eye-off"
 			if *hidden {
 				name, glyph = o.Show, "eye"
 			}
-			b = kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(9), t.Space(9)).Center().Radius(999).TextColor(t.TextMuted))
-			b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
+			b = kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(9), t.Space(9)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.TextMuted)))
+			b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
 			b.Children(func() {
-				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+				ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 			})
 		})
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if *hidden {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key("mask")
-			kit.Arrive(ui.Text(c, o.Mask).Bold().FontSize(t.Rem(2)), ui.Pose{Scale: 0.9, Fade: 1}, 0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(ui.Text(o.Mask).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(2))), s.Transform{Scale: 0.9}, 0)
 		} else {
 			c.Key("amount")
-			value := money(c, amount, currency).Bold().FontSize(t.Rem(2)).ContentTransition(ui.ContentTransition{Numeric: true})
+			// TODO(mygo 1.0): .FontSize(t.Rem(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			value := money(amount, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(2))).ContentTransition(ui.ContentTransition{Numeric: true})
 			if amount < 0 {
-				value.TextColor(t.Danger)
+				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+				value.TextColor(s.Palette.Danger)
 			}
-			kit.Arrive(value, ui.Pose{Scale: 0.9, Fade: 1}, 0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(value, s.Transform{Scale: 0.9}, 0)
 		}
 		if o.Change != "" {
-			kit.Muted(c, o.Change).FontSize(t.Rem(0.8)).FillWidth().Wrap()
+			kit.Muted(o.Change).FontSize(t.Rem(0.8)).FillWidth().Wrap()
 		}
 	})
 	if b.Clicked() {

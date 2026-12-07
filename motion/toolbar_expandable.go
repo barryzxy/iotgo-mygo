@@ -2,6 +2,7 @@ package motion
 
 import (
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -37,7 +38,8 @@ type ToolbarExpandableOptions struct {
 // activeIndex is owned by the host: -1 keeps the drawer shut, a valid index
 // opens it. The drawer height rides a spring so opening stays smooth, and a
 // reduce-motion host snaps to the open or closed height instead.
-func ToolbarExpandable(c *ui.Context, items []ToolbarItem, activeIndex *int, o ToolbarExpandableOptions) ui.Element {
+func ToolbarExpandable(items []ToolbarItem, activeIndex *int, o ToolbarExpandableOptions) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	if o.Width <= 0 {
 		o.Width = 280
@@ -51,12 +53,16 @@ func ToolbarExpandable(c *ui.Context, items []ToolbarItem, activeIndex *int, o T
 	}
 	isOpen := active >= 0 && active < len(items)
 
-	shell := ui.Column(c).Width(o.Width).Radius(float32(t.Radius)).
-		Background(t.Surface).Border(1, t.Border).Clip()
+	// TODO(mygo 1.0): .Width(o.Width) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	shell := ui.Column().Style(s.Width(o.Width), s.Radius(float32(t.Radius)), s.Background(s.Palette.
+		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border), s.Overflow(s.Clip))
 	if t.Dark {
-		shell.Shadow(0, 2, 10, -2, ui.RGB(0, 0, 0).Alpha(0.40))
+		// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
+		shell.Shadow(0, 2, 10, -2, s.RGB(0, 0, 0).Alpha(0.40))
 	} else {
-		shell.Shadow(0, 2, 10, -2, ui.RGB(9, 9, 11).Alpha(0.07))
+		// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
+		shell.Shadow(0, 2, 10, -2, s.RGB(9, 9, 11).Alpha(0.07))
 	}
 
 	target := float32(0)
@@ -64,7 +70,8 @@ func ToolbarExpandable(c *ui.Context, items []ToolbarItem, activeIndex *int, o T
 		target = o.PanelHeight
 	}
 	drawerH := target
-	if !still(c) {
+	if !still() {
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.Spring) or animate the element's style with ui.Animate(…)
 		drawerH = clamp32(shell.Spring("crychic.tooldrawer", target, ui.SpringOptions{
 			Stiffness: orFloat(o.Stiffness, 320),
 			Damping:   orFloat(o.Damping, 28),
@@ -75,19 +82,20 @@ func ToolbarExpandable(c *ui.Context, items []ToolbarItem, activeIndex *int, o T
 
 	shell.Children(func() {
 		if drawerH > 1 {
-			ui.Box(c.Key("drawer")).WidthPercent(100).Height(drawerH).Clip().
-				BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Opacity(drawerOp).
+			// TODO(mygo 1.0): .Opacity(drawerOp) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Key("drawer").Style(s.Width(s.Percent(100)), s.Height(drawerH), s.Overflow(s.Clip), s.BorderColor(s.Palette.
+				Border), s.Opacity(drawerOp), s.BorderWidth(0, 0, 1, 0)).
 				Children(func() {
 					if isOpen && items[active].Content != nil {
-						ui.Column(c).WidthPercent(100).Padding(12, 14).Gap(t.Space(1)).
+						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Column().Style(s.Width(s.Percent(100)), s.Padding(12, 14), s.Gap(t.Space(1))).
 							Children(items[active].Content)
 					}
 				})
 		}
-		ui.Row(c.Key("bar")).WidthPercent(100).Padding(6).
-			Justify(ui.SpaceAround).AlignItems(ui.Center).Children(func() {
+		ui.Row().Key("bar").Style(s.Width(s.Percent(100)), s.Padding(6), s.Justify(s.SpaceAround), s.Align(s.Center)).Children(func() {
 			for i, item := range items {
-				toolbarBtn(c, t, i, item, active, activeIndex)
+				toolbarBtn(t, i, item, active, activeIndex)
 			}
 		})
 	})
@@ -95,30 +103,36 @@ func ToolbarExpandable(c *ui.Context, items []ToolbarItem, activeIndex *int, o T
 }
 
 // toolbarBtn draws one icon button and flips the host selection when tapped.
-func toolbarBtn(c *ui.Context, t *ui.Theme, idx int, item ToolbarItem, active int, activeIndex *int) {
+func toolbarBtn(t *ui.Theme, idx int, item ToolbarItem, active int, activeIndex *int) {
 	sel := idx == active
 	name := item.Label
 	if name == "" {
 		name = item.Glyph
 	}
-	btn := ui.Box(c.Key(idx)).Size(38, 34).Radius(float32(t.Radius) * 0.6).
-		Center().Cursor(ui.CursorPointer).Label(name).Tooltip(item.Label)
+	// TODO(mygo 1.0): .Radius(float32(t.Radius) * 0.6) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	btn := ui.Box().Key(idx).Size(38, 34).Style(s.Radius(float32(t.Radius)*0.6), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer)).Label(name).Tooltip(item.Label)
 	fg := t.TextMuted
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	switch {
 	case sel:
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		btn.Background(t.SurfaceHover)
 		fg = t.Text
 	case btn.Hovered():
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		btn.Background(t.SurfacePressed)
 		fg = t.Text
 	}
 	btn.Children(func() {
 		if item.Icon != nil {
-			ui.Icon(c, item.Icon).Size(theme.IconSizePx, theme.IconSizePx).TextColor(fg)
+			// TODO(mygo 1.0): .TextColor(fg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Icon(item.Icon).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(fg))
 		} else {
-			ui.Text(c, item.Glyph).FontSize(13).FontWeight(600).TextColor(fg).SingleLine()
+			// TODO(mygo 1.0): .TextColor(fg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(item.Glyph).Style(s.FontSize(13), s.FontWeight(600), s.TextColor(fg), s.SingleLine(true))
 		}
 	})
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	if btn.Clicked() && activeIndex != nil {
 		if *activeIndex == idx {
 			*activeIndex = -1

@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type Risk struct {
 type RisksOptions struct{ Title, Likelihood, Impact, Low, Medium, High string }
 
 // Risks shows a likelihood by impact grid.
-func Risks(c *ui.Context, risks []Risk, o RisksOptions) ui.Element {
+func Risks(risks []Risk, o RisksOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Risks")
 	def(&o.Likelihood, "Likelihood")
 	def(&o.Impact, "Impact")
@@ -38,29 +40,37 @@ func Risks(c *ui.Context, risks []Risk, o RisksOptions) ui.Element {
 	}
 	unique("Risks", titles)
 	t := c.Theme()
-	level := func(score int) (string, ui.Color) {
+	level := func(score int) (string, s.Color) {
 		switch {
 		case score >= 12:
-			return o.High, t.Danger
+			return o.High, s.Palette.Danger
 		case score >= 5:
-			return o.Medium, t.Warning
+			return o.Medium, s.Palette.Warning
 		}
-		return o.Low, t.Success
+		return o.Low, s.Palette.Success
 	}
-	root := card(c)
+	root := card()
 	root.Children(func() {
-		kit.CardHead(c, "shield-alert", o.Title, func() { kit.Chip(c, fmt.Sprint(len(risks)), t.TextMuted) })
-		ui.Column(c).FillWidth().Gap(t.Space(0.75)).Padding(t.Space(3)).Children(func() {
-			kit.Muted(c, o.Impact).FontSize(t.Rem(0.65)).Bold()
+		kit.CardHead("shield-alert", o.Title, func() { kit.Chip(fmt.Sprint(len(risks)), s.Palette.TextMuted) })
+		// TODO(mygo 1.0): .Gap(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.75)), s.Padding(t.Space(3))).Children(func() {
+			kit.Muted(o.Impact).FontSize(t.Rem(0.65)).Bold()
 			for impact := 5; impact >= 1; impact-- {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(impact)
-				ui.Row(c).FillWidth().Gap(t.Space(0.75)).Children(func() {
-					kit.Muted(c, fmt.Sprint(impact)).FontSize(t.Rem(0.65)).Width(t.Space(4)).Shrink(0).AlignSelf(ui.Center)
+				// TODO(mygo 1.0): .Gap(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(0.75))).Children(func() {
+					kit.Muted(fmt.Sprint(impact)).FontSize(t.Rem(0.65)).Width(t.Space(4)).Shrink(0).AlignSelf(s.Center)
 					for likelihood := 1; likelihood <= 5; likelihood++ {
 						c.Key(likelihood)
 						_, ink := level(likelihood * impact)
-						cell := ui.Column(c).Grow(1).Basis(0).MinWidth(0).Height(t.Space(12)).Gap(t.Space(0.5)).Padding(t.Space(0.75)).
-							Radius(t.Space(1)).Background(ink.Alpha(0.06 + 0.012*float32(likelihood*impact)))
+						// TODO(mygo 1.0): .Height(t.Space(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Padding(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Background(ink.Alpha(0.06 + 0.012*float32(likelihood*impact))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						cell := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(t.Space(12)), s.Gap(t.Space(0.5)), s.Padding(t.Space(0.75)), s.Radius(t.Space(1)), s.Background(ink.Alpha(0.06+0.012*float32(likelihood*impact))))
 						cell.Children(func() {
 							var here []Risk
 							for _, risk := range risks {
@@ -70,41 +80,53 @@ func Risks(c *ui.Context, risks []Risk, o RisksOptions) ui.Element {
 							}
 							for _, risk := range here[:min(len(here), 2)] {
 								c.Key(risk.Title)
-								chip := ui.Text(c, risk.Title).FontSize(t.Rem(0.6)).Bold().MinWidth(0).SingleLine().Padding(t.Space(0.25), t.Space(1)).
-									Radius(999).Background(t.Background).TextColor(ink).Border(1, ink.Alpha(0.4))
-								kit.Arrive(chip, ui.Pose{Scale: 0.7, Fade: 1}, 0)
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								// TODO(mygo 1.0): .Padding(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								// TODO(mygo 1.0): .Border(ink.Alpha(0.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								chip := ui.Text(risk.Title).Style(s.FontSize(t.Rem(0.6)), s.FontWeight(s.Bold), s.MinWidth(0), s.SingleLine(true), s.Padding(t.Space(0.25), t.Space(1)), s.Radius(999), s.Background(s.Palette.
+									Background), s.TextColor(ink), s.BorderWidth(1), s.BorderColor(ink.Alpha(0.4)))
+								// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+								kit.Arrive(chip, s.Transform{Scale: 0.7}, 0)
 							}
 							if len(here) > 2 {
-								kit.Muted(c, fmt.Sprintf("+%d", len(here)-2)).FontSize(t.Rem(0.6)).Bold()
+								kit.Muted(fmt.Sprintf("+%d", len(here)-2)).FontSize(t.Rem(0.6)).Bold()
 							}
 						})
 					}
 				})
 			}
-			ui.Row(c).FillWidth().Gap(t.Space(0.75)).Children(func() {
-				ui.Box(c).Width(t.Space(4)).Shrink(0)
+			// TODO(mygo 1.0): .Gap(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(0.75))).Children(func() {
+				// TODO(mygo 1.0): .Width(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Style(s.Width(t.Space(4)), s.NoShrink(true))
 				for likelihood := 1; likelihood <= 5; likelihood++ {
 					c.Key(likelihood)
-					ui.Row(c).Grow(1).Basis(0).MinWidth(0).Justify(ui.Center).Children(func() {
-						kit.Muted(c, fmt.Sprint(likelihood)).FontSize(t.Rem(0.65))
+					ui.Row().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Justify(s.Center)).Children(func() {
+						kit.Muted(fmt.Sprint(likelihood)).FontSize(t.Rem(0.65))
 					})
 				}
 			})
-			ui.Row(c).FillWidth().Justify(ui.End).Children(func() { kit.Muted(c, o.Likelihood).FontSize(t.Rem(0.65)).Bold() })
+			ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(func() { kit.Muted(o.Likelihood).FontSize(t.Rem(0.65)).Bold() })
 		})
 		ranked := slices.Clone(risks)
 		slices.SortStableFunc(ranked, func(a, b Risk) int { return cmp.Compare(b.Likelihood*b.Impact, a.Likelihood*a.Impact) })
-		list := ui.Column(c).FillWidth().Padding(t.Space(1), t.Space(2), t.Space(2), t.Space(2)).BorderWidth(1, 0, 0, 0).BorderColor(t.Border)
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(2), t.Space(2), t.Space(2)), s.BorderColor(s.Palette.Border), s.BorderWidth(1, 0, 0, 0))
 		list.Children(func() {
 			for i, risk := range ranked {
 				c.Key(risk.Title)
 				name, ink := level(risk.Likelihood * risk.Impact)
-				row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(1))
-				kit.Stagger(c, list, row, i).Children(func() {
-					ui.Box(c).Size(t.Space(2), t.Space(2)).Shrink(0).Radius(999).Background(ink)
-					ui.Text(c, risk.Title).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).SingleLine()
-					kit.Muted(c, fmt.Sprintf("%d×%d", risk.Likelihood, risk.Impact)).FontSize(t.Rem(0.7)).Shrink(0)
-					kit.Chip(c, name, ink)
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(1)))
+				kit.Stagger(list, row, i).Children(func() {
+					// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Box().Size(t.Space(2), t.Space(2)).Style(s.NoShrink(true), s.Radius(999), s.Background(ink))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(risk.Title).Style(s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+					kit.Muted(fmt.Sprintf("%d×%d", risk.Likelihood, risk.Impact)).FontSize(t.Rem(0.7)).Shrink(0)
+					kit.Chip(name, ink)
 				})
 			}
 		})

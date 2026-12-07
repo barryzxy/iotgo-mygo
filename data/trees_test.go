@@ -6,15 +6,18 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestCheckTree(t *testing.T) {
 	nodes := []Node{{"Fruit", []Node{{"Apple", nil}, {"Pear", nil}}}, {"Kale", nil}}
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var checked ui.Selection[string]
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if CheckTree(c, "Food", nodes, &checked).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if CheckTree("Food", nodes, &checked).Changed() {
 			changed++
 		}
 	}, 400, 400)
@@ -33,15 +36,16 @@ func TestCheckTree(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle, sound.Toggle, sound.Toggle)
 	panics(t, "slash", func() {
-		render(func(c *ui.Context) { var s ui.Selection[string]; CheckTree(c, "x", []Node{{"a/b", nil}}, &s) })
+		render(func() { var s ui.Selection[string]; CheckTree("x", []Node{{"a/b", nil}}, &s) })
 	})
 }
 
 func TestDirTree(t *testing.T) {
 	dirs := []Dir{{"src", 12, []Dir{{"lib", 4, nil}}}, {"docs", 3, nil}}
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	chosen := ""
-	tt := ui.NewTester(func(c *ui.Context) { DirTree(c, "Files", dirs, &open, &chosen, DirTreeOptions{}) }, 400, 400)
+	tt := ui.NewTester(func() { DirTree("Files", dirs, &open, &chosen, DirTreeOptions{}) }, 400, 400)
 	if tt.HasText("lib") || !tt.HasText("12") {
 		t.Fatalf("start %q", tt.Texts())
 	}
@@ -57,10 +61,10 @@ func TestDirTree(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle, sound.Select)
 	panics(t, "negative count", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			var o ui.Selection[string]
 			s := ""
-			DirTree(c, "x", []Dir{{"a", -1, nil}}, &o, &s, DirTreeOptions{})
+			DirTree("x", []Dir{{"a", -1, nil}}, &o, &s, DirTreeOptions{})
 		})
 	})
 }
@@ -72,19 +76,21 @@ func TestTree(t *testing.T) {
 	items := []Item{
 		{Key: "f1", Name: "Ports", Folder: true, Count: 2, ShowCount: true, Children: []Item{
 			{Key: "n1", Name: "502"},
-			{Key: "n2", Name: "5060", Trailing: func(c *ui.Context) {
-				cell := ui.Row(c).Label("Jump to line 3").Gap(3).Padding(1, 5).Radius(7).Cursor(ui.CursorPointer)
-				cell.Children(func() { ui.Text(c, "Line 3").FontSize(10) })
-				if cell.Clicked() {
+			{Key: "n2", Name: "5060", Trailing: func() {
+				cell := ui.Row().Label("Jump to line 3").Style(style.Gap(3), style.Padding(1, 5), style.Radius(7), style.Cursor(style.CursorPointer))
+				cell.Children(func() { ui.Text("Line 3").Style(style.FontSize(10)) })
+				// TODO(mygo 1.0): this handler changes hits, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				cell.OnClick(func() {
 					hits++
-				}
+				})
 			}},
 		}},
 		{Key: "f2", Name: "Sites", Folder: true, Count: 0, ShowCount: true},
 	}
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	chosen := ""
-	tt := ui.NewTester(func(c *ui.Context) { Tree(c, "Notes", items, &open, &chosen, TreeOptions{}) }, 400, 400)
+	tt := ui.NewTester(func() { Tree("Notes", items, &open, &chosen, TreeOptions{}) }, 400, 400)
 	if tt.HasText("502") || !tt.HasText("Sites") {
 		t.Fatalf("shut folder %q", tt.Texts())
 	}
@@ -117,17 +123,17 @@ func TestTree(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle, sound.Select, sound.Select)
 	panics(t, "twin keys", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			var o ui.Selection[string]
 			s := ""
-			Tree(c, "x", []Item{{Key: "a", Name: "1"}, {Key: "a", Name: "2"}}, &o, &s, TreeOptions{})
+			Tree("x", []Item{{Key: "a", Name: "1"}, {Key: "a", Name: "2"}}, &o, &s, TreeOptions{})
 		})
 	})
 	panics(t, "no rows", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			var o ui.Selection[string]
 			s := ""
-			Tree(c, "x", nil, &o, &s, TreeOptions{})
+			Tree("x", nil, &o, &s, TreeOptions{})
 		})
 	})
 }
@@ -136,14 +142,15 @@ func TestTree(t *testing.T) {
 // note was deleted, the folder shut, the filter moved on.
 func TestTreeStale(t *testing.T) {
 	items := []Item{{Key: "f1", Name: "Ports", Folder: true, Children: []Item{{Key: "n1", Name: "502"}}}}
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	// A choice that no longer has a row must sit the cursor on none. Leaving
 	// it at zero makes the first row already selected, so the first click on
 	// it changes nothing and answers nobody.
 	chosen := "gone"
 	tapped := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		Tree(c, "Notes", items, &open, &chosen, TreeOptions{Tap: func(key string) { tapped = key }})
+	tt := ui.NewTester(func() {
+		Tree("Notes", items, &open, &chosen, TreeOptions{Tap: func(key string) { tapped = key }})
 	}, 400, 400)
 	click(t, tt, "Ports")
 	if tapped != "f1" || chosen != "f1" {
@@ -158,11 +165,12 @@ func TestTreeStale(t *testing.T) {
 
 // TestTreeEmpty checks a column with nothing in it still says something.
 func TestTreeEmpty(t *testing.T) {
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	chosen := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		Tree(c, "Notes", nil, &open, &chosen, TreeOptions{Empty: func(c *ui.Context) {
-			ui.Text(c, "Nothing Found")
+	tt := ui.NewTester(func() {
+		Tree("Notes", nil, &open, &chosen, TreeOptions{Empty: func() {
+			ui.Text("Nothing Found")
 		}})
 	}, 400, 400)
 	if !tt.HasText("Nothing Found") {
@@ -174,12 +182,14 @@ func TestTreeEmpty(t *testing.T) {
 // inside it. The arrow is where that fold gets opened, so it has to stand
 // there even when this frame carries no children at all.
 func TestTreeKids(t *testing.T) {
+	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	var st ui.ListState
 	items := []Item{{Key: "f1", Name: "Ports", Folder: true, Kids: true}, {Key: "n9", Name: "502"}}
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	chosen := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		Tree(c, "Notes", items, &open, &chosen, TreeOptions{State: &st})
+	tt := ui.NewTester(func() {
+		Tree("Notes", items, &open, &chosen, TreeOptions{State: &st})
 	}, 400, 400)
 	if _, ok := tt.Access("Expand 502"); ok {
 		t.Fatal("a note row was given an arrow to open")
@@ -204,8 +214,9 @@ func TestJSONTree(t *testing.T) {
 		t.Fatal(err)
 	}
 	th := ui.LightTheme()
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
-	tt := ui.NewTester(func(c *ui.Context) { JSONTree(c, "Payload", v, &open, JSONTreeOptions{}) }, 400, 400)
+	tt := ui.NewTester(func() { JSONTree("Payload", v, &open, JSONTreeOptions{}) }, 400, 400)
 	if !tt.HasText("{5}") || tt.HasText(`"Ada"`) {
 		t.Fatalf("closed %q", tt.Texts())
 	}
@@ -223,12 +234,12 @@ func TestJSONTree(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle)
 	panics(t, "int", func() {
-		render(func(c *ui.Context) { var o ui.Selection[string]; JSONTree(c, "x", 3, &o, JSONTreeOptions{}) })
+		render(func() { var o ui.Selection[string]; JSONTree("x", 3, &o, JSONTreeOptions{}) })
 	})
 }
 
 // tinted reports whether r holds ink near color k.
-func tinted(tt *ui.Tester, r ui.Rect, k ui.Color) bool {
+func tinted(tt *ui.Tester, r ui.Rect, k style.Color) bool {
 	img := tt.Image()
 	for y := int(r.Y); y < int(r.Y+r.H); y++ {
 		for x := int(r.X); x < int(r.X+r.W); x++ {
@@ -243,8 +254,9 @@ func tinted(tt *ui.Tester, r ui.Rect, k ui.Color) bool {
 func TestKVTable(t *testing.T) {
 	pairs := []Pair{{"Host", "a.dev"}, {"Port", "443"}}
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if KVTable(c, "Server", pairs, KVTableOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if KVTable("Server", pairs, KVTableOptions{}).Changed() {
 			changed++
 		}
 	}, 500, 300)
@@ -265,15 +277,16 @@ func TestKVTable(t *testing.T) {
 	}
 	cues(t, before, sound.Pop)
 	panics(t, "twin keys", func() {
-		render(func(c *ui.Context) { KVTable(c, "x", []Pair{{"a", "1"}, {"a", "2"}}, KVTableOptions{}) })
+		render(func() { KVTable("x", []Pair{{"a", "1"}, {"a", "2"}}, KVTableOptions{}) })
 	})
 }
 
 func TestPropertyGrid(t *testing.T) {
 	name, visible, size := "Box", false, 10.0
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if PropertyGrid(c, "Layer", []Property{{Name: "Name", Value: &name}, {Name: "Visible", Value: &visible},
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if PropertyGrid("Layer", []Property{{Name: "Name", Value: &name}, {Name: "Visible", Value: &visible},
 			{Name: "Size", Value: &size, Min: 0, Max: 100}}).Changed() {
 			changed++
 		}
@@ -304,13 +317,13 @@ func TestPropertyGrid(t *testing.T) {
 	}
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick)
 	panics(t, "bad bounds", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			v := 5.0
-			PropertyGrid(c, "x", []Property{{Name: "n", Value: &v, Min: 10, Max: 1}})
+			PropertyGrid("x", []Property{{Name: "n", Value: &v, Min: 10, Max: 1}})
 		})
 	})
 	panics(t, "int", func() {
-		render(func(c *ui.Context) { v := 5; PropertyGrid(c, "x", []Property{{Name: "n", Value: &v}}) })
+		render(func() { v := 5; PropertyGrid("x", []Property{{Name: "n", Value: &v}}) })
 	})
 }
 
@@ -324,10 +337,11 @@ func TestTreeDragRows(t *testing.T) {
 		{Key: "n1", Name: "Note"},
 	}
 	var dropped []string
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	chosen := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		Tree(c, "Notes", items, &open, &chosen, TreeOptions{
+	tt := ui.NewTester(func() {
+		Tree("Notes", items, &open, &chosen, TreeOptions{
 			Drag: func(key string) any {
 				if key == "n1" {
 					return "carry"
@@ -376,10 +390,11 @@ func TestTreeRowMenu(t *testing.T) {
 		{Key: "f1", Name: "Ports", Folder: true},
 		{Key: "n1", Name: "Note"},
 	}
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	chosen := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		Tree(c, "Notes", items, &open, &chosen, TreeOptions{
+	tt := ui.NewTester(func() {
+		Tree("Notes", items, &open, &chosen, TreeOptions{
 			Menu: func(key string) func(m *ui.Menu) {
 				if key != "f1" {
 					return nil
@@ -441,10 +456,11 @@ func TestTreeRowMenuKey(t *testing.T) {
 		{Key: "f1", Name: "Ports", Folder: true},
 		{Key: "n1", Name: "Note"},
 	}
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var open ui.Selection[string]
 	chosen := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		Tree(c, "Notes", items, &open, &chosen, TreeOptions{
+	tt := ui.NewTester(func() {
+		Tree("Notes", items, &open, &chosen, TreeOptions{
 			Menu: func(key string) func(m *ui.Menu) {
 				if key != "f1" {
 					return nil

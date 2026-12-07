@@ -1,9 +1,15 @@
 package display
 
-import "github.com/egoist/mygo/ui"
+import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+	// Indicator is a colored dot animating to new states.
+)
 
-// Indicator is a colored dot animating to new states.
-func Indicator(c *ui.Context, color ui.Color) ui.Element {
-	dot := ui.Box(c).AlignSelf(ui.Start).Size(c.Theme().Space(2.5), c.Theme().Space(2.5)).Radius(999)
+func Indicator(color s.Color) ui.Element {
+	c := ui.Current()
+	dot := ui.Box().Style(s.AlignSelf(s.Start), s.Radius(999)).Size(c.Theme().Space(2.5), c.Theme().Space(2.5))
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	return dot.Background(dot.AnimateColor("color", color, ui.Snappy))
 }

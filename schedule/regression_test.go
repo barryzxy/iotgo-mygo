@@ -6,12 +6,13 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestWeekViewColumns(t *testing.T) {
 	selected := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { WeekView(c, testDays(), []Event{testEvent()}, &selected, WeekViewOptions{}) }), 700, 600)
+	tt := ui.NewTester(padded(func() { WeekView(testDays(), []Event{testEvent()}, &selected, WeekViewOptions{}) }), 700, 600)
 	settles(t, tt)
 	r, ok := tt.Find("Design review")
 	if !ok || r.X < 300 {
@@ -32,7 +33,7 @@ func TestWeekViewTimezone(t *testing.T) {
 	event.Start = time.Date(2026, 10, 24, 2, 0, 0, 0, time.UTC)
 	event.End = event.Start.Add(time.Hour)
 	selected := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { WeekView(c, days, []Event{event}, &selected, WeekViewOptions{}) }), 700, 600)
+	tt := ui.NewTester(padded(func() { WeekView(days, []Event{event}, &selected, WeekViewOptions{}) }), 700, 600)
 	settles(t, tt)
 	r, ok := tt.Find("Design review")
 	if !ok || r.X < 300 || r.X > 450 {
@@ -42,7 +43,7 @@ func TestWeekViewTimezone(t *testing.T) {
 
 func TestEventBlockReset(t *testing.T) {
 	event := testEvent()
-	tt := ui.NewTester(padded(func(c *ui.Context) { EventBlock(c, &event) }), 500, 300)
+	tt := ui.NewTester(padded(func() { EventBlock(&event) }), 500, 300)
 	settles(t, tt)
 	r, _ := tt.Find("Design review")
 	for range 2 {
@@ -61,7 +62,7 @@ func TestDragCreateInterval(t *testing.T) {
 	start := time.Now()
 	end := start
 	created := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { DragCreate(c, &start, &end, &created, DragCreateOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { DragCreate(&start, &end, &created, DragCreateOptions{}) }), 500, 250)
 	settles(t, tt)
 	r, _ := tt.Find("Drag to create")
 	x, y := r.X+r.W/2, r.Y+10
@@ -78,7 +79,7 @@ func TestDragCreateInterval(t *testing.T) {
 
 func TestDragMotion(t *testing.T) {
 	event := testEvent()
-	tt := ui.NewTester(padded(func(c *ui.Context) { EventBlock(c, &event) }), 500, 300)
+	tt := ui.NewTester(padded(func() { EventBlock(&event) }), 500, 300)
 	settles(t, tt)
 	r, _ := tt.Find("Design review")
 	tt.Press(r.X+r.W/2, r.Y+r.H/2)
@@ -91,8 +92,8 @@ func TestDragMotion(t *testing.T) {
 
 func TestBookingInvalidSlot(t *testing.T) {
 	day, slot, confirmed := 0, "10:00", false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Booking(c, testDays(), []string{"11:00"}, &day, &slot, &confirmed, BookingOptions{})
+	tt := ui.NewTester(padded(func() {
+		Booking(testDays(), []string{"11:00"}, &day, &slot, &confirmed, BookingOptions{})
 	}), 600, 350)
 	settles(t, tt)
 	click(t, tt, "Book")
@@ -106,7 +107,7 @@ func TestResourceRowsAxis(t *testing.T) {
 	event.Start = event.Start.Add(-time.Hour)
 	event.End = event.Start.Add(time.Hour)
 	resources := []Resource{{Name: "Room A", Events: []Event{event}}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { ResourceRows(c, resources, ResourceRowsOptions{}) }), 700, 220)
+	tt := ui.NewTester(padded(func() { ResourceRows(resources, ResourceRowsOptions{}) }), 700, 220)
 	settles(t, tt)
 	early, _ := tt.Find("Design review")
 	resources[0].Events[0].Start = resources[0].Events[0].Start.Add(6 * time.Hour)
@@ -126,7 +127,7 @@ func TestConflictsFlagged(t *testing.T) {
 	other.ID, other.Title = "e3", "Later"
 	other.Start = other.Start.Add(2 * time.Hour)
 	other.End = other.Start.Add(time.Hour)
-	tt := ui.NewTester(padded(func(c *ui.Context) { Conflicts(c, []Event{a, b, other}, ConflictsOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { Conflicts([]Event{a, b, other}, ConflictsOptions{}) }), 500, 400)
 	settles(t, tt)
 	if !tt.HasText("Overlaps Overlap") || !tt.HasText("Overlaps Design review") {
 		t.Errorf("conflicting events not flagged: %q", tt.Texts())
@@ -143,10 +144,10 @@ func TestConflictsFlagged(t *testing.T) {
 }
 
 func TestYearViewWeekdays(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { YearView(c, 2025, YearViewOptions{}) }), 600, 500)
+	tt := ui.NewTester(padded(func() { YearView(2025, YearViewOptions{}) }), 600, 500)
 	settles(t, tt)
 	first, _ := tt.Find("1")
-	other := ui.NewTester(padded(func(c *ui.Context) { YearView(c, 2026, YearViewOptions{}) }), 600, 500)
+	other := ui.NewTester(padded(func() { YearView(2026, YearViewOptions{}) }), 600, 500)
 	second, _ := other.Find("1")
 	if first.X == second.X {
 		t.Errorf("weekday offsets match: %v %v", first.X, second.X)
@@ -159,9 +160,9 @@ func TestFocusTimeValidation(t *testing.T) {
 			t.Error("expected panic")
 		}
 	}()
-	ui.NewTester(func(c *ui.Context) {
-		ui.Box(c).Height(1000)
-		FocusTime(c, []FocusBlock{{Start: -1, End: 2}}, FocusTimeOptions{})
+	ui.NewTester(func() {
+		ui.Box().Style(style.Height(1000))
+		FocusTime([]FocusBlock{{Start: -1, End: 2}}, FocusTimeOptions{})
 	}, 500, 100)
 }
 
@@ -171,13 +172,13 @@ func TestTimesheetOverflow(t *testing.T) {
 			t.Error("expected panic")
 		}
 	}()
-	ui.Render(func(c *ui.Context) {
-		Timesheet(c, []float64{1e308, 1e308, 1, 1, 1, 1, 1}, TimesheetOptions{})
+	ui.Render(func() {
+		Timesheet([]float64{1e308, 1e308, 1, 1, 1, 1, 1}, TimesheetOptions{})
 	}, 500, 200, 1)
 }
 
 func TestCalendarListDuplicate(t *testing.T) {
 	visible := []bool{true, false}
 	calendars := []Calendar{{Name: "Work", Tint: 0}, {Name: "Work", Tint: 1}}
-	panics(t, `repeated calendar "Work"`, func(c *ui.Context) { CalendarList(c, calendars, &visible, CalendarListOptions{}) })
+	panics(t, `repeated calendar "Work"`, func() { CalendarList(calendars, &visible, CalendarListOptions{}) })
 }

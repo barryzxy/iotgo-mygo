@@ -4,6 +4,7 @@ import (
 	"image"
 	"image/color"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"rsc.io/qr"
 )
@@ -17,7 +18,7 @@ type QRCodeOptions struct {
 	// Margin 是四周留白模块数（放大比例内的白边）；0 使用默认 2。
 	Margin int
 	// Dark/Light 是前景/背景色；零值时分别回退到黑/白。
-	Dark, Light ui.Color
+	Dark, Light s.Color
 	// Alt 是无障碍名；空时使用 "QR code"。
 	Alt string
 }
@@ -31,37 +32,41 @@ type qrCache struct {
 // QRCode 把 text 渲染为二维码位图。text 为空时绘制占位框。
 //
 // 位图按文本缓存在 ui.Local 中，仅当文本变化时重新编码。调用前应 c.Key 给予稳定身份。
-func QRCode(c *ui.Context, text string, p QRCodeOptions) ui.Element {
+func QRCode(text string, p QRCodeOptions) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	size := orDefault(p.Size, 200)
 	alt := orDefaultStr(p.Alt, "QR code")
 	dark := p.Dark
-	if dark == (ui.Color{}) {
-		dark = ui.RGB(0, 0, 0)
+	if dark == (s.Color{}) {
+		dark = s.RGB(0, 0, 0)
 	}
 	light := p.Light
-	if light == (ui.Color{}) {
-		light = ui.RGB(255, 255, 255)
+	if light == (s.Color{}) {
+		light = s.RGB(255, 255, 255)
 	}
-	box := ui.Box(c).Size(size, size).Radius(t.Radius).Background(light).Label(alt).Clip()
+	// TODO(mygo 1.0): .Background(light) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	box := ui.Box().Size(size, size).Style(s.Radius(t.Radius), s.Background(light), s.Overflow(s.Clip)).Label(alt)
 	if text == "" {
 		return box
 	}
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	cache := ui.Local(box, "qr", func() qrCache { return qrCache{} })
 	if cache.text != text || cache.bmp == nil {
 		cache.bmp = renderQR(text, p, dark, light)
 		cache.text = text
 	}
 	box.Children(func() {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if cache.bmp != nil {
-			ui.Image(c, cache.bmp).Fill()
+			ui.Image(cache.bmp).Style(s.Width(s.Fill), s.Height(s.Fill))
 		}
 	})
 	return box
 }
 
 // renderQR 编码并放大成带留白的位图；编码失败或等级非法返回 nil。
-func renderQR(text string, p QRCodeOptions, dark, light ui.Color) *ui.Bitmap {
+func renderQR(text string, p QRCodeOptions, dark, light s.Color) *ui.Bitmap {
 	level := qr.M
 	switch p.Level {
 	case "L":
@@ -96,7 +101,7 @@ func renderQR(text string, p QRCodeOptions, dark, light ui.Color) *ui.Bitmap {
 }
 
 // colorChoice 把前景/背景的 ui.Color 转成标准 color.Color 填给 image。
-func colorChoice(dark bool, fg, bg ui.Color) color.Color {
+func colorChoice(dark bool, fg, bg s.Color) color.Color {
 	c := bg
 	if dark {
 		c = fg

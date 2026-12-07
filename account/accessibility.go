@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type A11y struct {
 type AccessibilityOptions struct{ Title, Motion, MotionNote, Contrast, ContrastNote, Text, Size, Glyph, Sample string }
 
 // Accessibility sets motion, contrast, and text size; cue Toggle.
-func Accessibility(c *ui.Context, value *A11y, o AccessibilityOptions) ui.Element {
+func Accessibility(value *A11y, o AccessibilityOptions) ui.Element {
+	c := ui.Current()
 	if value == nil || value.TextSize < 0 || value.TextSize > 3 {
 		panic(fmt.Sprintf("account: Accessibility %q needs a value with text size 0..3", o.Title))
 	}
@@ -32,28 +34,36 @@ func Accessibility(c *ui.Context, value *A11y, o AccessibilityOptions) ui.Elemen
 	def(&o.Glyph, "Aa")
 	def(&o.Sample, "The quick brown fox jumps over the lazy dog.")
 	t := c.Theme()
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(5)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(5))).Role(ui.RoleGroup)
 	root.Children(func() {
-		head(c, "accessibility", o.Title, "")
+		head("accessibility", o.Title, "")
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for k, row := range []struct {
 			title, note, mark string
 			on                *bool
 		}{{o.Motion, o.MotionNote, "move", &value.ReduceMotion}, {o.Contrast, o.ContrastNote, "contrast", &value.HighContrast}} {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(k)
-			b := kit.Press(ui.ButtonBase(c).Label(row.title).FillWidth().Padding(t.Space(2), 0).Radius(t.Radius).
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(row.title).Style(s.Width(s.Fill), s.Padding(t.Space(2), 0), s.Radius(t.Radius)).
 				Role(ui.RoleSwitch).Checked(*row.on))
 			b.Children(func() {
-				ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-					ink := t.TextMuted
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+					ink := s.Palette.TextMuted
 					if *row.on {
-						ink = t.Accent
+						ink = s.Palette.Accent
 					}
-					tile(c, row.mark, ink, t.Space(9))
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-						ui.Text(c, row.title).FontSize(t.Rem(0.85)).Bold().Wrap().FillWidth()
-						kit.Muted(c, row.note).FontSize(t.Rem(0.75)).Wrap().FillWidth()
+					tile(row.mark, ink, t.Space(9))
+					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(row.title).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Width(s.Fill))
+						kit.Muted(row.note).FontSize(t.Rem(0.75)).Wrap().FillWidth()
 					})
-					track(c, *row.on, b.Hovered())
+					track(*row.on, b.Hovered())
 				})
 			})
 			if b.Clicked() {
@@ -64,17 +74,24 @@ func Accessibility(c *ui.Context, value *A11y, o AccessibilityOptions) ui.Elemen
 			}
 		}
 		c.Key("size")
-		ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3), 0, 0, 0).BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
-			ui.Text(c, o.Text).FontSize(t.Rem(0.85)).Bold()
-			ui.Row(c).FillWidth().Gap(t.Space(2)).Role(ui.RoleRadioGroup).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3), 0, 0, 0), s.BorderColor(s.Palette.Border), s.BorderWidth(1, 0, 0, 0)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(o.Text).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold))
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleRadioGroup).Children(func() {
 				for i := range 4 {
 					on := value.TextSize == i
-					b := kit.Press(ui.ButtonBase(c).Label(fmt.Sprintf(o.Size, i+1)).Grow(1).Basis(0).Height(t.Space(11)).
-						Radius(t.Radius).Checked(on))
-					b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent.Alpha(0.08), unit(on)), ui.Snappy))
+					// TODO(mygo 1.0): .Height(t.Space(11)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Size, i+1)).Style(s.Grow(1), s.Basis(0), s.Height(t.Space(11)), s.Radius(t.Radius)).Checked(on))
+					b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.08), unit(on)), ui.Snappy))
 					b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
 					b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(on)), ui.Snappy))
-					b.Children(func() { ui.Text(c, o.Glyph).FontSize(t.Rem(0.75 + 0.2*float32(i))).Bold().Shrink(0) })
+					b.Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75 + 0.2*float32(i))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(o.Glyph).Style(s.FontSize(t.Rem(0.75+0.2*float32(i))), s.FontWeight(s.Bold), s.NoShrink(true))
+					})
 					if b.Clicked() && !on {
 						value.TextSize = i
 						root.SetChanged()
@@ -83,7 +100,9 @@ func Accessibility(c *ui.Context, value *A11y, o AccessibilityOptions) ui.Elemen
 					}
 				}
 			})
-			sample := ui.Text(c, o.Sample).Wrap().FillWidth()
+			sample := ui.Text(o.Sample).Style(s.Width(s.Fill))
+			// TODO(mygo 1.0): .FontSize is an attribute now: put s.FontSize(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			sample.FontSize(sample.AnimateTo("size", t.Rem(0.8+0.15*float32(value.TextSize)), ui.Smooth))
 		})
 	})

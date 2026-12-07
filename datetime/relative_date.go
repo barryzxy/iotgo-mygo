@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/i18n"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,8 @@ type RelativeDateOptions struct {
 }
 
 // RelativeDate picks "in N days" chips and shows the date.
-func RelativeDate(c *ui.Context, label string, date *time.Time, o RelativeDateOptions) ui.Element {
+func RelativeDate(label string, date *time.Time, o RelativeDateOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || date == nil {
 		panic("datetime: RelativeDate needs a label and a date")
 	}
@@ -37,19 +39,22 @@ func RelativeDate(c *ui.Context, label string, date *time.Time, o RelativeDateOp
 	}
 	t := c.Theme()
 	today := c.Now()
-	root := ui.Column(c).AlignSelf(ui.Start).Gap(t.Space(2)).Role(ui.RoleRadioGroup).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2))).Role(ui.RoleRadioGroup).Label(label)
 	return root.Children(func() {
-		ui.Row(c).Gap(t.Space(1.5)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Gap(t.Space(1.5))).Children(func() {
 			for _, r := range o.Choices {
 				day := today.AddDate(0, 0, r.Days)
 				on := sameDay(day, *date)
-				chip := kit.Press(ui.ButtonBase(c).Label(r.Label).Padding(t.Space(1), t.Space(3)).Radius(999)).Checked(on)
-				bg, fg := t.Surface, t.Text
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				chip := kit.Press(ui.ButtonBase().Label(r.Label).Style(s.Padding(t.Space(1), t.Space(3)), s.Radius(999))).Checked(on)
+				bg, fg := s.Palette.Surface, s.Palette.Text
 				if on {
-					bg, fg = t.Accent, t.AccentText
+					bg, fg = s.Palette.Accent, s.Palette.AccentText
 				}
 				chip.Background(chip.AnimateColor("bg", bg, ui.Snappy)).TextColor(chip.AnimateColor("fg", fg, ui.Snappy)).
-					Children(func() { ui.Text(c, r.Label) })
+					Children(func() { ui.Text(r.Label) })
 				if chip.Clicked() {
 					*date = onDay(day, *date)
 					root.SetChanged()
@@ -58,7 +63,7 @@ func RelativeDate(c *ui.Context, label string, date *time.Time, o RelativeDateOp
 				}
 			}
 		})
-		kit.Muted(c, i18n.FormatDate(locale(c), *date, i18n.DateOptions{Skeleton: "yMMMEd"})).
+		kit.Muted(i18n.FormatDate(locale(), *date, i18n.DateOptions{Skeleton: "yMMMEd"})).
 			ContentTransition(ui.ContentTransition{})
 	})
 }

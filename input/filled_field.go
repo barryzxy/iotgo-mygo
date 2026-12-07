@@ -1,27 +1,35 @@
 package input
 
-import "github.com/egoist/mygo/ui"
+import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+	// FilledFieldOptions tune a FilledField.
+)
 
-// FilledFieldOptions tune a FilledField.
 type FilledFieldOptions struct {
 	// Placeholder is caller copy.
 	Placeholder string
 }
 
 // FilledField is a filled field whose color animates.
-func FilledField(c *ui.Context, label string, value *string, o FilledFieldOptions) ui.Element {
+func FilledField(label string, value *string, o FilledFieldOptions) ui.Element {
+	c := ui.Current()
 	if value == nil {
 		panic("input: FilledField needs a value")
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	return root.Children(func() {
-		ui.Text(c, label).FontWeight(500)
-		in := ui.TextInputBase(c, value).FillWidth().Placeholder(o.Placeholder).Padding(t.Space(2), t.Space(3)).Radius(t.Radius)
-		bg := t.Surface
+		ui.Text(label).Style(s.FontWeight(500))
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		in := ui.TextInputBase(value).Placeholder(o.Placeholder).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius))
+		bg := s.Palette.Surface
 		if in.Focused() {
-			bg = t.SurfaceHover
+			bg = s.Palette.SurfaceHover
 		}
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		in.Background(in.AnimateColor("fill", bg, ui.Snappy))
 		changed(root, in)
 	})

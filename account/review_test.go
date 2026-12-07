@@ -9,8 +9,8 @@ import (
 func TestResetRejectsShortMixedPassword(t *testing.T) {
 	value := ResetValue{Password: "Aa1", Confirm: "Aa1"}
 	sent := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, submit := ResetPassword(c, &value, ResetPasswordOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, submit := ResetPassword(&value, ResetPasswordOptions{})
 		sent = sent || submit.Changed()
 	}), 500, 350)
 	settles(t, tt)
@@ -25,7 +25,7 @@ func TestResetRejectsShortMixedPassword(t *testing.T) {
 
 func TestUsageFractions(t *testing.T) {
 	resources := []Resource{{Name: "Storage", Unit: "GB", Used: 0.1, Limit: 0.2}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Usage(c, resources, UsageOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { Usage(resources, UsageOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("0.1 of 0.2 GB") {
 		t.Errorf("texts %q", tt.Texts())
@@ -34,7 +34,7 @@ func TestUsageFractions(t *testing.T) {
 
 func TestAPIKeyCopyTracksSecret(t *testing.T) {
 	keys := []APIKey{{ID: "k1", Name: "CI", Prefix: "ck_", Secret: "first"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { APIKeys(c, &keys, APIKeysOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { APIKeys(&keys, APIKeysOptions{}) }), 500, 250)
 	settles(t, tt)
 	click(t, tt, "Copy CI")
 	keys[0].Secret = "second"
@@ -47,8 +47,8 @@ func TestAPIKeyCopyTracksSecret(t *testing.T) {
 func TestSignInSubmitKeepsFocusOnError(t *testing.T) {
 	value := Credentials{Email: "ana@example.com", Password: "password"}
 	action, message := "", ""
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		SignIn(c, &value, nil, &action, SignInOptions{Error: message})
+	tt := ui.NewTester(padded(func() {
+		SignIn(&value, nil, &action, SignInOptions{Error: message})
 	}), 500, 400)
 	settles(t, tt)
 	click(t, tt, "Sign in")
@@ -62,7 +62,7 @@ func TestSignInSubmitKeepsFocusOnError(t *testing.T) {
 func TestPlanButtonKeepsFocusOnFeatureInsert(t *testing.T) {
 	change := false
 	plan := Plan{Name: "Pro", Price: "$10"}
-	tt := ui.NewTester(padded(func(c *ui.Context) { PlanCard(c, plan, true, &change, PlanCardOptions{}) }), 500, 350)
+	tt := ui.NewTester(padded(func() { PlanCard(plan, true, &change, PlanCardOptions{}) }), 500, 350)
 	settles(t, tt)
 	click(t, tt, "Change plan")
 	plan.Features = append(plan.Features, "New feature")
@@ -75,7 +75,7 @@ func TestPlanButtonKeepsFocusOnFeatureInsert(t *testing.T) {
 func TestBackupCodesIdentityDuringReorder(t *testing.T) {
 	codes := []string{"code-A", "code-B"}
 	copied := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) { BackupCodes(c, codes, &copied, BackupCodesOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { BackupCodes(codes, &copied, BackupCodesOptions{}) }), 500, 250)
 	settles(t, tt)
 	r, _ := tt.Find("code-A")
 	x, y := r.X+r.W/2, r.Y+r.H/2
@@ -100,7 +100,7 @@ func TestBackupCodesDuplicateDoesNotLeak(t *testing.T) {
 			t.Errorf("duplicate recovery codes panic: %v", r)
 		}
 	}()
-	ui.Render(func(c *ui.Context) {
-		BackupCodes(c, []string{"same-secret", "same-secret"}, &copied, BackupCodesOptions{})
+	ui.Render(func() {
+		BackupCodes([]string{"same-secret", "same-secret"}, &copied, BackupCodesOptions{})
 	}, 500, 220, 1)
 }

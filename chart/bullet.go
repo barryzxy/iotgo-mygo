@@ -3,6 +3,7 @@ package chart
 import (
 	"fmt"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -16,7 +17,8 @@ type BulletOptions struct {
 }
 
 // Bullet sets a bar against a target and ranges.
-func Bullet(c *ui.Context, label string, value, target float64, o BulletOptions) ui.Element {
+func Bullet(label string, value, target float64, o BulletOptions) ui.Element {
+	c := ui.Current()
 	if label == "" {
 		panic("chart: Bullet needs a label")
 	}
@@ -35,22 +37,23 @@ func Bullet(c *ui.Context, label string, value, target float64, o BulletOptions)
 	def(&o.Target, "target")
 	t := c.Theme()
 	x := mc.NewLinear(0, top).Nice(4)
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
-		plot(c, label, mc.Axes{Bottom: x.Ticks(4)}, t.Space(14), func(area ui.Element) {
+		plot(label, mc.Axes{Bottom: x.Ticks(4)}, t.Space(14), func(area ui.Element) {
 			g := float64(grow(area))
 			lo := 0.0
 			for i, b := range o.Bands {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(fmt.Sprint("band", i))
-				mc.Rect(c, x.Span(lo, b), mc.Span{Lo: 0, Hi: 1}).Background(t.TextMuted.Alpha(0.08 + 0.08*float32(len(o.Bands)-i)))
+				mc.Rect(x.Span(lo, b), mc.Span{Lo: 0, Hi: 1}).Background(s.Palette.TextMuted.Alpha(0.08 + 0.08*float32(len(o.Bands)-i)))
 				lo = b
 			}
 			tip := fmt.Sprintf("%s: "+o.Format+", %s "+o.Format, label, value, o.Target, target)
 			c.Key("bar")
-			mc.Rect(c, x.Span(0, value*g), mc.Span{Lo: 0.3, Hi: 0.7}).Radius(t.Radius / 2).Background(t.Accent).
+			mc.Rect(x.Span(0, value*g), mc.Span{Lo: 0.3, Hi: 0.7}).Radius(t.Radius / 2).Background(s.Palette.Accent).
 				Label(tip).Tooltip(tip).Transition(spring)
 			c.Key("target")
-			mc.Rect(c, x.Span(target, target), mc.Span{Lo: 0.15, Hi: 0.85}).MinWidth(3).Background(t.Text).Transition(spring)
+			mc.Rect(x.Span(target, target), mc.Span{Lo: 0.15, Hi: 0.85}).MinWidth(3).Background(s.Palette.Text).Transition(spring)
 		})
 	})
 }

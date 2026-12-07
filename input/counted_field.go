@@ -5,6 +5,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type CountedFieldOptions struct {
 }
 
 // CountedField counts characters and warns near the limit.
-func CountedField(c *ui.Context, label string, value *string, o CountedFieldOptions) ui.Element {
+func CountedField(label string, value *string, o CountedFieldOptions) ui.Element {
+	c := ui.Current()
 	if o.Max == 0 {
 		o.Max = 280
 	}
@@ -24,18 +26,21 @@ func CountedField(c *ui.Context, label string, value *string, o CountedFieldOpti
 		panic("input: CountedField needs a value and positive limit")
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	return root.Children(func() {
-		ui.Text(c, label).FontWeight(500)
-		in := ui.TextInput(c, value).FillWidth().Placeholder(o.Placeholder).Padding(t.Space(2), t.Space(3)).Radius(t.Radius).
-			Background(t.Background).Border(1, t.Border)
+		ui.Text(label).Style(s.FontWeight(500))
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		in := ui.TextInput(value).Placeholder(o.Placeholder).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
+			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+			Border))
 		changed(root, in)
 		n := utf8.RuneCountInString(*value)
-		color := t.TextMuted
+		color := s.Palette.TextMuted
 		if n >= int(float64(o.Max)*0.9) {
-			color = t.Warning
+			color = s.Palette.Warning
 		}
-		counter := kit.Muted(c, strconv.Itoa(n)+"/"+strconv.Itoa(o.Max)).AlignSelf(ui.End).FontSize(t.Rem(0.85))
+		counter := kit.Muted(strconv.Itoa(n) + "/" + strconv.Itoa(o.Max)).AlignSelf(s.End).FontSize(t.Rem(0.85))
 		counter.TextColor(counter.AnimateColor("count", color, ui.Snappy))
 	})
 }

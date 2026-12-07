@@ -3,25 +3,30 @@ package choice
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // ToggleRow is a setting row with title, description and switch.
-func ToggleRow(c *ui.Context, title, description string, on *bool) ui.Element {
+func ToggleRow(title, description string, on *bool) ui.Element {
+	c := ui.Current()
 	if on == nil || title == "" {
 		panic("choice: " + who("ToggleRow", title) + " needs a title and state")
 	}
 	t := c.Theme()
-	root := ui.SwitchBase(c, on).Label(title).FillWidth().Gap(t.Space(3)).Padding(t.Space(2), 0)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.SwitchBase(on).Label(title).Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(2), 0))
 	shown := *on
 	root.Children(func() {
-		ui.Column(c).Grow(1).Gap(t.Space(0.5)).Children(func() {
-			ui.Text(c, title)
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Grow(1), s.Gap(t.Space(0.5))).Children(func() {
+			ui.Text(title)
 			if description != "" {
-				kit.Muted(c, description)
+				kit.Muted(description)
 			}
 		})
-		track(c, shown)
+		track(shown)
 	})
 	if kit.Changed(root, sound.Toggle) {
 		kit.Log("ToggleRow", "toggled", "on", *on)

@@ -41,8 +41,8 @@ func screenOf(flow FlowKind) *Doc {
 // and then the window is left alone until the data says something.
 func TestStillScreenAsksNoFrames(t *testing.T) {
 	var view View
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{Doc: screenOf(FlowNone), View: &view})
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{Doc: screenOf(FlowNone), View: &view})
 	}, 400, 200)
 	// The three are the two that settle the fit, once, and the one that
 	// follows the last of them.
@@ -57,8 +57,8 @@ func TestStillScreenAsksNoFrames(t *testing.T) {
 func TestFlowingScreenAsksFrames(t *testing.T) {
 	for _, flow := range []FlowKind{FlowForward, FlowPulse, FlowGlow} {
 		var view View
-		tt := ui.NewTester(func(c *ui.Context) {
-			Diagram(c, DiagramProps{
+		tt := ui.NewTester(func() {
+			Diagram(DiagramProps{
 				Doc:    screenOf(flow),
 				View:   &view,
 				Values: Snapshot{"link.main": {State: StateOn, Valid: true}},

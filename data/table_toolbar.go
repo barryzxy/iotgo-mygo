@@ -5,6 +5,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type TableToolbarOptions struct {
 }
 
 // TableToolbar holds search, filters, columns and density.
-func TableToolbar(c *ui.Context, label string, query *string, d *Density, o TableToolbarOptions) (root, filters, columns ui.Element) {
+func TableToolbar(label string, query *string, d *Density, o TableToolbarOptions) (root, filters, columns ui.Element) {
+	c := ui.Current()
 	if label == "" || query == nil || d == nil {
 		panic("data: TableToolbar needs a label, a query and a density")
 	}
@@ -25,13 +27,16 @@ func TableToolbar(c *ui.Context, label string, query *string, d *Density, o Tabl
 	def(&o.Columns, "Columns")
 	def(&o.Density, "Row density")
 	t := c.Theme()
-	root = ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Role(ui.RoleToolbar).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Role(ui.RoleToolbar).Label(label)
 	tool := func(name, glyph string) ui.Element {
-		b := kit.Press(ui.ButtonBase(c.Key(name)).Label(name).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(3)).
-			Radius(t.Radius).Border(1, t.Border))
-		b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
-			ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
-			ui.Text(c, name)
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		b := kit.Press(ui.ButtonBase().Key(name).Label(name).Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
+			Border)))
+		b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
+			ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
+			ui.Text(name)
 		})
 		if b.Clicked() {
 			sound.Play(sound.Tap)
@@ -40,13 +45,16 @@ func TableToolbar(c *ui.Context, label string, query *string, d *Density, o Tabl
 		return b
 	}
 	root.Children(func() {
-		if ui.SearchField(c, query).Label(o.Search).Grow(1).Changed() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if ui.SearchField(query).Label(o.Search).Style(s.Grow(1)).Changed() {
 			root.SetChanged()
 			kit.Log("TableToolbar", "searched", "length", len([]rune(*query)))
 		}
 		filters = tool(o.Filters, "list-filter")
 		columns = tool(o.Columns, "columns-3")
-		if DensitySwitch(c, o.Density, d, DensitySwitchOptions{Names: o.Densities}).Changed() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if DensitySwitch(o.Density, d, DensitySwitchOptions{Names: o.Densities}).Changed() {
 			root.SetChanged()
 		}
 	})

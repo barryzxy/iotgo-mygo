@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/plugins/glass"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,7 +31,8 @@ type FloatingConversationOptions struct {
 // from the bottom edge to the middle of the resting card, not after the card
 // as it grows. Bound the parent's height and localize JumpLabel; builders run
 // synchronously, and the application owns both states.
-func FloatingConversation(c *ui.Context, l *FloatingConversationState, s *ConversationState, o FloatingConversationOptions) ui.Element {
+func FloatingConversation(l *FloatingConversationState, s *ConversationState, o FloatingConversationOptions) ui.Element {
+	c := ui.Current()
 	if l == nil || s == nil {
 		panic("chat: FloatingConversation needs a layout and a state")
 	}
@@ -39,7 +41,7 @@ func FloatingConversation(c *ui.Context, l *FloatingConversationState, s *Conver
 	}
 	t := c.Theme()
 	inset := max(0, o.TopInset)
-	root := ui.Column(c).FillWidth().Grow(1).MinHeight(0).MinWidth(0).Clip()
+	root := ui.Column().Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0), style.MinWidth(0), style.Overflow(style.Clip))
 	height := l.height
 	if height <= 0 {
 		height = restingComposer
@@ -50,17 +52,20 @@ func FloatingConversation(c *ui.Context, l *FloatingConversationState, s *Conver
 		s.JumpToLatest()
 	}
 	root.Children(func() {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		layout.ScrollArea(c.Key("transcript"), layout.ScrollAreaOptions{
 			State: &s.Scroll, BarTop: inset, BarBottom: height + 8,
 		}, func() {
-			ui.Column(c).FillWidth().MinWidth(0).Shrink(0).AlignItems(ui.Center).
-				Padding(t.Space(5)+inset, t.Space(3), 0, t.Space(3)).Children(func() {
-				ui.Column(c.Key("turns")).FillWidth().MaxWidth(ContentWidth).MinWidth(0).Gap(t.Space(6)).Children(func() {
+			// TODO(mygo 1.0): .Padding(t.Space(5) + inset) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.Width(style.Fill), style.MinWidth(0), style.NoShrink(true), style.Align(style.Center), style.Padding(t.Space(5)+inset, t.Space(3), 0, t.Space(3))).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Key("turns").Style(style.Width(style.Fill), style.MaxWidth(ContentWidth), style.MinWidth(0), style.Gap(t.Space(6))).Children(func() {
 					if o.Content != nil {
-						o.Content(c)
+						o.Content()
 					}
 				})
-				ui.Box(c.Key("composer-clearance")).Height(height + t.Space(3)).Shrink(0)
+				// TODO(mygo 1.0): .Height(height + t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Key("composer-clearance").Style(style.Height(height+t.Space(3)), style.NoShrink(true))
 			})
 		}).FillWidth().Grow(1).MinHeight(0)
 		card := l.cardHeight
@@ -69,22 +74,23 @@ func FloatingConversation(c *ui.Context, l *FloatingConversationState, s *Conver
 		}
 		edge := t.Space(2) + l.footerHeight + card/2 - edgeBlurFade
 		// Bare blur: the default tint would wash the transcript out.
-		layout.ScrollEdge(c, layout.ScrollEdgeOptions{
+		layout.ScrollEdge(layout.ScrollEdgeOptions{
 			Style: layout.ScrollEdgeBlur, Bottom: true, Extent: edge, Uncolored: true,
 		})
 		if !follow {
-			jump(c, o.JumpLabel, height, s)
+			jump(o.JumpLabel, height, s)
 		}
-		ui.Row(c.Key("floating-composer")).Absolute().Attach(ui.AnchorBottom, ui.AnchorBottom).
-			FillWidth().Justify(ui.Center).Padding(0, t.Space(3), t.Space(2), t.Space(3)).Draw(func(_ *ui.Painter, r ui.Rect) {
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Key("floating-composer").Style(style.Position(style.Absolute), style.Attach(style.AnchorBottom, style.AnchorBottom), style.Width(style.Fill), style.Justify(style.Center), style.Padding(0, t.Space(3), t.Space(2), t.Space(3))).Draw(func(_ *ui.Painter, r ui.Rect) {
 			if l.height != r.H {
 				l.height = r.H
+				// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 				c.Invalidate()
 			}
 		}).Children(func() {
-			ui.Column(c).FillWidth().MaxWidth(ContentWidth).MinWidth(0).Children(func() {
+			ui.Column().Style(style.Width(style.Fill), style.MaxWidth(ContentWidth), style.MinWidth(0)).Children(func() {
 				if o.Composer != nil {
-					o.Composer(c)
+					o.Composer()
 				}
 			})
 		})
@@ -93,25 +99,29 @@ func FloatingConversation(c *ui.Context, l *FloatingConversationState, s *Conver
 }
 
 // jump floats over the transcript to resume following its newest turn.
-func jump(c *ui.Context, label string, height float32, s *ConversationState) {
+func jump(label string, height float32, s *ConversationState) {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Tooltip(label).Size(t.Space(8), t.Space(8)).
-		Padding(0).Radius(t.Space(4)).Absolute().Attach(ui.AnchorBottom, ui.AnchorBottom).Bottom(height + t.Space(3)))
-	tint := t.Background.Alpha(.75)
+	// TODO(mygo 1.0): .Radius(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Bottom(height + t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Bottom(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Size(t.Space(8), t.Space(8)).
+		Style(style.Padding(0), style.Radius(t.Space(4)), style.Position(style.Absolute), style.Attach(style.AnchorBottom, style.AnchorBottom), style.Bottom(height+t.Space(3))))
+	tint := style.Palette.Background.Alpha(.75)
 	if b.Hovered() {
-		tint = t.Background.Alpha(.85)
+		tint = style.Palette.Background.Alpha(.85)
 	}
-	shadow := ui.RGBA(0, 0, 0, 0.08)
+	shadow := style.RGBA(0, 0, 0, 0.08)
 	if t.Dark {
-		shadow = ui.RGBA(0, 0, 0, 0.22)
+		shadow = style.RGBA(0, 0, 0, 0.22)
 	}
 	// A soft lift keeps the control off the transcript without a hard edge.
-	b.Border(0, ui.Transparent).TextColor(t.Text).Shadow(0, 1, 2, 0, shadow).
+	b.Border(0, style.Transparent).TextColor(style.Palette.Text).Shadow(0, 1, 2, 0, shadow).
 		Material(glass.Glass{Style: glass.Regular, Tint: tint, Interactive: true}).
-		Children(func() { ui.Icon(c, icon.Must("arrow-down")).Size(theme.IconSizePx, theme.IconSizePx) })
+		Children(func() { ui.Icon(icon.Must("arrow-down")).Size(theme.IconSizePx, theme.IconSizePx) })
 	if b.Clicked() {
 		s.JumpToLatest()
 		sound.Play(sound.Tap)
+		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 		c.Invalidate()
 	}
 }

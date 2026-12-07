@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 )
@@ -19,7 +20,8 @@ type DiffViewOptions struct {
 }
 
 // DiffView is MyGo's diff viewer under a file bar.
-func DiffView(c *ui.Context, st *editor.DiffState, split *bool, o DiffViewOptions) ui.Element {
+func DiffView(st *editor.DiffState, split *bool, o DiffViewOptions) ui.Element {
+	c := ui.Current()
 	if st == nil || split == nil {
 		panic("code: DiffView needs a state and a layout flag")
 	}
@@ -33,16 +35,18 @@ func DiffView(c *ui.Context, st *editor.DiffState, split *bool, o DiffViewOption
 		st.Layout = editor.DiffSplit
 	}
 	added, deleted := st.Stats()
-	root := ui.Column(c).FillWidth().Height(o.Height).Radius(t.Radius).Border(1, t.Border).Clip().Role(ui.RoleGroup).Label(o.Name)
-	kit.Arrive(root, ui.Pose{Y: t.Space(1), Fade: 1}, 0)
+	// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Height(o.Height), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(o.Name)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	var one, two ui.Element
 	root.Children(func() {
-		codeHeader(c, o.Name, "", func() {
-			kit.Numeric(c, "+"+strconv.Itoa(added)).FontSize(t.Rem(0.75)).Bold().TextColor(t.Success)
-			kit.Numeric(c, "−"+strconv.Itoa(deleted)).FontSize(t.Rem(0.75)).Bold().TextColor(t.Danger)
-			one, two = pair(c, o.Split, o.Unified, "columns-2", "rows-2", *split)
+		codeHeader(o.Name, "", func() {
+			kit.Numeric("+" + strconv.Itoa(added)).FontSize(t.Rem(0.75)).Bold().TextColor(s.Palette.Success)
+			kit.Numeric("−" + strconv.Itoa(deleted)).FontSize(t.Rem(0.75)).Bold().TextColor(s.Palette.Danger)
+			one, two = pair(o.Split, o.Unified, "columns-2", "rows-2", *split)
 		})
-		editor.DiffView(c, st).Grow(1).FillWidth()
+		editor.DiffView(st).Style(s.Grow(1), s.Width(s.Fill))
 	})
 	pick := func(to bool, name string) {
 		if *split == to {

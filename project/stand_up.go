@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type StandUpPerson struct {
 type StandUpOptions struct{ Yesterday, Today, Blockers, None, Blocked, OnTrack string }
 
 // StandUp shows yesterday, today, and blockers per person.
-func StandUp(c *ui.Context, people []StandUpPerson, o StandUpOptions) ui.Element {
+func StandUp(people []StandUpPerson, o StandUpOptions) ui.Element {
+	c := ui.Current()
 	if len(people) == 0 {
 		panic("project: StandUp needs people")
 	}
@@ -36,42 +38,54 @@ func StandUp(c *ui.Context, people []StandUpPerson, o StandUpOptions) ui.Element
 	def(&o.Blocked, "Blocked")
 	def(&o.OnTrack, "On track")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(2)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleGroup)
 	root.Children(func() {
 		for i, person := range people {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(person.Name)
-			report := kit.Card(c).FillWidth().Gap(t.Space(2.5)).Padding(t.Space(3))
-			kit.Stagger(c, root, report, i).Children(func() {
-				ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-					display.Avatar(c, person.Name, nil).Size(t.Space(8), t.Space(8)).FontSize(t.Rem(0.65))
-					ui.Text(c, person.Name).FontSize(t.Rem(0.85)).Bold().Grow(1).MinWidth(0).SingleLine()
+			report := kit.Card().FillWidth().Gap(t.Space(2.5)).Padding(t.Space(3))
+			kit.Stagger(root, report, i).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
+					display.Avatar(person.Name, nil).Size(t.Space(8), t.Space(8)).FontSize(t.Rem(0.65))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(person.Name).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					if person.Blockers != "" {
-						kit.Chip(c, o.Blocked, t.Danger)
+						kit.Chip(o.Blocked, s.Palette.Danger)
 					} else {
-						kit.Chip(c, o.OnTrack, t.Success)
+						kit.Chip(o.OnTrack, s.Palette.Success)
 					}
 				})
-				section := func(mark, label, text string, ink ui.Color, alert bool) {
-					row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Start).Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius)
+				section := func(mark, label, text string, ink s.Color, alert bool) {
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Start), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius))
 					if alert {
-						row.Background(t.Danger.Alpha(0.08))
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+						row.Background(s.Palette.Danger.Alpha(0.08))
 					}
 					row.Children(func() {
-						glyph(c, mark, 14).TextColor(ink)
-						ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-							kit.Muted(c, label).FontSize(t.Rem(0.65)).Bold()
-							ui.Text(c, text).FontSize(t.Rem(0.8)).Wrap().FillWidth()
+						glyph(mark, 14).Style(s.TextColor(ink))
+						// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+							kit.Muted(label).FontSize(t.Rem(0.65)).Bold()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(text).Style(s.FontSize(t.Rem(0.8)), s.Width(s.Fill))
 						})
 					})
 				}
-				section("history", o.Yesterday, person.Yesterday, t.TextMuted, false)
-				section("calendar-check", o.Today, person.Today, t.Accent, false)
+				section("history", o.Yesterday, person.Yesterday, s.Palette.TextMuted, false)
+				section("calendar-check", o.Today, person.Today, s.Palette.Accent, false)
 				if person.Blockers != "" {
-					section("octagon-alert", o.Blockers, person.Blockers, t.Danger, true)
+					section("octagon-alert", o.Blockers, person.Blockers, s.Palette.Danger, true)
 				} else {
-					ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Padding(0, t.Space(2)).TextColor(t.Success).Children(func() {
-						glyph(c, "circle-check", 14)
-						ui.Text(c, o.None).FontSize(t.Rem(0.75)).Shrink(0)
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(0, t.Space(2)), s.TextColor(s.Palette.Success)).Children(func() {
+						glyph("circle-check", 14)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(o.None).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 					})
 				}
 			})

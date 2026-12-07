@@ -9,6 +9,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type Address struct{ Line, City string }
 type AddressLookupOptions struct{ Placeholder, Empty, Join string }
 
 // AddressLookup suggests addresses as you type; picking cues Select.
-func AddressLookup(c *ui.Context, query *string, addresses []Address, chosen *string, o AddressLookupOptions) ui.Element {
+func AddressLookup(query *string, addresses []Address, chosen *string, o AddressLookupOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Placeholder, "Start typing an address")
 	def(&o.Empty, "No matching addresses")
 	def(&o.Join, "%s, %s")
@@ -35,14 +37,23 @@ func AddressLookup(c *ui.Context, query *string, addresses []Address, chosen *st
 		panic(fmt.Sprintf("geo: AddressLookup %q needs a query and a listed chosen address", o.Placeholder))
 	}
 	t := c.Theme()
-	root := card(c).Gap(t.Space(2)).Padding(t.Space(3)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(2)), s.Padding(t.Space(3))).Role(ui.RoleGroup)
 	return root.Children(func() {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("field")
-		frame := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Radius(t.Radius).Background(t.Background)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		frame := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background))
+		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		frame.Border(1, frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy))
 		frame.Children(func() {
-			glyph(c, "house", 16).TextColor(t.TextMuted)
-			in := ui.TextInputBase(c, query).Label(o.Placeholder).Placeholder(o.Placeholder).FontSize(t.Rem(0.86)).Grow(1).MinWidth(0)
+			glyph("house", 16).Style(s.TextColor(s.Palette.TextMuted))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			in := ui.TextInputBase(query).Placeholder(o.Placeholder).Label(o.Placeholder).Style(s.FontSize(t.Rem(0.86)), s.Grow(1), s.MinWidth(0))
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if in.Changed() {
 				// Editing away from the pick clears it.
 				if *chosen != "" && *query != *chosen {
@@ -54,13 +65,20 @@ func AddressLookup(c *ui.Context, query *string, addresses []Address, chosen *st
 		})
 		q := strings.TrimSpace(*query)
 		c.Key("below")
-		below := ui.Column(c).FillWidth().Gap(t.Space(0.5))
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		below := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)))
 		below.Children(func() {
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if *chosen != "" {
-				kit.Arrive(ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2)).Radius(t.Radius).Background(t.Success.Alpha(0.1)),
-					ui.Pose{Y: -t.Space(1), Fade: 1}, 0).Children(func() {
-					glyph(c, "circle-check", 16).TextColor(t.Success)
-					ui.Text(c, *chosen).FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).Wrap()
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Background(s.Palette.Success.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.Success.Alpha(0.1))),
+					s.Transform{Y: -t.Space(1)}, 0).Children(func() {
+					glyph("circle-check", 16).Style(s.TextColor(s.Palette.Success))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(*chosen).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0))
 				})
 				return
 			}
@@ -79,14 +97,18 @@ func AddressLookup(c *ui.Context, query *string, addresses []Address, chosen *st
 					break
 				}
 				c.Key(strconv.Quote(full[i]))
-				b := kit.Press(ui.ButtonBase(c).Label(full[i]).FillWidth().Padding(t.Space(2)).Radius(t.Radius))
-				b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
-				kit.Stagger(c, below, b, n).Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-						glyph(c, "map-pin", 16).TextColor(t.Accent)
-						ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.25)).Children(func() {
-							ui.RichText(c, kit.Marked(t, a.Line, lo, hi)...).FontSize(t.Rem(0.84)).FillWidth().MinWidth(0).SingleLine()
-							kit.Muted(c, a.City).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(full[i]).Style(s.Width(s.Fill), s.Padding(t.Space(2)), s.Radius(t.Radius)))
+				b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
+				kit.Stagger(below, b, n).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
+						glyph("map-pin", 16).Style(s.TextColor(s.Palette.Accent))
+						// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.25))).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Spans(kit.Marked(t, a.Line, lo, hi)).Style(s.FontSize(t.Rem(0.84)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
+							kit.Muted(a.City).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
 						})
 					})
 				})
@@ -99,9 +121,11 @@ func AddressLookup(c *ui.Context, query *string, addresses []Address, chosen *st
 				}
 			}
 			if n == 0 {
-				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(3), t.Space(2)).Children(func() {
-					glyph(c, "search-x", 16).TextColor(t.TextMuted)
-					kit.Muted(c, o.Empty).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).Wrap()
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(3), t.Space(2))).Children(func() {
+					glyph("search-x", 16).Style(s.TextColor(s.Palette.TextMuted))
+					kit.Muted(o.Empty).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).Wrap()
 				})
 			}
 		})

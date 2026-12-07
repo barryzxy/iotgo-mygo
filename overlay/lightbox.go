@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type LightboxOptions struct {
 }
 
 // Lightbox shows images over a dark backdrop with arrows.
-func Lightbox(c *ui.Context, label string, images []*ui.Bitmap, captions []string, at *int, open *bool, o LightboxOptions) ui.Element {
+func Lightbox(label string, images []*ui.Bitmap, captions []string, at *int, open *bool, o LightboxOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(images) == 0 || at == nil || open == nil || !valid(*at, len(images)) || (captions != nil && len(captions) != len(images)) {
 		panic(fmt.Sprintf("overlay: Lightbox %q needs images, a caption each or none, a shown one and open", label))
 	}
@@ -29,14 +31,14 @@ func Lightbox(c *ui.Context, label string, images []*ui.Bitmap, captions []strin
 	def(&o.Forth, "Next")
 	def(&o.Close, "Close")
 	t := c.Theme()
-	root := ui.Box(c)
+	root := ui.Box()
 	shown, last := *at, len(images)-1
 	back, forth := "chevron-left", "chevron-right"
 	prev, next := ui.KeyLeft, ui.KeyRight
 	if c.Direction() == ui.RightToLeft {
 		back, forth, prev, next = forth, back, next, prev
 	}
-	ink := lighter(t.Text, t.Background)
+	ink := lighter(s.Palette.Text, s.Palette.Background)
 	turn := func(to int) {
 		*at = to
 		root.SetChanged()
@@ -48,28 +50,34 @@ func Lightbox(c *ui.Context, label string, images []*ui.Bitmap, captions []strin
 		root.SetChanged()
 	}
 	arrow := func(name, glyph string, off bool) bool {
-		b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(11), t.Space(11)).Shrink(0).Center().Radius(999)).Disabled(off)
+		b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(11), t.Space(11)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(off)
 		b.Background(b.AnimateColor("bg", ink.Alpha(0.12+0.12*unit(b.Hovered())), ui.Snappy)).TextColor(ink).
-			Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
+			Children(func() { ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 		return b.Clicked()
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if *open {
-		ui.Overlay(c, func() {
-			scrim := ui.Column(c).Absolute().Left(0).Top(0).Right(0).Bottom(0).Justify(ui.Center).AlignItems(ui.Center).
-				Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c)).Modal().Role(ui.RoleDialog).Label(label)
-			kit.Arrive(scrim.Background(kit.Shade(0.88)), ui.Pose{Fade: 1}, 0).Children(func() {
-				ui.Row(c).FillWidth().Justify(ui.End).Children(func() {
+		ui.Overlay(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			scrim := ui.Column().Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Right(0), s.Bottom(0), s.Justify(s.Center), s.Align(s.Center), s.Gap(t.Space(3)), s.Padding(theme.InsetCard.Pad())).Modal().Role(ui.RoleDialog).Label(label)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			kit.Arrive(scrim.Background(kit.Shade(0.88)), s.Transform{}, 0).Children(func() {
+				ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(func() {
 					if arrow(o.Close, "x", false) {
 						shut()
 					}
 				})
-				ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Justify(ui.Center).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 					if arrow(o.Back, back, shown == 0) {
 						turn(shown - 1)
 					}
-					ui.Box(c).Grow(1).MaxWidth(t.Space(140)).Children(func() {
-						kit.Slide(c, shown, func() {
-							ui.Image(c, images[shown]).FillWidth().AspectRatio(1.4)
+					// TODO(mygo 1.0): .MaxWidth(t.Space(140)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Box().Style(s.Grow(1), s.MaxWidth(t.Space(140))).Children(func() {
+						kit.Slide(shown, func() {
+							ui.Image(images[shown]).Style(s.Width(s.Fill), s.AspectRatio(1.4))
 						})
 					})
 					if arrow(o.Forth, forth, shown == last) {
@@ -77,7 +85,7 @@ func Lightbox(c *ui.Context, label string, images []*ui.Bitmap, captions []strin
 					}
 				})
 				if captions != nil {
-					ui.Text(c, captions[shown]).TextColor(ink).ContentTransition(ui.ContentTransition{})
+					ui.Text(captions[shown]).Style(s.TextColor(ink)).ContentTransition(ui.ContentTransition{})
 				}
 			})
 			switch {

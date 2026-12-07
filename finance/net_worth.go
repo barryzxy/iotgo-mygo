@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type NetPoint struct {
 type NetWorthOptions struct{ Value, Assets, Debts string }
 
 // NetWorth charts assets minus debts over time.
-func NetWorth(c *ui.Context, points []NetPoint, currency string, o NetWorthOptions) ui.Element {
+func NetWorth(points []NetPoint, currency string, o NetWorthOptions) ui.Element {
+	c := ui.Current()
 	if len(points) < 2 || currency == "" {
 		panic("finance: NetWorth needs two points and a currency")
 	}
@@ -47,27 +49,33 @@ func NetWorth(c *ui.Context, points []NetPoint, currency string, o NetWorthOptio
 		panic("finance: NetWorth change overflows")
 	}
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.End).Children(func() {
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				kit.Muted(c, o.Value).FontSize(t.Rem(0.8))
-				money(c, last, currency).Bold().FontSize(t.Rem(1.8)).ContentTransition(ui.ContentTransition{Numeric: true})
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.End)).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+				kit.Muted(o.Value).FontSize(t.Rem(0.8))
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				money(last, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.8))).ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 			if first != 0 {
-				changePill(c, change)
+				changePill(change)
 			}
 		})
 		ink := changeInk(t, last-first)
 		if last == first {
-			ink = t.Accent
+			ink = s.Palette.Accent
 		}
-		chart := ui.Box(c).FillWidth().Height(t.Space(32))
+		// TODO(mygo 1.0): .Height(t.Space(32)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		chart := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(32)))
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 		draw := chart.Keyframes("crychic.draw", []ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 		chart.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			for g := range 4 {
-				p.Fill(ui.Rect{X: r.X, Y: r.Y + r.H*float32(g)/3, W: r.W, H: 1}, t.Border.Alpha(0.6), 0)
+				p.Fill(ui.Rect{X: r.X, Y: r.Y + r.H*float32(g)/3, W: r.W, H: 1}, s.Palette.Border.Alpha(0.6), 0)
 			}
 			pad := t.Space(1.5)
 			at := func(i int) (float32, float32) {
@@ -100,33 +108,39 @@ func NetWorth(c *ui.Context, points []NetPoint, currency string, o NetWorthOptio
 				p.Fill(ui.Rect{X: x - d/2, Y: y - d/2, W: d, H: d}, ink, 999)
 			}
 		}))
-		ui.Row(c).FillWidth().Children(func() {
+		ui.Row().Style(s.Width(s.Fill)).Children(func() {
 			for i, p := range points {
 				if len(points) > 7 && i != 0 && i != len(points)-1 {
 					continue
 				}
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				label := kit.Muted(c, p.Label).FontSize(t.Rem(0.7)).Grow(1).Basis(0).MinWidth(0).SingleLine()
+				label := kit.Muted(p.Label).FontSize(t.Rem(0.7)).Grow(1).Basis(0).MinWidth(0).SingleLine()
 				if i == len(points)-1 {
-					label.TextAlign(ui.End)
+					label.TextAlign(s.End)
 				} else if i > 0 {
-					label.TextAlign(ui.Center)
+					label.TextAlign(s.Center)
 				}
 			}
 		})
 		latest := points[len(points)-1]
-		ui.Row(c).FillWidth().Gap(t.Space(4)).Padding(t.Space(2.5), 0, 0, 0).BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(4)), s.Padding(t.Space(2.5), 0, 0, 0), s.BorderColor(s.Palette.Border), s.BorderWidth(1, 0, 0, 0)).Children(func() {
 			for i, part := range []struct {
 				name  string
 				value float64
-				ink   ui.Color
-			}{{o.Assets, latest.Assets, t.Success}, {o.Debts, latest.Debts, t.Danger}} {
+				ink   s.Color
+			}{{o.Assets, latest.Assets, s.Palette.Success}, {o.Debts, latest.Debts, s.Palette.Danger}} {
 				c.Key(i)
-				ui.Row(c).Grow(1).Basis(0).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-					ui.Box(c).Size(t.Space(2.5), t.Space(2.5)).Shrink(0).Radius(999).Background(part.ink)
-					ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-						kit.Muted(c, part.name).FontSize(t.Rem(0.75))
-						money(c, part.value, currency).Bold().FontSize(t.Rem(0.85))
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Grow(1), s.Basis(0), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+					// TODO(mygo 1.0): .Background(part.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.NoShrink(true), s.Radius(999), s.Background(part.ink))
+					ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+						kit.Muted(part.name).FontSize(t.Rem(0.75))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						money(part.value, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)))
 					})
 				})
 			}

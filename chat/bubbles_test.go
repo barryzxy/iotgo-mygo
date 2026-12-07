@@ -7,15 +7,16 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestBubble(t *testing.T) {
 	var acc color.RGBA
 	m := Message{Sender: "me", Text: "Hi there", Mine: true, At: now}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		acc = rgba(c.Theme().Accent)
-		Bubble(c, m, BubbleOptions{ShowTime: true})
+	tt := ui.NewTester(padded(func() {
+		acc = rgba(style.Palette.Accent)
+		Bubble(m, BubbleOptions{ShowTime: true})
 	}), 400, 200)
 	tt.Frame()
 	if !tt.FramePending() {
@@ -32,12 +33,12 @@ func TestBubble(t *testing.T) {
 	if !tt.HasText("9:30") {
 		t.Errorf("no time in %q", tt.Texts())
 	}
-	panics(t, "no text", func() { render(func(c *ui.Context) { Bubble(c, Message{Sender: "a", At: now}, BubbleOptions{}) }) })
-	panics(t, "no time", func() { render(func(c *ui.Context) { Bubble(c, Message{Sender: "a", Text: "x"}, BubbleOptions{}) }) })
+	panics(t, "no text", func() { render(func() { Bubble(Message{Sender: "a", At: now}, BubbleOptions{}) }) })
+	panics(t, "no time", func() { render(func() { Bubble(Message{Sender: "a", Text: "x"}, BubbleOptions{}) }) })
 }
 
 func TestTyping(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Typing(c, "Ana is typing") }), 300, 200)
+	tt := ui.NewTester(padded(func() { Typing("Ana is typing") }), 300, 200)
 	tt.Frame()
 	if !moves(tt, 150*time.Millisecond) {
 		t.Error("dots do not bounce")
@@ -46,12 +47,12 @@ func TestTyping(t *testing.T) {
 	if !tt.FramePending() {
 		t.Error("dots stopped")
 	}
-	panics(t, "no label", func() { render(func(c *ui.Context) { Typing(c, "") }) })
+	panics(t, "no label", func() { render(func() { Typing("") }) })
 }
 
 func TestReceipt(t *testing.T) {
 	state := Sent
-	tt := ui.NewTester(padded(func(c *ui.Context) { Receipt(c, state, ReceiptOptions{}) }), 300, 200)
+	tt := ui.NewTester(padded(func() { Receipt(state, ReceiptOptions{}) }), 300, 200)
 	settles(t, tt, "receipt")
 	if !tt.HasText("Sent") {
 		t.Errorf("texts %q", tt.Texts())
@@ -65,14 +66,15 @@ func TestReceipt(t *testing.T) {
 	if !tt.HasText("Read") || tt.HasText("Sent") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	panics(t, "unknown state", func() { render(func(c *ui.Context) { Receipt(c, 9, ReceiptOptions{}) }) })
+	panics(t, "unknown state", func() { render(func() { Receipt(9, ReceiptOptions{}) }) })
 }
 
 func TestReactions(t *testing.T) {
 	items := []Reaction{{Emoji: "👍", Count: 2}, {Emoji: "🎉", Count: 1, Mine: true}}
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Reactions(c, "Reactions", &items).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Reactions("Reactions", &items).Changed() {
 			changed++
 		}
 	}), 400, 200)
@@ -91,18 +93,18 @@ func TestReactions(t *testing.T) {
 		t.Errorf("after a second tap: %+v", items[0])
 	}
 	cues(t, before, sound.Pop, sound.Pop)
-	panics(t, "no items", func() { render(func(c *ui.Context) { Reactions(c, "x", nil) }) })
+	panics(t, "no items", func() { render(func() { Reactions("x", nil) }) })
 	panics(t, "negative count", func() {
-		render(func(c *ui.Context) { Reactions(c, "x", &[]Reaction{{Emoji: "a", Count: -1}}) })
+		render(func() { Reactions("x", &[]Reaction{{Emoji: "a", Count: -1}}) })
 	})
 	panics(t, "mine without a count", func() {
-		render(func(c *ui.Context) { Reactions(c, "x", &[]Reaction{{Emoji: "a", Mine: true}}) })
+		render(func() { Reactions("x", &[]Reaction{{Emoji: "a", Mine: true}}) })
 	})
 }
 
 func TestReactionPicker(t *testing.T) {
 	chosen := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { ReactionPicker(c, "React", []string{"👍", "❤️", "😂"}, &chosen) }), 400, 200)
+	tt := ui.NewTester(padded(func() { ReactionPicker("React", []string{"👍", "❤️", "😂"}, &chosen) }), 400, 200)
 	tt.Frame()
 	if !tt.FramePending() {
 		t.Error("picker does not scale in")
@@ -114,16 +116,17 @@ func TestReactionPicker(t *testing.T) {
 		t.Errorf("chosen %q", chosen)
 	}
 	cues(t, before, sound.Select)
-	panics(t, "no emoji", func() { render(func(c *ui.Context) { ReactionPicker(c, "x", nil, &chosen) }) })
-	panics(t, "empty emoji", func() { render(func(c *ui.Context) { ReactionPicker(c, "x", []string{""}, &chosen) }) })
+	panics(t, "no emoji", func() { render(func() { ReactionPicker("x", nil, &chosen) }) })
+	panics(t, "empty emoji", func() { render(func() { ReactionPicker("x", []string{""}, &chosen) }) })
 }
 
 func TestReplyQuote(t *testing.T) {
 	clicked := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if ReplyQuote(c, "Ana", "See you at noon", ReplyQuoteOptions{}).Clicked() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): this handler changes clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		ReplyQuote("Ana", "See you at noon", ReplyQuoteOptions{}).OnClick(func() {
 			clicked++
-		}
+		})
 	}), 400, 200)
 	settles(t, tt, "quote")
 	before := baseline()
@@ -132,12 +135,12 @@ func TestReplyQuote(t *testing.T) {
 		t.Errorf("clicked %d", clicked)
 	}
 	cues(t, before, sound.Tap)
-	panics(t, "no sender", func() { render(func(c *ui.Context) { ReplyQuote(c, "", "x", ReplyQuoteOptions{}) }) })
+	panics(t, "no sender", func() { render(func() { ReplyQuote("", "x", ReplyQuoteOptions{}) }) })
 }
 
 func TestThread(t *testing.T) {
 	open := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { Thread(c, 3, &open, ThreadOptions{}) }), 400, 200)
+	tt := ui.NewTester(padded(func() { Thread(3, &open, ThreadOptions{}) }), 400, 200)
 	settles(t, tt, "thread")
 	before := baseline()
 	click(t, tt, "3 replies")
@@ -153,21 +156,21 @@ func TestThread(t *testing.T) {
 		t.Error("thread not closed")
 	}
 	cues(t, before, sound.Open, sound.Close)
-	one := ui.NewTester(padded(func(c *ui.Context) { Thread(c, 1, &open, ThreadOptions{}) }), 400, 200)
+	one := ui.NewTester(padded(func() { Thread(1, &open, ThreadOptions{}) }), 400, 200)
 	one.Frame()
 	if !one.HasText("1 reply") {
 		t.Errorf("texts %q", one.Texts())
 	}
-	own := ui.NewTester(padded(func(c *ui.Context) { Thread(c, 1, &open, ThreadOptions{One: "%d answer", Many: "%d answers"}) }), 400, 200)
+	own := ui.NewTester(padded(func() { Thread(1, &open, ThreadOptions{One: "%d answer", Many: "%d answers"}) }), 400, 200)
 	own.Frame()
 	if !own.HasText("1 answer") {
 		t.Errorf("texts %q", own.Texts())
 	}
-	panics(t, "negative count", func() { render(func(c *ui.Context) { Thread(c, -1, &open, ThreadOptions{}) }) })
+	panics(t, "negative count", func() { render(func() { Thread(-1, &open, ThreadOptions{}) }) })
 }
 
 func TestEditedMessage(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { EditedMessage(c, now, EditedMessageOptions{}) }), 400, 200)
+	tt := ui.NewTester(padded(func() { EditedMessage(now, EditedMessageOptions{}) }), 400, 200)
 	settles(t, tt, "mark")
 	r := find(t, tt, "(edited)")
 	shown := func() bool {
@@ -186,18 +189,18 @@ func TestEditedMessage(t *testing.T) {
 	if !shown() {
 		t.Errorf("no time in tip: %q", tt.Texts())
 	}
-	panics(t, "zero time", func() { render(func(c *ui.Context) { EditedMessage(c, time.Time{}, EditedMessageOptions{}) }) })
+	panics(t, "zero time", func() { render(func() { EditedMessage(time.Time{}, EditedMessageOptions{}) }) })
 }
 
 func TestDeletedMessage(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { DeletedMessage(c, DeletedMessageOptions{}) }), 400, 200)
+	tt := ui.NewTester(padded(func() { DeletedMessage(DeletedMessageOptions{}) }), 400, 200)
 	tt.Frame()
 	if !tt.FramePending() {
 		t.Error("placeholder does not fade in")
 	}
 	settles(t, tt, "placeholder")
 	find(t, tt, "Message deleted")
-	own := ui.NewTester(padded(func(c *ui.Context) { DeletedMessage(c, DeletedMessageOptions{Text: "Gone"}) }), 400, 200)
+	own := ui.NewTester(padded(func() { DeletedMessage(DeletedMessageOptions{Text: "Gone"}) }), 400, 200)
 	own.Frame()
 	if !own.HasText("Gone") {
 		t.Errorf("texts %q", own.Texts())
@@ -206,10 +209,11 @@ func TestDeletedMessage(t *testing.T) {
 
 func TestMention(t *testing.T) {
 	clicked := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Mention(c, "ana").Clicked() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): this handler changes clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		Mention("ana").OnClick(func() {
 			clicked++
-		}
+		})
 	}), 400, 200)
 	settles(t, tt, "mention")
 	before := baseline()
@@ -218,11 +222,11 @@ func TestMention(t *testing.T) {
 		t.Errorf("clicked %d", clicked)
 	}
 	cues(t, before, sound.Tap)
-	panics(t, "no name", func() { render(func(c *ui.Context) { Mention(c, "") }) })
+	panics(t, "no name", func() { render(func() { Mention("") }) })
 }
 
 func TestSystemMessage(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { SystemMessage(c, "Ana joined") }), 400, 200)
+	tt := ui.NewTester(padded(func() { SystemMessage("Ana joined") }), 400, 200)
 	tt.Frame()
 	if !tt.FramePending() {
 		t.Error("line does not fade in")
@@ -232,11 +236,11 @@ func TestSystemMessage(t *testing.T) {
 	if mid := r.X + r.W/2; mid < 150 || mid > 250 {
 		t.Errorf("line centered at %v", mid)
 	}
-	panics(t, "no text", func() { render(func(c *ui.Context) { SystemMessage(c, "") }) })
+	panics(t, "no text", func() { render(func() { SystemMessage("") }) })
 }
 
 func TestDayDivider(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { DayDivider(c, "Today") }), 400, 200)
+	tt := ui.NewTester(padded(func() { DayDivider("Today") }), 400, 200)
 	tt.Frame()
 	if !tt.FramePending() {
 		t.Error("divider does not fade in")
@@ -246,12 +250,12 @@ func TestDayDivider(t *testing.T) {
 	if mid := r.X + r.W/2; mid < 150 || mid > 250 {
 		t.Errorf("label centered at %v", mid)
 	}
-	panics(t, "no label", func() { render(func(c *ui.Context) { DayDivider(c, "") }) })
+	panics(t, "no label", func() { render(func() { DayDivider("") }) })
 }
 
 func TestLinkPreview(t *testing.T) {
 	var img *ui.Bitmap
-	tt := ui.NewTester(padded(func(c *ui.Context) { LinkPreview(c, "MyGo docs", "mygo.egoist.dev", img) }), 400, 300)
+	tt := ui.NewTester(padded(func() { LinkPreview("MyGo docs", "mygo.egoist.dev", img) }), 400, 300)
 	tt.Frame()
 	if !tt.FramePending() {
 		t.Error("card does not fade in")
@@ -265,5 +269,5 @@ func TestLinkPreview(t *testing.T) {
 	if r := find(t, tt, "mygo.egoist.dev"); r.Y <= host.Y {
 		t.Error("image did not push the text down")
 	}
-	panics(t, "no host", func() { render(func(c *ui.Context) { LinkPreview(c, "x", "", nil) }) })
+	panics(t, "no host", func() { render(func() { LinkPreview("x", "", nil) }) })
 }

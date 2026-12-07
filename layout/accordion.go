@@ -1,13 +1,15 @@
 package layout
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Accordion stacks AccordionItems inside one bordered shell.
 // The caller owns exclusivity: keep one index and pass open by pointer.
-func Accordion(c *ui.Context, fn func()) ui.Element {
+func Accordion(fn func()) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Border(1, t.Border).Radius(t.Radius).Clip()
+	root := ui.Column().Style(s.Width(s.Fill), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Radius(t.Radius), s.Overflow(s.Clip))
 	return root.Children(fn)
 }

@@ -6,7 +6,7 @@ package theme
 import (
 	"runtime"
 
-	"github.com/egoist/mygo/ui"
+	s "github.com/egoist/mygo/style"
 )
 
 // Platform 是一类桌面外观风格的来源。
@@ -47,19 +47,19 @@ func (p Platform) Style() Profile {
 	switch p.resolved() {
 	case PlatformMacOS:
 		return Profile{
-			Name: "macos", Accent: ui.RGB(0, 122, 255), Radius: 8,
+			Name: "macos", Accent: s.RGB(0, 122, 255), Radius: 8,
 			Sans: "system-ui", ThinScrollbars: true,
 			Density: DensityDefault, Material: MaterialElevated,
 		}
 	case PlatformWindows:
 		return Profile{
-			Name: "windows", Accent: ui.RGB(0, 120, 215), Radius: 8,
+			Name: "windows", Accent: s.RGB(0, 120, 215), Radius: 8,
 			Sans: "Segoe UI", ThinScrollbars: false,
 			Density: DensityDefault, Material: MaterialElevated,
 		}
 	default:
 		return Profile{
-			Name: "gnome", Accent: ui.RGB(53, 132, 228), Radius: 6,
+			Name: "gnome", Accent: s.RGB(53, 132, 228), Radius: 6,
 			Sans: "Cantarell, system-ui", ThinScrollbars: true,
 			Density: DensitySnug, Material: MaterialFlat,
 		}

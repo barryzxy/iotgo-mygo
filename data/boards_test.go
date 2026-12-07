@@ -26,8 +26,9 @@ func drag(tt *ui.Tester, a, b ui.Rect, dy float32) {
 func TestKanban(t *testing.T) {
 	lanes := []Lane{{"To do", []string{"A", "B"}}, {"Done", []string{"C"}}}
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Kanban(c, "Board", &lanes).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Kanban("Board", &lanes).Changed() {
 			changed++
 		}
 	}, 900, 500)
@@ -60,15 +61,16 @@ func TestKanban(t *testing.T) {
 	}
 	cues(t, before, sound.Drop, sound.Drop, sound.Drop, sound.Drop)
 	panics(t, "twin cards", func() {
-		render(func(c *ui.Context) { ls := []Lane{{"a", []string{"x"}}, {"b", []string{"x"}}}; Kanban(c, "x", &ls) })
+		render(func() { ls := []Lane{{"a", []string{"x"}}, {"b", []string{"x"}}}; Kanban("x", &ls) })
 	})
 }
 
 func TestKanbanEdgesAndFlight(t *testing.T) {
 	lanes := []Lane{{"To do", []string{"A"}}, {"Done", nil}}
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Kanban(c, "Board", &lanes).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Kanban("Board", &lanes).Changed() {
 			changed++
 		}
 	}, 900, 500)
@@ -96,8 +98,8 @@ func TestKanbanEdgesAndFlight(t *testing.T) {
 
 func TestMasterDetail(t *testing.T) {
 	chosen := -1
-	tt := ui.NewTester(func(c *ui.Context) {
-		MasterDetail(c, "Mail", []string{"Alpha", "Beta"}, &chosen, func(i int) { ui.Text(c, "Body "+[]string{"A", "B"}[i]) }, MasterDetailOptions{})
+	tt := ui.NewTester(func() {
+		MasterDetail("Mail", []string{"Alpha", "Beta"}, &chosen, func(i int) { ui.Text("Body " + []string{"A", "B"}[i]) }, MasterDetailOptions{})
 	}, 700, 400)
 	if !tt.HasText("Choose an item") {
 		t.Fatalf("shows %q", tt.Texts())
@@ -115,17 +117,17 @@ func TestMasterDetail(t *testing.T) {
 	click(t, tt, "Beta")
 	cues(t, before, sound.Select)
 	panics(t, "range", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			n := 2
-			MasterDetail(c, "x", []string{"a"}, &n, func(int) {}, MasterDetailOptions{})
+			MasterDetail("x", []string{"a"}, &n, func(int) {}, MasterDetailOptions{})
 		})
 	})
 }
 
 func TestAccordionList(t *testing.T) {
 	open := -1
-	tt := ui.NewTester(func(c *ui.Context) {
-		AccordionList(c, "FAQ", []string{"Shipping", "Returns"}, &open, func(i int) { ui.Text(c, []string{"Two days", "Thirty days"}[i]) }, AccordionListOptions{})
+	tt := ui.NewTester(func() {
+		AccordionList("FAQ", []string{"Shipping", "Returns"}, &open, func(i int) { ui.Text([]string{"Two days", "Thirty days"}[i]) }, AccordionListOptions{})
 	}, 500, 400)
 	before := baseline()
 	click(t, tt, "Returns")
@@ -149,8 +151,8 @@ func TestAccordionList(t *testing.T) {
 
 	// Allowing no collapse keeps exactly one row open on a repeat click.
 	locked, no := 0, false
-	tt2 := ui.NewTester(func(c *ui.Context) {
-		AccordionList(c, "FAQ", []string{"Shipping", "Returns"}, &locked, func(i int) { ui.Text(c, []string{"Two days", "Thirty days"}[i]) }, AccordionListOptions{AllowCollapse: &no})
+	tt2 := ui.NewTester(func() {
+		AccordionList("FAQ", []string{"Shipping", "Returns"}, &locked, func(i int) { ui.Text([]string{"Two days", "Thirty days"}[i]) }, AccordionListOptions{AllowCollapse: &no})
 	}, 500, 400)
 	settles(t, tt2, "locked start")
 	before = baseline()
@@ -169,8 +171,8 @@ func TestAccordionList(t *testing.T) {
 
 func TestTagCloud(t *testing.T) {
 	chosen := -1
-	tt := ui.NewTester(func(c *ui.Context) {
-		TagCloud(c, "Topics", []Tag{{"go", 10}, {"rust", 1}}, &chosen)
+	tt := ui.NewTester(func() {
+		TagCloud("Topics", []Tag{{"go", 10}, {"rust", 1}}, &chosen)
 	}, 500, 300)
 	settles(t, tt, "cloud")
 	if g, r := find(t, tt, "go"), find(t, tt, "rust"); g.H <= r.H*1.5 {
@@ -183,14 +185,14 @@ func TestTagCloud(t *testing.T) {
 	}
 	cues(t, before, sound.Tap)
 	panics(t, "NaN", func() {
-		render(func(c *ui.Context) { n := -1; TagCloud(c, "x", []Tag{{"a", math.NaN()}}, &n) })
+		render(func() { n := -1; TagCloud("x", []Tag{{"a", math.NaN()}}, &n) })
 	})
 }
 
 func TestDataCards(t *testing.T) {
 	chosen := -1
-	tt := ui.NewTester(func(c *ui.Context) {
-		DataCards(c, "Clients", []Entry{{"Acme", []Pair{{"City", "Oslo"}}}, {"Globex", nil}}, &chosen)
+	tt := ui.NewTester(func() {
+		DataCards("Clients", []Entry{{"Acme", []Pair{{"City", "Oslo"}}}, {"Globex", nil}}, &chosen)
 	}, 700, 400)
 	settles(t, tt, "cards")
 	if !tt.HasText("Oslo") {
@@ -203,14 +205,14 @@ func TestDataCards(t *testing.T) {
 	}
 	cues(t, before, sound.Tap)
 	panics(t, "twins", func() {
-		render(func(c *ui.Context) { n := -1; DataCards(c, "x", []Entry{{Title: "a"}, {Title: "a"}}, &n) })
+		render(func() { n := -1; DataCards("x", []Entry{{Title: "a"}, {Title: "a"}}, &n) })
 	})
 }
 
 func TestRecordViewAndAuditTrail(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		RecordView(c, "Order", []Section{{"Buyer", []Pair{{"Name", "Ada"}}}, {"Payment", []Pair{{"Card", "•• 42"}}}})
-		AuditTrail(c, "Changes", []Audit{{"Grace", "Renamed the file", "2 min ago"}})
+	tt := ui.NewTester(func() {
+		RecordView("Order", []Section{{"Buyer", []Pair{{"Name", "Ada"}}}, {"Payment", []Pair{{"Card", "•• 42"}}}})
+		AuditTrail("Changes", []Audit{{"Grace", "Renamed the file", "2 min ago"}})
 	}, 600, 500)
 	if !tt.FramePending() {
 		t.Error("nothing arrives")
@@ -221,14 +223,14 @@ func TestRecordViewAndAuditTrail(t *testing.T) {
 			t.Errorf("no %q in %q", s, tt.Texts())
 		}
 	}
-	panics(t, "no who", func() { render(func(c *ui.Context) { AuditTrail(c, "x", []Audit{{What: "a"}}) }) })
-	panics(t, "no sections", func() { render(func(c *ui.Context) { RecordView(c, "x", nil) }) })
+	panics(t, "no who", func() { render(func() { AuditTrail("x", []Audit{{What: "a"}}) }) })
+	panics(t, "no sections", func() { render(func() { RecordView("x", nil) }) })
 }
 
 func TestVersionList(t *testing.T) {
 	current := 1
 	versions := []Version{{"v1", "May 1", "First draft"}, {"v2", "May 3", ""}}
-	tt := ui.NewTester(func(c *ui.Context) { VersionList(c, "History", versions, &current, VersionListOptions{}) }, 500, 300)
+	tt := ui.NewTester(func() { VersionList("History", versions, &current, VersionListOptions{}) }, 500, 300)
 	settles(t, tt, "versions")
 	before := baseline()
 	if _, ok := tt.Find("Restore v2"); ok {
@@ -244,6 +246,6 @@ func TestVersionList(t *testing.T) {
 	}
 	cues(t, before, sound.Success)
 	panics(t, "range", func() {
-		render(func(c *ui.Context) { n := 2; VersionList(c, "x", versions, &n, VersionListOptions{}) })
+		render(func() { n := 2; VersionList("x", versions, &n, VersionListOptions{}) })
 	})
 }

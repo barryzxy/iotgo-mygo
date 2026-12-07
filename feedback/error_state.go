@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,14 +24,14 @@ var shake = []ui.Keyframe{
 }
 
 // ErrorState is a shaking error icon, message and Retry.
-func ErrorState(c *ui.Context, message string, o ErrorStateOptions) (root, retry ui.Element) {
+func ErrorState(message string, o ErrorStateOptions) (root, retry ui.Element) {
 	if o.Title == "" {
 		o.Title = "Something went wrong"
 	}
 	if o.Retry == "" {
 		o.Retry = "Retry"
 	}
-	root, retry = state(c, icon.Must("circle-alert"), c.Theme().Danger, o.Title, message, o.Retry, false, func(i ui.Element) {
+	root, retry = state(icon.Must("circle-alert"), s.Palette.Danger, o.Title, message, o.Retry, false, func(i ui.Element) {
 		i.Translate(i.Keyframes("shake", shake), 0)
 	})
 	if once(root) {

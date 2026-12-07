@@ -14,8 +14,8 @@ func TestPromptBox(t *testing.T) {
 	draft, changed := "", 0
 	var sent []string
 	var attached int
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, send, attach := PromptBox(c, &draft, "GPT-6.1", func(s string) { sent = append(sent, s) }, PromptBoxOptions{})
+	tt := ui.NewTester(padded(func() {
+		root, send, attach := PromptBox(&draft, "GPT-6.1", func(s string) { sent = append(sent, s) }, PromptBoxOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -50,17 +50,17 @@ func TestPromptBox(t *testing.T) {
 	}
 	cues(t, again, sound.Tap)
 	panics(t, "empty model", func() {
-		render(func(c *ui.Context) { PromptBox(c, &draft, "", func(string) {}, PromptBoxOptions{}) })
+		render(func() { PromptBox(&draft, "", func(string) {}, PromptBoxOptions{}) })
 	})
 	panics(t, "nil send", func() {
-		render(func(c *ui.Context) { PromptBox(c, &draft, "m", nil, PromptBoxOptions{}) })
+		render(func() { PromptBox(&draft, "m", nil, PromptBoxOptions{}) })
 	})
 }
 
 func TestStreamText(t *testing.T) {
 	text := "one two three four five six seven eight nine ten"
 	done := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { StreamText(c, text, done) }), 500, 200)
+	tt := ui.NewTester(padded(func() { StreamText(text, done) }), 500, 200)
 	tt.Frame()
 	joined := func() string { return strings.Join(tt.Texts(), " ") }
 	first := joined()
@@ -73,7 +73,7 @@ func TestStreamText(t *testing.T) {
 		t.Errorf("revealed everything: %q", second)
 	}
 	spaced := "one\n  two\tthree four"
-	st2 := ui.NewTester(padded(func(c *ui.Context) { StreamText(c, spaced, false) }), 500, 200)
+	st2 := ui.NewTester(padded(func() { StreamText(spaced, false) }), 500, 200)
 	st2.Frame()
 	st2.Advance(170 * time.Millisecond)
 	for _, x := range st2.Texts() {
@@ -104,11 +104,12 @@ func TestStreamText(t *testing.T) {
 
 func TestThinking(t *testing.T) {
 	var base time.Time
-	tt := ui.NewTester(padded(func(c *ui.Context) {
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
 		if base.IsZero() {
 			base = c.Now()
 		}
-		Thinking(c, base, ThinkingOptions{})
+		Thinking(base, ThinkingOptions{})
 	}), 400, 200)
 	tt.Frame()
 	if !tt.HasText("Thinking") || !tt.HasText("0s") {
@@ -121,13 +122,14 @@ func TestThinking(t *testing.T) {
 	if !tt.HasText("2s") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	panics(t, "zero time", func() { render(func(c *ui.Context) { Thinking(c, time.Time{}, ThinkingOptions{}) }) })
+	panics(t, "zero time", func() { render(func() { Thinking(time.Time{}, ThinkingOptions{}) }) })
 }
 
 func TestReasoning(t *testing.T) {
 	open, changed := false, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Reasoning(c, "Noon suits all three calendars.", &open, ReasoningOptions{Took: 12 * time.Second}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Reasoning("Noon suits all three calendars.", &open, ReasoningOptions{Took: 12 * time.Second}).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -142,20 +144,21 @@ func TestReasoning(t *testing.T) {
 		t.Errorf("open %v changed %d texts %q", open, changed, tt.Texts())
 	}
 	cues(t, before, sound.Toggle)
-	plain := ui.NewTester(padded(func(c *ui.Context) { Reasoning(c, "x", &open, ReasoningOptions{}) }), 300, 200)
+	plain := ui.NewTester(padded(func() { Reasoning("x", &open, ReasoningOptions{}) }), 300, 200)
 	plain.Frame()
 	if !plain.HasText("Reasoning") {
 		t.Errorf("plain %q", plain.Texts())
 	}
 	panics(t, "negative time", func() {
-		render(func(c *ui.Context) { Reasoning(c, "x", &open, ReasoningOptions{Took: -time.Second}) })
+		render(func() { Reasoning("x", &open, ReasoningOptions{Took: -time.Second}) })
 	})
 }
 
 func TestToolCall(t *testing.T) {
 	open, state, changed := false, StepRunning, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if ToolCall(c, "web_search", `{"query":"launch deck"}`, state, &open, ToolCallOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ToolCall("web_search", `{"query":"launch deck"}`, state, &open, ToolCallOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -186,14 +189,14 @@ func TestToolCall(t *testing.T) {
 			t.Errorf("bad state panic %v", r)
 		}
 	}()
-	render(func(c *ui.Context) { ToolCall(c, "web_search", "", StepFailed+1, &open, ToolCallOptions{}) })
+	render(func() { ToolCall("web_search", "", StepFailed+1, &open, ToolCallOptions{}) })
 }
 
 func TestToolResult(t *testing.T) {
 	open, changed, copies := false, 0, 0
 	body := "deck-v3.html\ndeck-notes.md\nlaunch-plan.pdf\n"
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, cp := ToolResult(c, "list_files", body, &open, ToolResultOptions{})
+	tt := ui.NewTester(padded(func() {
+		root, cp := ToolResult("list_files", body, &open, ToolResultOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -224,7 +227,7 @@ func TestPlan(t *testing.T) {
 		{Title: "Draft the deck", Detail: "12 slides", State: StepRunning},
 		{Title: "Review together", State: StepPending},
 	}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Plan(c, "Launch plan", steps, PlanOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { Plan("Launch plan", steps, PlanOptions{}) }), 500, 400)
 	tt.Frame()
 	if !tt.HasText("1 of 3 done") || !tt.HasText("12 slides") || !tt.FramePending() {
 		t.Fatalf("texts %q pending %v", tt.Texts(), tt.FramePending())
@@ -236,14 +239,14 @@ func TestPlan(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "no title", func() {
-		render(func(c *ui.Context) { Plan(c, "P", []PlanStep{{}}, PlanOptions{}) })
+		render(func() { Plan("P", []PlanStep{{}}, PlanOptions{}) })
 	})
 }
 
 func TestTaskProgress(t *testing.T) {
 	steps := []string{"Gather notes", "Outline", "Draft slides", "Polish"}
 	current := 2
-	tt := ui.NewTester(padded(func(c *ui.Context) { TaskProgress(c, "Launch deck", steps, current, TaskProgressOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { TaskProgress("Launch deck", steps, current, TaskProgressOptions{}) }), 500, 250)
 	tt.Frame()
 	for _, s := range []string{"50%", "Draft slides", "Step 3 of 4"} {
 		if !tt.HasText(s) {
@@ -257,6 +260,6 @@ func TestTaskProgress(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "past the end", func() {
-		render(func(c *ui.Context) { TaskProgress(c, "T", steps, 5, TaskProgressOptions{}) })
+		render(func() { TaskProgress("T", steps, 5, TaskProgressOptions{}) })
 	})
 }

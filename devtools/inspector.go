@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type Node struct {
 type InspectorOptions struct{ Title, Label, Props, Pick, None string }
 
 // Inspector shows an element tree and props; cue Select.
-func Inspector(c *ui.Context, root Node, selected *string, o InspectorOptions) ui.Element {
+func Inspector(root Node, selected *string, o InspectorOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Inspector")
 	if selected == nil {
 		panic(fmt.Sprintf("devtools: Inspector %q needs a selection", o.Title))
@@ -51,24 +53,32 @@ func Inspector(c *ui.Context, root Node, selected *string, o InspectorOptions) u
 	def(&o.Pick, "Pick an element to see its props")
 	def(&o.None, "No props")
 	t := c.Theme()
-	box := card(c).Role(ui.RoleTree)
+	box := card().Role(ui.RoleTree)
 	box.Children(func() {
-		kit.CardHead(c, "code-xml", o.Title, func() { kit.Chip(c, fmt.Sprint(len(rows)), t.Accent) })
-		list := ui.Column(c).FillWidth().Padding(t.Space(1.5))
+		kit.CardHead("code-xml", o.Title, func() { kit.Chip(fmt.Sprint(len(rows)), s.Palette.Accent) })
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1.5)))
 		list.Children(func() {
 			for i, r := range rows {
 				on := *selected == r.n.ID
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(r.n.ID)
-				b := kit.Press(ui.ButtonBase(c).Label(fmt.Sprintf(o.Label, r.n.Tag, r.n.ID)).FillWidth().
-					Padding(t.Space(1), t.Space(2), t.Space(1), t.Space(2)+t.Space(4)*float32(r.depth)).Radius(t.Radius).Checked(on))
-				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent.Alpha(0.1), unit(on)), ui.Snappy))
-				kit.Stagger(c, list, b, i).Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-						ui.RichText(c, ui.Span{Text: "<", Color: t.TextMuted}, ui.Span{Text: r.n.Tag, Color: t.Accent, Weight: 700},
-							ui.Span{Text: ">", Color: t.TextMuted}).Font("monospace").FontSize(t.Rem(0.78)).Shrink(0).MaxWidth(t.Space(36)).SingleLine()
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Label, r.n.Tag, r.n.ID)).Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(2), t.Space(1), t.Space(2)+t.Space(4)*float32(r.depth)), s.Radius(t.Radius)).Checked(on))
+				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
+				kit.Stagger(list, b, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .MaxWidth(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.RichText(func() {
+							ui.Text("<").Style(s.TextColor(s.Palette.TextMuted))
+							ui.Text(r.n.Tag).Style(s.TextColor(s.Palette.Accent), s.FontWeight(700))
+							ui.Text(">").Style(s.TextColor(s.Palette.TextMuted))
+						}).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true))
 						if len(r.n.Props) > 0 {
 							p := r.n.Props[0]
-							kit.Muted(c, p.Key+"="+p.Value).Font("monospace").FontSize(t.Rem(0.7)).Grow(1).MinWidth(0).SingleLine()
+							kit.Muted(p.Key + "=" + p.Value).Font("monospace").FontSize(t.Rem(0.7)).Grow(1).MinWidth(0).SingleLine()
 						}
 					})
 				})
@@ -80,8 +90,10 @@ func Inspector(c *ui.Context, root Node, selected *string, o InspectorOptions) u
 				}
 			}
 		})
-		ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(t.Space(2.5), t.Space(3)).BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
-			kit.Muted(c, o.Props).FontSize(t.Rem(0.7)).Bold()
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(t.Space(2.5), t.Space(3)), s.BorderColor(s.Palette.Border), s.BorderWidth(1, 0, 0, 0)).Children(func() {
+			kit.Muted(o.Props).FontSize(t.Rem(0.7)).Bold()
 			picked := -1
 			for i, r := range rows {
 				if r.n.ID == *selected {
@@ -89,20 +101,25 @@ func Inspector(c *ui.Context, root Node, selected *string, o InspectorOptions) u
 				}
 			}
 			if picked < 0 {
-				kit.Muted(c, o.Pick).FontSize(t.Rem(0.75)).Wrap()
+				kit.Muted(o.Pick).FontSize(t.Rem(0.75)).Wrap()
 				return
 			}
 			n := rows[picked].n
 			c.Key(n.ID)
-			panel := ui.Column(c).FillWidth().Gap(t.Space(1))
-			kit.Arrive(panel, ui.Pose{Y: t.Space(1), Fade: 1}, 0).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			panel := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(panel, s.Transform{Y: t.Space(1)}, 0).Children(func() {
 				if len(n.Props) == 0 {
-					kit.Muted(c, o.None).FontSize(t.Rem(0.75))
+					kit.Muted(o.None).FontSize(t.Rem(0.75))
 				}
 				for _, p := range n.Props {
-					ui.Row(c).FillWidth().Gap(t.Space(2)).Children(func() {
-						kit.Muted(c, p.Key).Font("monospace").FontSize(t.Rem(0.72)).Width(t.Space(24)).Shrink(0).SingleLine()
-						ui.Text(c, p.Value).Font("monospace").FontSize(t.Rem(0.72)).TextColor(valueInk(t, p.Value)).Grow(1).MinWidth(0).Wrap()
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
+						kit.Muted(p.Key).Font("monospace").FontSize(t.Rem(0.72)).Width(t.Space(24)).Shrink(0).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .TextColor(valueInk(t, p.Value)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(p.Value).Style(s.Font("monospace"), s.FontSize(t.Rem(0.72)), s.TextColor(valueInk(t, p.Value)), s.Grow(1), s.MinWidth(0))
 					})
 				}
 			})

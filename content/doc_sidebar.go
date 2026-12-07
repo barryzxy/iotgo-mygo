@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type DocSection struct {
 }
 
 // DocSidebar is a doc tree; folds report too; cue Select.
-func DocSidebar(c *ui.Context, sections []DocSection, current *string) ui.Element {
+func DocSidebar(sections []DocSection, current *string) ui.Element {
+	c := ui.Current()
 	titles, pages := make([]string, len(sections)), []string{}
 	for i, s := range sections {
 		if s.Icon == "" || len(s.Pages) == 0 {
@@ -33,8 +35,11 @@ func DocSidebar(c *ui.Context, sections []DocSection, current *string) ui.Elemen
 		panic("content: DocSidebar needs sections and a current page among them")
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1)).Role(ui.RoleTree)
-	kit.Arrive(root, ui.Pose{X: -t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1))).Role(ui.RoleTree)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, style.Transform{X: -t.Space(2)}, 0)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	open := ui.Local(root, "open", func() map[string]bool {
 		m := map[string]bool{}
 		for _, s := range sections {
@@ -44,17 +49,22 @@ func DocSidebar(c *ui.Context, sections []DocSection, current *string) ui.Elemen
 	})
 	root.Children(func() {
 		for _, s := range sections {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(strconv.Quote(s.Title))
-			ui.Column(c).FillWidth().Children(func() {
+			ui.Column().Style(style.Width(style.Fill)).Children(func() {
 				shown := (*open)[s.Title]
-				h := kit.Press(ui.ButtonBase(c).Label(s.Title).FillWidth().Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius).Expanded(shown))
-				h.Background(h.AnimateColor("bg", t.SurfaceHover.Alpha(unit(h.Hovered())), ui.Snappy))
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				h := kit.Press(ui.ButtonBase().Label(s.Title).Style(style.Width(style.Fill), style.Padding(t.Space(1.5), t.Space(2)), style.Radius(t.Radius)).Expanded(shown))
+				h.Background(h.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(h.Hovered())), ui.Snappy))
 				turn := h.AnimateTo("turn", unit(shown), ui.Snappy)
 				h.Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-						glyph(c, s.Icon, 16).TextColor(t.TextMuted)
-						ui.Text(c, s.Title).FontSize(t.Rem(0.84)).Bold().Grow(1).MinWidth(0).SingleLine()
-						glyph(c, "chevron-right", 14).TextColor(t.TextMuted).Rotate(90 * turn)
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+						glyph(s.Icon, 16).Style(style.TextColor(style.Palette.TextMuted))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(s.Title).Style(style.FontSize(t.Rem(0.84)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+						// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+						glyph("chevron-right", 14).Style(style.TextColor(style.Palette.TextMuted)).Rotate(90 * turn)
 					})
 				})
 				if h.Clicked() {
@@ -63,23 +73,31 @@ func DocSidebar(c *ui.Context, sections []DocSection, current *string) ui.Elemen
 					sound.Play(sound.Toggle)
 					kit.Log("DocSidebar", "section", "open", !shown)
 				}
-				layout.Collapse(c, shown, func() {
-					list := ui.Column(c).FillWidth().Margin(0, 0, 0, t.Space(4)).Padding(t.Space(0.5), 0, t.Space(0.5), t.Space(2)).
-						BorderWidth(0, 0, 0, 1).BorderColor(t.Border)
+				layout.Collapse(shown, func() {
+					// TODO(mygo 1.0): .Margin(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					list := ui.Column().Style(style.Width(style.Fill), style.Margin(0, 0, 0, t.Space(4)), style.Padding(t.Space(0.5), 0, t.Space(0.5), t.Space(2)), style.BorderColor(style.Palette.
+						Border), style.BorderWidth(0, 0, 0, 1))
 					list.Children(func() {
 						for i, page := range s.Pages {
 							c.Key(strconv.Quote(page))
 							on := page == *current
-							b := ui.ButtonBase(c).Label(page).FillWidth().Padding(t.Space(1.25), t.Space(2)).Radius(t.Radius).
-								AlignItems(ui.Center).Justify(ui.Start).Checked(on)
-							b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())).Mix(t.Accent.Alpha(0.1), unit(on)), ui.Snappy))
+							// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							b := ui.ButtonBase().Label(page).Style(style.Width(style.Fill), style.Padding(t.Space(1.25), t.Space(2)), style.Radius(t.Radius), style.Align(style.Center), style.Justify(style.Start)).Checked(on)
+							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+							// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+							// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+							b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
 							b.Children(func() {
-								txt := ui.Text(c, page).FontSize(t.Rem(0.8)).TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(on)), ui.Snappy)).
-									Grow(1).MinWidth(0).SingleLine()
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								// TODO(mygo 1.0): .TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(on)), ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								txt := ui.Text(page).Style(style.FontSize(t.Rem(0.8)), style.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(on)), ui.Snappy)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 								if on {
+									// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
 									txt.Bold()
 								}
 							})
+							// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 							if b.Clicked() && !on {
 								*current = page
 								root.SetChanged()

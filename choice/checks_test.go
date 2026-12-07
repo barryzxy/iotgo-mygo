@@ -5,13 +5,15 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestCheck(t *testing.T) {
 	on, changes := false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Check(c, "Sync", &on).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Check("Sync", &on).Changed() {
 			changes++
 		}
 	}, 200, 80)
@@ -22,12 +24,12 @@ func TestCheck(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle)
 	settles(t, tt, "Check mark")
-	panics(t, "nil state", func() { ui.Render(func(c *ui.Context) { Check(c, "x", nil) }, 50, 50, 1) })
+	panics(t, "nil state", func() { ui.Render(func() { Check("x", nil) }, 50, 50, 1) })
 }
 
 func TestCheckCard(t *testing.T) {
 	on := false
-	tt := ui.NewTester(func(c *ui.Context) { CheckCard(c, "Backups", "Nightly copies.", &on) }, 320, 120)
+	tt := ui.NewTester(func() { CheckCard("Backups", "Nightly copies.", &on) }, 320, 120)
 	find(t, tt, "Nightly copies.")
 	before := baseline()
 	click(t, tt, "Backups")
@@ -41,8 +43,9 @@ func TestCheckCard(t *testing.T) {
 func TestCheckGroup(t *testing.T) {
 	sel := []string{"Mail"}
 	changes := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if CheckboxGroup(c, []string{"Mail", "Calendar", "Messages"}, &sel, CheckboxGroupOptions{AllLabel: "Everything"}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if CheckboxGroup([]string{"Mail", "Calendar", "Messages"}, &sel, CheckboxGroupOptions{AllLabel: "Everything"}).Changed() {
 			changes++
 		}
 	}, 300, 200)
@@ -63,16 +66,16 @@ func TestCheckGroup(t *testing.T) {
 	settles(t, tt, "CheckboxGroup marks")
 	panics(t, "unknown selection", func() {
 		bad := []string{"Nope"}
-		ui.Render(func(c *ui.Context) { CheckboxGroup(c, []string{"A"}, &bad, CheckboxGroupOptions{}) }, 50, 50, 1)
+		ui.Render(func() { CheckboxGroup([]string{"A"}, &bad, CheckboxGroupOptions{}) }, 50, 50, 1)
 	})
 	panics(t, "duplicate labels", func() {
-		ui.Render(func(c *ui.Context) { CheckboxGroup(c, []string{"A", "A"}, &sel, CheckboxGroupOptions{}) }, 50, 50, 1)
+		ui.Render(func() { CheckboxGroup([]string{"A", "A"}, &sel, CheckboxGroupOptions{}) }, 50, 50, 1)
 	})
 }
 
 func TestToggle(t *testing.T) {
 	on := false
-	tt := ui.NewTester(func(c *ui.Context) { Switch(c, "Wi-Fi", &on) }, 200, 80)
+	tt := ui.NewTester(func() { Switch("Wi-Fi", &on) }, 200, 80)
 	before := baseline()
 	click(t, tt, "Wi-Fi")
 	if !on {
@@ -84,8 +87,9 @@ func TestToggle(t *testing.T) {
 
 func TestToggleRow(t *testing.T) {
 	on, changes := true, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if ToggleRow(c, "Sounds", "Play cues on actions.", &on).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ToggleRow("Sounds", "Play cues on actions.", &on).Changed() {
 			changes++
 		}
 	}, 360, 100)
@@ -100,12 +104,13 @@ func TestToggleRow(t *testing.T) {
 
 func TestOptions(t *testing.T) {
 	plan, seats, changes := "Free", "One", 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Gap(8).Children(func() {
-			if RadioGroup(c, "Plan", []string{"Free", "Pro"}, &plan, RadioGroupOptions{Row: true}).Changed() {
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Gap(8)).Children(func() {
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if RadioGroup("Plan", []string{"Free", "Pro"}, &plan, RadioGroupOptions{Row: true}).Changed() {
 				changes++
 			}
-			OptionCard(c, "Team", "For five or more.", "Team", &seats)
+			OptionCard("Team", "For five or more.", "Team", &seats)
 		})
 	}, 400, 200)
 	before := baseline()
@@ -127,10 +132,10 @@ func TestOptions(t *testing.T) {
 
 func TestSegments(t *testing.T) {
 	view, icons := 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Gap(8).Children(func() {
-			Segments(c, "View", []string{"Day", "Week", "Month"}, &view)
-			IconSegments(c, "Layout", []SegmentItem{{"List", "list"}, {"Grid", "layout-grid"}}, &icons)
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Gap(8)).Children(func() {
+			Segments("View", []string{"Day", "Week", "Month"}, &view)
+			IconSegments("Layout", []SegmentItem{{"List", "list"}, {"Grid", "layout-grid"}}, &icons)
 		})
 	}, 400, 160)
 	before := baseline()
@@ -151,11 +156,11 @@ func TestChips(t *testing.T) {
 	size := "M"
 	filters := []string{}
 	toggled := []string{}
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Gap(8).Children(func() {
-			ChipChoice(c, "Size", []string{"S", "M", "L"}, &size)
-			FilterChips(c, "Filters", []string{"Open", "Mine"}, &filters)
-			ToggleSet(c, "Style", []string{"Bold", "Italic"}, &toggled)
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Gap(8)).Children(func() {
+			ChipChoice("Size", []string{"S", "M", "L"}, &size)
+			FilterChips("Filters", []string{"Open", "Mine"}, &filters)
+			ToggleSet("Style", []string{"Bold", "Italic"}, &toggled)
 		})
 	}, 400, 200)
 	before := baseline()
@@ -175,7 +180,7 @@ func TestChips(t *testing.T) {
 
 func TestSegmentsLabelOverThumb(t *testing.T) {
 	view := 0
-	tt := ui.NewTester(func(c *ui.Context) { Segments(c, "View", []string{"Day", "Week", "Month"}, &view) }, 400, 80)
+	tt := ui.NewTester(func() { Segments("View", []string{"Day", "Week", "Month"}, &view) }, 400, 80)
 	click(t, tt, "Week")
 	settles(t, tt, "Segments thumb")
 	r, img, dark := find(t, tt, "Week"), tt.Image(), 0

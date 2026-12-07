@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/input"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -24,18 +25,20 @@ type ShippingFormOptions struct {
 }
 
 // ShippingForm edits an address and picks a delivery speed card.
-func ShippingForm(c *ui.Context, value *Shipping, speeds []Speed, o ShippingFormOptions) ui.Element {
+func ShippingForm(value *Shipping, speeds []Speed, o ShippingFormOptions) ui.Element {
+	c := ui.Current()
 	if value == nil || len(speeds) == 0 {
 		panic("form: ShippingForm needs a value and speeds")
 	}
 	def(&o.Delivery, "Delivery")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(4))
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(4)))
 	return root.Children(func() {
-		edited(root, input.AddressField(c, &value.Address, o.Address))
-		ui.Text(c, o.Delivery).FontWeight(600)
+		edited(root, input.AddressField(&value.Address, o.Address))
+		ui.Text(o.Delivery).Style(style.FontWeight(600))
 		for _, s := range speeds {
-			if choice.OptionCard(c, s.Name, s.Detail, s.Name, &value.Speed).Changed() {
+			if choice.OptionCard(s.Name, s.Detail, s.Name, &value.Speed).Changed() {
 				root.SetChanged()
 				kit.Log("ShippingForm", "speed")
 			}

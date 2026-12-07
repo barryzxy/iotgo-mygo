@@ -4,7 +4,7 @@ package tonal
 import (
 	"math"
 
-	"github.com/egoist/mygo/ui"
+	s "github.com/egoist/mygo/style"
 )
 
 // Tones is how many steps a ramp carries.
@@ -34,7 +34,7 @@ func enc(v float64) uint8 {
 }
 
 // oklch splits a color into lightness chroma hue.
-func oklch(c ui.Color) (l, ch, h float64) {
+func oklch(c s.Color) (l, ch, h float64) {
 	r, g, b := lin(c.R), lin(c.G), lin(c.B)
 	x := math.Cbrt(0.4122214708*r + 0.5363325363*g + 0.0514459929*b)
 	y := math.Cbrt(0.2119034982*r + 0.6806995451*g + 0.1073969566*b)
@@ -63,13 +63,14 @@ func inGamut(r, g, b float64) bool {
 }
 
 // rgb turns oklch into a clamped color.
-func rgb(l, ch, h float64) ui.Color {
+func rgb(l, ch, h float64) s.Color {
 	r, g, b := lin3(l, ch, h)
-	return ui.Color{R: enc(r), G: enc(g), B: enc(b), A: 255}
+	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
+	return s.Color{R: enc(r), G: enc(g), B: enc(b), A: 255}
 }
 
 // fit clamps oklch into sRGB by lowering chroma.
-func fit(l, ch, h float64) ui.Color {
+func fit(l, ch, h float64) s.Color {
 	if r, g, b := lin3(l, ch, h); inGamut(r, g, b) {
 		return rgb(l, ch, h)
 	}
@@ -86,9 +87,9 @@ func fit(l, ch, h float64) ui.Color {
 }
 
 // Palette returns the ramp for a seed hue.
-func Palette(seed ui.Color, chroma float64) []ui.Color {
+func Palette(seed s.Color, chroma float64) []s.Color {
 	_, _, h := oklch(seed)
-	out := make([]ui.Color, 0, Tones)
+	out := make([]s.Color, 0, Tones)
 	for _, t := range toneSteps {
 		out = append(out, fit(t/100, chroma, h))
 	}
@@ -96,7 +97,7 @@ func Palette(seed ui.Color, chroma float64) []ui.Color {
 }
 
 // At returns the seed-hue color at a tone.
-func At(seed ui.Color, chroma, tone float64) ui.Color {
+func At(seed s.Color, chroma, tone float64) s.Color {
 	_, _, h := oklch(seed)
 	return fit(tone/100, chroma, h)
 }

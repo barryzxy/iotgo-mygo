@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,8 @@ import (
 type BackupCodesOptions struct{ Title, Subtitle, Copied string }
 
 // BackupCodes copies recovery codes; cue Pop.
-func BackupCodes(c *ui.Context, codes []string, copied *int, o BackupCodesOptions) ui.Element {
+func BackupCodes(codes []string, copied *int, o BackupCodesOptions) ui.Element {
+	c := ui.Current()
 	if len(codes) == 0 || copied == nil || *copied < -1 || *copied >= len(codes) {
 		panic("account: BackupCodes needs codes and state")
 	}
@@ -21,10 +23,13 @@ func BackupCodes(c *ui.Context, codes []string, copied *int, o BackupCodesOption
 	def(&o.Subtitle, "Each code works once. Keep them somewhere safe.")
 	def(&o.Copied, "Code %02d copied")
 	t := c.Theme()
-	root := card(c).Gap(t.Space(4)).Padding(t.Space(5)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5))).Role(ui.RoleGroup)
 	root.Children(func() {
-		head(c, "key-square", o.Title, o.Subtitle)
-		grid := ui.Grid(c).Columns(2).FillWidth().Gap(t.Space(2))
+		head("key-square", o.Title, o.Subtitle)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		grid := ui.Box().Style(s.Columns(s.Repeat(2, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2)))
 		seen := map[[sha256.Size]byte]int{}
 		grid.Children(func() {
 			for i, code := range codes {
@@ -34,20 +39,25 @@ func BackupCodes(c *ui.Context, codes []string, copied *int, o BackupCodesOption
 				digest := sha256.Sum256([]byte(code))
 				occurrence := seen[digest]
 				seen[digest] = occurrence + 1
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(fmt.Sprintf("%x.%d", digest, occurrence))
 				on := *copied == i
-				b := kit.Press(ui.ButtonBase(c).Label(code).Padding(t.Space(2), t.Space(2.5)).Radius(t.Radius).MinWidth(0).Checked(on))
-				b.Background(b.AnimateColor("bg", t.Surface.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Success.Alpha(0.12), unit(on)), ui.Snappy))
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(code).Style(s.Padding(t.Space(2), t.Space(2.5)), s.Radius(t.Radius), s.MinWidth(0)).Checked(on))
+				b.Background(b.AnimateColor("bg", t.Surface.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(s.Palette.Success.Alpha(0.12), unit(on)), ui.Snappy))
 				b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Success, unit(on)), ui.Snappy))
-				kit.Stagger(c, grid, b, i).Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-						kit.Muted(c, fmt.Sprintf("%02d", i+1)).FontSize(t.Rem(0.7)).Shrink(0)
-						ui.Text(c, code).Font("monospace").FontSize(t.Rem(0.85)).Bold().Grow(1).MinWidth(0).SingleLine()
+				kit.Stagger(grid, b, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+						kit.Muted(fmt.Sprintf("%02d", i+1)).FontSize(t.Rem(0.7)).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(code).Style(s.Font("monospace"), s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 						c.Key(on)
 						if on {
-							kit.Arrive(glyph(c, "check", 14).TextColor(t.Success), ui.Pose{Scale: 0.4, Fade: 1}, 0)
+							// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+							kit.Arrive(glyph("check", 14).Style(s.TextColor(s.Palette.Success)), s.Transform{Scale: 0.4}, 0)
 						} else {
-							glyph(c, "copy", 14).TextColor(t.TextMuted)
+							glyph("copy", 14).Style(s.TextColor(s.Palette.TextMuted))
 						}
 					})
 				})
@@ -62,7 +72,8 @@ func BackupCodes(c *ui.Context, codes []string, copied *int, o BackupCodesOption
 		})
 		if *copied >= 0 {
 			c.Key("copied")
-			kit.Arrive(kit.Muted(c, fmt.Sprintf(o.Copied, *copied+1)).FontSize(t.Rem(0.75)), ui.Pose{Fade: 1}, 0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(kit.Muted(fmt.Sprintf(o.Copied, *copied+1)).FontSize(t.Rem(0.75)), s.Transform{}, 0)
 		}
 	})
 	return root

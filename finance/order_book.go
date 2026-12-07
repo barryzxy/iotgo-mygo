@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -38,7 +39,8 @@ func sides(component string, bids, asks []BookLevel) ([]BookLevel, []BookLevel) 
 }
 
 // OrderBook shows asks over bids with depth; changed rows flash.
-func OrderBook(c *ui.Context, bids, asks []BookLevel, currency string, o OrderBookOptions) ui.Element {
+func OrderBook(bids, asks []BookLevel, currency string, o OrderBookOptions) ui.Element {
+	c := ui.Current()
 	if currency == "" {
 		panic("finance: OrderBook needs a currency")
 	}
@@ -54,12 +56,17 @@ func OrderBook(c *ui.Context, bids, asks []BookLevel, currency string, o OrderBo
 		peak = max(peak, l.Amount)
 	}
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
-	level := func(list ui.Element, i int, key string, l BookLevel, ink ui.Color) {
+	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
+	level := func(list ui.Element, i int, key string, l BookLevel, ink s.Color) {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(key)
-		row := ui.Row(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(1), t.Space(3))
-		kit.Stagger(c, list, row, i)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(1), t.Space(3)))
+		kit.Stagger(list, row, i)
+		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		was := ui.Local(row, "level", func() BookLevel { return l })
 		until := ui.Local(row, "until", func() time.Time { return time.Time{} })
 		if *was != l {
@@ -68,41 +75,52 @@ func OrderBook(c *ui.Context, bids, asks []BookLevel, currency string, o OrderBo
 		}
 		flash := c.Now().Before(*until)
 		if flash {
+			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
+			// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md
 			c.After(until.Sub(c.Now()))
 		}
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		row.Background(row.AnimateColor("flash", ink.Alpha(0.22*unit(flash)), ui.Snappy))
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		depth := row.AnimateTo("depth", float32(l.Amount/peak), ui.Smooth)
 		row.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			w := r.W * depth
 			p.Fill(ui.Rect{X: r.X + r.W - w, Y: r.Y, W: w, H: r.H}, ink.Alpha(0.12), 0)
 		}))
 		row.Children(func() {
-			money(c, l.Price, currency).FontSize(t.Rem(0.8)).TextColor(ink).Grow(1).MinWidth(0)
-			kit.Numeric(c, strconv.FormatFloat(l.Amount, 'f', -1, 64)).FontSize(t.Rem(0.8)).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			money(l.Price, currency).Style(s.FontSize(t.Rem(0.8)), s.TextColor(ink), s.Grow(1), s.MinWidth(0))
+			kit.Numeric(strconv.FormatFloat(l.Amount, 'f', -1, 64)).FontSize(t.Rem(0.8)).Shrink(0)
 		})
 	}
 	root.Children(func() {
-		kit.CardHead(c, "chart-no-axes-column", o.Title, func() {
-			kit.Chip(c, o.Bids, t.Success)
-			kit.Chip(c, o.Asks, t.Danger)
+		kit.CardHead("chart-no-axes-column", o.Title, func() {
+			kit.Chip(o.Bids, s.Palette.Success)
+			kit.Chip(o.Asks, s.Palette.Danger)
 		})
-		ui.Row(c).FillWidth().Padding(t.Space(2), t.Space(3), t.Space(1), t.Space(3)).Children(func() {
-			kit.Muted(c, o.Price).FontSize(t.Rem(0.7)).Bold().Grow(1)
-			kit.Muted(c, o.Amount).FontSize(t.Rem(0.7)).Bold().Shrink(0)
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3), t.Space(1), t.Space(3))).Children(func() {
+			kit.Muted(o.Price).FontSize(t.Rem(0.7)).Bold().Grow(1)
+			kit.Muted(o.Amount).FontSize(t.Rem(0.7)).Bold().Shrink(0)
 		})
 		for i, l := range asks {
-			level(root, i, fmt.Sprintf("ask %d", i), l, t.Danger)
+			level(root, i, fmt.Sprintf("ask %d", i), l, s.Palette.Danger)
 		}
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).
-			BorderWidth(1, 0, 1, 0).BorderColor(t.Border).Background(t.Surface).Children(func() {
-			money(c, bids[0].Price/2+asks[len(asks)-1].Price/2, currency).Bold().Grow(1).MinWidth(0).
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.BorderColor(s.Palette.
+			Border), s.Background(s.Palette.
+			Surface), s.BorderWidth(1, 0, 1, 0)).Children(func() {
+			money(bids[0].Price/2+asks[len(asks)-1].Price/2, currency).Style(s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
-			kit.Muted(c, fmt.Sprintf(o.Spread, moneyText(c, asks[len(asks)-1].Price-bids[0].Price, currency))).FontSize(t.Rem(0.75)).Shrink(0)
+			kit.Muted(fmt.Sprintf(o.Spread, moneyText(asks[len(asks)-1].Price-bids[0].Price, currency))).FontSize(t.Rem(0.75)).Shrink(0)
 		})
 		for i, l := range bids {
-			level(root, len(asks)+1+i, fmt.Sprintf("bid %d", i), l, t.Success)
+			level(root, len(asks)+1+i, fmt.Sprintf("bid %d", i), l, s.Palette.Success)
 		}
-		ui.Box(c).Height(t.Space(1))
+		// TODO(mygo 1.0): .Height(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Style(s.Height(t.Space(1)))
 	})
 	return root
 }

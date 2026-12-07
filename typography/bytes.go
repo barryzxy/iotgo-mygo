@@ -7,7 +7,7 @@ import (
 )
 
 // Bytes is a human byte size with rolling digits.
-func Bytes(c *ui.Context, n int64) ui.Element {
+func Bytes(n int64) ui.Element {
 	if n < 0 {
 		panic("typography: Bytes count must be non-negative")
 	}
@@ -21,6 +21,6 @@ func Bytes(c *ui.Context, n int64) ui.Element {
 	if unit == 0 {
 		o.Integer = true
 	}
-	text := i18n.FormatNumber(formatLocale(c), value, o)
-	return kit.Numeric(c, text+" "+units[unit])
+	text := i18n.FormatNumber(formatLocale(), value, o)
+	return kit.Numeric(text + " " + units[unit])
 }

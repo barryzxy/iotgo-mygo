@@ -1,15 +1,19 @@
 package input
 
-import "github.com/egoist/mygo/ui"
+import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+	// NameFieldOptions tune a NameField.
+)
 
-// NameFieldOptions tune a NameField.
 type NameFieldOptions struct {
 	// Given and Family are placeholder copy.
 	Given, Family string
 }
 
 // NameField edits given and family names in one row.
-func NameField(c *ui.Context, given, family *string, o NameFieldOptions) ui.Element {
+func NameField(given, family *string, o NameFieldOptions) ui.Element {
+	c := ui.Current()
 	if given == nil || family == nil {
 		panic("input: NameField needs both values")
 	}
@@ -20,13 +24,18 @@ func NameField(c *ui.Context, given, family *string, o NameFieldOptions) ui.Elem
 		o.Family = "Family name"
 	}
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Gap(t.Space(2))
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	return root.Children(func() {
-		first := ui.TextInput(c, given).Grow(1).Basis(0).Placeholder(o.Given).Padding(t.Space(2), t.Space(3)).
-			Radius(t.Radius).Background(t.Background).Border(1, t.Border)
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		first := ui.TextInput(given).Placeholder(o.Given).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
+			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+			Border))
 		changed(root, first)
-		last := ui.TextInput(c, family).Grow(1).Basis(0).Placeholder(o.Family).Padding(t.Space(2), t.Space(3)).
-			Radius(t.Radius).Background(t.Background).Border(1, t.Border)
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		last := ui.TextInput(family).Placeholder(o.Family).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
+			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+			Border))
 		changed(root, last)
 	})
 }

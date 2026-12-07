@@ -13,10 +13,10 @@ type PricingCardOptions struct {
 }
 
 // PricingCard is one plan with its features; cue Tap.
-func PricingCard(c *ui.Context, p Plan, o PricingCardOptions) (root, choose ui.Element) {
+func PricingCard(p Plan, o PricingCardOptions) (root, choose ui.Element) {
 	validPlan("PricingCard", p)
 	o.fill()
-	root, choose = planCard(c, p, o.Yearly, o.Current, o.PlanWords)
+	root, choose = planCard(p, o.Yearly, o.Current, o.PlanWords)
 	if choose.Clicked() && !o.Current {
 		sound.Play(sound.Tap)
 		kit.Log("PricingCard", "chosen", "yearly", o.Yearly)

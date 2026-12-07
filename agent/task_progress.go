@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/feedback"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,8 @@ type TaskProgressOptions struct {
 }
 
 // TaskProgress shows the current step and a filling bar.
-func TaskProgress(c *ui.Context, label string, steps []string, current int, o TaskProgressOptions) ui.Element {
+func TaskProgress(label string, steps []string, current int, o TaskProgressOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(steps) == 0 || current < 0 || current > len(steps) {
 		panic(fmt.Sprintf("agent: TaskProgress %q needs a label, steps and a current step", label))
 	}
@@ -26,27 +28,32 @@ func TaskProgress(c *ui.Context, label string, steps []string, current int, o Ta
 	def(&o.Format, "Step %d of %d")
 	def(&o.Finished, "Finished")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Radius(t.Radius).Background(t.Background).
-		Border(1, t.Border).Role(ui.RoleGroup).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Padding(t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.
+		Border)).Role(ui.RoleGroup).Label(label)
 	finished := current == len(steps)
 	return root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 			if finished {
-				mark(c, StepDone)
+				mark(StepDone)
 			} else {
-				mark(c, StepRunning)
+				mark(StepRunning)
 			}
-			ui.Text(c, label).Bold().Grow(1).SingleLine()
-			kit.Numeric(c, fmt.Sprintf("%.0f%%", 100*float64(current)/float64(len(steps)))).Bold().TextColor(t.Accent)
+			ui.Text(label).Style(style.FontWeight(style.Bold), style.Grow(1), style.SingleLine(true))
+			kit.Numeric(fmt.Sprintf("%.0f%%", 100*float64(current)/float64(len(steps)))).Bold().TextColor(style.Palette.Accent)
 		})
-		feedback.SegmentProgress(c, label, len(steps), current)
+		feedback.SegmentProgress(label, len(steps), current)
 		now := o.Finished
 		if !finished {
 			now = steps[current]
 		}
-		ui.Row(c).FillWidth().Gap(t.Space(2)).Children(func() {
-			ui.Text(c, now).FontSize(t.Rem(0.85)).Grow(1).SingleLine().ContentTransition(ui.ContentTransition{})
-			kit.Numeric(c, fmt.Sprintf(o.Format, min(current+1, len(steps)), len(steps))).FontSize(t.Rem(0.8)).TextColor(t.TextMuted)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(now).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.SingleLine(true)).ContentTransition(ui.ContentTransition{})
+			kit.Numeric(fmt.Sprintf(o.Format, min(current+1, len(steps)), len(steps))).FontSize(t.Rem(0.8)).TextColor(style.Palette.TextMuted)
 		})
 	})
 }

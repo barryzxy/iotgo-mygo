@@ -4,32 +4,33 @@ import (
 	"fmt"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
-func block(c *ui.Context, label string, h float32) func() {
-	return func() { ui.Column(c).Height(h).Children(func() { ui.Text(c, label) }) }
+func block(label string, h float32) func() {
+	return func() { ui.Column().Style(s.Height(h)).Children(func() { ui.Text(label) }) }
 }
 
 func TestMasonryFillsShortest(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Masonry(c, 2, []func(){block(c, "I0", 120), block(c, "I1", 20), block(c, "I2", 20), block(c, "I3", 20)})
+	tt := ui.NewTester(func() {
+		Masonry(2, []func(){block("I0", 120), block("I1", 20), block("I2", 20), block("I3", 20)})
 	}, 400, 400)
 	tt.Advance(time2s)
 	i0, i1, i2, i3 := find(t, tt, "I0"), find(t, tt, "I1"), find(t, tt, "I2"), find(t, tt, "I3")
 	if i1.X == i0.X || i2.X != i1.X || i3.X != i1.X || !(i1.Y < i2.Y && i2.Y < i3.Y) {
 		t.Errorf("placement %v %v %v %v", i0, i1, i2, i3)
 	}
-	panics(t, "0 columns", func() { ui.Render(func(c *ui.Context) { Masonry(c, 0, nil) }, 10, 10, 1) })
+	panics(t, "0 columns", func() { ui.Render(func() { Masonry(0, nil) }, 10, 10, 1) })
 }
 
 func TestAutoGridColumns(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		var items []func()
 		for i := range 4 {
-			items = append(items, block(c, fmt.Sprintf("G%d", i), 30))
+			items = append(items, block(fmt.Sprintf("G%d", i), 30))
 		}
-		AutoGrid(c, 120, items)
+		AutoGrid(120, items)
 	}, 412, 300)
 	tt.Advance(time2s)
 	g0, g1, g2, g3 := find(t, tt, "G0"), find(t, tt, "G1"), find(t, tt, "G2"), find(t, tt, "G3")
@@ -41,15 +42,15 @@ func TestAutoGridColumns(t *testing.T) {
 	if g1, g2 := find(t, tt, "G1"), find(t, tt, "G2"); g2.X != find(t, tt, "G0").X || g1.Y != find(t, tt, "G0").Y {
 		t.Error("not 2 columns after resize")
 	}
-	panics(t, "minWidth 0", func() { ui.Render(func(c *ui.Context) { AutoGrid(c, 0, nil) }, 10, 10, 1) })
+	panics(t, "minWidth 0", func() { ui.Render(func() { AutoGrid(0, nil) }, 10, 10, 1) })
 }
 
 func TestBentoSpans(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Bento(c, 3, []BentoTile{
-			{Cols: 2, Content: func() { ui.Text(c, "Wide") }},
-			{Content: func() { ui.Text(c, "One") }},
-			{Content: func() { ui.Text(c, "Two") }},
+	tt := ui.NewTester(func() {
+		Bento(3, []BentoTile{
+			{Cols: 2, Content: func() { ui.Text("Wide") }},
+			{Content: func() { ui.Text("One") }},
+			{Content: func() { ui.Text("Two") }},
 		})
 	}, 600, 300)
 	w, one, two := find(t, tt, "Wide"), find(t, tt, "One"), find(t, tt, "Two")
@@ -59,27 +60,28 @@ func TestBentoSpans(t *testing.T) {
 	tt.Move(500, 40)
 	settles(t, tt, "Bento lift")
 	panics(t, "span 4 of 3", func() {
-		ui.Render(func(c *ui.Context) { Bento(c, 3, []BentoTile{{Cols: 4}}) }, 10, 10, 1)
+		ui.Render(func() { Bento(3, []BentoTile{{Cols: 4}}) }, 10, 10, 1)
 	})
 }
 
 func TestClusterAligns(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Cluster(c, ui.End, []func(){func() { ui.Text(c, "Tail") }})
+	tt := ui.NewTester(func() {
+		Cluster(s.End, []func(){func() { ui.Text("Tail") }})
 	}, 300, 100)
 	if r := find(t, tt, "Tail"); abs(r.X+r.W-300) > 1 {
 		t.Errorf("Tail ends at %v", r.X+r.W)
 	}
-	panics(t, "Stretch", func() { ui.Render(func(c *ui.Context) { Cluster(c, ui.Stretch, nil) }, 10, 10, 1) })
+	panics(t, "Stretch", func() { ui.Render(func() { Cluster(s.Stretch, nil) }, 10, 10, 1) })
 }
 
 func TestColumnsEqual(t *testing.T) {
 	var gap float32
 	n := 2
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		gap = c.Theme().Space(4)
-		items := []func(){func() { ui.Text(c, "C0") }, func() { ui.Text(c, "C1") }, func() { ui.Text(c, "C2") }}
-		Columns(c, items[:n])
+		items := []func(){func() { ui.Text("C0") }, func() { ui.Text("C1") }, func() { ui.Text("C2") }}
+		Columns(items[:n])
 	}, 400, 100)
 	if x := find(t, tt, "C1").X; abs(x-(200+gap/2)) > 0.5 {
 		t.Errorf("C1 at %v", x)
@@ -90,13 +92,13 @@ func TestColumnsEqual(t *testing.T) {
 	if x := find(t, tt, "C1").X; abs(x-(400-2*gap)/3-gap) > 0.5 {
 		t.Errorf("C1 at %v after a third column", x)
 	}
-	panics(t, "no items", func() { ui.Render(func(c *ui.Context) { Columns(c, nil) }, 10, 10, 1) })
+	panics(t, "no items", func() { ui.Render(func() { Columns(nil) }, 10, 10, 1) })
 }
 
 func TestMasonryReplacesWhenAnItemShrinks(t *testing.T) {
 	h0 := float32(120)
-	tt := ui.NewTester(func(c *ui.Context) {
-		Masonry(c, 2, []func(){block(c, "I0", h0), block(c, "I1", 20), block(c, "I2", 20)})
+	tt := ui.NewTester(func() {
+		Masonry(2, []func(){block("I0", h0), block("I1", 20), block("I2", 20)})
 	}, 400, 400)
 	tt.Advance(time2s)
 	if find(t, tt, "I2").X == find(t, tt, "I0").X {
@@ -116,13 +118,13 @@ func TestMasonryReplacesWhenAnItemShrinks(t *testing.T) {
 
 func TestMasonrySettlesOnAnEmptyItem(t *testing.T) {
 	full := true
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		first := func() {
 			if full {
-				ui.Box(c).Height(120)
+				ui.Box().Style(s.Height(120))
 			}
 		}
-		Masonry(c, 2, []func(){first, block(c, "I1", 20), block(c, "I2", 20)})
+		Masonry(2, []func(){first, block("I1", 20), block("I2", 20)})
 	}, 400, 400)
 	tt.Advance(time2s)
 	full = false
@@ -137,9 +139,9 @@ func TestMasonrySettlesOnAnEmptyItem(t *testing.T) {
 }
 
 func TestMasonrySettlesAtZeroWidth(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Width(0).ClipX().Children(func() {
-			Masonry(c, 2, []func(){block(c, "I0", 40), block(c, "I1", 20)})
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Width(0), s.Overflow(s.ClipX)).Children(func() {
+			Masonry(2, []func(){block("I0", 40), block("I1", 20)})
 		})
 	}, 400, 400)
 	tt.Advance(time2s)

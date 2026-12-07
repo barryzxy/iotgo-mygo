@@ -6,13 +6,15 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestDropdown(t *testing.T) {
 	plan, changes := "Free", 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Dropdown(c, "Plan", []string{"Free", "Pro", "Team"}, &plan).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Dropdown("Plan", []string{"Free", "Pro", "Team"}, &plan).Changed() {
 			changes++
 		}
 	}, 300, 260)
@@ -35,8 +37,9 @@ func TestDropdown(t *testing.T) {
 func TestMultiDropdown(t *testing.T) {
 	var sel []string
 	changes := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if MultiDropdown(c, "Labels", []string{"Bug", "Docs", "UI"}, &sel).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if MultiDropdown("Labels", []string{"Bug", "Docs", "UI"}, &sel).Changed() {
 			changes++
 		}
 	}, 300, 260)
@@ -57,9 +60,9 @@ func TestMultiDropdown(t *testing.T) {
 func TestPopupFollowsTriggerWidth(t *testing.T) {
 	var sel []string
 	lang, w := "Go", float32(200)
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Width(w).Gap(8).Children(func() {
-			MultiDropdown(c, "Labels", []string{"Bug", "Docs"}, &sel).FillWidth()
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Width(w), s.Gap(8)).Children(func() {
+			MultiDropdown("Labels", []string{"Bug", "Docs"}, &sel).Style(s.Width(s.Fill))
 		})
 	}, 600, 300)
 	click(t, tt, "Labels")
@@ -71,9 +74,9 @@ func TestPopupFollowsTriggerWidth(t *testing.T) {
 		t.Errorf("MultiDropdown row %v after widening to 400", r)
 	}
 	click(t, tt, "Labels")
-	tt2 := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Width(w).Children(func() {
-			SearchDropdown(c, "Language", []string{"Go", "Rust"}, &lang, SearchDropdownOptions{}).FillWidth()
+	tt2 := ui.NewTester(func() {
+		ui.Column().Style(s.Width(w)).Children(func() {
+			SearchDropdown("Language", []string{"Go", "Rust"}, &lang, SearchDropdownOptions{}).Style(s.Width(s.Fill))
 		})
 	}, 600, 300)
 	w = 200
@@ -91,8 +94,8 @@ func TestPopupFollowsTriggerWidth(t *testing.T) {
 
 func TestGroupedDropdown(t *testing.T) {
 	city := "Paris"
-	tt := ui.NewTester(func(c *ui.Context) {
-		GroupedDropdown(c, "City", []DropdownGroup{{"Europe", []string{"Paris", "Rome"}}, {"Asia", []string{"Tokyo"}}}, &city)
+	tt := ui.NewTester(func() {
+		GroupedDropdown("City", []DropdownGroup{{"Europe", []string{"Paris", "Rome"}}, {"Asia", []string{"Tokyo"}}}, &city)
 	}, 300, 300)
 	click(t, tt, "City")
 	find(t, tt, "Europe")
@@ -104,16 +107,17 @@ func TestGroupedDropdown(t *testing.T) {
 	}
 	cues(t, before, sound.Select, sound.Close)
 	panics(t, "repeated option", func() {
-		ui.Render(func(c *ui.Context) {
-			GroupedDropdown(c, "x", []DropdownGroup{{"A", []string{"P"}}, {"B", []string{"P"}}}, &city)
+		ui.Render(func() {
+			GroupedDropdown("x", []DropdownGroup{{"A", []string{"P"}}, {"B", []string{"P"}}}, &city)
 		}, 50, 50, 1)
 	})
 }
 
 func TestSearchDropdown(t *testing.T) {
 	lang, changes := "Go", 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if SearchDropdown(c, "Language", []string{"Go", "Rust", "Ruby"}, &lang, SearchDropdownOptions{Empty: "Nothing"}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if SearchDropdown("Language", []string{"Go", "Rust", "Ruby"}, &lang, SearchDropdownOptions{Empty: "Nothing"}).Changed() {
 			changes++
 		}
 	}, 300, 300)
@@ -135,7 +139,7 @@ func TestSearchDropdown(t *testing.T) {
 func TestTreeDropdown(t *testing.T) {
 	item := "Docs"
 	tree := []TreeItem{{Label: "Docs", Children: []TreeItem{{Label: "Guides"}, {Label: "API"}}}, {Label: "Blog"}}
-	tt := ui.NewTester(func(c *ui.Context) { TreeDropdown(c, "Section", tree, &item, TreeDropdownOptions{}) }, 300, 300)
+	tt := ui.NewTester(func() { TreeDropdown("Section", tree, &item, TreeDropdownOptions{}) }, 300, 300)
 	click(t, tt, "Section")
 	if tt.HasText("Guides") {
 		t.Fatal("children shown before expanding")
@@ -154,7 +158,7 @@ func TestTreeDropdown(t *testing.T) {
 func TestCascade(t *testing.T) {
 	tree := []TreeItem{{Label: "France", Children: []TreeItem{{Label: "Paris"}, {Label: "Lyon"}}}, {Label: "Japan", Children: []TreeItem{{Label: "Tokyo"}}}}
 	var path []string
-	tt := ui.NewTester(func(c *ui.Context) { Cascade(c, "Place", tree, &path) }, 500, 200)
+	tt := ui.NewTester(func() { Cascade("Place", tree, &path) }, 500, 200)
 	before := baseline()
 	click(t, tt, "Japan")
 	settles(t, tt, "Cascade column")
@@ -169,13 +173,13 @@ func TestCascade(t *testing.T) {
 	cues(t, before, sound.Select, sound.Select, sound.Select)
 	panics(t, "path off the tree", func() {
 		bad := []string{"Mars"}
-		ui.Render(func(c *ui.Context) { Cascade(c, "x", tree, &bad) }, 50, 50, 1)
+		ui.Render(func() { Cascade("x", tree, &bad) }, 50, 50, 1)
 	})
 }
 
 func TestListbox(t *testing.T) {
 	fruit := "Apple"
-	tt := ui.NewTester(func(c *ui.Context) { Listbox(c, "Fruit", []string{"Apple", "Pear", "Plum"}, &fruit) }, 240, 200)
+	tt := ui.NewTester(func() { Listbox("Fruit", []string{"Apple", "Pear", "Plum"}, &fruit) }, 240, 200)
 	before := baseline()
 	click(t, tt, "Plum")
 	if fruit != "Plum" {
@@ -192,8 +196,9 @@ func TestListbox(t *testing.T) {
 func TestTransfer(t *testing.T) {
 	left, right := []string{"Alpha", "Beta"}, []string{"Gamma"}
 	changes := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Transfer(c, &left, &right, TransferOptions{RightTitle: "Picked"}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Transfer(&left, &right, TransferOptions{RightTitle: "Picked"}).Changed() {
 			changes++
 		}
 	}, 500, 260)

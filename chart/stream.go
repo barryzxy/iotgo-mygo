@@ -9,7 +9,7 @@ import (
 type StreamOptions = LineOptions
 
 // Stream stacks areas around a center line.
-func Stream(c *ui.Context, label string, labels []string, series []Series, at *int, o StreamOptions) ui.Element {
-	return lines(c, label, labels, series, at, look{curve: mc.CurveMonotone, fill: true, stack: true, center: true,
+func Stream(label string, labels []string, series []Series, at *int, o StreamOptions) ui.Element {
+	return lines(label, labels, series, at, look{curve: mc.CurveMonotone, fill: true, stack: true, center: true,
 		h: o.Height, format: o.Format, comp: "Stream"})
 }

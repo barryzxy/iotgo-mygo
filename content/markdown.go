@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/markdown"
 	"github.com/egoist/mygo/ui/markdown/parser"
@@ -50,8 +51,8 @@ type MarkdownOptions struct {
 }
 
 // Markdown is a styled view of Markdown text.
-func Markdown(c *ui.Context, src string, o MarkdownOptions) ui.Element {
-	return markdownCard(c, src, o, false)
+func Markdown(src string, o MarkdownOptions) ui.Element {
+	return markdownCard(src, o, false)
 }
 
 // styleMarkdown copies o onto the cached native options; the cached struct
@@ -81,28 +82,36 @@ func styleMarkdown(opts *markdown.Options, o MarkdownOptions) {
 
 // markdownCard is the shared chrome: an optional title bar over the native
 // view; stream picks the revealing renderer instead of the finished one.
-func markdownCard(c *ui.Context, src string, o MarkdownOptions, stream bool) ui.Element {
+func markdownCard(src string, o MarkdownOptions, stream bool) ui.Element {
+	c := ui.Current()
 	if !stream && strings.TrimSpace(src) == "" {
 		panic(fmt.Sprintf("content: Markdown %q needs text", o.Title))
 	}
 	t := c.Theme()
-	root := card(c).Clip().Role(ui.RoleGroup)
+	root := card().Style(s.Overflow(s.Clip)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	opts := ui.Local(root, "md", func() *markdown.Options { return &markdown.Options{} })
 	styleMarkdown(*opts, o)
 	return root.Children(func() {
 		if o.Title != "" {
-			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetCard.Pad(c)).
-				Background(t.SurfaceHover).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-				glyph(c, "file-text", 16).TextColor(t.TextMuted)
-				ui.Text(c, o.Title).Font("monospace").FontSize(t.Rem(0.78)).Bold().Grow(1).MinWidth(0).SingleLine()
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(theme.InsetCard.Pad()), s.Background(s.Palette.
+				SurfaceHover), s.BorderColor(s.Palette.
+				Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
+				glyph("file-text", 16).Style(s.TextColor(s.Palette.TextMuted))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Title).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			})
 		}
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("body")
-		ui.Column(c).FillWidth().Padding(theme.InsetSection.Pad(c)).Children(func() {
+		// TODO(mygo 1.0): .Padding(theme.InsetSection.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Padding(theme.InsetSection.Pad())).Children(func() {
 			if stream {
-				markdown.Stream(c, src, *opts).FillWidth()
+				markdown.Stream(src, *opts).FillWidth()
 			} else {
-				markdown.View(c, src, *opts).FillWidth()
+				markdown.View(src, *opts).FillWidth()
 			}
 		})
 	})

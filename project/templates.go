@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,8 @@ type Template struct {
 }
 
 // Templates shows template cards; cue Select.
-func Templates(c *ui.Context, templates []Template, selected *int) ui.Element {
+func Templates(templates []Template, selected *int) ui.Element {
+	c := ui.Current()
 	if len(templates) == 0 || selected == nil || *selected < -1 || *selected >= len(templates) {
 		panic("project: Templates needs templates and a selection in range")
 	}
@@ -27,33 +29,39 @@ func Templates(c *ui.Context, templates []Template, selected *int) ui.Element {
 	}
 	unique("Templates", titles)
 	t := c.Theme()
-	root := ui.Grid(c).Columns(2).FillWidth().Gap(t.Space(2)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Box().Style(s.Columns(s.Repeat(2, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleGroup)
 	root.Children(func() {
 		for i, template := range templates {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(template.Title)
 			on := i == *selected
 			mark := template.Icon
 			if mark == "" {
 				mark = "layout-template"
 			}
-			b := kit.Press(ui.ButtonBase(c).Label(template.Title).Column().AlignItems(ui.Stretch).Gap(t.Space(2)).
-				Padding(t.Space(3)).Radius(t.Radius).Checked(on))
-			b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, 0.5*unit(b.Hovered())).Mix(t.Accent.Alpha(0.08), unit(on)), ui.Snappy))
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(template.Title).Style(s.Direction(s.Vertical), s.Align(s.Stretch), s.Gap(t.Space(2)), s.Padding(t.Space(3)), s.Radius(t.Radius)).Checked(on))
+			b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, 0.5*unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.08), unit(on)), ui.Snappy))
 			b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
-			kit.Stagger(c, root, b, i).Children(func() {
-				ui.Row(c).FillWidth().AlignItems(ui.Center).Children(func() {
-					tile(c, mark, t.Accent)
-					ui.Box(c).Grow(1)
+			kit.Stagger(root, b, i).Children(func() {
+				ui.Row().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {
+					tile(mark, s.Palette.Accent)
+					ui.Box().Style(s.Grow(1))
 					c.Key(on)
+					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 					if on {
-						badge := ui.Box(c).Size(t.Space(5), t.Space(5)).Center().Radius(999).Background(t.Accent).TextColor(t.AccentText)
-						kit.Arrive(badge, ui.Pose{Scale: 0.4, Fade: 1}, 0).Children(func() {
-							glyph(c, "check", 12)
+						badge := ui.Box().Size(t.Space(5), t.Space(5)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText))
+						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+						kit.Arrive(badge, s.Transform{Scale: 0.4}, 0).Children(func() {
+							glyph("check", 12)
 						})
 					}
 				})
-				ui.Text(c, template.Title).FontSize(t.Rem(0.85)).Bold().Wrap().FillWidth()
-				kit.Muted(c, template.Description).FontSize(t.Rem(0.72)).Wrap().FillWidth()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(template.Title).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Width(s.Fill))
+				kit.Muted(template.Description).FontSize(t.Rem(0.72)).Wrap().FillWidth()
 			})
 			if b.Clicked() && !on {
 				*selected = i

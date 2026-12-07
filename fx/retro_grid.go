@@ -4,14 +4,16 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // RetroGrid scrolls a perspective grid toward the viewer behind content.
-func RetroGrid(c *ui.Context, content func()) ui.Element {
-	root := scene(c, content)
+func RetroGrid(content func()) ui.Element {
+	c := ui.Current()
+	root := scene(content)
 	t := c.Theme()
-	k := phase(c, root, 2*time.Second)
+	k := phase(root, 2*time.Second)
 	gap := t.Space(12)
 	const rows = 10
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
@@ -20,11 +22,11 @@ func RetroGrid(c *ui.Context, content func()) ui.Element {
 		for i := range rows {
 			z := fract((float32(i) + k) / rows)
 			y := horizon + depth*z*z
-			p.Line(r.X, y, r.X+r.W, y, 1, t.Accent.Alpha(0.5*z))
+			p.Line(r.X, y, r.X+r.W, y, 1, s.Palette.Accent.Alpha(0.5*z))
 		}
 		for x := float32(0); x <= r.W; x += gap {
-			segment(p, cx, horizon, cx+x*2, r.Y+r.H, 1, t.Accent.Alpha(0.5))
-			segment(p, cx, horizon, cx-x*2, r.Y+r.H, 1, t.Accent.Alpha(0.5))
+			segment(p, cx, horizon, cx+x*2, r.Y+r.H, 1, s.Palette.Accent.Alpha(0.5))
+			segment(p, cx, horizon, cx-x*2, r.Y+r.H, 1, s.Palette.Accent.Alpha(0.5))
 		}
 	})).Children(content)
 }

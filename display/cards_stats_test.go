@@ -5,12 +5,13 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestInfoCard(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		InfoCard(c, "Title", "Body text", func() { ui.Text(c, "Footer") })
+	tt := ui.NewTester(func() {
+		InfoCard("Title", "Body text", func() { ui.Text("Footer") })
 	}, 400, 200)
 	r := find(t, tt, "Title")
 	tt.Move(r.X+r.W/2, r.Y+r.H/2)
@@ -20,19 +21,19 @@ func TestInfoCard(t *testing.T) {
 }
 
 func TestMediaCard(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		MediaCard(c, "Photo", "A useful caption", testBitmap())
+	tt := ui.NewTester(func() {
+		MediaCard("Photo", "A useful caption", testBitmap())
 	}, 400, 250)
 	r := find(t, tt, "Photo")
 	tt.Move(r.X+r.W/2, r.Y+r.H/2)
 	settles(t, tt, "MediaCard zoom")
 	find(t, tt, "A useful caption")
-	panics(t, "MediaCard image", func() { ui.Render(func(c *ui.Context) { MediaCard(c, "Photo", "Body", nil) }, 10, 10, 1) })
+	panics(t, "MediaCard image", func() { ui.Render(func() { MediaCard("Photo", "Body", nil) }, 10, 10, 1) })
 }
 
 func TestStatCard(t *testing.T) {
 	value := 1234.5
-	tt := ui.NewTester(func(c *ui.Context) { StatCard(c, "Revenue", value, 4.5) }, 400, 200)
+	tt := ui.NewTester(func() { StatCard("Revenue", value, 4.5) }, 400, 200)
 	value = 2345.5
 	tt.Frame()
 	settles(t, tt, "StatCard value")
@@ -42,7 +43,7 @@ func TestStatCard(t *testing.T) {
 
 func TestStat(t *testing.T) {
 	value := 12.0
-	tt := ui.NewTester(func(c *ui.Context) { Stat(c, "Users", value) }, 300, 200)
+	tt := ui.NewTester(func() { Stat("Users", value) }, 300, 200)
 	value = 42
 	tt.Frame()
 	settles(t, tt, "Stat value")
@@ -51,15 +52,15 @@ func TestStat(t *testing.T) {
 
 func TestKPI(t *testing.T) {
 	value := 12000.0
-	tt := ui.NewTester(func(c *ui.Context) { KPI(c, "Growth", value, 2.5) }, 400, 200)
+	tt := ui.NewTester(func() { KPI("Growth", value, 2.5) }, 400, 200)
 	settles(t, tt, "KPI arrow")
 	find(t, tt, "12,000")
-	panics(t, "KPI delta", func() { ui.Render(func(c *ui.Context) { KPI(c, "Growth", 1, math.NaN()) }, 10, 10, 1) })
+	panics(t, "KPI delta", func() { ui.Render(func() { KPI("Growth", 1, math.NaN()) }, 10, 10, 1) })
 }
 
 func TestDelta(t *testing.T) {
 	value := 1.5
-	tt := ui.NewTester(func(c *ui.Context) { Delta(c, value) }, 300, 200)
+	tt := ui.NewTester(func() { Delta(value) }, 300, 200)
 	value = -2
 	tt.Frame()
 	settles(t, tt, "Delta value")
@@ -69,12 +70,13 @@ func TestDelta(t *testing.T) {
 func TestListItem(t *testing.T) {
 	t.Run("clickable", func(t *testing.T) {
 		clicks := 0
-		tt := ui.NewTester(func(c *ui.Context) {
-			if ListItem(c, "Inbox", "Three messages", ListItemOptions{Icon: "inbox", Clickable: true}, func() {
-				ui.Text(c, "Now")
-			}).Clicked() {
+		tt := ui.NewTester(func() {
+			// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			ListItem("Inbox", "Three messages", ListItemOptions{Icon: "inbox", Clickable: true}, func() {
+				ui.Text("Now")
+			}).OnClick(func() {
 				clicks++
-			}
+			})
 		}, 500, 200)
 		r := find(t, tt, "Inbox")
 		tt.Move(r.X+r.W/2, r.Y+r.H/2)
@@ -88,8 +90,8 @@ func TestListItem(t *testing.T) {
 		}
 	})
 	t.Run("static", func(t *testing.T) {
-		tt := ui.NewTester(func(c *ui.Context) {
-			ListItem(c, "Inbox", "Three messages", ListItemOptions{}, nil)
+		tt := ui.NewTester(func() {
+			ListItem("Inbox", "Three messages", ListItemOptions{}, nil)
 		}, 500, 200)
 		r := find(t, tt, "Inbox")
 		tt.Move(r.X+r.W/2, r.Y+r.H/2)
@@ -105,8 +107,8 @@ func TestListItem(t *testing.T) {
 }
 
 func TestDescriptionList(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		DescriptionList(c, []KeyValuePair{{Key: "Name", Value: "Crychic"}, {Key: "Kind", Value: "UI"}})
+	tt := ui.NewTester(func() {
+		DescriptionList([]KeyValuePair{{Key: "Name", Value: "Crychic"}, {Key: "Kind", Value: "UI"}})
 	}, 500, 200)
 	settles(t, tt, "DescriptionList")
 	find(t, tt, "Name")
@@ -115,7 +117,7 @@ func TestDescriptionList(t *testing.T) {
 
 func TestKeyValue(t *testing.T) {
 	value := "Old"
-	tt := ui.NewTester(func(c *ui.Context) { KeyValue(c, "Status", value) }, 300, 200)
+	tt := ui.NewTester(func() { KeyValue("Status", value) }, 300, 200)
 	value = "New"
 	tt.Frame()
 	settles(t, tt, "KeyValue")
@@ -123,14 +125,14 @@ func TestKeyValue(t *testing.T) {
 }
 
 func TestTimeline(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Timeline(c, []string{"Created", "Shipped"}) }, 400, 200)
+	tt := ui.NewTester(func() { Timeline([]string{"Created", "Shipped"}) }, 400, 200)
 	settles(t, tt, "Timeline")
 	find(t, tt, "Created")
 	find(t, tt, "Shipped")
 }
 
 func TestActivity(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Activity(c, "Ada", "edited", "Spec", "now") }, 500, 200)
+	tt := ui.NewTester(func() { Activity("Ada", "edited", "Spec", "now") }, 500, 200)
 	settles(t, tt, "Activity")
 	find(t, tt, "Ada")
 	find(t, tt, "edited")
@@ -138,22 +140,22 @@ func TestActivity(t *testing.T) {
 }
 
 func TestRibbon(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Ribbon(c, "New", func() { ui.Box(c).Size(120, 80) })
+	tt := ui.NewTester(func() {
+		Ribbon("New", func() { ui.Box().Size(120, 80) })
 	}, 300, 200)
 	settles(t, tt, "Ribbon")
 	find(t, tt, "New")
 }
 
 func TestIndicator(t *testing.T) {
-	var accent, success ui.Color
-	color := ui.Color{}
-	tt := ui.NewTester(func(c *ui.Context) {
-		accent, success = c.Theme().Accent, c.Theme().Success
+	var accent, success s.Color
+	color := s.Color{}
+	tt := ui.NewTester(func() {
+		accent, success = s.Palette.Accent, s.Palette.Success
 		if color.A == 0 {
 			color = accent
 		}
-		Indicator(c, color)
+		Indicator(color)
 	}, 100, 100)
 	tt.Frame()
 	color = success
@@ -163,22 +165,22 @@ func TestIndicator(t *testing.T) {
 
 func TestIconView(t *testing.T) {
 	name := "house"
-	tt := ui.NewTester(func(c *ui.Context) { IconView(c, name, IconViewOptions{}) }, 100, 100)
+	tt := ui.NewTester(func() { IconView(name, IconViewOptions{}) }, 100, 100)
 	name = "settings"
 	tt.Frame()
 	settles(t, tt, "IconView swap")
-	panics(t, "IconView size", func() { ui.Render(func(c *ui.Context) { IconView(c, "house", IconViewOptions{Size: -1}) }, 10, 10, 1) })
+	panics(t, "IconView size", func() { ui.Render(func() { IconView("house", IconViewOptions{Size: -1}) }, 10, 10, 1) })
 }
 
 func TestIconBox(t *testing.T) {
-	var accent, success ui.Color
-	color := ui.Color{}
-	tt := ui.NewTester(func(c *ui.Context) {
-		accent, success = c.Theme().Accent, c.Theme().Success
+	var accent, success s.Color
+	color := s.Color{}
+	tt := ui.NewTester(func() {
+		accent, success = s.Palette.Accent, s.Palette.Success
 		if color.A == 0 {
 			color = accent
 		}
-		IconBox(c, "bell", IconBoxOptions{Color: color})
+		IconBox("bell", IconBoxOptions{Color: color})
 	}, 100, 100)
 	tt.Frame()
 	color = success
@@ -187,15 +189,15 @@ func TestIconBox(t *testing.T) {
 }
 
 func TestLogo(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Logo(c, "sparkles", "CrychicUI") }, 300, 200)
+	tt := ui.NewTester(func() { Logo("sparkles", "CrychicUI") }, 300, 200)
 	settles(t, tt, "Logo turn")
 	find(t, tt, "CrychicUI")
 }
 
 func TestPlaceholder(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Placeholder(c, "Drop files", 160, 80) }, 300, 200)
+	tt := ui.NewTester(func() { Placeholder("Drop files", 160, 80) }, 300, 200)
 	r := find(t, tt, "Drop files")
 	tt.Move(r.X+r.W/2, r.Y+r.H/2)
 	settles(t, tt, "Placeholder hover")
-	panics(t, "Placeholder size", func() { ui.Render(func(c *ui.Context) { Placeholder(c, "Drop", 0, 10) }, 10, 10, 1) })
+	panics(t, "Placeholder size", func() { ui.Render(func() { Placeholder("Drop", 0, 10) }, 10, 10, 1) })
 }

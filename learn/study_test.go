@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,8 +18,9 @@ func clayQuestion() Question {
 func TestFlashcardFlips(t *testing.T) {
 	up := false
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Flashcard(c, "Cone 6 reaches?", "About 1,222 °C", &up, FlashcardOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Flashcard("Cone 6 reaches?", "About 1,222 °C", &up, FlashcardOptions{}).Changed() {
 			changed++
 		}
 	}), 400, 400)
@@ -49,12 +51,12 @@ func TestFlashcardFlips(t *testing.T) {
 	if !exact(tt, "Question") {
 		t.Error("with Reduce Motion the question waits")
 	}
-	panics(t, "needs a front", func(c *ui.Context) { Flashcard(c, " ", "b", &up, FlashcardOptions{}) })
+	panics(t, "needs a front", func() { Flashcard(" ", "b", &up, FlashcardOptions{}) })
 }
 
 func TestQuizChecks(t *testing.T) {
 	picked, checked := -1, false
-	tt := ui.NewTester(padded(func(c *ui.Context) { Quiz(c, clayQuestion(), &picked, &checked, QuizOptions{}) }), 420, 500)
+	tt := ui.NewTester(padded(func() { Quiz(clayQuestion(), &picked, &checked, QuizOptions{}) }), 420, 500)
 	settles(t, tt)
 	_ = tt.Click("Check")
 	tt.Frame()
@@ -83,32 +85,32 @@ func TestQuizChecks(t *testing.T) {
 	if !exact(tt, "Correct") {
 		t.Errorf("right pick: %q", tt.Texts())
 	}
-	panics(t, "answer among them", func(c *ui.Context) {
+	panics(t, "answer among them", func() {
 		q := clayQuestion()
 		q.Answer = 3
 		p, k := -1, false
-		Quiz(c, q, &p, &k, QuizOptions{})
+		Quiz(q, &p, &k, QuizOptions{})
 	})
-	panics(t, "one before checking", func(c *ui.Context) { p, k := -1, true; Quiz(c, clayQuestion(), &p, &k, QuizOptions{}) })
+	panics(t, "one before checking", func() { p, k := -1, true; Quiz(clayQuestion(), &p, &k, QuizOptions{}) })
 }
 
 func TestQuizResultScores(t *testing.T) {
 	qs := []Question{clayQuestion(), {Text: "First firing?", Choices: []string{"Glaze", "Bisque"}, Answer: 1},
 		{Text: "Hottest cone?", Choices: []string{"06", "6", "10"}, Answer: 2}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { QuizResult(c, qs, []int{0, 0, -1}, QuizResultOptions{}) }), 420, 600)
+	tt := ui.NewTester(padded(func() { QuizResult(qs, []int{0, 0, -1}, QuizResultOptions{}) }), 420, 600)
 	settles(t, tt)
 	for _, s := range []string{"33%", "1 of 3 correct", "Keep practicing", "You chose Glaze", "Answer: Bisque", "Skipped", "Answer: 10"} {
 		if !exact(tt, s) {
 			t.Errorf("missing %q: %q", s, tt.Texts())
 		}
 	}
-	tt = ui.NewTester(padded(func(c *ui.Context) { QuizResult(c, qs, []int{0, 1, 0}, QuizResultOptions{Pass: 0.6}) }), 420, 600)
+	tt = ui.NewTester(padded(func() { QuizResult(qs, []int{0, 1, 0}, QuizResultOptions{Pass: 0.6}) }), 420, 600)
 	settles(t, tt)
 	if !exact(tt, "Passed") || !exact(tt, "67%") {
 		t.Errorf("two of three at a 0.6 pass: %q", tt.Texts())
 	}
-	panics(t, "pass share", func(c *ui.Context) { QuizResult(c, qs, []int{0, 0, 0}, QuizResultOptions{Pass: math.NaN()}) })
-	panics(t, "out of range", func(c *ui.Context) { QuizResult(c, qs, []int{0, 0, 3}, QuizResultOptions{}) })
+	panics(t, "pass share", func() { QuizResult(qs, []int{0, 0, 0}, QuizResultOptions{Pass: math.NaN()}) })
+	panics(t, "out of range", func() { QuizResult(qs, []int{0, 0, 3}, QuizResultOptions{}) })
 }
 
 func TestPercentEdges(t *testing.T) {
@@ -128,9 +130,10 @@ func TestLessonPathPicks(t *testing.T) {
 	lessons := clayLessons()
 	picked := 2
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ui.Column(c).Width(300).Children(func() {
-			if LessonPath(c, lessons, &picked, LessonPathOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		ui.Column().Style(style.Width(300)).Children(func() {
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if LessonPath(lessons, &picked, LessonPathOptions{}).Changed() {
 				changed++
 			}
 		})
@@ -150,23 +153,23 @@ func TestLessonPathPicks(t *testing.T) {
 	for _, s := range []string{"Wedging", "Centering", "Pulling walls", "Glazing", "Lesson 4 · 25 min"} {
 		inside(t, s, rectOf(t, tt, s), 10, 310)
 	}
-	panics(t, "done after an open one", func(c *ui.Context) {
+	panics(t, "done after an open one", func() {
 		l := clayLessons()
 		l[3].Done = true
 		p := -1
-		LessonPath(c, l, &p, LessonPathOptions{})
+		LessonPath(l, &p, LessonPathOptions{})
 	})
-	panics(t, "repeated", func(c *ui.Context) {
+	panics(t, "repeated", func() {
 		l := clayLessons()
 		l[1].Title = "Wedging"
 		p := -1
-		LessonPath(c, l, &p, LessonPathOptions{})
+		LessonPath(l, &p, LessonPathOptions{})
 	})
 }
 
 func TestCourseCardText(t *testing.T) {
 	k := Course{Title: "Wheel throwing basics", Author: "Priya Nair", Lessons: 12, Done: 5, Minutes: 200}
-	tt := ui.NewTester(padded(func(c *ui.Context) { CourseCard(c, k, CourseCardOptions{}) }), 360, 500)
+	tt := ui.NewTester(padded(func() { CourseCard(k, CourseCardOptions{}) }), 360, 500)
 	settles(t, tt)
 	for _, s := range []string{"42% complete", "12 lessons", "3h 20m"} {
 		if !exact(tt, s) {
@@ -174,23 +177,23 @@ func TestCourseCardText(t *testing.T) {
 		}
 	}
 	k = Course{Title: "Glaze tests", Author: "Daniel Okafor", Lessons: 1, Done: 1, Minutes: 45}
-	tt = ui.NewTester(padded(func(c *ui.Context) { CourseCard(c, k, CourseCardOptions{}) }), 360, 500)
+	tt = ui.NewTester(padded(func() { CourseCard(k, CourseCardOptions{}) }), 360, 500)
 	settles(t, tt)
 	for _, s := range []string{"Completed", "1 lesson", "45 min"} {
 		if !exact(tt, s) {
 			t.Errorf("missing %q: %q", s, tt.Texts())
 		}
 	}
-	panics(t, "done <= lessons", func(c *ui.Context) {
-		CourseCard(c, Course{Title: "x", Author: "y", Lessons: 2, Done: 3}, CourseCardOptions{})
+	panics(t, "done <= lessons", func() {
+		CourseCard(Course{Title: "x", Author: "y", Lessons: 2, Done: 3}, CourseCardOptions{})
 	})
 }
 
 func TestStudyStreakWeek(t *testing.T) {
 	days := []StudyDay{{Label: "Mon", Minutes: 25}, {Label: "Tue", Minutes: 40}, {Label: "Wed"}, {Label: "Thu", Minutes: 30},
 		{Label: "Fri", Minutes: 22}, {Label: "Sat", Minutes: 12, Today: true}, {Label: "Sun"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ui.Column(c).Width(300).Children(func() { StudyStreak(c, days, 3, StudyStreakOptions{}) })
+	tt := ui.NewTester(padded(func() {
+		ui.Column().Style(style.Width(300)).Children(func() { StudyStreak(days, 3, StudyStreakOptions{}) })
 	}), 320, 400)
 	settles(t, tt)
 	if !exact(tt, "129 min this week") || !exact(tt, "3-day streak") {
@@ -199,11 +202,11 @@ func TestStudyStreakWeek(t *testing.T) {
 	for _, s := range []string{"Mon", "Sun", "40 min"} {
 		inside(t, s, rectOf(t, tt, s), 10, 310)
 	}
-	panics(t, "marked today", func(c *ui.Context) {
-		StudyStreak(c, []StudyDay{{Label: "Mon", Today: true}, {Label: "Tue", Today: true}}, 0, StudyStreakOptions{})
+	panics(t, "marked today", func() {
+		StudyStreak([]StudyDay{{Label: "Mon", Today: true}, {Label: "Tue", Today: true}}, 0, StudyStreakOptions{})
 	})
-	panics(t, "minutes", func(c *ui.Context) {
-		StudyStreak(c, []StudyDay{{Label: "Mon", Minutes: math.MaxInt}, {Label: "Tue", Minutes: 1}}, 0, StudyStreakOptions{})
+	panics(t, "minutes", func() {
+		StudyStreak([]StudyDay{{Label: "Mon", Minutes: math.MaxInt}, {Label: "Tue", Minutes: 1}}, 0, StudyStreakOptions{})
 	})
 }
 
@@ -215,8 +218,9 @@ func clayWords() []Word {
 func TestVocabularyOpensAndPlays(t *testing.T) {
 	words := clayWords()
 	open, played, changed := -1, 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Vocabulary(c, words, &open, VocabularyOptions{Played: &played}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Vocabulary(words, &open, VocabularyOptions{Played: &played}).Changed() {
 			changed++
 		}
 	}), 420, 500)
@@ -239,21 +243,21 @@ func TestVocabularyOpensAndPlays(t *testing.T) {
 	if open != 1 {
 		t.Errorf("a reorder under the press opened row %d", open)
 	}
-	panics(t, "tone of 0 or 20", func(c *ui.Context) {
+	panics(t, "tone of 0 or 20", func() {
 		o := -1
-		Vocabulary(c, []Word{{Term: "a", Meaning: "b", Tone: 10}}, &o, VocabularyOptions{})
+		Vocabulary([]Word{{Term: "a", Meaning: "b", Tone: 10}}, &o, VocabularyOptions{})
 	})
-	panics(t, "repeated", func(c *ui.Context) {
+	panics(t, "repeated", func() {
 		o := -1
-		Vocabulary(c, []Word{{Term: "a", Meaning: "b"}, {Term: "a", Meaning: "c"}}, &o, VocabularyOptions{})
+		Vocabulary([]Word{{Term: "a", Meaning: "b"}, {Term: "a", Meaning: "c"}}, &o, VocabularyOptions{})
 	})
 }
 
 func TestFillBlankChecks(t *testing.T) {
 	text, checked := "", false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ui.Column(c).Width(400).Children(func() {
-			FillBlank(c, "Bisque firing hardens the pot so", "can go on.", "glaze", &text, &checked, FillBlankOptions{})
+	tt := ui.NewTester(padded(func() {
+		ui.Column().Style(style.Width(400)).Children(func() {
+			FillBlank("Bisque firing hardens the pot so", "can go on.", "glaze", &text, &checked, FillBlankOptions{})
 		})
 	}), 420, 400)
 	settles(t, tt)

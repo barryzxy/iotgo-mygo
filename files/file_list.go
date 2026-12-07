@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -28,10 +29,12 @@ type FileListOptions struct {
 	FormatDate       func(t time.Time) string
 }
 
+// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
 var rowSlide = ui.ElementTransition{Animation: &ui.Snappy, Position: true}
 
 // FileList shows file rows that sort by column; cue Select.
-func FileList(c *ui.Context, label string, list []FileItem, selected *int, sort *FileSort, o FileListOptions) ui.Element {
+func FileList(label string, list []FileItem, selected *int, sort *FileSort, o FileListOptions) ui.Element {
+	c := ui.Current()
 	validFiles("FileList", label, list)
 	unique("FileList", label, list)
 	if selected == nil || sort == nil || *selected < -1 || *selected >= len(list) || *sort > SortDate {
@@ -62,18 +65,23 @@ func FileList(c *ui.Context, label string, list []FileItem, selected *int, sort 
 		return cmp.Compare(fa.Name, fb.Name)
 	})
 	sizeW, dateW := t.Space(18), t.Space(26)
-	root := kit.Card(c).FillWidth().Role(ui.RoleList).Label(label)
+	root := kit.Card().FillWidth().Role(ui.RoleList).Label(label)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(1.5), t.Space(3)).Background(t.Surface).
-			BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(1.5), t.Space(3)), s.Background(s.Palette.Surface), s.BorderColor(s.Palette.
+			Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for _, h := range []struct {
 				name  string
 				sort  FileSort
 				width float32
 			}{{o.Name, SortName, 0}, {o.Size, SortSize, sizeW}, {o.Date, SortDate, dateW}} {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(h.sort)
 				on := *sort == h.sort
-				b := kit.Press(ui.ButtonBase(c).Label(h.name).Padding(t.Space(0.5), t.Space(1)).Radius(t.Radius).Checked(on))
+				// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(h.name).Style(s.Padding(t.Space(0.5), t.Space(1)), s.Radius(t.Radius)).Checked(on))
 				if h.width > 0 {
 					b.Width(h.width).Shrink(0)
 				} else {
@@ -81,10 +89,14 @@ func FileList(c *ui.Context, label string, list []FileItem, selected *int, sort 
 				}
 				b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(on || b.Hovered())), ui.Snappy))
 				b.Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
-						ui.Text(c, h.name).FontSize(t.Rem(0.75)).Bold().Shrink(0)
-						arrow := ui.Icon(c, icon.Must("arrow-down")).Size(12, 12)
-						arrow.Opacity(arrow.AnimateTo("on", unit(on), ui.Snappy))
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(h.name).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true))
+						arrow := ui.Icon(icon.Must("arrow-down")).Size(12, 12)
+						// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+						arrow.Style(ui.LiveOpacity(arrow.AnimateTo("on", unit(on), ui.Snappy)))
 					})
 				})
 				if b.Clicked() && !on {
@@ -95,31 +107,37 @@ func FileList(c *ui.Context, label string, list []FileItem, selected *int, sort 
 				}
 			}
 		})
-		ui.Column(c).FillWidth().Padding(t.Space(1)).FocusGroup(ui.Vertical).Children(func() {
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1))).FocusGroup(ui.Vertical).Children(func() {
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for k, i := range ordered {
 				f := list[i]
 				c.Key(fileKey(f))
 				on := i == *selected
-				row := kit.Press(ui.ButtonBase(c).Label(f.Name).FillWidth().AlignItems(ui.Stretch).Padding(t.Space(1.25), t.Space(2)).
-					Radius(t.Radius).Checked(on)).Transition(rowSlide)
-				kit.Stagger(c, root, row, k)
-				row.Background(row.AnimateColor("bg", t.SurfaceHover.Alpha(unit(row.Hovered())).Mix(t.Accent.Alpha(0.12), unit(on)), ui.Snappy))
+				// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := kit.Press(ui.ButtonBase().Label(f.Name).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.25), t.Space(2)), s.Radius(t.Radius)).Checked(on)).Transition(rowSlide)
+				kit.Stagger(root, row, k)
+				row.Background(row.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(row.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
 				row.Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-						fileTile(c, f, t.Space(7))
-						name := ui.Text(c, f.Name).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+						fileTile(f, t.Space(7))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						name := ui.Text(f.Name).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 						if on {
+							// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
 							name.Bold()
 						}
-						size := ui.Box(c).Width(sizeW).Shrink(0)
+						// TODO(mygo 1.0): .Width(sizeW) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						size := ui.Box().Style(s.Width(sizeW), s.NoShrink(true))
 						size.Children(func() {
 							if f.Dir {
-								kit.Muted(c, "—").FontSize(t.Rem(0.8))
+								kit.Muted("—").FontSize(t.Rem(0.8))
 							} else {
-								sizeText(c, f.Size)
+								sizeText(f.Size)
 							}
 						})
-						kit.Muted(c, o.FormatDate(f.Modified)).FontSize(t.Rem(0.8)).Width(dateW).Shrink(0).SingleLine()
+						kit.Muted(o.FormatDate(f.Modified)).FontSize(t.Rem(0.8)).Width(dateW).Shrink(0).SingleLine()
 					})
 				})
 				if row.Clicked() && !on {

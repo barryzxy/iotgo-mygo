@@ -3,11 +3,13 @@ package color
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Eyedropper picks a color from a strip under the pointer.
-func Eyedropper(c *ui.Context, label string, colors []ui.Color, value *ui.Color) ui.Element {
+func Eyedropper(label string, colors []s.Color, value *s.Color) ui.Element {
+	c := ui.Current()
 	if label == "" || len(colors) == 0 || value == nil {
 		panic("color: Eyedropper needs a label, colors and a color")
 	}
@@ -18,9 +20,11 @@ func Eyedropper(c *ui.Context, label string, colors []ui.Color, value *ui.Color)
 	if c.Direction() == ui.RightToLeft {
 		back, forth = forth, back
 	}
-	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(3)).AlignItems(ui.Center)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(3)), s.Align(s.Center))
 	return root.Children(func() {
-		strip := kit.Press(ui.ButtonBase(c).Label(label).Size(w, h).Radius(t.Radius).Border(1, t.Border).Cursor(ui.CursorCrosshair))
+		strip := kit.Press(ui.ButtonBase().Label(label).Size(w, h).Style(s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Cursor(s.CursorCrosshair)))
+		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		at := ui.Local(strip, "at", func() int { return 0 })
 		*at = min(*at, len(colors)-1)
 		switch {
@@ -44,12 +48,14 @@ func Eyedropper(c *ui.Context, label string, colors []ui.Color, value *ui.Color)
 				p.Fill(ui.Rect{X: r.X + float32(k)*cell, Y: r.Y, W: cell + 0.5, H: r.H}, col, 0)
 			}
 			if focus {
-				p.Stroke(ui.Rect{X: r.X + float32(i)*cell + 1, Y: r.Y + 1, W: cell - 2, H: r.H - 2}, t.Background, t.Radius/2, 2)
+				p.Border(ui.Rect{X: r.X + float32(i)*cell + 1, Y: r.Y + 1, W: cell - 2, H: r.H - 2}, s.Palette.Background, 2, t.Radius/2)
 			}
 		}))
-		loupe := swatch(c, colors[i], t.Space(12), t.Space(12)).Radius(999)
+		loupe := swatch(colors[i], t.Space(12), t.Space(12)).Style(s.Radius(999))
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		k := 1 + 0.1*loupe.AnimateTo("hot", unit(focus), ui.Bouncy)
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		loupe.Scale(k, k)
-		swatch(c, *value, t.Space(6), t.Space(6))
+		swatch(*value, t.Space(6), t.Space(6))
 	})
 }

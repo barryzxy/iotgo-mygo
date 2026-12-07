@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,8 @@ type Skill struct {
 type SkillTreeOptions struct{ Title, Points, Learn, Learned, Cost string }
 
 // SkillTree unlocks skills along their links; cue Success.
-func SkillTree(c *ui.Context, skills []Skill, learned *[]string, points *int, o SkillTreeOptions) ui.Element {
+func SkillTree(skills []Skill, learned *[]string, points *int, o SkillTreeOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Skills")
 	if learned == nil || points == nil || len(skills) == 0 || *points < 0 {
 		panic(fmt.Sprintf("game: SkillTree %q needs skills, learned IDs and points of at least 0", o.Title))
@@ -71,18 +73,18 @@ func SkillTree(c *ui.Context, skills []Skill, learned *[]string, points *int, o 
 	}
 	t := c.Theme()
 	node, rowH := t.Space(13), t.Space(26)
-	root := card(c).Role(ui.RoleGroup)
+	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
-		kit.CardHead(c, "git-fork", o.Title, func() {
-			tone := t.TextMuted
+		kit.CardHead("git-fork", o.Title, func() {
+			tone := style.Palette.TextMuted
 			if *points > 0 {
-				tone = t.Warning
+				tone = style.Palette.Warning
 			}
-			kit.Chip(c, fmt.Sprintf(o.Points, *points), tone)
+			kit.Chip(fmt.Sprintf(o.Points, *points), tone)
 		})
-		view := ui.ScrollHorizontal(c).FillWidth()
+		view := ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Width(style.Fill))
 		seen := view.LayoutBounds().W
-		kit.Settle(c, view, []float32{seen}, func() []float32 { return []float32{view.LayoutBounds().W} })
+		kit.Settle(view, []float32{seen}, func() []float32 { return []float32{view.LayoutBounds().W} })
 		widest := 0
 		for _, n := range rows {
 			widest = max(widest, n)
@@ -94,17 +96,19 @@ func SkillTree(c *ui.Context, skills []Skill, learned *[]string, points *int, o 
 			return w * (float32(slot[i]) + 0.5) / float32(n), t.Space(4) + float32(depth[i])*rowH + node/2
 		}
 		view.Children(func() {
-			canvas := ui.Box(c).Width(w).Height(float32(deepest+1)*rowH + t.Space(4))
+			// TODO(mygo 1.0): .Width(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Height(float32(deepest+1)*rowH + t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			canvas := ui.Box().Style(style.Width(w), style.Height(float32(deepest+1)*rowH+t.Space(4)))
 			canvas.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for i, s := range skills {
 					for _, req := range s.Requires {
 						x0, y0 := at(index[req])
 						x1, y1 := at(i)
-						ink := t.Border
+						ink := style.Palette.Border
 						if has(req) && has(s.ID) {
-							ink = t.Accent
+							ink = style.Palette.Accent
 						} else if has(req) {
-							ink = t.Accent.Alpha(0.4)
+							ink = style.Palette.Accent.Alpha(0.4)
 						}
 						var link ui.Path
 						// Links leave below the name and cost labels.
@@ -123,27 +127,37 @@ func SkillTree(c *ui.Context, skills []Skill, learned *[]string, points *int, o 
 					if learnedNow {
 						label = fmt.Sprintf(o.Learned, s.Name)
 					}
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(s.ID)
-					b := kit.Press(ui.ButtonBase(c).Label(label).Absolute().Left(x-node/2).Top(y-node/2).Size(node, node).Center().
-						Radius(999).Disabled(!can && !learnedNow))
-					ink := t.TextMuted
+					// TODO(mygo 1.0): .Left(x - node/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Top(y - node/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					b := kit.Press(ui.ButtonBase().Label(label).Style(style.Position(style.Absolute), style.Left(x-node/2), style.Top(y-node/2), style.Align(style.Center), style.Justify(style.Center), style.Radius(999)).Size(node, node).
+						Disabled(!can && !learnedNow))
+					ink := style.Palette.TextMuted
 					switch {
 					case learnedNow:
-						ink = t.Accent
+						ink = style.Palette.Accent
 					case can:
-						ink = t.Warning
+						ink = style.Palette.Warning
 					}
-					b.Background(b.AnimateColor("bg", t.SurfaceHover.Mix(t.Accent, unit(learnedNow)).Mix(t.Warning.Alpha(0.15), unit(can)), ui.Snappy))
+					b.Background(b.AnimateColor("bg", t.SurfaceHover.Mix(t.Accent, unit(learnedNow)).Mix(style.Palette.Warning.Alpha(0.15), unit(can)), ui.Snappy))
 					b.Border(t.Space(0.5), b.AnimateColor("line", t.Border.Mix(ink, unit(learnedNow || can)), ui.Snappy))
-					kit.Arrive(b, ui.Pose{Scale: 0.6, Fade: 1}, time.Duration(depth[i])*80*time.Millisecond).Children(func() {
-						g := glyph(c, s.Icon, 20)
+					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+					kit.Arrive(b, style.Transform{Scale: 0.6}, time.Duration(depth[i])*80*time.Millisecond).Children(func() {
+						g := glyph(s.Icon, 20)
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 						g.TextColor(g.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(learnedNow)).Mix(t.Warning, unit(can)), ui.Snappy))
 					})
-					ui.Column(c).Absolute().Left(x - t.Space(14)).Top(y + node/2 + t.Space(1)).Width(t.Space(28)).AlignItems(ui.Center).Children(func() {
-						ui.Text(c, s.Name).FontSize(t.Rem(0.7)).Bold().TextColor(t.Text.Mix(t.TextMuted, unit(!learnedNow && !can))).
-							FillWidth().TextAlign(ui.Center).SingleLine()
+					// TODO(mygo 1.0): .Left(x - t.Space(14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Top(y + node/2 + t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Width(t.Space(28)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(style.Position(style.Absolute), style.Left(x-t.Space(14)), style.Top(y+node/2+t.Space(1)), style.Width(t.Space(28)), style.Align(style.Center)).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.TextMuted, unit(!learnedNow && !can))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(s.Name).Style(style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold), style.TextColor(t.Text.Mix(t.TextMuted, unit(!learnedNow && !can))), style.Width(style.Fill), style.TextAlign(style.Center), style.SingleLine(true))
 						if !learnedNow {
-							kit.Muted(c, fmt.Sprintf(o.Cost, s.Cost)).FontSize(t.Rem(0.6)).Shrink(0)
+							kit.Muted(fmt.Sprintf(o.Cost, s.Cost)).FontSize(t.Rem(0.6)).Shrink(0)
 						}
 					})
 					if b.Clicked() && can {

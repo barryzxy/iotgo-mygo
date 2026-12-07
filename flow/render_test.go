@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,8 +22,8 @@ func TestDiagramHitsOnlyTheShape(t *testing.T) {
 		MustDoc()
 	var view View
 	var clicked []string
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{
 			Doc:         doc,
 			View:        &view,
 			OnNodeClick: func(n NodeRef) { clicked = append(clicked, n.ID) },
@@ -51,8 +52,8 @@ func TestDiagramStateReachesTheNode(t *testing.T) {
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").Status("amp.state").
 		MustDoc()
 	state := StateOn
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{Doc: doc, Resolver: func(tag string) (Value, bool) {
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{Doc: doc, Resolver: func(tag string) (Value, bool) {
 			return Value{State: state, Valid: true}, true
 		}})
 	}, 200, 100)
@@ -76,8 +77,8 @@ func TestDiagramZoomButtons(t *testing.T) {
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").
 		MustDoc()
 	var view View
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{
 			Doc:     doc,
 			View:    &view,
 			Options: ViewOptions{EnableZoom: true, ShowFitButton: true},
@@ -111,8 +112,8 @@ func TestDiagramZoomEases(t *testing.T) {
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").
 		MustDoc()
 	var view View
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{Doc: doc, View: &view, Options: ViewOptions{EnableZoom: true}})
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{Doc: doc, View: &view, Options: ViewOptions{EnableZoom: true}})
 	}, 400, 200)
 	tt.Frame()
 	from := view.at
@@ -144,9 +145,10 @@ func TestDiagramLampShowsTheState(t *testing.T) {
 		MustDoc()
 	state := StateOn
 	var pal Palette
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		pal = DefaultPalette(c.Theme())
-		Diagram(c, DiagramProps{Doc: doc, Resolver: func(tag string) (Value, bool) {
+		Diagram(DiagramProps{Doc: doc, Resolver: func(tag string) (Value, bool) {
 			return Value{State: state, Valid: true}, true
 		}})
 	}, 200, 100)
@@ -172,9 +174,9 @@ func TestDiagramLampShowsTheState(t *testing.T) {
 // looksLike says whether a pixel is nearer one color than another, in the
 // plain distance between their channels: enough to tell a green lamp from a
 // red one while it is half faded for a pulse.
-func looksLike(img *image.RGBA, x, y int, a, b ui.Color) bool {
+func looksLike(img *image.RGBA, x, y int, a, b s.Color) bool {
 	p := img.RGBAAt(x, y)
-	d := func(c ui.Color) int {
+	d := func(c s.Color) int {
 		dr, dg, db := int(p.R)-int(c.R), int(p.G)-int(c.G), int(p.B)-int(c.B)
 		return dr*dr + dg*dg + db*db
 	}
@@ -189,8 +191,8 @@ func TestDiagramHoverIsToldOnce(t *testing.T) {
 		MustDoc()
 	var view View
 	var seen []string
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{
 			Doc:         doc,
 			View:        &view,
 			OnNodeHover: func(n NodeRef, on bool) { seen = append(seen, n.ID+":"+yes(on)) },
@@ -259,8 +261,8 @@ func TestDiagramQualityReachesTheNode(t *testing.T) {
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").Status("amp.state").
 		MustDoc()
 	quality := QualityGood
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{Doc: doc, Resolver: func(tag string) (Value, bool) {
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{Doc: doc, Resolver: func(tag string) (Value, bool) {
 			return Value{State: StateOn, Number: 3, Valid: true, Quality: quality}, true
 		}})
 	}, 200, 100)
@@ -305,8 +307,8 @@ func TestDiagramDragPansTheCanvas(t *testing.T) {
 		Node("amp", ShapeRect).At(10, 10, 100, 80).Title("Driver").
 		MustDoc()
 	var view View
-	tt := ui.NewTester(func(c *ui.Context) {
-		Diagram(c, DiagramProps{Doc: doc, View: &view, Options: ViewOptions{EnablePan: true}})
+	tt := ui.NewTester(func() {
+		Diagram(DiagramProps{Doc: doc, View: &view, Options: ViewOptions{EnablePan: true}})
 	}, 400, 200)
 	tt.Frame()
 	// Zoomed in so there is somewhere to pan to: a fitted screen has no
@@ -353,9 +355,10 @@ func TestBracketStaysInsideItsFrame(t *testing.T) {
 		Dot("External", "lock.ext").Dot("Wind", "lock.wind").Dot("Door", "lock.door").
 		MustDoc()
 	var pal Palette
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		pal = DefaultPalette(c.Theme())
-		Diagram(c, DiagramProps{Doc: doc, Values: Snapshot{
+		Diagram(DiagramProps{Doc: doc, Values: Snapshot{
 			"lock.ext":  {State: StateOn, Valid: true},
 			"lock.wind": {State: StateWarn, Valid: true},
 			"lock.door": {State: StateOn, Valid: true},
@@ -375,7 +378,7 @@ func TestBracketStaysInsideItsFrame(t *testing.T) {
 
 // painted counts the pixels of one color in a box of the picture, which is
 // how a line drawn in the wrong place is caught without a person looking.
-func painted(img *image.RGBA, x, y, w, h int, c ui.Color) int {
+func painted(img *image.RGBA, x, y, w, h int, c s.Color) int {
 	n := 0
 	for py := y; py < y+h; py++ {
 		for px := x; px < x+w; px++ {
@@ -393,10 +396,10 @@ func painted(img *image.RGBA, x, y, w, h int, c ui.Color) int {
 // board as that blue.
 func TestPaletteSaysItsStatesAndItsBoard(t *testing.T) {
 	var pal Palette
-	tt := ui.NewTester(func(c *ui.Context) { pal = DefaultPalette(c.Theme()) }, 200, 100)
+	tt := ui.NewTester(func() { c := ui.Current(); pal = DefaultPalette(c.Theme()) }, 200, 100)
 	tt.Frame()
 
-	seen := map[ui.Color]State{}
+	seen := map[s.Color]State{}
 	for _, st := range []State{StateUnknown, StateOff, StateOn, StateWarn, StateAlarm, StateFault} {
 		c := pal.StateColor(st)
 		if prev, ok := seen[c]; ok {
@@ -407,7 +410,7 @@ func TestPaletteSaysItsStatesAndItsBoard(t *testing.T) {
 	if pal.StateColor(StateAlarm) != pal.PipeAlarm {
 		t.Error("an alarm pipe is not colored with the alarm")
 	}
-	want := ui.Hex("#0b2233")
+	want := s.Hex("#0b2233")
 	got := pal.Background(&Doc{Background: "#0b2233"})
 	if got != want {
 		t.Errorf("the screen's board came back %v, want %v", got, want)
@@ -455,10 +458,11 @@ func TestDiagramPicture(t *testing.T) {
 		"link.main": {State: StateOn, Valid: true},
 	}
 	var view View
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		pal := DefaultPalette(c.Theme())
-		pal.Grid = ui.Hex("#17364a")
-		Diagram(c, DiagramProps{
+		pal.Grid = s.Hex("#17364a")
+		Diagram(DiagramProps{
 			Doc:     doc,
 			View:    &view,
 			Values:  snap,

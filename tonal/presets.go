@@ -1,26 +1,29 @@
 // presets.go holds named seed palettes built on Scheme.
 package tonal
 
-import "github.com/egoist/mygo/ui"
+import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+	// Preset is a named seed.
+)
 
-// Preset is a named seed.
 type Preset struct {
 	Name string
-	Seed ui.Color
+	Seed s.Color
 }
 
 // presets are curated seeds readable in light and dark.
 var presets = []Preset{
-	{"indigo", ui.RGB(79, 70, 229)},
-	{"blue", ui.RGB(37, 99, 235)},
-	{"sky", ui.RGB(2, 132, 199)},
-	{"teal", ui.RGB(13, 148, 136)},
-	{"emerald", ui.RGB(5, 150, 105)},
-	{"amber", ui.RGB(217, 119, 6)},
-	{"orange", ui.RGB(234, 88, 12)},
-	{"rose", ui.RGB(225, 29, 72)},
-	{"violet", ui.RGB(124, 58, 237)},
-	{"slate", ui.RGB(71, 85, 105)},
+	{"indigo", s.RGB(79, 70, 229)},
+	{"blue", s.RGB(37, 99, 235)},
+	{"sky", s.RGB(2, 132, 199)},
+	{"teal", s.RGB(13, 148, 136)},
+	{"emerald", s.RGB(5, 150, 105)},
+	{"amber", s.RGB(217, 119, 6)},
+	{"orange", s.RGB(234, 88, 12)},
+	{"rose", s.RGB(225, 29, 72)},
+	{"violet", s.RGB(124, 58, 237)},
+	{"slate", s.RGB(71, 85, 105)},
 }
 
 // Presets returns the built-in seeds in display order.

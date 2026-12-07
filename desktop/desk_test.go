@@ -12,11 +12,12 @@ import (
 
 func TestClockItemTurnsOver(t *testing.T) {
 	var first string
-	tt := ui.NewTester(padded(func(c *ui.Context) {
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
 		if first == "" {
 			first = c.Now().Format("15:04")
 		}
-		ClockItem(c, ClockItemOptions{Format: "15:04"})
+		ClockItem(ClockItemOptions{Format: "15:04"})
 	}), 300, 200)
 	settles(t, tt)
 	if !exact(tt, first) {
@@ -31,8 +32,9 @@ func TestClockItemTurnsOver(t *testing.T) {
 func TestInspectorPaneFolds(t *testing.T) {
 	changes := 0
 	secs := []InspectorSection{{Title: "Booking", Rows: []InspectorRow{{Label: "Kiln", Value: "Kiln 2"}}}, {Title: "Firing", Rows: []InspectorRow{{Label: "Peak", Value: "2232°F"}}}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if InspectorPane(c, secs).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if InspectorPane(secs).Changed() {
 			changes++
 		}
 	}), 320, 400)
@@ -44,13 +46,13 @@ func TestInspectorPaneFolds(t *testing.T) {
 	if r, ok := tt.Find("2232°F"); (ok && r.H > 0) || changes != 1 {
 		t.Errorf("fold left %v, changes %d", r, changes)
 	}
-	panics(t, "needs rows", func(c *ui.Context) { InspectorPane(c, []InspectorSection{{Title: "A"}}) })
+	panics(t, "needs rows", func() { InspectorPane([]InspectorSection{{Title: "A"}}) })
 }
 
 func TestUnifiedToolbarActions(t *testing.T) {
 	query, changes, navs := "", 0, 0
-	tt := ui.NewTester(within(520, func(c *ui.Context) {
-		r, back, forward := UnifiedToolbar(c, "Kiln calendar", &query, UnifiedToolbarOptions{Subtitle: "Week of Oct 26"})
+	tt := ui.NewTester(within(520, func() {
+		r, back, forward := UnifiedToolbar("Kiln calendar", &query, UnifiedToolbarOptions{Subtitle: "Week of Oct 26"})
 		if r.Changed() {
 			changes++
 		}
@@ -69,13 +71,13 @@ func TestUnifiedToolbarActions(t *testing.T) {
 	if navs != 2 || changes != 1 || query != "kiln" {
 		t.Errorf("navs %d, changes %d, query %q", navs, changes, query)
 	}
-	panics(t, "a title and a query", func(c *ui.Context) { UnifiedToolbar(c, " ", new(string), UnifiedToolbarOptions{}) })
+	panics(t, "a title and a query", func() { UnifiedToolbar(" ", new(string), UnifiedToolbarOptions{}) })
 }
 
 func TestSourceListPicksByName(t *testing.T) {
 	groups := []SourceGroup{{Title: "Library", Items: []SourceItem{{Name: "Today", Icon: "sun"}, {Name: "Waitlist", Icon: "clock", Count: 5}, {Name: "Inbox", Icon: "mail"}}}}
 	current := "Inbox"
-	tt := ui.NewTester(padded(func(c *ui.Context) { SourceList(c, groups, &current) }), 300, 300)
+	tt := ui.NewTester(padded(func() { SourceList(groups, &current) }), 300, 300)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Waitlist", func() { groups[0].Items[0], groups[0].Items[1] = groups[0].Items[1], groups[0].Items[0] })
 	if current != "Inbox" {
@@ -89,16 +91,16 @@ func TestSourceListPicksByName(t *testing.T) {
 	if current != "Waitlist" {
 		t.Errorf("current %q", current)
 	}
-	panics(t, "repeated", func(c *ui.Context) {
+	panics(t, "repeated", func() {
 		s := "A"
-		SourceList(c, []SourceGroup{{Title: "X", Items: []SourceItem{{Name: "A", Icon: "sun"}}}, {Title: "Y", Items: []SourceItem{{Name: "A", Icon: "sun"}}}}, &s)
+		SourceList([]SourceGroup{{Title: "X", Items: []SourceItem{{Name: "A", Icon: "sun"}}}, {Title: "Y", Items: []SourceItem{{Name: "A", Icon: "sun"}}}}, &s)
 	})
 }
 
 func TestPreferencesSwitchesPane(t *testing.T) {
 	tabs := []PrefTab{{Name: "General", Icon: "settings-2"}, {Name: "Accounts", Icon: "user"}, {Name: "Notifications", Icon: "bell"}}
 	picked := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) { Preferences(c, tabs, &picked, func() { ui.Text(c, "pane body") }) }), 520, 400)
+	tt := ui.NewTester(padded(func() { Preferences(tabs, &picked, func() { ui.Text("pane body") }) }), 520, 400)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Notifications")
@@ -115,14 +117,14 @@ func TestPreferencesSwitchesPane(t *testing.T) {
 	if picked != 2 || n != 3 {
 		t.Errorf("picked %d, Notifications shows %d times", picked, n)
 	}
-	panics(t, "a picked one and a body", func(c *ui.Context) { Preferences(c, tabs, new(int), nil) })
+	panics(t, "a picked one and a body", func() { Preferences(tabs, new(int), nil) })
 }
 
 func TestAboutAndProgress(t *testing.T) {
 	done, closes := 12, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		About(c, "Glaze", AboutOptions{Version: "3.2.0"})
-		if _, cancel := ProgressWindow(c, "Exporting firing logs", done, 40, ProgressWindowOptions{}); cancel.Clicked() {
+	tt := ui.NewTester(padded(func() {
+		About("Glaze", AboutOptions{Version: "3.2.0"})
+		if _, cancel := ProgressWindow("Exporting firing logs", done, 40, ProgressWindowOptions{}); cancel.Clicked() {
 			closes++
 		}
 	}), 480, 800)
@@ -139,15 +141,16 @@ func TestAboutAndProgress(t *testing.T) {
 	if closes != 1 || !exact(tt, "Done") {
 		t.Errorf("closes %d, texts %q", closes, tt.Texts())
 	}
-	panics(t, "done <= total", func(c *ui.Context) { ProgressWindow(c, "Export", 5, 4, ProgressWindowOptions{}) })
-	panics(t, "app name", func(c *ui.Context) { About(c, " ", AboutOptions{}) })
+	panics(t, "done <= total", func() { ProgressWindow("Export", 5, 4, ProgressWindowOptions{}) })
+	panics(t, "app name", func() { About(" ", AboutOptions{}) })
 }
 
 func TestUpdateAndPermission(t *testing.T) {
 	access, changes := Undecided, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		UpdatePrompt(c, "Glaze", "3.3.0", []string{"Faster calendar."}, UpdatePromptOptions{})
-		if PermissionPrompt(c, "Glaze", "camera", &access, PermissionPromptOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		UpdatePrompt("Glaze", "3.3.0", []string{"Faster calendar."}, UpdatePromptOptions{})
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if PermissionPrompt("Glaze", "camera", &access, PermissionPromptOptions{}).Changed() {
 			changes++
 		}
 	}), 480, 900)
@@ -163,19 +166,21 @@ func TestUpdateAndPermission(t *testing.T) {
 	if access != Denied || changes != 2 || !exact(tt, "Access denied. Change it in Settings.") {
 		t.Errorf("access %d, changes %d, texts %q", access, changes, tt.Texts())
 	}
-	panics(t, "known answer", func(c *ui.Context) {
+	panics(t, "known answer", func() {
 		a := Access(5)
-		PermissionPrompt(c, "Glaze", "camera", &a, PermissionPromptOptions{})
+		PermissionPrompt("Glaze", "camera", &a, PermissionPromptOptions{})
 	})
 }
 
 func TestTrayMenuAndSpaces(t *testing.T) {
 	chosen, space, changes := "", 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Spaces(c, []string{"Studio", "Bookkeeping"}, &space).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Spaces([]string{"Studio", "Bookkeeping"}, &space).Changed() {
 			changes++
 		}
-		if TrayMenu(c, []TrayItem{{Label: "Open Glaze"}, {Label: "Pause sync", Icon: "pause"}}, &chosen, TrayMenuOptions{Label: "Glaze"}).Changed() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if TrayMenu([]TrayItem{{Label: "Open Glaze"}, {Label: "Pause sync", Icon: "pause"}}, &chosen, TrayMenuOptions{Label: "Glaze"}).Changed() {
 			changes++
 		}
 	}), 400, 500)
@@ -190,12 +195,12 @@ func TestTrayMenuAndSpaces(t *testing.T) {
 	if space != 1 || chosen != "Pause sync" || changes != 3 {
 		t.Errorf("space %d, chosen %q, changes %d", space, chosen, changes)
 	}
-	panics(t, "current one", func(c *ui.Context) { n := 2; Spaces(c, []string{"A"}, &n) })
+	panics(t, "current one", func() { n := 2; Spaces([]string{"A"}, &n) })
 }
 
 func TestSnapLayoutsPicks(t *testing.T) {
 	picked := Snap{Layout: -1}
-	tt := ui.NewTester(padded(func(c *ui.Context) { SnapLayouts(c, &picked, SnapLayoutsOptions{}) }), 400, 400)
+	tt := ui.NewTester(padded(func() { SnapLayouts(&picked, SnapLayoutsOptions{}) }), 400, 400)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Layout 4, area 3")
@@ -204,25 +209,25 @@ func TestSnapLayoutsPicks(t *testing.T) {
 	if picked != (Snap{3, 2}) {
 		t.Errorf("picked %v", picked)
 	}
-	panics(t, "known layout", func(c *ui.Context) { SnapLayouts(c, &Snap{0, 5}, SnapLayoutsOptions{}) })
+	panics(t, "known layout", func() { SnapLayouts(&Snap{0, 5}, SnapLayoutsOptions{}) })
 }
 
 func TestTaskManagerBusiestFirst(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		TaskManager(c, []Process{{Name: "Mail", Icon: "mail", CPU: 0.8}, {Name: "Browser", Icon: "globe", CPU: 31}}, TaskManagerOptions{})
+	tt := ui.NewTester(padded(func() {
+		TaskManager([]Process{{Name: "Mail", Icon: "mail", CPU: 0.8}, {Name: "Browser", Icon: "globe", CPU: 31}}, TaskManagerOptions{})
 	}), 480, 400)
 	settles(t, tt)
 	if b, m := rectOf(t, tt, "Browser"), rectOf(t, tt, "Mail"); b.Y > m.Y || !exact(tt, "31.0%") {
 		t.Errorf("order %v, %v; texts %q", b, m, tt.Texts())
 	}
-	panics(t, "CPU 0 to 100", func(c *ui.Context) {
-		TaskManager(c, []Process{{Name: "A", Icon: "cpu", CPU: math.NaN()}}, TaskManagerOptions{})
+	panics(t, "CPU 0 to 100", func() {
+		TaskManager([]Process{{Name: "A", Icon: "cpu", CPU: math.NaN()}}, TaskManagerOptions{})
 	})
 }
 
 func TestTerminalWindowPrompt(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		TerminalWindow(c, "zsh", []string{"$ glaze login", "Signed in"}, TerminalWindowOptions{})
+	tt := ui.NewTester(padded(func() {
+		TerminalWindow("zsh", []string{"$ glaze login", "Signed in"}, TerminalWindowOptions{})
 	}), 480, 400)
 	tt.Advance(2 * time.Second)
 	if !tt.HasText("glaze login") || !exact(tt, "Signed in") {
@@ -237,8 +242,8 @@ func TestTerminalWindowPrompt(t *testing.T) {
 
 func TestLockScreenUnlocks(t *testing.T) {
 	password, unlocked := "", false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		LockScreen(c, "Maya Chen", &password, func(s string) bool { return s == "glaze" }, &unlocked, LockScreenOptions{})
+	tt := ui.NewTester(padded(func() {
+		LockScreen("Maya Chen", &password, func(s string) bool { return s == "glaze" }, &unlocked, LockScreenOptions{})
 	}), 480, 700)
 	settles(t, tt)
 	before := baseline()
@@ -258,5 +263,5 @@ func TestLockScreenUnlocks(t *testing.T) {
 	if !unlocked || !exact(tt, "Welcome back") {
 		t.Errorf("unlocked %v, texts %q", unlocked, tt.Texts())
 	}
-	panics(t, "a check", func(c *ui.Context) { LockScreen(c, "Maya", new(string), nil, new(bool), LockScreenOptions{}) })
+	panics(t, "a check", func() { LockScreen("Maya", new(string), nil, new(bool), LockScreenOptions{}) })
 }

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,24 +18,32 @@ type BylineOptions struct {
 }
 
 // Byline is an author with the date and read time.
-func Byline(c *ui.Context, author string, photo *ui.Bitmap, date time.Time, o BylineOptions) ui.Element {
+func Byline(author string, photo *ui.Bitmap, date time.Time, o BylineOptions) ui.Element {
+	c := ui.Current()
 	o.fill()
 	if strings.TrimSpace(author) == "" || date.IsZero() || o.Minutes < 0 || o.Minutes > 600 {
 		panic(fmt.Sprintf("marketing: Byline %q needs a date and 0 to 600 minutes", author))
 	}
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center)
-	kit.Arrive(root, ui.Pose{Y: t.Space(1.5), Fade: 1}, 0).Children(func() {
-		kit.Arrive(avatar(c, author, photo, 10), ui.Pose{Scale: 0.7, Fade: 1}, 80*time.Millisecond)
-		ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-			ui.Row(c).FillWidth().MinWidth(0).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, author).FontSize(t.Rem(0.88)).Bold().Shrink(0).MaxWidth(t.Space(44)).SingleLine()
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center))
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(1.5)}, 0).Children(func() {
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(avatar(author, photo, 10), s.Transform{Scale: 0.7}, 80*time.Millisecond)
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.MinWidth(0), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .MaxWidth(t.Space(44)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(author).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(44)), s.SingleLine(true))
 				if o.Role != "" {
-					dot(c)
-					kit.Muted(c, o.Role).FontSize(t.Rem(0.78)).MinWidth(0).SingleLine()
+					dot()
+					kit.Muted(o.Role).FontSize(t.Rem(0.78)).MinWidth(0).SingleLine()
 				}
 			})
-			meta(c, Post{Date: date, Minutes: o.Minutes}, o.PostWords)
+			meta(Post{Date: date, Minutes: o.Minutes}, o.PostWords)
 		})
 	})
 	return root

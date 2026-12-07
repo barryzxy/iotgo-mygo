@@ -2,6 +2,7 @@ package layout
 
 import (
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -11,6 +12,6 @@ import (
 //
 // 它有意不加 Stack 那句尺寸动画：页面容器由父层定高（宿主一律 Grow(1)），
 // 换页时内容高低变化只会让整屏跟着抖一下，那不是这里要的效果。
-func BlockStack(c *ui.Context, content func()) ui.Element {
-	return ui.Column(c).Gap(theme.BlockGap(c)).Children(content)
+func BlockStack(content func()) ui.Element {
+	return ui.Column().Style(s.Gap(theme.BlockGap())).Children(content)
 }

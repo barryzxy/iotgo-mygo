@@ -10,8 +10,9 @@ import (
 
 func TestLikeButton(t *testing.T) {
 	liked, likes, changed := false, 4, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if LikeButton(c, &liked, &likes, LikeButtonOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if LikeButton(&liked, &likes, LikeButtonOptions{}).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -33,8 +34,9 @@ func TestLikeButton(t *testing.T) {
 
 func TestStarButton(t *testing.T) {
 	on, changed := false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if StarButton(c, &on, StarButtonOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if StarButton(&on, StarButtonOptions{}).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -46,15 +48,16 @@ func TestStarButton(t *testing.T) {
 	if !on || changed != 1 || !appended(taps, sound.Toggle) {
 		t.Errorf("on %v, changed %d", on, changed)
 	}
-	panics(t, "StarButton state", func() { ui.Render(func(c *ui.Context) { StarButton(c, nil, StarButtonOptions{}) }, 10, 10, 1) })
+	panics(t, "StarButton state", func() { ui.Render(func() { StarButton(nil, StarButtonOptions{}) }, 10, 10, 1) })
 }
 
 func TestFollowButton(t *testing.T) {
 	following, changed := false, 0
 	width := float32(0)
-	tt := ui.NewTester(func(c *ui.Context) {
-		b := FollowButton(c, &following, FollowButtonOptions{})
+	tt := ui.NewTester(func() {
+		b := FollowButton(&following, FollowButtonOptions{})
 		width = b.LayoutBounds().W
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if b.Changed() {
 			changed++
 		}
@@ -83,8 +86,9 @@ func TestFollowButton(t *testing.T) {
 
 func TestCounterButton(t *testing.T) {
 	n, changed := 2, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if CounterButton(c, "Notifications", &n).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if CounterButton("Notifications", &n).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -101,8 +105,9 @@ func TestCounterButton(t *testing.T) {
 func TestUndoButton(t *testing.T) {
 	t.Run("commit", func(t *testing.T) {
 		changed := 0
-		tt := ui.NewTester(func(c *ui.Context) {
-			if UndoButton(c, "Undo", UndoButtonOptions{Duration: 100 * time.Millisecond}).Changed() {
+		tt := ui.NewTester(func() {
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if UndoButton("Undo", UndoButtonOptions{Duration: 100 * time.Millisecond}).Changed() {
 				changed++
 			}
 		}, 300, 200)
@@ -114,11 +119,13 @@ func TestUndoButton(t *testing.T) {
 	})
 	t.Run("undo", func(t *testing.T) {
 		changed, clicks := 0, 0
-		tt := ui.NewTester(func(c *ui.Context) {
-			b := UndoButton(c, "Undo", UndoButtonOptions{Duration: 3 * time.Second})
-			if b.Clicked() {
+		tt := ui.NewTester(func() {
+			b := UndoButton("Undo", UndoButtonOptions{Duration: 3 * time.Second})
+			// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			b.OnClick(func() {
 				clicks++
-			}
+			})
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if b.Changed() {
 				changed++
 			}
@@ -136,8 +143,9 @@ func TestUndoButton(t *testing.T) {
 
 func TestUndoButtonReducedMotion(t *testing.T) {
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if UndoButton(c, "Undo", UndoButtonOptions{Duration: 100 * time.Millisecond}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if UndoButton("Undo", UndoButtonOptions{Duration: 100 * time.Millisecond}).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -158,8 +166,9 @@ func TestUndoButtonReducedMotion(t *testing.T) {
 func TestSpeedDial(t *testing.T) {
 	open, selected, changed := false, -1, 0
 	actions := []SpeedDialAction{{Label: "Edit", Icon: "pencil"}, {Label: "Share", Icon: "share-2"}}
-	tt := ui.NewTester(func(c *ui.Context) {
-		if SpeedDial(c, &open, actions, &selected, SpeedDialOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if SpeedDial(&open, actions, &selected, SpeedDialOptions{}).Changed() {
 			changed++
 		}
 	}, 300, 300)
@@ -191,8 +200,8 @@ func TestSpeedDial(t *testing.T) {
 func TestSpeedDialKeepsFocus(t *testing.T) {
 	open, selected := false, -1
 	actions := []SpeedDialAction{{Label: "Edit", Icon: "pencil"}}
-	tt := ui.NewTester(func(c *ui.Context) {
-		SpeedDial(c, &open, actions, &selected, SpeedDialOptions{})
+	tt := ui.NewTester(func() {
+		SpeedDial(&open, actions, &selected, SpeedDialOptions{})
 	}, 300, 300)
 	tt.Key(0, ui.KeyTab)
 	tt.Key(0, ui.KeyEnter)
@@ -207,8 +216,8 @@ func TestSpeedDialKeepsFocus(t *testing.T) {
 
 func TestSplitButton(t *testing.T) {
 	selected, changed, mainClicks := -1, 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		root, main := SplitButton(c, "Publish", []string{"Draft", "Schedule"}, &selected)
+	tt := ui.NewTester(func() {
+		root, main := SplitButton("Publish", []string{"Draft", "Schedule"}, &selected)
 		if root.Changed() {
 			changed++
 		}

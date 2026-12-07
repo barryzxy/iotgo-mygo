@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type FilePreviewOptions struct {
 }
 
 // FilePreview shows text, an image or details by file type.
-func FilePreview(c *ui.Context, label string, item FileItem, content string, img *ui.Bitmap, o FilePreviewOptions) ui.Element {
+func FilePreview(label string, item FileItem, content string, img *ui.Bitmap, o FilePreviewOptions) ui.Element {
+	c := ui.Current()
 	validFile("FilePreview", item)
 	if label == "" {
 		panic("files: FilePreview needs a label")
@@ -42,40 +44,50 @@ func FilePreview(c *ui.Context, label string, item FileItem, content string, img
 	if !item.Dir {
 		typeName = fmt.Sprintf(o.FileType, strings.ToUpper(strings.TrimPrefix(filepath.Ext(item.Name), ".")))
 	}
-	root := kit.Card(c).FillWidth().Clip().Role(ui.RoleGroup).Label(label)
-	kit.Arrive(root, ui.Pose{Fade: 1, Scale: 0.98}, 0)
+	root := kit.Card().FillWidth().Clip().Role(ui.RoleGroup).Label(label)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Scale: 0.98}, 0)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(2.5), t.Space(3)).
-			BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			fileTile(c, item, t.Space(8))
-			ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-				ui.Text(c, item.Name).Bold().FontSize(t.Rem(0.9)).FillWidth().SingleLine()
-				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					kit.Muted(c, typeName).FontSize(t.Rem(0.75)).Shrink(0)
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2.5), t.Space(3)), s.BorderColor(s.Palette.
+			Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
+			fileTile(item, t.Space(8))
+			ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(item.Name).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Width(s.Fill), s.SingleLine(true))
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+					kit.Muted(typeName).FontSize(t.Rem(0.75)).Shrink(0)
 					if !item.Dir {
-						kit.Muted(c, "·").FontSize(t.Rem(0.75))
-						sizeText(c, item.Size).FontSize(t.Rem(0.75))
+						kit.Muted("·").FontSize(t.Rem(0.75))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						sizeText(item.Size).Style(s.FontSize(t.Rem(0.75)))
 					}
 				})
 			})
 		})
-		body := ui.Column(c).FillWidth().Height(o.Height).Background(t.Surface).Clip()
+		// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		body := ui.Column().Style(s.Width(s.Fill), s.Height(o.Height), s.Background(s.Palette.Surface), s.Overflow(s.Clip))
 		body.Children(func() {
+			// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			switch {
 			case kind == "image":
-				ui.Image(c, img).Fill().Fit(ui.Contain)
+				ui.Image(img).Fit(ui.Contain).Style(s.Width(s.Fill), s.Height(s.Fill))
 			case kind == "file-text" || kind == "file-code":
 				if content == "" {
-					kit.Muted(c, o.Empty).Padding(t.Space(3))
+					kit.Muted(o.Empty).Padding(t.Space(3))
 					return
 				}
-				ui.Scroll(c).Fill().Padding(t.Space(2), 0).Children(func() { previewLines(c, content) })
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.ScrollView().Style(s.Width(s.Fill), s.Height(s.Fill), s.Padding(t.Space(2), 0)).Children(func() { previewLines(content) })
 			default:
-				ui.Column(c).Fill().Gap(t.Space(2)).AlignItems(ui.Center).Justify(ui.Center).Children(func() {
-					fileTile(c, item, t.Space(16))
-					ui.Text(c, item.Name).Bold()
-					kit.Muted(c, typeName).FontSize(t.Rem(0.8))
-					kit.Muted(c, o.Modified+" "+o.FormatDate(item.Modified)).FontSize(t.Rem(0.8))
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+					fileTile(item, t.Space(16))
+					ui.Text(item.Name).Style(s.FontWeight(s.Bold))
+					kit.Muted(typeName).FontSize(t.Rem(0.8))
+					kit.Muted(o.Modified + " " + o.FormatDate(item.Modified)).FontSize(t.Rem(0.8))
 				})
 			}
 		})
@@ -84,16 +96,21 @@ func FilePreview(c *ui.Context, label string, item FileItem, content string, img
 }
 
 // previewLines shows text lines numbered in a quiet gutter.
-func previewLines(c *ui.Context, content string) {
+func previewLines(content string) {
+	c := ui.Current()
 	t := c.Theme()
 	lines := strings.Split(strings.TrimSuffix(content, "\n"), "\n")
 	digits := float32(len(strconv.Itoa(len(lines))))
 	for i, line := range lines {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(i)
-		ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(0, t.Space(3)).Children(func() {
-			kit.Numeric(c, strconv.Itoa(i+1)).Font("monospace").FontSize(t.Rem(0.75)).TextColor(t.TextMuted.Alpha(0.7)).
-				Width(t.Space(2 * digits)).Shrink(0).TextAlign(ui.End)
-			ui.Text(c, strings.ReplaceAll(line, "\t", "    ")).Font("monospace").FontSize(t.Rem(0.8)).LineHeight(1.6).Grow(1).MinWidth(0).Wrap()
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(0, t.Space(3))).Children(func() {
+			kit.Numeric(strconv.Itoa(i + 1)).Font("monospace").FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted.Alpha(0.7)).
+				Width(t.Space(2 * digits)).Shrink(0).TextAlign(s.End)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(strings.ReplaceAll(line, "\t", "    ")).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.LineHeight(1.6), s.Grow(1), s.MinWidth(0))
 		})
 	}
 }

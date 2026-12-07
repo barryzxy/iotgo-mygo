@@ -10,6 +10,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/typography"
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -55,26 +56,27 @@ func validProduct(component string, p Product) {
 }
 
 // stars draws five stars, rating of them filled warm.
-func stars(c *ui.Context, rating float64, side float32) ui.Element {
+func stars(rating float64, side float32) ui.Element {
 	if !(rating >= 0 && rating <= 5) {
 		panic(fmt.Sprintf("shop: stars need a rating in [0,5], got %v", rating))
 	}
-	t := c.Theme()
+
 	gap := side * 0.15
-	box := ui.Box(c).Size(5*side+4*gap, side).Shrink(0)
+	box := ui.Box().Size(5*side+4*gap, side).Style(style.NoShrink(true))
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	fill := box.AnimateTo("rating", float32(rating), ui.Smooth)
 	return box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
-		row := func(ink ui.Color) {
+		row := func(ink style.Color) {
 			for i := range 5 {
 				var path ui.Path
 				starPath(&path, r.X+float32(i)*(side+gap)+side/2, r.Y+side/2, side/2)
 				p.FillPath(&path, ink)
 			}
 		}
-		row(t.Border)
+		row(style.Palette.Border)
 		whole := float32(int(fill))
 		w := whole*(side+gap) + (fill-whole)*side
-		p.Clip(ui.Rect{X: r.X, Y: r.Y, W: w, H: r.H}, 0, func() { row(t.Warning) })
+		p.Clip(ui.Rect{X: r.X, Y: r.Y, W: w, H: r.H}, 0, func() { row(style.Palette.Warning) })
 	}))
 }
 
@@ -97,37 +99,39 @@ func starPath(p *ui.Path, x, y, radius float32) {
 }
 
 // stepper is a minus, count, plus pill; callers play cues.
-func stepper(c *ui.Context, qty, maxQty int, less, more string) (dec, inc ui.Element) {
+func stepper(qty, maxQty int, less, more string) (dec, inc ui.Element) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).Shrink(0).AlignItems(ui.Center).Radius(999).Border(1, t.Border).Children(func() {
+	ui.Row().Style(style.NoShrink(true), style.Align(style.Center), style.Radius(999), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Children(func() {
 		side := func(name, glyph string, off bool) ui.Element {
-			b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(7), t.Space(7)).Center().Radius(999)).Disabled(off)
-			b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
-			return b.Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
+			b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(7), t.Space(7)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999))).Disabled(off)
+			b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
+			return b.Children(func() { ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 		}
 		dec = side(less, "minus", qty <= 1)
-		kit.Numeric(c, fmt.Sprint(qty)).FontSize(t.Rem(0.85)).Bold().MinWidth(t.Space(5)).TextAlign(ui.Center).
+		kit.Numeric(fmt.Sprint(qty)).FontSize(t.Rem(0.85)).Bold().MinWidth(t.Space(5)).TextAlign(style.Center).
 			ContentTransition(ui.ContentTransition{Numeric: true})
 		inc = side(more, "plus", qty >= maxQty)
 	})
 	return dec, inc
 }
 
-func money(c *ui.Context, value float64, currency string) ui.Element {
+func money(value float64, currency string) ui.Element {
 	if currency == "" || value < 0 || !finite(value) {
 		panic("shop: money needs a currency and nonnegative value")
 	}
-	return typography.Money(c, value, currency)
+	return typography.Money(value, currency)
 }
 
-func signedMoney(c *ui.Context, value float64, currency string) ui.Element {
+func signedMoney(value float64, currency string) ui.Element {
 	if currency == "" || !finite(value) {
 		panic("shop: money needs a currency and finite value")
 	}
-	return typography.Money(c, value, currency)
+	return typography.Money(value, currency)
 }
 
-func moneyText(c *ui.Context, value float64, currency string) string {
+func moneyText(value float64, currency string) string {
+	c := ui.Current()
 	if currency == "" || value < 0 || !finite(value) {
 		panic("shop: money needs a currency and nonnegative value")
 	}
@@ -135,40 +139,58 @@ func moneyText(c *ui.Context, value float64, currency string) string {
 	return currency + " " + i18n.FormatNumber(c.Region().FormatLocale(c.Locale()), value, o)
 }
 
-func addButton(c *ui.Context, label string) ui.Element {
+func addButton(label string) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Padding(t.Space(1.5), t.Space(3)).Radius(t.Radius).TextColor(t.AccentText))
+	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius), style.TextColor(style.Palette.AccentText)))
 	return b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy))
 }
 
 // radio is a ring whose dot pops in when on.
-func radio(c *ui.Context, on bool) ui.Element {
+func radio(on bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	ring := ui.Box(c).Size(t.Space(4.5), t.Space(4.5)).Shrink(0).Center().Radius(999)
+	ring := ui.Box().Size(t.Space(4.5), t.Space(4.5)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999))
+	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	ring.Border(1, ring.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
 	return ring.Children(func() {
-		dot := ui.Box(c).Size(t.Space(2.5), t.Space(2.5)).Radius(999).Background(t.Accent)
+		dot := ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(style.Radius(999), style.Background(style.Palette.Accent))
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		s := max(0, dot.AnimateTo("dot", unit(on), ui.Bouncy))
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		dot.Scale(s, s)
 	})
 }
 
 // thumb is a square product image or a package tile.
-func thumb(c *ui.Context, img *ui.Bitmap, side float32) ui.Element {
+func thumb(img *ui.Bitmap, side float32) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if img == nil {
-		return ui.Box(c).Size(side, side).Shrink(0).Center().Radius(t.Radius).Background(t.Surface).TextColor(t.TextMuted).
-			Children(func() { ui.Icon(c, icon.Must("package")).Size(theme.IconSizePx, theme.IconSizePx) })
+		return ui.Box().Size(side, side).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Surface), style.TextColor(style.Palette.TextMuted)).
+			Children(func() { ui.Icon(icon.Must("package")).Size(theme.IconSizePx, theme.IconSizePx) })
 	}
-	return ui.Image(c, img).Size(side, side).Shrink(0).Fit(ui.Cover).Radius(t.Radius)
+	return ui.Image(img).Fit(ui.Cover).Size(side, side).Style(style.NoShrink(true), style.Radius(t.Radius))
 }
 
 // checkbox is a square that fills and pops a check.
-func checkbox(c *ui.Context, on bool) ui.Element {
+func checkbox(on bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	box := ui.Box(c).Size(t.Space(4.5), t.Space(4.5)).Shrink(0).Center().Radius(t.Space(1)).TextColor(t.AccentText)
-	box.Background(box.AnimateColor("fill", t.Accent.Alpha(unit(on)), ui.Snappy))
+	// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	box := ui.Box().Size(t.Space(4.5), t.Space(4.5)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Space(1)), style.TextColor(style.Palette.AccentText))
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+	box.Background(box.AnimateColor("fill", style.Palette.Accent.Alpha(unit(on)), ui.Snappy))
+	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	box.Border(1, box.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	s := max(0, box.AnimateTo("check", unit(on), ui.Bouncy))
-	return box.Children(func() { ui.Icon(c, icon.Must("check")).Size(12, 12).Scale(s, s) })
+	return box.Children(func() {
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+		ui.Icon(icon.Must("check")).Size(12, 12).Scale(s, s)
+	})
 }

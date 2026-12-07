@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,8 @@ import (
 type LoyaltyOptions struct{ Next, NextTier, Top, Points string }
 
 // Loyalty shows points, the tier and progress to the next.
-func Loyalty(c *ui.Context, points int, tier string, next int, o LoyaltyOptions) ui.Element {
+func Loyalty(points int, tier string, next int, o LoyaltyOptions) ui.Element {
+	c := ui.Current()
 	if points < 0 || tier == "" || next < 0 {
 		panic(fmt.Sprintf("shop: Loyalty tier %q needs points and next at zero or more", tier))
 	}
@@ -25,34 +27,46 @@ func Loyalty(c *ui.Context, points int, tier string, next int, o LoyaltyOptions)
 	if next > 0 {
 		share = float64(points) / (float64(points) + float64(next))
 	}
-	root := kit.Card(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-			tile := ui.Box(c).Size(t.Space(10), t.Space(10)).Shrink(0).Center().Radius(999).Background(t.Warning.Alpha(0.15)).TextColor(t.Warning)
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
+			// TODO(mygo 1.0): .Background(s.Palette.Warning.Alpha(0.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			tile := ui.Box().Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Warning.Alpha(0.15)), s.TextColor(s.Palette.Warning))
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 			spin := tile.Keyframes("crychic.crown", []ui.Keyframe{{Value: -12}, {At: 600 * time.Millisecond, Value: 0, Ease: ui.EaseOut}})
-			tile.Children(func() { ui.Icon(c, icon.Must("crown")).Size(18, 18).Rotate(spin) })
-			ui.Text(c, tier).Bold().FontSize(t.Rem(1.05)).Grow(1).MinWidth(0).SingleLine()
-			ui.Column(c).Shrink(0).AlignItems(ui.End).Children(func() {
-				kit.Numeric(c, fmt.Sprint(points)).Bold().FontSize(t.Rem(1.4)).ContentTransition(ui.ContentTransition{Numeric: true})
-				kit.Muted(c, o.Points).FontSize(t.Rem(0.7))
+			tile.Children(func() {
+				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+				ui.Icon(icon.Must("crown")).Size(18, 18).Rotate(spin)
+			})
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(tier).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.05)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+			ui.Column().Style(s.NoShrink(true), s.Align(s.End)).Children(func() {
+				kit.Numeric(fmt.Sprint(points)).Bold().FontSize(t.Rem(1.4)).ContentTransition(ui.ContentTransition{Numeric: true})
+				kit.Muted(o.Points).FontSize(t.Rem(0.7))
 			})
 		})
-		bar := ui.Box(c).FillWidth().Height(t.Space(2)).Radius(999).Background(t.Surface)
+		// TODO(mygo 1.0): .Height(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(2)), s.Radius(999), s.Background(s.Palette.Surface))
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		fill := bar.AnimateTo("share", float32(share), ui.Smooth)
 		bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 			if fill > 0 {
-				p.Fill(ui.Rect{X: r.X, Y: r.Y, W: max(r.H, r.W*fill), H: r.H}, t.Warning, 999)
+				p.Fill(ui.Rect{X: r.X, Y: r.Y, W: max(r.H, r.W*fill), H: r.H}, s.Palette.Warning, 999)
 			}
 		}))
-		ui.Row(c).FillWidth().Gap(t.Space(2)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
 			text := o.Top
 			if next > 0 {
 				text = fmt.Sprintf(o.Next, next)
 			}
-			kit.Muted(c, text).FontSize(t.Rem(0.75)).Grow(1).MinWidth(0).Wrap()
+			kit.Muted(text).FontSize(t.Rem(0.75)).Grow(1).MinWidth(0).Wrap()
 			if o.NextTier != "" && next > 0 {
-				ui.Text(c, o.NextTier).FontSize(t.Rem(0.75)).Bold().Shrink(0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.NextTier).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true))
 			}
 		})
 	})

@@ -10,6 +10,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -25,7 +26,8 @@ type ZipListOptions struct {
 }
 
 // ZipList lists archive entries; one opens its sizes; cue Toggle.
-func ZipList(c *ui.Context, label string, entries []ZipEntry, opened *int, o ZipListOptions) ui.Element {
+func ZipList(label string, entries []ZipEntry, opened *int, o ZipListOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(entries) == 0 || opened == nil || *opened < -1 || *opened >= len(entries) {
 		panic(fmt.Sprintf("files: ZipList %q needs entries and an open index or -1", label))
 	}
@@ -44,45 +46,57 @@ func ZipList(c *ui.Context, label string, entries []ZipEntry, opened *int, o Zip
 	def(&o.Compressed, "Compressed")
 	def(&o.Original, "Original")
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleList).Label(label)
+	root := kit.Card().FillWidth().Role(ui.RoleList).Label(label)
 	root.Children(func() {
-		kit.CardHead(c, "archive", label, func() {
-			sizeText(c, packed).FontSize(t.Rem(0.75))
-			kit.Chip(c, ratio(total, packed), t.Success)
+		kit.CardHead("archive", label, func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			sizeText(packed).Style(s.FontSize(t.Rem(0.75)))
+			kit.Chip(ratio(total, packed), s.Palette.Success)
 		})
-		ui.Column(c).FillWidth().Padding(t.Space(1)).Children(func() {
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1))).Children(func() {
 			for i, e := range entries {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(e.Name)
 				on := i == *opened
-				col := ui.Column(c).FillWidth()
-				kit.Stagger(c, root, col, i).Children(func() {
-					row := kit.Press(ui.ButtonBase(c).Label(e.Name).FillWidth().AlignItems(ui.Stretch).Padding(t.Space(1.25), t.Space(2)).
-						Radius(t.Radius).Expanded(on))
-					row.Background(row.AnimateColor("bg", t.SurfaceHover.Alpha(unit(row.Hovered())).Mix(t.Accent.Alpha(0.1), unit(on)), ui.Snappy))
+				col := ui.Column().Style(s.Width(s.Fill))
+				kit.Stagger(root, col, i).Children(func() {
+					// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					row := kit.Press(ui.ButtonBase().Label(e.Name).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.25), t.Space(2)), s.Radius(t.Radius)).Expanded(on))
+					row.Background(row.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(row.Hovered())).Mix(s.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
 					row.Children(func() {
-						ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-							ch := ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
+						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+							ch := ui.Icon(icon.Must("chevron-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
+							// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+							// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 							ch.Rotate(90 * ch.AnimateTo("turn", unit(on), ui.Snappy))
-							fileTile(c, FileItem{Name: e.Name}, t.Space(6))
-							ui.Text(c, e.Name).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
-							sizeText(c, e.Size)
+							fileTile(FileItem{Name: e.Name}, t.Space(6))
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(e.Name).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+							sizeText(e.Size)
 						})
 					})
-					layout.Collapse(c, on, func() {
-						ui.Column(c).FillWidth().Gap(t.Space(1.5)).Padding(t.Space(1.5), t.Space(3), t.Space(2), t.Space(12)).Children(func() {
-							detail := func(name string, bytes int64, share float64, ink ui.Color) {
-								ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-									kit.Muted(c, name).FontSize(t.Rem(0.75)).Width(t.Space(20)).Shrink(0)
-									ui.Box(c).Grow(1).Children(func() { progressBar(c, share, ink) })
-									sizeText(c, bytes).FontSize(t.Rem(0.75)).Width(t.Space(14)).Shrink(0)
+					layout.Collapse(on, func() {
+						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Padding(t.Space(1.5), t.Space(3), t.Space(2), t.Space(12))).Children(func() {
+							detail := func(name string, bytes int64, share float64, ink s.Color) {
+								// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+									kit.Muted(name).FontSize(t.Rem(0.75)).Width(t.Space(20)).Shrink(0)
+									ui.Box().Style(s.Grow(1)).Children(func() { progressBar(share, ink) })
+									// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+									// TODO(mygo 1.0): .Width(t.Space(14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+									sizeText(bytes).Style(s.FontSize(t.Rem(0.75)), s.Width(t.Space(14)), s.NoShrink(true))
 								})
 							}
 							share := 0.0
 							if e.Size > 0 {
 								share = min(1, float64(e.Compressed)/float64(e.Size))
 							}
-							detail(o.Original, e.Size, 1, t.Border)
-							detail(o.Compressed, e.Compressed, share, t.Success)
+							detail(o.Original, e.Size, 1, s.Palette.Border)
+							detail(o.Compressed, e.Compressed, share, s.Palette.Success)
 						})
 					})
 					if row.Clicked() {

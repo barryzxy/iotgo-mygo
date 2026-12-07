@@ -5,17 +5,19 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // MailLabel is one colored mail label.
 type MailLabel struct {
 	ID, Name string
-	Color    ui.Color
+	Color    s.Color
 }
 
 // MailLabels toggles colored labels; cue Toggle.
-func MailLabels(c *ui.Context, labels []MailLabel, selected *map[string]bool) ui.Element {
+func MailLabels(labels []MailLabel, selected *map[string]bool) ui.Element {
+	c := ui.Current()
 	if len(labels) == 0 || selected == nil || *selected == nil {
 		panic("mail: MailLabels needs labels and state")
 	}
@@ -28,25 +30,34 @@ func MailLabels(c *ui.Context, labels []MailLabel, selected *map[string]bool) ui
 	}
 	unique("MailLabels", ids)
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Wrap().Gap(t.Space(1.5)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5))).Role(ui.RoleGroup)
 	room := root.LayoutBounds().W
-	kit.Settle(c, root, []float32{room}, func() []float32 { return []float32{root.LayoutBounds().W} })
+	kit.Settle(root, []float32{room}, func() []float32 { return []float32{root.LayoutBounds().W} })
 	// Padding, dot, check and gaps around the name.
 	text := max(0, room-t.Space(10)-14)
 	root.Children(func() {
 		for i, label := range labels {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(label.ID)
 			on := (*selected)[label.ID]
-			chip := kit.Press(ui.ButtonBase(c).Label(label.Name).Padding(t.Space(1), t.Space(2.5)).Radius(999).Shrink(0).Checked(on))
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			chip := kit.Press(ui.ButtonBase().Label(label.Name).Style(s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999), s.NoShrink(true)).Checked(on))
 			chip.Background(chip.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(chip.Hovered())).Mix(label.Color.Alpha(0.14), unit(on)), ui.Snappy))
 			chip.Border(1, chip.AnimateColor("line", t.Border.Mix(label.Color, unit(on)), ui.Snappy))
-			kit.Stagger(c, root, chip, i).Children(func() {
-				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					ui.Box(c).Size(t.Space(2), t.Space(2)).Shrink(0).Radius(999).Background(label.Color)
-					ui.Text(c, label.Name).FontSize(t.Rem(0.8)).Shrink(0).MaxWidth(text).SingleLine()
+			kit.Stagger(root, chip, i).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+					// TODO(mygo 1.0): .Background(label.Color) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Box().Size(t.Space(2), t.Space(2)).Style(s.NoShrink(true), s.Radius(999), s.Background(label.Color))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .MaxWidth(text) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(label.Name).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true), s.MaxWidth(text), s.SingleLine(true))
 					c.Key(on)
 					if on {
-						kit.Arrive(glyph(c, "check", 12).TextColor(label.Color), ui.Pose{Scale: 0.4, Fade: 1}, 0)
+						// TODO(mygo 1.0): .TextColor(label.Color) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+						kit.Arrive(glyph("check", 12).Style(s.TextColor(label.Color)), s.Transform{Scale: 0.4}, 0)
 					}
 				})
 			})

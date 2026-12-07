@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,8 @@ type Team struct {
 type ScoreboardOptions struct{ Period, Add, Point string }
 
 // Scoreboard shows two scores that roll and bump; cue Pop.
-func Scoreboard(c *ui.Context, teams *[2]Team, o ScoreboardOptions) ui.Element {
+func Scoreboard(teams *[2]Team, o ScoreboardOptions) ui.Element {
+	c := ui.Current()
 	if teams == nil {
 		panic("game: Scoreboard needs two teams")
 	}
@@ -37,29 +39,41 @@ func Scoreboard(c *ui.Context, teams *[2]Team, o ScoreboardOptions) ui.Element {
 	def(&o.Add, "Add a point to %s")
 	def(&o.Point, "+1")
 	t := c.Theme()
-	root := card(c).Row().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(5), t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(style.Direction(style.Horizontal), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(5), t.Space(4))).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	bumps := ui.Local(root, "bumps", func() [2]time.Time { return [2]time.Time{} })
 	now := c.Now()
 	root.Children(func() {
 		side := func(i int) {
 			tm := teams[i]
 			lead := tm.Score > teams[1-i].Score
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(tm.Name)
-			ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-				display.Avatar(c, tm.Name, nil).Size(t.Space(10), t.Space(10))
-				ui.Text(c, tm.Name).FontSize(t.Rem(0.85)).Bold().MaxWidth(t.Space(36)).SingleLine()
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+				display.Avatar(tm.Name, nil).Size(t.Space(10), t.Space(10))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .MaxWidth(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(tm.Name).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.MaxWidth(t.Space(36)), style.SingleLine(true))
 				fresh := now.Sub(bumps[i]) < 120*time.Millisecond
 				if fresh {
+					// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 					c.After(120*time.Millisecond - now.Sub(bumps[i]))
 				}
-				n := kit.Numeric(c, fmt.Sprint(tm.Score)).FontSize(t.Rem(2.6)).Bold().FillWidth().MinWidth(0).TextAlign(ui.Center).SingleLine().
+				n := kit.Numeric(fmt.Sprint(tm.Score)).FontSize(t.Rem(2.6)).Bold().FillWidth().MinWidth(0).TextAlign(style.Center).SingleLine().
 					ContentTransition(ui.ContentTransition{Numeric: true})
 				s := n.AnimateTo("bump", 1+0.25*unit(fresh), ui.Bouncy)
 				n.Scale(s, s).TextColor(n.AnimateColor("ink", t.Text.Mix(t.Accent, unit(lead)), ui.Snappy))
-				b := kit.Press(ui.ButtonBase(c).Label(fmt.Sprintf(o.Add, tm.Name)).Padding(t.Space(1), t.Space(3.5)).
-					Radius(999).Border(1, t.Border).Shrink(0).Disabled(tm.Score == math.MaxInt))
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Add, tm.Name)).Style(style.Padding(t.Space(1), t.Space(3.5)), style.Radius(999), style.BorderWidth(1), style.BorderColor(style.Palette.
+					Border), style.NoShrink(true)).Disabled(tm.Score == math.MaxInt))
 				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
-				b.Children(func() { ui.Text(c, o.Point).FontSize(t.Rem(0.8)).Bold().Shrink(0) })
+				b.Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(o.Point).Style(style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold), style.NoShrink(true))
+				})
 				if b.Clicked() && tm.Score < math.MaxInt {
 					teams[i].Score++
 					bumps[i] = now
@@ -70,10 +84,11 @@ func Scoreboard(c *ui.Context, teams *[2]Team, o ScoreboardOptions) ui.Element {
 			})
 		}
 		side(0)
-		ui.Column(c).Shrink(0).Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
-			ui.Box(c).Size(t.Space(4), t.Space(0.75)).Radius(999).Background(t.TextMuted)
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.NoShrink(true), style.Gap(t.Space(1)), style.Align(style.Center)).Children(func() {
+			ui.Box().Size(t.Space(4), t.Space(0.75)).Style(style.Radius(999), style.Background(style.Palette.TextMuted))
 			if o.Period != "" {
-				kit.Chip(c, o.Period, t.Accent)
+				kit.Chip(o.Period, style.Palette.Accent)
 			}
 		})
 		side(1)

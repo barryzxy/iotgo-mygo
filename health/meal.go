@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -24,7 +25,8 @@ type MealOptions struct {
 }
 
 // Meal shows a meal with its photo, energy and nutrients.
-func Meal(c *ui.Context, d Dish, o MealOptions) ui.Element {
+func Meal(d Dish, o MealOptions) ui.Element {
+	c := ui.Current()
 	if strings.TrimSpace(d.Name) == "" || d.Calories < 0 || d.Calories > 1e5 || d.Protein < 0 || d.Carbs < 0 || d.Fat < 0 ||
 		d.Protein > 1e4 || d.Carbs > 1e4 || d.Fat > 1e4 {
 		panic(fmt.Sprintf("health: Meal %q needs a name and nutrients of 0 or more", d.Name))
@@ -35,49 +37,64 @@ func Meal(c *ui.Context, d Dish, o MealOptions) ui.Element {
 		def(&o.Names[i], n)
 	}
 	t := c.Theme()
-	inks := [3]ui.Color{t.Accent, t.Warning, t.Danger.Mix(t.Warning, 0.4)}
+	inks := [3]s.Color{s.Palette.Accent, s.Palette.Warning, t.Danger.Mix(t.Warning, 0.4)}
 	grams := [3]int{d.Protein, d.Carbs, d.Fat}
-	root := card(c).Clip().Role(ui.RoleGroup)
+	root := card().Style(s.Overflow(s.Clip)).Role(ui.RoleGroup)
 	root.Children(func() {
-		band := ui.Box(c).FillWidth().Height(t.Space(30)).Clip().Background(t.Warning.Alpha(0.14))
+		// TODO(mygo 1.0): .Height(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(s.Palette.Warning.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		band := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(30)), s.Overflow(s.Clip), s.Background(s.Palette.Warning.Alpha(0.14)))
 		band.Children(func() {
 			if d.Photo != nil {
-				ui.Image(c, d.Photo).Fill().Fit(ui.Cover)
+				ui.Image(d.Photo).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 			} else {
-				ui.Box(c).Fill().Center().TextColor(t.Warning).Children(func() { glyph(c, "utensils", 36) })
+				ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.TextColor(s.Palette.Warning)).Children(func() { glyph("utensils", 36) })
 			}
 			if d.Kind != "" {
-				ui.Box(c).Absolute().Left(t.Space(3)).Top(t.Space(3)).Children(func() { kit.Chip(c, d.Kind, t.Warning) })
+				// TODO(mygo 1.0): .Left(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Top(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Style(s.Position(s.Absolute), s.Left(t.Space(3)), s.Top(t.Space(3))).Children(func() { kit.Chip(d.Kind, s.Palette.Warning) })
 			}
 		})
-		ui.Column(c).FillWidth().Gap(t.Space(2.5)).Padding(t.Space(3.5)).Children(func() {
-			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-				ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-					ui.Text(c, d.Name).FontSize(t.Rem(0.95)).Bold().FillWidth().Wrap()
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Padding(t.Space(3.5))).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(d.Name).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.Width(s.Fill))
 					if d.At != "" {
-						kit.Muted(c, d.At).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+						kit.Muted(d.At).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
 					}
 				})
-				ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Shrink(0).TextColor(t.Danger).Children(func() {
-					glyph(c, "flame", 14)
-					kit.Numeric(c, fmt.Sprintf(o.Kcal, number(c, d.Calories))).FontSize(t.Rem(0.85)).Bold().Shrink(0)
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.NoShrink(true), s.TextColor(s.Palette.Danger)).Children(func() {
+					glyph("flame", 14)
+					kit.Numeric(fmt.Sprintf(o.Kcal, number(d.Calories))).FontSize(t.Rem(0.85)).Bold().Shrink(0)
 				})
 			})
-			chips := ui.Row(c).FillWidth().Gap(t.Space(2))
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			chips := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 			chips.Children(func() {
 				for i, g := range grams {
-					cell := ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(0.5)).Padding(t.Space(2)).Radius(t.Radius).
-						Background(inks[i].Alpha(0.1))
-					kit.Stagger(c, chips, cell, i).Children(func() {
-						kit.Numeric(c, fmt.Sprintf(o.Grams, g)).FontSize(t.Rem(0.9)).Bold().TextColor(inks[i]).FillWidth().MinWidth(0).SingleLine()
-						kit.Muted(c, o.Names[i]).FontSize(t.Rem(0.66)).FillWidth().MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Background(inks[i].Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					cell := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(0.5)), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(inks[i].Alpha(0.1)))
+					kit.Stagger(chips, cell, i).Children(func() {
+						kit.Numeric(fmt.Sprintf(o.Grams, g)).FontSize(t.Rem(0.9)).Bold().TextColor(inks[i]).FillWidth().MinWidth(0).SingleLine()
+						kit.Muted(o.Names[i]).FontSize(t.Rem(0.66)).FillWidth().MinWidth(0).SingleLine()
 					})
 				}
 			})
 			for _, it := range d.Items {
-				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-					ui.Box(c).Size(t.Space(1.25), t.Space(1.25)).Shrink(0).Radius(999).Background(t.TextMuted)
-					ui.Text(c, it).FontSize(t.Rem(0.78)).Grow(1).MinWidth(0).Wrap()
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+					ui.Box().Size(t.Space(1.25), t.Space(1.25)).Style(s.NoShrink(true), s.Radius(999), s.Background(s.Palette.TextMuted))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(it).Style(s.FontSize(t.Rem(0.78)), s.Grow(1), s.MinWidth(0))
 				})
 			}
 		})

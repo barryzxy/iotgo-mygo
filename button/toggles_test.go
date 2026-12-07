@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,16 +16,16 @@ func TestBinaryIconButtons(t *testing.T) {
 		loops bool
 		build func(*ui.Context, *bool) ui.Element
 	}{
-		{"ThemeToggle", "Toggle theme", false, func(c *ui.Context, on *bool) ui.Element { return ThemeToggle(c, on, ThemeToggleOptions{}) }},
-		{"VoiceButton", "Voice", true, func(c *ui.Context, on *bool) ui.Element { return VoiceButton(c, on, VoiceButtonOptions{}) }},
-		{"PlayButton", "Play", false, func(c *ui.Context, on *bool) ui.Element { return PlayButton(c, on, PlayButtonOptions{}) }},
-		{"ExpandButton", "Expand", false, func(c *ui.Context, on *bool) ui.Element { return ExpandButton(c, on, ExpandButtonOptions{}) }},
+		{"ThemeToggle", "Toggle theme", false, func(on *bool) ui.Element { return ThemeToggle(on, ThemeToggleOptions{}) }},
+		{"VoiceButton", "Voice", true, func(on *bool) ui.Element { return VoiceButton(on, VoiceButtonOptions{}) }},
+		{"PlayButton", "Play", false, func(on *bool) ui.Element { return PlayButton(on, PlayButtonOptions{}) }},
+		{"ExpandButton", "Expand", false, func(on *bool) ui.Element { return ExpandButton(on, ExpandButtonOptions{}) }},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			on, changed := false, 0
-			tt := ui.NewTester(func(c *ui.Context) {
-				if tc.build(c, &on).Changed() {
+			tt := ui.NewTester(func() {
+				if tc.build(&on).Changed() {
 					changed++
 				}
 			}, 300, 200)
@@ -55,8 +56,9 @@ func TestBinaryIconButtons(t *testing.T) {
 
 func TestSortButton(t *testing.T) {
 	direction, changed := SortNone, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if SortButton(c, "Sort", &direction).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if SortButton("Sort", &direction).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -74,17 +76,18 @@ func TestSortButton(t *testing.T) {
 		t.Errorf("changed %d, cues %v", changed, sound.Recent())
 	}
 	panics(t, "SortButton direction", func() {
-		ui.Render(func(c *ui.Context) { d := SortDirection(9); SortButton(c, "Sort", &d) }, 10, 10, 1)
+		ui.Render(func() { d := SortDirection(9); SortButton("Sort", &d) }, 10, 10, 1)
 	})
 }
 
 func TestRefreshButton(t *testing.T) {
 	refreshing, clicks := false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if RefreshButton(c, "Refresh", refreshing).Clicked() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): this handler changes clicks, refreshing, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		RefreshButton("Refresh", refreshing).OnClick(func() {
 			clicks++
 			refreshing = true
-		}
+		})
 	}, 300, 200)
 	before := baseline()
 	if err := tt.Click("Refresh"); err != nil {
@@ -103,8 +106,9 @@ func TestRefreshButton(t *testing.T) {
 
 func TestShortcutButton(t *testing.T) {
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if ShortcutButton(c, "Command", "mod+k", ShortcutButtonOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ShortcutButton("Command", "mod+k", ShortcutButtonOptions{}).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -117,15 +121,16 @@ func TestShortcutButton(t *testing.T) {
 		t.Errorf("changed %d, cues %v", changed, sound.Recent())
 	}
 	panics(t, "ShortcutButton keys", func() {
-		ui.Render(func(c *ui.Context) { ShortcutButton(c, "Command", "", ShortcutButtonOptions{}) }, 10, 10, 1)
+		ui.Render(func() { ShortcutButton("Command", "", ShortcutButtonOptions{}) }, 10, 10, 1)
 	})
 }
 
 func TestShortcutButtonDisabledAncestor(t *testing.T) {
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Disabled(true).Children(func() {
-			if ShortcutButton(c, "Command", "mod+k", ShortcutButtonOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		ui.Column().Disabled(true).Children(func() {
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if ShortcutButton("Command", "mod+k", ShortcutButtonOptions{}).Changed() {
 				changed++
 			}
 		})
@@ -139,10 +144,11 @@ func TestShortcutButtonDisabledAncestor(t *testing.T) {
 
 func TestSlideConfirmCatchSpring(t *testing.T) {
 	changed := 0
-	var accent ui.Color
-	tt := ui.NewTester(func(c *ui.Context) {
-		accent = c.Theme().Accent
-		if SlideConfirm(c, "Slide to confirm", SlideConfirmOptions{}).Changed() {
+	var accent s.Color
+	tt := ui.NewTester(func() {
+		accent = s.Palette.Accent
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if SlideConfirm("Slide to confirm", SlideConfirmOptions{}).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -177,12 +183,13 @@ func TestSlideConfirmCatchSpring(t *testing.T) {
 
 func TestShortcutButtonNested(t *testing.T) {
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Children(func() {
-			if ShortcutButton(c, "Command", "mod+k", ShortcutButtonOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		ui.Column().Children(func() {
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if ShortcutButton("Command", "mod+k", ShortcutButtonOptions{}).Changed() {
 				changed++
 			}
-			ui.Button(c, "Focus").AutoFocus()
+			ui.Button("Focus").AutoFocus()
 		})
 	}, 300, 200)
 	before := baseline()
@@ -194,8 +201,9 @@ func TestShortcutButtonNested(t *testing.T) {
 
 func TestShortcutButtonDisabled(t *testing.T) {
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		b := ShortcutButton(c, "Command", "mod+k", ShortcutButtonOptions{Disabled: true})
+	tt := ui.NewTester(func() {
+		b := ShortcutButton("Command", "mod+k", ShortcutButtonOptions{Disabled: true})
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if b.Changed() {
 			changed++
 		}
@@ -211,9 +219,10 @@ func TestShortcutButtonDisabled(t *testing.T) {
 // 贴在左上角；而本件独有的那一半——听键——不能因为换了画法就丢掉。
 func TestShortcutButtonBareKey(t *testing.T) {
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(30, 30).Children(func() {
-			if ShortcutButton(c, "Reset", "f5", ShortcutButtonOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(30, 30)).Children(func() {
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if ShortcutButton("Reset", "f5", ShortcutButtonOptions{}).Changed() {
 				changed++
 			}
 		})
@@ -240,8 +249,9 @@ func TestShortcutButtonBareKey(t *testing.T) {
 func TestSlideConfirm(t *testing.T) {
 	t.Run("short drag", func(t *testing.T) {
 		changed := 0
-		tt := ui.NewTester(func(c *ui.Context) {
-			if SlideConfirm(c, "Slide to confirm", SlideConfirmOptions{}).Changed() {
+		tt := ui.NewTester(func() {
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if SlideConfirm("Slide to confirm", SlideConfirmOptions{}).Changed() {
 				changed++
 			}
 		}, 300, 200)
@@ -256,8 +266,9 @@ func TestSlideConfirm(t *testing.T) {
 	})
 	t.Run("short fling", func(t *testing.T) {
 		changed := 0
-		tt := ui.NewTester(func(c *ui.Context) {
-			if SlideConfirm(c, "Slide to confirm", SlideConfirmOptions{}).Changed() {
+		tt := ui.NewTester(func() {
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if SlideConfirm("Slide to confirm", SlideConfirmOptions{}).Changed() {
 				changed++
 			}
 		}, 300, 200)
@@ -273,8 +284,9 @@ func TestSlideConfirm(t *testing.T) {
 	})
 	t.Run("full drag", func(t *testing.T) {
 		changed := 0
-		tt := ui.NewTester(func(c *ui.Context) {
-			if SlideConfirm(c, "Slide to confirm", SlideConfirmOptions{}).Changed() {
+		tt := ui.NewTester(func() {
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if SlideConfirm("Slide to confirm", SlideConfirmOptions{}).Changed() {
 				changed++
 			}
 		}, 300, 200)

@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,8 @@ type WatchItem struct {
 type WatchlistOptions struct{ Title string }
 
 // Watchlist lists symbols with sparklines and change; cue Select.
-func Watchlist(c *ui.Context, items []WatchItem, currency string, selected *int, o WatchlistOptions) ui.Element {
+func Watchlist(items []WatchItem, currency string, selected *int, o WatchlistOptions) ui.Element {
+	c := ui.Current()
 	if len(items) == 0 || currency == "" || selected == nil || *selected < -1 || *selected >= len(items) {
 		panic("finance: Watchlist needs items, a currency and a selection or -1")
 	}
@@ -33,30 +35,39 @@ func Watchlist(c *ui.Context, items []WatchItem, currency string, selected *int,
 	}
 	def(&o.Title, "Watchlist")
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		kit.CardHead(c, "activity", o.Title, func() { kit.Chip(c, fmt.Sprint(len(items)), t.TextMuted) })
-		list := ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(t.Space(1.5)).FocusGroup(ui.Vertical)
+		kit.CardHead("activity", o.Title, func() { kit.Chip(fmt.Sprint(len(items)), s.Palette.TextMuted) })
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5))).FocusGroup(ui.Vertical)
 		list.Children(func() {
 			for i, item := range items {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(item.Symbol)
 				on := i == *selected
-				row := kit.Press(ui.ButtonBase(c).Label(item.Symbol).Row().FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).
-					Padding(t.Space(2)).Radius(t.Radius).Checked(on))
-				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())).Mix(t.Accent.Alpha(0.1), unit(on)), ui.Snappy))
-				kit.Stagger(c, list, row, i).Children(func() {
-					symbolTile(c, item.Symbol)
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-						ui.Text(c, item.Symbol).Bold().FontSize(t.Rem(0.9)).FillWidth().SingleLine()
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := kit.Press(ui.ButtonBase().Label(item.Symbol).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius)).Checked(on))
+				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())).Mix(s.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
+				kit.Stagger(list, row, i).Children(func() {
+					symbolTile(item.Symbol)
+					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(item.Symbol).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Width(s.Fill), s.SingleLine(true))
 						if item.Name != "" {
-							kit.Muted(c, item.Name).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+							kit.Muted(item.Name).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
 						}
 					})
-					sparkline(c, item.Points, changeInk(t, item.Change))
-					ui.Column(c).Shrink(0).Gap(t.Space(1)).AlignItems(ui.End).Children(func() {
-						money(c, item.Price, currency).Bold().FontSize(t.Rem(0.85))
-						changePill(c, item.Change)
+					sparkline(item.Points, changeInk(t, item.Change))
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.NoShrink(true), s.Gap(t.Space(1)), s.Align(s.End)).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						money(item.Price, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)))
+						changePill(item.Change)
 					})
 				})
 				if row.Clicked() && !on {
@@ -72,7 +83,8 @@ func Watchlist(c *ui.Context, items []WatchItem, currency string, selected *int,
 }
 
 // sparkline draws points as a line over a faint area.
-func sparkline(c *ui.Context, points []float64, ink ui.Color) ui.Element {
+func sparkline(points []float64, ink s.Color) ui.Element {
+	c := ui.Current()
 	lo, hi := points[0], points[0]
 	for _, point := range points {
 		if !finite(point) {
@@ -85,7 +97,8 @@ func sparkline(c *ui.Context, points []float64, ink ui.Color) ui.Element {
 		panic("finance: sparkline range overflows")
 	}
 	t := c.Theme()
-	box := ui.Box(c).Size(t.Space(18), t.Space(8)).Shrink(0)
+	box := ui.Box().Size(t.Space(18), t.Space(8)).Style(s.NoShrink(true))
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	draw := box.Keyframes("crychic.draw", []ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 	return box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 		var line, area ui.Path

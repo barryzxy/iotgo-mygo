@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type RangeSliderOptions struct {
 }
 
 // RangeSlider is two knobs with rolling values above.
-func RangeSlider(c *ui.Context, label string, low, high *float64, lo, hi, step float64, o RangeSliderOptions) ui.Element {
+func RangeSlider(label string, low, high *float64, lo, hi, step float64, o RangeSliderOptions) ui.Element {
+	c := ui.Current()
 	if low == nil || high == nil || !(step > 0) {
 		panic("choice: " + who("RangeSlider", label) + " needs both values and a step")
 	}
@@ -28,14 +30,16 @@ func RangeSlider(c *ui.Context, label string, low, high *float64, lo, hi, step f
 		o.Format = "%.0f"
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	return root.Children(func() {
-		ui.Row(c).Children(func() {
-			kit.Numeric(c, fmt.Sprintf(o.Format, *low)).TextColor(t.TextMuted)
-			ui.Spacer(c)
-			kit.Numeric(c, fmt.Sprintf(o.Format, *high)).TextColor(t.TextMuted)
+		ui.Row().Children(func() {
+			kit.Numeric(fmt.Sprintf(o.Format, *low)).TextColor(s.Palette.TextMuted)
+			ui.Spacer()
+			kit.Numeric(fmt.Sprintf(o.Format, *high)).TextColor(s.Palette.TextMuted)
 		})
-		if kit.Changed(ui.RangeSlider(c, low, high, lo, reach(lo, hi, step), step).Label(label).FillWidth(), sound.Tick) {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if kit.Changed(ui.RangeSlider(low, high, lo, reach(lo, hi, step), step).Label(label).Style(s.Width(s.Fill)), sound.Tick) {
 			root.SetChanged()
 			kit.Log("RangeSlider", "changed", "low", *low, "high", *high)
 		}

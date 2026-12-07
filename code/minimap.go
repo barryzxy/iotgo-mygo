@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,11 +23,12 @@ const mapCols = 80
 // mapRun is one colored token of a minimap line.
 type mapRun struct {
 	line, col, n int
-	ink          ui.Color
+	ink          style.Color
 }
 
 // Minimap draws a file's tokens small under a viewport box.
-func Minimap(c *ui.Context, label, lang, code string, visible int, at *int, o MinimapOptions) ui.Element {
+func Minimap(label, lang, code string, visible int, at *int, o MinimapOptions) ui.Element {
+	c := ui.Current()
 	lines := linesOf(code)
 	n := len(lines)
 	if label == "" || code == "" || visible < 1 || visible > n || at == nil || *at < 0 || *at > n-visible {
@@ -34,16 +36,20 @@ func Minimap(c *ui.Context, label, lang, code string, visible int, at *int, o Mi
 	}
 	t := c.Theme()
 	size("Minimap", &o.Height, t.Space(60))
-	root := kit.Press(ui.ButtonBase(c).Label(label).Width(t.Space(24)).Height(o.Height).Radius(t.Radius).Clip().
-		Background(t.Surface).Border(1, t.Border).Role(ui.RoleSlider).Range(0, float64(n-visible), float64(*at)))
+	// TODO(mygo 1.0): .Width(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Press(ui.ButtonBase().Label(label).Style(style.Width(t.Space(24)), style.Height(o.Height), style.Radius(t.Radius), style.Overflow(style.Clip), style.Background(style.Palette.
+		Surface), style.BorderWidth(1), style.BorderColor(style.Palette.
+		Border)).Role(ui.RoleSlider).Range(0, float64(n-visible), float64(*at)))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	height := ui.Local(root, "height", func() float32 { return o.Height })
 	pressY := ui.Local(root, "pressY", func() float32 { return -1 })
 	dragOffset := ui.Local(root, "dragOffset", func() float32 { return 0 })
-	kit.Settle(c, root, []float32{*height}, func() []float32 { return []float32{root.LayoutBounds().H} })
+	kit.Settle(root, []float32{*height}, func() []float32 { return []float32{root.LayoutBounds().H} })
 	if got := root.LayoutBounds().H; got > 0 {
 		*height = got
 	}
-	runs := mapRuns(c, lang, lines)
+	runs := mapRuns(lang, lines)
 	frac := root.AnimateTo("at", float32(*at)/float32(n), ui.Snappy)
 	span := float32(visible) / float32(n)
 	root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
@@ -57,8 +63,8 @@ func Minimap(c *ui.Context, label, lang, code string, visible int, at *int, o Mi
 			}
 		}
 		box := ui.Rect{X: r.X, Y: r.Y + r.H*frac, W: r.W, H: max(r.H*span, t.Space(2))}
-		p.Fill(box, t.Accent.Alpha(0.14), 0)
-		p.Stroke(box, t.Accent.Alpha(0.5), 0, 1)
+		p.Fill(box, style.Palette.Accent.Alpha(0.14), 0)
+		p.Border(box, style.Palette.Accent.Alpha(0.5), 1, 0)
 	}))
 	root.HandleInput(func(ev ui.InputEvent) bool {
 		if ev.Kind == ui.InputPointerDown && ev.Button == 0 {
@@ -112,8 +118,8 @@ func Minimap(c *ui.Context, label, lang, code string, visible int, at *int, o Mi
 }
 
 // mapRuns cuts highlighted lines into colored non-blank runs.
-func mapRuns(c *ui.Context, lang string, lines []string) []mapRun {
-	h := newHighlighter(c, lang)
+func mapRuns(lang string, lines []string) []mapRun {
+	h := newHighlighter(lang)
 	state := uint64(0)
 	var out []mapRun
 	for i, line := range lines {

@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,8 @@ type Badge struct {
 }
 
 // ProfileBadges shows badges earned by a profile.
-func ProfileBadges(c *ui.Context, badges []Badge) ui.Element {
+func ProfileBadges(badges []Badge) ui.Element {
+	c := ui.Current()
 	if len(badges) == 0 {
 		panic("social: ProfileBadges needs badges")
 	}
@@ -26,21 +28,30 @@ func ProfileBadges(c *ui.Context, badges []Badge) ui.Element {
 	}
 	unique("ProfileBadges", ids)
 	t := c.Theme()
-	inks := []ui.Color{t.Accent, t.Warning, t.Success, t.Danger}
-	root := ui.Grid(c).Columns(3).FillWidth().Gap(t.Space(2)).Role(ui.RoleGroup)
+	inks := []s.Color{s.Palette.Accent, s.Palette.Warning, s.Palette.Success, s.Palette.Danger}
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Box().Style(s.Columns(s.Repeat(3, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleGroup)
 	root.Children(func() {
 		for i, badge := range badges {
 			ink := inks[i%len(inks)]
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(badge.ID)
-			tile := ui.Column(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(3), t.Space(2)).Radius(t.Radius).
-				Border(1, t.Border).Background(t.Background).MinWidth(0)
-			kit.Stagger(c, root, tile, i).Children(func() {
-				medal := ui.Box(c).Size(t.Space(11), t.Space(11)).Shrink(0).Center().Radius(999).Background(ink.Alpha(0.14)).TextColor(ink).
-					Border(1, ink.Alpha(0.35))
-				kit.Arrive(medal, ui.Pose{Scale: 0.5, Rotate: -20, Fade: 1}, 0).Children(func() { glyph(c, badge.Icon, 20) })
-				ui.Text(c, badge.Name).FontSize(t.Rem(0.78)).Bold().FillWidth().MinWidth(0).SingleLine().TextAlign(ui.Center)
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			tile := ui.Column().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(3), t.Space(2)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
+				Border), s.Background(s.Palette.
+				Background), s.MinWidth(0))
+			kit.Stagger(root, tile, i).Children(func() {
+				// TODO(mygo 1.0): .Background(ink.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Border(ink.Alpha(0.35)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				medal := ui.Box().Size(t.Space(11), t.Space(11)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.14)), s.TextColor(ink), s.BorderWidth(1), s.BorderColor(ink.Alpha(0.35)))
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(medal, s.Transform{Scale: 0.5, Rotate: -20}, 0).Children(func() { glyph(badge.Icon, 20) })
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(badge.Name).Style(s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true), s.TextAlign(s.Center))
 				if badge.Detail != "" {
-					kit.Muted(c, badge.Detail).FontSize(t.Rem(0.68)).FillWidth().MinWidth(0).SingleLine().TextAlign(ui.Center)
+					kit.Muted(badge.Detail).FontSize(t.Rem(0.68)).FillWidth().MinWidth(0).SingleLine().TextAlign(s.Center)
 				}
 			})
 		}

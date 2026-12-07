@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type BottomSheetOptions struct {
 }
 
 // BottomSheet is dragged between snap heights, or down to close.
-func BottomSheet(c *ui.Context, title string, open *bool, snap *int, o BottomSheetOptions, content func()) ui.Element {
+func BottomSheet(title string, open *bool, snap *int, o BottomSheetOptions, content func()) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	hs := o.Heights
 	if hs == nil {
@@ -32,7 +34,8 @@ func BottomSheet(c *ui.Context, title string, open *bool, snap *int, o BottomShe
 		}
 	}
 	top := hs[len(hs)-1]
-	root := ui.Box(c)
+	root := ui.Box()
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	drag := ui.Local(root, "drag", func() ui.Point { return ui.Point{Y: top - hs[*snap]} })
 	last := ui.Local(root, "snap", func() int { return *snap })
 	if *snap != *last || !*open {
@@ -59,24 +62,34 @@ func BottomSheet(c *ui.Context, title string, open *bool, snap *int, o BottomShe
 		sound.Play(sound.Swipe)
 		kit.Log("BottomSheet", "snapped", "index", to)
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if *open {
-		ui.Overlay(c, func() {
-			back := ui.Column(c).Absolute().Left(0).Top(0).Right(0).Bottom(0).Justify(ui.End).Modal()
-			kit.Arrive(back.Background(kit.Shade(0.3)), ui.Pose{Fade: 1}, 0)
+		ui.Overlay(func() {
+			back := ui.Column().Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Right(0), s.Bottom(0), s.Justify(s.End)).Modal()
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			kit.Arrive(back.Background(kit.Shade(0.3)), s.Transform{}, 0)
 			back.Children(func() {
-				sheet := ui.Column(c).FillWidth().Height(top).Padding(theme.InsetSection.Pad(c)).Gap(t.Space(3)).
-					Radius(t.Radius*2).Background(t.Background).Shadow(0, -4, 24, 0, kit.Shade(0.2)).Role(ui.RoleDialog).Label(title).
+				// TODO(mygo 1.0): .Height(top) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(theme.InsetSection.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				sheet := ui.Column().Style(s.Width(s.Fill), s.Height(top), s.Padding(theme.InsetSection.Pad()), s.Gap(t.Space(3)), s.Radius(t.Radius*2), s.Background(s.Palette.
+					Background), s.Shadow(s.BoxShadow{X: 0, Y: -4, Blur: 24, Spread: 0, Color: kit.Shade(0.2)})).Role(ui.RoleDialog).Label(title).
 					Draggable(drag, ui.DraggableOptions{Axis: ui.Vertical, Snap: nearest, Animation: ui.Snappy, Bounds: &ui.Rect{H: top}})
-				kit.Arrive(sheet, ui.Pose{Y: top}, 0).Children(func() {
-					grip := kit.Press(ui.ButtonBase(c).Label(title).FillWidth().Center().Padding(t.Space(1)))
-					grip.Children(func() { ui.Box(c).Size(t.Space(10), t.Space(1)).Radius(999).Background(t.Border) })
+				kit.Arrive(sheet, s.Transform{Y: top}, 0).Children(func() {
+					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					grip := kit.Press(ui.ButtonBase().Label(title).Style(s.Width(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Padding(t.Space(1))))
+					grip.Children(func() {
+						ui.Box().Size(t.Space(10), t.Space(1)).Style(s.Radius(999), s.Background(s.Palette.Border))
+					})
 					switch {
 					case grip.Shortcut(0, ui.KeyUp) && *snap < len(hs)-1:
 						settle(*snap + 1)
 					case grip.Shortcut(0, ui.KeyDown) && *snap > 0:
 						settle(*snap - 1)
 					}
-					ui.Text(c, title).Bold().FontSize(t.Rem(1.1))
+					// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)))
 					content()
 				})
 				if kit.Resting(sheet) && drag.Y != top-hs[*snap] {
@@ -91,6 +104,7 @@ func BottomSheet(c *ui.Context, title string, open *bool, snap *int, o BottomShe
 						}
 					}
 				}
+				// TODO(mygo 1.0): PressedOutside() is gone: run the code in .OnPressOutside(func() { … })
 				if sheet.PressedOutside() || back.OverlayShortcut(0, ui.KeyEscape) {
 					shut()
 				}

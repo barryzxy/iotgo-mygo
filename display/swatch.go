@@ -4,11 +4,13 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Swatch is a color sample with its hex value.
-func Swatch(c *ui.Context, color ui.Color) ui.Element {
+func Swatch(color s.Color) ui.Element {
+	c := ui.Current()
 	if color.A == 0 {
 		panic("display: Swatch needs a color")
 	}
@@ -17,9 +19,12 @@ func Swatch(c *ui.Context, color ui.Color) ui.Element {
 		label = fmt.Sprintf("#%02X%02X%02X%02X", color.R, color.G, color.B, color.A)
 	}
 	t := c.Theme()
-	return ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-		box := ui.Box(c).Size(t.Space(8), t.Space(8)).Radius(t.Radius).Border(1, t.Border)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+		box := ui.Box().Size(t.Space(8), t.Space(8)).Style(s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		box.Background(box.AnimateColor("color", color, ui.Snappy))
-		kit.Muted(c, label).Font("monospace").FontSize(t.Rem(0.85))
+		kit.Muted(label).Font("monospace").FontSize(t.Rem(0.85))
 	})
 }

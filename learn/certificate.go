@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type Award struct {
 type CertificateOptions struct{ Title, Awarded, For, Date, Signed, Number string }
 
 // Certificate shows a completion certificate with a seal.
-func Certificate(c *ui.Context, a Award, o CertificateOptions) ui.Element {
+func Certificate(a Award, o CertificateOptions) ui.Element {
+	c := ui.Current()
 	if strings.TrimSpace(a.Name) == "" || strings.TrimSpace(a.Course) == "" || strings.TrimSpace(a.Issuer) == "" || a.Date.IsZero() {
 		panic(fmt.Sprintf("learn: Certificate %q needs a name, course, issuer and date", a.Course))
 	}
@@ -30,28 +32,48 @@ func Certificate(c *ui.Context, a Award, o CertificateOptions) ui.Element {
 	def(&o.Signed, "Signed")
 	def(&o.Number, "No. %s")
 	t := c.Theme()
-	root := card(c).Padding(t.Space(2)).Role(ui.RoleGroup).Label(o.Title)
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Padding(t.Space(2))).Role(ui.RoleGroup).Label(o.Title)
 	root.Children(func() {
-		frame := ui.Column(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(5), t.Space(4)).Radius(t.Radius).
-			Border(1, t.Warning.Alpha(0.5)).Background(t.Warning.Alpha(0.04))
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Border(s.Palette.Warning.Alpha(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(s.Palette.Warning.Alpha(0.04)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		frame := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(5), t.Space(4)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
+			Warning.Alpha(0.5)), s.Background(s.Palette.
+			Warning.Alpha(0.04)))
 		frame.Children(func() {
-			seal := ui.Box(c).Size(t.Space(14), t.Space(14)).Shrink(0).Center().Radius(999).Background(t.Warning.Alpha(0.16)).
-				Border(t.Space(0.5), t.Warning.Alpha(0.6)).TextColor(t.Warning)
-			kit.Arrive(seal, ui.Pose{Scale: 0.4, Rotate: -45, Fade: 1}, 200*time.Millisecond).Children(func() { glyph(c, "award", 28) })
-			ui.Text(c, strings.ToUpper(o.Title)).FontSize(t.Rem(0.72)).Bold().TextColor(t.Warning.Mix(t.Text, 0.4)).
-				FillWidth().TextAlign(ui.Center).Wrap()
-			kit.Muted(c, o.Awarded).FontSize(t.Rem(0.76)).FillWidth().TextAlign(ui.Center).Wrap()
-			name := ui.Text(c, a.Name).Font("serif").FontSize(t.Rem(1.6)).Bold().FillWidth().TextAlign(ui.Center).Wrap()
-			kit.Arrive(name, ui.Pose{Y: t.Space(1.5), Fade: 1}, 350*time.Millisecond)
-			ui.Box(c).Width(t.Space(24)).Height(1).Background(t.Warning.Alpha(0.5))
-			kit.Muted(c, o.For).FontSize(t.Rem(0.76)).FillWidth().TextAlign(ui.Center).Wrap()
-			ui.Text(c, a.Course).FontSize(t.Rem(1)).Bold().FillWidth().TextAlign(ui.Center).Wrap()
-			ui.Row(c).FillWidth().Gap(t.Space(4)).AlignItems(ui.End).Padding(t.Space(3), 0, 0, 0).Children(func() {
+			// TODO(mygo 1.0): .Background(s.Palette.Warning.Alpha(0.16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Border(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			seal := ui.Box().Size(t.Space(14), t.Space(14)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Warning.Alpha(0.16)), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.
+				Warning.Alpha(0.6)), s.TextColor(s.Palette.
+				Warning))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(seal, s.Transform{Scale: 0.4, Rotate: -45}, 200*time.Millisecond).Children(func() { glyph("award", 28) })
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(t.Warning.Mix(t.Text, 0.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(strings.ToUpper(o.Title)).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.TextColor(t.Warning.Mix(t.Text, 0.4)), s.Width(s.Fill), s.TextAlign(s.Center))
+			kit.Muted(o.Awarded).FontSize(t.Rem(0.76)).FillWidth().TextAlign(s.Center).Wrap()
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			name := ui.Text(a.Name).Style(s.Font("serif"), s.FontSize(t.Rem(1.6)), s.FontWeight(s.Bold), s.Width(s.Fill), s.TextAlign(s.Center))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(name, s.Transform{Y: t.Space(1.5)}, 350*time.Millisecond)
+			// TODO(mygo 1.0): .Width(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Background(s.Palette.Warning.Alpha(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Style(s.Width(t.Space(24)), s.Height(1), s.Background(s.Palette.Warning.Alpha(0.5)))
+			kit.Muted(o.For).FontSize(t.Rem(0.76)).FillWidth().TextAlign(s.Center).Wrap()
+			// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(a.Course).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.Width(s.Fill), s.TextAlign(s.Center))
+			// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(4)), s.Align(s.End), s.Padding(t.Space(3), 0, 0, 0)).Children(func() {
 				side := func(top, under string) {
-					ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
-						ui.Text(c, top).FontSize(t.Rem(0.8)).Bold().FillWidth().MinWidth(0).TextAlign(ui.Center).SingleLine()
-						ui.Box(c).FillWidth().Height(1).Background(t.Border)
-						kit.Muted(c, under).FontSize(t.Rem(0.66)).FillWidth().MinWidth(0).TextAlign(ui.Center).SingleLine()
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(top).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
+						ui.Box().Style(s.Width(s.Fill), s.Height(1), s.Background(s.Palette.Border))
+						kit.Muted(under).FontSize(t.Rem(0.66)).FillWidth().MinWidth(0).TextAlign(s.Center).SingleLine()
 					})
 				}
 				side(a.Date.Format(o.Date), a.Issuer)
@@ -60,8 +82,8 @@ func Certificate(c *ui.Context, a Award, o CertificateOptions) ui.Element {
 				}
 			})
 			if a.ID != "" {
-				kit.Muted(c, fmt.Sprintf(o.Number, a.ID)).Font("monospace").FontSize(t.Rem(0.62)).FillWidth().MinWidth(0).
-					TextAlign(ui.Center).SingleLine()
+				kit.Muted(fmt.Sprintf(o.Number, a.ID)).Font("monospace").FontSize(t.Rem(0.62)).FillWidth().MinWidth(0).
+					TextAlign(s.Center).SingleLine()
 			}
 		})
 	})

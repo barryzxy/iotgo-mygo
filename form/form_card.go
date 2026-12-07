@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,25 +15,31 @@ type FormCardOptions struct {
 }
 
 // FormCard holds titled fields on a card; it rises in.
-func FormCard(c *ui.Context, title string, o FormCardOptions, content func()) (root, submit, cancel ui.Element) {
+func FormCard(title string, o FormCardOptions, content func()) (root, submit, cancel ui.Element) {
+	c := ui.Current()
 	if title == "" || content == nil {
 		panic("form: FormCard needs a title and content")
 	}
 	def(&o.Submit, "Save")
 	def(&o.Cancel, "Cancel")
 	t := c.Theme()
-	root = kit.Arrive(kit.Card(c).FillWidth().Gap(t.Space(4)).Padding(theme.InsetSection.Pad(c)), ui.Pose{Y: t.Space(3), Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	root = kit.Arrive(kit.Card().FillWidth().Gap(t.Space(4)).Padding(theme.InsetSection.Pad()), s.Transform{Y: t.Space(3)}, 0)
 	root.Children(func() {
-		ui.Column(c).Gap(t.Space(1)).Children(func() {
-			ui.Text(c, title).Bold().FontSize(t.Rem(1.25))
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Gap(t.Space(1))).Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.25)))
 			if o.Description != "" {
-				kit.Muted(c, o.Description)
+				kit.Muted(o.Description)
 			}
 		})
-		ui.Column(c).FillWidth().Gap(t.Space(4)).Children(content)
-		ui.Row(c).FillWidth().Justify(ui.End).Gap(t.Space(2)).Children(func() {
-			cancel = button.Ghost(c, o.Cancel)
-			submit = button.Solid(c, o.Submit)
+		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4))).Children(content)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Justify(s.End), s.Gap(t.Space(2))).Children(func() {
+			cancel = button.Ghost(o.Cancel)
+			submit = button.Solid(o.Submit)
 		})
 	})
 	return root, submit, cancel

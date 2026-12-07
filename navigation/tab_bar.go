@@ -56,6 +56,7 @@ type TabItem struct {
 	NoClose bool
 }
 
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // TabBarOptions tune a TabBar; zero values are the plain bar.
 type TabBarOptions struct {
 	// Label is the tablist's accessible name; blank leaves it unnamed.
@@ -109,8 +110,8 @@ type TabBarOptions struct {
 }
 
 // TabBar draws tabs over *selected; panel is the strip.
-func TabBar(c *ui.Context, selected *int, items []TabItem, o TabBarOptions) (root, panel ui.Element) {
-	res := drawTabs(c, selected, barItems(items), barConfig(o))
+func TabBar(selected *int, items []TabItem, o TabBarOptions) (root, panel ui.Element) {
+	res := drawTabs(selected, barItems(items), barConfig(o))
 	if res.changed && o.Changed != nil {
 		o.Changed(*selected)
 	}

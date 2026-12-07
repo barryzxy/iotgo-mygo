@@ -10,6 +10,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/input"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -25,7 +26,8 @@ type BranchPickerOptions struct {
 }
 
 // BranchPicker lists branches to search and pick; cue Select.
-func BranchPicker(c *ui.Context, label string, branches []Branch, current *int, query *string, o BranchPickerOptions) (root, field ui.Element) {
+func BranchPicker(label string, branches []Branch, current *int, query *string, o BranchPickerOptions) (root, field ui.Element) {
+	c := ui.Current()
 	if label == "" || len(branches) == 0 || current == nil || query == nil || *current < 0 || *current >= len(branches) {
 		panic(fmt.Sprintf("code: BranchPicker %q needs branches and bound values", label))
 	}
@@ -40,45 +42,50 @@ func BranchPicker(c *ui.Context, label string, branches []Branch, current *int, 
 	def(&o.Empty, "No branches match")
 	def(&o.Current, "current")
 	t := c.Theme()
-	root = kit.Card(c).FillWidth().Role(ui.RoleGroup).Label(label)
+	root = kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Padding(t.Space(2)).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			field = input.SearchField(c, query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Grow(1)
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Padding(t.Space(2)), s.BorderColor(s.Palette.Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
+			field = input.SearchField(query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Grow(1)
 		})
 		if field.Changed() {
 			root.SetChanged()
 		}
 		q := strings.TrimSpace(*query)
 		hits := 0
-		ui.Column(c).FillWidth().Padding(t.Space(1)).FocusGroup(ui.Vertical).Role(ui.RoleList).Children(func() {
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1))).FocusGroup(ui.Vertical).Role(ui.RoleList).Children(func() {
 			for i, b := range branches {
 				lo, hi := kit.IndexFold(b.Name, q)
 				if q != "" && lo < 0 {
 					continue
 				}
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(b.Name)
 				on := i == *current
-				row := kit.Press(ui.ButtonBase(c).Label(b.Name).FillWidth().AlignItems(ui.Stretch).Padding(t.Space(1.25), t.Space(2)).
-					Radius(t.Radius).Checked(on))
-				kit.Stagger(c, root, row, hits)
+				// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := kit.Press(ui.ButtonBase().Label(b.Name).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.25), t.Space(2)), s.Radius(t.Radius)).Checked(on))
+				kit.Stagger(root, row, hits)
 				hits++
-				row.Background(row.AnimateColor("bg", t.SurfaceHover.Alpha(unit(row.Hovered())).Mix(t.Accent.Alpha(0.12), unit(on)), ui.Snappy))
+				row.Background(row.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(row.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
 				row.Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-						ink := t.TextMuted
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+						ink := s.Palette.TextMuted
 						if on {
-							ink = t.Accent
+							ink = s.Palette.Accent
 						}
-						ui.Icon(c, icon.Must("git-branch")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(ink)
-						ui.RichText(c, kit.Marked(t, b.Name, lo, hi)...).Font("monospace").FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
+						ui.Icon(icon.Must("git-branch")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true), s.TextColor(ink))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Spans(kit.Marked(t, b.Name, lo, hi)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 						if b.Ahead > 0 {
-							kit.Numeric(c, "↑"+strconv.Itoa(b.Ahead)).FontSize(t.Rem(0.7)).TextColor(t.Success).Shrink(0)
+							kit.Numeric("↑" + strconv.Itoa(b.Ahead)).FontSize(t.Rem(0.7)).TextColor(s.Palette.Success).Shrink(0)
 						}
 						if b.Behind > 0 {
-							kit.Numeric(c, "↓"+strconv.Itoa(b.Behind)).FontSize(t.Rem(0.7)).TextColor(t.Warning).Shrink(0)
+							kit.Numeric("↓" + strconv.Itoa(b.Behind)).FontSize(t.Rem(0.7)).TextColor(s.Palette.Warning).Shrink(0)
 						}
 						if on {
-							kit.Chip(c, o.Current, t.Accent)
+							kit.Chip(o.Current, s.Palette.Accent)
 						}
 					})
 				})
@@ -90,9 +97,12 @@ func BranchPicker(c *ui.Context, label string, branches []Branch, current *int, 
 				}
 			}
 			if hits == 0 {
-				ui.Column(c.Key("empty")).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(4)).Transition(kit.Enter).Children(func() {
-					ui.Icon(c, icon.Must("search-x")).Size(20, 20).TextColor(t.TextMuted)
-					kit.Muted(c, o.Empty).FontSize(t.Rem(0.85))
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				ui.Column().Key("empty").Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(4))).Transition(kit.Enter).Children(func() {
+					ui.Icon(icon.Must("search-x")).Size(20, 20).Style(s.TextColor(s.Palette.TextMuted))
+					kit.Muted(o.Empty).FontSize(t.Rem(0.85))
 				})
 			}
 		})

@@ -11,8 +11,8 @@ import (
 func TestCartDrawer(t *testing.T) {
 	checkout := false
 	items := []CartItem{{Product: testProduct(), Quantity: 2}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		CartDrawer(c, items, "USD", &checkout, CartDrawerOptions{})
+	tt := ui.NewTester(padded(func() {
+		CartDrawer(items, "USD", &checkout, CartDrawerOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("USD 160.00") {
@@ -29,7 +29,7 @@ func TestCartDrawer(t *testing.T) {
 func TestCartRow(t *testing.T) {
 	item := CartItem{Product: testProduct(), Quantity: 1}
 	removed := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { CartRow(c, &item, "USD", &removed, CartRowOptions{}) }), 600, 220)
+	tt := ui.NewTester(padded(func() { CartRow(&item, "USD", &removed, CartRowOptions{}) }), 600, 220)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Increase")
@@ -46,12 +46,14 @@ func TestCartRow(t *testing.T) {
 func TestCartRowCollapse(t *testing.T) {
 	item := CartItem{Product: testProduct(), Quantity: 1}
 	removed := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
 		if !removed {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key("row")
-			CartRow(c, &item, "USD", &removed, CartRowOptions{})
+			CartRow(&item, "USD", &removed, CartRowOptions{})
 		}
-		ui.Text(c, "after")
+		ui.Text("after")
 	}), 600, 250)
 	settles(t, tt)
 	before, ok := tt.Find("after")
@@ -72,11 +74,13 @@ func TestCartRowCallerKeys(t *testing.T) {
 	first := CartItem{Product: testProduct(), Quantity: 1}
 	second := CartItem{Product: testProduct(), Quantity: 2}
 	removed := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("first")
-		CartRow(c, &first, "USD", &removed, CartRowOptions{})
+		CartRow(&first, "USD", &removed, CartRowOptions{})
 		c.Key("second")
-		CartRow(c, &second, "USD", &removed, CartRowOptions{})
+		CartRow(&second, "USD", &removed, CartRowOptions{})
 	}), 600, 350)
 	settles(t, tt)
 	if !tt.HasText("Desk lamp") {
@@ -86,7 +90,7 @@ func TestCartRowCallerKeys(t *testing.T) {
 
 func TestCheckoutSteps(t *testing.T) {
 	current := Cart
-	tt := ui.NewTester(padded(func(c *ui.Context) { CheckoutSteps(c, &current, CheckoutStepsOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { CheckoutSteps(&current, CheckoutStepsOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Payment")
@@ -98,7 +102,7 @@ func TestCheckoutSteps(t *testing.T) {
 
 func TestOrderSummary(t *testing.T) {
 	lines := []SummaryLine{{Label: "Subtotal", Amount: 100}, {Label: "Discount", Amount: -10}, {Label: "Tax", Amount: 5}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { OrderSummary(c, lines, "USD", OrderSummaryOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { OrderSummary(lines, "USD", OrderSummaryOptions{}) }), 500, 250)
 	settles(t, tt)
 	if !tt.HasText("USD 95.00") || !tt.HasText("USD -10.00") {
 		t.Errorf("texts %q", tt.Texts())
@@ -107,8 +111,8 @@ func TestOrderSummary(t *testing.T) {
 
 func TestCoupon(t *testing.T) {
 	code, applied := "SAVE", ""
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Coupon(c, &code, []string{"SAVE"}, &applied, CouponOptions{})
+	tt := ui.NewTester(padded(func() {
+		Coupon(&code, []string{"SAVE"}, &applied, CouponOptions{})
 	}), 500, 220)
 	settles(t, tt)
 	before := baseline()
@@ -126,8 +130,8 @@ func TestCoupon(t *testing.T) {
 
 func TestCouponEdit(t *testing.T) {
 	code, applied, changed := "", "", 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, _ := Coupon(c, &code, []string{"SAVE"}, &applied, CouponOptions{})
+	tt := ui.NewTester(padded(func() {
+		root, _ := Coupon(&code, []string{"SAVE"}, &applied, CouponOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -145,8 +149,8 @@ func TestVariants(t *testing.T) {
 	colors := []VariantStock{{Name: "Red", Stock: 2}, {Name: "Blue", Stock: 0}}
 	sizes := []VariantStock{{Name: "M", Stock: 3}}
 	color, size := -1, -1
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Variants(c, colors, sizes, &color, &size, VariantsOptions{})
+	tt := ui.NewTester(padded(func() {
+		Variants(colors, sizes, &color, &size, VariantsOptions{})
 	}), 500, 250)
 	settles(t, tt)
 	before := baseline()
@@ -160,7 +164,7 @@ func TestVariants(t *testing.T) {
 
 func TestStock(t *testing.T) {
 	for count, want := range map[int]string{0: "Out of stock", 2: "Low stock", 8: "In stock"} {
-		tt := ui.NewTester(padded(func(c *ui.Context) { Stock(c, count, StockOptions{}) }), 250, 120)
+		tt := ui.NewTester(padded(func() { Stock(count, StockOptions{}) }), 250, 120)
 		settles(t, tt)
 		if !tt.HasText(want) {
 			t.Errorf("count %d texts %q", count, tt.Texts())

@@ -7,11 +7,13 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // FileTags toggles colored file tags, checked when on; cue Toggle.
-func FileTags(c *ui.Context, label string, tags []string, selected *[]bool) ui.Element {
+func FileTags(label string, tags []string, selected *[]bool) ui.Element {
+	c := ui.Current()
 	if label == "" || len(tags) == 0 || selected == nil || len(*selected) != len(tags) {
 		panic(fmt.Sprintf("files: FileTags %q needs tags and one flag each", label))
 	}
@@ -23,26 +25,36 @@ func FileTags(c *ui.Context, label string, tags []string, selected *[]bool) ui.E
 		seen[tag] = true
 	}
 	t := c.Theme()
-	inks := []ui.Color{t.Accent, t.Success, t.Warning, t.Danger, t.TextMuted}
-	root := ui.Row(c).FillWidth().Wrap().Gap(t.Space(1.5)).FocusGroup(ui.Horizontal).Role(ui.RoleGroup).Label(label)
+	inks := []s.Color{s.Palette.Accent, s.Palette.Success, s.Palette.Warning, s.Palette.Danger, s.Palette.TextMuted}
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5))).FocusGroup(ui.Horizontal).Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
 		for i, tag := range tags {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(tag)
 			ink := inks[i%len(inks)]
 			on := (*selected)[i]
-			b := kit.Press(ui.ButtonBase(c).Label(tag).Tooltip(tag).Padding(t.Space(1), t.Space(2.5), t.Space(1), t.Space(2)).Radius(999).Checked(on))
-			kit.Stagger(c, root, b, i)
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(tag).Tooltip(tag).Style(s.Padding(t.Space(1), t.Space(2.5), t.Space(1), t.Space(2)), s.Radius(999)).Checked(on))
+			kit.Stagger(root, b, i)
 			b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.14), unit(on)), ui.Snappy))
 			b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(on)), ui.Snappy))
 			k := b.AnimateTo("on", unit(on), ui.Bouncy)
 			b.Children(func() {
-				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					ui.Grid(c).Columns(1).Size(t.Space(3.5), t.Space(3.5)).Center().Children(func() {
-						dot := ui.Box(c).ColumnStart(1).RowStart(1).Size(t.Space(2.5), t.Space(2.5)).Radius(999).Background(ink)
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+					ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Align(s.Center), s.Justify(s.Center)).Size(t.Space(3.5), t.Space(3.5)).Children(func() {
+						// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						dot := ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.Radius(999), s.Background(ink)).Size(t.Space(2.5), t.Space(2.5))
+						// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 						dot.Scale(1-k, 1-k)
-						ui.Icon(c, icon.Must("check")).ColumnStart(1).RowStart(1).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(ink).Scale(k, k).Opacity(min(1, k))
+						// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Opacity(min(1, k)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Icon(icon.Must("check")).Style(s.ColumnStart(1), s.RowStart(1), s.TextColor(ink), s.Opacity(min(1, k))).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Scale(k, k)
 					})
-					ui.Text(c, tag).FontSize(t.Rem(0.8)).Bold().Shrink(0).MaxWidth(t.Space(40)).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .MaxWidth(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(tag).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(40)), s.SingleLine(true))
 				})
 			})
 			if b.Clicked() {

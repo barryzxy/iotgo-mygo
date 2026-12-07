@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type SystemPromptOptions struct {
 }
 
 // SystemPrompt is an editor with a token count.
-func SystemPrompt(c *ui.Context, label string, text *string, o SystemPromptOptions) ui.Element {
+func SystemPrompt(label string, text *string, o SystemPromptOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || text == nil {
 		panic(fmt.Sprintf("agent: SystemPrompt %q needs a label and text", label))
 	}
@@ -23,23 +25,29 @@ func SystemPrompt(c *ui.Context, label string, text *string, o SystemPromptOptio
 	def(&o.Tokens, "≈ %d tokens")
 	def(&o.Hint, "Sent before every message")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Radius(t.Radius).Background(t.Background).Clip().Role(ui.RoleGroup).Label(label)
+	root := ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius), s.Background(s.Palette.Background), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(label)
 	var in ui.Element
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Background(t.Surface).
-			BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			tile(c, "square-terminal", t.Accent, t.Space(7))
-			ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-				ui.Text(c, label).Bold().SingleLine()
-				kit.Muted(c, o.Hint).FontSize(t.Rem(0.75)).SingleLine()
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Background(s.Palette.Surface), s.BorderColor(s.Palette.
+			Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
+			tile("square-terminal", s.Palette.Accent, t.Space(7))
+			ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+				ui.Text(label).Style(s.FontWeight(s.Bold), s.SingleLine(true))
+				kit.Muted(o.Hint).FontSize(t.Rem(0.75)).SingleLine()
 			})
 			tokens := (utf8.RuneCountInString(*text) + 3) / 4
-			kit.Numeric(c, fmt.Sprintf(o.Tokens, tokens)).FontSize(t.Rem(0.75)).Bold().TextColor(t.Accent).
-				Padding(t.Space(0.5), t.Space(2)).Radius(999).Background(t.Accent.Alpha(0.12)).ContentTransition(ui.ContentTransition{})
+			kit.Numeric(fmt.Sprintf(o.Tokens, tokens)).FontSize(t.Rem(0.75)).Bold().TextColor(s.Palette.Accent).
+				Padding(t.Space(0.5), t.Space(2)).Radius(999).Background(s.Palette.Accent.Alpha(0.12)).ContentTransition(ui.ContentTransition{})
 		})
-		in = ui.TextAreaBase(c, text).FillWidth().Lines(4, 12).Placeholder(o.Placeholder).Label(label).
-			Font("monospace").FontSize(t.Rem(0.85)).Padding(t.Space(3))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		in = ui.TextAreaBase(text).Lines(4, 12).Placeholder(o.Placeholder).Style(s.Width(s.Fill), s.Font("monospace"), s.FontSize(t.Rem(0.85)), s.Padding(t.Space(3))).Label(label)
+
 	})
+	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	root.Border(1, root.AnimateColor("ring", t.Border.Mix(t.Accent, unit(root.FocusWithin())), ui.Snappy))
 	if in.Changed() {
 		root.SetChanged()

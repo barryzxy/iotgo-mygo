@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,7 +28,8 @@ type SelectBarOptions struct {
 }
 
 // SelectBar is a selection count with actions; cue Tap.
-func SelectBar(c *ui.Context, count int, action *SelectAction, o SelectBarOptions) ui.Element {
+func SelectBar(count int, action *SelectAction, o SelectBarOptions) ui.Element {
+	c := ui.Current()
 	if count <= 0 || action == nil || *action > SelectClear {
 		panic(fmt.Sprintf("files: SelectBar needs a positive count and a known action, got %d", count))
 	}
@@ -37,28 +39,41 @@ func SelectBar(c *ui.Context, count int, action *SelectAction, o SelectBarOption
 	def(&o.Clear, "Clear")
 	t := c.Theme()
 	bg, fg := inverse(t)
-	root := ui.Row(c).AlignSelf(ui.Center).Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(2)).
-		Radius(999).Background(bg).TextColor(fg).Shadow(0, 1, 3, 0, kit.Shade(0.06)).FocusGroup(ui.Horizontal).Role(ui.RoleToolbar).
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Background(bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(fg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.AlignSelf(s.Center), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(2)), s.Radius(999), s.Background(bg), s.TextColor(fg), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)})).FocusGroup(ui.Horizontal).Role(ui.RoleToolbar).
 		Label(fmt.Sprintf(o.Format, count))
-	kit.Arrive(root, ui.Pose{Y: t.Space(4), Scale: 0.96, Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(4), Scale: 0.96}, 0)
 	root.Children(func() {
-		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Padding(0, t.Space(2), 0, 0).Children(func() {
-			ui.Icon(c, icon.Must("square-check")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
-			ui.Text(c, fmt.Sprintf(o.Format, count)).FontSize(t.Rem(0.85)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(0, t.Space(2), 0, 0)).Children(func() {
+			ui.Icon(icon.Must("square-check")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Textf(o.Format, count).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 		})
-		ui.Box(c).Size(1, t.Space(5)).Background(fg.Alpha(0.2))
+		// TODO(mygo 1.0): .Background(fg.Alpha(0.2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Size(1, t.Space(5)).Style(s.Background(fg.Alpha(0.2)))
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for _, it := range []struct {
 			name, glyph string
 			action      SelectAction
-			ink         ui.Color
+			ink         s.Color
 		}{{o.Download, "download", SelectDownload, fg}, {o.Delete, "trash-2", SelectDelete, t.Danger.Mix(fg, 0.25)}, {o.Clear, "x", SelectClear, fg}} {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(it.action)
-			b := kit.Press(ui.ButtonBase(c).Label(it.name).Padding(t.Space(1.5), t.Space(2.5)).Radius(999))
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(it.name).Style(s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(999)))
 			b.Background(b.AnimateColor("bg", fg.Alpha(0.12*unit(b.Hovered())), ui.Snappy)).TextColor(it.ink)
 			b.Children(func() {
-				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, icon.Must(it.glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0)
-					ui.Text(c, it.name).FontSize(t.Rem(0.8)).Shrink(0)
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+					ui.Icon(icon.Must(it.glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(it.name).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 				})
 			})
 			if b.Clicked() {
@@ -73,7 +88,7 @@ func SelectBar(c *ui.Context, count int, action *SelectAction, o SelectBarOption
 }
 
 // inverse is the dark bar palette, falling back per field.
-func inverse(t *ui.Theme) (bg, fg ui.Color) {
+func inverse(t *ui.Theme) (bg, fg s.Color) {
 	bg, fg = t.Inverse, t.InverseText
 	if bg.A == 0 {
 		bg = t.Text

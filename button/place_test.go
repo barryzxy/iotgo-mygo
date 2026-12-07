@@ -3,6 +3,7 @@ package button
 import (
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,15 +14,15 @@ import (
 // face fills the line.
 func TestFaceKeepsItsOwnCrossSize(t *testing.T) {
 	var face, host, inRow ui.Rect
-	tt := ui.NewTester(func(c *ui.Context) {
-		col := ui.Column(c).Width(360).Gap(8)
+	tt := ui.NewTester(func() {
+		col := ui.Column().Style(s.Width(360), s.Gap(8))
 		col.Children(func() {
-			b := Button(c, "Continue", ButtonOptions{})
+			b := Button("Continue", ButtonOptions{})
 			face, host = b.LayoutBounds(), col.LayoutBounds()
 		})
-		row := ui.Row(c).Height(120).Gap(8)
+		row := ui.Row().Style(s.Height(120), s.Gap(8))
 		row.Children(func() {
-			inRow = Button(c, "Continue", ButtonOptions{}).LayoutBounds()
+			inRow = Button("Continue", ButtonOptions{}).LayoutBounds()
 		})
 	}, 420, 320)
 	tt.Frame()
@@ -44,12 +45,12 @@ func TestFaceKeepsItsOwnCrossSize(t *testing.T) {
 // back on the start edge.
 func TestHostAlignSelfOutvotesTheFace(t *testing.T) {
 	var host, plain, told, full ui.Rect
-	tt := ui.NewTester(func(c *ui.Context) {
-		col := ui.Column(c).Width(360).Gap(8).AlignItems(ui.Center)
+	tt := ui.NewTester(func() {
+		col := ui.Column().Style(s.Width(360), s.Gap(8), s.Align(s.Center))
 		col.Children(func() {
-			plain = Button(c, "Plain", ButtonOptions{}).LayoutBounds()
-			told = Button(c, "Plain", ButtonOptions{}).AlignSelf(ui.Center).LayoutBounds()
-			full = Button(c, "Full", ButtonOptions{Full: true}).LayoutBounds()
+			plain = Button("Plain", ButtonOptions{}).LayoutBounds()
+			told = Button("Plain", ButtonOptions{}).Style(s.AlignSelf(s.Center)).LayoutBounds()
+			full = Button("Full", ButtonOptions{Full: true}).LayoutBounds()
 			host = col.LayoutBounds()
 		})
 	}, 420, 240)
@@ -73,11 +74,11 @@ func TestHostAlignSelfOutvotesTheFace(t *testing.T) {
 // the host's to ask for.
 func TestClaimedCenterStillYieldsToTheHost(t *testing.T) {
 	var host, claimed, told ui.Rect
-	tt := ui.NewTester(func(c *ui.Context) {
-		col := ui.Column(c).Width(360).Gap(8)
+	tt := ui.NewTester(func() {
+		col := ui.Column().Style(s.Width(360), s.Gap(8))
 		col.Children(func() {
-			claimed = ui.Column(c).Width(200).AlignSelf(ui.Center).LayoutBounds()
-			told = ui.Column(c).Width(200).AlignSelf(ui.Center).AlignSelf(ui.Start).LayoutBounds()
+			claimed = ui.Column().Style(s.Width(200), s.AlignSelf(s.Center)).LayoutBounds()
+			told = ui.Column().Style(s.Width(200), s.AlignSelf(s.Start)).LayoutBounds()
 			host = col.LayoutBounds()
 		})
 	}, 420, 240)
@@ -97,10 +98,10 @@ func TestClaimedCenterStillYieldsToTheHost(t *testing.T) {
 // fall inside the placer, across the wrong axis. This is the test that says so.
 func TestFaceStaysTheHostsChild(t *testing.T) {
 	var face, row ui.Rect
-	tt := ui.NewTester(func(c *ui.Context) {
-		r := ui.Row(c).Width(360).Height(60)
+	tt := ui.NewTester(func() {
+		r := ui.Row().Style(s.Width(360), s.Height(60))
 		r.Children(func() {
-			b := Button(c, "Continue", ButtonOptions{}).Grow(1).MinWidth(0)
+			b := Button("Continue", ButtonOptions{}).Style(s.Grow(1), s.MinWidth(0))
 			face, row = b.LayoutBounds(), r.LayoutBounds()
 		})
 	}, 420, 200)

@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type AddressFieldOptions struct {
 }
 
 // AddressField edits street, city, region and postal code.
-func AddressField(c *ui.Context, value *Address, o AddressFieldOptions) ui.Element {
+func AddressField(value *Address, o AddressFieldOptions) ui.Element {
+	c := ui.Current()
 	if value == nil {
 		panic("input: AddressField needs a value")
 	}
@@ -34,18 +36,24 @@ func AddressField(c *ui.Context, value *Address, o AddressFieldOptions) ui.Eleme
 		o.Postal = "Postal code"
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(2))
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	rows := []struct {
 		label string
 		value *string
 	}{{o.Street, &value.Street}, {o.City, &value.City}, {o.Region, &value.Region}, {o.Postal, &value.Postal}}
 	return root.Children(func() {
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, row := range rows {
-			line := ui.Row(c.Key(i)).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center)
-			kit.Arrive(line, ui.Pose{Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
-				kit.Muted(c, row.label).Width(t.Rem(6))
-				in := ui.TextInput(c, row.value).Grow(1).Placeholder(row.label).Padding(t.Space(2), t.Space(3)).
-					Radius(t.Radius).Background(t.Background).Border(1, t.Border)
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			line := ui.Row().Key(i).Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(line, s.Transform{}, time.Duration(i)*40*time.Millisecond).Children(func() {
+				kit.Muted(row.label).Width(t.Rem(6))
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				in := ui.TextInput(row.value).Placeholder(row.label).Style(s.Grow(1), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
+					Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+					Border))
 				changed(root, in)
 			})
 		}

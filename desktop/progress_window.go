@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,8 @@ import (
 type ProgressWindowOptions struct{ Detail, Count, Cancel, Done, Icon string }
 
 // ProgressWindow shows a task's progress with a cancel; cue Tap.
-func ProgressWindow(c *ui.Context, title string, done, total int, o ProgressWindowOptions) (root, cancel ui.Element) {
+func ProgressWindow(title string, done, total int, o ProgressWindowOptions) (root, cancel ui.Element) {
+	c := ui.Current()
 	def(&o.Count, "%d of %d items")
 	def(&o.Cancel, "Cancel")
 	def(&o.Done, "Done")
@@ -23,25 +25,34 @@ func ProgressWindow(c *ui.Context, title string, done, total int, o ProgressWind
 	}
 	t := c.Theme()
 	finished := done == total
-	root = window(c).Role(ui.RoleGroup)
+	root = window().Role(ui.RoleGroup)
 	root.Children(func() {
-		titleBar(c, title, true, nil)
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Start).Padding(t.Space(4)).Children(func() {
+		titleBar(title, true, nil)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Start), s.Padding(t.Space(4))).Children(func() {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(finished)
 			mark := o.Icon
 			if finished {
 				mark = "check"
 			}
 			ink := t.Accent.Mix(t.Success, unit(finished))
-			kit.Arrive(tile(c, mark, ink, t.Space(10)), ui.Pose{Scale: 0.7, Fade: 1}, 0)
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(2)).Children(func() {
-				ui.Text(c, title).FontSize(t.Rem(0.86)).Bold().FillWidth().MinWidth(0).SingleLine()
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(tile(mark, ink, t.Space(10)), s.Transform{Scale: 0.7}, 0)
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(2))).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(title).Style(s.FontSize(t.Rem(0.86)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				if o.Detail != "" {
-					kit.Muted(c, o.Detail).FontSize(t.Rem(0.74)).FillWidth().MinWidth(0).SingleLine()
+					kit.Muted(o.Detail).FontSize(t.Rem(0.74)).FillWidth().MinWidth(0).SingleLine()
 				}
 				c.Key("bar")
-				bar := ui.Box(c).FillWidth().Height(t.Space(1.5)).Radius(999).Background(t.SurfaceHover)
+				// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(1.5)), s.Radius(999), s.Background(s.Palette.SurfaceHover))
+				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				fill := bar.AnimateTo("fill", float32(done)/float32(total), ui.Smooth)
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				paint := bar.AnimateColor("ink", t.Accent.Mix(t.Success, unit(finished)), ui.Snappy)
 				bar.Draw(func(p *ui.Painter, r ui.Rect) {
 					if fill > 0 {
@@ -49,17 +60,21 @@ func ProgressWindow(c *ui.Context, title string, done, total int, o ProgressWind
 					}
 				})
 				c.Key("actions")
-				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-					kit.Numeric(c, fmt.Sprintf(o.Count, done, total)).FontSize(t.Rem(0.74)).TextColor(t.TextMuted).Grow(1).MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+					kit.Numeric(fmt.Sprintf(o.Count, done, total)).FontSize(t.Rem(0.74)).TextColor(s.Palette.TextMuted).Grow(1).MinWidth(0).SingleLine()
 					label := o.Cancel
 					if finished {
 						label = o.Done
 					}
 					c.Key("cancel")
-					cancel = kit.Press(ui.ButtonBase(c).Label(label).Padding(t.Space(1), t.Space(3)).Radius(999).Border(1, t.Border))
+					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					cancel = kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(1), t.Space(3)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border)))
 					cancel.Background(cancel.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(cancel.Hovered())), ui.Snappy))
 					cancel.Children(func() {
-						ui.Text(c, label).FontSize(t.Rem(0.76)).Bold().Shrink(0).MaxWidth(t.Space(30)).SingleLine().ContentTransition(ui.ContentTransition{})
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(label).Style(s.FontSize(t.Rem(0.76)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(30)), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 					})
 					if cancel.Clicked() {
 						sound.Play(sound.Tap)

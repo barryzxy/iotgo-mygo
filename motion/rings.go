@@ -4,6 +4,7 @@ import (
 	"math"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,8 @@ type RingsOptions struct {
 }
 
 // Rings sends fading rings out from a center.
-func Rings(c *ui.Context, o RingsOptions) ui.Element {
+func Rings(o RingsOptions) ui.Element {
+	c := ui.Current()
 	if o.Count < 0 {
 		panic("motion: Rings needs a positive Count")
 	}
@@ -23,13 +25,14 @@ func Rings(c *ui.Context, o RingsOptions) ui.Element {
 	}
 	t := c.Theme()
 	d := t.Space(16)
-	root := ui.Box(c).Size(d, d).Shrink(0)
+	root := ui.Box().Size(d, d).Style(s.NoShrink(true))
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 	k := float64(root.Loop("crychic.rings", 2400*time.Millisecond, ui.Linear))
 	return root.Draw(func(p *ui.Painter, r ui.Rect) {
 		for i := range o.Count {
 			f := float32(math.Mod(k+float64(i)/float64(o.Count), 1))
 			var ring ui.Path
-			p.StrokePath(ring.Circle(r.X+r.W/2, r.Y+r.H/2, f*r.W/2), t.Space(0.5), t.Accent.Alpha(1-f))
+			p.StrokePath(ring.Circle(r.X+r.W/2, r.Y+r.H/2, f*r.W/2), t.Space(0.5), s.Palette.Accent.Alpha(1-f))
 		}
 	})
 }

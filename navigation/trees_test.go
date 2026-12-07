@@ -11,11 +11,11 @@ var site = []Node{{"Guides", []Node{{"Install", nil}, {"Deploy", nil}}}, {"Chang
 
 func TestNavTreeAndFileNav(t *testing.T) {
 	for name, build := range map[string]func(*ui.Context, *string, map[string]bool) ui.Element{
-		"NavTree": func(c *ui.Context, s *string, o map[string]bool) ui.Element { return NavTree(c, "Docs", site, s, o) },
-		"FileNav": func(c *ui.Context, s *string, o map[string]bool) ui.Element { return FileNav(c, "Docs", site, s, o) },
+		"NavTree": func(s *string, o map[string]bool) ui.Element { return NavTree("Docs", site, s, o) },
+		"FileNav": func(s *string, o map[string]bool) ui.Element { return FileNav("Docs", site, s, o) },
 	} {
 		chosen, open := "", map[string]bool{}
-		tt := ui.NewTester(func(c *ui.Context) { build(c, &chosen, open) }, 400, 400)
+		tt := ui.NewTester(func() { build(&chosen, open) }, 400, 400)
 		if tt.HasText("Install") {
 			t.Fatalf("%s: closed folder shows children", name)
 		}
@@ -44,7 +44,7 @@ func TestNavTreeAndFileNav(t *testing.T) {
 		cues(t, before, sound.Toggle, leaf, sound.Toggle)
 	}
 	panics(t, "twin labels", func() {
-		render(func(c *ui.Context) { s := ""; NavTree(c, "x", []Node{{"A", nil}, {"A", nil}}, &s, map[string]bool{}) })
+		render(func() { s := ""; NavTree("x", []Node{{"A", nil}, {"A", nil}}, &s, map[string]bool{}) })
 	})
 	for label, want := range map[string]string{"main.go": "file-code", "notes.md": "file-text", "logo.svg": "file-image", "LICENSE": "file"} {
 		if got := fileIcon(Node{Label: label}, false); got != want {
@@ -59,8 +59,9 @@ func TestNavTreeAndFileNav(t *testing.T) {
 func TestAccordionNav(t *testing.T) {
 	gs := []LinkGroup{{"Account", []string{"Profile", "Security"}}, {"Billing", []string{"Plans", "Invoices"}}}
 	picked, opened, changed := [2]int{-1, -1}, 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if AccordionNav(c, "Settings", gs, &picked, &opened).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if AccordionNav("Settings", gs, &picked, &opened).Changed() {
 			changed++
 		}
 	}, 400, 400)
@@ -84,8 +85,9 @@ func TestDrilldown(t *testing.T) {
 	menu := []Node{{"Settings", []Node{{"Privacy", nil}, {"Sound", nil}}}, {"Help", nil}}
 	chosen, changed := "", 0
 	var trail []string
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Drilldown(c, "Menu", menu, &chosen, &trail, DrilldownOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Drilldown("Menu", menu, &chosen, &trail, DrilldownOptions{}).Changed() {
 			changed++
 		}
 	}, 400, 400)
@@ -109,9 +111,9 @@ func TestDrilldown(t *testing.T) {
 	}
 	cues(t, before, sound.Tap, sound.Tap, sound.Tap)
 	panics(t, "bad trail", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			s, tr := "", []string{"Help"}
-			Drilldown(c, "x", menu, &s, &tr, DrilldownOptions{})
+			Drilldown("x", menu, &s, &tr, DrilldownOptions{})
 		})
 	})
 }

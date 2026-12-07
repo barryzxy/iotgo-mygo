@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -11,7 +12,8 @@ import (
 type PriorityInboxOptions struct{ Important, Other, Empty string }
 
 // PriorityInbox groups important and other messages.
-func PriorityInbox(c *ui.Context, important, other []Mail, o PriorityInboxOptions) ui.Element {
+func PriorityInbox(important, other []Mail, o PriorityInboxOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Important, "Important")
 	def(&o.Other, "Other")
 	def(&o.Empty, "Nothing here")
@@ -22,34 +24,44 @@ func PriorityInbox(c *ui.Context, important, other []Mail, o PriorityInboxOption
 	}
 	unique("PriorityInbox", ids)
 	t := c.Theme()
-	root := card(c)
+	root := card()
 	root.Children(func() {
 		groups := []struct {
 			title, mark string
-			ink         ui.Color
+			ink         s.Color
 			mails       []Mail
-		}{{o.Important, "star", t.Warning, important}, {o.Other, "inbox", t.TextMuted, other}}
+		}{{o.Important, "star", s.Palette.Warning, important}, {o.Other, "inbox", s.Palette.TextMuted, other}}
 		for g, group := range groups {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(g)
-			section := ui.Column(c).FillWidth().Padding(t.Space(1.5))
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			section := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1.5)))
 			if g == 0 {
-				section.BorderWidth(0, 0, 1, 0).BorderColor(t.Border)
+				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
+				section.BorderWidth(0, 0, 1, 0).BorderColor(s.Palette.Border)
 			}
 			section.Children(func() {
-				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(1.5)).Children(func() {
-					glyph(c, group.mark, 14).TextColor(group.ink)
-					ui.Text(c, group.title).FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
-					kit.Chip(c, fmt.Sprint(len(group.mails)), group.ink)
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(1.5))).Children(func() {
+					// TODO(mygo 1.0): .TextColor(group.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					glyph(group.mark, 14).Style(s.TextColor(group.ink))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(group.title).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+					kit.Chip(fmt.Sprint(len(group.mails)), group.ink)
 				})
 				if len(group.mails) == 0 {
-					kit.Muted(c, o.Empty).FontSize(t.Rem(0.8)).Padding(t.Space(1.5), t.Space(2.5))
+					kit.Muted(o.Empty).FontSize(t.Rem(0.8)).Padding(t.Space(1.5), t.Space(2.5))
 				}
-				list := ui.Column(c).FillWidth().Gap(t.Space(0.5))
+				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)))
 				list.Children(func() {
 					for i, m := range group.mails {
 						c.Key(m.ID)
-						line := ui.Column(c).FillWidth().Padding(t.Space(2), t.Space(2.5)).Radius(t.Radius)
-						kit.Stagger(c, list, line, i).Children(func() { mailFace(c, m) })
+						// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						line := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(2.5)), s.Radius(t.Radius))
+						kit.Stagger(list, line, i).Children(func() { mailFace(m) })
 					}
 				})
 			})

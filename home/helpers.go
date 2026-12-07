@@ -10,6 +10,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,36 +28,50 @@ func unit(v bool) float32 {
 }
 
 // glyph is a Lucide icon size DIP square.
-func glyph(c *ui.Context, name string, size float32) ui.Element {
-	return ui.Icon(c, icon.Must(name)).Size(size, size).Shrink(0)
+func glyph(name string, size float32) ui.Element {
+	return ui.Icon(icon.Must(name)).Size(size, size).Style(style.NoShrink(true))
 }
 
 // card is the shared arriving card surface.
-func card(c *ui.Context) ui.Element {
+func card() ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Radius(t.Radius*1.5).Border(1, t.Border).Background(t.Background).
-		Shadow(0, 1, 3, 0, t.Text.Alpha(0.06))
-	return kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): .Shadow(style.Palette.Text.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.
+		Text.Alpha(0.06)}))
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 }
 
 // tile is a tinted icon square; lit fills it.
-func tile(c *ui.Context, mark string, ink ui.Color, size float32, lit bool) ui.Element {
+func tile(mark string, ink style.Color, size float32, lit bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	box := ui.Box(c).Size(size, size).Shrink(0).Center().Radius(t.Radius)
+	box := ui.Box().Size(size, size).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius))
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	box.Background(box.AnimateColor("bg", t.SurfaceHover.Mix(ink, 0.14*unit(lit)), ui.Snappy))
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 	box.TextColor(box.AnimateColor("ink", t.TextMuted.Mix(ink, unit(lit)), ui.Snappy))
 	return box.Children(func() {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(mark)
-		kit.Arrive(glyph(c, mark, size*0.5), ui.Pose{Scale: 0.6, Fade: 1}, 0)
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(glyph(mark, size*0.5), style.Transform{Scale: 0.6}, 0)
 	})
 }
 
 // meter is a bar filled to share in ink.
-func meter(c *ui.Context, share float32, ink ui.Color) ui.Element {
+func meter(share float32, ink style.Color) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	bar := ui.Box(c).FillWidth().Height(t.Space(1.5)).Radius(999).Background(t.SurfaceHover)
+	// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Background(style.Palette.SurfaceHover))
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	grow := bar.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	w := grow * bar.AnimateTo("share", max(0, min(1, share)), ui.Smooth)
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	col := bar.AnimateColor("ink", ink, ui.Snappy)
 	return bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w, H: r.H}, col, 999)
@@ -75,31 +90,36 @@ func unique(component string, items []string) {
 }
 
 // number groups a number for the current locale.
-func number(c *ui.Context, n any) string {
+func number(n any) string {
+	c := ui.Current()
 	return i18n.FormatNumber(c.Region().FormatLocale(c.Locale()), n, i18n.NumberOptions{Integer: true})
 }
 
 // toggle is a labeled switch with a sliding knob.
-func toggle(c *ui.Context, label string, on bool) ui.Element {
+func toggle(label string, on bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Size(t.Space(9), t.Space(5)).Shrink(0).Radius(999).Checked(on))
+	b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(9), t.Space(5)).Style(style.NoShrink(true), style.Radius(999)).Checked(on))
 	b.Background(b.AnimateColor("track", t.SurfaceHover.Mix(t.Border, 0.6*unit(b.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy))
 	x := b.AnimateTo("knob", unit(on), ui.Snappy)
 	pad := t.Space(0.5)
 	return b.Draw(func(p *ui.Painter, r ui.Rect) {
 		d := r.H - 2*pad
-		p.Fill(ui.Rect{X: r.X + pad + x*(r.W-r.H), Y: r.Y + pad, W: d, H: d}, t.Background, d/2)
+		p.Fill(ui.Rect{X: r.X + pad + x*(r.W-r.H), Y: r.Y + pad, W: d, H: d}, style.Palette.Background, d/2)
 	})
 }
 
 // round is a round icon button in bg.
-func round(c *ui.Context, label, mark string, size float32, bg, ink ui.Color) ui.Element {
+func round(label, mark string, size float32, bg, ink style.Color) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Size(size, size).Shrink(0).Center().Radius(999).TextColor(ink))
+	b := kit.Press(ui.ButtonBase().Label(label).Size(size, size).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.TextColor(ink)))
 	b.Background(b.AnimateColor("bg", bg.Mix(t.Text, 0.08*unit(b.Hovered())), ui.Snappy))
 	return b.Children(func() {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(mark)
-		kit.Arrive(glyph(c, mark, size*0.45), ui.Pose{Scale: 0.6, Fade: 1}, 0)
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(glyph(mark, size*0.45), style.Transform{Scale: 0.6}, 0)
 	})
 }
 
@@ -125,7 +145,8 @@ func ring(cx, cy, r float32) *ui.Path {
 }
 
 // countdown is whole seconds left; it wakes each second.
-func countdown(c *ui.Context, until time.Time) int64 {
+func countdown(until time.Time) int64 {
+	c := ui.Current()
 	now := c.Now()
 	// Unix seconds: Sub saturates past 292 years.
 	secs := until.Unix() - now.Unix()
@@ -139,6 +160,7 @@ func countdown(c *ui.Context, until time.Time) int64 {
 	if frac == 0 {
 		frac = time.Second
 	}
+	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 	c.After(frac + time.Millisecond)
 	return secs
 }

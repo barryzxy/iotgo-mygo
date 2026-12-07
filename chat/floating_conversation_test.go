@@ -3,6 +3,7 @@ package chat
 import (
 	"testing"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -11,19 +12,19 @@ import (
 func conversation(turns *int, draft *string, sent *[]string) func(c *ui.Context) {
 	var l FloatingConversationState
 	var s ConversationState
-	return func(c *ui.Context) {
-		ui.Box(c).Fill().Children(func() {
-			FloatingConversation(c, &l, &s, FloatingConversationOptions{
+	return func() {
+		ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
+			FloatingConversation(&l, &s, FloatingConversationOptions{
 				JumpLabel: "Latest",
-				Content: func(c *ui.Context) {
+				Content: func() {
 					for i := range *turns {
-						Turn(c, i%2 == 0, func(c *ui.Context) {
-							Bubble(c, Message{Sender: "Ops", Text: sprintf("Turn %d", i), At: now}, BubbleOptions{})
+						Turn(i%2 == 0, func() {
+							Bubble(Message{Sender: "Ops", Text: sprintf("Turn %d", i), At: now}, BubbleOptions{})
 						})
 					}
 				},
-				Composer: func(c *ui.Context) {
-					GlassComposer(c, &l, draft, func(text string) { *sent = append(*sent, text) }, GlassComposerOptions{})
+				Composer: func() {
+					GlassComposer(&l, draft, func(text string) { *sent = append(*sent, text) }, GlassComposerOptions{})
 				},
 			})
 		})
@@ -89,18 +90,18 @@ func TestFloatingConversationChecks(t *testing.T) {
 	var l FloatingConversationState
 	var s ConversationState
 	panics(t, "no state", func() {
-		render(func(c *ui.Context) {
-			FloatingConversation(c, &l, nil, FloatingConversationOptions{JumpLabel: "Latest"})
+		render(func() {
+			FloatingConversation(&l, nil, FloatingConversationOptions{JumpLabel: "Latest"})
 		})
 	})
 	panics(t, "no layout", func() {
-		render(func(c *ui.Context) {
-			FloatingConversation(c, nil, &s, FloatingConversationOptions{JumpLabel: "Latest"})
+		render(func() {
+			FloatingConversation(nil, &s, FloatingConversationOptions{JumpLabel: "Latest"})
 		})
 	})
 	panics(t, "no jump label", func() {
-		render(func(c *ui.Context) {
-			FloatingConversation(c, &l, &s, FloatingConversationOptions{})
+		render(func() {
+			FloatingConversation(&l, &s, FloatingConversationOptions{})
 		})
 	})
 }
@@ -109,23 +110,23 @@ func TestFloatingConversationChecks(t *testing.T) {
 func TestGlassComposerChecks(t *testing.T) {
 	draft, l := "", FloatingConversationState{}
 	panics(t, "no draft", func() {
-		render(func(c *ui.Context) {
-			GlassComposer(c, &l, nil, func(string) {}, GlassComposerOptions{})
+		render(func() {
+			GlassComposer(&l, nil, func(string) {}, GlassComposerOptions{})
 		})
 	})
 	panics(t, "no send func", func() {
-		render(func(c *ui.Context) {
-			GlassComposer(c, &l, &draft, nil, GlassComposerOptions{})
+		render(func() {
+			GlassComposer(&l, &draft, nil, GlassComposerOptions{})
 		})
 	})
 	panics(t, "running without stop", func() {
-		render(func(c *ui.Context) {
-			GlassComposer(c, &l, &draft, func(string) {}, GlassComposerOptions{Running: true})
+		render(func() {
+			GlassComposer(&l, &draft, func(string) {}, GlassComposerOptions{Running: true})
 		})
 	})
 	panics(t, "negative lines", func() {
-		render(func(c *ui.Context) {
-			GlassComposer(c, &l, &draft, func(string) {}, GlassComposerOptions{Lines: -1})
+		render(func() {
+			GlassComposer(&l, &draft, func(string) {}, GlassComposerOptions{Lines: -1})
 		})
 	})
 }
@@ -134,10 +135,10 @@ func TestGlassComposerChecks(t *testing.T) {
 func TestGlassComposerStop(t *testing.T) {
 	draft, stopped, sent := "", 0, []string(nil)
 	var l FloatingConversationState
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		GlassComposer(c, &l, &draft, func(text string) { sent = append(sent, text) },
-			GlassComposerOptions{Running: true, OnStop: func() { stopped++ }, Footer: func(c *ui.Context) {
-				ui.Text(c, "Model: local")
+	tt := ui.NewTester(padded(func() {
+		GlassComposer(&l, &draft, func(text string) { sent = append(sent, text) },
+			GlassComposerOptions{Running: true, OnStop: func() { stopped++ }, Footer: func() {
+				ui.Text("Model: local")
 			}})
 	}), 500, 300)
 	settles(t, tt, "running composer")

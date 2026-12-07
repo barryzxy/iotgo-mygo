@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -73,7 +74,7 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 func near(a, b uint8) bool { return a-b < 24 || b-a < 24 }
 
 // inked counts pixels near k inside r.
-func inked(tt *ui.Tester, r ui.Rect, k ui.Color) int {
+func inked(tt *ui.Tester, r ui.Rect, k style.Color) int {
 	img := tt.Image()
 	n := 0
 	for y := int(r.Y); y < int(r.Y+r.H); y++ {

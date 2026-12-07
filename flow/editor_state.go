@@ -155,6 +155,7 @@ func (s *editState) note(kind, target, detail string) {
 // keepEditState returns the editor state hanging off host, for controls
 // that build as siblings of the canvas and must not seed a second copy.
 func keepEditState(host ui.Element) *editState {
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	return ui.Local(host, "iotgo.nodeeditor.state", func() editState {
 		return editState{cam: Default(), drag: -1, link: -1, linkPort: -1}
 	})

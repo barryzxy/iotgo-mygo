@@ -9,8 +9,9 @@ import (
 
 func TestOTPInput(t *testing.T) {
 	value, changed := "", 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if OTPInput(c, &value, 4, OTPInputOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if OTPInput(&value, 4, OTPInputOptions{}).Changed() {
 			changed++
 		}
 	}, 400, 200)
@@ -24,7 +25,7 @@ func TestOTPInput(t *testing.T) {
 
 func TestPinInput(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { PinInput(c, &value, 4, PinInputOptions{}) }, 400, 200)
+	tt := ui.NewTester(func() { PinInput(&value, 4, PinInputOptions{}) }, 400, 200)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	tt.Type("12")
@@ -47,7 +48,7 @@ func textCount(tt *ui.Tester, want string) int {
 func TestTagInput(t *testing.T) {
 	tags := []string{}
 	draft := ""
-	tt := ui.NewTester(func(c *ui.Context) { TokenField(c, &tags, &draft, TokenFieldOptions{}) }, 400, 240)
+	tt := ui.NewTester(func() { TokenField(&tags, &draft, TokenFieldOptions{}) }, 400, 240)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	tt.Type("design,")
@@ -62,7 +63,7 @@ func TestTagInput(t *testing.T) {
 
 func TestMentionInput(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { MentionInput(c, "Comment", &value, []string{"Ada", "Grace"}) }, 400, 240)
+	tt := ui.NewTester(func() { MentionInput("Comment", &value, []string{"Ada", "Grace"}) }, 400, 240)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	tt.Type("Hello @a")
@@ -76,7 +77,7 @@ func TestMentionInput(t *testing.T) {
 
 func TestCommandInput(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { CommandInput(c, "Command", &value, []string{"delete", "duplicate"}) }, 400, 240)
+	tt := ui.NewTester(func() { CommandInput("Command", &value, []string{"delete", "duplicate"}) }, 400, 240)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	tt.Type("/del")
@@ -90,8 +91,9 @@ func TestCommandInput(t *testing.T) {
 
 func TestInlineEdit(t *testing.T) {
 	value, changed := "Draft", 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if EditableText(c, &value, EditableTextOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if EditableText(&value, EditableTextOptions{}).Changed() {
 			changed++
 		}
 	}, 400, 200)
@@ -110,7 +112,7 @@ func TestInlineEdit(t *testing.T) {
 // Escape folds the field back without saving, so it sounds like leaving.
 func TestInlineEditEscape(t *testing.T) {
 	value := "Draft"
-	tt := ui.NewTester(func(c *ui.Context) { EditableText(c, &value, EditableTextOptions{}) }, 400, 200)
+	tt := ui.NewTester(func() { EditableText(&value, EditableTextOptions{}) }, 400, 200)
 	before := baseline()
 	if err := tt.Click("Edit text"); err != nil {
 		t.Fatal(err)
@@ -125,7 +127,7 @@ func TestInlineEditEscape(t *testing.T) {
 
 func TestEditableTitle(t *testing.T) {
 	value := "Draft"
-	tt := ui.NewTester(func(c *ui.Context) { EditableTitle(c, &value, EditableTitleOptions{}) }, 400, 200)
+	tt := ui.NewTester(func() { EditableTitle(&value, EditableTitleOptions{}) }, 400, 200)
 	if err := tt.Click("Edit text"); err != nil {
 		t.Fatal(err)
 	}
@@ -139,7 +141,7 @@ func TestEditableTitle(t *testing.T) {
 
 func TestAutocomplete(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { Autocomplete(c, "Fruit", &value, []string{"Apple", "Pear"}) }, 400, 240)
+	tt := ui.NewTester(func() { Autocomplete("Fruit", &value, []string{"Apple", "Pear"}) }, 400, 240)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	tt.Type("ap")
@@ -157,8 +159,9 @@ func TestAutocomplete(t *testing.T) {
 
 func TestComboField(t *testing.T) {
 	selected, changed := "One", 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Combobox(c, "Choice", &selected, []string{"One", "Two"}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Combobox("Choice", &selected, []string{"One", "Two"}).Changed() {
 			changed++
 		}
 	}, 400, 240)
@@ -180,7 +183,7 @@ func TestComboField(t *testing.T) {
 
 func TestMultiCombo(t *testing.T) {
 	chosen := []string{}
-	tt := ui.NewTester(func(c *ui.Context) { MultiCombo(c, "Choose", &chosen, []string{"One", "Two"}) }, 400, 240)
+	tt := ui.NewTester(func() { MultiCombo("Choose", &chosen, []string{"One", "Two"}) }, 400, 240)
 	before := baseline()
 	if err := tt.Click("Choose"); err != nil {
 		t.Fatal(err)
@@ -200,7 +203,7 @@ func TestMultiCombo(t *testing.T) {
 
 func TestAddressField(t *testing.T) {
 	value := Address{}
-	tt := ui.NewTester(func(c *ui.Context) { AddressField(c, &value, AddressFieldOptions{}) }, 500, 300)
+	tt := ui.NewTester(func() { AddressField(&value, AddressFieldOptions{}) }, 500, 300)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("1 Main")
 	tt.Key(0, ui.KeyTab)
@@ -212,7 +215,7 @@ func TestAddressField(t *testing.T) {
 
 func TestNameField(t *testing.T) {
 	given, family := "", ""
-	tt := ui.NewTester(func(c *ui.Context) { NameField(c, &given, &family, NameFieldOptions{}) }, 500, 200)
+	tt := ui.NewTester(func() { NameField(&given, &family, NameFieldOptions{}) }, 500, 200)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("Ada")
 	tt.Key(0, ui.KeyTab)
@@ -224,7 +227,7 @@ func TestNameField(t *testing.T) {
 
 func TestCardNumberField(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { CardNumberField(c, &value, CardNumberFieldOptions{}) }, 400, 200)
+	tt := ui.NewTester(func() { CardNumberField(&value, CardNumberFieldOptions{}) }, 400, 200)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("4242424242424242")
 	if value != "4242 4242 4242 4242" {
@@ -234,7 +237,7 @@ func TestCardNumberField(t *testing.T) {
 
 func TestExpiryField(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { ExpiryField(c, &value, ExpiryFieldOptions{}) }, 400, 200)
+	tt := ui.NewTester(func() { ExpiryField(&value, ExpiryFieldOptions{}) }, 400, 200)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("1330")
 	if value != "13/30" || !tt.HasText("Use a month from 01 to 12.") {
@@ -244,7 +247,7 @@ func TestExpiryField(t *testing.T) {
 
 func TestCVCField(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { CVCField(c, &value, CVCFieldOptions{}) }, 400, 200)
+	tt := ui.NewTester(func() { CVCField(&value, CVCFieldOptions{}) }, 400, 200)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("12")
 	if value != "12" || !tt.HasText("Use three or four digits.") {
@@ -254,7 +257,7 @@ func TestCVCField(t *testing.T) {
 
 func TestIBANField(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) { IBANField(c, &value, IBANFieldOptions{}) }, 500, 240)
+	tt := ui.NewTester(func() { IBANField(&value, IBANFieldOptions{}) }, 500, 240)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("GB29NWBK60161331926819")
 	if value != "GB29 NWBK 6016 1331 9268 19" || tt.HasText("Check the IBAN checksum.") {
@@ -270,8 +273,9 @@ func TestIBANField(t *testing.T) {
 func TestSlugField(t *testing.T) {
 	title := "My First Post"
 	slug, locked, changed := "", false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if SlugField(c, title, &slug, &locked, SlugFieldOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if SlugField(title, &slug, &locked, SlugFieldOptions{}).Changed() {
 			changed++
 		}
 	}, 400, 200)

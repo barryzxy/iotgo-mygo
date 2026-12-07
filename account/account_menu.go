@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type MenuItem struct {
 type AccountMenuOptions struct{ Label, SignOut string }
 
 // AccountMenu is an avatar menu with sign out; cue Open.
-func AccountMenu(c *ui.Context, name, email string, items []MenuItem, chosen *string, o AccountMenuOptions) ui.Element {
+func AccountMenu(name, email string, items []MenuItem, chosen *string, o AccountMenuOptions) ui.Element {
+	c := ui.Current()
 	if name == "" || email == "" || chosen == nil {
 		panic(fmt.Sprintf("account: AccountMenu %q needs a name, email and choice", name))
 	}
@@ -35,16 +37,22 @@ func AccountMenu(c *ui.Context, name, email string, items []MenuItem, chosen *st
 	def(&o.Label, "Account menu")
 	def(&o.SignOut, "Sign out")
 	t := c.Theme()
-	root := ui.Row(c).Role(ui.RoleGroup)
+	root := ui.Row().Role(ui.RoleGroup)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	open := ui.Local(root, "open", func() bool { return false })
 	root.Children(func() {
-		trigger := kit.Press(ui.ButtonBase(c).Label(o.Label).Padding(t.Space(0.75)).Radius(999).Expanded(*open))
+		// TODO(mygo 1.0): .Padding(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		trigger := kit.Press(ui.ButtonBase().Label(o.Label).Style(s.Padding(t.Space(0.75)), s.Radius(999)).Expanded(*open))
 		trigger.Background(trigger.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, max(unit(trigger.Hovered()), unit(*open))), ui.Snappy))
 		trigger.Border(1, trigger.AnimateColor("line", t.Border.Mix(t.Accent, unit(*open)), ui.Snappy))
 		trigger.Children(func() {
-			ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Padding(0, t.Space(1.5), 0, 0).Children(func() {
-				display.Avatar(c, name, nil).Size(t.Space(8), t.Space(8)).FontSize(t.Rem(0.7)).Shrink(0)
-				chev := glyph(c, "chevron-down", 14).TextColor(t.TextMuted)
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(0, t.Space(1.5), 0, 0)).Children(func() {
+				display.Avatar(name, nil).Size(t.Space(8), t.Space(8)).FontSize(t.Rem(0.7)).Shrink(0)
+				chev := glyph("chevron-down", 14).Style(s.TextColor(s.Palette.TextMuted))
+				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				chev.Rotate(180 * chev.AnimateTo("turn", unit(*open), ui.Snappy))
 			})
 		})
@@ -55,34 +63,44 @@ func AccountMenu(c *ui.Context, name, email string, items []MenuItem, chosen *st
 				kit.Log("AccountMenu", "opened")
 			}
 		}
-		ui.PopoverBase(c, trigger, open, func(panel ui.Element) {
+		ui.PopoverBase(trigger, open, func(panel ui.Element) {
 			panel.Margin(t.Space(1), 0, 0, 0).Width(t.Space(64)).Padding(t.Space(1)).Gap(t.Space(0.5)).Radius(t.Radius).
-				Background(t.Background).Border(1, t.Border).Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(1, 0)
-			kit.Arrive(panel, ui.Pose{Scale: 0.95, Fade: 1}, 0)
-			ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(2)).Children(func() {
-				display.Avatar(c, name, nil).Size(t.Space(10), t.Space(10)).FontSize(t.Rem(0.8)).Shrink(0)
-				ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-					ui.Text(c, name).FontSize(t.Rem(0.88)).Bold().FillWidth().MinWidth(0).SingleLine()
-					kit.Muted(c, email).FontSize(t.Rem(0.75)).FillWidth().MinWidth(0).SingleLine()
+				Background(s.Palette.Background).Border(1, s.Palette.Border).Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(1, 0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
+			// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2))).Children(func() {
+				display.Avatar(name, nil).Size(t.Space(10), t.Space(10)).FontSize(t.Rem(0.8)).Shrink(0)
+				ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(name).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
+					kit.Muted(email).FontSize(t.Rem(0.75)).FillWidth().MinWidth(0).SingleLine()
 				})
 			})
-			ui.Box(c).FillWidth().Height(1).Background(t.Border)
-			entry := func(label, mark string, ink ui.Color) bool {
-				item := kit.Press(ui.ButtonBase(c).Label(label).FillWidth().Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius).
+			ui.Box().Style(s.Width(s.Fill), s.Height(1), s.Background(s.Palette.Border))
+			entry := func(label, mark string, ink s.Color) bool {
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				item := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).
 					Role(ui.RoleMenuItem))
 				item.Background(item.AnimateColor("bg", ink.Alpha(0).Mix(ink.Alpha(0.1), unit(item.Hovered())), ui.Snappy))
 				item.TextColor(ink).Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-						glyph(c, mark, 16)
-						ui.Text(c, label).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
+						glyph(mark, 16)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(label).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					})
 				})
 				return item.Clicked()
 			}
-			ui.Scroll(c).FillWidth().MaxHeight(t.Space(48)).Gap(t.Space(0.5)).Role(ui.RoleMenu).Children(func() {
+			// TODO(mygo 1.0): .MaxHeight(t.Space(48)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(t.Space(48)), s.Gap(t.Space(0.5))).Role(ui.RoleMenu).Children(func() {
 				for i, it := range items {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(it.ID)
-					if entry(it.Label, it.Icon, t.Text) {
+					if entry(it.Label, it.Icon, s.Palette.Text) {
 						*chosen, *open = it.ID, false
 						root.SetChanged()
 						sound.Play(sound.Tap)
@@ -90,8 +108,8 @@ func AccountMenu(c *ui.Context, name, email string, items []MenuItem, chosen *st
 					}
 				}
 			})
-			ui.Box(c).FillWidth().Height(1).Background(t.Border)
-			if entry(o.SignOut, "log-out", t.Danger) {
+			ui.Box().Style(s.Width(s.Fill), s.Height(1), s.Background(s.Palette.Border))
+			if entry(o.SignOut, "log-out", s.Palette.Danger) {
 				*chosen, *open = "signout", false
 				root.SetChanged()
 				sound.Play(sound.Close)

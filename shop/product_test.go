@@ -10,7 +10,7 @@ import (
 
 func TestProductCard(t *testing.T) {
 	added := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { ProductCard(c, testProduct(), "USD", &added, ProductCardOptions{}) }), 300, 600)
+	tt := ui.NewTester(padded(func() { ProductCard(testProduct(), "USD", &added, ProductCardOptions{}) }), 300, 600)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Add to cart")
@@ -23,8 +23,8 @@ func TestProductCard(t *testing.T) {
 func TestProductGallery(t *testing.T) {
 	p := testProduct()
 	selected := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ProductGallery(c, []*ui.Bitmap{p.Image, p.Image}, &selected, ProductGalleryOptions{})
+	tt := ui.NewTester(padded(func() {
+		ProductGallery([]*ui.Bitmap{p.Image, p.Image}, &selected, ProductGalleryOptions{})
 	}), 500, 450)
 	settles(t, tt)
 	before := baseline()
@@ -36,7 +36,7 @@ func TestProductGallery(t *testing.T) {
 }
 
 func TestProductPrice(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { ProductPrice(c, 80, 100, "USD", ProductPriceOptions{}) }), 400, 180)
+	tt := ui.NewTester(padded(func() { ProductPrice(80, 100, "USD", ProductPriceOptions{}) }), 400, 180)
 	settles(t, tt)
 	if !tt.HasText("20% off") || !tt.HasText("USD 80.00") {
 		t.Errorf("texts %q", tt.Texts())
@@ -44,7 +44,7 @@ func TestProductPrice(t *testing.T) {
 }
 
 func TestSaleBadge(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { SaleBadge(c, 20, SaleBadgeOptions{}) }), 200, 120)
+	tt := ui.NewTester(padded(func() { SaleBadge(20, SaleBadgeOptions{}) }), 200, 120)
 	settles(t, tt)
 	if !tt.HasText("-20%") {
 		t.Errorf("texts %q", tt.Texts())
@@ -53,7 +53,7 @@ func TestSaleBadge(t *testing.T) {
 
 func TestAddToCart(t *testing.T) {
 	added := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { AddToCart(c, "Add", &added, AddToCartOptions{}) }), 400, 180)
+	tt := ui.NewTester(padded(func() { AddToCart("Add", &added, AddToCartOptions{}) }), 400, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Add")
@@ -65,7 +65,7 @@ func TestAddToCart(t *testing.T) {
 
 func TestAddToCartReplay(t *testing.T) {
 	added := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { AddToCart(c, "Add", &added, AddToCartOptions{}) }), 400, 180)
+	tt := ui.NewTester(padded(func() { AddToCart("Add", &added, AddToCartOptions{}) }), 400, 180)
 	settles(t, tt)
 	r, ok := tt.Find("Add")
 	if !ok {
@@ -88,7 +88,7 @@ func TestAddToCartReplay(t *testing.T) {
 }
 
 func TestCartIcon(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { CartIcon(c, 3, CartIconOptions{}) }), 200, 120)
+	tt := ui.NewTester(padded(func() { CartIcon(3, CartIconOptions{}) }), 200, 120)
 	settles(t, tt)
 	if !tt.HasText("3") {
 		t.Errorf("texts %q", tt.Texts())

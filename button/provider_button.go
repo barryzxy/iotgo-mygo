@@ -5,34 +5,38 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // ProviderButton is a sign-in button with a provider icon.
-func ProviderButton(c *ui.Context, label, iconName string) ui.Element {
-	t := c.Theme()
-	root := textBase(c, label).Border(1, t.Border).Justify(ui.Center)
-	bg := t.Surface
+func ProviderButton(label, iconName string) ui.Element {
+	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Justify(s.Center))
+	bg := s.Palette.Surface
+	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if root.Pressed() {
-		bg = t.SurfacePressed
+		bg = s.Palette.SurfacePressed
 	} else if root.Hovered() {
-		bg = t.SurfaceHover
+		bg = s.Palette.SurfaceHover
 	}
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	root.Background(root.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
-		providerGlyph(c, iconName)
-		ui.Text(c, label).SingleLine()
+		providerGlyph(iconName)
+		ui.Text(label).Style(s.SingleLine(true))
 	})
-	if root.Clicked() {
+	root.OnClick(func() {
 		sound.Play(sound.Tap)
-	}
+	})
 	return root
 }
 
 // providerGlyph draws a brand logo, else a Lucide icon.
-func providerGlyph(c *ui.Context, name string) {
+func providerGlyph(name string) {
 	if svg := brand.Get(name); svg != nil {
-		ui.Icon(c, svg).Size(theme.IconSizePx, theme.IconSizePx)
+		ui.Icon(svg).Size(theme.IconSizePx, theme.IconSizePx)
 		return
 	}
-	ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx)
+	ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx)
 }

@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type CodeFile struct {
 }
 
 // CodeTabs shows files as tabs over numbered code.
-func CodeTabs(c *ui.Context, files []CodeFile, current *int) ui.Element {
+func CodeTabs(files []CodeFile, current *int) ui.Element {
+	c := ui.Current()
 	if len(files) == 0 || current == nil || *current < 0 || *current >= len(files) {
 		panic(fmt.Sprintf("code: CodeTabs needs files and a tab, got %d of %d", deref(current), len(files)))
 	}
@@ -28,15 +30,17 @@ func CodeTabs(c *ui.Context, files []CodeFile, current *int) ui.Element {
 		seen[f.Name] = true
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Radius(t.Radius).Background(t.Surface).Border(1, t.Border).Clip().Role(ui.RoleGroup)
+	root := ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip)).Role(ui.RoleGroup)
 	root.Children(func() {
 		// The strip scrolls: tabs keep whole names.
-		ui.ScrollHorizontal(c).FillWidth().Background(t.SurfaceHover).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).
+		ui.ScrollView().Style(s.Direction(s.Horizontal), s.Overflow(s.ScrollX), s.Width(s.Fill), s.Background(s.Palette.SurfaceHover), s.BorderColor(s.Palette.Border), s.BorderWidth(0, 0, 1, 0)).
 			FocusGroup(ui.Horizontal).Role(ui.RoleTabList).Children(func() {
 			for i, f := range files {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(f.Name)
 				on := i == *current
-				b := kit.Press(ui.ButtonBase(c).Label(f.Name).Padding(t.Space(2), t.Space(3)).Checked(on).Role(ui.RoleTab))
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(f.Name).Style(s.Padding(t.Space(2), t.Space(3))).Checked(on).Role(ui.RoleTab))
 				bg := t.SurfaceHover.Mix(t.Surface, unit(on))
 				b.Background(b.AnimateColor("bg", bg, ui.Snappy))
 				b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(on || b.Hovered())), ui.Snappy))
@@ -44,13 +48,15 @@ func CodeTabs(c *ui.Context, files []CodeFile, current *int) ui.Element {
 				b.Draw(func(p *ui.Painter, r ui.Rect) {
 					if line > 0 {
 						w := r.W * line
-						p.Fill(ui.Rect{X: r.X + (r.W-w)/2, Y: r.Y + r.H - 2, W: w, H: 2}, t.Accent, 0)
+						p.Fill(ui.Rect{X: r.X + (r.W-w)/2, Y: r.Y + r.H - 2, W: w, H: 2}, s.Palette.Accent, 0)
 					}
 				})
 				b.Children(func() {
-					ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-						ui.Icon(c, icon.Must(glyphFor(f.Name))).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0)
-						ui.Text(c, f.Name).Font("monospace").FontSize(t.Rem(0.8)).Shrink(0)
+					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+						ui.Icon(icon.Must(glyphFor(f.Name))).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(f.Name).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 					})
 				})
 				if b.Clicked() && !on {
@@ -62,8 +68,9 @@ func CodeTabs(c *ui.Context, files []CodeFile, current *int) ui.Element {
 			}
 		})
 		f := files[*current]
-		body := ui.Column(c.Key("body." + f.Name)).FillWidth()
-		kit.Arrive(body, ui.Pose{Y: t.Space(1), Fade: 1}, 0).Children(func() { codeBody(c, f.Lang, f.Code, true, nil, nil) })
+		body := ui.Column().Key("body." + f.Name).Style(s.Width(s.Fill))
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(body, s.Transform{Y: t.Space(1)}, 0).Children(func() { codeBody(f.Lang, f.Code, true, nil, nil) })
 	})
 	return root
 }

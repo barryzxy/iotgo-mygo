@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -59,7 +60,7 @@ func panics(t *testing.T, what string, fn func()) {
 func render(view func(c *ui.Context)) { ui.Render(view, 200, 200, 1) }
 
 // tinted reports whether the frame pixel is exactly k.
-func tinted(tt *ui.Tester, x, y int, k ui.Color) bool {
+func tinted(tt *ui.Tester, x, y int, k style.Color) bool {
 	p := tt.Image().RGBAAt(x, y)
 	return p.R == k.R && p.G == k.G && p.B == k.B
 }

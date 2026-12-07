@@ -10,6 +10,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,36 +28,46 @@ func unit(v bool) float32 {
 }
 
 // glyph is a Lucide icon size DIP square.
-func glyph(c *ui.Context, name string, size float32) ui.Element {
-	return ui.Icon(c, icon.Must(name)).Size(size, size).Shrink(0)
+func glyph(name string, size float32) ui.Element {
+	return ui.Icon(icon.Must(name)).Size(size, size).Style(style.NoShrink(true))
 }
 
 // card is the shared arriving card surface.
-func card(c *ui.Context) ui.Element {
+func card() ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return kit.Arrive(ui.Column(c).FillWidth().Radius(t.Radius*1.5).Border(1, t.Border).Background(t.Background).
-		Shadow(0, 1, 3, 0, t.Text.Alpha(0.06)), ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): .Shadow(style.Palette.Text.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.
+		Text.Alpha(0.06)})), style.Transform{Y: t.Space(2)}, 0)
 }
 
 // window is a floating window surface that settles in.
-func window(c *ui.Context) ui.Element {
+func window() ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return kit.Arrive(ui.Column(c).FillWidth().Clip().Radius(t.Radius*2).Border(1, t.Border).Background(t.Background).
-		Shadow(0, 8, 24, 0, kit.Shade(0.16)), ui.Pose{Scale: 0.97, Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(ui.Column().Style(style.Width(style.Fill), style.Overflow(style.Clip), style.Radius(t.Radius*2), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})), style.Transform{Scale: 0.97}, 0)
 }
 
 // titleBar is a window bar: lights, title, tail.
-func titleBar(c *ui.Context, title string, active bool, tail func()) {
+func titleBar(title string, active bool, tail func()) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2.5), t.Space(3)).
-		Background(t.SurfaceHover).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-		lights(c, active)
-		ink := t.TextMuted
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(2.5), t.Space(3)), style.Background(style.Palette.
+		SurfaceHover), style.BorderColor(style.Palette.
+		Border), style.BorderWidth(0, 0, 1, 0)).Children(func() {
+		lights(active)
+		ink := style.Palette.TextMuted
 		if active {
-			ink = t.Text
+			ink = style.Palette.Text
 		}
-		ui.Text(c, title).FontSize(t.Rem(0.8)).Bold().TextColor(ink).Grow(1).MinWidth(0).TextAlign(ui.Center).SingleLine()
-		ui.Row(c).Width(t.Space(13)).Shrink(0).Justify(ui.End).Children(func() {
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(title).Style(style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold), style.TextColor(ink), style.Grow(1), style.MinWidth(0), style.TextAlign(style.Center), style.SingleLine(true))
+		// TODO(mygo 1.0): .Width(t.Space(13)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(t.Space(13)), style.NoShrink(true), style.Justify(style.End)).Children(func() {
 			if tail != nil {
 				tail()
 			}
@@ -65,23 +76,29 @@ func titleBar(c *ui.Context, title string, active bool, tail func()) {
 }
 
 // lights are a window's three dots, grey when inactive.
-func lights(c *ui.Context, active bool) {
+func lights(active bool) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).Width(t.Space(13)).Shrink(0).Gap(t.Space(1.5)).Children(func() {
-		for _, ink := range [3]ui.Color{t.Danger, t.Warning, t.Success} {
+	// TODO(mygo 1.0): .Width(t.Space(13)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(style.Width(t.Space(13)), style.NoShrink(true), style.Gap(t.Space(1.5))).Children(func() {
+		for _, ink := range [3]style.Color{style.Palette.Danger, style.Palette.Warning, style.Palette.Success} {
 			if !active {
-				ink = t.Border
+				ink = style.Palette.Border
 			}
-			ui.Box(c).Size(t.Space(3), t.Space(3)).Radius(999).Background(ink)
+			// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Size(t.Space(3), t.Space(3)).Style(style.Radius(999), style.Background(ink))
 		}
 	})
 }
 
 // tile is a tinted icon square.
-func tile(c *ui.Context, mark string, ink ui.Color, size float32) ui.Element {
+func tile(mark string, ink style.Color, size float32) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	box := ui.Box(c).Size(size, size).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).TextColor(ink)
-	return box.Children(func() { glyph(c, mark, size*0.5) })
+	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	box := ui.Box().Size(size, size).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink))
+	return box.Children(func() { glyph(mark, size*0.5) })
 }
 
 // unique panics when items repeat or are blank.
@@ -96,9 +113,10 @@ func unique(component string, items []string) {
 }
 
 // avatar is a photo or initials circle units wide.
-func avatar(c *ui.Context, name string, photo *ui.Bitmap, units float32) ui.Element {
+func avatar(name string, photo *ui.Bitmap, units float32) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return display.Avatar(c, name, photo).Size(t.Space(units), t.Space(units)).FontSize(t.Rem(units * 0.08)).Shrink(0).AlignSelf(ui.Center)
+	return display.Avatar(name, photo).Size(t.Space(units), t.Space(units)).FontSize(t.Rem(units * 0.08)).Shrink(0).AlignSelf(style.Center)
 }
 
 // share checks a 0 to 1 level.
@@ -109,8 +127,10 @@ func share(component, label string, v float32) {
 }
 
 // minute wakes the view at the next whole minute.
-func minute(c *ui.Context) time.Time {
+func minute() time.Time {
+	c := ui.Current()
 	now := c.Now()
+	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 	c.After(now.Truncate(time.Minute).Add(time.Minute).Sub(now))
 	return now
 }

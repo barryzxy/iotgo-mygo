@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 )
@@ -16,8 +17,8 @@ func TestSymbolSearch(t *testing.T) {
 	}
 	query, chosen := "", -1
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, _ := SymbolSearch(c, "Symbols", symbols, &query, &chosen, SymbolSearchOptions{})
+	tt := ui.NewTester(padded(func() {
+		root, _ := SymbolSearch("Symbols", symbols, &query, &chosen, SymbolSearchOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -41,7 +42,7 @@ func TestSymbolSearch(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "no query", func() {
-		render(func(c *ui.Context) { SymbolSearch(c, "x", symbols, nil, &chosen, SymbolSearchOptions{}) })
+		render(func() { SymbolSearch("x", symbols, nil, &chosen, SymbolSearchOptions{}) })
 	})
 
 	many := make([]Symbol, 13)
@@ -49,9 +50,9 @@ func TestSymbolSearch(t *testing.T) {
 		many[i] = Symbol{Kind: SymFunc, Name: "foo", Line: i + 1}
 	}
 	many[2].Name = "foo1"
-	collide := ui.NewTester(padded(func(c *ui.Context) {
+	collide := ui.NewTester(padded(func() {
 		q, ch := "", -1
-		SymbolSearch(c, "Symbols", many, &q, &ch, SymbolSearchOptions{})
+		SymbolSearch("Symbols", many, &q, &ch, SymbolSearchOptions{})
 	}), 500, 500)
 	settles(t, collide, "collide")
 	if !collide.HasText("foo1") {
@@ -63,8 +64,8 @@ func TestBranchPicker(t *testing.T) {
 	branches := []Branch{{Name: "main"}, {Name: "dev", Ahead: 2}, {Name: "feature/review", Behind: 5}}
 	current, query := 0, ""
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, _ := BranchPicker(c, "Branches", branches, &current, &query, BranchPickerOptions{})
+	tt := ui.NewTester(padded(func() {
+		root, _ := BranchPicker("Branches", branches, &current, &query, BranchPickerOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -87,7 +88,7 @@ func TestBranchPicker(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	panics(t, "bad current", func() {
-		render(func(c *ui.Context) { BranchPicker(c, "x", branches, &[]int{9}[0], &query, BranchPickerOptions{}) })
+		render(func() { BranchPicker("x", branches, &[]int{9}[0], &query, BranchPickerOptions{}) })
 	})
 }
 
@@ -99,8 +100,8 @@ func TestKeyTable(t *testing.T) {
 			{"Ctrl+Shift+P", "Open the palette"},
 		},
 	}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		KeyTable(c, "Shortcuts", groups)
+	tt := ui.NewTester(padded(func() {
+		KeyTable("Shortcuts", groups)
 	}), 500, 300)
 	tt.Frame()
 	if !tt.FramePending() {
@@ -111,7 +112,7 @@ func TestKeyTable(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "no keys", func() {
-		render(func(c *ui.Context) { KeyTable(c, "x", []KeyGroup{{"g", []Shortcut{{"", "a"}}}}) })
+		render(func() { KeyTable("x", []KeyGroup{{"g", []Shortcut{{"", "a"}}}}) })
 	})
 }
 
@@ -123,8 +124,9 @@ func TestConsole(t *testing.T) {
 	}
 	filter := 7
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Console(c, "Console", entries, &filter, ConsoleOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Console("Console", entries, &filter, ConsoleOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -149,8 +151,8 @@ func TestConsole(t *testing.T) {
 		t.Errorf("no empty state %q", tt.Texts())
 	}
 	panics(t, "bad level", func() {
-		render(func(c *ui.Context) {
-			Console(c, "x", []LogEntry{{Level: logLevelCount, Text: "y"}}, &filter, ConsoleOptions{})
+		render(func() {
+			Console("x", []LogEntry{{Level: logLevelCount, Text: "y"}}, &filter, ConsoleOptions{})
 		})
 	})
 }
@@ -159,8 +161,9 @@ func TestEnv(t *testing.T) {
 	vars := []EnvVar{{"API_KEY", "secret-one"}, {"REGION", "us-east"}}
 	shown := false
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Env(c, "Env", vars, &shown, EnvOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Env("Env", vars, &shown, EnvOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -178,7 +181,7 @@ func TestEnv(t *testing.T) {
 		t.Errorf("value still masked %q", tt.Texts())
 	}
 	panics(t, "empty key", func() {
-		render(func(c *ui.Context) { Env(c, "x", []EnvVar{{"", "v"}}, &shown, EnvOptions{}) })
+		render(func() { Env("x", []EnvVar{{"", "v"}}, &shown, EnvOptions{}) })
 	})
 }
 
@@ -189,8 +192,8 @@ func TestPlayground(t *testing.T) {
 	output := ""
 	var ran []string
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, _ := Playground(c, "Playground", st, &output, func(code string) {
+	tt := ui.NewTester(padded(func() {
+		root, _ := Playground("Playground", st, &output, func(code string) {
 			ran = append(ran, code)
 			output = "hi"
 		}, PlaygroundOptions{})
@@ -228,7 +231,7 @@ func TestPlayground(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "no run", func() {
-		render(func(c *ui.Context) { Playground(c, "Playground", st, &output, nil, PlaygroundOptions{}) })
+		render(func() { Playground("Playground", st, &output, nil, PlaygroundOptions{}) })
 	})
 
 	calls := 0
@@ -238,8 +241,8 @@ func TestPlayground(t *testing.T) {
 		calls++
 		return false
 	}
-	native := ui.NewTester(padded(func(c *ui.Context) {
-		CodeEditor(c, st2, CodeEditorOptions{})
+	native := ui.NewTester(padded(func() {
+		CodeEditor(st2, CodeEditorOptions{})
 	}), 500, 400)
 	settles(t, native, "native")
 	native.Key(0, ui.KeyTab)
@@ -262,10 +265,10 @@ func TestPlayground(t *testing.T) {
 	cues(t, before, sound.Tick)
 
 	output = "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12"
-	small := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(10).Children(func() {
-			Playground(c, "Playground", st, &output, func(string) {}, PlaygroundOptions{Height: 100, OutputHeight: 60})
-			ui.Text(c, "after")
+	small := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(10)).Children(func() {
+			Playground("Playground", st, &output, func(string) {}, PlaygroundOptions{Height: 100, OutputHeight: 60})
+			ui.Text("after")
 		})
 	}, 500, 300)
 	settles(t, small, "small")
@@ -279,8 +282,8 @@ func TestPlayground(t *testing.T) {
 func TestEnvMaskKeepsLengthSecret(t *testing.T) {
 	vars := []EnvVar{{"A", "x"}, {"B", "a much longer secret value"}}
 	shown := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Env(c, "Env", vars, &shown, EnvOptions{})
+	tt := ui.NewTester(padded(func() {
+		Env("Env", vars, &shown, EnvOptions{})
 	}), 500, 300)
 	settles(t, tt, "env")
 	if tt.HasText("a much longer secret value") || tt.HasText("x") {

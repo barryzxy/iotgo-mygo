@@ -5,6 +5,7 @@ import (
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -53,7 +54,8 @@ func mercatorY(lat float64) float64 {
 // Choropleth fills map regions by value, low to high, on a Web Mercator
 // fit to the given polygons. at is the picked region, or -1 for none;
 // hovering tips its label and value; a click selects it.
-func Choropleth(c *ui.Context, label string, regions []GeoRegion, at *int, o ChoroplethOptions) ui.Element {
+func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(regions) == 0 {
 		panic("chart: Choropleth needs a label and regions")
 	}
@@ -116,11 +118,12 @@ func Choropleth(c *ui.Context, label string, regions []GeoRegion, at *int, o Cho
 	}
 
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(2))
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	spanX := max(lonHi-lonLo, 1e-9)
 	spanY := max(yHi-yLo, 1e-9)
 	root.Children(func() {
-		plot(c, label, mc.Axes{}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{}, o.Height, func(area ui.Element) {
 			g := grow(area)
 			// A uniform scale with a margin, centred: the map keeps its aspect.
 			area.Draw(kit.Inside(t.Space(1), func(p *ui.Painter, r ui.Rect) {
@@ -160,9 +163,9 @@ func Choropleth(c *ui.Context, label string, regions []GeoRegion, at *int, o Cho
 					path.FillRule(ui.EvenOdd)
 					p.FillPath(&path, ink.Alpha(alpha*g))
 					// Hairline seams, brightest on the chosen region.
-					stroke := t.Background.Alpha(0.5 * g)
+					stroke := s.Palette.Background.Alpha(0.5 * g)
 					if *at == ri {
-						stroke = t.Text.Alpha(0.8 * g)
+						stroke = s.Palette.Text.Alpha(0.8 * g)
 					}
 					p.StrokePath(&path, 1, stroke)
 				}
@@ -178,7 +181,7 @@ func Choropleth(c *ui.Context, label string, regions []GeoRegion, at *int, o Cho
 				}
 			}
 		})
-		legendScale(c, lo, hi, o.Format)
+		legendScale(lo, hi, o.Format)
 	})
 	return root
 }
@@ -233,15 +236,19 @@ func pointInRing(x, y float64, ring []ui.Point) bool {
 }
 
 // legendScale is a bar from the low to the high value, so the shading reads.
-func legendScale(c *ui.Context, lo, hi float64, format string) {
+func legendScale(lo, hi float64, format string) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-		ui.Box(c).Width(t.Space(16)).Height(t.Space(2)).Draw(func(p *ui.Painter, r ui.Rect) {
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+		// TODO(mygo 1.0): .Width(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Height(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Style(s.Width(t.Space(16)), s.Height(t.Space(2))).Draw(func(p *ui.Painter, r ui.Rect) {
 			p.FillGradient(r, ui.LinearGradient{Angle: 90, Stops: []ui.GradientStop{
-				{Color: t.Accent.Mix(t.Surface, 0.85), At: 0}, {Color: t.Accent, At: 1},
+				{Color: t.Accent.Mix(t.Surface, 0.85), At: 0}, {Color: s.Palette.Accent, At: 1},
 			}}, 0)
 		})
-		kit.Muted(c, fmt.Sprintf(format, lo)).FontSize(t.Rem(0.7)).NoWrap()
-		kit.Muted(c, fmt.Sprintf(format, hi)).FontSize(t.Rem(0.7)).NoWrap()
+		kit.Muted(fmt.Sprintf(format, lo)).FontSize(t.Rem(0.7)).NoWrap()
+		kit.Muted(fmt.Sprintf(format, hi)).FontSize(t.Rem(0.7)).NoWrap()
 	})
 }

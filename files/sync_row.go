@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -24,7 +25,8 @@ const (
 type SyncRowOptions struct{ Done, Working, Failed string }
 
 // SyncRow shows a file's sync state, spinning while syncing.
-func SyncRow(c *ui.Context, item FileItem, state SyncState, o SyncRowOptions) ui.Element {
+func SyncRow(item FileItem, state SyncState, o SyncRowOptions) ui.Element {
+	c := ui.Current()
 	validFile("SyncRow", item)
 	if state > SyncFailed {
 		panic(fmt.Sprintf("files: SyncRow %q needs a known state", item.Name))
@@ -33,35 +35,47 @@ func SyncRow(c *ui.Context, item FileItem, state SyncState, o SyncRowOptions) ui
 	def(&o.Working, "Syncing")
 	def(&o.Failed, "Sync failed")
 	t := c.Theme()
-	name, glyph, ink := o.Done, "cloud-check", t.Success
+	name, glyph, ink := o.Done, "cloud-check", s.Palette.Success
 	switch state {
 	case Syncing:
-		name, glyph, ink = o.Working, "refresh-cw", t.Accent
+		name, glyph, ink = o.Working, "refresh-cw", s.Palette.Accent
 	case SyncFailed:
-		name, glyph, ink = o.Failed, "cloud-alert", t.Danger
+		name, glyph, ink = o.Failed, "cloud-alert", s.Palette.Danger
 	}
-	root := kit.Card(c).FillWidth().Gap(t.Space(2.5)).Padding(t.Space(2), t.Space(2), t.Space(2), t.Space(2.5)).Role(ui.RoleGroup).Label(item.Name)
-	kit.Arrive(root, ui.Pose{Y: t.Space(1), Fade: 1}, 0)
-	root.Row().AlignItems(ui.Center).Children(func() {
-		fileTile(c, item, t.Space(8))
-		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-			ui.Text(c, item.Name).FontSize(t.Rem(0.85)).FillWidth().SingleLine()
-			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				sizeText(c, item.Size).FontSize(t.Rem(0.75))
+	root := kit.Card().FillWidth().Gap(t.Space(2.5)).Padding(t.Space(2), t.Space(2), t.Space(2), t.Space(2.5)).Role(ui.RoleGroup).Label(item.Name)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
+	root.Row().AlignItems(s.Center).Children(func() {
+		fileTile(item, t.Space(8))
+		ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(item.Name).Style(s.FontSize(t.Rem(0.85)), s.Width(s.Fill), s.SingleLine(true))
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				sizeText(item.Size).Style(s.FontSize(t.Rem(0.75)))
 				if item.Path != "" {
-					kit.Muted(c, "·").FontSize(t.Rem(0.75))
-					kit.Muted(c, item.Path).FontSize(t.Rem(0.75)).Shrink(1).MinWidth(0).SingleLine()
+					kit.Muted("·").FontSize(t.Rem(0.75))
+					kit.Muted(item.Path).FontSize(t.Rem(0.75)).Shrink(1).MinWidth(0).SingleLine()
 				}
 			})
 		})
-		pill := ui.Row(c).Shrink(0).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(2.5)).Radius(999)
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		pill := ui.Row().Style(s.NoShrink(true), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999))
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		pill.Background(pill.AnimateColor("bg", ink.Alpha(0.12), ui.Snappy)).TextColor(pill.AnimateColor("ink", ink, ui.Snappy))
 		pill.Children(func() {
-			mark := ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).ContentTransition(ui.ContentTransition{})
+			mark := ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).ContentTransition(ui.ContentTransition{})
 			if state == Syncing {
+				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 				mark.Rotate(360 * mark.Loop("spin", time.Second, ui.Linear))
 			}
-			ui.Text(c, name).FontSize(t.Rem(0.75)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{})
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(name).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
 		})
 	})
 	return root

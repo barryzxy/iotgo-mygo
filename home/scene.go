@@ -8,6 +8,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,8 @@ type SceneOptions struct {
 }
 
 // Scene runs one of the home's scenes; cue Tap.
-func Scene(c *ui.Context, scenes []SceneItem, active *string, o SceneOptions) ui.Element {
+func Scene(scenes []SceneItem, active *string, o SceneOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Scenes")
 	names := make([]string, len(scenes))
 	for i, s := range scenes {
@@ -40,22 +42,27 @@ func Scene(c *ui.Context, scenes []SceneItem, active *string, o SceneOptions) ui
 	// A full run count shuts the buttons; it never wraps.
 	full := o.Runs != nil && *o.Runs == math.MaxInt
 	t := c.Theme()
-	root := card(c).Role(ui.RoleGroup)
+	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
-		kit.CardHead(c, "sparkles", o.Title, nil)
-		grid := ui.Grid(c).Columns(2).FillWidth().Gap(t.Space(2)).Padding(t.Space(3))
+		kit.CardHead("sparkles", o.Title, nil)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		grid := ui.Box().Style(style.Columns(style.Repeat(2, style.Fr(1))), style.Width(style.Fill), style.Gap(t.Space(2)), style.Padding(t.Space(3)))
 		grid.Children(func() {
 			for i, s := range scenes {
 				on := s.Name == *active
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(strconv.Quote(s.Name))
-				b := kit.Press(ui.ButtonBase(c).Label(s.Name).Checked(on).MinWidth(0).Padding(t.Space(2.5)).Radius(t.Radius).
-					AlignItems(ui.Stretch).Disabled(full))
+				// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(s.Name).Checked(on).Style(style.MinWidth(0), style.Padding(t.Space(2.5)), style.Radius(t.Radius), style.Align(style.Stretch)).Disabled(full))
 				b.Border(1, b.AnimateColor("edge", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
 				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent, 0.1*unit(on)), ui.Snappy))
-				kit.Stagger(c, grid, b, i).Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-						tile(c, s.Icon, t.Accent, t.Space(8), on)
-						ui.Text(c, s.Name).FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
+				kit.Stagger(grid, b, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+						tile(s.Icon, style.Palette.Accent, t.Space(8), on)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(s.Name).Style(style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 					})
 				})
 				if b.Clicked() && !full {

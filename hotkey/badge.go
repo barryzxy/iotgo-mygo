@@ -1,6 +1,7 @@
 package hotkey
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,7 @@ import (
 //
 // anchor 只在当前绘制轮里有效，必须与控件同帧调用，不要存到下一帧。
 // 角标整颗在框内，所以父级开 Clip 也裁不到它。
-func Badge(c *ui.Context, anchor ui.Element, keys string, p Options) {
+func Badge(anchor ui.Element, keys string, p Options) {
 	if Kind(keys) != ShapeBare || anchor == (ui.Element{}) {
 		return
 	}
@@ -26,7 +27,8 @@ func Badge(c *ui.Context, anchor ui.Element, keys string, p Options) {
 	if p.FontSize == 0 {
 		p.FontSize = 10
 	}
-	ui.Overlay(c, func() {
-		Caps(c, keys, p).AttachTo(anchor, ui.AnchorTopLeft, ui.AnchorTopLeft)
+	ui.Overlay(func() {
+		// TODO(mygo 1.0): .AttachTo is not in 1.0: see docs/ui/migration.md
+		Caps(keys, p).AttachTo(anchor, s.AnchorTopLeft, s.AnchorTopLeft)
 	})
 }

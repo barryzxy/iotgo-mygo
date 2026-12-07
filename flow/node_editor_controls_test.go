@@ -12,14 +12,14 @@ import (
 // panels, so each test drives a real overlay inside a live editor.
 func editorWith(t *testing.T, g *FlowGraph, st **EditorState, controls func(*ui.Context, *EditorState)) *ui.Tester {
 	t.Helper()
-	tt := ui.NewTester(func(c *ui.Context) {
-		NodeEditor(c, "画布", g, NodeEditorOptions{
+	tt := ui.NewTester(func() {
+		NodeEditor("画布", g, NodeEditorOptions{
 			Height: 300,
-			Controls: func(c *ui.Context, s *EditorState) {
+			Controls: func(s *EditorState) {
 				if *st == nil {
 					*st = s
 				}
-				controls(c, s)
+				controls(s)
 			},
 		})
 	}, 500, 300)
@@ -33,8 +33,8 @@ func TestEditorControlsZoomAndUndo(t *testing.T) {
 	g.AddNode(FlowNode{ID: "c", X: 40, Y: 260, In: true})
 	g.Commit()
 	var st *EditorState
-	tt := editorWith(t, g, &st, func(c *ui.Context, s *EditorState) {
-		EditorControls(c, s, EditorControlsOptions{Graph: g})
+	tt := editorWith(t, g, &st, func(s *EditorState) {
+		EditorControls(s, EditorControlsOptions{Graph: g})
 	})
 	tt.Frame()
 	before := st.Zoom()
@@ -68,8 +68,8 @@ func TestNodeSearchPicksNode(t *testing.T) {
 	show := true
 	var st *EditorState
 	before := baseline()
-	tt := editorWith(t, g, &st, func(c *ui.Context, s *EditorState) {
-		NodeSearch(c, s, NodeSearchOptions{Graph: g, Show: &show})
+	tt := editorWith(t, g, &st, func(s *EditorState) {
+		NodeSearch(s, NodeSearchOptions{Graph: g, Show: &show})
 	})
 	tt.Frame()
 	if !tt.HasText("a") {
@@ -109,8 +109,8 @@ func TestZoomSelectPinsLevel(t *testing.T) {
 	g := twoNodes()
 	open := true
 	var st *EditorState
-	tt := editorWith(t, g, &st, func(c *ui.Context, s *EditorState) {
-		ZoomSelect(c, s, ZoomSelectOptions{Graph: g, Open: &open})
+	tt := editorWith(t, g, &st, func(s *EditorState) {
+		ZoomSelect(s, ZoomSelectOptions{Graph: g, Open: &open})
 	})
 	tt.Frame()
 	before := baseline()
@@ -136,8 +136,8 @@ func TestDevToolsPanelReportsState(t *testing.T) {
 	show := true
 	var st *EditorState
 	before := baseline()
-	tt := editorWith(t, g, &st, func(c *ui.Context, s *EditorState) {
-		DevToolsPanel(c, s, DevToolsPanelOptions{Graph: g, Show: &show})
+	tt := editorWith(t, g, &st, func(s *EditorState) {
+		DevToolsPanel(s, DevToolsPanelOptions{Graph: g, Show: &show})
 	})
 	tt.Frame()
 	if !tt.HasText("FLOW DEVTOOLS") || !tt.HasText("2 nodes  0 edges") {
@@ -168,9 +168,9 @@ func TestDevToolsPanelReportsState(t *testing.T) {
 func TestNodeToolbarSurvivesCamera(t *testing.T) {
 	g := twoNodes()
 	var st *EditorState
-	tt := editorWith(t, g, &st, func(c *ui.Context, s *EditorState) {
-		NodeToolbar(c, s, NodeToolbarOptions{Graph: g}, func() {
-			ui.Box(c).Size(60, 20).Label("tools")
+	tt := editorWith(t, g, &st, func(s *EditorState) {
+		NodeToolbar(s, NodeToolbarOptions{Graph: g}, func() {
+			ui.Box().Size(60, 20).Label("tools")
 		})
 	})
 	tt.Frame()

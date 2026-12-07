@@ -4,6 +4,7 @@ import (
 	"math"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -25,7 +26,7 @@ type GlowEffectOptions struct {
 	// Mode 决定光晕怎么动，零值走 GlowRotate。
 	Mode GlowMode
 	// Colors 是光晕取用的色；少于两条时改用主题信号色。
-	Colors []ui.Color
+	Colors []s.Color
 	// Blur 是光晕外扩的模糊半径。
 	Blur float32
 	// Scale 是光晕盒相对内容的放大。
@@ -39,7 +40,8 @@ type GlowEffectOptions struct {
 }
 
 // GlowEffect 给内容包一圈多色流动的柔和光晕。
-func GlowEffect(c *ui.Context, o GlowEffectOptions, content func()) ui.Element {
+func GlowEffect(o GlowEffectOptions, content func()) ui.Element {
+	c := ui.Current()
 	if content == nil {
 		panic("fx: GlowEffect needs content")
 	}
@@ -50,50 +52,63 @@ func GlowEffect(c *ui.Context, o GlowEffectOptions, content func()) ui.Element {
 		// 默认色走主题信号色而非硬编码 hex，随强调色与明暗一起变。
 		colors = palette(t)
 	}
-	host := ui.Box(c).AlignSelf(ui.Start)
+	host := ui.Box().Style(s.AlignSelf(s.Start))
 	// static 模式不算 phase：e.Loop 会持续要帧，静帧视图不该空转。
 	ph, wave := float32(0), float32(0)
 	if o.Mode != GlowStatic {
-		ph = phase(c, host, o.Duration)
+		ph = phase(host, o.Duration)
 		wave = float32(0.5 - 0.5*math.Cos(float64(ph)*2*math.Pi))
 	}
 	host.Children(func() {
-		halo := ui.Box(c).Absolute().Top(-2).Right(-2).Bottom(-2).Left(-2).
-			Radius(o.Radius + 2).Blur(o.Blur).PassThrough()
+		// TODO(mygo 1.0): .Radius(o.Radius + 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		halo := ui.Box().Style(s.Position(s.Absolute), s.Top(-2), s.Right(-2), s.Bottom(-2), s.Left(-2), s.Radius(o.Radius+2)).Blur(o.Blur).PassThrough(true)
 		stops := glowStops(colors)
 		switch o.Mode {
 		case GlowPulse:
 			sc := lerp32(0.97, 1.06, wave) * o.Scale
+			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+			// TODO(mygo 1.0): .ConicGradient is an attribute now: put s.ConicGradient(…) in the element's Style, given a signal or a function of the state
 			halo.ConicGradient(ui.ConicGradient{Angle: 45, Stops: stops, Oklab: true}).
-				Scale(sc, sc).Opacity(lerp32(0.45, 1, wave) * o.Opacity)
+				Scale(sc, sc).Style(ui.LiveOpacity(lerp32(0.45, 1, wave) * o.Opacity))
 		case GlowBreathe:
 			sc := lerp32(0.98, 1.04, wave) * o.Scale
+			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
 			halo.LinearGradient(ui.LinearGradient{Angle: 135, Stops: stops, Oklab: true}).
-				Scale(sc, sc).Opacity(lerp32(0.60, 1, wave) * o.Opacity)
+				Scale(sc, sc).Style(ui.LiveOpacity(lerp32(0.60, 1, wave) * o.Opacity))
 		case GlowShift:
 			n := len(colors)
 			i := int(ph*float32(n)) % n
 			local := fract(ph * float32(n))
 			a := colors[i].Mix(colors[(i+1)%n], local)
 			b := colors[(i+2)%n].Mix(colors[(i+3)%n], local)
+			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
 			halo.LinearGradient(ui.LinearGradient{From: a, To: b, Angle: 120, Oklab: true}).
-				Scale(o.Scale, o.Scale).Opacity(o.Opacity)
+				Scale(o.Scale, o.Scale).Style(ui.LiveOpacity(o.Opacity))
 		case GlowFlow:
 			shift := int(ph * float32(len(colors)))
 			flow := make([]ui.GradientStop, len(colors))
 			for i := range colors {
 				flow[i] = at(colors[(i+shift)%len(colors)], float32(i)/float32(max(len(colors)-1, 1)))
 			}
+			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
 			halo.LinearGradient(ui.LinearGradient{Angle: 90, Stops: flow, Oklab: true}).
-				Scale(o.Scale, o.Scale).Opacity(o.Opacity)
+				Scale(o.Scale, o.Scale).Style(ui.LiveOpacity(o.Opacity))
 		case GlowStatic:
+			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .LinearGradient is an attribute now: put s.LinearGradient(…) in the element's Style, given a signal or a function of the state
 			halo.LinearGradient(ui.LinearGradient{Angle: 125, Stops: stops, Oklab: true}).
-				Scale(o.Scale, o.Scale).Opacity(o.Opacity)
+				Scale(o.Scale, o.Scale).Style(ui.LiveOpacity(o.Opacity))
 		default: // GlowRotate：转一整圈。
+			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .ConicGradient is an attribute now: put s.ConicGradient(…) in the element's Style, given a signal or a function of the state
 			halo.ConicGradient(ui.ConicGradient{Angle: 360 * ph, Stops: stops, Oklab: true}).
-				Scale(o.Scale, o.Scale).Opacity(o.Opacity)
+				Scale(o.Scale, o.Scale).Style(ui.LiveOpacity(o.Opacity))
 		}
-		ui.Box(c).ZIndex(1).WidthPercent(100).Children(content)
+		ui.Box().Style(s.ZIndex(1), s.Width(s.Percent(100))).Children(content)
 	})
 	return host
 }
@@ -122,7 +137,7 @@ func fillGlow(o GlowEffectOptions, t *ui.Theme) GlowEffectOptions {
 }
 
 // glowStops 把首色补到末尾，让环形渐变接缝闭合。
-func glowStops(colors []ui.Color) []ui.GradientStop {
+func glowStops(colors []s.Color) []ui.GradientStop {
 	stops := make([]ui.GradientStop, 0, len(colors)+1)
 	for i, col := range append(colors, colors[0]) {
 		stops = append(stops, at(col, float32(i)/float32(len(colors))))

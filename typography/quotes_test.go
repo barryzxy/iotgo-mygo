@@ -4,17 +4,18 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestBlockquote(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Blockquote(c, "Quoted words") }, 300, 200)
+	tt := ui.NewTester(func() { Blockquote("Quoted words") }, 300, 200)
 	settles(t, tt, "Blockquote bar")
 	find(t, tt, "Quoted words")
 }
 
 func TestPullQuote(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { PullQuote(c, "A quote", "Its author") }, 300, 200)
+	tt := ui.NewTester(func() { PullQuote("A quote", "Its author") }, 300, 200)
 	settles(t, tt, "PullQuote")
 	find(t, tt, "A quote")
 	find(t, tt, "Its author")
@@ -22,9 +23,10 @@ func TestPullQuote(t *testing.T) {
 
 func TestHighlight(t *testing.T) {
 	var th ui.Theme
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		th = *c.Theme()
-		Highlight(c, "mm")
+		Highlight("mm")
 	}, 300, 200)
 	// Under the letters, in the marker's band.
 	r := find(t, tt, "mm")
@@ -40,9 +42,10 @@ func TestHighlight(t *testing.T) {
 
 func TestMark(t *testing.T) {
 	var th ui.Theme
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		th = *c.Theme()
-		Mark(c, "match")
+		Mark("match")
 	}, 300, 200)
 	if !near(tt.Image(), 1, 1, th.Background) {
 		t.Error("mark showed before its fade")
@@ -54,7 +57,7 @@ func TestMark(t *testing.T) {
 }
 
 func TestAbbr(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Abbr(c, "API", "Application Programming Interface") }, 400, 200)
+	tt := ui.NewTester(func() { Abbr("API", "Application Programming Interface") }, 400, 200)
 	settles(t, tt, "Abbr dots")
 	r := find(t, tt, "API")
 	tt.Move(r.X+r.W/2, r.Y+r.H/2)
@@ -66,8 +69,8 @@ func TestAbbr(t *testing.T) {
 
 func TestTruncate(t *testing.T) {
 	const text = "A long title that cannot fit on one line"
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Width(80).Children(func() { Truncate(c, text) })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Width(80)).Children(func() { Truncate(text) })
 	}, 300, 200)
 	r := find(t, tt, text)
 	if r.W > 80.5 {

@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,10 +18,13 @@ type StackTraceOptions struct {
 	More, Less string
 }
 
+// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 var frameFold = ui.ElementTransition{Animation: &ui.Snappy, Enter: &ui.Motion{Collapse: true}, Exit: &ui.Motion{Collapse: true}}
 
 // StackTrace shows an error over frames; open shows library frames.
-func StackTrace(c *ui.Context, message string, list []StackFrame, open *bool, o StackTraceOptions) ui.Element {
+func StackTrace(message string, list []StackFrame, open *bool, o StackTraceOptions) ui.Element {
+	c := ui.Current()
 	if message == "" || len(list) == 0 || open == nil {
 		panic(fmt.Sprintf("code: StackTrace %q needs a message, frames and open", message))
 	}
@@ -37,24 +41,34 @@ func StackTrace(c *ui.Context, message string, list []StackFrame, open *bool, o 
 		}
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Clip().Radius(t.Radius).Background(t.Surface).Border(1, t.Border).
+	root := ui.Column().Style(s.Width(s.Fill), s.Overflow(s.Clip), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
 		Role(ui.RoleGroup).Label(message)
-	kit.Arrive(root, ui.Pose{Y: t.Space(1), Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	var toggle ui.Element
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(2.5), t.Space(3)).Background(t.Danger.Alpha(0.08)).
-			BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			ui.Icon(c, icon.Must("circle-x")).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0).TextColor(t.Danger)
-			ui.Text(c, message).Font("monospace").FontSize(t.Rem(0.8)).Bold().TextColor(t.Danger).Grow(1).MinWidth(0).Wrap()
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(s.Palette.Danger.Alpha(0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(2.5), t.Space(3)), s.Background(s.Palette.Danger.Alpha(0.08)), s.BorderColor(s.Palette.
+			Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
+			ui.Icon(icon.Must("circle-x")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.NoShrink(true), s.TextColor(s.Palette.Danger))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(message).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Danger), s.Grow(1), s.MinWidth(0))
 		})
-		ui.Column(c).FillWidth().Padding(t.Space(1), 0).Children(func() {
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), 0)).Children(func() {
 			for i, f := range list {
 				if !*open && !closed(i) {
 					continue
 				}
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(3)).Transition(frameFold)
-				kit.Stagger(c, root, row, i).Children(func() { frameRow(c, f) })
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(3))).Transition(frameFold)
+				kit.Stagger(root, row, i).Children(func() { frameRow(f) })
 			}
 		})
 		if hidden > 0 {
@@ -62,13 +76,17 @@ func StackTrace(c *ui.Context, message string, list []StackFrame, open *bool, o 
 			if *open {
 				label = o.Less
 			}
-			toggle = kit.Press(ui.ButtonBase(c).Label(label).FillWidth().AlignItems(ui.Stretch).Padding(t.Space(1.5), t.Space(3)).
-				BorderWidth(1, 0, 0, 0).BorderColor(t.Border))
-			toggle.Background(toggle.AnimateColor("bg", t.SurfaceHover.Alpha(unit(toggle.Hovered())), ui.Snappy)).Children(func() {
-				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					ch := ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted)
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			toggle = kit.Press(ui.ButtonBase().Label(label).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.5), t.Space(3)), s.BorderColor(s.Palette.
+				Border), s.BorderWidth(1, 0, 0, 0)))
+			toggle.Background(toggle.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(toggle.Hovered())), ui.Snappy)).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+					ch := ui.Icon(icon.Must("chevron-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.TextColor(s.Palette.TextMuted))
+					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 					ch.Rotate(90 * ch.AnimateTo("turn", unit(*open), ui.Snappy))
-					kit.Muted(c, label).FontSize(t.Rem(0.8)).Shrink(0)
+					kit.Muted(label).FontSize(t.Rem(0.8)).Shrink(0)
 				})
 			})
 		}
@@ -83,24 +101,28 @@ func StackTrace(c *ui.Context, message string, list []StackFrame, open *bool, o 
 }
 
 // frameRow shows a frame: package, name, file and line.
-func frameRow(c *ui.Context, f StackFrame) {
+func frameRow(f StackFrame) {
+	c := ui.Current()
 	t := c.Theme()
-	dot := t.Border
+	dot := s.Palette.Border
 	if f.App {
-		dot = t.Accent
+		dot = s.Palette.Accent
 	}
-	ui.Box(c).Size(t.Space(1.5), t.Space(1.5)).Shrink(0).Radius(999).Background(dot)
+	ui.Box().Size(t.Space(1.5), t.Space(1.5)).Style(s.NoShrink(true), s.Radius(999), s.Background(dot))
 	pkg, name := splitFunc(f.Func)
-	ui.Row(c).Grow(1).MinWidth(0).Children(func() {
-		kit.Muted(c, pkg).Font("monospace").FontSize(t.Rem(0.8)).Shrink(0)
-		fn := ui.Text(c, name).Font("monospace").FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).SingleLine()
+	ui.Row().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+		kit.Muted(pkg).Font("monospace").FontSize(t.Rem(0.8)).Shrink(0)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		fn := ui.Text(name).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 		if f.App {
+			// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
 			fn.Bold()
 		} else {
-			fn.TextColor(t.TextMuted)
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+			fn.TextColor(s.Palette.TextMuted)
 		}
 	})
-	kit.Muted(c, fmt.Sprintf("%s:%d", f.File, f.Line)).Font("monospace").FontSize(t.Rem(0.75)).Shrink(0)
+	kit.Muted(fmt.Sprintf("%s:%d", f.File, f.Line)).Font("monospace").FontSize(t.Rem(0.75)).Shrink(0)
 }
 
 // splitFunc cuts "net/http.(*conn).serve" after its package.

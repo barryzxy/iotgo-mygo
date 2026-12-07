@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,8 @@ import (
 type SLAOptions struct{ Title, Actual, Target, Met, Missed, Budget string }
 
 // SLA shows met percent against target and error budget.
-func SLA(c *ui.Context, actual, target float64, o SLAOptions) ui.Element {
+func SLA(actual, target float64, o SLAOptions) ui.Element {
+	c := ui.Current()
 	if actual < 0 || actual > 100 || target <= 0 || target > 100 || !finite(actual) || !finite(target) {
 		panic("dashboard: SLA needs actual in [0,100] and target in (0,100]")
 	}
@@ -31,31 +33,34 @@ func SLA(c *ui.Context, actual, target float64, o SLAOptions) ui.Element {
 		left = max(0, 1-(100-actual)/(100-target))
 	}
 	t := c.Theme()
-	ink := t.Success
+	ink := s.Palette.Success
 	switch {
 	case !met:
-		ink = t.Danger
+		ink = s.Palette.Danger
 	case left < 0.25:
-		ink = t.Warning
+		ink = s.Palette.Warning
 	}
-	root := card(c)
+	root := card()
 	root.Children(func() {
-		kit.CardHead(c, "shield-check", o.Title, func() {
+		kit.CardHead("shield-check", o.Title, func() {
 			if met {
-				kit.Chip(c, o.Met, t.Success)
+				kit.Chip(o.Met, s.Palette.Success)
 			} else {
-				kit.Chip(c, o.Missed, t.Danger)
+				kit.Chip(o.Missed, s.Palette.Danger)
 			}
 		})
-		ui.Column(c).FillWidth().Gap(t.Space(2.5)).Padding(theme.InsetCard.Pad(c)).Children(func() {
-			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.End).Children(func() {
-				kit.Numeric(c, fmt.Sprintf(o.Actual, actual)).Bold().FontSize(t.Rem(1.8)).TextColor(ink).Shrink(0).
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Padding(theme.InsetCard.Pad())).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.End)).Children(func() {
+				kit.Numeric(fmt.Sprintf(o.Actual, actual)).Bold().FontSize(t.Rem(1.8)).TextColor(ink).Shrink(0).
 					ContentTransition(ui.ContentTransition{Numeric: true})
-				kit.Muted(c, fmt.Sprintf(o.Target, target)).FontSize(t.Rem(0.8)).Padding(0, 0, t.Space(1), 0).Grow(1).MinWidth(0).
-					TextAlign(ui.End).SingleLine()
+				kit.Muted(fmt.Sprintf(o.Target, target)).FontSize(t.Rem(0.8)).Padding(0, 0, t.Space(1), 0).Grow(1).MinWidth(0).
+					TextAlign(s.End).SingleLine()
 			})
-			progress(c, left, ink)
-			kit.Muted(c, fmt.Sprintf(o.Budget, fmt.Sprintf("%.0f%%", 100*left))).FontSize(t.Rem(0.75)).Shrink(0).
+			progress(left, ink)
+			kit.Muted(fmt.Sprintf(o.Budget, fmt.Sprintf("%.0f%%", 100*left))).FontSize(t.Rem(0.75)).Shrink(0).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 	})

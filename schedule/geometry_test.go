@@ -12,7 +12,7 @@ func TestDragCreateRejectsInvalid(t *testing.T) {
 		start := time.Now()
 		end := start
 		created := false
-		tt := ui.NewTester(padded(func(c *ui.Context) { DragCreate(c, &start, &end, &created, DragCreateOptions{}) }), 500, 300)
+		tt := ui.NewTester(padded(func() { DragCreate(&start, &end, &created, DragCreateOptions{}) }), 500, 300)
 		settles(t, tt)
 		r, _ := tt.Find("Drag to create")
 		before := baseline()
@@ -31,10 +31,10 @@ func TestDragCreateRejectsInvalid(t *testing.T) {
 func TestDayViewIndependentLine(t *testing.T) {
 	day := testDays()[4]
 	now := time.Date(2026, 10, 23, 10, 30, 0, 0, time.UTC)
-	plain := ui.NewTester(padded(func(c *ui.Context) { DayView(c, day, nil, DayViewOptions{Now: now}) }), 600, 500)
+	plain := ui.NewTester(padded(func() { DayView(day, nil, DayViewOptions{Now: now}) }), 600, 500)
 	plain.Advance(time.Second)
-	withEvent := ui.NewTester(padded(func(c *ui.Context) {
-		DayView(c, day, []Event{testEvent()}, DayViewOptions{Now: now})
+	withEvent := ui.NewTester(padded(func() {
+		DayView(day, []Event{testEvent()}, DayViewOptions{Now: now})
 	}), 600, 500)
 	withEvent.Advance(time.Second)
 	if dangerY(plain) != dangerY(withEvent) {
@@ -49,7 +49,7 @@ func TestDayViewTimezone(t *testing.T) {
 	}
 	day := time.Date(2026, 10, 23, 0, 0, 0, 0, zone)
 	now := time.Date(2026, 10, 24, 2, 30, 0, 0, time.UTC)
-	tt := ui.NewTester(padded(func(c *ui.Context) { DayView(c, day, nil, DayViewOptions{Now: now}) }), 600, 600)
+	tt := ui.NewTester(padded(func() { DayView(day, nil, DayViewOptions{Now: now}) }), 600, 600)
 	tt.Advance(time.Second)
 	r, ok := tt.Find("22:00")
 	if y := float32(dangerY(tt)); !ok || y < r.Y || y > r.Y+40 {
@@ -59,7 +59,7 @@ func TestDayViewTimezone(t *testing.T) {
 
 func TestWeekViewHeaderAlignment(t *testing.T) {
 	selected := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { WeekView(c, testDays(), []Event{testEvent()}, &selected, WeekViewOptions{}) }), 700, 600)
+	tt := ui.NewTester(padded(func() { WeekView(testDays(), []Event{testEvent()}, &selected, WeekViewOptions{}) }), 700, 600)
 	settles(t, tt)
 	header, _ := tt.Find("Fri 23")
 	event, _ := tt.Find("Design review")

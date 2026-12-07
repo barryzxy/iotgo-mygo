@@ -12,8 +12,9 @@ func TestMonthCalendar(t *testing.T) {
 	date := time.Date(2026, 3, 31, 9, 15, 0, 0, time.UTC)
 	changed := 0
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Calendar(c, &date, CalendarOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Calendar(&date, CalendarOptions{}).Changed() {
 			changed++
 		}
 	}, 400, 400)
@@ -59,7 +60,7 @@ func abs(v int) int { return max(v, -v) }
 func TestMultiMonth(t *testing.T) {
 	date := time.Date(2026, 3, 10, 8, 0, 0, 0, time.UTC)
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) { MultiMonth(c, &date, MultiMonthOptions{}) }, 800, 400)
+	tt := ui.NewTester(func() { MultiMonth(&date, MultiMonthOptions{}) }, 800, 400)
 	find(t, tt, "March 2026 – April 2026")
 	click(t, tt, "April 20, 2026")
 	if date != time.Date(2026, 4, 20, 8, 0, 0, 0, time.UTC) {
@@ -75,7 +76,7 @@ func TestRangeCalendar(t *testing.T) {
 	start := time.Date(2026, 3, 10, 18, 0, 0, 0, time.UTC)
 	end := time.Date(2026, 3, 11, 9, 0, 0, 0, time.UTC)
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) { RangeCalendar(c, &start, &end, RangeCalendarOptions{}) }, 400, 400)
+	tt := ui.NewTester(func() { RangeCalendar(&start, &end, RangeCalendarOptions{}) }, 400, 400)
 	plain := cellInk(t, tt, "March 25, 2026")
 	click(t, tt, "March 12, 2026")
 	r := find(t, tt, "March 15, 2026")
@@ -99,13 +100,13 @@ func TestRangeCalendar(t *testing.T) {
 	}
 	cues(t, before, sound.Select, sound.Select, sound.Select, sound.Select)
 	bad := start.AddDate(0, 0, -5)
-	panics(t, "end before start", func() { render(func(c *ui.Context) { RangeCalendar(c, &start, &bad, RangeCalendarOptions{}) }) })
+	panics(t, "end before start", func() { render(func() { RangeCalendar(&start, &bad, RangeCalendarOptions{}) }) })
 }
 
 func TestMiniCalendarDots(t *testing.T) {
 	date := time.Date(2026, 3, 2, 0, 0, 0, 0, time.UTC)
 	marks := []time.Time{time.Date(2026, 3, 18, 0, 0, 0, 0, time.UTC)}
-	tt := ui.NewTester(func(c *ui.Context) { MiniCalendar(c, &date, marks, MiniCalendarOptions{}) }, 300, 300)
+	tt := ui.NewTester(func() { MiniCalendar(&date, marks, MiniCalendarOptions{}) }, 300, 300)
 	settles(t, tt, "MiniCalendar")
 	if cellInk(t, tt, "March 18, 2026") <= cellInk(t, tt, "March 19, 2026") {
 		t.Error("marked day has no dot")
@@ -120,9 +121,11 @@ func TestWeekPicker(t *testing.T) {
 	week := time.Date(2026, 3, 2, 0, 0, 0, 0, time.UTC)
 	var first time.Weekday
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		first = c.Region().FirstWeekday
-		if WeekPicker(c, &week, WeekPickerOptions{}).Changed() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if WeekPicker(&week, WeekPickerOptions{}).Changed() {
 			changed++
 		}
 	}, 400, 400)
@@ -137,8 +140,9 @@ func TestDateRangePicker(t *testing.T) {
 	end := start
 	changed := 0
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		if DateRangePicker(c, "Trip", &start, &end, DateRangePickerOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if DateRangePicker("Trip", &start, &end, DateRangePickerOptions{}).Changed() {
 			changed++
 		}
 	}, 500, 500)

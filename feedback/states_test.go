@@ -9,8 +9,8 @@ import (
 
 func TestEmptyState(t *testing.T) {
 	n := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if _, act := EmptyState(c, "inbox", "No messages", "Mail you get shows here.", "Compose"); act.Clicked() {
+	tt := ui.NewTester(func() {
+		if _, act := EmptyState("inbox", "No messages", "Mail you get shows here.", "Compose"); act.Clicked() {
 			n++
 		}
 	}, 400, 400)
@@ -21,8 +21,8 @@ func TestEmptyState(t *testing.T) {
 		t.Fatalf("clicks %d", n)
 	}
 	cues(t, before, sound.Tap)
-	ui.NewTester(func(c *ui.Context) {
-		if _, act := EmptyState(c, "inbox", "Nothing", "", ""); act.Valid() {
+	ui.NewTester(func() {
+		if _, act := EmptyState("inbox", "Nothing", "", ""); act.Valid() {
 			t.Error("no action, yet an action element")
 		}
 	}, 200, 200)
@@ -31,8 +31,8 @@ func TestEmptyState(t *testing.T) {
 func TestErrorState(t *testing.T) {
 	before := baseline()
 	retries := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if _, retry := ErrorState(c, "The server did not answer.", ErrorStateOptions{Retry: "Again"}); retry.Clicked() {
+	tt := ui.NewTester(func() {
+		if _, retry := ErrorState("The server did not answer.", ErrorStateOptions{Retry: "Again"}); retry.Clicked() {
 			retries++
 		}
 	}, 400, 400)
@@ -47,7 +47,7 @@ func TestErrorState(t *testing.T) {
 
 func TestSuccessState(t *testing.T) {
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) { SuccessState(c, "Payment done", "A receipt is on its way.", "View order") }, 400, 400)
+	tt := ui.NewTester(func() { SuccessState("Payment done", "A receipt is on its way.", "View order") }, 400, 400)
 	settles(t, tt, "check")
 	click(t, tt, "View order")
 	cues(t, before, sound.Success, sound.Tap)
@@ -55,8 +55,8 @@ func TestSuccessState(t *testing.T) {
 
 func TestNotFound(t *testing.T) {
 	homes := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if _, home := NotFound(c, NotFoundOptions{Home: "Back"}); home.Clicked() {
+	tt := ui.NewTester(func() {
+		if _, home := NotFound(NotFoundOptions{Home: "Back"}); home.Clicked() {
 			homes++
 		}
 	}, 400, 400)

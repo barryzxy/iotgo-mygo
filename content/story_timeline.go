@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type Beat struct {
 type StoryTimelineOptions struct{ Date string }
 
 // StoryTimeline is dated beats along a rail, oldest first.
-func StoryTimeline(c *ui.Context, beats []Beat, o StoryTimelineOptions) ui.Element {
+func StoryTimeline(beats []Beat, o StoryTimelineOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Date, "Jan 2006")
 	if len(beats) == 0 {
 		panic("content: StoryTimeline needs beats")
@@ -33,28 +35,36 @@ func StoryTimeline(c *ui.Context, beats []Beat, o StoryTimelineOptions) ui.Eleme
 		}
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Role(ui.RoleList)
+	root := ui.Column().Style(s.Width(s.Fill)).Role(ui.RoleList)
 	root.Children(func() {
 		for i, b := range beats {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
 			last := i == len(beats)-1
-			row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Stretch).Role(ui.RoleListItem)
-			kit.Stagger(c, root, row, i).Children(func() {
-				ui.Column(c).Shrink(0).AlignItems(ui.Center).Children(func() {
-					ink := t.TextMuted
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Stretch)).Role(ui.RoleListItem)
+			kit.Stagger(root, row, i).Children(func() {
+				ui.Column().Style(s.NoShrink(true), s.Align(s.Center)).Children(func() {
+					ink := s.Palette.TextMuted
 					if last {
-						ink = t.Accent
+						ink = s.Palette.Accent
 					}
-					kit.Arrive(tile(c, b.Icon, ink, t.Space(8)).Radius(999), ui.Pose{Scale: 0.6, Fade: 1}, 0)
+					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+					kit.Arrive(tile(b.Icon, ink, t.Space(8)).Style(s.Radius(999)), s.Transform{Scale: 0.6}, 0)
 					if !last {
-						ui.Box(c).Width(1).Grow(1).MinHeight(t.Space(4)).Background(t.Border)
+						// TODO(mygo 1.0): .MinHeight(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Box().Style(s.Width(1), s.Grow(1), s.MinHeight(t.Space(4)), s.Background(s.Palette.Border))
 					}
 				})
-				ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(1)).Padding(t.Space(0.5), 0, t.Space(5), 0).Children(func() {
-					ui.Text(c, b.Date.Format(o.Date)).FontSize(t.Rem(0.7)).Bold().TextColor(t.Accent).FillWidth().MinWidth(0).SingleLine()
-					ui.Text(c, b.Title).FontSize(t.Rem(0.9)).Bold().FillWidth().Wrap()
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1)), s.Padding(t.Space(0.5), 0, t.Space(5), 0)).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(b.Date.Format(o.Date)).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(b.Title).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.Width(s.Fill))
 					if b.Text != "" {
-						kit.Muted(c, b.Text).FontSize(t.Rem(0.8)).LineHeight(1.5).FillWidth().Wrap()
+						kit.Muted(b.Text).FontSize(t.Rem(0.8)).LineHeight(1.5).FillWidth().Wrap()
 					}
 				})
 			})

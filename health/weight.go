@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,8 @@ type WeightOptions struct {
 }
 
 // Weight draws a weight trend with its change and goal.
-func Weight(c *ui.Context, points []WeightPoint, o WeightOptions) ui.Element {
+func Weight(points []WeightPoint, o WeightOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Weight")
 	if len(points) < 2 || len(points) > 120 || !(o.Goal == 0 || o.Goal > 0 && o.Goal < 1000) {
 		panic(fmt.Sprintf("health: Weight %q needs 2 to 120 points and a goal of 0 to 1000", o.Title))
@@ -46,39 +48,46 @@ func Weight(c *ui.Context, points []WeightPoint, o WeightOptions) ui.Element {
 	t := c.Theme()
 	first, last := values[0], values[len(values)-1]
 	delta := math.Round((last-first)*10) / 10
-	ink := t.TextMuted
+	ink := s.Palette.TextMuted
 	if o.Goal > 0 && delta != 0 {
-		ink = t.Warning
+		ink = s.Palette.Warning
 		if math.Abs(last-o.Goal) < math.Abs(first-o.Goal) {
-			ink = t.Success
+			ink = s.Palette.Success
 		}
 	}
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-			kit.Arrive(tile(c, "scale", t.Accent, t.Space(11)), ui.Pose{Scale: 0.6, Fade: 1}, 0)
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				kit.Muted(c, o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
-				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.End).Children(func() {
-					kit.Numeric(c, fmt.Sprintf("%.1f", last)).FontSize(t.Rem(1.6)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
-					kit.Muted(c, o.Unit).FontSize(t.Rem(0.78)).Shrink(0)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(tile("scale", s.Palette.Accent, t.Space(11)), s.Transform{Scale: 0.6}, 0)
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+				kit.Muted(o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.End)).Children(func() {
+					kit.Numeric(fmt.Sprintf("%.1f", last)).FontSize(t.Rem(1.6)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+					kit.Muted(o.Unit).FontSize(t.Rem(0.78)).Shrink(0)
 				})
 			})
-			kit.Chip(c, fmt.Sprintf(o.Change, delta, o.Unit), ink)
+			kit.Chip(fmt.Sprintf(o.Change, delta, o.Unit), ink)
 		})
 		guide := math.NaN()
 		if o.Goal > 0 {
 			guide = o.Goal
 		}
-		trend(c, values, lo-pad, hi+pad, t.Accent, t.Space(24), guide)
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			kit.Muted(c, points[0].Label).FontSize(t.Rem(0.66)).Shrink(0).MaxWidth(t.Space(24)).SingleLine()
-			ui.Box(c).Grow(1)
+		trend(values, lo-pad, hi+pad, s.Palette.Accent, t.Space(24), guide)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+			kit.Muted(points[0].Label).FontSize(t.Rem(0.66)).Shrink(0).MaxWidth(t.Space(24)).SingleLine()
+			ui.Box().Style(s.Grow(1))
 			if o.Goal > 0 {
-				kit.Muted(c, fmt.Sprintf(o.Target, o.Goal, o.Unit)).FontSize(t.Rem(0.66)).Bold().Shrink(0).SingleLine()
-				ui.Box(c).Grow(1)
+				kit.Muted(fmt.Sprintf(o.Target, o.Goal, o.Unit)).FontSize(t.Rem(0.66)).Bold().Shrink(0).SingleLine()
+				ui.Box().Style(s.Grow(1))
 			}
-			kit.Muted(c, points[len(points)-1].Label).FontSize(t.Rem(0.66)).Shrink(0).MaxWidth(t.Space(24)).SingleLine()
+			kit.Muted(points[len(points)-1].Label).FontSize(t.Rem(0.66)).Shrink(0).MaxWidth(t.Space(24)).SingleLine()
 		})
 	})
 	return root

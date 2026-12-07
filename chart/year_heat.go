@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type YearHeatOptions struct {
 }
 
 // YearHeat shades a cell per day from start.
-func YearHeat(c *ui.Context, label string, start time.Time, counts []float64, at *int, o YearHeatOptions) ui.Element {
+func YearHeat(label string, start time.Time, counts []float64, at *int, o YearHeatOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(counts) == 0 || len(counts) > 371 {
 		panic("chart: YearHeat needs a label and 1 to 371 days")
 	}
@@ -40,7 +42,8 @@ func YearHeat(c *ui.Context, label string, start time.Time, counts []float64, at
 	lead := int(start.Weekday())
 	cols := (lead + len(counts) + 6) / 7
 	w, h := float32(cols)*step-gap, 7*step-gap
-	root := ui.Column(c).Gap(t.Space(2))
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Gap(t.Space(2)))
 	return root.Children(func() {
 		shown := springs(root, "v", counts)
 		wheel{label: label, comp: "YearHeat", n: len(counts), size: w, high: h,
@@ -61,9 +64,9 @@ func YearHeat(c *ui.Context, label string, start time.Time, counts []float64, at
 					if float32(k/7) >= g*float32(cols) {
 						continue
 					}
-					ink := t.Border.Alpha(0.5)
+					ink := s.Palette.Border.Alpha(0.5)
 					if top > 0 && v > 0 {
-						ink = t.Accent.Alpha(0.2 + 0.8*float32(v/top))
+						ink = s.Palette.Accent.Alpha(0.2 + 0.8*float32(v/top))
 					}
 					if *at == i || i == hot {
 						ink = ink.Mix(t.Text, 0.3)
@@ -71,6 +74,6 @@ func YearHeat(c *ui.Context, label string, start time.Time, counts []float64, at
 					p.Fill(ui.Rect{X: r.X + float32(k/7)*step, Y: r.Y + float32(k%7)*step, W: o.Cell, H: o.Cell}, ink, o.Cell/4)
 				}
 			},
-		}.build(c, root, at, nil)
+		}.build(root, at, nil)
 	})
 }

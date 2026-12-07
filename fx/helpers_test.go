@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -66,7 +67,7 @@ func holds(t *testing.T, tt *ui.Tester, what string) {
 }
 
 // count is how many pixels in r are exactly k.
-func count(tt *ui.Tester, r ui.Rect, k ui.Color) int {
+func count(tt *ui.Tester, r ui.Rect, k style.Color) int {
 	img, n := tt.Image(), 0
 	for y := int(r.Y); y < int(r.Y+r.H); y++ {
 		for x := int(r.X); x < int(r.X+r.W); x++ {

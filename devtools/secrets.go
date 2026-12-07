@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type SecretsOptions struct{ Title, Reveal, Hide, Empty string }
 const mask = "••••••••••••"
 
 // Secrets lists masked secrets; reveal reports a change; cue Toggle.
-func Secrets(c *ui.Context, secrets []Secret, o SecretsOptions) ui.Element {
+func Secrets(secrets []Secret, o SecretsOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Secrets")
 	names := make([]string, len(secrets))
 	for i, s := range secrets {
@@ -34,33 +36,47 @@ func Secrets(c *ui.Context, secrets []Secret, o SecretsOptions) ui.Element {
 	def(&o.Hide, "Hide %s")
 	def(&o.Empty, "No secrets")
 	t := c.Theme()
-	root := card(c).Role(ui.RoleList)
+	root := card().Role(ui.RoleList)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	shown := ui.Local(root, "shown", func() map[string]bool { return map[string]bool{} })
 	root.Children(func() {
-		kit.CardHead(c, "lock", o.Title, func() { kit.Chip(c, fmt.Sprint(len(secrets)), t.Accent) })
-		list := ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(t.Space(1.5))
+		kit.CardHead("lock", o.Title, func() { kit.Chip(fmt.Sprint(len(secrets)), style.Palette.Accent) })
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(0.5)), style.Padding(t.Space(1.5)))
 		list.Children(func() {
 			if len(secrets) == 0 {
-				empty(c, "lock", o.Empty)
+				empty("lock", o.Empty)
 			}
 			for i, s := range secrets {
 				open := (*shown)[s.Name]
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(s.Name)
-				row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2)).Radius(t.Radius)
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(2)), style.Radius(t.Radius))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())), ui.Snappy))
-				kit.Stagger(c, list, row, i).Children(func() {
-					ink, mark := t.TextMuted, "lock"
+				kit.Stagger(list, row, i).Children(func() {
+					ink, mark := style.Palette.TextMuted, "lock"
 					if open {
-						ink, mark = t.Warning, "lock-open"
+						ink, mark = style.Palette.Warning, "lock-open"
 					}
 					c.Key(open)
-					kit.Arrive(tile(c, mark, ink, t.Space(8)), ui.Pose{Scale: 0.8, Fade: 1}, 0)
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.75)).Children(func() {
-						ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-							ui.Text(c, s.Name).Font("monospace").FontSize(t.Rem(0.78)).Bold().Shrink(0).MaxWidth(t.Space(40)).SingleLine()
+					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+					kit.Arrive(tile(mark, ink, t.Space(8)), style.Transform{Scale: 0.8}, 0)
+					// TODO(mygo 1.0): .Gap(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.75))).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .MaxWidth(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(s.Name).Style(style.Font("monospace"), style.FontSize(t.Rem(0.78)), style.FontWeight(style.Bold), style.NoShrink(true), style.MaxWidth(t.Space(40)), style.SingleLine(true))
 							if s.Updated != "" {
-								dot(c)
-								kit.Muted(c, s.Updated).FontSize(t.Rem(0.68)).MinWidth(0).SingleLine()
+								dot()
+								kit.Muted(s.Updated).FontSize(t.Rem(0.68)).MinWidth(0).SingleLine()
 							}
 						})
 						value := mask
@@ -68,24 +84,27 @@ func Secrets(c *ui.Context, secrets []Secret, o SecretsOptions) ui.Element {
 							value = s.Value
 						}
 						c.Key(open)
-						v := ui.Text(c, value).Font("monospace").FontSize(t.Rem(0.75)).FillWidth().MinWidth(0).SingleLine()
-						kit.Arrive(v, ui.Pose{X: -t.Space(1), Fade: 1}, 0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						v := ui.Text(value).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
+						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+						kit.Arrive(v, style.Transform{X: -t.Space(1)}, 0)
 						if !open {
-							v.TextColor(t.TextMuted)
+							// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+							v.TextColor(style.Palette.TextMuted)
 						}
 					})
 					label := fmt.Sprintf(o.Reveal, s.Name)
 					if open {
 						label = fmt.Sprintf(o.Hide, s.Name)
 					}
-					b := kit.Press(ui.ButtonBase(c).Label(label).Size(t.Space(8), t.Space(8)).Center().Radius(999).Shrink(0).Checked(open))
-					b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Warning.Alpha(0.15), unit(open)), ui.Snappy))
+					b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(8), t.Space(8)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.NoShrink(true)).Checked(open))
+					b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(style.Palette.Warning.Alpha(0.15), unit(open)), ui.Snappy))
 					b.Children(func() {
 						eye := "eye"
 						if open {
 							eye = "eye-off"
 						}
-						glyph(c, eye, 16).TextColor(t.TextMuted)
+						glyph(eye, 16).Style(style.TextColor(style.Palette.TextMuted))
 					})
 					if b.Clicked() {
 						(*shown)[s.Name] = !open

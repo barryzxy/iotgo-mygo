@@ -18,8 +18,8 @@ func book() []SettingsCategory {
 		}},
 		{ID: "serial", Title: "Serial", Icon: "wrench", Sections: []SettingsSection{
 			{ID: "link", Items: []SettingsItem{
-				{ID: "baud", Title: "Baud rate", Build: func(c *ui.Context) { ui.Text(c, "9600") }},
-				{ID: "probe", Title: "Ports", Build: func(c *ui.Context) { ui.Text(c, "COM3") }},
+				{ID: "baud", Title: "Baud rate", Build: func() { ui.Text("9600") }},
+				{ID: "probe", Title: "Ports", Build: func() { ui.Text("COM3") }},
 			}},
 		}},
 	}
@@ -27,8 +27,8 @@ func book() []SettingsCategory {
 
 func TestSettingsPageRail(t *testing.T) {
 	category, changed := "", 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		root, _ := SettingsPage(c, &category, book(), SettingsPageOptions{})
+	tt := ui.NewTester(func() {
+		root, _ := SettingsPage(&category, book(), SettingsPageOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -46,17 +46,17 @@ func TestSettingsPageRail(t *testing.T) {
 	find(t, tt, "Baud rate")
 	cues(t, before, sound.Select)
 	panics(t, "unknown category", func() {
-		render(func(c *ui.Context) { id := "nope"; SettingsPage(c, &id, book(), SettingsPageOptions{}) })
+		render(func() { id := "nope"; SettingsPage(&id, book(), SettingsPageOptions{}) })
 	})
 	panics(t, "no categories", func() {
-		render(func(c *ui.Context) { id := ""; SettingsPage(c, &id, nil, SettingsPageOptions{}) })
+		render(func() { id := ""; SettingsPage(&id, nil, SettingsPageOptions{}) })
 	})
 }
 
 func TestSettingsPageSearch(t *testing.T) {
 	category := "general"
-	tt := ui.NewTester(func(c *ui.Context) {
-		SettingsPage(c, &category, book(), SettingsPageOptions{})
+	tt := ui.NewTester(func() {
+		SettingsPage(&category, book(), SettingsPageOptions{})
 	}, 700, 500)
 	settles(t, tt, "SettingsPage search")
 	tt.Key(0, ui.KeyTab)
@@ -76,9 +76,9 @@ func TestSettingsPageSearch(t *testing.T) {
 		t.Errorf("search moved the category to %q", category)
 	}
 
-	quiet := ui.NewTester(func(c *ui.Context) {
+	quiet := ui.NewTester(func() {
 		id := "general"
-		SettingsPage(c, &id, book(), SettingsPageOptions{})
+		SettingsPage(&id, book(), SettingsPageOptions{})
 	}, 700, 500)
 	settles(t, quiet, "empty search")
 	quiet.Key(0, ui.KeyTab)
@@ -92,12 +92,12 @@ func TestSettingsPageSearch(t *testing.T) {
 // control on the same line beside the title.
 func TestSettingsPageStackedRow(t *testing.T) {
 	category := "general"
-	tt := ui.NewTester(func(c *ui.Context) {
-		SettingsPage(c, &category, []SettingsCategory{{ID: "general", Title: "General", Sections: []SettingsSection{
+	tt := ui.NewTester(func() {
+		SettingsPage(&category, []SettingsCategory{{ID: "general", Title: "General", Sections: []SettingsSection{
 			{ID: "s", Items: []SettingsItem{
 				{ID: "wide", Title: "Folder", Description: "Where it reads from", Stacked: true,
-					Build: func(cc *ui.Context) { ui.Text(cc, "Pick") }},
-				{ID: "flat", Title: "Baud", Build: func(cc *ui.Context) { ui.Text(cc, "9600") }},
+					Build: func() { ui.Text("Pick") }},
+				{ID: "flat", Title: "Baud", Build: func() { ui.Text("9600") }},
 			}},
 		}}}, SettingsPageOptions{})
 	}, 700, 500)
@@ -115,8 +115,8 @@ func TestSettingsPageStackedRow(t *testing.T) {
 // window looked like before the rail got its own background.
 func TestSettingsPageRailReadsApart(t *testing.T) {
 	category := "general"
-	tt := ui.NewTester(func(c *ui.Context) {
-		SettingsPage(c, &category, book(), SettingsPageOptions{})
+	tt := ui.NewTester(func() {
+		SettingsPage(&category, book(), SettingsPageOptions{})
 	}, 700, 500)
 	settles(t, tt, "SettingsPage rail material")
 	img := tt.Image()
@@ -129,11 +129,13 @@ func TestSettingsPageRailReadsApart(t *testing.T) {
 
 func TestSettingControl(t *testing.T) {
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if SettingsForm(c, []SettingGroup{{"Link", []Setting{
-			{Title: "Ports", Description: "List them", Control: func(cc *ui.Context) ui.Element {
-				b := kit.Press(ui.ButtonBase(cc).Label("Reload"))
-				return b.Children(func() { ui.Text(cc, "Reload") })
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if SettingsForm([]SettingGroup{{"Link", []Setting{
+			{Title: "Ports", Description: "List them", Control: func() ui.Element {
+				b := kit.Press(ui.ButtonBase().Label("Reload"))
+				return b.Children(func() { ui.Text("Reload") })
 			}},
 		}}}).Changed() {
 			changed++
@@ -145,17 +147,17 @@ func TestSettingControl(t *testing.T) {
 		t.Errorf("the control slot changed the form %d times", changed)
 	}
 	panics(t, "control drew nothing", func() {
-		render(func(c *ui.Context) {
-			SettingsForm(c, []SettingGroup{{"G", []Setting{
-				{Title: "X", Control: func(cc *ui.Context) ui.Element { return ui.Element{} }},
+		render(func() {
+			SettingsForm([]SettingGroup{{"G", []Setting{
+				{Title: "X", Control: func() ui.Element { return ui.Element{} }},
 			}}})
 		})
 	})
 	panics(t, "control beside a switch", func() {
 		on := true
-		render(func(c *ui.Context) {
-			SettingsForm(c, []SettingGroup{{"G", []Setting{
-				{Title: "X", On: &on, Control: func(cc *ui.Context) ui.Element { return ui.Box(cc) }},
+		render(func() {
+			SettingsForm([]SettingGroup{{"G", []Setting{
+				{Title: "X", On: &on, Control: func() ui.Element { return ui.Box() }},
 			}}})
 		})
 	})

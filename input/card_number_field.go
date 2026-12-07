@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type CardNumberFieldOptions struct {
 }
 
 // CardNumberField groups card digits and swaps its brand icon.
-func CardNumberField(c *ui.Context, value *string, o CardNumberFieldOptions) ui.Element {
+func CardNumberField(value *string, o CardNumberFieldOptions) ui.Element {
+	c := ui.Current()
 	if value == nil {
 		panic("input: CardNumberField needs a value")
 	}
@@ -24,16 +26,18 @@ func CardNumberField(c *ui.Context, value *string, o CardNumberFieldOptions) ui.
 		o.Label = "Card number"
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)))
 	return root.Children(func() {
-		ui.Text(c, o.Label).FontWeight(500)
-		row := ui.Row(c).FillWidth().AlignItems(ui.Center).Radius(t.Radius).Background(t.Background).Border(1, t.Border)
+		ui.Text(o.Label).Style(style.FontWeight(500))
+		row := ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 		row.Children(func() {
-			in := ui.TextInputBase(c, value).Grow(1).Placeholder(o.Label).Padding(t.Space(2), t.Space(3))
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			in := ui.TextInputBase(value).Placeholder(o.Label).Style(style.Grow(1), style.Padding(t.Space(2), t.Space(3)))
 			if changed(root, in) {
 				*value = groupCardDigits(*value)
 			}
-			ui.Icon(c, icon.Must(cardBrandIcon(*value))).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted).
+			ui.Icon(icon.Must(cardBrandIcon(*value))).Size(theme.IconSizePx, theme.IconSizePx).Style(style.TextColor(style.Palette.TextMuted)).
 				ContentTransition(ui.ContentTransition{})
 		})
 	})

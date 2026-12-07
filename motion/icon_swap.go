@@ -6,7 +6,8 @@ import (
 )
 
 // IconSwap shows the named Lucide icon, swapping in on change.
-func IconSwap(c *ui.Context, name string) ui.Element {
+func IconSwap(name string) ui.Element {
+	c := ui.Current()
 	d := c.Theme().Space(6)
-	return ui.Icon(c, icon.Must(name)).Size(d, d).ContentTransition(ui.ContentTransition{})
+	return ui.Icon(icon.Must(name)).Size(d, d).ContentTransition(ui.ContentTransition{})
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/input"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,8 @@ type Payee struct{ Name, Detail string }
 type PayeesOptions struct{ Title, Placeholder, Empty string }
 
 // Payees filters saved payees and picks one; cue Select.
-func Payees(c *ui.Context, payees []Payee, query *string, selected *int, o PayeesOptions) ui.Element {
+func Payees(payees []Payee, query *string, selected *int, o PayeesOptions) ui.Element {
+	c := ui.Current()
 	if len(payees) == 0 || query == nil || selected == nil || *selected < -1 || *selected >= len(payees) {
 		panic("finance: Payees needs payees, a query and a selection")
 	}
@@ -35,43 +37,52 @@ func Payees(c *ui.Context, payees []Payee, query *string, selected *int, o Payee
 	def(&o.Placeholder, "Search payees")
 	def(&o.Empty, "No payees match")
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		kit.CardHead(c, "users", o.Title, func() { kit.Chip(c, strconv.Itoa(len(payees)), t.TextMuted) })
-		ui.Row(c).FillWidth().Padding(t.Space(2), t.Space(2), 0, t.Space(2)).Children(func() {
-			if input.SearchField(c, query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Grow(1).Changed() {
+		kit.CardHead("users", o.Title, func() { kit.Chip(strconv.Itoa(len(payees)), s.Palette.TextMuted) })
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(2), 0, t.Space(2))).Children(func() {
+			if input.SearchField(query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Grow(1).Changed() {
 				root.SetChanged()
 				kit.Log("Payees", "query", "runes", utf8.RuneCountInString(*query))
 			}
 		})
 		q := strings.TrimSpace(*query)
 		hits := 0
-		list := ui.Column(c).FillWidth().Padding(t.Space(1.5)).FocusGroup(ui.Vertical).Role(ui.RoleList)
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1.5))).FocusGroup(ui.Vertical).Role(ui.RoleList)
 		list.Children(func() {
 			for i, p := range payees {
 				lo, hi := kit.IndexFold(p.Name, q)
 				if q != "" && lo < 0 {
 					continue
 				}
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(p.Name)
 				on := i == *selected
-				row := kit.Press(ui.ButtonBase(c).Label(p.Name).FillWidth().AlignItems(ui.Stretch).Padding(t.Space(1.5), t.Space(2)).
-					Radius(t.Radius).Checked(on))
-				kit.Stagger(c, list, row, hits)
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := kit.Press(ui.ButtonBase().Label(p.Name).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(on))
+				kit.Stagger(list, row, hits)
 				hits++
-				row.Background(row.AnimateColor("bg", t.SurfaceHover.Alpha(unit(row.Hovered())).Mix(t.Accent.Alpha(0.12), unit(on)), ui.Snappy))
+				row.Background(row.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(row.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
 				row.Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-						display.Avatar(c, p.Name, nil)
-						ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-							ui.RichText(c, kit.Marked(t, p.Name, lo, hi)...).Bold().FontSize(t.Rem(0.9)).FillWidth().SingleLine()
+					// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+						display.Avatar(p.Name, nil)
+						// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Spans(kit.Marked(t, p.Name, lo, hi)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Width(s.Fill), s.SingleLine(true))
 							if p.Detail != "" {
-								kit.Muted(c, p.Detail).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+								kit.Muted(p.Detail).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
 							}
 						})
-						check := ui.Icon(c, icon.Must("circle-check")).Size(18, 18).Shrink(0).TextColor(t.Accent)
-						check.Opacity(check.AnimateTo("on", unit(on), ui.Snappy))
+						check := ui.Icon(icon.Must("circle-check")).Size(18, 18).Style(s.NoShrink(true), s.TextColor(s.Palette.Accent))
+						// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+						check.Style(ui.LiveOpacity(check.AnimateTo("on", unit(on), ui.Snappy)))
 					})
 				})
 				if row.Clicked() && !on {
@@ -82,10 +93,13 @@ func Payees(c *ui.Context, payees []Payee, query *string, selected *int, o Payee
 				}
 			}
 			if hits == 0 {
-				ui.Column(c.Key("empty")).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(4)).Transition(kit.Enter).
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				ui.Column().Key("empty").Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(4))).Transition(kit.Enter).
 					Children(func() {
-						ui.Icon(c, icon.Must("search-x")).Size(20, 20).TextColor(t.TextMuted)
-						kit.Muted(c, o.Empty).FontSize(t.Rem(0.85))
+						ui.Icon(icon.Must("search-x")).Size(20, 20).Style(s.TextColor(s.Palette.TextMuted))
+						kit.Muted(o.Empty).FontSize(t.Rem(0.85))
 					})
 			}
 		})

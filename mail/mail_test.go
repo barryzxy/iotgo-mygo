@@ -5,12 +5,13 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestInbox(t *testing.T) {
 	selected := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { Inbox(c, []Mail{testMail()}, &selected, InboxOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { Inbox([]Mail{testMail()}, &selected, InboxOptions{}) }), 500, 220)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Release")
@@ -22,7 +23,7 @@ func TestInbox(t *testing.T) {
 
 func TestMailRowSwipe(t *testing.T) {
 	archived := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { MailRow(c, testMail(), &archived) }), 500, 220)
+	tt := ui.NewTester(padded(func() { MailRow(testMail(), &archived) }), 500, 220)
 	settles(t, tt)
 	r, _ := tt.Find("Release")
 	before := baseline()
@@ -38,7 +39,7 @@ func TestMailRowSwipe(t *testing.T) {
 
 func TestMailRowSwipeWide(t *testing.T) {
 	archived := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { MailRow(c, testMail(), &archived) }), 900, 700)
+	tt := ui.NewTester(padded(func() { MailRow(testMail(), &archived) }), 900, 700)
 	settles(t, tt)
 	r, _ := tt.Find("Release")
 	tt.Press(r.X+5, r.Y+5)
@@ -53,8 +54,8 @@ func TestMailRowSwipeWide(t *testing.T) {
 func TestComposeWindow(t *testing.T) {
 	value := Compose{To: "ana@example.com", Subject: "Release", Body: "Ready"}
 	sent := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, send := ComposeWindow(c, &value, ComposeWindowOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, send := ComposeWindow(&value, ComposeWindowOptions{})
 		sent = sent || send.Changed()
 	}), 500, 400)
 	settles(t, tt)
@@ -69,8 +70,8 @@ func TestComposeWindow(t *testing.T) {
 func TestComposeWindowValidation(t *testing.T) {
 	value := Compose{To: "bad", Subject: "Release", Body: "Ready"}
 	sent := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, send := ComposeWindow(c, &value, ComposeWindowOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, send := ComposeWindow(&value, ComposeWindowOptions{})
 		sent = sent || send.Changed()
 	}), 500, 400)
 	settles(t, tt)
@@ -86,7 +87,7 @@ func TestComposeWindowValidation(t *testing.T) {
 func TestRecipients(t *testing.T) {
 	to := []string{"ana@example.com", "ben@example.com"}
 	cc, bcc := []string{}, []string{}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Recipients(c, &to, &cc, &bcc, RecipientsOptions{}) }), 600, 250)
+	tt := ui.NewTester(padded(func() { Recipients(&to, &cc, &bcc, RecipientsOptions{}) }), 600, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "ana@example.com")
@@ -99,7 +100,7 @@ func TestRecipients(t *testing.T) {
 func TestFolders(t *testing.T) {
 	selected := "inbox"
 	folders := []Folder{{ID: "inbox", Name: "Inbox", Count: 2}, {ID: "sent", Name: "Sent"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Folders(c, folders, &selected) }), 500, 220)
+	tt := ui.NewTester(padded(func() { Folders(folders, &selected) }), 500, 220)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Sent")
@@ -111,8 +112,9 @@ func TestFolders(t *testing.T) {
 
 func TestMailLabels(t *testing.T) {
 	selected := map[string]bool{}
-	labels := []MailLabel{{ID: "work", Name: "Work", Color: ui.Color{R: 1, A: 1}}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { MailLabels(c, labels, &selected) }), 500, 180)
+	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
+	labels := []MailLabel{{ID: "work", Name: "Work", Color: s.Color{R: 1, A: 1}}}
+	tt := ui.NewTester(padded(func() { MailLabels(labels, &selected) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Work")
@@ -125,7 +127,7 @@ func TestMailLabels(t *testing.T) {
 func TestMailThread(t *testing.T) {
 	open := map[string]bool{"m2": true}
 	messages := []ThreadMessage{{ID: "m1", Sender: "Ana", Body: "First", Time: "09:00"}, {ID: "m2", Sender: "Ben", Body: "Last", Time: "10:00"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { MailThread(c, messages, &open) }), 500, 300)
+	tt := ui.NewTester(padded(func() { MailThread(messages, &open) }), 500, 300)
 	settles(t, tt)
 	if tt.HasText("First") || !tt.HasText("Last") {
 		t.Errorf("initial texts %q", tt.Texts())
@@ -139,8 +141,8 @@ func TestMailThread(t *testing.T) {
 }
 
 func TestMailAttachments(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		MailAttachments(c, []Attachment{{Name: "notes.pdf", Size: 2048}}, MailAttachmentsOptions{})
+	tt := ui.NewTester(padded(func() {
+		MailAttachments([]Attachment{{Name: "notes.pdf", Size: 2048}}, MailAttachmentsOptions{})
 	}), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("notes.pdf") || !tt.HasText("2.0 KB") {
@@ -150,11 +152,12 @@ func TestMailAttachments(t *testing.T) {
 
 func TestSnooze(t *testing.T) {
 	var at time.Time
-	tt := ui.NewTester(padded(func(c *ui.Context) {
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
 		if at.IsZero() {
 			at = c.Now()
 		}
-		Snooze(c, &at, SnoozeOptions{})
+		Snooze(&at, SnoozeOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	before := baseline()
@@ -168,11 +171,12 @@ func TestSnooze(t *testing.T) {
 
 func TestSendLater(t *testing.T) {
 	var at time.Time
-	tt := ui.NewTester(padded(func(c *ui.Context) {
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
 		if at.IsZero() {
 			at = c.Now()
 		}
-		SendLater(c, &at, SendLaterOptions{})
+		SendLater(&at, SendLaterOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	before := baseline()
@@ -186,7 +190,7 @@ func TestSendLater(t *testing.T) {
 func TestNotification(t *testing.T) {
 	opened := false
 	notice := Notice{ID: "n1", Text: "New reply", Time: "now"}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Notification(c, notice, &opened) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Notification(notice, &opened) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "New reply")
@@ -198,7 +202,7 @@ func TestNotification(t *testing.T) {
 
 func TestNotificationSettings(t *testing.T) {
 	settings := []NotificationSetting{{Event: "Replies", Email: true}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { NotificationSettings(c, &settings, NotificationSettingsOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { NotificationSettings(&settings, NotificationSettingsOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Replies Push")
@@ -210,7 +214,7 @@ func TestNotificationSettings(t *testing.T) {
 
 func TestSignature(t *testing.T) {
 	text := "Ana"
-	tt := ui.NewTester(padded(func(c *ui.Context) { Signature(c, &text, SignatureOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { Signature(&text, SignatureOptions{}) }), 500, 300)
 	settles(t, tt)
 	before := baseline()
 	if err := tt.Click("Signature"); err != nil {
@@ -226,11 +230,12 @@ func TestSignature(t *testing.T) {
 
 func TestOutOfOffice(t *testing.T) {
 	var value AutoReply
-	tt := ui.NewTester(padded(func(c *ui.Context) {
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
 		if value.Start.IsZero() {
 			value = AutoReply{Start: c.Now(), End: c.Now().AddDate(0, 0, 1), Message: "Away"}
 		}
-		OutOfOffice(c, &value, OutOfOfficeOptions{})
+		OutOfOffice(&value, OutOfOfficeOptions{})
 	}), 500, 350)
 	settles(t, tt)
 	before := baseline()

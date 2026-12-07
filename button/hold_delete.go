@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -37,7 +38,8 @@ const holdDeleteReset = 1600 * time.Millisecond
 // HoldDelete is a destructive button that needs a long press: the pill fills
 // while held, the icon trembles near completion, releasing early drains it, and
 // onDelete fires once when the hold finishes. It then reads "Deleted" briefly.
-func HoldDelete(c *ui.Context, onDelete func(), o HoldDeleteOptions) ui.Element {
+func HoldDelete(onDelete func(), o HoldDeleteOptions) ui.Element {
+	c := ui.Current()
 	if o.Hold <= 0 {
 		o.Hold = 1500 * time.Millisecond
 	}
@@ -53,10 +55,10 @@ func HoldDelete(c *ui.Context, onDelete func(), o HoldDeleteOptions) ui.Element 
 	if o.Label == "" {
 		o.Label = "Delete"
 	}
-	t := c.Theme()
 
-	pill := ui.Box(c).Size(156, 40).Radius(o.Corner).Background(t.Surface).Clip().
-		Cursor(ui.CursorPointer)
+	// TODO(mygo 1.0): .Radius(o.Corner) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	pill := ui.Box().Size(156, 40).Style(s.Radius(o.Corner), s.Background(s.Palette.Surface), s.Overflow(s.Clip), s.Cursor(s.CursorPointer))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	st := ui.Local(pill, "crychic.holddelete", func() holdDeleteState {
 		return holdDeleteState{last: c.Now()}
 	})
@@ -64,11 +66,13 @@ func HoldDelete(c *ui.Context, onDelete func(), o HoldDeleteOptions) ui.Element 
 	dt := float32(min(max(now.Sub(st.last).Seconds(), 0), 0.1))
 	st.last = now
 	done := !st.deleted.IsZero()
+	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
 	switch {
 	case done:
 		if now.Sub(st.deleted) >= holdDeleteReset {
 			st.deleted, st.fill, done = time.Time{}, 0, false
 		} else {
+			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(holdDeleteReset - now.Sub(st.deleted))
 		}
 	case pill.Pressed():
@@ -82,7 +86,9 @@ func HoldDelete(c *ui.Context, onDelete func(), o HoldDeleteOptions) ui.Element 
 	case st.fill > 0:
 		st.fill = max(st.fill-dt/(2-1.9*o.Rewind/100), 0)
 	}
+	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
 	if !done && (st.fill > 0 || pill.Pressed()) {
+		// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
 		c.AnimationFrame()
 	}
 	fill := st.fill
@@ -92,7 +98,7 @@ func HoldDelete(c *ui.Context, onDelete func(), o HoldDeleteOptions) ui.Element 
 
 	pill.Draw(kit.Inside(o.Corner, func(p *ui.Painter, r ui.Rect) {
 		if fill > 0 {
-			p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * fill, H: r.H}, t.Danger.Alpha(0.14), 0)
+			p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * fill, H: r.H}, s.Palette.Danger.Alpha(0.14), 0)
 		}
 	}))
 	if done {
@@ -101,19 +107,20 @@ func HoldDelete(c *ui.Context, onDelete func(), o HoldDeleteOptions) ui.Element 
 		pill.Label(o.Label)
 	}
 	pill.Children(func() {
-		ui.Row(c).WidthPercent(100).HeightPercent(100).Center().Gap(7).Children(func() {
+		ui.Row().Style(s.Width(s.Percent(100)), s.Height(s.Percent(100)), s.Align(s.Center), s.Justify(s.Center), s.Gap(7)).Children(func() {
 			name := "trash"
 			text := o.Label
 			if done {
 				name, text = "check", "Deleted"
 			}
-			sym := ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Danger)
+			sym := ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Danger))
 			if near := (fill - 0.7) / 0.3; near > 0 && !done {
 				// Tremble harder as the hold nears its end; scale 0..100 to degrees.
 				amp := o.Shake / 100 * 14 * near
+				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 				sym.Rotate(amp * float32(math.Sin(float64(now.UnixNano())/1e9*48)))
 			}
-			ui.Text(c, text).FontSize(14).FontWeight(500).TextColor(t.Danger).SingleLine()
+			ui.Text(text).Style(s.FontSize(14), s.FontWeight(500), s.TextColor(s.Palette.Danger), s.SingleLine(true))
 		})
 	})
 	return pill

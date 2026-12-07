@@ -7,18 +7,21 @@ import (
 )
 
 // LetterPull drops the letters of text in from above, staggered.
-func LetterPull(c *ui.Context, text string) ui.Element {
+func LetterPull(text string) ui.Element {
+	c := ui.Current()
 	if text == "" {
 		panic("motion: LetterPull needs text")
 	}
-	gs, w, h := letters(c, text)
-	drop, rm := c.Theme().Space(4), still(c)
-	root := ui.Box(c)
+	gs, w, h := letters(text)
+	drop, rm := c.Theme().Space(4), still()
+	root := ui.Box()
 	return root.Children(func() {
-		e := ui.Box(c.Key(text)).Size(w, h).Role(ui.RoleText).Label(text)
+		e := ui.Box().Key(text).Size(w, h).Role(ui.RoleText).Label(text)
+		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		start := ui.Local(e, "start", func() time.Time { return c.Now() })
 		e.Draw(func(p *ui.Painter, r ui.Rect) {
 			moving := false
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, g := range gs {
 				k := float32(1)
 				if !rm {

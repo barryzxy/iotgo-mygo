@@ -12,8 +12,8 @@ import (
 func TestCodeBlock(t *testing.T) {
 	code := "func main() {\n\tprintln(\"hi\")\n}"
 	copies := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, cp := CodeBlock(c, "go", code, CodeBlockOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, cp := CodeBlock("go", code, CodeBlockOptions{})
 		if cp.Clicked() {
 			copies++
 		}
@@ -28,7 +28,7 @@ func TestCodeBlock(t *testing.T) {
 		t.Errorf("copies %d clipboard %q", copies, tt.Clipboard())
 	}
 	cues(t, before, sound.Pop)
-	panics(t, "empty code", func() { render(func(c *ui.Context) { CodeBlock(c, "go", "", CodeBlockOptions{}) }) })
+	panics(t, "empty code", func() { render(func() { CodeBlock("go", "", CodeBlockOptions{}) }) })
 }
 
 func TestCodeEditor(t *testing.T) {
@@ -36,8 +36,9 @@ func TestCodeEditor(t *testing.T) {
 	buf.SetLanguage(editor.LanguageFor("main.go"))
 	st := &editor.State{Buffer: buf}
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if CodeEditor(c, st, CodeEditorOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if CodeEditor(st, CodeEditorOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 400)
@@ -74,12 +75,12 @@ func TestCodeEditor(t *testing.T) {
 	cues(t, recent, sound.Tick)
 
 	calls := 0
-	per := ui.NewTester(padded(func(c *ui.Context) {
+	per := ui.NewTester(padded(func() {
 		st.OnInput = func(ev ui.InputEvent) bool {
 			calls++
 			return false
 		}
-		CodeEditor(c, st, CodeEditorOptions{})
+		CodeEditor(st, CodeEditorOptions{})
 	}), 500, 400)
 	per.Frame()
 	per.Key(0, ui.KeyTab)
@@ -89,8 +90,8 @@ func TestCodeEditor(t *testing.T) {
 		t.Fatalf("caller hook lost: calls %d", calls)
 	}
 	cur := st
-	swap := ui.NewTester(padded(func(c *ui.Context) {
-		CodeEditor(c, cur, CodeEditorOptions{})
+	swap := ui.NewTester(padded(func() {
+		CodeEditor(cur, CodeEditorOptions{})
 	}), 500, 400)
 	swap.Frame()
 	cur = &editor.State{Buffer: editor.NewBuffer("new")}
@@ -100,14 +101,15 @@ func TestCodeEditor(t *testing.T) {
 	if !swap.HasText("Ln 1, Col 2") {
 		t.Fatalf("replacement state texts %q", swap.Texts())
 	}
-	panics(t, "nil state", func() { render(func(c *ui.Context) { CodeEditor(c, nil, CodeEditorOptions{}) }) })
+	panics(t, "nil state", func() { render(func() { CodeEditor(nil, CodeEditorOptions{}) }) })
 }
 
 func TestCodeEditorCompositionAndMenu(t *testing.T) {
 	st := &editor.State{Buffer: editor.NewBuffer("")}
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if CodeEditor(c, st, CodeEditorOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if CodeEditor(st, CodeEditorOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 400)
@@ -148,7 +150,7 @@ func TestCodeEditorStateCallbacks(t *testing.T) {
 	a.OnInput = func(ui.InputEvent) bool { aCalls++; return false }
 	b.OnInput = func(ui.InputEvent) bool { bCalls++; return false }
 	cur := a
-	tt := ui.NewTester(padded(func(c *ui.Context) { CodeEditor(c, cur, CodeEditorOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { CodeEditor(cur, CodeEditorOptions{}) }), 500, 400)
 	tt.Frame()
 	cur = b
 	tt.Frame()
@@ -168,8 +170,9 @@ func TestDiffView(t *testing.T) {
 	newBuf.SetLanguage(editor.LanguageFor("main.go"))
 	st := &editor.DiffState{Old: oldBuf, New: newBuf}
 	split, changed := true, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if DiffView(c, st, &split, DiffViewOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if DiffView(st, &split, DiffViewOptions{}).Changed() {
 			changed++
 		}
 	}), 600, 400)
@@ -184,12 +187,12 @@ func TestDiffView(t *testing.T) {
 		t.Errorf("split %v layout %v changed %d", split, st.Layout, changed)
 	}
 	cues(t, before, sound.Select, sound.Select)
-	panics(t, "nil flag", func() { render(func(c *ui.Context) { DiffView(c, st, nil, DiffViewOptions{}) }) })
+	panics(t, "nil flag", func() { render(func() { DiffView(st, nil, DiffViewOptions{}) }) })
 }
 
 func TestTerminal(t *testing.T) {
 	lines := []string{"building…", "done in 1.2s"}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Terminal(c, "Shell", lines, TerminalOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { Terminal("Shell", lines, TerminalOptions{}) }), 500, 300)
 	tt.Frame()
 	if !moves(tt, 650*time.Millisecond) {
 		t.Error("caret does not blink")
@@ -202,7 +205,7 @@ func TestTerminal(t *testing.T) {
 	if !tt.HasText("test ok") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	panics(t, "no label", func() { render(func(c *ui.Context) { Terminal(c, "", nil, TerminalOptions{}) }) })
+	panics(t, "no label", func() { render(func() { Terminal("", nil, TerminalOptions{}) }) })
 }
 
 func TestCommandLine(t *testing.T) {
@@ -210,8 +213,8 @@ func TestCommandLine(t *testing.T) {
 	draft := ""
 	var ran []string
 	changed := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, _ := CommandLine(c, "Shell", history, &draft, func(s string) { ran = append(ran, s) }, CommandLineOptions{})
+	tt := ui.NewTester(padded(func() {
+		root, _ := CommandLine("Shell", history, &draft, func(s string) { ran = append(ran, s) }, CommandLineOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -250,7 +253,7 @@ func TestCommandLine(t *testing.T) {
 	tt.Key(0, ui.KeyDown)
 	tt.Frame()
 	cues(t, before, sound.Send, sound.Tick, sound.Tick)
-	panics(t, "nil run", func() { render(func(c *ui.Context) { CommandLine(c, "x", nil, &draft, nil, CommandLineOptions{}) }) })
+	panics(t, "nil run", func() { render(func() { CommandLine("x", nil, &draft, nil, CommandLineOptions{}) }) })
 }
 
 func TestCodeTabs(t *testing.T) {
@@ -259,8 +262,9 @@ func TestCodeTabs(t *testing.T) {
 		{Name: "util.go", Lang: "go", Code: "package util"},
 	}
 	current, changed := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if CodeTabs(c, files, &current).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if CodeTabs(files, &current).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -276,14 +280,14 @@ func TestCodeTabs(t *testing.T) {
 	cues(t, before, sound.Select)
 	panics(t, "bad tab", func() {
 		n := 2
-		render(func(c *ui.Context) { CodeTabs(c, files, &n) })
+		render(func() { CodeTabs(files, &n) })
 	})
 }
 
 func TestFileHeader(t *testing.T) {
 	copies := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, cp := FileHeader(c, "cmd/gallery/main.go", "Go", FileHeaderOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, cp := FileHeader("cmd/gallery/main.go", "Go", FileHeaderOptions{})
 		if cp.Clicked() {
 			copies++
 		}
@@ -295,14 +299,14 @@ func TestFileHeader(t *testing.T) {
 		t.Errorf("copies %d clipboard %q", copies, tt.Clipboard())
 	}
 	cues(t, before, sound.Pop)
-	panics(t, "empty path", func() { render(func(c *ui.Context) { FileHeader(c, "", "Go", FileHeaderOptions{}) }) })
+	panics(t, "empty path", func() { render(func() { FileHeader("", "Go", FileHeaderOptions{}) }) })
 }
 
 func TestSnippet(t *testing.T) {
 	code := "http.ListenAndServe(\":8080\", nil)"
 	copies := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, cp := Snippet(c, "Serve the gallery", "go", code, SnippetOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, cp := Snippet("Serve the gallery", "go", code, SnippetOptions{})
 		if cp.Clicked() {
 			copies++
 		}
@@ -314,5 +318,5 @@ func TestSnippet(t *testing.T) {
 		t.Errorf("copies %d clipboard %q", copies, tt.Clipboard())
 	}
 	cues(t, before, sound.Pop)
-	panics(t, "empty title", func() { render(func(c *ui.Context) { Snippet(c, "", "go", "x", SnippetOptions{}) }) })
+	panics(t, "empty title", func() { render(func() { Snippet("", "go", "x", SnippetOptions{}) }) })
 }

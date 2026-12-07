@@ -5,12 +5,13 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // padded builds content inside room to move.
 func padded(content func(c *ui.Context)) func(c *ui.Context) {
-	return func(c *ui.Context) { ui.Column(c).Padding(40).Children(func() { content(c) }) }
+	return func() { ui.Column().Style(s.Padding(40)).Children(func() { content() }) }
 }
 
 // moves checks measure changes within 600 ms, then loops.
@@ -40,37 +41,37 @@ func stillUnderReduceMotion(t *testing.T, tt *ui.Tester, what string) {
 }
 
 func TestBob(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Bob(c, func() { dot(c) }) }), 200, 200)
+	tt := ui.NewTester(padded(func() { Bob(func() { dot() }) }), 200, 200)
 	moves(t, tt, "bob", func() float32 { return find(t, tt, "dot").Y })
 	stillUnderReduceMotion(t, tt, "bob")
 }
 
 func TestBreathe(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Breathe(c, func() { dot(c) }) }), 200, 200)
+	tt := ui.NewTester(padded(func() { Breathe(func() { dot() }) }), 200, 200)
 	r := find(t, tt, "dot")
 	moves(t, tt, "breathe", func() float32 { return float32(tt.Image().RGBAAt(int(r.X+20), int(r.Y+20)).G) })
 	stillUnderReduceMotion(t, tt, "breathe")
 }
 
 func TestBeat(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Beat(c, func() { dot(c) }) }), 200, 200)
+	tt := ui.NewTester(padded(func() { Beat(func() { dot() }) }), 200, 200)
 	moves(t, tt, "beat", func() float32 { return find(t, tt, "dot").W })
 	stillUnderReduceMotion(t, tt, "beat")
 }
 
 func TestSpinning(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Spinning(c, func() { dot(c) }) }), 200, 200)
+	tt := ui.NewTester(padded(func() { Spinning(func() { dot() }) }), 200, 200)
 	moves(t, tt, "spin", func() float32 { return find(t, tt, "dot").W })
 }
 
 func TestOrbit(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Orbit(c, 3, func(i int) { ui.Text(c, fmt.Sprint("p", i)) }, OrbitOptions{})
+	tt := ui.NewTester(func() {
+		Orbit(3, func(i int) { ui.Text(fmt.Sprint("p", i)) }, OrbitOptions{})
 	}, 200, 200)
 	moves(t, tt, "orbit", func() float32 { return find(t, tt, "p0").X })
-	panics(t, "no items", func() { render(func(c *ui.Context) { Orbit(c, 0, func(int) {}, OrbitOptions{}) }) })
+	panics(t, "no items", func() { render(func() { Orbit(0, func(int) {}, OrbitOptions{}) }) })
 	panics(t, "NaN radius", func() {
-		render(func(c *ui.Context) { Orbit(c, 1, func(int) {}, OrbitOptions{Radius: float32(nan())}) })
+		render(func() { Orbit(1, func(int) {}, OrbitOptions{Radius: float32(nan())}) })
 	})
 }
 
@@ -99,18 +100,18 @@ func kicks(t *testing.T, run *uint64, tt *ui.Tester, what string, measure func()
 
 func TestShake(t *testing.T) {
 	var run uint64
-	tt := ui.NewTester(padded(func(c *ui.Context) { Shake(c, run, func() { dot(c) }) }), 200, 200)
+	tt := ui.NewTester(padded(func() { Shake(run, func() { dot() }) }), 200, 200)
 	kicks(t, &run, tt, "shake", func() float32 { return find(t, tt, "dot").X })
 }
 
 func TestWiggle(t *testing.T) {
 	var run uint64
-	tt := ui.NewTester(padded(func(c *ui.Context) { Wiggle(c, run, func() { dot(c) }) }), 200, 200)
+	tt := ui.NewTester(padded(func() { Wiggle(run, func() { dot() }) }), 200, 200)
 	kicks(t, &run, tt, "wiggle", func() float32 { return find(t, tt, "dot").W })
 }
 
 func TestJump(t *testing.T) {
 	var run uint64
-	tt := ui.NewTester(padded(func(c *ui.Context) { Jump(c, run, func() { dot(c) }) }), 200, 200)
+	tt := ui.NewTester(padded(func() { Jump(run, func() { dot() }) }), 200, 200)
 	kicks(t, &run, tt, "jump", func() float32 { return find(t, tt, "dot").Y })
 }

@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -20,7 +21,8 @@ type cell struct {
 }
 
 // Treemap nests rectangles by value; at indexes nodes.
-func Treemap(c *ui.Context, label string, roots []Node, at *int, o TreemapOptions) ui.Element {
+func Treemap(label string, roots []Node, at *int, o TreemapOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(roots) == 0 {
 		panic("chart: Treemap needs a label and nodes")
 	}
@@ -63,13 +65,13 @@ func Treemap(c *ui.Context, label string, roots []Node, at *int, o TreemapOption
 		vs[i] = cl.value
 	}
 	pad, head := t.Space(1), t.Rem(0.8)*1.4+t.Space(2)
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		shown := springs(root, "v", vs)
-		plot(c, label, mc.Axes{}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{}, o.Height, func(area ui.Element) {
 			g := grow(area)
 			b := area.LayoutBounds()
-			kit.Settle(c, area, []float32{b.W, b.H}, func() []float32 {
+			kit.Settle(area, []float32{b.W, b.H}, func() []float32 {
 				r := area.LayoutBounds()
 				return []float32{r.W, r.H}
 			})
@@ -101,17 +103,20 @@ func Treemap(c *ui.Context, label string, roots []Node, at *int, o TreemapOption
 			}
 			lay(tops, mc.Span{Hi: 1}, mc.Span{Hi: 1})
 			for i, cl := range cells {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
 				x, y := boxes[i][0], boxes[i][1]
 				x = mc.Span{Lo: x.Lo * g, Hi: x.Hi * g}
 				tip := fmt.Sprintf("%s: "+o.Format, cl.name, cl.value)
-				ink, text := tone(t, cl.top).Mix(t.Background, 0.15*float32(cl.depth)), t.AccentText
+				ink, text := tone(t, cl.top).Mix(t.Background, 0.15*float32(cl.depth)), s.Palette.AccentText
 				if len(cl.kids) > 0 {
-					ink, text = tone(t, cl.top).Mix(t.Background, 0.75), t.Text
+					ink, text = tone(t, cl.top).Mix(t.Background, 0.75), s.Palette.Text
 				}
-				m := mark(c, root, at, i, x, y, ink, tip, "Treemap").Radius(t.Radius / 2).Padding(t.Space(1)).Clip()
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				m := mark(root, at, i, x, y, ink, tip, "Treemap").Style(s.Radius(t.Radius/2), s.Padding(t.Space(1)), s.Overflow(s.Clip))
 				m.Children(func() {
-					ui.Text(c, cl.name).FontSize(t.Rem(0.8)).Bold().TextColor(text).NoWrap()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(cl.name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(text), s.NoWrap(true))
 				})
 			}
 		})

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,14 +23,15 @@ type PatternOptions struct {
 }
 
 // Pattern drifts stripes or checks in theme tints behind content.
-func Pattern(c *ui.Context, o PatternOptions, content func()) ui.Element {
+func Pattern(o PatternOptions, content func()) ui.Element {
+	c := ui.Current()
 	if o.Kind != Stripes && o.Kind != Checks {
 		panic(fmt.Sprintf("fx: unknown PatternKind %d", o.Kind))
 	}
-	root := scene(c, content)
+	root := scene(content)
 	t := c.Theme()
-	k := phase(c, root, 6*time.Second)
-	col, size := t.Accent.Alpha(0.1), t.Space(4)
+	k := phase(root, 6*time.Second)
+	col, size := s.Palette.Accent.Alpha(0.1), t.Space(4)
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 		if o.Kind == Checks {
 			off := 2 * size * k

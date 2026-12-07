@@ -12,6 +12,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/typography"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -40,7 +41,8 @@ func fileGlyph(name string) string {
 }
 
 // ContextFiles shows attached files as chips with remove.
-func ContextFiles(c *ui.Context, label string, files *[]ContextFile, o ContextFilesOptions) ui.Element {
+func ContextFiles(label string, files *[]ContextFile, o ContextFilesOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || files == nil {
 		panic(fmt.Sprintf("agent: ContextFiles %q needs a label and files", label))
 	}
@@ -54,33 +56,47 @@ func ContextFiles(c *ui.Context, label string, files *[]ContextFile, o ContextFi
 	def(&o.Remove, "Remove")
 	def(&o.Empty, "No files attached")
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Wrap().Gap(t.Space(1.5)).FocusGroup(ui.Horizontal).Role(ui.RoleGroup).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5))).FocusGroup(ui.Horizontal).Role(ui.RoleGroup).Label(label)
 	delAt := -1
 	root.Children(func() {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if len(*files) == 0 {
-			empty := ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Radius(t.Radius).
-				Border(1, t.Border)
-			kit.Arrive(empty, ui.Pose{Fade: 1}, 0).Children(func() {
-				ui.Icon(c, icon.Must("paperclip")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
-				kit.Muted(c, o.Empty).FontSize(t.Rem(0.85))
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			empty := ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
+				Border))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(empty, s.Transform{}, 0).Children(func() {
+				ui.Icon(icon.Must("paperclip")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+				kit.Muted(o.Empty).FontSize(t.Rem(0.85))
 			})
 		}
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, f := range *files {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(f.Name)
-			chip := ui.Row(c).MaxWidthPercent(100).Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(1.5)).
-				Radius(t.Radius).Background(t.Background).Border(1, t.Border).Transition(kit.Pop)
-			kit.Arrive(chip, ui.Pose{Scale: 0.8, Fade: 1}, time.Duration(i)*40*time.Millisecond)
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+			chip := ui.Row().Style(s.MaxWidth(s.Percent(100)), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(1.5)), s.Radius(t.Radius), s.Background(s.Palette.
+				Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+				Border)).Transition(kit.Pop)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(chip, s.Transform{Scale: 0.8}, time.Duration(i)*40*time.Millisecond)
 			var del ui.Element
 			chip.Children(func() {
-				tile(c, fileGlyph(f.Name), t.Accent, t.Space(7))
-				ui.Column(c).Shrink(0).Children(func() {
-					ui.Text(c, f.Name).FontSize(t.Rem(0.85)).Shrink(0).MaxWidth(t.Space(48)).SingleLine()
-					typography.Bytes(c, f.Size).FontSize(t.Rem(0.7)).TextColor(t.TextMuted)
+				tile(fileGlyph(f.Name), s.Palette.Accent, t.Space(7))
+				ui.Column().Style(s.NoShrink(true)).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .MaxWidth(t.Space(48)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(f.Name).Style(s.FontSize(t.Rem(0.85)), s.NoShrink(true), s.MaxWidth(t.Space(48)), s.SingleLine(true))
+					typography.Bytes(f.Size).FontSize(t.Rem(0.7)).TextColor(s.Palette.TextMuted)
 				})
-				del = kit.Press(ui.ButtonBase(c).Label(o.Remove+" "+f.Name).Tooltip(o.Remove).Size(t.Space(6), t.Space(6)).Shrink(0).Center().Radius(999))
-				del.Background(del.AnimateColor("bg", t.Danger.Alpha(0.15*unit(del.Hovered())), ui.Snappy)).
+				del = kit.Press(ui.ButtonBase().Label(o.Remove+" "+f.Name).Tooltip(o.Remove).Size(t.Space(6), t.Space(6)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+				del.Background(del.AnimateColor("bg", s.Palette.Danger.Alpha(0.15*unit(del.Hovered())), ui.Snappy)).
 					TextColor(del.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(del.Hovered())), ui.Snappy)).
-					Children(func() { ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx) })
+					Children(func() { ui.Icon(icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx) })
 			})
 			if del.Clicked() {
 				delAt = i

@@ -6,17 +6,18 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestStatusLines(t *testing.T) {
 	saving, sync, conn := true, Syncing, Reconnecting
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Gap(8).Children(func() {
-			SaveStatus(c, saving, SaveStatusOptions{})
-			SyncStatus(c, sync, SyncStatusOptions{})
-			ConnectionStatus(c, conn, ConnectionStatusOptions{})
-			LiveDot(c, LiveDotOptions{})
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Gap(8)).Children(func() {
+			SaveStatus(saving, SaveStatusOptions{})
+			SyncStatus(sync, SyncStatusOptions{})
+			ConnectionStatus(conn, ConnectionStatusOptions{})
+			LiveDot(LiveDotOptions{})
 		})
 	}, 300, 200)
 	for _, s := range []string{"Saving…", "Syncing", "Reconnecting", "LIVE"} {
@@ -27,18 +28,19 @@ func TestStatusLines(t *testing.T) {
 	for _, s := range []string{"Saved", "Sync failed", "Online"} {
 		find(t, tt, s)
 	}
-	panics(t, "bad sync", func() { render(func(c *ui.Context) { SyncStatus(c, 9, SyncStatusOptions{}) }) })
-	panics(t, "bad connection", func() { render(func(c *ui.Context) { ConnectionStatus(c, 9, ConnectionStatusOptions{}) }) })
+	panics(t, "bad sync", func() { render(func() { SyncStatus(9, SyncStatusOptions{}) }) })
+	panics(t, "bad connection", func() { render(func() { ConnectionStatus(9, ConnectionStatusOptions{}) }) })
 }
 
 func TestQuotaAndStorage(t *testing.T) {
 	used := 50.0
 	var th ui.Theme
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		th = *c.Theme()
-		ui.Column(c).Gap(8).Width(300).Children(func() {
-			QuotaBar(c, "Seats", used, 100, QuotaBarOptions{})
-			StorageBar(c, "Disk", []StoragePart{{"Photos", 40, th.Accent}, {"Apps", 20, th.Success}}, 128, StorageBarOptions{})
+		ui.Column().Style(style.Gap(8), style.Width(300)).Children(func() {
+			QuotaBar("Seats", used, 100, QuotaBarOptions{})
+			StorageBar("Disk", []StoragePart{{"Photos", 40, th.Accent}, {"Apps", 20, th.Success}}, 128, StorageBarOptions{})
 		})
 	}, 300, 200)
 	find(t, tt, "50 of 100")
@@ -53,16 +55,16 @@ func TestQuotaAndStorage(t *testing.T) {
 		t.Errorf("quota at 90%% is %v, want warning %v", p, th.Warning)
 	}
 	panics(t, "parts over total", func() {
-		render(func(c *ui.Context) { StorageBar(c, "x", []StoragePart{{"A", 10, th.Accent}}, 5, StorageBarOptions{}) })
+		render(func() { StorageBar("x", []StoragePart{{"A", 10, th.Accent}}, 5, StorageBarOptions{}) })
 	})
 }
 
 func TestMeters(t *testing.T) {
 	score := 1
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Gap(8).Width(300).Children(func() {
-			Strength(c, "Password", score, StrengthOptions{})
-			Battery(c, "Battery", 0.15, false)
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Gap(8), style.Width(300)).Children(func() {
+			Strength("Password", score, StrengthOptions{})
+			Battery("Battery", 0.15, false)
 		})
 	}, 300, 300)
 	find(t, tt, "Weak")
@@ -70,17 +72,17 @@ func TestMeters(t *testing.T) {
 	tt.Frame()
 	find(t, tt, "Strong")
 	settles(t, tt, "meters")
-	panics(t, "score 5", func() { render(func(c *ui.Context) { Strength(c, "x", 5, StrengthOptions{}) }) })
-	tt2 := ui.NewTester(func(c *ui.Context) { Battery(c, "Battery", 0.5, true) }, 200, 100)
+	panics(t, "score 5", func() { render(func() { Strength("x", 5, StrengthOptions{}) }) })
+	tt2 := ui.NewTester(func() { Battery("Battery", 0.5, true) }, 200, 100)
 	loops(t, tt2, "charging bolt")
 }
 
 func TestLevelMeter(t *testing.T) {
 	level := 0.9
-	tt := ui.NewTester(func(c *ui.Context) { LevelMeter(c, "Mic", level) }, 200, 60)
+	tt := ui.NewTester(func() { LevelMeter("Mic", level) }, 200, 60)
 	th := ui.LightTheme()
 	r := find(t, tt, "Mic")
-	lit := func(i int, k ui.Color) bool { return tinted(tt, int(r.X)+i*8+3, int(r.Y+r.H)-2, k) }
+	lit := func(i int, k style.Color) bool { return tinted(tt, int(r.X)+i*8+3, int(r.Y+r.H)-2, k) }
 	tt.Advance(time.Second)
 	if !lit(9, th.Warning) || lit(10, th.Danger) {
 		t.Errorf("level 0.9: bar 9 %v, bar 10 %v", lit(9, th.Warning), lit(10, th.Danger))
@@ -95,12 +97,12 @@ func TestLevelMeter(t *testing.T) {
 	if tt.FramePending() || lit(9, th.Warning) {
 		t.Errorf("peak rest: pending %v, held %v", tt.FramePending(), lit(9, th.Warning))
 	}
-	panics(t, "NaN level", func() { render(func(c *ui.Context) { LevelMeter(c, "x", math.NaN()) }) })
+	panics(t, "NaN level", func() { render(func() { LevelMeter("x", math.NaN()) }) })
 }
 
 func TestSignal(t *testing.T) {
 	strength := 2
-	tt := ui.NewTester(func(c *ui.Context) { Signal(c, "Wi-Fi", strength) }, 200, 60)
+	tt := ui.NewTester(func() { Signal("Wi-Fi", strength) }, 200, 60)
 	th := ui.LightTheme()
 	r := find(t, tt, "Wi-Fi")
 	lit := func(i int) bool { return tinted(tt, int(r.X)+i*6+2, int(r.Y+r.H)-2, th.Text) }
@@ -114,25 +116,26 @@ func TestSignal(t *testing.T) {
 	if !lit(3) {
 		t.Error("strength 4: top bar dark")
 	}
-	panics(t, "signal 5", func() { render(func(c *ui.Context) { Signal(c, "x", 5) }) })
+	panics(t, "signal 5", func() { render(func() { Signal("x", 5) }) })
 }
 
 func TestServiceStatus(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ServiceStatus(c, []Service{{"API", Operational, 0.9998}, {"Search", Degraded, 0.97}}, ServiceStatusOptions{})
+	tt := ui.NewTester(func() {
+		ServiceStatus([]Service{{"API", Operational, 0.9998}, {"Search", Degraded, 0.97}}, ServiceStatusOptions{})
 	}, 400, 200)
 	find(t, tt, "99.98%")
 	find(t, tt, "Degraded")
 	settles(t, tt, "rows arrive")
 	panics(t, "bad state", func() {
-		render(func(c *ui.Context) { ServiceStatus(c, []Service{{"A", 7, 1}}, ServiceStatusOptions{}) })
+		render(func() { ServiceStatus([]Service{{"A", 7, 1}}, ServiceStatusOptions{}) })
 	})
 }
 
 func TestAnnouncementBar(t *testing.T) {
 	turns := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if AnnouncementBar(c, []string{"Free shipping", "New colors"}, AnnouncementBarOptions{Every: time.Second}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if AnnouncementBar([]string{"Free shipping", "New colors"}, AnnouncementBarOptions{Every: time.Second}).Changed() {
 			turns++
 		}
 	}, 400, 80)
@@ -151,8 +154,8 @@ func TestAnnouncementBar(t *testing.T) {
 
 func TestUndoToast(t *testing.T) {
 	open, undos := true, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if _, undo := UndoToast(c, "Message deleted", &open, UndoToastOptions{For: 2 * time.Second}); undo.Clicked() {
+	tt := ui.NewTester(func() {
+		if _, undo := UndoToast("Message deleted", &open, UndoToastOptions{For: 2 * time.Second}); undo.Clicked() {
 			undos++
 		}
 	}, 500, 200)
@@ -176,7 +179,7 @@ func TestUndoToast(t *testing.T) {
 func TestUnlockToast(t *testing.T) {
 	open := true
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) { UnlockToast(c, "First streak", "Seven days in a row.", &open) }, 500, 200)
+	tt := ui.NewTester(func() { UnlockToast("First streak", "Seven days in a row.", &open) }, 500, 200)
 	find(t, tt, "First streak")
 	settles(t, tt, "shine")
 	tt.Frame()
@@ -184,7 +187,7 @@ func TestUnlockToast(t *testing.T) {
 }
 
 func TestBatteryBoltOverFill(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Battery(c, "Battery", 1, true) }, 200, 100)
+	tt := ui.NewTester(func() { Battery("Battery", 1, true) }, 200, 100)
 	tt.Advance(2 * time.Second)
 	r, ok := tt.Find("Battery")
 	if !ok {

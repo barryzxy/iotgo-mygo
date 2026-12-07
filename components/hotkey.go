@@ -48,8 +48,8 @@ type HotkeyOptions = hotkey.Options
 // mod 在 Apple 设备上显示 ⌘ 并映射为 ui.Super，其他设备显示 Ctrl 并映射为 ui.Ctrl。
 //
 // 返回的 ui.Row 元素只在当前构建轮有效。
-func Hotkey(c *ui.Context, keys string, p HotkeyOptions) ui.Element {
-	return hotkey.Caps(c, keys, p)
+func Hotkey(keys string, p HotkeyOptions) ui.Element {
+	return hotkey.Caps(keys, p)
 }
 
 // HotkeyBinding 把 "mod+shift+k" 解析为 (ui.Modifiers, ui.Key, bool)。

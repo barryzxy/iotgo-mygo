@@ -1,12 +1,12 @@
 // Package ansi parses ANSI escape sequences into styled text runs.
 package ansi
 
-import "github.com/egoist/mygo/ui"
+import "github.com/egoist/mygo/style"
 
 // Style is the drawing style carried by one Run.
 type Style struct {
 	// Zero alpha in FG or BG means the terminal default.
-	FG, BG  ui.Color
+	FG, BG  style.Color
 	Bold    bool
 	Faint   bool
 	Italic  bool
@@ -22,27 +22,27 @@ type Run struct {
 }
 
 // Palette maps the 256 ANSI color indexes to colors.
-type Palette [256]ui.Color
+type Palette [256]style.Color
 
 // Default returns the standard xterm 256-color palette.
 func Default() Palette {
 	var p Palette
-	base := [16]ui.Color{
-		ui.RGB(0, 0, 0), ui.RGB(205, 0, 0), ui.RGB(0, 205, 0), ui.RGB(205, 205, 0),
-		ui.RGB(0, 0, 238), ui.RGB(205, 0, 205), ui.RGB(0, 205, 205), ui.RGB(229, 229, 229),
-		ui.RGB(127, 127, 127), ui.RGB(255, 0, 0), ui.RGB(0, 255, 0), ui.RGB(255, 255, 0),
-		ui.RGB(92, 92, 255), ui.RGB(255, 0, 255), ui.RGB(0, 255, 255), ui.RGB(255, 255, 255),
+	base := [16]style.Color{
+		style.RGB(0, 0, 0), style.RGB(205, 0, 0), style.RGB(0, 205, 0), style.RGB(205, 205, 0),
+		style.RGB(0, 0, 238), style.RGB(205, 0, 205), style.RGB(0, 205, 205), style.RGB(229, 229, 229),
+		style.RGB(127, 127, 127), style.RGB(255, 0, 0), style.RGB(0, 255, 0), style.RGB(255, 255, 0),
+		style.RGB(92, 92, 255), style.RGB(255, 0, 255), style.RGB(0, 255, 255), style.RGB(255, 255, 255),
 	}
 	cube := [6]uint8{0, 95, 135, 175, 215, 255}
 	for i := range base {
 		p[i] = base[i]
 	}
 	for i := range 216 {
-		p[16+i] = ui.RGB(cube[i/36], cube[(i/6)%6], cube[i%6])
+		p[16+i] = style.RGB(cube[i/36], cube[(i/6)%6], cube[i%6])
 	}
 	for i := range 24 {
 		v := uint8(8 + i*10)
-		p[232+i] = ui.RGB(v, v, v)
+		p[232+i] = style.RGB(v, v, v)
 	}
 	return p
 }
@@ -155,11 +155,11 @@ func sgr(params []byte, st Style, pal Palette) Style {
 		case n >= 30 && n <= 37:
 			out.FG = pal[n-30]
 		case n == 39:
-			out.FG = ui.Color{}
+			out.FG = style.Color{}
 		case n >= 40 && n <= 47:
 			out.BG = pal[n-40]
 		case n == 49:
-			out.BG = ui.Color{}
+			out.BG = style.Color{}
 		case n >= 90 && n <= 97:
 			out.FG = pal[n-90+8]
 		case n >= 100 && n <= 107:
@@ -178,26 +178,26 @@ func sgr(params []byte, st Style, pal Palette) Style {
 }
 
 // extColor reads an extended color, returning its width.
-func extColor(ns []int, pal Palette) (ui.Color, int) {
+func extColor(ns []int, pal Palette) (style.Color, int) {
 	if len(ns) < 2 {
-		return ui.Color{}, len(ns) - 1
+		return style.Color{}, len(ns) - 1
 	}
 	switch ns[1] {
 	case 5:
 		if len(ns) < 3 {
-			return ui.Color{}, len(ns) - 1
+			return style.Color{}, len(ns) - 1
 		}
 		if ns[2] < 0 || ns[2] >= 256 {
-			return ui.Color{}, 2
+			return style.Color{}, 2
 		}
 		return pal[ns[2]], 2
 	case 2:
 		if len(ns) < 5 {
-			return ui.Color{}, len(ns) - 1
+			return style.Color{}, len(ns) - 1
 		}
-		return ui.RGB(clamp(ns[2]), clamp(ns[3]), clamp(ns[4])), 4
+		return style.RGB(clamp(ns[2]), clamp(ns[3]), clamp(ns[4])), 4
 	}
-	return ui.Color{}, len(ns) - 1
+	return style.Color{}, len(ns) - 1
 }
 
 // nums splits CSI parameters into integers.

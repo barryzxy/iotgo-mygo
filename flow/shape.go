@@ -1,6 +1,7 @@
 package flow
 
 import (
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -166,7 +167,7 @@ func (s shape) contains(x, y float32) bool { return s.path != nil && s.path.Cont
 // paint fills the outline and strokes it, leaving either out when it is
 // given no color to show in: a group's
 // frame has no face, a symbol no fill.
-func (s shape) paint(p *ui.Painter, fill, border ui.Color, width float32) {
+func (s shape) paint(p *ui.Painter, fill, border style.Color, width float32) {
 	if s.path == nil {
 		return
 	}

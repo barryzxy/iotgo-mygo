@@ -6,14 +6,15 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestLocationMessage(t *testing.T) {
 	var danger color.RGBA
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		danger = rgba(c.Theme().Danger)
-		LocationMessage(c, "471 Harbor Road, Duluth")
+	tt := ui.NewTester(padded(func() {
+		danger = rgba(s.Palette.Danger)
+		LocationMessage("471 Harbor Road, Duluth")
 	}), 500, 400)
 	tt.Frame()
 	if !tt.FramePending() {
@@ -24,13 +25,14 @@ func TestLocationMessage(t *testing.T) {
 	if !hasInk(tt, r, danger) {
 		t.Error("no pin drawn in the tile")
 	}
-	panics(t, "no address", func() { render(func(c *ui.Context) { LocationMessage(c, "") }) })
+	panics(t, "no address", func() { render(func() { LocationMessage("") }) })
 }
 
 func TestContactMessage(t *testing.T) {
 	added, changed := false, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if ContactMessage(c, "Ana Reyes", nil, &added, ContactMessageOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ContactMessage("Ana Reyes", nil, &added, ContactMessageOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 200)
@@ -45,11 +47,11 @@ func TestContactMessage(t *testing.T) {
 	if added || changed != 2 {
 		t.Errorf("added %v changed %d", added, changed)
 	}
-	panics(t, "no name", func() { render(func(c *ui.Context) { ContactMessage(c, "", nil, &added, ContactMessageOptions{}) }) })
+	panics(t, "no name", func() { render(func() { ContactMessage("", nil, &added, ContactMessageOptions{}) }) })
 }
 
 func TestSticker(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Sticker(c, "Red square", red, StickerOptions{}) }), 400, 300)
+	tt := ui.NewTester(padded(func() { Sticker("Red square", red, StickerOptions{}) }), 400, 300)
 	tt.Frame()
 	if !tt.FramePending() {
 		t.Error("sticker does not pop in")
@@ -59,26 +61,26 @@ func TestSticker(t *testing.T) {
 	if !at(tt, r.X+r.W/2, r.Y+r.H/2, redInk) {
 		t.Error("sticker not drawn")
 	}
-	panics(t, "nil image", func() { render(func(c *ui.Context) { Sticker(c, "x", nil, StickerOptions{}) }) })
+	panics(t, "nil image", func() { render(func() { Sticker("x", nil, StickerOptions{}) }) })
 	panics(t, "negative size", func() {
-		render(func(c *ui.Context) { Sticker(c, "x", red, StickerOptions{Size: -1}) })
+		render(func() { Sticker("x", red, StickerOptions{Size: -1}) })
 	})
 }
 
 func TestEmojiBurst(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { EmojiBurst(c, "🎉") }), 400, 200)
+	tt := ui.NewTester(padded(func() { EmojiBurst("🎉") }), 400, 200)
 	tt.Frame()
 	if !tt.FramePending() {
 		t.Error("emoji does not bounce")
 	}
 	settles(t, tt, "emoji")
 	find(t, tt, "🎉")
-	panics(t, "no emoji", func() { render(func(c *ui.Context) { EmojiBurst(c, "") }) })
+	panics(t, "no emoji", func() { render(func() { EmojiBurst("") }) })
 }
 
 func TestForwarded(t *testing.T) {
 	m := Message{Sender: "Ana", Text: "Standup moved", At: now}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Forwarded(c, "Kai", m, ForwardedOptions{}) }), 400, 200)
+	tt := ui.NewTester(padded(func() { Forwarded("Kai", m, ForwardedOptions{}) }), 400, 200)
 	tt.Frame()
 	if !tt.FramePending() {
 		t.Error("bubble does not rise in")
@@ -87,11 +89,11 @@ func TestForwarded(t *testing.T) {
 	if !tt.HasText("Forwarded from Kai") || !tt.HasText("Standup moved") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	panics(t, "no source", func() { render(func(c *ui.Context) { Forwarded(c, "", m, ForwardedOptions{}) }) })
+	panics(t, "no source", func() { render(func() { Forwarded("", m, ForwardedOptions{}) }) })
 }
 
 func TestHandoff(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Handoff(c, "Ana Reyes", nil, now, HandoffOptions{}) }), 500, 200)
+	tt := ui.NewTester(padded(func() { Handoff("Ana Reyes", nil, now, HandoffOptions{}) }), 500, 200)
 	tt.Frame()
 	if !tt.FramePending() {
 		t.Error("event does not fade in")
@@ -101,14 +103,14 @@ func TestHandoff(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "zero time", func() {
-		render(func(c *ui.Context) { Handoff(c, "Ana", nil, time.Time{}, HandoffOptions{}) })
+		render(func() { Handoff("Ana", nil, time.Time{}, HandoffOptions{}) })
 	})
 }
 
 func TestChatEmpty(t *testing.T) {
 	clicked := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, act := ChatEmpty(c, "No messages yet", "Say something nice.", "Say hi")
+	tt := ui.NewTester(padded(func() {
+		_, act := ChatEmpty("No messages yet", "Say something nice.", "Say hi")
 		if act.Clicked() {
 			clicked++
 		}
@@ -123,26 +125,26 @@ func TestChatEmpty(t *testing.T) {
 		t.Errorf("clicked %d", clicked)
 	}
 	cues(t, before, sound.Tap)
-	panics(t, "no action", func() { render(func(c *ui.Context) { ChatEmpty(c, "t", "", "") }) })
+	panics(t, "no action", func() { render(func() { ChatEmpty("t", "", "") }) })
 }
 
 func TestUnreadDivider(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { UnreadDivider(c, "New messages") }), 400, 200)
+	tt := ui.NewTester(padded(func() { UnreadDivider("New messages") }), 400, 200)
 	settles(t, tt, "divider")
 	if !tt.HasText("New messages") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	tt.Advance(3500 * time.Millisecond)
 	settles(t, tt, "divider")
-	panics(t, "no label", func() { render(func(c *ui.Context) { UnreadDivider(c, "") }) })
+	panics(t, "no label", func() { render(func() { UnreadDivider("") }) })
 }
 
 func TestMessageTime(t *testing.T) {
 	var muted, bg color.RGBA
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		muted, bg = rgba(c.Theme().TextMuted), rgba(c.Theme().Background)
-		MessageTime(c, now, func() {
-			shell(c, false).Children(func() { ui.Text(c, "See you at noon") })
+	tt := ui.NewTester(padded(func() {
+		muted, bg = rgba(s.Palette.TextMuted), rgba(s.Palette.Background)
+		MessageTime(now, func() {
+			shell(false).Children(func() { ui.Text("See you at noon") })
 		})
 	}), 400, 200)
 	settles(t, tt, "message")
@@ -157,5 +159,5 @@ func TestMessageTime(t *testing.T) {
 	if !hasInk(tt, r, muted) {
 		t.Error("time does not show on hover")
 	}
-	panics(t, "nil content", func() { render(func(c *ui.Context) { MessageTime(c, now, nil) }) })
+	panics(t, "nil content", func() { render(func() { MessageTime(now, nil) }) })
 }

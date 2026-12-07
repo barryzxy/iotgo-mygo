@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/i18n"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type NumberFieldOptions struct {
 }
 
 // NumberField has arrows, keys and rolling digits.
-func NumberField(c *ui.Context, label string, value *float64, o NumberFieldOptions) ui.Element {
+func NumberField(label string, value *float64, o NumberFieldOptions) ui.Element {
+	c := ui.Current()
 	if value == nil || !finite(*value) {
 		panic("input: NumberField needs a finite value")
 	}
@@ -31,14 +33,18 @@ func NumberField(c *ui.Context, label string, value *float64, o NumberFieldOptio
 		panic("input: NumberField needs a valid range and step")
 	}
 	t := c.Theme()
-	root := numberBase(c).Border(1, t.Border).AlignSelf(ui.Start)
+	root := numberBase().Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.AlignSelf(s.Start))
 	root.Children(func() {
-		decrease := ui.ButtonBase(c).Label("Decrease " + label).Padding(t.Space(2)).TextColor(t.TextMuted)
-		kit.Press(decrease).Children(func() { ui.Text(c, "−") })
-		kit.Numeric(c, i18n.FormatNumber(c.Region().FormatLocale(c.Locale()), *value, i18n.NumberOptions{MaxFractionDigits: stepDigits(o.Step)})).Padding(t.Space(1), t.Space(2))
-		increase := ui.ButtonBase(c).Label("Increase " + label).Padding(t.Space(2)).TextColor(t.TextMuted)
-		kit.Press(increase).Children(func() { ui.Text(c, "+") })
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		decrease := ui.ButtonBase().Label("Decrease "+label).Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))
+		kit.Press(decrease).Children(func() { ui.Text("−") })
+		kit.Numeric(i18n.FormatNumber(c.Region().FormatLocale(c.Locale()), *value, i18n.NumberOptions{MaxFractionDigits: stepDigits(o.Step)})).Padding(t.Space(1), t.Space(2))
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		increase := ui.ButtonBase().Label("Increase "+label).Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))
+		kit.Press(increase).Children(func() { ui.Text("+") })
 		step := 0.0
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 		if decrease.Clicked() || root.Shortcut(0, ui.KeyDown) {
 			step = -o.Step
 		} else if increase.Clicked() || root.Shortcut(0, ui.KeyUp) {

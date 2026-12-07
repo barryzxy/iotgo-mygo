@@ -15,7 +15,8 @@ type TimeAgoOptions struct {
 }
 
 // TimeAgo says how long ago at was, updating on time.
-func TimeAgo(c *ui.Context, at time.Time, o TimeAgoOptions) ui.Element {
+func TimeAgo(at time.Time, o TimeAgoOptions) ui.Element {
+	c := ui.Current()
 	if at.IsZero() {
 		panic("datetime: TimeAgo needs a time")
 	}
@@ -23,7 +24,7 @@ func TimeAgo(c *ui.Context, at time.Time, o TimeAgoOptions) ui.Element {
 	def(&o.Minutes, "%d min ago")
 	def(&o.Hours, "%d h ago")
 	def(&o.Days, "%d d ago")
-	loc := locale(c)
+	loc := locale()
 	ago := max(c.Now().Sub(at), 0)
 	var text string
 	var step time.Duration
@@ -40,8 +41,9 @@ func TimeAgo(c *ui.Context, at time.Time, o TimeAgoOptions) ui.Element {
 		text = i18n.FormatDate(loc, at, i18n.DateOptions{Skeleton: "yMMMd"})
 	}
 	if step > 0 {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(step - ago%step)
 	}
-	return ui.Text(c, text).ContentTransition(ui.ContentTransition{}).
+	return ui.Text(text).ContentTransition(ui.ContentTransition{}).
 		Tooltip(i18n.FormatDate(loc, at, i18n.DateOptions{Skeleton: "yMMMdjm"}))
 }

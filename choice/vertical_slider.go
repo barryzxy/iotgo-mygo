@@ -3,6 +3,7 @@ package choice
 import (
 	"math"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type VerticalSliderOptions struct {
 }
 
 // VerticalSlider is a slider rising from lo at the bottom.
-func VerticalSlider(c *ui.Context, label string, value *float64, lo, hi float64, o VerticalSliderOptions) ui.Element {
+func VerticalSlider(label string, value *float64, lo, hi float64, o VerticalSliderOptions) ui.Element {
+	c := ui.Current()
 	sliderArgs("VerticalSlider", label, value, lo, hi, o.Step)
 	if o.Height == 0 {
 		o.Height = c.Theme().Space(40)
@@ -23,8 +25,9 @@ func VerticalSlider(c *ui.Context, label string, value *float64, lo, hi float64,
 	if !(o.Height > 0) || math.IsInf(float64(o.Height), 0) {
 		panic("choice: " + who("VerticalSlider", label) + " needs a positive height")
 	}
-	s := ui.SliderBase(c, value, lo, reach(lo, hi, o.Step)).Vertical().Height(o.Height).Label(label).Step(o.Step)
-	rail(c, s, fraction(*value, lo, hi), true, nil)
+	// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	s := ui.SliderBase(value, lo, reach(lo, hi, o.Step), ui.SliderOptions{Orientation: ui.Vertical, Step: o.Step}).Style(style.Height(o.Height)).Label(label)
+	rail(s, fraction(*value, lo, hi), true, nil)
 	released(s, "VerticalSlider", *value)
 	return s
 }

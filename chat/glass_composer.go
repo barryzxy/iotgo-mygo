@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/plugins/glass"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -35,7 +36,8 @@ type GlassComposerOptions struct {
 // GlassComposer keeps the draft, the actions and Enter, and swaps only the
 // surface for glass. l may be nil outside a floating conversation; with one,
 // the conversation's blur reaches the middle of the card at rest.
-func GlassComposer(c *ui.Context, l *FloatingConversationState, draft *string, onSend func(text string), o GlassComposerOptions) ui.Element {
+func GlassComposer(l *FloatingConversationState, draft *string, onSend func(text string), o GlassComposerOptions) ui.Element {
+	c := ui.Current()
 	if draft == nil || onSend == nil {
 		panic("chat: GlassComposer needs a draft and a send func")
 	}
@@ -53,41 +55,50 @@ func GlassComposer(c *ui.Context, l *FloatingConversationState, draft *string, o
 		o.Lines = 6
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().MinWidth(0).Shrink(0)
+	root := ui.Column().Style(s.Width(s.Fill), s.MinWidth(0), s.NoShrink(true))
 	blank := strings.TrimSpace(*draft) == ""
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	pending := ui.Local(root, "pending", func() string { return "" })
 	var stop, send ui.Element
 	root.Children(func() {
-		card := ui.Column(c).FillWidth().MinWidth(0).Padding(t.Space(2), 0).Radius(t.Radius*2).
-			Border(1, t.Border).Shadow(0, 2, 8, 0, kit.Shade(0.04)).
-			Material(glass.Glass{Style: glass.Regular, Tint: t.Surface.Alpha(.6)}).Children(func() {
-			in := ui.TextAreaBase(c, draft).FillWidth().Lines(1, o.Lines).MinHeight(t.Space(10)).
-				Placeholder(o.Placeholder).Label(o.Label).Border(0, ui.Color{}).Background(ui.Color{}).
-				Padding(0, t.Space(3)).OnTextKey(func(k ui.TextKey) bool {
-				if k.Key != ui.KeyEnter || k.Mods != 0 {
-					return false
-				}
-				if text := strings.TrimSpace(k.Text()); text != "" {
-					*pending = text
-					k.SetText("")
-				}
-				return true
-			})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		card := ui.Column().Style(s.Width(s.Fill), s.MinWidth(0), s.Padding(t.Space(2), 0), s.Radius(t.Radius*2), s.BorderWidth(1), s.BorderColor(s.Palette.
+			Border), s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 8, Spread: 0, Color: kit.Shade(0.04)})).
+			Material(glass.Glass{Style: glass.Regular, Tint: s.Palette.Surface.Alpha(.6)}).Children(func() {
+			// TODO(mygo 1.0): .MinHeight(t.Space(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			in := ui.TextAreaBase(draft).Lines(1, o.Lines).
+				Placeholder(o.Placeholder).
+				OnTextKey(func(k ui.TextKey) bool {
+					if k.Key != ui.KeyEnter || k.Mods != 0 {
+						return false
+					}
+					if text := strings.TrimSpace(k.Text()); text != "" {
+						*pending = text
+						k.SetText("")
+					}
+					return true
+				}).Style(s.Width(s.Fill), s.MinHeight(t.Space(10)), s.BorderWidth(0), s.BorderColor(s.Transparent), s.Background(s.Transparent), s.Padding(0, t.Space(3))).Label(o.Label)
+
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if in.Changed() {
 				root.SetChanged()
 			}
-			ui.Row(c).FillWidth().MinWidth(0).Margin(t.Space(2), 0, 0, 0).Padding(0, t.Space(3)).
-				AlignItems(ui.Center).Gap(t.Space(2)).Children(func() {
-				ui.Row(c).Grow(1).MinWidth(0).AlignItems(ui.Center).Gap(t.Space(1)).Children(func() {
+			// TODO(mygo 1.0): .Margin(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.MinWidth(0), s.Margin(t.Space(2), 0, 0, 0), s.Padding(0, t.Space(3)), s.Align(s.Center), s.Gap(t.Space(2))).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Grow(1), s.MinWidth(0), s.Align(s.Center), s.Gap(t.Space(1))).Children(func() {
 					if o.Accessory != nil {
-						o.Accessory(c)
+						o.Accessory()
 					}
 				})
 				if o.Running && blank {
-					stop = pill(c, o.Stop, "square", t.Danger, t.Danger, false)
+					stop = pill(o.Stop, "square", s.Palette.Danger, s.Palette.Danger, false)
 				}
 				if !o.Running || !blank {
-					send = pill(c, o.Send, "send", t.Accent, t.AccentText, blank)
+					send = pill(o.Send, "send", s.Palette.Accent, s.Palette.AccentText, blank)
 				}
 			})
 		})
@@ -97,14 +108,16 @@ func GlassComposer(c *ui.Context, l *FloatingConversationState, draft *string, o
 		l.footerHeight = 0
 		if o.Footer != nil {
 			l.footerHeight = footerRow
-			ui.Row(c.Key("composer-footer")).FillWidth().MinWidth(0).Padding(t.Space(1), t.Space(3), 0, t.Space(3)).
-				Children(func() { o.Footer(c) })
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Key("composer-footer").Style(s.Width(s.Fill), s.MinWidth(0), s.Padding(t.Space(1), t.Space(3), 0, t.Space(3))).
+				Children(func() { o.Footer() })
 		}
 		// Only a resting card shows the height the blur is measured against.
 		if blank {
 			card.Draw(func(_ *ui.Painter, r ui.Rect) {
 				if l.cardHeight != r.H {
 					l.cardHeight = r.H
+					// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 					c.Invalidate()
 				}
 			})
@@ -132,12 +145,13 @@ func GlassComposer(c *ui.Context, l *FloatingConversationState, draft *string, o
 }
 
 // pill is a filled round action; disabled ones ignore clicks.
-func pill(c *ui.Context, label, glyph string, back, fore ui.Color, disabled bool) ui.Element {
+func pill(label, glyph string, back, fore s.Color, disabled bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Tooltip(label).Size(t.Space(7), t.Space(7)).
-		Shrink(0).Center().Radius(999)).Disabled(disabled)
+	b := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Size(t.Space(7), t.Space(7)).
+		Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(disabled)
 	b.Background(back).TextColor(fore).Children(func() {
-		ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
+		ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx)
 	})
 	return b
 }

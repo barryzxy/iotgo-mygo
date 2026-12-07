@@ -5,6 +5,7 @@ import (
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type BMIOptions struct {
 }
 
 // BMI places body mass index on a 15–40 band scale.
-func BMI(c *ui.Context, kg, meters float64, o BMIOptions) ui.Element {
+func BMI(kg, meters float64, o BMIOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "BMI")
 	if !(kg >= 2 && kg <= 500) || !(meters >= 0.4 && meters <= 2.6) {
 		panic(fmt.Sprintf("health: BMI %q needs 2 to 500 kg and 0.4 to 2.6 m, got %v and %v", o.Title, kg, meters))
@@ -33,20 +35,28 @@ func BMI(c *ui.Context, kg, meters float64, o BMIOptions) ui.Element {
 			break
 		}
 	}
-	inks := [4]ui.Color{t.Accent, t.Success, t.Warning, t.Danger}
+	inks := [4]s.Color{s.Palette.Accent, s.Palette.Success, s.Palette.Warning, s.Palette.Danger}
 	pos := float32((math.Max(15, math.Min(40, bmi)) - 15) / 25)
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleMeter).Label(o.Title)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleMeter).Label(o.Title)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				kit.Muted(c, o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
-				kit.Numeric(c, fmt.Sprintf("%.1f", math.Floor(bmi*10)/10)).FontSize(t.Rem(1.6)).Bold().Shrink(0).
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+				kit.Muted(o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+				kit.Numeric(fmt.Sprintf("%.1f", math.Floor(bmi*10)/10)).FontSize(t.Rem(1.6)).Bold().Shrink(0).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			})
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(band)
-			kit.Arrive(kit.Chip(c, o.Bands[band], inks[band]), ui.Pose{Scale: 0.7, Fade: 1}, 0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(kit.Chip(o.Bands[band], inks[band]), s.Transform{Scale: 0.7}, 0)
 		})
-		scale := ui.Box(c).FillWidth().Height(t.Space(7))
+		// TODO(mygo 1.0): .Height(t.Space(7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		scale := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(7)))
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		x := scale.AnimateTo("at", pos, ui.Bouncy)
 		scale.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			bar := r.H * 0.4
@@ -59,12 +69,12 @@ func BMI(c *ui.Context, kg, meters float64, o BMIOptions) ui.Element {
 			mx := r.X + r.W*max(0, min(1, x))
 			var tip ui.Path
 			tip.MoveTo(mx-t.Space(1.5), r.Y).LineTo(mx+t.Space(1.5), r.Y).LineTo(mx, y-t.Space(0.5))
-			p.FillPath(tip.Close(), t.Text)
+			p.FillPath(tip.Close(), s.Palette.Text)
 		}))
-		ui.Row(c).FillWidth().Children(func() {
+		ui.Row().Style(s.Width(s.Fill)).Children(func() {
 			for i := range 4 {
 				share := float32((cuts[i+1] - cuts[i]) / 25)
-				kit.Muted(c, o.Bands[i]).FontSize(t.Rem(0.6)).Grow(share).Basis(0).MinWidth(0).TextAlign(ui.Center).SingleLine()
+				kit.Muted(o.Bands[i]).FontSize(t.Rem(0.6)).Grow(share).Basis(0).MinWidth(0).TextAlign(s.Center).SingleLine()
 			}
 		})
 	})

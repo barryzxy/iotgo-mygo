@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type BreatheOptions struct {
 }
 
 // Breathe grows and shrinks a circle with breath; cue Tap.
-func Breathe(c *ui.Context, running *bool, o BreatheOptions) ui.Element {
+func Breathe(running *bool, o BreatheOptions) ui.Element {
+	c := ui.Current()
 	if o.Inhale == 0 {
 		o.Inhale = 4 * time.Second
 	}
@@ -42,7 +44,10 @@ func Breathe(c *ui.Context, running *bool, o BreatheOptions) ui.Element {
 	def(&o.Stop, "Stop")
 	t := c.Theme()
 	total := o.Inhale + o.Hold + o.Exhale
-	root := card(c).Gap(t.Space(4)).Padding(t.Space(5), t.Space(4)).AlignItems(ui.Center).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5), t.Space(4)), s.Align(s.Center)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	since := ui.Local(root, "since", func() time.Time { return c.Now() })
 	starts := ui.Local(root, "starts", func() int { return 0 })
 	was := ui.Local(root, "was", func() bool { return false })
@@ -67,11 +72,12 @@ func Breathe(c *ui.Context, running *bool, o BreatheOptions) ui.Element {
 		if frac == 0 {
 			frac = time.Second
 		}
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(frac + time.Millisecond)
 	}
 	root.Children(func() {
 		size := t.Space(44)
-		orb := ui.Box(c).Size(size, size).Shrink(0).Center()
+		orb := ui.Box().Size(size, size).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
 		// One sequence key: a stop eases home.
 		frames := []ui.Keyframe{{Value: 0.55}, {At: 600 * time.Millisecond, Value: 0.55, Ease: ui.EaseOut}}
 		run := ui.KeyframeOptions{Run: uint64(2**starts + 1)}
@@ -80,36 +86,43 @@ func Breathe(c *ui.Context, running *bool, o BreatheOptions) ui.Element {
 				{At: o.Inhale + o.Hold, Value: 1}, {At: total, Value: 0.55, Ease: ui.EaseInOut}}
 			run = ui.KeyframeOptions{Run: uint64(2 * *starts), Repeat: ui.RepeatForever}
 		}
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 		k := orb.Keyframes("breath", frames, run)
 		orb.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			cx, cy, rr := r.X+r.W/2, r.Y+r.H/2, r.W/2
-			p.FillPath(ring(cx, cy, rr*k), t.Accent.Alpha(0.1))
-			p.FillPath(ring(cx, cy, rr*k*0.78), t.Accent.Alpha(0.16))
-			p.FillPath(ring(cx, cy, rr*k*0.56), t.Accent.Alpha(0.85))
+			p.FillPath(ring(cx, cy, rr*k), s.Palette.Accent.Alpha(0.1))
+			p.FillPath(ring(cx, cy, rr*k*0.78), s.Palette.Accent.Alpha(0.16))
+			p.FillPath(ring(cx, cy, rr*k*0.56), s.Palette.Accent.Alpha(0.85))
 		}))
 		orb.Children(func() {
 			if *running {
 				secs := int64((left + time.Second - 1) / time.Second)
-				kit.Numeric(c, fmt.Sprint(secs)).FontSize(t.Rem(1.3)).Bold().TextColor(t.AccentText).Shrink(0).
+				kit.Numeric(fmt.Sprint(secs)).FontSize(t.Rem(1.3)).Bold().TextColor(s.Palette.AccentText).Shrink(0).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			}
 		})
 		// Own scope: caller words never meet the button key.
-		ui.Column(c).FillWidth().Children(func() {
+		ui.Column().Style(s.Width(s.Fill)).Children(func() {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(word)
-			kit.Arrive(ui.Text(c, word).FontSize(t.Rem(0.95)).Bold().FillWidth().TextAlign(ui.Center).Wrap(), ui.Pose{Y: t.Space(1), Fade: 1}, 0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(ui.Text(word).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.Width(s.Fill), s.TextAlign(s.Center)), s.Transform{Y: t.Space(1)}, 0)
 		})
 		label, mark := o.Start, "play"
 		if *running {
 			label, mark = o.Stop, "square"
 		}
 		c.Key("toggle")
-		b := kit.Press(ui.ButtonBase(c).Label(label).Padding(t.Space(2), t.Space(5)).Radius(999).Border(1, t.Border).Shrink(0))
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		b := kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(2), t.Space(5)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.NoShrink(true)))
 		b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
 		b.Children(func() {
-			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				glyph(c, mark, 14)
-				ui.Text(c, label).FontSize(t.Rem(0.82)).Bold().Shrink(0)
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+				glyph(mark, 14)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(label).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
 		if b.Clicked() {

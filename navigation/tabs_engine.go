@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -73,6 +74,7 @@ type tabItem struct {
 // tabWords holds host strings for operation buttons.
 type tabWords struct{ Close, Add, More string }
 
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // tabsConfig holds data and builders, never elements.
 type tabsConfig struct {
 	look tabLook
@@ -109,6 +111,7 @@ type tabsResult struct {
 	added      bool
 }
 
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // tabsState persists across frames, never an element.
 type tabsState struct {
 	shadow       int
@@ -124,7 +127,8 @@ type tabsState struct {
 }
 
 // drawTabs runs TabsBase through a shadow index.
-func drawTabs(c *ui.Context, selected *int, items []tabItem, cfg tabsConfig) tabsResult {
+func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
+	c := ui.Current()
 	if selected == nil {
 		panic("navigation: tabs need a selected pointer")
 	}
@@ -133,24 +137,28 @@ func drawTabs(c *ui.Context, selected *int, items []tabItem, cfg tabsConfig) tab
 	def(&cfg.words.More, "More tabs")
 	*selected = tabClampIndex(*selected, len(items))
 	before := *selected
-	root := ui.Row(c).Shrink(0).MinWidth(0).MinHeight(0).AlignItems(ui.Center)
+	root := ui.Row().Style(style.NoShrink(true), style.MinWidth(0), style.MinHeight(0), style.Align(style.Center))
 	if cfg.axis.vertical() {
+		// TODO(mygo 1.0): .Column is an attribute now: put s.Column(…) in the element's Style, given a signal or a function of the state
 		root.Column()
 	}
+	// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
 	root.Gap(c.Theme().Space(1))
 	if cfg.layout != nil {
 		cfg.layout(root)
 	}
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	s := ui.Local(root, "tabs-state", func() tabsState { return tabsState{lastSelected: -1, lastCount: -1} })
 	s.shadow = before
 	res := tabsResult{root: root, closed: -1}
 	var view ui.Element
 	tabs := make([]ui.Element, len(items))
 	root.Children(func() {
-		tabBuildSlot(c, "prefix", cfg.prefix)
-		view = tabViewport(c, s, cfg)
+		tabBuildSlot("prefix", cfg.prefix)
+		view = tabViewport(s, cfg)
 		view.Children(func() {
-			parts := ui.TabsBase(c.Key("list"), &s.shadow, len(items))
+			// TODO(mygo 1.0): ui.TabsBase takes a signal in 1.0, not a pointer: keep s.shadow in a *ui.Signal and pass it
+			parts := ui.TabsBase(&s.shadow).Key("list")
 			res.list = parts.List
 			// The bar names itself here, not in each facade: a host drawing
 			// TabBar directly gets the same accessible tablist as the named
@@ -158,55 +166,59 @@ func drawTabs(c *ui.Context, selected *int, items []tabItem, cfg tabsConfig) tab
 			if cfg.label != "" {
 				res.list.Label(cfg.label)
 			}
-			tabConfigureList(c, parts.List, view.LayoutBounds(), cfg)
+			tabConfigureList(parts.List, view.LayoutBounds(), cfg)
 			parts.List.Children(func() {
 				for i, item := range items {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(i)
-					tab := parts.Tab(i).Label(item.Label).Disabled(item.Disabled)
+					// TODO(mygo 1.0): .Tab() takes no index in 1.0: the first call makes tab 0, the next tab 1, so call it in their order (it was i)
+					tab := parts.Tab().Label(item.Label).Disabled(item.Disabled)
 					tabs[i] = tab
-					tabConfigureItem(c, tab, i, cfg)
+					tabConfigureItem(tab, i, cfg)
 					if cfg.menu != nil {
 						tab.ContextMenu(cfg.menu(i))
 					}
 					tab.Tooltip(cmp.Or(item.Tooltip, item.Label))
 					var closeSlot ui.Element
 					tab.Children(func() {
-						tabBuildContent(c, item, i, cfg)
+						tabBuildContent(item, i, cfg)
 						if cfg.closable && !item.NoClose {
-							size := tabOperationSize(c, cfg)
-							closeSlot = ui.Box(c.Key("close-slot")).Size(size, size).Shrink(0)
+							size := tabOperationSize(cfg)
+							closeSlot = ui.Box().Key("close-slot").Size(size, size).Style(style.NoShrink(true))
 						}
 					})
 					if cfg.closable && !item.NoClose {
 						// RoleTab is a leaf; the button stays a sibling.
-						button := ui.ButtonBase(c.Key(fmt.Sprintf("close-%d", i))).Disabled(item.Disabled)
-						tabOperation(c, button, tabCloseSym, fmt.Sprintf(cfg.words.Close, item.Label), cfg)
-						tabPlaceClose(c, button, closeSlot, parts.List)
-						if button.Clicked() {
+						button := ui.ButtonBase().Key(fmt.Sprintf("close-%d", i)).Disabled(item.Disabled)
+						tabOperation(button, tabCloseSym, fmt.Sprintf(cfg.words.Close, item.Label), cfg)
+						tabPlaceClose(button, closeSlot, parts.List)
+						// TODO(mygo 1.0): this handler changes res.closed, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+						button.OnClick(func() {
 							res.closed = i
-						}
+						})
 					}
 					if cfg.closable && !item.NoClose && !item.Disabled && tab.Focused() && tab.Shortcut(0, ui.KeyDelete) {
 						res.closed = i
 					}
 				}
 			})
-			tabReserveOverflow(c, parts.List, tabs, cfg)
+			tabReserveOverflow(parts.List, tabs, cfg)
 		})
 		if cfg.addable {
-			button := ui.ButtonBase(c.Key("add")).Disabled(cfg.addDisabled)
-			tabOperation(c, button, tabAddSym, cfg.words.Add, cfg)
+			button := ui.ButtonBase().Key("add").Disabled(cfg.addDisabled)
+			tabOperation(button, tabAddSym, cfg.words.Add, cfg)
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			res.added = button.Clicked()
 		}
 		if cfg.flow == flowScroll && tabOverflowing(s, cfg) {
-			tabBuildMore(c, s, items, cfg)
+			tabBuildMore(s, items, cfg)
 		} else {
 			s.menuOpen = false
 		}
 		if cfg.compactAdd() && cfg.suffix != nil {
-			ui.Spacer(c.Key("after-actions")).MinWidth(0).MinHeight(0)
+			ui.Spacer().Key("after-actions").Style(style.MinWidth(0), style.MinHeight(0))
 		}
-		tabBuildSlot(c, "suffix", cfg.suffix)
+		tabBuildSlot("suffix", cfg.suffix)
 	})
 	if res.closed >= 0 {
 		// A close never changes the selection.
@@ -226,20 +238,21 @@ func drawTabs(c *ui.Context, selected *int, items []tabItem, cfg tabsConfig) tab
 			// Return focus when a switch is rejected.
 			tabs[before].Focus()
 		}
+		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 		c.Invalidate()
 	}
 	s.shadow = *selected
 	for i, tab := range tabs {
 		tab.Checked(i == *selected)
-		tabPaintItem(c, tab, i == *selected, cfg)
+		tabPaintItem(tab, i == *selected, cfg)
 		if cfg.tabStyle != nil {
 			cfg.tabStyle(tab, i, i == *selected)
 		}
 	}
 	if *selected >= 0 {
-		tabPaintEdge(c, res.list, tabs[*selected], cfg)
+		tabPaintEdge(res.list, tabs[*selected], cfg)
 	}
-	tabUpdateViewport(c, s, view, res.list, tabs, *selected, cfg)
+	tabUpdateViewport(s, view, res.list, tabs, *selected, cfg)
 	// One changed mark for whatever the user did to the bar, so a host
 	// polling the root reads the same events the callbacks report.
 	if res.changed || res.closed >= 0 || res.added {
@@ -265,21 +278,24 @@ func (cfg tabsConfig) compactAdd() bool {
 }
 
 // tabBuildSlot gives each bar slot stable identity.
-func tabBuildSlot(c *ui.Context, key string, build func(*ui.Context)) {
+func tabBuildSlot(key string, build func(*ui.Context)) {
+	c := ui.Current()
 	if build == nil {
 		return
 	}
-	ui.Row(c.Key(key)).Shrink(0).AlignSelf(ui.Center).Gap(c.Theme().Space(1)).Children(func() { build(c) })
+	// TODO(mygo 1.0): .Gap(c.Theme().Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Key(key).Style(style.NoShrink(true), style.AlignSelf(style.Center), style.Gap(c.Theme().Space(1))).Children(func() { build() })
 }
 
 // tabConfigureList separates axis limits from content.
-func tabConfigureList(c *ui.Context, list ui.Element, room ui.Rect, cfg tabsConfig) {
+func tabConfigureList(list ui.Element, room ui.Rect, cfg tabsConfig) {
+	c := ui.Current()
 	t := c.Theme()
 	gap := t.Space(1)
 	if cfg.gap != nil {
 		gap = max(0, *cfg.gap)
 	}
-	list.Gap(gap).AlignItems(ui.Stretch).MinWidth(0).MinHeight(0)
+	list.Gap(gap).AlignItems(style.Stretch).MinWidth(0).MinHeight(0)
 	if cfg.axis.vertical() {
 		list.Column().FocusGroup(ui.Vertical).FillWidth()
 		if cfg.just == justifyFill || cfg.tabLayout != nil || cfg.flow == flowWrap {
@@ -309,7 +325,7 @@ func tabConfigureList(c *ui.Context, list ui.Element, room ui.Rect, cfg tabsConf
 			}
 		}
 	}
-	align := []ui.Align{ui.Start, ui.Center, ui.End, ui.SpaceBetween, ui.SpaceAround, ui.SpaceEvenly}
+	align := []style.Alignment{style.Start, style.Center, style.End, style.SpaceBetween, style.SpaceAround, style.SpaceEvenly}
 	if int(cfg.just) < len(align) {
 		list.Justify(align[cfg.just])
 	}
@@ -317,16 +333,17 @@ func tabConfigureList(c *ui.Context, list ui.Element, room ui.Rect, cfg tabsConf
 		list.Wrap()
 	}
 	if cfg.look == lookSegment {
-		list.Padding(t.Space(.5)).Radius(t.Radius).Background(t.Text.Alpha(.06))
+		list.Padding(t.Space(.5)).Radius(t.Radius).Background(style.Palette.Text.Alpha(.06))
 	}
 }
 
 // tabConfigureItem presets flex before overrides.
-func tabConfigureItem(c *ui.Context, tab ui.Element, i int, cfg tabsConfig) {
+func tabConfigureItem(tab ui.Element, i int, cfg tabsConfig) {
+	c := ui.Current()
 	t := c.Theme()
 	scale := cfg.scale()
 	tab.Padding(t.Space(1.5)*scale, t.Space(3)*scale).Gap(t.Space(1.5)).Radius(t.Radius).
-		Shrink(0).AlignItems(ui.Center).Justify(ui.Center)
+		Shrink(0).AlignItems(style.Center).Justify(style.Center)
 	if cfg.just == justifyFill {
 		tab.Grow(1).Basis(0).Shrink(1).MinWidth(0).MinHeight(0)
 	}
@@ -336,51 +353,65 @@ func tabConfigureItem(c *ui.Context, tab ui.Element, i int, cfg tabsConfig) {
 }
 
 // tabBuildContent draws icon, label and badge.
-func tabBuildContent(c *ui.Context, item tabItem, i int, cfg tabsConfig) {
+func tabBuildContent(item tabItem, i int, cfg tabsConfig) {
+	c := ui.Current()
 	t := c.Theme()
 	size := t.Space(3.5) * cfg.scale()
 	if cfg.leading != nil {
-		ui.Row(c.Key("leading")).Shrink(0).Children(func() { cfg.leading(c, i, size) })
+		ui.Row().Key("leading").Style(style.NoShrink(true)).Children(func() { cfg.leading(i, size) })
 	} else if item.Icon != nil {
-		ui.Icon(c.Key("icon"), item.Icon).Size(size, size).Shrink(0)
+		ui.Icon(item.Icon).Key("icon").Size(size, size).Style(style.NoShrink(true))
 	}
-	text := ui.Text(c.Key("label"), item.Label).FontSize(size).SingleLine()
+	// TODO(mygo 1.0): .FontSize(size) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	text := ui.Text(item.Label).Key("label").Style(style.FontSize(size), style.SingleLine(true))
 	if cfg.just == justifyFill || cfg.tabLayout != nil {
+		// TODO(mygo 1.0): .MinWidth is an attribute now: put s.MinWidth(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 		text.Grow(1).MinWidth(0)
 	} else {
+		// TODO(mygo 1.0): .Shrink is an attribute now: put s.Shrink(…) in the element's Style, given a signal or a function of the state
 		text.Shrink(0)
 	}
 	if cfg.trailing != nil {
-		ui.Row(c.Key("trailing")).Shrink(0).Children(func() { cfg.trailing(c, i, size) })
+		ui.Row().Key("trailing").Style(style.NoShrink(true)).Children(func() { cfg.trailing(i, size) })
 	} else if item.Badge != "" {
-		ui.Text(c.Key("badge"), item.Badge).Shrink(0).FontSize(size*.85).
-			Padding(0, t.Space(1)).Radius(t.Radius).Background(t.Text.Alpha(.08))
+		// TODO(mygo 1.0): .FontSize(size * .85) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(style.Palette.Text.Alpha(.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(item.Badge).Key("badge").Style(style.NoShrink(true), style.FontSize(size*.85), style.Padding(0, t.Space(1)), style.Radius(t.Radius), style.Background(style.Palette.
+			Text.Alpha(.08)))
 	}
 }
 
 // tabBuildMore keeps native menu keyboard semantics.
-func tabBuildMore(c *ui.Context, s *tabsState, items []tabItem, cfg tabsConfig) {
-	m := ui.MenuBase(c.Key("more"), &s.menuOpen)
-	tabOperation(c, m.Trigger, tabMoreSym, cfg.words.More, cfg)
+func tabBuildMore(s *tabsState, items []tabItem, cfg tabsConfig) {
+	c := ui.Current()
+	// TODO(mygo 1.0): ui.MenuBase takes a signal in 1.0, not a pointer: keep s.menuOpen in a *ui.Signal and pass it
+	m := ui.MenuBase(&s.menuOpen).Key("more")
+	tabOperation(m.Trigger, tabMoreSym, cfg.words.More, cfg)
 	m.Popup(func(panel ui.Element) {
 		t := c.Theme()
-		panel.Padding(t.Space(1)).Radius(t.Radius).Background(t.Surface).Border(1, t.Border)
-		ui.Scroll(c.Key("menu-scroll")).MaxHeight(320).MinWidth(160).Children(func() {
+		panel.Padding(t.Space(1)).Radius(t.Radius).Background(style.Palette.Surface).Border(1, style.Palette.Border)
+		ui.ScrollView().Key("menu-scroll").Style(style.MaxHeight(320), style.MinWidth(160)).Children(func() {
 			for i, item := range items {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
+				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 				entry := m.CheckItem(s.shadow == i).Disabled(item.Disabled).
 					Label(fmt.Sprintf("%s: %s", cfg.words.More, item.Label)).
 					Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius)
 				if entry.Highlighted() {
-					entry.Background(t.Text.Alpha(.08))
+					entry.Background(style.Palette.Text.Alpha(.08))
 				}
 				entry.Children(func() {
 					mark := ""
 					if s.shadow == i {
 						mark = "✓"
 					}
-					ui.Text(c, mark).Width(t.Space(4)).Shrink(0)
-					ui.Text(c, item.Label).SingleLine()
+					// TODO(mygo 1.0): .Width(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(mark).Style(style.Width(t.Space(4)), style.NoShrink(true))
+					ui.Text(item.Label).Style(style.SingleLine(true))
 				})
 				if entry.Clicked() && !item.Disabled {
 					s.shadow = i

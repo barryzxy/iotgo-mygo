@@ -11,7 +11,7 @@ import (
 
 func TestWhiteboardStoredPositions(t *testing.T) {
 	notes := []StickyNote{{ID: "a", Text: "A", X: 0.6, Y: 0.2}, {ID: "b", Text: "B", X: 0.2, Y: 0.6}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Whiteboard(c, &notes) }), 600, 400)
+	tt := ui.NewTester(padded(func() { Whiteboard(&notes) }), 600, 400)
 	settles(t, tt)
 	r, _ := tt.Find("A")
 	if r.X < 200 {
@@ -32,7 +32,7 @@ func TestWhiteboardStoredPositions(t *testing.T) {
 
 func TestEpicCompletion(t *testing.T) {
 	children := []Task{{ID: "a", Title: "A", Done: true}, {ID: "b", Title: "B"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Epic(c, "Epic", children, EpicOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { Epic("Epic", children, EpicOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("1 of 2 done") {
 		t.Errorf("texts %q", tt.Texts())
@@ -41,7 +41,7 @@ func TestEpicCompletion(t *testing.T) {
 
 func TestChecklistEdit(t *testing.T) {
 	items := []ChecklistItem{{ID: "a", Title: "Old", Done: true}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Checklist(c, &items, ChecklistOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { Checklist(&items, ChecklistOptions{}) }), 500, 220)
 	settles(t, tt)
 	r, _ := tt.Find("Old")
 	tt.ClickAt(r.X+5, r.Y+5)
@@ -56,7 +56,7 @@ func TestChecklistEdit(t *testing.T) {
 
 func TestRisksPosition(t *testing.T) {
 	risks := []Risk{{Title: "Delay", Likelihood: 1, Impact: 5}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Risks(c, risks, RisksOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { Risks(risks, RisksOptions{}) }), 500, 400)
 	settles(t, tt)
 	first, _ := tt.Find("Delay")
 	risks[0].Likelihood, risks[0].Impact = 5, 1
@@ -70,8 +70,8 @@ func TestRisksPosition(t *testing.T) {
 func TestQuickAddSuffix(t *testing.T) {
 	title, created := "Ship UI tomorrow", false
 	var due time.Time
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		QuickAdd(c, &title, &due, &created, QuickAddOptions{})
+	tt := ui.NewTester(padded(func() {
+		QuickAdd(&title, &due, &created, QuickAddOptions{})
 	}), 500, 180)
 	settles(t, tt)
 	click(t, tt, "Add")
@@ -87,26 +87,26 @@ func TestVoteNegative(t *testing.T) {
 			t.Error("expected panic")
 		}
 	}()
-	ui.Render(func(c *ui.Context) { Vote(c, []string{"Idea"}, &votes, VoteOptions{}) }, 500, 180, 1)
+	ui.Render(func() { Vote([]string{"Idea"}, &votes, VoteOptions{}) }, 500, 180, 1)
 }
 
 func TestStaticMotion(t *testing.T) {
 	for name, fn := range map[string]func(c *ui.Context){
-		"dependencies": func(c *ui.Context) {
+		"dependencies": func() {
 			opened := ""
-			Dependencies(c, []Link{{Key: "ATL-1", Title: "Auth"}}, nil, &opened, DependenciesOptions{})
+			Dependencies([]Link{{Key: "ATL-1", Title: "Auth"}}, nil, &opened, DependenciesOptions{})
 		},
-		"standup": func(c *ui.Context) {
-			StandUp(c, []StandUpPerson{{Name: "Ana", Yesterday: "A", Today: "B"}}, StandUpOptions{})
+		"standup": func() {
+			StandUp([]StandUpPerson{{Name: "Ana", Yesterday: "A", Today: "B"}}, StandUpOptions{})
 		},
-		"risks":   func(c *ui.Context) { Risks(c, []Risk{{Title: "Delay", Likelihood: 2, Impact: 3}}, RisksOptions{}) },
-		"changes": func(c *ui.Context) { Changes(c, []Change{{Text: "Updated", Time: "now"}}, ChangesOptions{}) },
-		"teamload": func(c *ui.Context) {
-			TeamLoad(c, []TeamWeek{{Person: "Ana", Loads: []float64{0.5, 0.5, 0.5, 0.5}}}, TeamLoadOptions{})
+		"risks":   func() { Risks([]Risk{{Title: "Delay", Likelihood: 2, Impact: 3}}, RisksOptions{}) },
+		"changes": func() { Changes([]Change{{Text: "Updated", Time: "now"}}, ChangesOptions{}) },
+		"teamload": func() {
+			TeamLoad([]TeamWeek{{Person: "Ana", Loads: []float64{0.5, 0.5, 0.5, 0.5}}}, TeamLoadOptions{})
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			tt := ui.NewTester(padded(func(c *ui.Context) { fn(c) }), 500, 250)
+			tt := ui.NewTester(padded(func() { fn() }), 500, 250)
 			tt.Frame()
 			if !tt.FramePending() {
 				t.Error("no arrival motion")
@@ -117,7 +117,7 @@ func TestStaticMotion(t *testing.T) {
 
 func TestWhiteboardOversizedNote(t *testing.T) {
 	notes := []StickyNote{{ID: "a", Text: strings.Repeat("long ", 200), X: 1, Y: 1}}
-	tt := ui.NewTester(func(c *ui.Context) { Whiteboard(c, &notes) }, 100, 80)
+	tt := ui.NewTester(func() { Whiteboard(&notes) }, 100, 80)
 	settles(t, tt)
 	if notes[0].X < 0 || notes[0].Y < 0 || notes[0].X > 1 || notes[0].Y > 1 {
 		t.Errorf("invalid position: %+v", notes[0])
@@ -126,7 +126,7 @@ func TestWhiteboardOversizedNote(t *testing.T) {
 
 func TestWhiteboardInsertedNoteSettles(t *testing.T) {
 	notes := []StickyNote{{ID: "a", Text: "A", X: 0, Y: 0}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Whiteboard(c, &notes) }), 600, 400)
+	tt := ui.NewTester(padded(func() { Whiteboard(&notes) }), 600, 400)
 	settles(t, tt)
 	notes = append(notes, StickyNote{ID: "b", Text: "B", X: 1, Y: 1})
 	tt.Frame()
@@ -147,7 +147,7 @@ func TestWhiteboardInsertedNoteSettles(t *testing.T) {
 
 func TestWhiteboardCanvasShrink(t *testing.T) {
 	notes := []StickyNote{{ID: "a", Text: "A", X: 0.6, Y: 0.2}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Whiteboard(c, &notes) }), 600, 400)
+	tt := ui.NewTester(padded(func() { Whiteboard(&notes) }), 600, 400)
 	settles(t, tt)
 	tt.SetSize(200, 400)
 	settles(t, tt)
@@ -159,8 +159,8 @@ func TestWhiteboardCanvasShrink(t *testing.T) {
 
 func TestMindMapRequestsNewBranch(t *testing.T) {
 	added := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		MindMap(c, "Center", []string{"Branch"}, &added, MindMapOptions{})
+	tt := ui.NewTester(padded(func() {
+		MindMap("Center", []string{"Branch"}, &added, MindMapOptions{})
 	}), 500, 450)
 	settles(t, tt)
 	click(t, tt, "Add branch")
@@ -179,7 +179,7 @@ func TestQuickAddDateUsesClockLocation(t *testing.T) {
 
 func TestOKRFractionalValues(t *testing.T) {
 	results := []KeyResult{{Title: "Grow", Current: 0.1, Target: 0.2}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { OKR(c, "Objective", results, OKROptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { OKR("Objective", results, OKROptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("0.1/0.2") {
 		t.Errorf("texts %q", tt.Texts())
@@ -188,18 +188,18 @@ func TestOKRFractionalValues(t *testing.T) {
 
 func TestC50CopyOverrides(t *testing.T) {
 	children := []Task{{ID: "a", Title: "A", Done: true}, {ID: "b", Title: "B"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Epic(c, "Epic", children, EpicOptions{Done: "%d/%d complete"}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { Epic("Epic", children, EpicOptions{Done: "%d/%d complete"}) }), 500, 220)
 	if !tt.HasText("1/2 complete") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	card := ui.NewTester(padded(func(c *ui.Context) {
-		ProjectCard(c, "Crychic", []string{"Ana", "Ben"}, 0.5, ProjectCardOptions{Members: "%d people"})
+	card := ui.NewTester(padded(func() {
+		ProjectCard("Crychic", []string{"Ana", "Ben"}, 0.5, ProjectCardOptions{Members: "%d people"})
 	}), 500, 220)
 	if !card.HasText("2 people") {
 		t.Errorf("texts %q", card.Texts())
 	}
 	people := []StandUpPerson{{Name: "Ana", Yesterday: "A", Today: "B", Blockers: "C"}}
-	stand := ui.NewTester(padded(func(c *ui.Context) { StandUp(c, people, StandUpOptions{Yesterday: "Y", Today: "T", Blockers: "B"}) }), 500, 220)
+	stand := ui.NewTester(padded(func() { StandUp(people, StandUpOptions{Yesterday: "Y", Today: "T", Blockers: "B"}) }), 500, 220)
 	if !stand.HasText("Y") || !stand.HasText("T") || !stand.HasText("C") || stand.HasText("Yesterday") {
 		t.Errorf("texts %q", stand.Texts())
 	}

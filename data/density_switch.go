@@ -31,7 +31,7 @@ type DensitySwitchOptions struct {
 }
 
 // DensitySwitch picks compact, default or roomy rows.
-func DensitySwitch(c *ui.Context, label string, d *Density, o DensitySwitchOptions) ui.Element {
+func DensitySwitch(label string, d *Density, o DensitySwitchOptions) ui.Element {
 	if label == "" || d == nil || *d > DensityRoomy {
 		panic("data: DensitySwitch needs a label and a known density")
 	}
@@ -40,7 +40,7 @@ func DensitySwitch(c *ui.Context, label string, d *Density, o DensitySwitchOptio
 	}
 	order := []Density{DensityCompact, DensityDefault, DensityRoomy}
 	at := slices.Index(order, *d)
-	root := choice.Segments(c, label, o.Names[:], &at)
+	root := choice.Segments(label, o.Names[:], &at)
 	if root.Changed() {
 		*d = order[at]
 		kit.Log("DensitySwitch", "chose", "density", fmt.Sprint(at))

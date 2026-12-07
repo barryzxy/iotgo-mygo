@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type LightOptions struct {
 }
 
 // Light switches a lamp, dims and tints it; cue Toggle.
-func Light(c *ui.Context, name string, on *bool, level *float64, tone *int, o LightOptions) ui.Element {
+func Light(name string, on *bool, level *float64, tone *int, o LightOptions) ui.Element {
+	c := ui.Current()
 	if strings.TrimSpace(name) == "" || on == nil || level == nil || tone == nil {
 		panic(fmt.Sprintf("home: Light %q needs a name, an on state, a level and a tone", name))
 	}
@@ -32,55 +34,67 @@ func Light(c *ui.Context, name string, on *bool, level *float64, tone *int, o Li
 		def(&o.Tones[i], s)
 	}
 	t := c.Theme()
-	inks := [3]ui.Color{t.Warning, t.Warning.Mix(t.Background, 0.55), t.Accent}
+	inks := [3]style.Color{style.Palette.Warning, t.Warning.Mix(t.Background, 0.55), style.Palette.Accent}
 	ink := inks[*tone]
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(style.Gap(t.Space(3)), style.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(func() {
 			mark := "lightbulb-off"
 			if *on {
 				mark = "lightbulb"
 			}
-			tile(c, mark, ink, t.Space(11), *on)
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				ui.Text(c, name).FontSize(t.Rem(0.92)).Bold().FillWidth().MinWidth(0).SingleLine()
+			tile(mark, ink, t.Space(11), *on)
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.92)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(name).Style(style.FontSize(t.Rem(0.92)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
 				if o.Room != "" {
-					kit.Muted(c, o.Room).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+					kit.Muted(o.Room).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
 				}
 			})
 			state := o.Off
 			if *on {
 				state = fmt.Sprintf(o.Level, int(math.Round(*level*100)))
 			}
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key("state")
-			kit.Numeric(c, state).FontSize(t.Rem(0.85)).Bold().Shrink(0).TextColor(t.TextMuted.Mix(t.Text, unit(*on))).
+			kit.Numeric(state).FontSize(t.Rem(0.85)).Bold().Shrink(0).TextColor(t.TextMuted.Mix(t.Text, unit(*on))).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 			c.Key("switch")
-			sw := toggle(c, fmt.Sprintf(o.Switch, name), *on)
-			if sw.Clicked() {
+			sw := toggle(fmt.Sprintf(o.Switch, name), *on)
+			// TODO(mygo 1.0): this handler changes *on, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			sw.OnClick(func() {
 				*on = !*on
 				root.SetChanged()
 				sound.Play(sound.Toggle)
 				kit.Log("Light", "switched", "on", *on)
-			}
+			})
 		})
-		slider := ui.Slider(c, level, 0.01, 1).Step(0.01).Label(o.Brightness).FillWidth().Disabled(!*on)
+		slider := ui.Slider(level, 0.01, 1).Step(0.01).Label(o.Brightness).Style(style.Width(style.Fill)).Disabled(!*on)
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if slider.Changed() {
 			root.SetChanged()
 			sound.Play(sound.Tick)
 			kit.Log("Light", "dimmed", "percent", int(math.Round(*level*100)))
 		}
-		ui.Row(c).FillWidth().Gap(t.Space(2)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 			for i, name := range o.Tones {
 				picked := i == *tone
-				b := kit.Press(ui.ButtonBase(c).Label(name).Checked(picked).Grow(1).Basis(0).MinWidth(0).Padding(t.Space(1.5), t.Space(2)).
-					Radius(999).Disabled(!*on))
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(name).Checked(picked).Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Padding(t.Space(1.5), t.Space(2)), style.Radius(999)).Disabled(!*on))
 				b.Border(1, b.AnimateColor("edge", t.Border.Mix(t.Accent, unit(picked)), ui.Snappy))
 				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent, 0.08*unit(picked)), ui.Snappy))
 				b.Children(func() {
-					ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-						ui.Box(c).Size(t.Space(2.5), t.Space(2.5)).Shrink(0).Radius(999).Background(inks[i])
-						ui.Text(c, name).FontSize(t.Rem(0.74)).MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
+						// TODO(mygo 1.0): .Background(inks[i]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(style.NoShrink(true), style.Radius(999), style.Background(inks[i]))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(name).Style(style.FontSize(t.Rem(0.74)), style.MinWidth(0), style.SingleLine(true))
 					})
 				})
 				if b.Clicked() && !picked {

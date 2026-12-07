@@ -8,8 +8,8 @@ import (
 
 func TestMenuButton(t *testing.T) {
 	picked := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		MenuButton(c, "Sort", func(m *ui.Menu) {
+	tt := ui.NewTester(func() {
+		MenuButton("Sort", func(m *ui.Menu) {
 			if m.Item("Name").Chosen() {
 				picked = "Name"
 			}
@@ -26,9 +26,9 @@ func TestMenuButton(t *testing.T) {
 		t.Fatalf("picked %q", picked)
 	}
 	panics(t, "no label", func() {
-		ui.Render(func(c *ui.Context) { MenuButton(c, "", func(m *ui.Menu) {}) }, 300, 200, 1)
+		ui.Render(func() { MenuButton("", func(m *ui.Menu) {}) }, 300, 200, 1)
 	})
 	panics(t, "no build", func() {
-		ui.Render(func(c *ui.Context) { MenuButton(c, "Sort", nil) }, 300, 200, 1)
+		ui.Render(func() { MenuButton("Sort", nil) }, 300, 200, 1)
 	})
 }

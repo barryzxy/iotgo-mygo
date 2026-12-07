@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type Ring struct {
 type ActivityRingsOptions struct{ Of string }
 
 // ActivityRings closes three nested rings toward their goals.
-func ActivityRings(c *ui.Context, rings [3]Ring, o ActivityRingsOptions) ui.Element {
+func ActivityRings(rings [3]Ring, o ActivityRingsOptions) ui.Element {
+	c := ui.Current()
 	labels := make([]string, 3)
 	for i, r := range rings {
 		if strings.TrimSpace(r.Label) == "" || r.Goal < 1 || r.Value < 0 {
@@ -30,16 +32,20 @@ func ActivityRings(c *ui.Context, rings [3]Ring, o ActivityRingsOptions) ui.Elem
 	unique("ActivityRings", labels)
 	def(&o.Of, "%s / %s %s")
 	t := c.Theme()
-	inks := [3]ui.Color{t.Danger, t.Success, t.Accent}
-	root := card(c).Row().Gap(t.Space(5)).AlignItems(ui.Center).Padding(t.Space(4)).Role(ui.RoleGroup)
+	inks := [3]s.Color{s.Palette.Danger, s.Palette.Success, s.Palette.Accent}
+	// TODO(mygo 1.0): .Gap(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(5)), s.Align(s.Center), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
 		size := t.Space(32)
-		rings3 := ui.Box(c).Size(size, size).Shrink(0)
+		rings3 := ui.Box().Size(size, size).Style(s.NoShrink(true))
 		var shares [3]float32
 		for i, r := range rings {
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 			grow := rings3.Keyframes(i, []ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}},
 				ui.KeyframeOptions{Delay: time.Duration(i) * 150 * time.Millisecond})
 			// At most two laps show.
+			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			shares[i] = grow * rings3.AnimateTo([2]int{i, 1}, float32(min(2, float64(r.Value)/float64(r.Goal))), ui.Smooth)
 		}
 		rings3.Draw(kit.Inside(0, func(p *ui.Painter, b ui.Rect) {
@@ -57,15 +63,19 @@ func ActivityRings(c *ui.Context, rings [3]Ring, o ActivityRingsOptions) ui.Elem
 				}
 			}
 		}))
-		legend := ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(3))
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		legend := ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(3)))
 		legend.Children(func() {
 			for i, r := range rings {
-				row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center)
-				kit.Stagger(c, legend, row, i).Children(func() {
-					ui.Box(c).Size(t.Space(2.5), t.Space(2.5)).Shrink(0).Radius(999).Background(inks[i])
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-						kit.Muted(c, r.Label).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
-						kit.Numeric(c, fmt.Sprintf(o.Of, number(c, r.Value), number(c, r.Goal), r.Unit)).FontSize(t.Rem(0.9)).Bold().
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
+				kit.Stagger(legend, row, i).Children(func() {
+					// TODO(mygo 1.0): .Background(inks[i]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.NoShrink(true), s.Radius(999), s.Background(inks[i]))
+					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+						kit.Muted(r.Label).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+						kit.Numeric(fmt.Sprintf(o.Of, number(r.Value), number(r.Goal), r.Unit)).FontSize(t.Rem(0.9)).Bold().
 							TextColor(inks[i]).FillWidth().MinWidth(0).SingleLine().ContentTransition(ui.ContentTransition{Numeric: true})
 					})
 				})

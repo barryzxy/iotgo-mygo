@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type Prop struct {
 type PropTableOptions struct{ Title, Required, Default string }
 
 // PropTable lists props with types and defaults.
-func PropTable(c *ui.Context, props []Prop, o PropTableOptions) ui.Element {
+func PropTable(props []Prop, o PropTableOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Props")
 	def(&o.Required, "Required")
 	def(&o.Default, "Default: %s")
@@ -33,33 +35,48 @@ func PropTable(c *ui.Context, props []Prop, o PropTableOptions) ui.Element {
 	}
 	unique("PropTable", names)
 	t := c.Theme()
-	root := card(c).Role(ui.RoleTable).Label(o.Title)
+	root := card().Role(ui.RoleTable).Label(o.Title)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(4), t.Space(4), t.Space(2), t.Space(4)).Children(func() {
-			tile(c, "braces", t.Accent, t.Space(8))
-			ui.Text(c, o.Title).FontSize(t.Rem(0.95)).Bold().Grow(1).MinWidth(0).SingleLine()
-			kit.Chip(c, strconv.Itoa(len(props)), t.TextMuted)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(4), t.Space(4), t.Space(2), t.Space(4))).Children(func() {
+			tile("braces", s.Palette.Accent, t.Space(8))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(o.Title).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+			kit.Chip(strconv.Itoa(len(props)), s.Palette.TextMuted)
 		})
-		list := ui.Column(c).FillWidth()
+		list := ui.Column().Style(s.Width(s.Fill))
 		list.Children(func() {
 			for i, p := range props {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(strconv.Quote(p.Name))
-				row := ui.Column(c).FillWidth().Gap(t.Space(1.5)).Padding(theme.InsetCard.Pad(c)).BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Role(ui.RoleRow)
-				kit.Stagger(c, list, row, i).Children(func() {
-					ui.Row(c).FillWidth().Wrap().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-						ui.Text(c, p.Name).Font("monospace").FontSize(t.Rem(0.84)).Bold().Shrink(0).MaxWidth(t.Space(60)).SingleLine()
-						ui.Text(c, p.Type).Font("monospace").FontSize(t.Rem(0.72)).TextColor(t.Accent).Padding(t.Space(0.25), t.Space(1.5)).
-							Radius(t.Radius).Background(t.Accent.Alpha(0.1)).Shrink(0).MaxWidth(t.Space(60)).SingleLine()
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Padding(theme.InsetCard.Pad()), s.BorderColor(s.Palette.Border), s.BorderWidth(1, 0, 0, 0)).Role(ui.RoleRow)
+				kit.Stagger(list, row, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .MaxWidth(t.Space(60)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(p.Name).Style(s.Font("monospace"), s.FontSize(t.Rem(0.84)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(60)), s.SingleLine(true))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Padding(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .MaxWidth(t.Space(60)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(p.Type).Style(s.Font("monospace"), s.FontSize(t.Rem(0.72)), s.TextColor(s.Palette.Accent), s.Padding(t.Space(0.25), t.Space(1.5)), s.Radius(t.Radius), s.Background(s.Palette.
+							Accent.Alpha(0.1)), s.NoShrink(true), s.MaxWidth(t.Space(60)), s.SingleLine(true))
 						if p.Required {
-							ui.Text(c, o.Required).FontSize(t.Rem(0.66)).Bold().TextColor(t.Danger).Shrink(0).MaxWidth(t.Space(30)).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.66)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(o.Required).Style(s.FontSize(t.Rem(0.66)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Danger), s.NoShrink(true), s.MaxWidth(t.Space(30)), s.SingleLine(true))
 						}
 					})
 					if p.Text != "" {
-						kit.Muted(c, p.Text).FontSize(t.Rem(0.8)).FillWidth().Wrap()
+						kit.Muted(p.Text).FontSize(t.Rem(0.8)).FillWidth().Wrap()
 					}
 					if p.Default != "" {
-						ui.Text(c, fmt.Sprintf(o.Default, p.Default)).Font("monospace").FontSize(t.Rem(0.72)).TextColor(t.TextMuted).
-							FillWidth().MinWidth(0).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Textf(o.Default, p.Default).Style(s.Font("monospace"), s.FontSize(t.Rem(0.72)), s.TextColor(s.Palette.TextMuted), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 					}
 				})
 			}

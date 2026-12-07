@@ -11,6 +11,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -35,13 +36,17 @@ func unit(v bool) float32 {
 
 func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 
-func progress(c *ui.Context, value float64, color ui.Color) ui.Element {
+func progress(value float64, color style.Color) ui.Element {
+	c := ui.Current()
 	if value < 0 || value > 1 || !finite(value) {
 		panic("dashboard: progress must be in [0,1]")
 	}
 	t := c.Theme()
-	bar := ui.Box(c).FillWidth().Height(t.Space(1.5)).Radius(999).Clip().Background(t.SurfaceHover)
+	// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Overflow(style.Clip), style.Background(style.Palette.SurfaceHover))
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	w := bar.AnimateTo("progress", float32(value), ui.Smooth)
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	tint := bar.AnimateColor("ink", color, ui.Snappy)
 	bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 		if w > 0 {
@@ -52,7 +57,8 @@ func progress(c *ui.Context, value float64, color ui.Color) ui.Element {
 }
 
 // series draws an animated line over a soft area.
-func series(c *ui.Context, who string, points []Point, ink ui.Color) ui.Element {
+func series(who string, points []Point, ink style.Color) ui.Element {
+	c := ui.Current()
 	if len(points) < 2 {
 		panic(fmt.Sprintf("dashboard: %s needs two points", who))
 	}
@@ -68,7 +74,9 @@ func series(c *ui.Context, who string, points []Point, ink ui.Color) ui.Element 
 		panic(fmt.Sprintf("dashboard: %s range overflows", who))
 	}
 	t := c.Theme()
-	box := ui.Box(c).FillWidth().Height(t.Space(16))
+	// TODO(mygo 1.0): .Height(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	box := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(16)))
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	draw := box.Keyframes("crychic.draw", []ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 	ys := make([]float32, len(points))
 	for i, point := range points {
@@ -76,8 +84,10 @@ func series(c *ui.Context, who string, points []Point, ink ui.Color) ui.Element 
 		if span > 0 {
 			y = float32((point.Value - lo) / span)
 		}
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		ys[i] = box.AnimateTo(fmt.Sprint("y", i), y, ui.Smooth)
 	}
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	tint := box.AnimateColor("ink", ink, ui.Snappy)
 	box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 		pad := t.Space(1)
@@ -109,8 +119,8 @@ func series(c *ui.Context, who string, points []Point, ink ui.Color) ui.Element 
 }
 
 // statusInk colors a health state.
-func statusInk(t *ui.Theme, s Status) ui.Color {
-	return [...]ui.Color{t.Success, t.Warning, t.Danger}[s]
+func statusInk(t *ui.Theme, s Status) style.Color {
+	return [...]style.Color{t.Success, t.Warning, t.Danger}[s]
 }
 
 // statusGlyph is a health state's icon.
@@ -119,26 +129,31 @@ func statusGlyph(s Status) string {
 }
 
 // deltaChip tints a signed change by its leading sign.
-func deltaChip(c *ui.Context, text string) ui.Element {
-	t := c.Theme()
-	ink, glyph := t.TextMuted, "minus"
+func deltaChip(text string) ui.Element {
+	ink, glyph := style.Palette.TextMuted, "minus"
 	switch {
 	case strings.HasPrefix(text, "+"):
-		ink, glyph = t.Success, "trending-up"
+		ink, glyph = style.Palette.Success, "trending-up"
 	case falling(text):
-		ink, glyph = t.Danger, "trending-down"
+		ink, glyph = style.Palette.Danger, "trending-down"
 	}
-	return tone(c, text, ink, glyph)
+	return tone(text, ink, glyph)
 }
 
 // tone is a tinted pill with an icon and number.
-func tone(c *ui.Context, text string, ink ui.Color, glyph string) ui.Element {
+func tone(text string, ink style.Color, glyph string) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	pill := ui.Row(c).Shrink(0).Gap(t.Space(1)).AlignItems(ui.Center).Padding(theme.InsetChip.Pad(c)).Radius(999)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(theme.InsetChip.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	pill := ui.Row().Style(style.NoShrink(true), style.Gap(t.Space(1)), style.Align(style.Center), style.Padding(theme.InsetChip.Pad()), style.Radius(999))
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	pill.Background(pill.AnimateColor("bg", ink.Alpha(0.12), ui.Snappy)).TextColor(pill.AnimateColor("ink", ink, ui.Snappy))
 	return pill.Children(func() {
-		ui.Icon(c, icon.Must(glyph)).Size(12, 12).ContentTransition(ui.ContentTransition{})
-		kit.Numeric(c, text).FontSize(t.Rem(0.75)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+		ui.Icon(icon.Must(glyph)).Size(12, 12).ContentTransition(ui.ContentTransition{})
+		kit.Numeric(text).FontSize(t.Rem(0.75)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
 	})
 }
 
@@ -146,26 +161,29 @@ func tone(c *ui.Context, text string, ink ui.Color, glyph string) ui.Element {
 func falling(text string) bool { return strings.HasPrefix(text, "-") || strings.HasPrefix(text, "−") }
 
 // palette is the i-th category color from the theme.
-func palette(t *ui.Theme, i int) ui.Color {
-	inks := [...]ui.Color{t.Accent, t.Success, t.Warning, t.Danger, t.Accent.Mix(t.Success, 0.5), t.Warning.Mix(t.Danger, 0.5)}
+func palette(t *ui.Theme, i int) style.Color {
+	inks := [...]style.Color{t.Accent, t.Success, t.Warning, t.Danger, t.Accent.Mix(t.Success, 0.5), t.Warning.Mix(t.Danger, 0.5)}
 	return inks[(i%len(inks)+len(inks))%len(inks)]
 }
 
 // number formats an int or float with the locale's grouping.
-func number(c *ui.Context, v any) string {
+func number(v any) string {
+	c := ui.Current()
 	return i18n.FormatNumber(c.Region().FormatLocale(c.Locale()), v, i18n.NumberOptions{Integer: true})
 }
 
 // moneyText writes an amount as typography.Money shows it.
-func moneyText(c *ui.Context, v float64, currency string) string {
+func moneyText(v float64, currency string) string {
+	c := ui.Current()
 	return currency + " " + i18n.FormatNumber(c.Region().FormatLocale(c.Locale()), v, i18n.NumberOptions{MinFractionDigits: 2, MaxFractionDigits: 2})
 }
 
 // tile is a rounded square holding a tinted icon.
-func tile(c *ui.Context, glyph string, ink ui.Color) ui.Element {
+func tile(glyph string, ink style.Color) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return ui.Box(c).Size(t.Space(9), t.Space(9)).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).
-		TextColor(ink).Children(func() { ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
+	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Box().Size(t.Space(9), t.Space(9)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink)).Children(func() { ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
 }
 
 // unique panics unless names are set and distinct.
@@ -180,7 +198,9 @@ func unique(component string, names []string) {
 }
 
 // card is the shared widget surface that arrives once.
-func card(c *ui.Context) ui.Element {
+func card() ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return kit.Arrive(kit.Card(c).FillWidth().Role(ui.RoleGroup), ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(kit.Card().FillWidth().Role(ui.RoleGroup), style.Transform{Y: t.Space(2)}, 0)
 }

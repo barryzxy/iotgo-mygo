@@ -8,6 +8,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type GradientEditorOptions struct {
 }
 
 // GradientEditor drags stops along a bar; a click adds one.
-func GradientEditor(c *ui.Context, label string, stops *[]ui.GradientStop, o GradientEditorOptions) ui.Element {
+func GradientEditor(label string, stops *[]ui.GradientStop, o GradientEditorOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || stops == nil || len(*stops) < 2 {
 		panic("color: GradientEditor needs a label and two stops")
 	}
@@ -30,9 +32,10 @@ func GradientEditor(c *ui.Context, label string, stops *[]ui.GradientStop, o Gra
 	def(&o.Stop, "Stop at %.0f%%")
 	t := c.Theme()
 	w, h, hs := t.Space(72), t.Space(8), t.Space(5)
-	root := ui.Column(c).AlignSelf(ui.Start).AlignItems(ui.Center).Gap(t.Space(1)).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.AlignSelf(style.Start), style.Align(style.Center), style.Gap(t.Space(1))).Label(label)
 	return root.Children(func() {
-		bar := kit.Press(ui.ButtonBase(c).Label(label).Size(w, h).Radius(t.Radius).Border(1, t.Border))
+		bar := kit.Press(ui.ButtonBase().Label(label).Size(w, h).Style(style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)))
 		if bar.Clicked() {
 			at := float32(0.5)
 			if x, _, over := bar.PointerPosition(); over {
@@ -48,23 +51,26 @@ func GradientEditor(c *ui.Context, label string, stops *[]ui.GradientStop, o Gra
 			checker(p, r, t)
 			p.FillGradient(r, g, 0)
 		}))
-		ui.Box(c).Size(w+hs, hs).Children(func() {
+		ui.Box().Size(w+hs, hs).Children(func() {
 			for i := range *stops {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				handle(c, root, stops, i, w, hs, o.Stop)
+				handle(root, stops, i, w, hs, o.Stop)
 			}
 		})
 	})
 }
 
 // handle is one draggable stop; it cues Drop.
-func handle(c *ui.Context, root ui.Element, stops *[]ui.GradientStop, i int, w, hs float32, name string) {
-	t := c.Theme()
+func handle(root ui.Element, stops *[]ui.GradientStop, i int, w, hs float32, name string) {
 	s := &(*stops)[i]
-	b := ui.Box(c).Absolute().Top(0).Left(s.At*w).Size(hs, hs).Radius(999).Border(2, t.Text).
-		Focusable().Role(ui.RoleSlider).Label(fmt.Sprintf(name, s.At*100)).Range(0, 1, float64(s.At)).Cursor(ui.CursorGrab)
+	// TODO(mygo 1.0): .Left(s.At * w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Left(s.At*w), style.Radius(999), style.BorderWidth(2), style.BorderColor(style.Palette.Text), style.Cursor(style.CursorGrab)).Size(hs, hs).
+		Focusable().Role(ui.RoleSlider).Label(fmt.Sprintf(name, s.At*100)).Range(0, 1, float64(s.At))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	held := ui.Local(b, "held", func() bool { return false })
 	moved := false
+	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 	if dx, _, ok := b.Dragged(); ok {
 		*held = true
 		if dx != 0 {
@@ -79,6 +85,7 @@ func handle(c *ui.Context, root ui.Element, stops *[]ui.GradientStop, i int, w, 
 		key  ui.Key
 		step float32
 	}{{ui.KeyLeft, -0.01}, {ui.KeyRight, 0.01}} {
+		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 		if b.Shortcut(0, k.key) {
 			s.At, moved = max(0, min(float32(math.Round(float64((s.At+k.step)*100)))/100, 1)), true
 			sound.Play(sound.Drop)
@@ -87,7 +94,11 @@ func handle(c *ui.Context, root ui.Element, stops *[]ui.GradientStop, i int, w, 
 	if moved {
 		root.SetChanged()
 	}
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	k := 1 + 0.2*b.AnimateTo("grip", unit(*held), ui.Snappy)
+	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	b.Background(b.AnimateColor("col", s.Color, ui.Snappy)).Scale(k, k)
 }
 
@@ -99,7 +110,7 @@ func sorted(stops []ui.GradientStop) []ui.GradientStop {
 }
 
 // sample is the gradient's color at at.
-func sample(stops []ui.GradientStop, at float32) ui.Color {
+func sample(stops []ui.GradientStop, at float32) style.Color {
 	s := sorted(stops)
 	if at <= s[0].At {
 		return s[0].Color

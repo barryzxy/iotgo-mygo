@@ -1,27 +1,27 @@
 package layout
 
 import (
-	"fmt"
 	"testing"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 const time2s = 2 * time.Second
 
-func lines(c *ui.Context, n int) func() {
+func lines(n int) func() {
 	return func() {
 		for i := range n {
-			ui.Text(c, fmt.Sprintf("Line %d", i)).Padding(4)
+			ui.Textf("Line %d", i).Style(s.Padding(4))
 		}
 	}
 }
 
 func TestScrollAreaEdges(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ScrollArea(c, ScrollAreaOptions{}, lines(c, 60)).Size(300, 200)
+	tt := ui.NewTester(func() {
+		ScrollArea(ScrollAreaOptions{}, lines(60)).Size(300, 200)
 	}, 300, 200)
 	tt.Advance(time2s)
 	top, bottom := lum(tt.Image(), 290, 1), lum(tt.Image(), 290, 198)
@@ -37,9 +37,9 @@ func TestScrollAreaEdges(t *testing.T) {
 
 // The plain wheel moves a sideways area along its axis.
 func TestScrollAreaHorizontalWheel(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ScrollArea(c, ScrollAreaOptions{Horizontal: true}, func() {
-			ui.Row(c).Children(lines(c, 60))
+	tt := ui.NewTester(func() {
+		ScrollArea(ScrollAreaOptions{Horizontal: true}, func() {
+			ui.Row().Children(lines(60))
 		}).Size(300, 200)
 	}, 300, 200)
 	tt.Advance(time2s)
@@ -56,10 +56,10 @@ func TestScrollAreaHorizontalWheel(t *testing.T) {
 
 func TestScrollerPages(t *testing.T) {
 	forward := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		_, _, fwd := Scroller(c, func() {
+	tt := ui.NewTester(func() {
+		_, _, fwd := Scroller(func() {
 			for i := range 12 {
-				ui.Column(c).Size(90, 40).Children(func() { ui.Text(c, fmt.Sprintf("Tile %d", i)) })
+				ui.Column().Size(90, 40).Children(func() { ui.Textf("Tile %d", i) })
 			}
 		})
 		if fwd.Clicked() {
@@ -87,8 +87,8 @@ func TestScrollerPages(t *testing.T) {
 }
 
 func TestStickyHeaderStays(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		StickyHeader(c, func() { ui.Text(c, "Head") }, lines(c, 60)).Size(300, 200)
+	tt := ui.NewTester(func() {
+		StickyHeader(func() { ui.Text("Head") }, lines(60)).Size(300, 200)
 	}, 300, 200)
 	tt.Advance(time2s)
 	y, below := find(t, tt, "Head").Y, find(t, tt, "Line 0")
@@ -105,8 +105,8 @@ func TestStickyHeaderStays(t *testing.T) {
 
 func TestScrollAreaEdgeFollowsContent(t *testing.T) {
 	n := 3
-	tt := ui.NewTester(func(c *ui.Context) {
-		ScrollArea(c, ScrollAreaOptions{}, lines(c, n)).Size(300, 200)
+	tt := ui.NewTester(func() {
+		ScrollArea(ScrollAreaOptions{}, lines(n)).Size(300, 200)
 	}, 300, 200)
 	tt.Advance(time2s)
 	flat := lum(tt.Image(), 290, 198)
@@ -120,9 +120,10 @@ func TestScrollAreaEdgeFollowsContent(t *testing.T) {
 
 // State lets a host keep the offset between frames, e.g. across routes.
 func TestScrollAreaExternalState(t *testing.T) {
+	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 	var st ui.ScrollState
-	area := func(c *ui.Context) {
-		ScrollArea(c, ScrollAreaOptions{State: &st}, lines(c, 60)).Size(300, 200)
+	area := func() {
+		ScrollArea(ScrollAreaOptions{State: &st}, lines(60)).Size(300, 200)
 	}
 	tt := ui.NewTester(area, 300, 200)
 	tt.Scroll(150, 100, 0, 200)
@@ -142,13 +143,13 @@ func TestScrollAreaExternalState(t *testing.T) {
 // ScrollEdgeBar reserves Inset+Height and docks content.
 func TestScrollEdgeBarExtentAndDock(t *testing.T) {
 	var def, custom float32
-	tt := ui.NewTester(func(c *ui.Context) {
-		def = ScrollEdgeBarOptions{}.Extent(c)
-		custom = ScrollEdgeBarOptions{Height: 60, Inset: 8}.Extent(c)
-		ui.Box(c).Fill().Clip().Children(func() {
-			ui.Box(c).Fill().Label("Under")
-			ScrollEdgeBar(c, ScrollEdgeBarOptions{Bottom: true}, func() { ui.Text(c, "Down") })
-			ScrollEdgeBar(c, ScrollEdgeBarOptions{}, func() { ui.Text(c, "Up") })
+	tt := ui.NewTester(func() {
+		def = ScrollEdgeBarOptions{}.Extent()
+		custom = ScrollEdgeBarOptions{Height: 60, Inset: 8}.Extent()
+		ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Overflow(s.Clip)).Children(func() {
+			ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill)).Label("Under")
+			ScrollEdgeBar(ScrollEdgeBarOptions{Bottom: true}, func() { ui.Text("Down") })
+			ScrollEdgeBar(ScrollEdgeBarOptions{}, func() { ui.Text("Up") })
 		})
 	}, 300, 200)
 	tt.Advance(time2s)

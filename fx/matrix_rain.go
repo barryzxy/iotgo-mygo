@@ -4,16 +4,18 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 const glyphs = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 // MatrixRain drops columns of changing glyphs behind content.
-func MatrixRain(c *ui.Context, content func()) ui.Element {
-	root := scene(c, content)
+func MatrixRain(content func()) ui.Element {
+	c := ui.Current()
+	root := scene(content)
 	t := c.Theme()
-	k := phase(c, root, 6*time.Second)
+	k := phase(root, 6*time.Second)
 	tick := uint32(60 * k)
 	col, size := t.Space(4), t.Rem(0.75)
 	const trail = 8
@@ -27,7 +29,7 @@ func MatrixRain(c *ui.Context, content func()) ui.Element {
 					continue
 				}
 				ch := glyphs[int(rnd(i*trail+g, tick)*float32(len(glyphs)))]
-				p.Text(r.X+float32(i)*col+col/4, y, string(ch), size, t.Success.Alpha(1-float32(g)/trail))
+				p.Text(r.X+float32(i)*col+col/4, y, string(ch), size, s.Palette.Success.Alpha(1-float32(g)/trail))
 			}
 		}
 	})).Children(content)

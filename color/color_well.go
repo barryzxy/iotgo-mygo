@@ -3,24 +3,28 @@ package color
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // ColorWell is a swatch button that opens MyGo's picker.
-func ColorWell(c *ui.Context, label string, value *ui.Color) ui.Element {
+func ColorWell(label string, value *s.Color) ui.Element {
+	c := ui.Current()
 	if label == "" || value == nil {
 		panic("color: ColorWell needs a label and a color")
 	}
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Tooltip(label).Size(t.Space(10), t.Space(10)).Shrink(0).Padding(t.Space(1)).
-		Radius(t.Radius).Background(t.Background))
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.
+		Background)))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	open := ui.Local(b, "open", func() bool { return false })
-	edge := t.Border
+	edge := s.Palette.Border
 	if *open || b.Hovered() {
-		edge = t.Accent
+		edge = s.Palette.Accent
 	}
 	b.Border(1, b.AnimateColor("edge", edge, ui.Snappy)).Expanded(*open).Children(func() {
-		swatch(c, *value, t.Space(8), t.Space(8))
+		swatch(*value, t.Space(8), t.Space(8))
 	})
 	if b.Clicked() {
 		if *open = !*open; *open {
@@ -28,7 +32,7 @@ func ColorWell(c *ui.Context, label string, value *ui.Color) ui.Element {
 			kit.Log("ColorWell", "open")
 		}
 	}
-	if popover(c, b, open, value) {
+	if popover(b, open, value) {
 		b.SetChanged()
 	}
 	return b

@@ -17,10 +17,10 @@ type PillTabsOptions struct {
 }
 
 // PillTabs are tabs whose pill slides to the chosen one.
-func PillTabs(c *ui.Context, label string, names []string, active *int, o PillTabsOptions) ui.Element {
+func PillTabs(label string, names []string, active *int, o PillTabsOptions) ui.Element {
 	tabs("PillTabs", label, names, active)
 	var picked bool
-	root, _ := TabBar(c, active, tabItems(names), TabBarOptions{
+	root, _ := TabBar(active, tabItems(names), TabBarOptions{
 		Label: label, Look: TabLookSegment, Overflow: TabOverflowNone, NoSlide: o.NoSlide,
 		Prefix: o.Prefix, Suffix: o.Suffix, Leading: o.Leading, Trailing: o.Trailing,
 		Placement: o.Placement, Justify: o.Justify, Changed: func(int) { picked = true },

@@ -10,8 +10,8 @@ import (
 func TestContactCardLocalizedAction(t *testing.T) {
 	action := ""
 	person := Contact{ID: "ana", Name: "Ana", Email: "ana@example.com"}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ContactCard(c, person, &action, ContactCardOptions{Call: "呼叫"})
+	tt := ui.NewTester(padded(func() {
+		ContactCard(person, &action, ContactCardOptions{Call: "呼叫"})
 	}), 500, 250)
 	settles(t, tt)
 	click(t, tt, "呼叫")
@@ -23,8 +23,8 @@ func TestContactCardLocalizedAction(t *testing.T) {
 func TestUnsubscribeRejectsUnknownReason(t *testing.T) {
 	reason := "stale"
 	confirmed, reported := false, false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		_, confirm := Unsubscribe(c, []string{"Too many"}, &reason, &confirmed, UnsubscribeOptions{})
+	tt := ui.NewTester(padded(func() {
+		_, confirm := Unsubscribe([]string{"Too many"}, &reason, &confirmed, UnsubscribeOptions{})
 		reported = reported || confirm.Changed()
 	}), 500, 300)
 	settles(t, tt)
@@ -39,16 +39,17 @@ func TestUnsubscribeRejectsUnknownReason(t *testing.T) {
 
 func TestEndedCallsStopUpdating(t *testing.T) {
 	ended, accepted := true, true
-	call := ui.NewTester(padded(func(c *ui.Context) {
-		CallScreen(c, "Ana", c.Now().Add(-time.Minute), &ended, CallScreenOptions{})
+	call := ui.NewTester(padded(func() {
+		c := ui.Current()
+		CallScreen("Ana", c.Now().Add(-time.Minute), &ended, CallScreenOptions{})
 	}), 500, 250)
 	call.Advance(2 * time.Second)
 	if call.FramePending() {
 		t.Error("ended call timer still running")
 	}
-	incoming := ui.NewTester(padded(func(c *ui.Context) {
+	incoming := ui.NewTester(padded(func() {
 		declined := false
-		IncomingCall(c, "Ana", &accepted, &declined, IncomingCallOptions{})
+		IncomingCall("Ana", &accepted, &declined, IncomingCallOptions{})
 	}), 500, 300)
 	incoming.Advance(2 * time.Second)
 	if incoming.FramePending() {
@@ -58,11 +59,12 @@ func TestEndedCallsStopUpdating(t *testing.T) {
 
 func TestSendLaterNextMonday(t *testing.T) {
 	var at time.Time
-	tt := ui.NewTester(padded(func(c *ui.Context) {
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
 		if at.IsZero() {
 			at = c.Now()
 		}
-		SendLater(c, &at, SendLaterOptions{})
+		SendLater(&at, SendLaterOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	click(t, tt, "Monday morning")

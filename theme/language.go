@@ -13,6 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -192,7 +193,7 @@ type Shadows struct {
 // Shadow 是一层投影。Inset 为真时是内阴影（Element.InsetShadow）。
 type Shadow struct {
 	X, Y, Blur, Spread float32
-	Color              ui.Color
+	Color              style.Color
 	Inset              bool
 }
 
@@ -268,31 +269,31 @@ func Default() Language {
 // DefaultElevation 返回内置投影。抬起来的面受光于上方：内缘在浅色下是一条
 // 偏暗的下缘、深色下是一条偏亮的上缘；内阴影出现在偏移的对面一侧。
 func DefaultElevation() Elevation {
-	lightEdge := Shadow{Y: -1, Color: ui.RGBA(0, 0, 0, 0.05), Inset: true}
-	darkEdge := Shadow{Y: 1, Color: ui.RGBA(255, 255, 255, 0.07), Inset: true}
-	drop := []Shadow{{Y: 1, Blur: 2, Color: ui.RGBA(0, 0, 0, 0.06)}}
-	medium := []Shadow{{Y: 4, Blur: 6, Spread: -1, Color: ui.RGBA(0, 0, 0, 0.06)}, {Y: 2, Blur: 4, Spread: -2, Color: ui.RGBA(0, 0, 0, 0.06)}}
-	large := []Shadow{{Y: 10, Blur: 15, Spread: -3, Color: ui.RGBA(0, 0, 0, 0.06)}, {Y: 4, Blur: 6, Spread: -4, Color: ui.RGBA(0, 0, 0, 0.06)}}
+	lightEdge := Shadow{Y: -1, Color: style.RGBA(0, 0, 0, 0.05), Inset: true}
+	darkEdge := Shadow{Y: 1, Color: style.RGBA(255, 255, 255, 0.07), Inset: true}
+	drop := []Shadow{{Y: 1, Blur: 2, Color: style.RGBA(0, 0, 0, 0.06)}}
+	medium := []Shadow{{Y: 4, Blur: 6, Spread: -1, Color: style.RGBA(0, 0, 0, 0.06)}, {Y: 2, Blur: 4, Spread: -2, Color: style.RGBA(0, 0, 0, 0.06)}}
+	large := []Shadow{{Y: 10, Blur: 15, Spread: -3, Color: style.RGBA(0, 0, 0, 0.06)}, {Y: 4, Blur: 6, Spread: -4, Color: style.RGBA(0, 0, 0, 0.06)}}
 	return Elevation{
 		Resting: Shadows{
 			Light: append(slices.Clone(drop), lightEdge),
 			Dark:  []Shadow{darkEdge},
 		},
 		Field: Shadows{
-			Light: append(slices.Clone(drop), Shadow{Y: -1, Color: ui.RGBA(0, 0, 0, 0.07), Inset: true}),
+			Light: append(slices.Clone(drop), Shadow{Y: -1, Color: style.RGBA(0, 0, 0, 0.07), Inset: true}),
 			Dark:  []Shadow{darkEdge},
 		},
 		Overlay: Shadows{
 			Light: append(slices.Clone(large), lightEdge),
-			Dark:  append([]Shadow{darkEdge, {Y: 8, Blur: 20, Color: ui.RGBA(0, 0, 0, 0.45)}}, large...),
+			Dark:  append([]Shadow{darkEdge, {Y: 8, Blur: 20, Color: style.RGBA(0, 0, 0, 0.45)}}, large...),
 		},
 		Tooltip: Shadows{
 			Light: append(slices.Clone(medium), lightEdge),
-			Dark:  append([]Shadow{darkEdge, {Y: 3, Blur: 8, Color: ui.RGBA(0, 0, 0, 0.35)}}, medium...),
+			Dark:  append([]Shadow{darkEdge, {Y: 3, Blur: 8, Color: style.RGBA(0, 0, 0, 0.35)}}, medium...),
 		},
 		Panel: Shadows{
 			Light: append(slices.Clone(medium), lightEdge),
-			Dark:  append([]Shadow{darkEdge, {Y: 6, Blur: 16, Color: ui.RGBA(0, 0, 0, 0.4)}}, medium...),
+			Dark:  append([]Shadow{darkEdge, {Y: 6, Blur: 16, Color: style.RGBA(0, 0, 0, 0.4)}}, medium...),
 		},
 	}
 }

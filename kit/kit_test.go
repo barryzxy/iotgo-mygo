@@ -10,10 +10,11 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
-func near(img *image.RGBA, x, y int, want ui.Color) bool {
+func near(img *image.RGBA, x, y int, want style.Color) bool {
 	p := img.RGBAAt(x, y)
 	d := func(a, b uint8) bool { return a-b < 4 || b-a < 4 }
 	return d(p.R, want.R) && d(p.G, want.G) && d(p.B, want.B)
@@ -32,18 +33,17 @@ func count(cue sound.Cue) int {
 }
 
 // posed poses an accent box at (50,50).
-func posed(pose func(ui.Element) ui.Element, bg, fill *ui.Color) func(*ui.Context) {
-	return func(c *ui.Context) {
-		t := c.Theme()
-		*bg, *fill = t.Background, t.Accent
-		ui.Box(c).Size(200, 200).Padding(50).Background(t.Background).Children(func() {
-			pose(ui.Box(c).Size(100, 100).Background(t.Accent))
+func posed(pose func(ui.Element) ui.Element, bg, fill *style.Color) func(*ui.Context) {
+	return func() {
+		*bg, *fill = style.Palette.Background, style.Palette.Accent
+		ui.Box().Size(200, 200).Style(style.Padding(50), style.Background(style.Palette.Background)).Children(func() {
+			pose(ui.Box().Size(100, 100).Style(style.Background(style.Palette.Accent)))
 		})
 	}
 }
 
 func TestPressShrinks(t *testing.T) {
-	var bg, fill ui.Color
+	var bg, fill style.Color
 	tt := ui.NewTester(posed(Press, &bg, &fill), 200, 200)
 	if !near(tt.Image(), 50, 50, fill) {
 		t.Fatal("corner not filled at rest")
@@ -61,7 +61,7 @@ func TestPressShrinks(t *testing.T) {
 }
 
 func TestLiftRaises(t *testing.T) {
-	var bg, fill ui.Color
+	var bg, fill style.Color
 	tt := ui.NewTester(posed(Lift, &bg, &fill), 200, 200)
 	if !near(tt.Image(), 100, 149, fill) || !near(tt.Image(), 100, 48, bg) {
 		t.Fatal("box not at rest")
@@ -74,16 +74,19 @@ func TestLiftRaises(t *testing.T) {
 }
 
 func TestTransitionsEnterAndExit(t *testing.T) {
+	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
 	for name, tr := range map[string]ui.ElementTransition{"Enter": Enter, "Pop": Pop} {
 		t.Run(name, func(t *testing.T) {
-			var bg, fill ui.Color
+			var bg, fill style.Color
 			show := false
-			tt := ui.NewTester(func(c *ui.Context) {
-				th := c.Theme()
-				bg, fill = th.Background, th.Accent
-				ui.Column(c).Size(100, 100).Background(bg).Children(func() {
+			tt := ui.NewTester(func() {
+				bg, fill = style.Palette.Background, style.Palette.Accent
+				// TODO(mygo 1.0): .Background(bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Size(100, 100).Style(style.Background(bg)).Children(func() {
 					if show {
-						ui.Box(c.Key("b")).Size(100, 100).Background(fill).Transition(tr)
+						// TODO(mygo 1.0): .Background(fill) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+						ui.Box().Key("b").Size(100, 100).Style(style.Background(fill)).Transition(tr)
 					}
 				})
 			}, 100, 100)
@@ -112,8 +115,9 @@ func TestTransitionsEnterAndExit(t *testing.T) {
 func TestClickedPlaysOnce(t *testing.T) {
 	n := 0
 	before := count(sound.Tap)
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Clicked(ui.Button(c, "Go"), sound.Tap) {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if Clicked(ui.Button("Go"), sound.Tap) {
 			n++
 		}
 	}, 200, 100)
@@ -131,8 +135,10 @@ func TestClickedPlaysOnce(t *testing.T) {
 func TestChangedPlaysOnce(t *testing.T) {
 	n, on := 0, false
 	before := count(sound.Toggle)
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Changed(ui.Checkbox(c, &on, "Box"), sound.Toggle) {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): ui.Checkbox takes a signal in 1.0, not a pointer: keep on in a *ui.Signal and pass it
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if Changed(ui.Checkbox(&on, "Box"), sound.Toggle) {
 			n++
 		}
 	}, 200, 100)
@@ -146,10 +152,12 @@ func TestChangedPlaysOnce(t *testing.T) {
 
 func TestCardSurface(t *testing.T) {
 	var th ui.Theme
-	img := ui.Render(func(c *ui.Context) {
+	img := ui.Render(func() {
+		c := ui.Current()
 		th = *c.Theme()
-		ui.Box(c).Size(140, 140).Padding(20).Background(th.Background).Children(func() {
-			Card(c).Size(100, 100)
+		// TODO(mygo 1.0): .Background(th.Background) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Size(140, 140).Style(style.Padding(20), style.Background(th.Background)).Children(func() {
+			Card().Size(100, 100)
 		})
 	}, 140, 140, 1)
 	if !near(img, 70, 70, th.Background) {
@@ -166,10 +174,12 @@ func TestCardSurface(t *testing.T) {
 
 func TestMutedColor(t *testing.T) {
 	var th ui.Theme
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		th = *c.Theme()
-		ui.Column(c).Grow(1).Background(th.Background).Children(func() {
-			Muted(c, "Note")
+		// TODO(mygo 1.0): .Background(th.Background) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Grow(1), style.Background(th.Background)).Children(func() {
+			Muted("Note")
 		})
 	}, 200, 100)
 	r, ok := tt.Find("Note")
@@ -193,7 +203,7 @@ func TestMutedColor(t *testing.T) {
 
 func TestNumeric(t *testing.T) {
 	text := "12"
-	tt := ui.NewTester(func(c *ui.Context) { Numeric(c, text) }, 200, 100)
+	tt := ui.NewTester(func() { Numeric(text) }, 200, 100)
 	text = "13"
 	tt.Frame()
 	if !tt.FramePending() {
@@ -218,12 +228,14 @@ func TestLog(t *testing.T) {
 
 func TestArriveFadesIn(t *testing.T) {
 	for _, delay := range []time.Duration{0, 200 * time.Millisecond} {
-		var bg, fill ui.Color
-		tt := ui.NewTester(func(c *ui.Context) {
-			th := c.Theme()
-			bg, fill = th.Background, th.Accent
-			ui.Column(c).Size(100, 100).Background(bg).Children(func() {
-				Arrive(ui.Box(c).Size(100, 100).Background(fill), ui.Pose{Fade: 1}, delay)
+		var bg, fill style.Color
+		tt := ui.NewTester(func() {
+			bg, fill = style.Palette.Background, style.Palette.Accent
+			// TODO(mygo 1.0): .Background(bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Size(100, 100).Style(style.Background(bg)).Children(func() {
+				// TODO(mygo 1.0): .Background(fill) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				Arrive(ui.Box().Size(100, 100).Style(style.Background(fill)), style.Transform{}, delay)
 			})
 		}, 100, 100)
 		if !tt.FramePending() || !near(tt.Image(), 50, 50, bg) {
@@ -249,12 +261,12 @@ func TestShade(t *testing.T) {
 func TestSettleRebuildsWhenLayoutMoves(t *testing.T) {
 	var w, prev, used float32 = 40, 0, 0
 	builds := 0
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		builds++
-		b := ui.Box(c).FillWidth().MaxWidth(w).Height(10)
+		b := ui.Box().Style(style.Width(style.Fill), style.MaxWidth(w), style.Height(10))
 		used = prev
 		prev = b.LayoutBounds().W
-		Settle(c, b, []float32{used}, func() []float32 { return []float32{b.LayoutBounds().W} })
+		Settle(b, []float32{used}, func() []float32 { return []float32{b.LayoutBounds().W} })
 	}, 100, 100)
 	if builds != 3 || used != 40 {
 		t.Fatalf("first frame: %d builds used %v, want 3 using 40", builds, used)
@@ -278,8 +290,8 @@ func TestSettleRebuildsWhenLayoutMoves(t *testing.T) {
 
 func TestSlideMovesTowardTheNewKey(t *testing.T) {
 	key := 1
-	tt := ui.NewTester(func(c *ui.Context) {
-		Slide(c, key, func() { ui.Text(c, fmt.Sprint("page ", key)) })
+	tt := ui.NewTester(func() {
+		Slide(key, func() { ui.Text(fmt.Sprint("page ", key)) })
 	}, 200, 100)
 	rest, _ := tt.Find("page 1")
 	key = 2
@@ -305,8 +317,8 @@ func TestSlideMovesTowardTheNewKey(t *testing.T) {
 
 func TestSlideMirrorsRightToLeft(t *testing.T) {
 	key := 1
-	tt := ui.NewTester(func(c *ui.Context) {
-		Slide(c, key, func() { ui.Text(c, fmt.Sprint("page ", key)) })
+	tt := ui.NewTester(func() {
+		Slide(key, func() { ui.Text(fmt.Sprint("page ", key)) })
 	}, 200, 100)
 	tt.SetDirection(ui.RightToLeft)
 	tt.Advance(time.Second)
@@ -320,13 +332,16 @@ func TestSlideMirrorsRightToLeft(t *testing.T) {
 }
 
 func TestInsideClipsToRoundedBox(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Box(c).Margin(20, 0, 0, 20).Size(100, 60).Draw(Inside(12, func(p *ui.Painter, r ui.Rect) {
-			p.Fill(ui.Rect{X: r.X - 20, Y: r.Y - 20, W: r.W + 40, H: r.H + 40}, c.Theme().Danger, 0)
+	tt := ui.NewTester(func() {
+		ui.Box().Style(style.Margin(20, 0, 0, 20)).Size(100, 60).Draw(Inside(12, func(p *ui.Painter, r ui.Rect) {
+			p.Fill(ui.Rect{X: r.X - 20, Y: r.Y - 20, W: r.W + 40, H: r.H + 40}, style.Palette.Danger, 0)
 		}))
 	}, 200, 120)
 	th, img := ui.LightTheme(), tt.Image()
-	is := func(x, y int, k ui.Color) bool { p := img.RGBAAt(x, y); return p.R == k.R && p.G == k.G && p.B == k.B }
+	is := func(x, y int, k style.Color) bool {
+		p := img.RGBAAt(x, y)
+		return p.R == k.R && p.G == k.G && p.B == k.B
+	}
 	if !is(70, 50, th.Danger) || !is(10, 50, th.Background) || !is(20, 20, th.Background) || !is(150, 50, th.Background) {
 		t.Errorf("center %v, left %v, corner %v, right %v", img.RGBAAt(70, 50), img.RGBAAt(10, 50), img.RGBAAt(20, 20), img.RGBAAt(150, 50))
 	}
@@ -335,8 +350,9 @@ func TestInsideClipsToRoundedBox(t *testing.T) {
 func TestRestingAfterRelease(t *testing.T) {
 	var rest []bool
 	drag := ui.Point{}
-	tt := ui.NewTester(func(c *ui.Context) {
-		b := ui.Box(c).Label("Knob").Size(40, 40).Draggable(&drag, ui.DraggableOptions{Snap: func(ui.Point) ui.Point { return ui.Point{} }})
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): .Draggable takes a *ui.Signal[ui.Point] in 1.0, not a pointer: keep drag in a signal and pass it
+		b := ui.Box().Label("Knob").Size(40, 40).Draggable(&drag, ui.DraggableOptions{Snap: func(ui.Point) ui.Point { return ui.Point{} }})
 		rest = append(rest, Resting(b))
 	}, 300, 200)
 	if !rest[len(rest)-1] {

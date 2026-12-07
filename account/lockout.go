@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,8 @@ import (
 type LockoutOptions struct{ Title, Note, Wait, Ready string }
 
 // Lockout counts down a sign-in lock from from to until.
-func Lockout(c *ui.Context, from, until time.Time, o LockoutOptions) ui.Element {
+func Lockout(from, until time.Time, o LockoutOptions) ui.Element {
+	c := ui.Current()
 	if !until.After(from) || until.Unix() <= from.Unix() {
 		panic(fmt.Sprintf("account: Lockout %q needs until at least a second after from", o.Title))
 	}
@@ -34,35 +36,43 @@ func Lockout(c *ui.Context, from, until time.Time, o LockoutOptions) ui.Element 
 		if frac == 0 {
 			frac = time.Second
 		}
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(min(left, frac+time.Millisecond))
 	}
 	total := until.Unix() - from.Unix()
-	root := card(c).Gap(t.Space(4)).Padding(t.Space(6), t.Space(5)).AlignItems(ui.Center).Role(ui.RoleStatus)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(6), t.Space(5)), s.Align(s.Center)).Role(ui.RoleStatus)
 	root.Children(func() {
 		locked := secs > 0
-		ink, mark := t.Danger, "lock"
+		ink, mark := s.Palette.Danger, "lock"
 		if !locked {
-			ink, mark = t.Success, "lock-open"
+			ink, mark = s.Palette.Success, "lock-open"
 		}
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(locked)
-		halo := ui.Box(c).Size(t.Space(16), t.Space(16)).Center().Radius(999).Background(ink.Alpha(0.1)).TextColor(ink)
-		kit.Arrive(halo, ui.Pose{Scale: 0.6, Rotate: -12, Fade: 1}, 0).Children(func() { glyph(c, mark, 28) })
-		ui.Text(c, o.Title).FontSize(t.Rem(1.1)).Bold().Wrap().TextAlign(ui.Center)
-		kit.Muted(c, o.Note).FontSize(t.Rem(0.85)).Wrap().TextAlign(ui.Center)
+		// TODO(mygo 1.0): .Background(ink.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		halo := ui.Box().Size(t.Space(16), t.Space(16)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.1)), s.TextColor(ink))
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(halo, s.Transform{Scale: 0.6, Rotate: -12}, 0).Children(func() { glyph(mark, 28) })
+		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(o.Title).Style(s.FontSize(t.Rem(1.1)), s.FontWeight(s.Bold), s.TextAlign(s.Center))
+		kit.Muted(o.Note).FontSize(t.Rem(0.85)).Wrap().TextAlign(s.Center)
 		if !locked {
 			c.Key("ready")
-			note(c, "circle-check", o.Ready, t.Success)
+			note("circle-check", o.Ready, s.Palette.Success)
 			return
 		}
 		c.Key("wait")
-		ui.Column(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			kit.Muted(c, o.Wait).FontSize(t.Rem(0.78))
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+			kit.Muted(o.Wait).FontSize(t.Rem(0.78))
 			parts := fmt.Sprintf("%02d:%02d", secs/60%60, secs%60)
 			if secs >= 3600 {
 				parts = fmt.Sprintf("%d:%02d:%02d", secs/3600, secs/60%60, secs%60)
 			}
-			kit.Numeric(c, parts).FontSize(t.Rem(1.8)).Bold().Font("monospace").Shrink(0)
-			meter(c, float32(float64(secs)/float64(total)), t.Danger)
+			kit.Numeric(parts).FontSize(t.Rem(1.8)).Bold().Font("monospace").Shrink(0)
+			meter(float32(float64(secs)/float64(total)), s.Palette.Danger)
 		})
 	})
 	return root

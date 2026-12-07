@@ -14,7 +14,7 @@ var clockBase = time.Unix(1700000000, 0)
 
 func newClockView(t *testing.T, when time.Time, o RelativeTimeOptions) *ui.Tester {
 	t.Helper()
-	return ui.NewTesterWith(func(c *ui.Context) { RelativeTime(c, when, o) }, 300, 200,
+	return ui.NewTesterWith(func() { RelativeTime(when, o) }, 300, 200,
 		ui.TesterOptions{Now: clockBase})
 }
 
@@ -53,7 +53,7 @@ func TestRelativeTimeBoundaries(t *testing.T) {
 
 func TestTimestamp(t *testing.T) {
 	when := time.Date(2026, time.January, 5, 13, 7, 0, 0, time.UTC)
-	tt := ui.NewTester(func(c *ui.Context) { Timestamp(c, when) }, 500, 200)
+	tt := ui.NewTester(func() { Timestamp(when) }, 500, 200)
 	display := func() string {
 		return i18n.FormatDate("en", when, i18n.DateOptions{Date: i18n.MediumStyle, Time: i18n.ShortStyle})
 	}

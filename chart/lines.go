@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -24,7 +25,8 @@ type look struct {
 }
 
 // lines draws series over labels as lines or areas.
-func lines(c *ui.Context, label string, labels []string, series []Series, at *int, l look) ui.Element {
+func lines(label string, labels []string, series []Series, at *int, l look) ui.Element {
+	c := ui.Current()
 	vals, names := table(l.comp, label, labels, series)
 	for _, vs := range vals {
 		for _, v := range vs {
@@ -75,10 +77,12 @@ func lines(c *ui.Context, label string, labels []string, series []Series, at *in
 		}
 		return labels[i] + ": " + strings.Join(parts, ", ")
 	}
-	root := ui.Column(c).FillWidth().Gap(t.Space(2))
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	hover := ui.Local(root, "hover", func() int { return -1 })
 	root.Children(func() {
-		plot(c, label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, l.h, func(area ui.Element) {
+		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, l.h, func(area ui.Element) {
 			g := grow(area)
 			aims := make([][]float32, len(vals))
 			tops := make([][]float32, len(vals))
@@ -114,6 +118,7 @@ func lines(c *ui.Context, label string, labels []string, series []Series, at *in
 					if l.smooth {
 						path = catmull(r, xs, tops[s])
 					}
+					// TODO(mygo 1.0): .Trim is not in 1.0: see docs/ui/migration.md
 					p.StrokePath(path.Trim(0, g), 2, ink)
 				}
 			}))
@@ -122,18 +127,19 @@ func lines(c *ui.Context, label string, labels []string, series []Series, at *in
 					if l.off != nil && l.off[s] {
 						continue
 					}
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(s)
-					mc.Point(c, xs[i], aims[s][i], t.Space(3), t.Space(3)).Radius(999).Background(t.Background).
+					mc.Point(xs[i], aims[s][i], t.Space(3), t.Space(3)).Radius(999).Background(style.Palette.Background).
 						Border(2, tone(t, s)).Transition(spring)
 				}
 			}
-			follow(c, root, area, at, hover, xs, 1, describe, l.comp)
+			follow(root, area, at, hover, xs, 1, describe, l.comp)
 			if l.over != nil {
 				l.over(area, y, xs, aims, *hover)
 			}
 		})
 		if len(series) > 1 && l.off == nil {
-			legend(c, names)
+			legend(names)
 		}
 	})
 	return root

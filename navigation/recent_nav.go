@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type RecentNavOptions struct {
 type seen struct{ loc, title string }
 
 // RecentNav is back, forward and a menu of recent pages.
-func RecentNav(c *ui.Context, label string, r *ui.Router, open *bool, o RecentNavOptions) ui.Element {
+func RecentNav(label string, r *ui.Router, open *bool, o RecentNavOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || r == nil || open == nil {
 		panic(fmt.Sprintf("navigation: RecentNav %q needs a router and open", label))
 	}
@@ -28,7 +30,9 @@ func RecentNav(c *ui.Context, label string, r *ui.Router, open *bool, o RecentNa
 	def(&o.Forward, "Forward")
 	def(&o.Recent, "Recent pages")
 	t := c.Theme()
-	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(1)).AlignItems(ui.Center).FocusGroup(ui.Horizontal).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(style.AlignSelf(style.Start), style.Gap(t.Space(1)), style.Align(style.Center)).FocusGroup(ui.Horizontal).Label(label)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	recent := ui.Local(root, "recent", func() []seen { return nil })
 	now := seen{r.Location(), r.Title()}
 	if now.title == "" {
@@ -49,25 +53,32 @@ func RecentNav(c *ui.Context, label string, r *ui.Router, open *bool, o RecentNa
 		if c.Direction() == ui.RightToLeft {
 			back, forth = forth, back
 		}
-		if arrowButton(c, o.Back, back, !r.CanGoBack(), sound.Tap) {
+		if arrowButton(o.Back, back, !r.CanGoBack(), sound.Tap) {
 			r.Back()
 			moved("back")
 		}
-		if arrowButton(c, o.Forward, forth, !r.CanGoForward(), sound.Tap) {
+		if arrowButton(o.Forward, forth, !r.CanGoForward(), sound.Tap) {
 			r.Forward()
 			moved("forward")
 		}
-		trigger := kit.Press(ui.ButtonBase(c).Label(o.Recent).Gap(t.Space(1.5)).Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius)).Expanded(*open)
-		trigger.Background(trigger.AnimateColor("bg", t.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
-			ui.Text(c, now.title).Bold().SingleLine().ContentTransition(ui.ContentTransition{})
-			chev := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		trigger := kit.Press(ui.ButtonBase().Label(o.Recent).Style(style.Gap(t.Space(1.5)), style.Padding(t.Space(1.5), t.Space(2.5)), style.Radius(t.Radius))).Expanded(*open)
+		trigger.Background(trigger.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
+			ui.Text(now.title).Style(style.FontWeight(style.Bold), style.SingleLine(true)).ContentTransition(ui.ContentTransition{})
+			chev := ui.Icon(icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			chev.Rotate(180 * chev.AnimateTo("turn", unit(*open), ui.Snappy))
 		})
-		popup(c, trigger, open, func() {
-			ui.Column(c).Width(t.Space(56)).Gap(t.Space(0.5)).Children(func() {
+		popup(trigger, open, func() {
+			// TODO(mygo 1.0): .Width(t.Space(56)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.Width(t.Space(56)), style.Gap(t.Space(0.5))).Children(func() {
 				for _, s := range list {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(s.loc)
-					if kit.Clicked(checked(c, s.title, s.loc == now.loc, nil), sound.Tap) {
+					if kit.Clicked(checked(s.title, s.loc == now.loc, nil), sound.Tap) {
 						*open = false
 						if s.loc != now.loc {
 							r.Push(s.loc)

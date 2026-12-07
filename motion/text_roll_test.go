@@ -4,13 +4,14 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // TestTextRollRenders checks glyphs show on mount and the wave settles still.
 func TestTextRollRenders(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		TextRoll(c, "Hi", TextRollOptions{})
+	tt := ui.NewTester(func() {
+		TextRoll("Hi", TextRollOptions{})
 	}, 200, 80)
 	tt.Frame()
 	if !tt.HasText("H") || !tt.HasText("i") {
@@ -25,9 +26,9 @@ func TestTextRollRenders(t *testing.T) {
 // TestTextRollTriggerHover checks a Trigger bump, hover restart and empty text.
 func TestTextRollTriggerHover(t *testing.T) {
 	trig := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		TextRoll(c, "Go", TextRollOptions{Trigger: trig, Color: ui.Hex("#010203")})
-		TextRoll(c, "", TextRollOptions{})
+	tt := ui.NewTester(func() {
+		TextRoll("Go", TextRollOptions{Trigger: trig, Color: s.Hex("#010203")})
+		TextRoll("", TextRollOptions{})
 	}, 200, 80)
 	tt.Frame()
 	trig++

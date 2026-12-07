@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type BundleOptions struct {
 }
 
 // Bundle picks items for a bundle price; cue Toggle.
-func Bundle(c *ui.Context, items []Product, selected *[]bool, currency string, o BundleOptions) ui.Element {
+func Bundle(items []Product, selected *[]bool, currency string, o BundleOptions) ui.Element {
+	c := ui.Current()
 	if len(items) == 0 || selected == nil || len(*selected) != len(items) || currency == "" || !(o.Off >= 0 && o.Off < 1) {
 		panic(fmt.Sprintf("shop: Bundle needs items, one flag each, a currency and Off in [0,1), got %v", o.Off))
 	}
@@ -43,32 +45,41 @@ func Bundle(c *ui.Context, items []Product, selected *[]bool, currency string, o
 		off = o.Off
 	}
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		ui.Text(c, o.Title).Bold()
-		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
+		ui.Text(o.Title).Style(s.FontWeight(s.Bold))
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			for i, p := range items {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(p.Name)
 				if i > 0 {
-					ui.Icon(c, icon.Must("plus")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted)
+					ui.Icon(icon.Must("plus")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.TextColor(s.Palette.TextMuted))
 				}
-				img := thumb(c, p.Image, t.Space(14))
-				img.Opacity(img.AnimateTo("dim", 0.35+0.65*unit((*selected)[i]), ui.Snappy))
+				img := thumb(p.Image, t.Space(14))
+				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+				img.Style(ui.LiveOpacity(img.AnimateTo("dim", 0.35+0.65*unit((*selected)[i]), ui.Snappy)))
 			}
 		})
-		list := ui.Column(c).FillWidth().Gap(t.Space(0.5))
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)))
 		list.Children(func() {
 			for i, p := range items {
 				c.Key(p.Name)
 				on := (*selected)[i]
-				b := kit.Press(ui.ButtonBase(c).Label(p.Name).Row().FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).
-					Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius).Checked(on))
-				b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
-				kit.Stagger(c, list, b, i).Children(func() {
-					checkbox(c, on)
-					ui.Text(c, p.Name).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
-					money(c, p.Price, currency).FontSize(t.Rem(0.85)).Shrink(0)
+				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(p.Name).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(on))
+				b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
+				kit.Stagger(list, b, i).Children(func() {
+					checkbox(on)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(p.Name).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					money(p.Price, currency).Style(s.FontSize(t.Rem(0.85)), s.NoShrink(true))
 				})
 				if b.Clicked() {
 					(*selected)[i] = !on
@@ -78,14 +89,18 @@ func Bundle(c *ui.Context, items []Product, selected *[]bool, currency string, o
 				}
 			}
 		})
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2.5), 0, 0, 0).
-			BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
-			ui.Text(c, o.Total).Bold().Grow(1).MinWidth(0)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2.5), 0, 0, 0), s.BorderColor(s.Palette.
+			Border), s.BorderWidth(1, 0, 0, 0)).Children(func() {
+			ui.Text(o.Total).Style(s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0))
 			if off > 0 {
-				kit.Chip(c, fmt.Sprintf(o.Save, moneyText(c, sum*off, currency)), t.Success)
-				money(c, sum, currency).FontSize(t.Rem(0.8)).TextColor(t.TextMuted).Strikethrough().Shrink(0)
+				kit.Chip(fmt.Sprintf(o.Save, moneyText(sum*off, currency)), s.Palette.Success)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				money(sum, currency).Style(s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.TextMuted), s.Strikethrough(true), s.NoShrink(true))
 			}
-			money(c, sum*(1-off), currency).Bold().FontSize(t.Rem(1.05)).Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			money(sum*(1-off), currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.05)), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 	})
 	return root

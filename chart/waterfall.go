@@ -3,6 +3,7 @@ package chart
 import (
 	"fmt"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -15,7 +16,8 @@ type WaterfallOptions struct {
 }
 
 // Waterfall steps up and down to a total.
-func Waterfall(c *ui.Context, label string, labels []string, deltas []float64, at *int, o WaterfallOptions) ui.Element {
+func Waterfall(label string, labels []string, deltas []float64, at *int, o WaterfallOptions) ui.Element {
+	c := ui.Current()
 	values("Waterfall", label, labels, deltas)
 	def(&o.Total, "Total")
 	def(&o.Format, "%+g")
@@ -32,23 +34,24 @@ func Waterfall(c *ui.Context, label string, labels []string, deltas []float64, a
 	x := mc.NewBand(all...).Padding(0.3, 0.15)
 	y := mc.NewLinear(extent(ends...)).Nice(4)
 	ticks := y.Ticks(4)
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
-		plot(c, label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
 			g := float64(grow(area))
 			area.Draw(grid(t, ticks))
 			for i, d := range deltas {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				ink := t.Success
+				ink := s.Palette.Success
 				if d < 0 {
-					ink = t.Danger
+					ink = s.Palette.Danger
 				}
 				from := ends[i]
 				tip := labels[i] + ": " + fmt.Sprintf(o.Format, d)
-				mark(c, root, at, i, x.Band(i), y.Span(from, from+d*g), ink, tip, "Waterfall")
+				mark(root, at, i, x.Band(i), y.Span(from, from+d*g), ink, tip, "Waterfall")
 			}
 			c.Key("total")
-			mark(c, root, at, len(deltas), x.Band(len(deltas)), y.Span(0, run*g), t.Accent, fmt.Sprintf("%s: "+o.Format, o.Total, run), "Waterfall")
+			mark(root, at, len(deltas), x.Band(len(deltas)), y.Span(0, run*g), s.Palette.Accent, fmt.Sprintf("%s: "+o.Format, o.Total, run), "Waterfall")
 		})
 	})
 }

@@ -7,11 +7,13 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // QuickLinks is a grid of lifting icon tiles.
-func QuickLinks(c *ui.Context, label string, links []NavItem, picked *int) ui.Element {
+func QuickLinks(label string, links []NavItem, picked *int) ui.Element {
+	c := ui.Current()
 	if label == "" || len(links) == 0 || picked == nil || *picked < -1 || *picked >= len(links) {
 		panic(fmt.Sprintf("navigation: QuickLinks %q needs links and a pick or -1", label))
 	}
@@ -22,16 +24,20 @@ func QuickLinks(c *ui.Context, label string, links []NavItem, picked *int) ui.El
 		icon.Must(l.Icon)
 	}
 	t := c.Theme()
-	root := ui.Grid(c).Columns(3).FillWidth().Gap(t.Space(2)).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Box().Style(s.Columns(s.Repeat(3, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2))).Label(label)
 	return root.Children(func() {
 		for i, l := range links {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
-			tile := kit.Press(ui.ButtonBase(c).Label(l.Label).FillWidth().Padding(t.Space(3)).Radius(t.Radius).Background(t.Surface).Border(1, t.Border))
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			tile := kit.Press(ui.ButtonBase().Label(l.Label).Style(s.Width(s.Fill), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)))
 			k := tile.AnimateTo("lift", unit(tile.Hovered()), ui.Snappy)
 			tile.Translate(0, -k*t.Space(1)).Shadow(0, 1+3*k, 2+6*k, 0, kit.Shade(0.06+0.08*k)).Children(func() {
-				ui.Column(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Start).Children(func() {
-					ui.Icon(c, icon.Must(l.Icon)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
-					ui.Text(c, l.Label).SingleLine()
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Start)).Children(func() {
+					ui.Icon(icon.Must(l.Icon)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent))
+					ui.Text(l.Label).Style(s.SingleLine(true))
 				})
 			})
 			if kit.Clicked(tile, sound.Tap) {

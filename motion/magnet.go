@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,8 @@ type MagnetOptions struct {
 // to rest on leave. The pull fades linearly with distance across Range, so the
 // edge of the radius is calm instead of snapping. Reduce-motion hosts get a
 // still element that never moves.
-func Magnet(c *ui.Context, content func(), o MagnetOptions) ui.Element {
+func Magnet(content func(), o MagnetOptions) ui.Element {
+	c := ui.Current()
 	if content == nil {
 		panic("motion: Magnet needs content")
 	}
@@ -33,14 +35,16 @@ func Magnet(c *ui.Context, content func(), o MagnetOptions) ui.Element {
 	if o.Range <= 0 {
 		o.Range = 90
 	}
-	root := ui.Box(c).Padding(c.Theme().Space(6)).Center()
+	// TODO(mygo 1.0): .Padding(c.Theme().Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Box().Style(s.Padding(c.Theme().Space(6)), s.Align(s.Center), s.Justify(s.Center))
 	size := func() []float32 { b := root.LayoutBounds(); return []float32{b.W, b.H} }
 	used := size()
-	kit.Settle(c, root, used, size)
+	kit.Settle(root, used, size)
 
+	// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
 	x, y, over := root.PointerPosition()
 	var tx, ty float32
-	if over && !still(c) && used[0] > 0 && used[1] > 0 {
+	if over && !still() && used[0] > 0 && used[1] > 0 {
 		dx, dy := x-used[0]/2, y-used[1]/2
 		dist := float32(math.Hypot(float64(dx), float64(dy)))
 		if dist <= o.Range {
@@ -49,7 +53,8 @@ func Magnet(c *ui.Context, content func(), o MagnetOptions) ui.Element {
 		}
 	}
 	sx, sy := tx, ty
-	if !still(c) {
+	if !still() {
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.Spring) or animate the element's style with ui.Animate(…)
 		sx = root.Spring("crychic.magnet.x", tx, ui.SpringOptions{
 			Stiffness: orFloat(o.Stiffness, 260),
 			Damping:   orFloat(o.Damping, 14),
@@ -62,6 +67,7 @@ func Magnet(c *ui.Context, content func(), o MagnetOptions) ui.Element {
 		})
 	}
 	return root.Children(func() {
-		ui.Box(c).Translate(sx, sy).Children(content)
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+		ui.Box().Translate(sx, sy).Children(content)
 	})
 }

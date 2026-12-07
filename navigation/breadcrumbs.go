@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type BreadcrumbsOptions struct {
 }
 
 // Breadcrumbs is a path; its middle folds away.
-func Breadcrumbs(c *ui.Context, label string, path []string, chosen *int, o BreadcrumbsOptions) ui.Element {
+func Breadcrumbs(label string, path []string, chosen *int, o BreadcrumbsOptions) ui.Element {
+	c := ui.Current()
 	if o.Max == 0 {
 		o.Max = 4
 	}
@@ -28,7 +30,8 @@ func Breadcrumbs(c *ui.Context, label string, path []string, chosen *int, o Brea
 	}
 	def(&o.More, "More")
 	t := c.Theme()
-	root := ui.Row(c).AlignSelf(ui.Start).AlignItems(ui.Center).Gap(t.Space(1)).Role(ui.RoleGroup).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Gap(t.Space(1))).Role(ui.RoleGroup).Label(label)
 	pick := func(i int) {
 		*chosen = i
 		root.SetChanged()
@@ -42,15 +45,18 @@ func Breadcrumbs(c *ui.Context, label string, path []string, chosen *int, o Brea
 		}
 	}
 	root.Children(func() {
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for n, i := range shown {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
 			if n > 0 {
-				ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
+				ui.Icon(icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
 			}
 			if n == 1 && i > 1 {
-				more := kit.Press(ui.ButtonBase(c).Label(o.More).Tooltip(o.More).Padding(0, t.Space(1.5)).Radius(t.Radius))
-				more.Background(more.AnimateColor("bg", t.SurfaceHover.Alpha(unit(more.Hovered())), ui.Snappy)).Children(func() {
-					ui.Text(c, "…")
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				more := kit.Press(ui.ButtonBase().Label(o.More).Tooltip(o.More).Style(s.Padding(0, t.Space(1.5)), s.Radius(t.Radius)))
+				more.Background(more.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(more.Hovered())), ui.Snappy)).Children(func() {
+					ui.Text("…")
 				})
 				more.Menu(func(m *ui.Menu) {
 					for j := 1; j < i; j++ {
@@ -59,18 +65,19 @@ func Breadcrumbs(c *ui.Context, label string, path []string, chosen *int, o Brea
 						}
 					}
 				})
-				ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
+				ui.Icon(icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
 			}
 			if i == len(path)-1 {
-				ui.Text(c, path[i]).Bold().SingleLine().ContentTransition(ui.ContentTransition{})
+				ui.Text(path[i]).Style(s.FontWeight(s.Bold), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 				continue
 			}
-			b := kit.Press(ui.ButtonBase(c).Label(path[i]).Padding(0, t.Space(1)).Radius(t.Radius))
-			fg := t.TextMuted
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(path[i]).Style(s.Padding(0, t.Space(1)), s.Radius(t.Radius)))
+			fg := s.Palette.TextMuted
 			if b.Hovered() {
-				fg = t.Accent
+				fg = s.Palette.Accent
 			}
-			b.TextColor(b.AnimateColor("fg", fg, ui.Snappy)).Children(func() { ui.Text(c, path[i]).SingleLine() })
+			b.TextColor(b.AnimateColor("fg", fg, ui.Snappy)).Children(func() { ui.Text(path[i]).Style(s.SingleLine(true)) })
 			if b.Clicked() {
 				pick(i)
 			}

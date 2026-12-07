@@ -9,9 +9,10 @@ type EditableTitleOptions struct {
 }
 
 // EditableTitle is a heading-sized inline edit.
-func EditableTitle(c *ui.Context, value *string, o EditableTitleOptions) ui.Element {
+func EditableTitle(value *string, o EditableTitleOptions) ui.Element {
+	c := ui.Current()
 	if o.Placeholder == "" {
 		o.Placeholder = "Untitled"
 	}
-	return inlineEdit(c, value, c.Theme().Rem(1.5), true, o.Placeholder)
+	return inlineEdit(value, c.Theme().Rem(1.5), true, o.Placeholder)
 }

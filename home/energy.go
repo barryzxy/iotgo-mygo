@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type EnergyOptions struct {
 }
 
 // Energy charts energy use per period; hover reads a bar.
-func Energy(c *ui.Context, use []float64, o EnergyOptions) ui.Element {
+func Energy(use []float64, o EnergyOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Energy today")
 	def(&o.Unit, "kWh")
 	def(&o.Peak, "Peak %s")
@@ -38,32 +40,45 @@ func Energy(c *ui.Context, use []float64, o EnergyOptions) ui.Element {
 	top := math.Max(use[peak], 1e-9)
 	t := c.Theme()
 	kwh := func(v float64) string { return strconv.FormatFloat(v, 'f', 1, 64) }
-	root := card(c).Role(ui.RoleGroup)
+	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
-		kit.CardHead(c, "zap", o.Title, func() {
+		kit.CardHead("zap", o.Title, func() {
 			// A bounded chip: long labels truncate, the title keeps room.
-			ui.Row(c).MinWidth(0).MaxWidth(t.Space(40)).Padding(t.Space(0.25), t.Space(2)).Radius(999).Background(t.Warning.Alpha(0.12)).
+			// TODO(mygo 1.0): .MaxWidth(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Background(s.Palette.Warning.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.MinWidth(0), s.MaxWidth(t.Space(40)), s.Padding(t.Space(0.25), t.Space(2)), s.Radius(999), s.Background(s.Palette.Warning.Alpha(0.12))).
 				Children(func() {
-					ui.Text(c, fmt.Sprintf(o.Peak, o.Labels[peak])).FontSize(t.Rem(0.7)).Bold().TextColor(t.Warning).MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Textf(o.Peak, o.Labels[peak]).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Warning), s.MinWidth(0), s.SingleLine(true))
 				})
 		})
-		ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(t.Space(3)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(t.Space(3))).Children(func() {
 			hover := -1
-			chart := ui.Row(c).FillWidth().Height(t.Space(26)).Gap(t.Space(0.75)).AlignItems(ui.Stretch)
+			// TODO(mygo 1.0): .Height(t.Space(26)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Gap(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			chart := ui.Row().Style(s.Width(s.Fill), s.Height(t.Space(26)), s.Gap(t.Space(0.75)), s.Align(s.Stretch))
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 			grow := chart.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 			chart.Children(func() {
 				for i, v := range use {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(i)
-					col := ui.Box(c).Grow(1).Basis(0).MinWidth(0).FillHeight()
+					col := ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(s.Fill))
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					on := col.Hovered()
 					if on {
 						hover = i
 					}
+					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 					h := col.AnimateTo("h", float32(v/top), ui.Smooth)
-					base := t.Accent
+					base := s.Palette.Accent
 					if i == peak {
-						base = t.Warning
+						base = s.Palette.Warning
 					}
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					ink := col.AnimateColor("ink", base.Alpha(0.5+0.5*unit(on)), ui.Snappy)
 					col.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 						bh := max(t.Space(0.5), r.H*h*grow)
@@ -71,21 +86,24 @@ func Energy(c *ui.Context, use []float64, o EnergyOptions) ui.Element {
 					}))
 				}
 			})
-			ui.Row(c).FillWidth().Gap(t.Space(1)).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Children(func() {
 				for i, at := range [3]int{0, len(use) / 2, len(use) - 1} {
-					align := [3]ui.Align{ui.Start, ui.Center, ui.End}[i]
-					kit.Muted(c, o.Labels[at]).FontSize(t.Rem(0.62)).Grow(1).Basis(0).MinWidth(0).TextAlign(align).SingleLine()
+					align := [3]s.Alignment{s.Start, s.Center, s.End}[i]
+					kit.Muted(o.Labels[at]).FontSize(t.Rem(0.62)).Grow(1).Basis(0).MinWidth(0).TextAlign(align).SingleLine()
 				}
 			})
-			ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.End).Padding(t.Space(2), 0, 0, 0).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.End), s.Padding(t.Space(2), 0, 0, 0)).Children(func() {
 				value, note := total, o.Title
 				if hover >= 0 {
 					value, note = use[hover], o.Labels[hover]
 				}
-				kit.Numeric(c, kwh(value)).FontSize(t.Rem(1.4)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
-				kit.Muted(c, o.Unit).FontSize(t.Rem(0.74)).Shrink(0)
-				ui.Spacer(c)
-				kit.Muted(c, note).FontSize(t.Rem(0.74)).MinWidth(0).SingleLine().ContentTransition(ui.ContentTransition{})
+				kit.Numeric(kwh(value)).FontSize(t.Rem(1.4)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+				kit.Muted(o.Unit).FontSize(t.Rem(0.74)).Shrink(0)
+				ui.Spacer()
+				kit.Muted(note).FontSize(t.Rem(0.74)).MinWidth(0).SingleLine().ContentTransition(ui.ContentTransition{})
 			})
 		})
 	})

@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/i18n"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -25,7 +26,8 @@ type WorldClockOptions struct {
 }
 
 // WorldClock lists zones with their local times and offsets.
-func WorldClock(c *ui.Context, zones []Zone, o WorldClockOptions) ui.Element {
+func WorldClock(zones []Zone, o WorldClockOptions) ui.Element {
+	c := ui.Current()
 	if len(zones) == 0 {
 		panic("datetime: WorldClock needs zones")
 	}
@@ -39,9 +41,11 @@ func WorldClock(c *ui.Context, zones []Zone, o WorldClockOptions) ui.Element {
 	def(&o.Behind, "%s h behind")
 	t := c.Theme()
 	now := c.Now()
+	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 	c.After(time.Minute - time.Duration(now.Second())*time.Second - time.Duration(now.Nanosecond()))
 	_, here := now.Zone()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	return root.Children(func() {
 		for i, z := range zones {
 			at := now.In(z.Location)
@@ -57,14 +61,17 @@ func WorldClock(c *ui.Context, zones []Zone, o WorldClockOptions) ui.Element {
 			if at.Hour() >= 6 && at.Hour() < 18 {
 				sky = "sun"
 			}
-			row := ui.Row(c.Key(z.Name)).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2), 0)
-			kit.Arrive(row, ui.Pose{Y: t.Space(2), Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
-				ui.Icon(c, icon.Must(sky)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted).ContentTransition(ui.ContentTransition{})
-				ui.Column(c).Grow(1).Children(func() {
-					ui.Text(c, z.Name).FontWeight(500)
-					kit.Muted(c, offset)
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := ui.Row().Key(z.Name).Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), 0))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(row, s.Transform{Y: t.Space(2)}, time.Duration(i)*40*time.Millisecond).Children(func() {
+				ui.Icon(icon.Must(sky)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted)).ContentTransition(ui.ContentTransition{})
+				ui.Column().Style(s.Grow(1)).Children(func() {
+					ui.Text(z.Name).Style(s.FontWeight(500))
+					kit.Muted(offset)
 				})
-				kit.Numeric(c, i18n.FormatDate(locale(c), at, i18n.DateOptions{Skeleton: "jm"})).FontWeight(600)
+				kit.Numeric(i18n.FormatDate(locale(), at, i18n.DateOptions{Skeleton: "jm"})).FontWeight(600)
 			})
 		}
 	})

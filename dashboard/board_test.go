@@ -43,7 +43,7 @@ func exact(tt *ui.Tester, s string) bool { return slices.Contains(tt.Texts(), s)
 func TestRevenueKeepsPeriodAcrossReorder(t *testing.T) {
 	period, periods := "Week", []string{"Week", "Month", "Year"}
 	points := []Point{{Label: "Mon", Value: 100}, {Label: "Sun", Value: 150}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Revenue(c, points, "USD", &period, periods, RevenueOptions{}) }), 500, 500)
+	tt := ui.NewTester(padded(func() { Revenue(points, "USD", &period, periods, RevenueOptions{}) }), 500, 500)
 	settles(t, tt)
 	if !tt.HasText("USD 250.00") || !tt.HasText("+50.0%") {
 		t.Fatalf("total and change %q", tt.Texts())
@@ -64,15 +64,15 @@ func TestRevenueKeepsPeriodAcrossReorder(t *testing.T) {
 func TestRevenueRejectsBadPeriods(t *testing.T) {
 	points := []Point{{Label: "a", Value: 1}, {Label: "b", Value: 2}}
 	odd, same := "Day", "Week"
-	panicsWith(t, func(c *ui.Context) { Revenue(c, points, "USD", &odd, []string{"Week", "Month"}, RevenueOptions{}) })
-	panicsSaying(t, "Revenue name", func(c *ui.Context) { Revenue(c, points, "USD", &same, []string{"Week", "Week"}, RevenueOptions{}) })
+	panicsWith(t, func() { Revenue(points, "USD", &odd, []string{"Week", "Month"}, RevenueOptions{}) })
+	panicsSaying(t, "Revenue name", func() { Revenue(points, "USD", &same, []string{"Week", "Week"}, RevenueOptions{}) })
 }
 
 func TestRevenueChartMorphs(t *testing.T) {
 	period := "Week"
 	sets := map[string][]Point{"Week": {{Label: "a", Value: 1}, {Label: "b", Value: 3}}, "Year": {{Label: "a", Value: 3}, {Label: "b", Value: 1}}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Revenue(c, sets[period], "USD", &period, []string{"Week", "Year"}, RevenueOptions{})
+	tt := ui.NewTester(padded(func() {
+		Revenue(sets[period], "USD", &period, []string{"Week", "Year"}, RevenueOptions{})
 	}), 500, 500)
 	settles(t, tt)
 	top, axis := rectOf(t, tt, "USD 4.00"), rectOf(t, tt, "a")
@@ -95,7 +95,7 @@ func TestRevenueChartMorphs(t *testing.T) {
 
 func TestUsersHoverShowsDay(t *testing.T) {
 	points := []Point{{Label: "Mon", Value: 1200}, {Label: "Tue", Value: 3400}, {Label: "Wed", Value: 2000}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Users(c, points, UsersOptions{}) }), 500, 500)
+	tt := ui.NewTester(padded(func() { Users(points, UsersOptions{}) }), 500, 500)
 	settles(t, tt)
 	if !tt.HasText("2,000") || !tt.HasText("-41.2%") {
 		t.Fatalf("latest %q", tt.Texts())
@@ -109,7 +109,7 @@ func TestUsersHoverShowsDay(t *testing.T) {
 
 func TestUptimeHoverNamesDay(t *testing.T) {
 	days := []UptimeDay{{Label: "Mon"}, {Label: "Tue", Status: Down}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Uptime(c, days, UptimeOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { Uptime(days, UptimeOptions{}) }), 500, 300)
 	settles(t, tt)
 	end := rectOf(t, tt, "Tue")
 	hover(t, tt, end.X+end.W-4, end.Y-20)
@@ -120,7 +120,7 @@ func TestUptimeHoverNamesDay(t *testing.T) {
 
 func TestCohortHoverReadsCell(t *testing.T) {
 	rows := []CohortRow{{Label: "Aug 4", Size: 1204, Values: []float64{1, 0.62}}, {Label: "Aug 11", Size: 90, Values: []float64{1}}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Cohort(c, rows, CohortOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { Cohort(rows, CohortOptions{}) }), 500, 400)
 	settles(t, tt)
 	if !tt.HasText("1,204 users") {
 		t.Fatalf("sizes %q", tt.Texts())
@@ -130,7 +130,7 @@ func TestCohortHoverReadsCell(t *testing.T) {
 	if !tt.HasText("Aug 4 · Week 1 · 62%") {
 		t.Errorf("readout %q", tt.Texts())
 	}
-	panicsWith(t, func(c *ui.Context) { Cohort(c, []CohortRow{{Label: "a", Values: []float64{1.2}}}, CohortOptions{}) })
+	panicsWith(t, func() { Cohort([]CohortRow{{Label: "a", Values: []float64{1.2}}}, CohortOptions{}) })
 }
 
 func TestStatusGridSummary(t *testing.T) {
@@ -139,13 +139,13 @@ func TestStatusGridSummary(t *testing.T) {
 		"1 issue":                 {{Name: "API", Status: Degraded}, {Name: "Web"}},
 		"2 issues":                {{Name: "API", Status: Down}, {Name: "Web", Status: Degraded}},
 	} {
-		tt := ui.NewTester(padded(func(c *ui.Context) { StatusGrid(c, services, StatusGridOptions{}) }), 500, 400)
+		tt := ui.NewTester(padded(func() { StatusGrid(services, StatusGridOptions{}) }), 500, 400)
 		tt.Frame()
 		if !exact(tt, want) {
 			t.Errorf("want %q in %q", want, tt.Texts())
 		}
 	}
-	panicsWith(t, func(c *ui.Context) { StatusGrid(c, []Service{{Name: "API"}, {Name: "API"}}, StatusGridOptions{}) })
+	panicsWith(t, func() { StatusGrid([]Service{{Name: "API"}, {Name: "API"}}, StatusGridOptions{}) })
 }
 
 func TestSLABudget(t *testing.T) {
@@ -158,7 +158,7 @@ func TestSLABudget(t *testing.T) {
 		{100, 100, []string{"Met", "100% of error budget left"}},
 		{99.99, 100, []string{"Missed", "0% of error budget left"}},
 	} {
-		tt := ui.NewTester(padded(func(c *ui.Context) { SLA(c, tc.actual, tc.target, SLAOptions{}) }), 500, 300)
+		tt := ui.NewTester(padded(func() { SLA(tc.actual, tc.target, SLAOptions{}) }), 500, 300)
 		settles(t, tt)
 		for _, w := range tc.want {
 			if !tt.HasText(w) {
@@ -169,25 +169,25 @@ func TestSLABudget(t *testing.T) {
 }
 
 func TestRankedListsValidate(t *testing.T) {
-	panicsSaying(t, "sorted", func(c *ui.Context) {
-		Leaders(c, []Leader{{Name: "A", Score: 1}, {Name: "B", Score: 2}}, LeadersOptions{})
+	panicsSaying(t, "sorted", func() {
+		Leaders([]Leader{{Name: "A", Score: 1}, {Name: "B", Score: 2}}, LeadersOptions{})
 	})
-	panicsWith(t, func(c *ui.Context) {
-		Leaders(c, []Leader{{Name: "A", Score: 2}, {Name: "A", Score: 1}}, LeadersOptions{})
+	panicsWith(t, func() {
+		Leaders([]Leader{{Name: "A", Score: 2}, {Name: "A", Score: 1}}, LeadersOptions{})
 	})
-	panicsWith(t, func(c *ui.Context) {
-		Conversion(c, []FunnelStage{{Label: "a", Count: 10}, {Label: "b", Count: 20}}, ConversionOptions{})
+	panicsWith(t, func() {
+		Conversion([]FunnelStage{{Label: "a", Count: 10}, {Label: "b", Count: 20}}, ConversionOptions{})
 	})
-	panicsWith(t, func(c *ui.Context) {
-		Traffic(c, []Share{{Name: "a", Share: 0.7}, {Name: "b", Share: 0.4}}, TrafficOptions{})
+	panicsWith(t, func() {
+		Traffic([]Share{{Name: "a", Share: 0.7}, {Name: "b", Share: 0.4}}, TrafficOptions{})
 	})
-	panicsWith(t, func(c *ui.Context) { KPIGrid(c, []KPI{{Label: "a", Value: "1"}, {Label: "a", Value: "2"}}) })
-	panicsWith(t, func(c *ui.Context) { TopPages(c, []PageView{{Path: "/a"}, {Path: "/a"}}, TopPagesOptions{}) })
+	panicsWith(t, func() { KPIGrid([]KPI{{Label: "a", Value: "1"}, {Label: "a", Value: "2"}}) })
+	panicsWith(t, func() { TopPages([]PageView{{Path: "/a"}, {Path: "/a"}}, TopPagesOptions{}) })
 }
 
 func TestActivityFeedEmptyAndArrival(t *testing.T) {
 	var events []Activity
-	tt := ui.NewTester(padded(func(c *ui.Context) { ActivityFeed(c, events, ActivityFeedOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { ActivityFeed(events, ActivityFeedOptions{}) }), 500, 400)
 	settles(t, tt)
 	if !tt.HasText("No activity yet") {
 		t.Fatalf("empty %q", tt.Texts())
@@ -201,9 +201,9 @@ func TestActivityFeedEmptyAndArrival(t *testing.T) {
 
 func TestGoalsMetAndIncidentResolved(t *testing.T) {
 	goals := []Goal{{Quarter: "Q1", Current: 1240, Target: 1200}, {Quarter: "Q2", Current: 300, Target: 1200}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		GoalProgress(c, goals, GoalProgressOptions{})
-		Incident(c, "Checkout errors", []IncidentEvent{{Stage: "Resolved", Text: "Fixed.", Time: "10:21"}}, IncidentOptions{Resolved: true})
+	tt := ui.NewTester(padded(func() {
+		GoalProgress(goals, GoalProgressOptions{})
+		Incident("Checkout errors", []IncidentEvent{{Stage: "Resolved", Text: "Fixed.", Time: "10:21"}}, IncidentOptions{Resolved: true})
 	}), 500, 600)
 	settles(t, tt)
 	for _, w := range []string{"1 of 2 met", "1,240 of 1,200", "103%", "Resolved", "Fixed."} {

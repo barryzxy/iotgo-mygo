@@ -5,39 +5,47 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // SidebarLayout puts a side column by main; side springs open.
-func SidebarLayout(c *ui.Context, open *bool, side, main func()) ui.Element {
+func SidebarLayout(open *bool, side, main func()) ui.Element {
+	c := ui.Current()
 	if open == nil {
 		panic("layout: SidebarLayout needs open")
 	}
 	t := c.Theme()
-	root := ui.Row(c).Fill().AlignItems(ui.Stretch)
+	root := ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Stretch))
 	return root.Children(func() {
-		col := ui.Column(c).ClipX().Background(t.Surface)
+		col := ui.Column().Style(s.Overflow(s.ClipX), s.Background(s.Palette.Surface))
 		w := float32(0)
 		if *open {
 			w = t.Rem(16)
 		}
+		// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		col.Width(col.AnimateTo("w", w, ui.Snappy)).Children(func() {
-			ui.Column(c).Width(t.Rem(16)).Grow(1).Padding(theme.InsetCard.Pad(c)).Gap(t.Space(1)).Children(side)
+			// TODO(mygo 1.0): .Width(t.Rem(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Width(t.Rem(16)), s.Grow(1), s.Padding(theme.InsetCard.Pad()), s.Gap(t.Space(1))).Children(side)
 		})
-		ui.Column(c).Grow(1).Basis(0).Children(func() {
+		ui.Column().Style(s.Grow(1), s.Basis(0)).Children(func() {
 			glyph := "panel-left-open"
 			if *open {
 				glyph = "panel-left-close"
 			}
-			b := ui.Button(c, "").Label("Toggle sidebar").Margin(t.Space(2)).Children(func() {
-				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+			// TODO(mygo 1.0): .Margin(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := ui.Button("").Label("Toggle sidebar").Style(s.Margin(t.Space(2))).Children(func() {
+				ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 			})
 			if kit.Clicked(kit.Press(b), sound.Toggle) {
 				*open = !*open
 				root.SetChanged()
 				kit.Log("SidebarLayout", "toggled", "open", *open)
 			}
-			ui.Column(c).Grow(1).Children(main)
+			ui.Column().Style(s.Grow(1)).Children(main)
 		})
 	})
 }

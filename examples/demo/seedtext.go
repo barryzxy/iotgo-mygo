@@ -12,6 +12,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/typography"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -473,7 +474,7 @@ func (s *seeder) slot(t reflect.Type, a at) (reflect.Value, bool) {
 			return outs
 		}
 		if i := argIndex(args); i >= 0 {
-			ui.Text(c, fmt.Sprintf("%s 第 %d 项", words[i%len(words)], i+1)).SingleLine()
+			ui.Text(c, fmt.Sprintf("%s 第 %d 项", words[i%len(words)], i+1)).Style(style.SingleLine(true))
 			return nil
 		}
 		typography.Caption(c, "插槽内容").TextColor(c.Theme().TextMuted)

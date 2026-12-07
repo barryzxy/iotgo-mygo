@@ -3,20 +3,29 @@ package color
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // AlphaSlider sets a color's opacity over a checkered track.
-func AlphaSlider(c *ui.Context, label string, value *ui.Color) ui.Element {
+func AlphaSlider(label string, value *style.Color) ui.Element {
+	c := ui.Current()
 	if label == "" || value == nil {
 		panic("color: AlphaSlider needs a label and a color")
 	}
 	t := c.Theme()
 	pad, track := t.Space(3), t.Space(3)
 	a := float64(value.A) / 255
-	s := ui.SliderBase(c, &a, 0, 1).Step(0.01).Label(label).Width(t.Space(64)).Height(t.Space(6)).PaddingX(pad)
+	// TODO(mygo 1.0): ui.SliderBase takes a signal in 1.0, not a pointer: keep a in a *ui.Signal and pass it
+	// TODO(mygo 1.0): .Width(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Height(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .PaddingX(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingX(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	s := ui.SliderBase(&a, 0, 1, ui.SliderOptions{Step: 0.01}).Label(label).Style(style.Width(t.Space(64)), style.Height(t.Space(6)), style.Padding(0, pad, 0, pad))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	step := ui.Local(s, "step", func() int { return int(value.A) / 13 })
+	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 	_, _, held := s.Dragged()
+	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 	if s.Changed() {
 		value.A = uint8(a*255 + 0.5)
 		if n := int(value.A) / 13; !held || n != *step {
@@ -26,6 +35,7 @@ func AlphaSlider(c *ui.Context, label string, value *ui.Color) ui.Element {
 		}
 	}
 	rtl := c.Direction() == ui.RightToLeft
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	shown := s.AnimateTo("a", float32(a), ui.Snappy)
 	opaque := *value
 	opaque.A = 255
@@ -45,7 +55,7 @@ func AlphaSlider(c *ui.Context, label string, value *ui.Color) ui.Element {
 			x = bar.X + bar.W*(1-shown)
 		}
 		var k ui.Path
-		p.FillPath(k.Circle(x, r.Y+r.H/2, (r.H/2-1)*(0.85+0.15*grip)), t.Background)
-		p.StrokePath(&k, 1, t.Border)
+		p.FillPath(k.Circle(x, r.Y+r.H/2, (r.H/2-1)*(0.85+0.15*grip)), style.Palette.Background)
+		p.StrokePath(&k, 1, style.Palette.Border)
 	})
 }

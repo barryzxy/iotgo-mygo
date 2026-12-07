@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,8 +16,10 @@ type MatrixOptions struct {
 	Mark string
 }
 
+// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 // Matrix marks row and column pairs with checks.
-func Matrix(c *ui.Context, label string, rows, cols []string, marks *ui.Selection[[2]int], o MatrixOptions) ui.Element {
+func Matrix(label string, rows, cols []string, marks *ui.Selection[[2]int], o MatrixOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(rows) == 0 || len(cols) == 0 || marks == nil {
 		panic(fmt.Sprintf("data: Matrix %q needs rows, columns and marks", label))
 	}
@@ -25,24 +28,30 @@ func Matrix(c *ui.Context, label string, rows, cols []string, marks *ui.Selectio
 	def(&o.Mark, "%s, %s")
 	t := c.Theme()
 	w := t.Space(28)
-	root := frame(c, label)
+	root := frame(label)
 	return root.Children(func() {
-		ui.Row(c).FillWidth().Background(t.Surface).Padding(theme.InsetRow.Pad(c)).Children(func() {
-			ui.Box(c).Width(w).Shrink(0)
+		// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Background(s.Palette.Surface), s.Padding(theme.InsetRow.Pad())).Children(func() {
+			// TODO(mygo 1.0): .Width(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Style(s.Width(w), s.NoShrink(true))
 			for i, col := range cols {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				kit.Muted(c, col).Bold().FontSize(t.Rem(0.8)).Grow(1).Basis(0).TextAlign(ui.Center).SingleLine()
+				kit.Muted(col).Bold().FontSize(t.Rem(0.8)).Grow(1).Basis(0).TextAlign(s.Center).SingleLine()
 			}
 		})
 		for r, name := range rows {
 			c.Key(name)
-			hovered(c, false).FillWidth().Padding(theme.InsetRow.Pad(c)).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, name).Width(w).Shrink(0).SingleLine()
+			// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			hovered(false).Style(s.Width(s.Fill), s.Padding(theme.InsetRow.Pad()), s.Align(s.Center)).Children(func() {
+				// TODO(mygo 1.0): .Width(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(name).Style(s.Width(w), s.NoShrink(true), s.SingleLine(true))
 				for i, col := range cols {
 					c.Key(i)
-					ui.Row(c).Grow(1).Basis(0).Justify(ui.Center).Children(func() {
+					ui.Row().Style(s.Grow(1), s.Basis(0), s.Justify(s.Center)).Children(func() {
 						on := marks.Has([2]int{r, i})
-						if checkbox(c, fmt.Sprintf(o.Mark, name, col), &on, false).Changed() {
+						// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+						if checkbox(fmt.Sprintf(o.Mark, name, col), &on, false).Changed() {
 							toggle(marks, [2]int{r, i})
 							root.SetChanged()
 							sound.Play(sound.Toggle)

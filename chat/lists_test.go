@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,7 @@ func sample() []Message {
 
 func TestMessageList(t *testing.T) {
 	list := sample()
-	tt := ui.NewTester(padded(func(c *ui.Context) { MessageList(c, "Chat", list, MessageListOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { MessageList("Chat", list, MessageListOptions{}) }), 500, 400)
 	settles(t, tt, "list")
 	if n := count(tt, "Ana"); n != 1 {
 		t.Errorf("sender shown %d times, want once per group", n)
@@ -43,12 +44,12 @@ func TestMessageList(t *testing.T) {
 	tt.Frame()
 	settles(t, tt, "list")
 	cues(t, quiet)
-	panics(t, "no label", func() { render(func(c *ui.Context) { MessageList(c, "", list, MessageListOptions{}) }) })
+	panics(t, "no label", func() { render(func() { MessageList("", list, MessageListOptions{}) }) })
 	panics(t, "bad message", func() {
-		render(func(c *ui.Context) { MessageList(c, "x", []Message{{Sender: "a"}}, MessageListOptions{}) })
+		render(func() { MessageList("x", []Message{{Sender: "a"}}, MessageListOptions{}) })
 	})
 	panics(t, "negative height", func() {
-		render(func(c *ui.Context) { MessageList(c, "x", list, MessageListOptions{Height: -1}) })
+		render(func() { MessageList("x", list, MessageListOptions{Height: -1}) })
 	})
 }
 
@@ -59,8 +60,9 @@ func TestConversationList(t *testing.T) {
 		{Name: "Team", Last: "Standup moved", At: now.Add(-2 * time.Hour), Avatar: red},
 	}
 	selected, changed := -1, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if ConversationList(c, "Chats", items, &selected).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ConversationList("Chats", items, &selected).Changed() {
 			changed++
 		}
 	}), 500, 400)
@@ -82,17 +84,17 @@ func TestConversationList(t *testing.T) {
 		t.Error("reselecting reported a change")
 	}
 	cues(t, before, sound.Select)
-	panics(t, "no items", func() { render(func(c *ui.Context) { ConversationList(c, "x", nil, &selected) }) })
+	panics(t, "no items", func() { render(func() { ConversationList("x", nil, &selected) }) })
 	panics(t, "no time", func() {
-		render(func(c *ui.Context) { ConversationList(c, "x", []Conversation{{Name: "a"}}, &selected) })
+		render(func() { ConversationList("x", []Conversation{{Name: "a"}}, &selected) })
 	})
 }
 
 func TestChatSearch(t *testing.T) {
 	list := sample()
 	query, jump, changed := "", -1, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, _ := ChatSearch(c, "Search", list, &query, &jump, ChatSearchOptions{})
+	tt := ui.NewTester(padded(func() {
+		root, _ := ChatSearch("Search", list, &query, &jump, ChatSearchOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -118,16 +120,17 @@ func TestChatSearch(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "nil jump", func() {
-		render(func(c *ui.Context) { ChatSearch(c, "x", list, &query, nil, ChatSearchOptions{}) })
+		render(func() { ChatSearch("x", list, &query, nil, ChatSearchOptions{}) })
 	})
 }
 
 func TestPinned(t *testing.T) {
 	clicked := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Pinned(c, "Ana", "Standup at 10", PinnedOptions{}).Clicked() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): this handler changes clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		Pinned("Ana", "Standup at 10", PinnedOptions{}).OnClick(func() {
 			clicked++
-		}
+		})
 	}), 500, 200)
 	tt.Frame()
 	if !tt.FramePending() {
@@ -140,15 +143,16 @@ func TestPinned(t *testing.T) {
 		t.Errorf("clicked %d", clicked)
 	}
 	cues(t, before, sound.Tap)
-	panics(t, "no text", func() { render(func(c *ui.Context) { Pinned(c, "a", "", PinnedOptions{}) }) })
+	panics(t, "no text", func() { render(func() { Pinned("a", "", PinnedOptions{}) }) })
 }
 
 func TestMessageMenu(t *testing.T) {
 	chosen, changed := -1, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root := MessageMenu(c, "Message", &chosen, MessageMenuOptions{}, func() {
-			shell(c, false).Children(func() { ui.Text(c, "Can you review the deck?") })
+	tt := ui.NewTester(padded(func() {
+		root := MessageMenu("Message", &chosen, MessageMenuOptions{}, func() {
+			shell(false).Children(func() { ui.Text("Can you review the deck?") })
 		})
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if root.Changed() {
 			changed++
 		}
@@ -174,12 +178,12 @@ func TestMessageMenu(t *testing.T) {
 		t.Error("menu stays after the pointer leaves")
 	}
 	panics(t, "nil content", func() {
-		render(func(c *ui.Context) { MessageMenu(c, "x", &chosen, MessageMenuOptions{}, nil) })
+		render(func() { MessageMenu("x", &chosen, MessageMenuOptions{}, nil) })
 	})
 	chosen = -1
-	short := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(150).Children(func() {
-			MessageMenu(c, "Short", &chosen, MessageMenuOptions{}, func() { ui.Text(c, "Hi") })
+	short := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(150)).Children(func() {
+			MessageMenu("Short", &chosen, MessageMenuOptions{}, func() { ui.Text("Hi") })
 		})
 	}, 500, 400)
 	short.Advance(2 * time.Second)

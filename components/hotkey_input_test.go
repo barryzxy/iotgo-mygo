@@ -10,8 +10,8 @@ import (
 // 录下一个组合键要说「写好了」，被冲突挡下的要说「不行」。
 func TestHotkeyInputRecordCues(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		HotkeyInput(c, &value, HotkeyInputOptions{Conflicts: []string{"mod+k"}})
+	tt := ui.NewTester(func() {
+		HotkeyInput(&value, HotkeyInputOptions{Conflicts: []string{"mod+k"}})
 	}, 320, 120)
 	tt.Frame()
 	if err := tt.Click("Press keys to record"); err != nil {
@@ -36,8 +36,8 @@ func TestHotkeyInputRecordCues(t *testing.T) {
 // 清空与恢复默认原先全程静音，值却确实变了。
 func TestHotkeyInputResetClearCues(t *testing.T) {
 	value := "mod+shift+k"
-	tt := ui.NewTester(func(c *ui.Context) {
-		HotkeyInput(c, &value, HotkeyInputOptions{ResetValue: "mod+k", AllowClear: true})
+	tt := ui.NewTester(func() {
+		HotkeyInput(&value, HotkeyInputOptions{ResetValue: "mod+k", AllowClear: true})
 	}, 320, 120)
 	tt.Frame()
 	before := baseline()

@@ -10,8 +10,9 @@ import (
 func TestTextField(t *testing.T) {
 	value, changed := "", 0
 	errorText := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		if TextField(c, "Email", &value, TextFieldOptions{Placeholder: "name@example.com", Help: "We never share it.", Error: errorText}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if TextField("Email", &value, TextFieldOptions{Placeholder: "name@example.com", Help: "We never share it.", Error: errorText}).Changed() {
 			changed++
 		}
 	}, 400, 240)
@@ -34,8 +35,8 @@ func TestTextArea(t *testing.T) {
 	value := ""
 	height := float32(0)
 	var bounds ui.Rect
-	tt := ui.NewTester(func(c *ui.Context) {
-		b := TextArea(c, &value, TextAreaOptions{Placeholder: "Notes"})
+	tt := ui.NewTester(func() {
+		b := TextArea(&value, TextAreaOptions{Placeholder: "Notes"})
 		height = b.LayoutBounds().H
 		bounds = b.LayoutBounds()
 	}, 400, 300)
@@ -57,8 +58,9 @@ func TestTextArea(t *testing.T) {
 func TestTextAreaBuffer(t *testing.T) {
 	buf, height, changed := ui.NewTextBuffer(""), float32(0), 0
 	var bounds ui.Rect
-	tt := ui.NewTester(func(c *ui.Context) {
-		b := TextArea(c, nil, TextAreaOptions{Buffer: buf, Placeholder: "Notes"})
+	tt := ui.NewTester(func() {
+		b := TextArea(nil, TextAreaOptions{Buffer: buf, Placeholder: "Notes"})
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if b.Changed() {
 			changed++
 		}
@@ -86,17 +88,18 @@ func TestTextAreaBuffer(t *testing.T) {
 func TestTextAreaTakesOneBinding(t *testing.T) {
 	panics(t, "TextArea both bindings", func() {
 		s, buf := "", ui.NewTextBuffer("")
-		ui.Render(func(c *ui.Context) { TextArea(c, &s, TextAreaOptions{Buffer: buf}) }, 10, 10, 1)
+		ui.Render(func() { TextArea(&s, TextAreaOptions{Buffer: buf}) }, 10, 10, 1)
 	})
 	panics(t, "TextArea no binding", func() {
-		ui.Render(func(c *ui.Context) { TextArea(c, nil, TextAreaOptions{}) }, 10, 10, 1)
+		ui.Render(func() { TextArea(nil, TextAreaOptions{}) }, 10, 10, 1)
 	})
 }
 
 func TestPasswordField(t *testing.T) {
 	value, changed := "", 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if PasswordField(c, "Password", &value, PasswordFieldOptions{Placeholder: "Password"}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if PasswordField("Password", &value, PasswordFieldOptions{Placeholder: "Password"}).Changed() {
 			changed++
 		}
 	}, 400, 240)
@@ -117,8 +120,9 @@ func TestPasswordField(t *testing.T) {
 
 func TestSearchInput(t *testing.T) {
 	value, changed := "", 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		root := SearchField(c, &value, SearchFieldOptions{})
+	tt := ui.NewTester(func() {
+		root := SearchField(&value, SearchFieldOptions{})
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if root.Changed() {
 			changed++
 		}
@@ -149,8 +153,9 @@ func TestSearchInput(t *testing.T) {
 
 func TestEmailField(t *testing.T) {
 	value, changed := "", 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if EmailField(c, "Email", &value, EmailFieldOptions{Placeholder: "Email"}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if EmailField("Email", &value, EmailFieldOptions{Placeholder: "Email"}).Changed() {
 			changed++
 		}
 	}, 400, 240)
@@ -167,8 +172,8 @@ func TestEmailField(t *testing.T) {
 
 func TestURLField(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		URLField(c, "Site", &value, URLFieldOptions{Placeholder: "example.com"})
+	tt := ui.NewTester(func() {
+		URLField("Site", &value, URLFieldOptions{Placeholder: "example.com"})
 	}, 400, 240)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("%")
@@ -179,8 +184,8 @@ func TestURLField(t *testing.T) {
 
 func TestPhoneField(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		PhoneField(c, "Phone", &value, PhoneFieldOptions{Placeholder: "555"})
+	tt := ui.NewTester(func() {
+		PhoneField("Phone", &value, PhoneFieldOptions{Placeholder: "555"})
 	}, 400, 200)
 	r := find(t, tt, "Phone")
 	tt.ClickAt(r.X+40, r.Y+r.H+10)
@@ -192,7 +197,7 @@ func TestPhoneField(t *testing.T) {
 
 func TestNumberField(t *testing.T) {
 	value := 4.0
-	tt := ui.NewTester(func(c *ui.Context) { NumberField(c, "Copies", &value, NumberFieldOptions{}) }, 300, 200)
+	tt := ui.NewTester(func() { NumberField("Copies", &value, NumberFieldOptions{}) }, 300, 200)
 	before := baseline()
 	if err := tt.Click("Increase Copies"); err != nil {
 		t.Fatal(err)
@@ -205,7 +210,7 @@ func TestNumberField(t *testing.T) {
 
 func TestCurrencyField(t *testing.T) {
 	value := 1.234
-	tt := ui.NewTester(func(c *ui.Context) { CurrencyField(c, "Price", &value, CurrencyFieldOptions{}) }, 400, 200)
+	tt := ui.NewTester(func() { CurrencyField("Price", &value, CurrencyFieldOptions{}) }, 400, 200)
 	if err := tt.Click("Increase"); err != nil {
 		t.Fatal(err)
 	}
@@ -217,7 +222,7 @@ func TestCurrencyField(t *testing.T) {
 
 func TestPercentField(t *testing.T) {
 	value := 99.0
-	tt := ui.NewTester(func(c *ui.Context) { PercentField(c, "Progress", &value) }, 300, 200)
+	tt := ui.NewTester(func() { PercentField("Progress", &value) }, 300, 200)
 	tt.Key(0, ui.KeyTab)
 	tt.Key(0, ui.KeyUp)
 	tt.Key(0, ui.KeyUp)
@@ -229,8 +234,9 @@ func TestPercentField(t *testing.T) {
 func TestUnitField(t *testing.T) {
 	value, changed := 2.0, 0
 	unit := "kg"
-	tt := ui.NewTester(func(c *ui.Context) {
-		if UnitField(c, "Weight", &value, &unit, []string{"g", "kg"}, UnitFieldOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if UnitField("Weight", &value, &unit, []string{"g", "kg"}, UnitFieldOptions{}).Changed() {
 			changed++
 		}
 	}, 400, 200)

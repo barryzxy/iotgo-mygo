@@ -8,6 +8,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,8 @@ type Zone struct {
 type SprinklersOptions struct{ Title, Run, Stop, Length, Left string }
 
 // Sprinklers runs one zone with a countdown; cue Toggle.
-func Sprinklers(c *ui.Context, zones []Zone, running *string, o SprinklersOptions) ui.Element {
+func Sprinklers(zones []Zone, running *string, o SprinklersOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Sprinklers")
 	def(&o.Run, "Run %s")
 	def(&o.Stop, "Stop %s")
@@ -39,7 +41,8 @@ func Sprinklers(c *ui.Context, zones []Zone, running *string, o SprinklersOption
 	}
 	unique("Sprinklers", names)
 	t := c.Theme()
-	root := card(c).Role(ui.RoleList)
+	root := card().Role(ui.RoleList)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	ends := ui.Local(root, "ends", func() map[string]time.Time { return map[string]time.Time{} })
 	now := c.Now()
 	var left int64
@@ -53,31 +56,40 @@ func Sprinklers(c *ui.Context, zones []Zone, running *string, o SprinklersOption
 			end = now.Add(time.Duration(z.Minutes) * time.Minute)
 			*ends = map[string]time.Time{z.Name: end}
 		}
-		if left = countdown(c, end); left == 0 {
+		if left = countdown(end); left == 0 {
 			*running, *ends = "", map[string]time.Time{}
 			root.SetChanged()
 			kit.Log("Sprinklers", "finished", "zone", slices.Index(names, z.Name))
 		}
 	}
 	root.Children(func() {
-		kit.CardHead(c, "sprout", o.Title, nil)
-		list := ui.Column(c).FillWidth().Padding(t.Space(1.5), 0)
+		kit.CardHead("sprout", o.Title, nil)
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1.5), 0))
 		list.Children(func() {
 			for i, z := range zones {
 				on := z.Name == *running
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(strconv.Quote(z.Name))
-				row := ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(2.5), t.Space(3)).Role(ui.RoleListItem)
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(2.5), t.Space(3))).Role(ui.RoleListItem)
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				row.Background(row.AnimateColor("bg", t.Background.Mix(t.Accent, 0.06*unit(on)), ui.Snappy))
-				kit.Stagger(c, list, row, i).Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-						tile(c, "droplets", t.Accent, t.Space(9), on)
-						ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.25)).Children(func() {
-							ui.Text(c, z.Name).FontSize(t.Rem(0.84)).Bold().FillWidth().MinWidth(0).SingleLine()
+				kit.Stagger(list, row, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+						tile("droplets", s.Palette.Accent, t.Space(9), on)
+						// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.25))).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(z.Name).Style(s.FontSize(t.Rem(0.84)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 							meta := fmt.Sprintf(o.Length, z.Minutes)
 							if on {
 								meta = fmt.Sprintf(o.Left, fmt.Sprintf("%d:%02d", left/60, left%60))
 							}
-							kit.Numeric(c, meta).FontSize(t.Rem(0.72)).TextColor(t.TextMuted.Mix(t.Accent, unit(on))).FillWidth().MinWidth(0).
+							kit.Numeric(meta).FontSize(t.Rem(0.72)).TextColor(t.TextMuted.Mix(t.Accent, unit(on))).FillWidth().MinWidth(0).
 								SingleLine().ContentTransition(ui.ContentTransition{Numeric: true})
 						})
 						label, mark := o.Run, "play"
@@ -85,13 +97,15 @@ func Sprinklers(c *ui.Context, zones []Zone, running *string, o SprinklersOption
 							label, mark = o.Stop, "square"
 						}
 						c.Key("act")
-						b := kit.Press(ui.ButtonBase(c).Label(fmt.Sprintf(label, z.Name)).Shrink(0).Padding(t.Space(1.5), t.Space(3)).Radius(999).
-							Border(1, t.Border))
+						// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(label, z.Name)).Style(s.NoShrink(true), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.
+							Border)))
 						b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy))
 						b.TextColor(b.AnimateColor("ink", t.Text.Mix(t.AccentText, unit(on)), ui.Snappy))
 						b.Children(func() {
 							c.Key(mark)
-							kit.Arrive(glyph(c, mark, 14), ui.Pose{Scale: 0.6, Fade: 1}, 0)
+							// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+							kit.Arrive(glyph(mark, 14), s.Transform{Scale: 0.6}, 0)
 						})
 						if b.Clicked() {
 							if on {
@@ -108,7 +122,7 @@ func Sprinklers(c *ui.Context, zones []Zone, running *string, o SprinklersOption
 					if on {
 						c.Key("bar")
 						share := float32(left) / float32(z.Minutes*60)
-						meter(c, share, t.Accent)
+						meter(share, s.Palette.Accent)
 					}
 				})
 			}

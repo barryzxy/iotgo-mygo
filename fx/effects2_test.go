@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -94,7 +95,7 @@ func TestWaterRipple(t *testing.T) { tapped(t, WaterRipple, sound.Drop, 300*time
 
 func TestCaretBlinks(t *testing.T) {
 	th := ui.LightTheme()
-	tt := ui.NewTester(func(c *ui.Context) { ui.Column(c).Padding(10).Children(func() { Caret(c) }) }, 60, 60)
+	tt := ui.NewTester(func() { ui.Column().Style(s.Padding(10)).Children(func() { Caret() }) }, 60, 60)
 	if !near(tt.Image().RGBAAt(11, 20), th.Accent) {
 		t.Fatalf("caret %v not shown", tt.Image().RGBAAt(11, 20))
 	}
@@ -109,7 +110,7 @@ func TestCaretBlinks(t *testing.T) {
 }
 
 func TestFlickerDims(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Flicker(c, "OPEN LATE") }, 300, 60)
+	tt := ui.NewTester(func() { Flicker("OPEN LATE") }, 300, 60)
 	r := find(t, tt, "OPEN LATE")
 	bg := ui.LightTheme().Background
 	full := weight(tt, r, bg)
@@ -122,7 +123,7 @@ func TestFlickerDims(t *testing.T) {
 		t.Error("did not relight")
 	}
 	holds(t, tt, "Flicker")
-	panics(t, "empty text", func() { render(func(c *ui.Context) { Flicker(c, "") }) })
+	panics(t, "empty text", func() { render(func() { Flicker("") }) })
 }
 
 func TestFrostedBlursWhatIsBehind(t *testing.T) {
@@ -131,11 +132,11 @@ func TestFrostedBlursWhatIsBehind(t *testing.T) {
 			p.Fill(ui.Rect{X: r.X + x, Y: r.Y, W: 4, H: r.H}, ui.LightTheme().Danger, 0)
 		}
 	}
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Grid(c).Columns(1).Size(300, 160).Children(func() {
-			ui.Box(c).ColumnStart(1).RowStart(1).Draw(stripes)
-			ui.Box(c).ColumnStart(1).RowStart(1).Padding(40).Children(func() {
-				Frosted(c, func() { ui.Box(c).Size(120, 40).Label("pane") })
+	tt := ui.NewTester(func() {
+		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1)))).Size(300, 160).Children(func() {
+			ui.Box().Style(s.ColumnStart(1), s.RowStart(1)).Draw(stripes)
+			ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.Padding(40)).Children(func() {
+				Frosted(func() { ui.Box().Size(120, 40).Label("pane") })
 			})
 		})
 	}, 300, 160)
@@ -151,5 +152,5 @@ func TestFrostedBlursWhatIsBehind(t *testing.T) {
 	if in*4 > out {
 		t.Errorf("stripe contrast %d under the pane, %d outside", in, out)
 	}
-	panics(t, "nil content", func() { render(func(c *ui.Context) { Frosted(c, nil) }) })
+	panics(t, "nil content", func() { render(func() { Frosted(nil) }) })
 }

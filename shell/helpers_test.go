@@ -36,10 +36,10 @@ func (w *fakeWindow) Title() string {
 
 func fixture(o SidebarOptions) (*Frame, *fakeWindow) {
 	if o.Side == nil {
-		o.Side = func(c *ui.Context) { ui.Text(c, "Navigation") }
+		o.Side = func() { ui.Text("Navigation") }
 	}
 	if o.Content == nil {
-		o.Content = func(c *ui.Context) { ui.Text(c, "Document") }
+		o.Content = func() { ui.Text("Document") }
 	}
 	f := newFrame(o)
 	w := &fakeWindow{}

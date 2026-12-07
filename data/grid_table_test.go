@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -33,8 +34,9 @@ func TestGridTableWeighsByColumnID(t *testing.T) {
 	}
 	files := [][]string{{"alpha", "3"}, {"beta", "1"}, {"gamma", "2"}}
 	sort, sorted, changed := ui.SortOrder{}, 0, 0
+	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.ListState{Sort: &sort}
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		rows := slices.Clone(files)
 		slices.SortStableFunc(rows, func(a, b []string) int {
 			n := 0
@@ -49,8 +51,10 @@ func TestGridTableWeighsByColumnID(t *testing.T) {
 			}
 			return n
 		})
-		if GridTable(c, "Files", &list, cols, len(rows), func(r, col int) {
-			ui.Text(c, rows[r][col])
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if GridTable("Files", &list, cols, len(rows), func(r, col int) {
+			ui.Text(rows[r][col])
 		}, GridTableOptions{Sorted: func() { sorted++ }}).Changed() {
 			changed++
 		}
@@ -114,9 +118,10 @@ func TestGridTableWeighsByColumnID(t *testing.T) {
 func TestGridTableSortable(t *testing.T) {
 	cols := []ui.TableColumn{{Title: "Name", ID: "name", Sortable: true}, {Title: "Note", ID: "note"}}
 	sort := ui.SortOrder{}
+	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.ListState{Sort: &sort}
-	tt := ui.NewTester(func(c *ui.Context) {
-		GridTable(c, "Files", &list, cols, 1, func(r, col int) { ui.Text(c, "Ada") }, GridTableOptions{})
+	tt := ui.NewTester(func() {
+		GridTable("Files", &list, cols, 1, func(r, col int) { ui.Text("Ada") }, GridTableOptions{})
 	}, 500, 300)
 	settles(t, tt, "rows")
 	if a, ok := tt.AccessByRole(ui.RoleColumnHeader, "Note"); !ok || a.Sort != ui.SortNone {
@@ -133,8 +138,8 @@ func TestGridTableSortable(t *testing.T) {
 // be measured and scrolled in, and is named by the label the app gives it.
 func TestGridTableFrame(t *testing.T) {
 	cols := []ui.TableColumn{{Title: "Name", ID: "name"}}
-	tt := ui.NewTester(func(c *ui.Context) {
-		GridTable(c, "Files", nil, cols, 0, func(int, int) {}, GridTableOptions{})
+	tt := ui.NewTester(func() {
+		GridTable("Files", nil, cols, 0, func(int, int) {}, GridTableOptions{})
 	}, 400, 200)
 	settles(t, tt, "empty")
 	if !tt.HasText("No rows") {
@@ -148,18 +153,19 @@ func TestGridTableFrame(t *testing.T) {
 	}
 	// The room a table is given is its own: rows scroll inside it instead of
 	// pushing the toolbar off the page.
+	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.ListState{}
 	rows := make([][]string, 500)
 	for i := range rows {
 		rows[i] = []string{strconv.Itoa(i)}
 	}
-	filled := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Fill().Children(func() {
+	filled := ui.NewTester(func() {
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
 			// A toolbar above: the table gets the room left, which is the
 			// only box its rows can scroll in.
-			ui.Text(c, "Toolbar").Shrink(0)
-			GridTable(c, "Rows", &list, cols, len(rows), func(r, col int) {
-				ui.Text(c, rows[r][col])
+			ui.Text("Toolbar").Style(style.NoShrink(true))
+			GridTable("Rows", &list, cols, len(rows), func(r, col int) {
+				ui.Text(rows[r][col])
 			}, GridTableOptions{Fill: true})
 		})
 	}, 400, 300)
@@ -173,11 +179,11 @@ func TestGridTableFrame(t *testing.T) {
 	// Two rows are no tall table, but the room it was offered is its own:
 	// the frame ends where the page does, rather than under the last row.
 	short := ui.ListState{}
-	room := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Fill().Children(func() {
-			ui.Text(c, "Toolbar").Shrink(0)
-			GridTable(c, "Few", &short, cols, 2, func(r, col int) {
-				ui.Text(c, rows[r][col])
+	room := ui.NewTester(func() {
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
+			ui.Text("Toolbar").Style(style.NoShrink(true))
+			GridTable("Few", &short, cols, 2, func(r, col int) {
+				ui.Text(rows[r][col])
 			}, GridTableOptions{Fill: true})
 		})
 	}, 400, 300)
@@ -186,8 +192,8 @@ func TestGridTableFrame(t *testing.T) {
 		t.Errorf("the framed table took %v DIP of the room it was offered, ok %v", a.Bounds.H, ok)
 	}
 	panics(t, "no columns", func() {
-		render(func(c *ui.Context) {
-			GridTable(c, "x", nil, nil, 0, func(int, int) {}, GridTableOptions{})
+		render(func() {
+			GridTable("x", nil, nil, 0, func(int, int) {}, GridTableOptions{})
 		})
 	})
 	// Two columns sharing an ID would share the width, the place and the order
@@ -196,8 +202,8 @@ func TestGridTableFrame(t *testing.T) {
 	// component names the columns' IDs first.
 	twins := []ui.TableColumn{{Title: "A"}, {Title: "B", ID: "A"}}
 	if got := caught(func() {
-		render(func(c *ui.Context) {
-			GridTable(c, "x", nil, twins, 0, func(int, int) {}, GridTableOptions{})
+		render(func() {
+			GridTable("x", nil, twins, 0, func(int, int) {}, GridTableOptions{})
 		})
 	}); !strings.Contains(got, "by ID") {
 		t.Errorf("twin columns: %q, want the complaint about their ID", got)
@@ -210,12 +216,13 @@ func TestGridTablePicks(t *testing.T) {
 	cols := []ui.TableColumn{{Title: "Name", ID: "name"}, {Title: "Size", ID: "size", Width: 60}}
 	files := [][]string{{"alpha", "3"}, {"beta", "1"}, {"gamma", "2"}}
 	choice, picked, submitted := -1, 0, 0
+	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 	list := ui.ListState{Selected: &choice}
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		list.Label = func(i int) string { return files[i][0] }
-		ui.Column(c).Fill().Children(func() {
-			GridTable(c, "Files", &list, cols, len(files), func(r, col int) {
-				ui.Text(c, files[r][col])
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
+			GridTable("Files", &list, cols, len(files), func(r, col int) {
+				ui.Text(files[r][col])
 			}, GridTableOptions{Fill: true, Picked: func(int) { picked++ },
 				Submitted: func(int) { submitted++ }})
 		})

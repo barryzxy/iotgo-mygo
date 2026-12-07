@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,7 +30,8 @@ type ServiceMapOptions struct {
 }
 
 // ServiceMap draws services by call depth; picks one; cue Select.
-func ServiceMap(c *ui.Context, services []Service, calls []Call, selected *string, o ServiceMapOptions) ui.Element {
+func ServiceMap(services []Service, calls []Call, selected *string, o ServiceMapOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Service map")
 	if len(services) == 0 || selected == nil {
 		panic(fmt.Sprintf("devtools: ServiceMap %q needs services and a selection", o.Title))
@@ -71,12 +73,12 @@ func ServiceMap(c *ui.Context, services []Service, calls []Call, selected *strin
 	}
 	t := c.Theme()
 	nodeH, rowGap, colGap, pad := t.Space(10), t.Space(3), t.Space(6), t.Space(3)
-	root := card(c).Role(ui.RoleGroup)
+	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
-		kit.CardHead(c, "radar", o.Title, func() { kit.Chip(c, fmt.Sprint(len(services)), t.Accent) })
-		view := ui.ScrollHorizontal(c).FillWidth()
+		kit.CardHead("radar", o.Title, func() { kit.Chip(fmt.Sprint(len(services)), style.Palette.Accent) })
+		view := ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Width(style.Fill))
 		seen := view.LayoutBounds().W
-		kit.Settle(c, view, []float32{seen}, func() []float32 { return []float32{view.LayoutBounds().W} })
+		kit.Settle(view, []float32{seen}, func() []float32 { return []float32{view.LayoutBounds().W} })
 		view.Children(func() {
 			w := max(seen, 2*pad+float32(cols)*t.Space(18)+float32(cols-1)*colGap)
 			nodeW := min(t.Space(32), (w-2*pad-float32(cols-1)*colGap)/float32(cols))
@@ -87,19 +89,22 @@ func ServiceMap(c *ui.Context, services []Service, calls []Call, selected *strin
 				}
 				return x, pad + float32(pos[i])*(nodeH+rowGap)
 			}
-			canvas := ui.Box(c).Width(w).Height(2*pad + float32(most)*nodeH + float32(most-1)*rowGap)
+			// TODO(mygo 1.0): .Width(w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Height(2*pad + float32(most)*nodeH + float32(most-1)*rowGap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			canvas := ui.Box().Style(style.Width(w), style.Height(2*pad+float32(most)*nodeH+float32(most-1)*rowGap))
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 			draw := canvas.Keyframes("draw", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 			canvas.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for _, k := range calls {
 					x0, y0 := at(index[k.From])
 					x1, y1 := at(index[k.To])
 					x0, y0, x1, y1 = r.X+x0+nodeW, r.Y+y0+nodeH/2, r.X+x1, r.Y+y1+nodeH/2
-					ink, width := t.TextMuted.Alpha(0.35), t.Space(0.25)
+					ink, width := style.Palette.TextMuted.Alpha(0.35), t.Space(0.25)
 					if k.From == *selected || k.To == *selected {
-						ink, width = t.Accent, t.Space(0.5)
+						ink, width = style.Palette.Accent, t.Space(0.5)
 					}
 					if k.Failing {
-						ink = t.Danger
+						ink = style.Palette.Danger
 					}
 					var edge ui.Path
 					mid := (x0 + x1) / 2
@@ -113,32 +118,39 @@ func ServiceMap(c *ui.Context, services []Service, calls []Call, selected *strin
 			canvas.Children(func() {
 				for i, s := range services {
 					x, y := at(i)
-					serviceNode(c, root, s, x, y, nodeW, nodeH, i, selected)
+					serviceNode(root, s, x, y, nodeW, nodeH, i, selected)
 				}
 			})
 		})
-		serviceCalls(c, services, calls, *selected, o)
+		serviceCalls(services, calls, *selected, o)
 	})
 	return root
 }
 
 // serviceNode is one pickable service box.
-func serviceNode(c *ui.Context, root ui.Element, s Service, x, y, w, h float32, i int, selected *string) {
+func serviceNode(root ui.Element, s Service, x, y, w, h float32, i int, selected *string) {
+	c := ui.Current()
 	t := c.Theme()
 	on := *selected == s.Name
 	ink := healthInk(t, s.State)
+	// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 	c.Key(s.Name)
-	b := kit.Press(ui.ButtonBase(c).Label(s.Name).Absolute().Left(x).Top(y).Size(w, h).Padding(0, t.Space(2)).
-		Radius(t.Radius).Checked(on).AlignItems(ui.Stretch))
-	b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent.Alpha(0.1), unit(on)), ui.Snappy))
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(s.Name).Style(style.Position(style.Absolute), style.Left(x), style.Top(y), style.Padding(0, t.Space(2)), style.Radius(t.Radius), style.Align(style.Stretch)).Size(w, h).
+		Checked(on))
+	b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
 	b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
-	kit.Arrive(b, ui.Pose{Scale: 0.9, Fade: 1}, time.Duration(i)*50*time.Millisecond).Children(func() {
-		ui.Row(c).FillWidth().FillHeight().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-			ui.Box(c).Size(t.Space(2), t.Space(2)).Shrink(0).Radius(999).Background(ink)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(b, style.Transform{Scale: 0.9}, time.Duration(i)*50*time.Millisecond).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Height(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
+			// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Size(t.Space(2), t.Space(2)).Style(style.NoShrink(true), style.Radius(999), style.Background(ink))
 			if s.Icon != "" {
-				glyph(c, s.Icon, 14).TextColor(t.TextMuted)
+				glyph(s.Icon, 14).Style(style.TextColor(style.Palette.TextMuted))
 			}
-			ui.Text(c, s.Name).Font("monospace").FontSize(t.Rem(0.7)).Bold().Grow(1).MinWidth(0).SingleLine()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(s.Name).Style(style.Font("monospace"), style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 		})
 	})
 	if b.Clicked() && !on {
@@ -150,9 +162,12 @@ func serviceNode(c *ui.Context, root ui.Element, s Service, x, y, w, h float32, 
 }
 
 // serviceCalls lists calls into and out of the pick.
-func serviceCalls(c *ui.Context, services []Service, calls []Call, name string, o ServiceMapOptions) {
+func serviceCalls(services []Service, calls []Call, name string, o ServiceMapOptions) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(t.Space(2.5), t.Space(3)).BorderWidth(1, 0, 0, 0).BorderColor(t.Border).
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Padding(t.Space(2.5), t.Space(3)), style.BorderColor(style.Palette.Border), style.BorderWidth(1, 0, 0, 0)).
 		Children(func() {
 			picked := -1
 			for i, s := range services {
@@ -161,14 +176,18 @@ func serviceCalls(c *ui.Context, services []Service, calls []Call, name string, 
 				}
 			}
 			if picked < 0 {
-				kit.Muted(c, o.Hint).FontSize(t.Rem(0.75))
+				kit.Muted(o.Hint).FontSize(t.Rem(0.75))
 				return
 			}
 			s := services[picked]
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(strconv.Quote(s.Name))
-			ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(0, 0, t.Space(1), 0).Children(func() {
-				ui.Text(c, s.Name).Font("monospace").FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
-				kit.Chip(c, o.States[s.State], healthInk(t, s.State))
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(0, 0, t.Space(1), 0)).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(s.Name).Style(style.Font("monospace"), style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+				kit.Chip(o.States[s.State], healthInk(t, s.State))
 			})
 			for _, k := range calls {
 				if k.From != name && k.To != name {
@@ -179,15 +198,17 @@ func serviceCalls(c *ui.Context, services []Service, calls []Call, name string, 
 					other, mark = k.From, "arrow-left"
 				}
 				c.Key(strconv.Quote(k.From) + ">" + strconv.Quote(k.To))
-				ink := t.TextMuted
+				ink := style.Palette.TextMuted
 				if k.Failing {
-					ink = t.Danger
+					ink = style.Palette.Danger
 				}
-				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-					glyph(c, mark, 14).TextColor(ink)
-					ui.Text(c, other).Font("monospace").FontSize(t.Rem(0.75)).Grow(1).MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+					glyph(mark, 14).Style(style.TextColor(ink))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(other).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 					if k.Rate != "" {
-						kit.Numeric(c, k.Rate).Font("monospace").FontSize(t.Rem(0.7)).TextColor(ink).Shrink(0)
+						kit.Numeric(k.Rate).Font("monospace").FontSize(t.Rem(0.7)).TextColor(ink).Shrink(0)
 					}
 				})
 			}

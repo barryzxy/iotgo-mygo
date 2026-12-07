@@ -9,46 +9,52 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 var emailPattern = regexp.MustCompile(`^[^\s@]+@[^\s@]+\.[^\s@]+$`)
 
 // primary is an accent button whose cue its form plays.
-func primary(c *ui.Context, label string) ui.Element {
+func primary(label string) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Padding(t.Space(1.5), t.Space(3.5)).Radius(t.Radius)).
-		TextColor(t.AccentText)
-	bg := t.Accent
+	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1.5), t.Space(3.5)), style.Radius(t.Radius))).
+		TextColor(style.Palette.AccentText)
+	bg := style.Palette.Accent
 	if b.Pressed() {
-		bg = t.AccentPressed
+		bg = style.Palette.AccentPressed
 	} else if b.Hovered() {
-		bg = t.AccentHover
+		bg = style.Palette.AccentHover
 	}
-	return b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() { ui.Text(c, label).SingleLine() })
+	return b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() { ui.Text(label).Style(style.SingleLine(true)) })
 }
 
 // plain is a quiet button; its form plays the cue.
-func plain(c *ui.Context, label string) ui.Element {
+func plain(label string) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Padding(t.Space(1.5), t.Space(3)).Radius(t.Radius))
-	bg := t.Surface.Alpha(0)
+	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius)))
+	bg := style.Palette.Surface.Alpha(0)
 	if b.Hovered() {
-		bg = t.Surface
+		bg = style.Palette.Surface
 	}
-	return b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() { ui.Text(c, label).SingleLine() })
+	return b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() { ui.Text(label).Style(style.SingleLine(true)) })
 }
 
 // cross is a remove button; its form plays the cue.
-func cross(c *ui.Context, label string) ui.Element {
+func cross(label string) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(t.Radius))
-	ink := t.TextMuted
+	b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius)))
+	ink := style.Palette.TextMuted
 	if b.Hovered() {
-		ink = t.Danger
+		ink = style.Palette.Danger
 	}
 	return b.TextColor(b.AnimateColor("ink", ink, ui.Snappy)).Children(func() {
-		ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
+		ui.Icon(icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
 	})
 }
 
@@ -78,15 +84,18 @@ func edited(root, e ui.Element) {
 }
 
 // entry is a FieldGroup whose problem shows once focus leaves.
-func entry(c *ui.Context, label, problem string, build func() ui.Element) ui.Element {
-	box := ui.Column(c).FillWidth()
+func entry(label, problem string, build func() ui.Element) ui.Element {
+	c := ui.Current()
+	box := ui.Column().Style(style.Width(style.Fill))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	left := ui.Local(box, "left", func() bool { return false })
 	was := ui.Local(box, "focused", func() bool { return false })
 	return box.Children(func() {
-		FieldGroup(c, label, FieldGroupOptions{Error: when(*left, problem)}, func() {
+		FieldGroup(label, FieldGroupOptions{Error: when(*left, problem)}, func() {
 			in := build()
 			if *was && !in.Focused() && !*left {
 				*left = true
+				// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
 				c.AnimationFrame()
 			}
 			*was = in.Focused()
@@ -121,8 +130,11 @@ func (r *rows) add() {
 // drop removes row i's key.
 func (r *rows) drop(i int) { r.ids = append(r.ids[:i], r.ids[i+1:]...) }
 
+// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
 // rowMotion slides rows in and collapses them out.
-func rowMotion(c *ui.Context) ui.ElementTransition {
+func rowMotion() ui.ElementTransition {
+	c := ui.Current()
+	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 	return ui.ElementTransition{Enter: &ui.Motion{Y: -c.Theme().Space(2)}, Exit: &ui.Motion{Collapse: true},
 		Position: true}
 }
@@ -136,17 +148,23 @@ func unit(on bool) float32 {
 }
 
 // bar is a bottom button row sliding up when shown.
-func bar(c *ui.Context, shown bool, lead func(), back, ahead string) (backButton, aheadButton ui.Element) {
+func bar(shown bool, lead func(), back, ahead string) (backButton, aheadButton ui.Element) {
+	c := ui.Current()
 	t := c.Theme()
-	row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(theme.InsetCard.Pad(c)).
-		Background(t.Background).Border(1, t.Border).Disabled(!shown)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(theme.InsetCard.Pad()), style.Background(style.Palette.
+		Background), style.BorderWidth(1), style.BorderColor(style.Palette.
+		Border)).Disabled(!shown)
 	h := row.LayoutBounds().H
-	kit.Settle(c, row, []float32{h}, func() []float32 { return []float32{row.LayoutBounds().H} })
+	kit.Settle(row, []float32{h}, func() []float32 { return []float32{row.LayoutBounds().H} })
+	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	row.Translate(0, row.AnimateTo("slide", h*(1-unit(shown)), ui.Snappy))
 	row.Children(func() {
-		ui.Box(c).Grow(1).Children(lead)
-		backButton = plain(c, back)
-		aheadButton = primary(c, ahead)
+		ui.Box().Style(style.Grow(1)).Children(lead)
+		backButton = plain(back)
+		aheadButton = primary(ahead)
 	})
 	return backButton, aheadButton
 }

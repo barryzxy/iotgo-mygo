@@ -18,12 +18,12 @@ func toolbarItems() []ToolbarItem {
 // TestToolbarExpandableToggle checks a tap opens the drawer and a second closes it.
 func TestToolbarExpandableToggle(t *testing.T) {
 	active := -1
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		its := []ToolbarItem{
-			{ID: "a", Label: "one", Glyph: "1", Content: func() { ui.Text(c, "drawer-one") }},
-			{ID: "b", Label: "two", Glyph: "2", Content: func() { ui.Text(c, "drawer-two") }},
+			{ID: "a", Label: "one", Glyph: "1", Content: func() { ui.Text("drawer-one") }},
+			{ID: "b", Label: "two", Glyph: "2", Content: func() { ui.Text("drawer-two") }},
 		}
-		ToolbarExpandable(c, its, &active, ToolbarExpandableOptions{})
+		ToolbarExpandable(its, &active, ToolbarExpandableOptions{})
 	}, 320, 260)
 	tt.Frame()
 	if tt.HasText("drawer-one") {
@@ -56,8 +56,8 @@ func TestToolbarExpandableToggle(t *testing.T) {
 
 // TestToolbarExpandableNilActive checks a nil selection still renders the bar.
 func TestToolbarExpandableNilActive(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ToolbarExpandable(c, toolbarItems(), nil, ToolbarExpandableOptions{Width: 200, PanelHeight: 60})
+	tt := ui.NewTester(func() {
+		ToolbarExpandable(toolbarItems(), nil, ToolbarExpandableOptions{Width: 200, PanelHeight: 60})
 	}, 240, 120)
 	tt.Frame()
 	if !tt.HasText("1") || !tt.HasText("2") {

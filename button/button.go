@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -65,20 +66,27 @@ type ButtonOptions struct {
 // The click is polled where the button is drawn, so the handler belongs in the
 // same pass. Dense is the toolbar face; a host that trims padding by hand instead
 // breaks the row's equal-height contract.
-func Button(c *ui.Context, label string, o ButtonOptions) ui.Element {
+func Button(label string, o ButtonOptions) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := textBase(c, label)
+	b := textBase(label)
 	if o.Variant == ButtonText {
+		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 		b.Padding(t.Space(1), t.Space(1))
 	}
 	if o.Dense {
+		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 		b.Padding(t.Space(1), t.Space(2.5))
 	}
 	if o.Full {
-		b.AlignSelf(ui.Stretch).FillWidth()
+		// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
+		b.AlignSelf(s.Stretch).FillWidth()
 	}
 	if o.Busy {
 		spring := ui.Snappy
+		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+		// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
 		b.Transition(ui.ElementTransition{Size: true, Animation: &spring})
 	}
 	b.Disabled(o.Disabled || o.Busy)
@@ -93,28 +101,45 @@ func Button(c *ui.Context, label string, o ButtonOptions) ui.Element {
 	}
 	switch o.Variant {
 	case ButtonGhost:
-		b.TextColor(t.Text).Background(b.AnimateColor("bg", fill(b, t.Background.Alpha(0), t.SurfaceHover, t.SurfacePressed), ui.Snappy))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+		b.TextColor(s.Palette.Text).Background(b.AnimateColor("bg", fill(b, s.Palette.Background.Alpha(0), s.Palette.SurfaceHover, s.Palette.SurfacePressed), ui.Snappy))
 	case ButtonOutline:
-		b.TextColor(t.Text).Background(t.Background).Border(1, b.AnimateColor("border", fill(b, t.Border, t.Accent, t.AccentPressed), ui.Snappy))
+		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		b.TextColor(s.Palette.Text).Background(s.Palette.Background).Border(1, b.AnimateColor("border", fill(b, s.Palette.Border, s.Palette.Accent, s.Palette.AccentPressed), ui.Snappy))
 	case ButtonSoft:
-		b.TextColor(t.Accent).Background(b.AnimateColor("bg", fill(b, t.Accent.Alpha(0.12), t.Accent.Alpha(0.18), t.Accent.Alpha(0.24)), ui.Snappy))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		b.TextColor(s.Palette.Accent).Background(b.AnimateColor("bg", fill(b, s.Palette.Accent.Alpha(0.12), s.Palette.Accent.Alpha(0.18), s.Palette.Accent.Alpha(0.24)), ui.Snappy))
 	case ButtonText:
-		b.Background(t.Background.Alpha(0)).TextColor(b.AnimateColor("color", fill(b, t.Accent, t.AccentHover, t.AccentPressed), ui.Snappy))
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		b.Background(s.Palette.Background.Alpha(0)).TextColor(b.AnimateColor("color", fill(b, s.Palette.Accent, s.Palette.AccentHover, s.Palette.AccentPressed), ui.Snappy))
 	case ButtonDestructive:
-		b.TextColor(t.AccentText).Background(b.AnimateColor("bg", fill(b, t.Danger, t.Danger.Mix(t.Text, 0.08), t.Danger.Mix(t.Text, 0.16)), ui.Snappy))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		b.TextColor(s.Palette.AccentText).Background(b.AnimateColor("bg", fill(b, s.Palette.Danger, t.Danger.Mix(t.Text, 0.08), t.Danger.Mix(t.Text, 0.16)), ui.Snappy))
 	case ButtonQuiet:
-		b.TextColor(t.Text).Background(t.Surface).Border(1, t.Border)
+		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		b.TextColor(s.Palette.Text).Background(s.Palette.Surface).Border(1, s.Palette.Border)
 	default:
-		b.TextColor(t.AccentText).Background(b.AnimateColor("bg", fill(b, t.Accent, t.AccentHover, t.AccentPressed), ui.Snappy))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		b.TextColor(s.Palette.AccentText).Background(b.AnimateColor("bg", fill(b, s.Palette.Accent, s.Palette.AccentHover, s.Palette.AccentPressed), ui.Snappy))
 	}
 	b.Children(func() {
 		switch {
 		case o.Busy:
-			spin(c)
+			spin()
 		case o.Icon != "":
-			ui.Icon(c, icon.Must(o.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
+			ui.Icon(icon.Must(o.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 		}
-		ui.Text(c, label).SingleLine()
+		ui.Text(label).Style(s.SingleLine(true))
 	})
 	cue := sound.Tap
 	if o.Variant == ButtonDestructive {
@@ -125,8 +150,8 @@ func Button(c *ui.Context, label string, o ButtonOptions) ui.Element {
 	// 角标既然进了脸，墨色就得跟脸的前景走——实心那几档的底色深，主题的次要色
 	// 沉在里面读不出；没底的那几档仍用次要色，它本来就在页面底色上。
 	if onFace {
-		hotkey.Badge(c, b, o.Keys, hotkey.Options{Color: faceInk(t, o.Variant)})
+		hotkey.Badge(b, o.Keys, hotkey.Options{Color: faceInk(t, o.Variant)})
 	}
-	hotkey.Float(c, b, o.Keys, hotkey.Options{Variant: hotkey.Outlined})
+	hotkey.Float(b, o.Keys, hotkey.Options{Variant: hotkey.Outlined})
 	return b
 }

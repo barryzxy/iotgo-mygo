@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type Invite struct {
 type PendingInvitesOptions struct{ Title, Resend, Resent, Revoke, Empty, Label string }
 
 // PendingInvites resends and revokes invites; cue Send, Delete.
-func PendingInvites(c *ui.Context, invites *[]Invite, o PendingInvitesOptions) ui.Element {
+func PendingInvites(invites *[]Invite, o PendingInvitesOptions) ui.Element {
+	c := ui.Current()
 	if invites == nil {
 		panic("account: PendingInvites needs invites")
 	}
@@ -38,28 +40,41 @@ func PendingInvites(c *ui.Context, invites *[]Invite, o PendingInvitesOptions) u
 	def(&o.Empty, "No pending invites")
 	def(&o.Label, "%s %s")
 	t := c.Theme()
-	root := card(c).Role(ui.RoleList)
+	root := card().Role(ui.RoleList)
 	revoke := -1
 	root.Children(func() {
-		kit.CardHead(c, "mail", o.Title, func() { kit.Chip(c, fmt.Sprint(len(*invites)), t.Accent) })
-		list := ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(t.Space(1.5))
+		kit.CardHead("mail", o.Title, func() { kit.Chip(fmt.Sprint(len(*invites)), s.Palette.Accent) })
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5)))
 		list.Children(func() {
 			if len(*invites) == 0 {
-				empty(c, "mail-check", o.Empty)
+				empty("mail-check", o.Empty)
 			}
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, inv := range *invites {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(inv.ID)
-				row := ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(2)).Radius(t.Radius).
+				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius)).
 					Transition(rowExit)
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())), ui.Snappy))
-				kit.Stagger(c, list, row, i).Children(func() {
-					tile(c, "mail", t.Accent, t.Space(9))
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-						ui.Text(c, inv.Email).FontSize(t.Rem(0.85)).Bold().FillWidth().MinWidth(0).SingleLine()
-						ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-							kit.Muted(c, inv.Role).FontSize(t.Rem(0.75)).MinWidth(0).SingleLine()
-							dot(c)
-							kit.Muted(c, inv.Sent).FontSize(t.Rem(0.75)).MinWidth(0).SingleLine()
+				kit.Stagger(list, row, i).Children(func() {
+					tile("mail", s.Palette.Accent, t.Space(9))
+					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(inv.Email).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
+						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+							kit.Muted(inv.Role).FontSize(t.Rem(0.75)).MinWidth(0).SingleLine()
+							dot()
+							kit.Muted(inv.Sent).FontSize(t.Rem(0.75)).MinWidth(0).SingleLine()
 						})
 					})
 					done := inv.Resent
@@ -67,18 +82,19 @@ func PendingInvites(c *ui.Context, invites *[]Invite, o PendingInvitesOptions) u
 					if done {
 						text, mark = o.Resent, "check"
 					}
-					send := outline(c, fmt.Sprintf(o.Label, o.Resend, inv.Email), text, mark, t.Text).Disabled(done)
+					send := outline(fmt.Sprintf(o.Label, o.Resend, inv.Email), text, mark, s.Palette.Text).Disabled(done)
+					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					if send.Clicked() && !done {
 						(*invites)[i].Resent = true
 						root.SetChanged()
 						sound.Play(sound.Send)
 						kit.Log("PendingInvites", "resent", "index", i)
 					}
-					cut := kit.Press(ui.ButtonBase(c).Label(fmt.Sprintf(o.Label, o.Revoke, inv.Email)).Size(t.Space(8), t.Space(8)).
-						Shrink(0).Center().Radius(999))
-					cut.Background(cut.AnimateColor("bg", t.Danger.Alpha(0).Mix(t.Danger.Alpha(0.12), unit(cut.Hovered())), ui.Snappy))
+					cut := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Label, o.Revoke, inv.Email)).Size(t.Space(8), t.Space(8)).
+						Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+					cut.Background(cut.AnimateColor("bg", s.Palette.Danger.Alpha(0).Mix(s.Palette.Danger.Alpha(0.12), unit(cut.Hovered())), ui.Snappy))
 					cut.TextColor(cut.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(cut.Hovered())), ui.Snappy))
-					cut.Children(func() { glyph(c, "x", 16) })
+					cut.Children(func() { glyph("x", 16) })
 					if cut.Clicked() {
 						revoke = i
 					}

@@ -5,6 +5,7 @@ import (
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type MacrosOptions struct {
 }
 
 // Macros shows protein, carbs and fat with an energy split.
-func Macros(c *ui.Context, macros [3]Macro, o MacrosOptions) ui.Element {
+func Macros(macros [3]Macro, o MacrosOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Macros")
 	energy := 0.0
 	kcal := [3]float64{4, 4, 9}
@@ -34,43 +36,57 @@ func Macros(c *ui.Context, macros [3]Macro, o MacrosOptions) ui.Element {
 		def(&o.Names[i], n)
 	}
 	t := c.Theme()
-	inks := [3]ui.Color{t.Accent, t.Warning, t.Danger.Mix(t.Warning, 0.4)}
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	inks := [3]s.Color{s.Palette.Accent, s.Palette.Warning, t.Danger.Mix(t.Warning, 0.4)}
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
-		ui.Text(c, o.Title).FontSize(t.Rem(0.9)).Bold().FillWidth().MinWidth(0).SingleLine()
-		split := ui.Row(c).FillWidth().Height(t.Space(3)).Gap(t.Space(0.5))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(o.Title).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
+		// TODO(mygo 1.0): .Height(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		split := ui.Row().Style(s.Width(s.Fill), s.Height(t.Space(3)), s.Gap(t.Space(0.5)))
 		split.Children(func() {
 			for i, m := range macros {
 				if energy == 0 || m.Grams == 0 {
 					continue
 				}
 				share := float64(m.Grams) * kcal[i] / energy
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				seg := ui.Box(c).Grow(float32(share)).Basis(0).FillHeight().Radius(999).Background(inks[i])
-				kit.Arrive(seg, ui.Pose{Fade: 1}, 0)
+				// TODO(mygo 1.0): .Grow(float32(share)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Grow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Background(inks[i]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				seg := ui.Box().Style(s.Grow(float32(share)), s.Basis(0), s.Height(s.Fill), s.Radius(999), s.Background(inks[i]))
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(seg, s.Transform{}, 0)
 			}
 		})
-		list := ui.Column(c).FillWidth().Gap(t.Space(2.5))
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)))
 		list.Children(func() {
 			for i, m := range macros {
 				pct := 0
 				if energy > 0 {
 					pct = int(math.Round(float64(m.Grams) * kcal[i] / energy * 100))
 				}
-				col := ui.Column(c).FillWidth().Gap(t.Space(1))
-				kit.Stagger(c, list, col, i).Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-						ui.Box(c).Size(t.Space(2.5), t.Space(2.5)).Shrink(0).Radius(999).Background(inks[i])
-						ui.Text(c, o.Names[i]).FontSize(t.Rem(0.82)).Bold().Grow(1).MinWidth(0).SingleLine()
-						kit.Muted(c, fmt.Sprintf(o.Share, pct)).FontSize(t.Rem(0.7)).Shrink(0)
-						kit.Numeric(c, fmt.Sprintf(o.Of, m.Grams, m.Goal)).FontSize(t.Rem(0.76)).Bold().Shrink(0)
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				col := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
+				kit.Stagger(list, col, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+						// TODO(mygo 1.0): .Background(inks[i]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.NoShrink(true), s.Radius(999), s.Background(inks[i]))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(o.Names[i]).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+						kit.Muted(fmt.Sprintf(o.Share, pct)).FontSize(t.Rem(0.7)).Shrink(0)
+						kit.Numeric(fmt.Sprintf(o.Of, m.Grams, m.Goal)).FontSize(t.Rem(0.76)).Bold().Shrink(0)
 					})
 					over := m.Grams > m.Goal
 					ink := inks[i]
 					if over {
-						ink = t.Danger
+						ink = s.Palette.Danger
 					}
-					meter(c, float32(min(1, float64(m.Grams)/float64(m.Goal))), ink)
+					meter(float32(min(1, float64(m.Grams)/float64(m.Goal))), ink)
 				})
 			}
 		})

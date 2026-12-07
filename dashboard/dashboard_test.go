@@ -6,11 +6,12 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func padded(view func(c *ui.Context)) func(c *ui.Context) {
-	return func(c *ui.Context) { ui.Column(c).Padding(10).Gap(8).Children(func() { view(c) }) }
+	return func() { ui.Column().Style(s.Padding(10), s.Gap(8)).Children(func() { view() }) }
 }
 
 func settles(t *testing.T, tt *ui.Tester) {
@@ -60,7 +61,7 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 
 func TestKPIGrid(t *testing.T) {
 	tiles := []KPI{{Label: "Revenue", Value: "$12k", Delta: "+8%", Points: []float64{1, 2}}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { KPIGrid(c, tiles) }), 500, 300)
+	tt := ui.NewTester(padded(func() { KPIGrid(tiles) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("Revenue") || !tt.HasText("$12k") {
 		t.Errorf("texts %q", tt.Texts())
@@ -68,7 +69,7 @@ func TestKPIGrid(t *testing.T) {
 }
 
 func TestMetricTile(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { MetricTile(c, "Users", "1,200", "+8%", []float64{1, 2}, MetricTileOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { MetricTile("Users", "1,200", "+8%", []float64{1, 2}, MetricTileOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("Users") || !tt.HasText("1,200") {
 		t.Errorf("texts %q", tt.Texts())
@@ -77,7 +78,7 @@ func TestMetricTile(t *testing.T) {
 
 func TestGoalProgress(t *testing.T) {
 	goals := []Goal{{Quarter: "Q1", Current: 80, Target: 100}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { GoalProgress(c, goals, GoalProgressOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { GoalProgress(goals, GoalProgressOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Q1") || !tt.HasText("80 of 100") || !tt.HasText("80%") {
 		t.Errorf("texts %q", tt.Texts())
@@ -87,8 +88,8 @@ func TestGoalProgress(t *testing.T) {
 func TestRevenue(t *testing.T) {
 	period := "Month"
 	points := []Point{{Label: "Jan", Value: 10}, {Label: "Feb", Value: 20}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Revenue(c, points, "USD", &period, []string{"Month", "Year"}, RevenueOptions{})
+	tt := ui.NewTester(padded(func() {
+		Revenue(points, "USD", &period, []string{"Month", "Year"}, RevenueOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	before := baseline()
@@ -101,7 +102,7 @@ func TestRevenue(t *testing.T) {
 
 func TestUsers(t *testing.T) {
 	points := []Point{{Label: "Jan", Value: 10}, {Label: "Feb", Value: 20}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Users(c, points, UsersOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { Users(points, UsersOptions{}) }), 500, 250)
 	settles(t, tt)
 	if !tt.HasText("Active users") || !tt.HasText("20") {
 		t.Errorf("texts %q", tt.Texts())
@@ -114,14 +115,14 @@ func TestUsersNegative(t *testing.T) {
 			t.Error("expected panic")
 		}
 	}()
-	ui.Render(func(c *ui.Context) {
-		Users(c, []Point{{Label: "A", Value: 1}, {Label: "B", Value: -1}}, UsersOptions{})
+	ui.Render(func() {
+		Users([]Point{{Label: "A", Value: 1}, {Label: "B", Value: -1}}, UsersOptions{})
 	}, 500, 200, 1)
 }
 
 func TestConversion(t *testing.T) {
 	stages := []FunnelStage{{Label: "Visits", Count: 100}, {Label: "Signups", Count: 20}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Conversion(c, stages, ConversionOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { Conversion(stages, ConversionOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("Visits") || !tt.HasText("20%") || !tt.HasText("20% overall") {
 		t.Errorf("texts %q", tt.Texts())
@@ -130,7 +131,7 @@ func TestConversion(t *testing.T) {
 
 func TestConversionZeroStage(t *testing.T) {
 	stages := []FunnelStage{{Label: "Visits", Count: 100}, {Label: "Signups", Count: 0}, {Label: "Active", Count: 0}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Conversion(c, stages, ConversionOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { Conversion(stages, ConversionOptions{}) }), 500, 400)
 	settles(t, tt)
 	if !tt.HasText("0%") || strings.Contains(strings.Join(tt.Texts(), " "), "NaN") {
 		t.Errorf("texts %q", tt.Texts())
@@ -139,7 +140,7 @@ func TestConversionZeroStage(t *testing.T) {
 
 func TestTraffic(t *testing.T) {
 	sources := []Share{{Name: "Search", Share: 0.6}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Traffic(c, sources, TrafficOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Traffic(sources, TrafficOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Search") || !tt.HasText("60%") {
 		t.Errorf("texts %q", tt.Texts())
@@ -148,7 +149,7 @@ func TestTraffic(t *testing.T) {
 
 func TestTopPages(t *testing.T) {
 	pages := []PageView{{Path: "/home", Views: 100}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { TopPages(c, pages, TopPagesOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { TopPages(pages, TopPagesOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("/home") || !tt.HasText("100") {
 		t.Errorf("texts %q", tt.Texts())
@@ -157,8 +158,8 @@ func TestTopPages(t *testing.T) {
 
 func TestRealtime(t *testing.T) {
 	count := 10
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Realtime(c, count, RealtimeOptions{History: []int{4, 8, 10}})
+	tt := ui.NewTester(padded(func() {
+		Realtime(count, RealtimeOptions{History: []int{4, 8, 10}})
 	}), 500, 300)
 	tt.Frame()
 	if !tt.HasText("Visitors now") || !tt.HasText("10") {
@@ -175,14 +176,14 @@ func TestRealtime(t *testing.T) {
 				t.Error("expected panic")
 			}
 		}()
-		ui.Render(func(c *ui.Context) { Realtime(c, -1, RealtimeOptions{}) }, 500, 180, 1)
+		ui.Render(func() { Realtime(-1, RealtimeOptions{}) }, 500, 180, 1)
 	}
 	panics()
 }
 
 func TestActivityFeed(t *testing.T) {
 	events := []Activity{{ID: "a", Text: "Deployed", Time: "2m ago"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { ActivityFeed(c, events, ActivityFeedOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { ActivityFeed(events, ActivityFeedOptions{}) }), 500, 180)
 	settles(t, tt)
 	events = append([]Activity{{ID: "n", Text: "New event", Time: "now"}}, events...)
 	tt.Frame()
@@ -193,7 +194,7 @@ func TestActivityFeed(t *testing.T) {
 
 func TestLeaders(t *testing.T) {
 	people := []Leader{{Name: "Ana", Score: 100}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Leaders(c, people, LeadersOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Leaders(people, LeadersOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("1") || !tt.HasText("Ana") {
 		t.Errorf("texts %q", tt.Texts())
@@ -202,7 +203,7 @@ func TestLeaders(t *testing.T) {
 
 func TestUptime(t *testing.T) {
 	days := []UptimeDay{{Label: "Mon", Status: Up}, {Label: "Tue", Status: Down}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Uptime(c, days, UptimeOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { Uptime(days, UptimeOptions{}) }), 500, 250)
 	settles(t, tt)
 	if !tt.HasText("50.00% uptime") || !tt.HasText("Mon") || !tt.HasText("Tue") {
 		t.Errorf("texts %q", tt.Texts())
@@ -211,7 +212,7 @@ func TestUptime(t *testing.T) {
 
 func TestStatusGrid(t *testing.T) {
 	services := []Service{{Name: "API", Status: Up}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { StatusGrid(c, services, StatusGridOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { StatusGrid(services, StatusGridOptions{}) }), 500, 250)
 	settles(t, tt)
 	if !tt.HasText("API") {
 		t.Errorf("texts %q", tt.Texts())
@@ -220,7 +221,7 @@ func TestStatusGrid(t *testing.T) {
 
 func TestStatusGridMotion(t *testing.T) {
 	services := []Service{{Name: "API", Status: Up}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { StatusGrid(c, services, StatusGridOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { StatusGrid(services, StatusGridOptions{}) }), 500, 250)
 	settles(t, tt)
 	services[0].Status = Down
 	tt.Frame()
@@ -231,7 +232,7 @@ func TestStatusGridMotion(t *testing.T) {
 
 func TestIncident(t *testing.T) {
 	events := []IncidentEvent{{Text: "Investigating", Time: "10:00"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Incident(c, "API outage", events, IncidentOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { Incident("API outage", events, IncidentOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("API outage") || !tt.HasText("Investigating") {
 		t.Errorf("texts %q", tt.Texts())
@@ -239,7 +240,7 @@ func TestIncident(t *testing.T) {
 }
 
 func TestSLA(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { SLA(c, 99.9, 99.5, SLAOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { SLA(99.9, 99.5, SLAOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("99.90%") || !tt.HasText("Target 99.50%") {
 		t.Errorf("texts %q", tt.Texts())
@@ -253,14 +254,14 @@ func TestSLAValidation(t *testing.T) {
 				t.Error("expected panic")
 			}
 		}()
-		ui.Render(func(c *ui.Context) { SLA(c, 150, 99.5, SLAOptions{}) }, 500, 180, 1)
+		ui.Render(func() { SLA(150, 99.5, SLAOptions{}) }, 500, 180, 1)
 	}
 	panics()
 }
 
 func TestRegions(t *testing.T) {
 	regions := []RegionValue{{Name: "US", Value: 100}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Regions(c, regions, RegionsOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Regions(regions, RegionsOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("US") || !tt.HasText("100") {
 		t.Errorf("texts %q", tt.Texts())
@@ -269,7 +270,7 @@ func TestRegions(t *testing.T) {
 
 func TestDevices(t *testing.T) {
 	shares := []DeviceShare{{Kind: "Mobile", Share: 0.7}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Devices(c, shares, DevicesOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Devices(shares, DevicesOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Mobile") || !tt.HasText("70%") {
 		t.Errorf("texts %q", tt.Texts())
@@ -278,7 +279,7 @@ func TestDevices(t *testing.T) {
 
 func TestCohortMotion(t *testing.T) {
 	rows := []CohortRow{{Label: "Jan", Values: []float64{1, 0.8, 0.6, 0.4, 0.2}}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Cohort(c, rows, CohortOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { Cohort(rows, CohortOptions{}) }), 500, 300)
 	settles(t, tt)
 	rows[0].Values[1] = 0.2
 	tt.Frame()
@@ -289,7 +290,7 @@ func TestCohortMotion(t *testing.T) {
 
 func TestCohort(t *testing.T) {
 	rows := []CohortRow{{Label: "Jan", Values: []float64{1, 0.8, 0.6, 0.4, 0.2}}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Cohort(c, rows, CohortOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { Cohort(rows, CohortOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("Jan") || !tt.HasText("80%") {
 		t.Errorf("texts %q", tt.Texts())

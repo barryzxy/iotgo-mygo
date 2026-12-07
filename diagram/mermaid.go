@@ -7,6 +7,7 @@ import (
 	pele "github.com/Broderick-Westrope/pele-go"
 	"github.com/barryzxy/iotgo-mygo/feedback"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -33,19 +34,22 @@ type drawn struct {
 }
 
 // Mermaid draws Mermaid source in theme colors, shrunk to fit.
-func Mermaid(c *ui.Context, source string, o MermaidOptions) ui.Element {
+func Mermaid(source string, o MermaidOptions) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	in := inputs{source: source, font: t.Font, pal: themed(t), size: t.Rem(1)}
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(s.Width(s.Fill))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	d := ui.Local(root, "drawn", func() drawn { return drawn{} })
 	if d.in != in {
 		*d = drawn{in: in}
 		d.sc, d.err = render(source, in.pal, in.size, in.font)
 		report(d, len(source))
 	}
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(root.Children(func() {
 		if d.err != nil {
-			failed(c, d.err, o.Failed)
+			failed(d.err, o.Failed)
 			return
 		}
 		sc := d.sc
@@ -56,16 +60,18 @@ func Mermaid(c *ui.Context, source string, o MermaidOptions) ui.Element {
 		if label == "" {
 			label = "Diagram"
 		}
-		ui.Box(c).FillWidth().MaxWidth(sc.w).AspectRatio(sc.w / sc.h).Role(ui.RoleImage).Label(label).
+		// TODO(mygo 1.0): .MaxWidth(sc.w) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .AspectRatio(sc.w / sc.h) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.AspectRatio(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Style(s.Width(s.Fill), s.MaxWidth(sc.w), s.AspectRatio(sc.w/sc.h)).Role(ui.RoleImage).Label(label).
 			Draw(kit.Inside(0, sc.paint))
-	}), ui.Pose{Y: 6, Fade: 1}, 0)
+	}), s.Transform{Y: 6}, 0)
 }
 
 // themed maps Pele's tokens to the theme.
 func themed(t *ui.Theme) palette {
 	return palette{bg: t.Background, fg: t.Text, muted: t.TextMuted, line: t.Text, surface: t.Surface,
 		alt: t.SurfaceHover, border: t.Border, accent: t.Accent, critical: t.Danger, radius: t.Radius,
-		series: [8]ui.Color{t.Accent, t.Success, t.Warning, t.Danger, t.Accent.Mix(t.Success, 0.5),
+		series: [8]s.Color{t.Accent, t.Success, t.Warning, t.Danger, t.Accent.Mix(t.Success, 0.5),
 			t.Warning.Mix(t.Danger, 0.5), t.Accent.Mix(t.Danger, 0.5), t.TextMuted}}
 }
 
@@ -83,7 +89,7 @@ func report(d *drawn, bytes int) {
 }
 
 // failed shows the error; Pele's gets its line and column.
-func failed(c *ui.Context, err error, title string) {
+func failed(err error, title string) {
 	if title == "" {
 		title = "Diagram failed"
 	}
@@ -92,7 +98,7 @@ func failed(c *ui.Context, err error, title string) {
 	if errors.As(err, &pe) && pe.Line > 0 {
 		body = fmt.Sprintf("%d:%d %s", pe.Line, pe.Column, body)
 	}
-	feedback.Alert(c, feedback.ToneDanger, title, body)
+	feedback.Alert(feedback.ToneDanger, title, body)
 }
 
 // halo is where an outlined text's stroke is stamped.
@@ -103,7 +109,7 @@ func (sc *scene) paint(p *ui.Painter, r ui.Rect) {
 	k := r.W / sc.w
 	view := ui.Scaling(k, k).Then(ui.Translation(r.X, r.Y))
 	for _, run := range sc.runs {
-		p.Transform(run.t.Then(view), 0, 0, func() {
+		p.Transform(run.t.Then(view).Around(0, 0), func() {
 			for _, m := range run.marks {
 				switch {
 				case m.text != nil && m.halo > 0:

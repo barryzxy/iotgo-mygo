@@ -9,9 +9,10 @@ type MarqueeOptions struct {
 }
 
 // Marquee loops a row of content; hover pauses it.
-func Marquee(c *ui.Context, o MarqueeOptions, content func()) ui.Element {
+func Marquee(o MarqueeOptions, content func()) ui.Element {
+	c := ui.Current()
 	if content == nil {
 		panic("motion: Marquee needs content")
 	}
-	return marquee(c, false, positive("Marquee", "Speed", o.Speed, c.Theme().Space(10)), content)
+	return marquee(false, positive("Marquee", "Speed", o.Speed, c.Theme().Space(10)), content)
 }

@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -95,26 +96,26 @@ func TestMotionKinds(t *testing.T) {
 
 // 度量随主题字号缩放（系统放大文字时控件要跟着长高），档位要各就各位。
 func TestMetricsFollowFontSize(t *testing.T) {
-	var at14, at21, icon ui.Color
-	tt := ui.NewTesterWith(func(c *ui.Context) {
-		h := Height(c, ShapeButton, SizeMD)
+	var at14, at21, icon s.Color
+	tt := ui.NewTesterWith(func() {
+		h := Height(ShapeButton, SizeMD)
 		if h != 32 {
 			t.Errorf("参考字号下的中按钮是 %g，应为 32", h)
 		}
-		if chip := Height(c, ShapeChip, SizeLG); chip != 28 {
+		if chip := Height(ShapeChip, SizeLG); chip != 28 {
 			t.Errorf("大 chip 是 %g，应为 28", chip)
 		}
-		if sm := Height(c, ShapeButton, SizeSM); sm >= h {
+		if sm := Height(ShapeButton, SizeSM); sm >= h {
 			t.Errorf("小按钮 %g 不低于中按钮 %g", sm, h)
 		}
-		if got, want := Icon(c, SizeMD), Metrics().IconMD; got != want {
+		if got, want := Icon(SizeMD), Metrics().IconMD; got != want {
 			t.Errorf("中图标 %g 应为 %g", got, want)
 		}
-		at14 = ui.RGB(uint8(h), uint8(Icon(c, SizeLG)), 0)
-		Apply(c, Options{FontSize: 21})
-		at21 = ui.RGB(uint8(Height(c, ShapeButton, SizeMD)), 0, 0)
-		icon = ui.RGB(uint8(Icon(c, SizeMD)), 0, 0)
-		ui.Box(c)
+		at14 = s.RGB(uint8(h), uint8(Icon(SizeLG)), 0)
+		Apply(Options{FontSize: 21})
+		at21 = s.RGB(uint8(Height(ShapeButton, SizeMD)), 0, 0)
+		icon = s.RGB(uint8(Icon(SizeMD)), 0, 0)
+		ui.Box()
 	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
 	tt.Frame()
 	if got := int(at21.R); got != 48 {
@@ -129,23 +130,24 @@ func TestMetricsFollowFontSize(t *testing.T) {
 // 圆角按偏移派生：基准变大时小圆角不会跟着变成大圆角，且顺序稳定。
 func TestRadiusScaleIsOffset(t *testing.T) {
 	defer Use(Default())
-	tt := ui.NewTesterWith(func(c *ui.Context) {
+	tt := ui.NewTesterWith(func() {
+		c := ui.Current()
 		base := c.Theme().Radius
 		if base <= 0 {
 			t.Error("基色主题没有圆角，这一轮断言无意义")
 			return
 		}
-		r := RadiiOf(c)
+		r := RadiiOf()
 		if !(r.XS <= r.SM && r.SM < r.MD && r.MD < r.LG && r.LG < r.XL && r.XL < r.XXL) {
 			t.Errorf("圆角刻度不单调：%+v", r)
 		}
 		if r.MD != base || r.SM != max(0, base-2) || r.LG != base+4 {
 			t.Errorf("以基准 %g 派生的刻度不对：%+v", base, r)
 		}
-		if got := Radius(c, RadiusFull); got < 1e3 {
+		if got := Radius(RadiusFull); got < 1e3 {
 			t.Errorf("Full 档应当是一个足够大的值，得到 %g", got)
 		}
-		ui.Box(c)
+		ui.Box()
 	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
 	tt.Frame()
 
@@ -153,11 +155,11 @@ func TestRadiusScaleIsOffset(t *testing.T) {
 	if err := Use(Language{Metrics: MetricTokens{Radius: 2}}); err != nil {
 		t.Fatal(err)
 	}
-	tt = ui.NewTesterWith(func(c *ui.Context) {
-		if got := RadiiOf(c); got.MD != 2 || got.SM != 0 || got.XS != 0 {
+	tt = ui.NewTesterWith(func() {
+		if got := RadiiOf(); got.MD != 2 || got.SM != 0 || got.XS != 0 {
 			t.Errorf("语言里的圆角基准没生效：%+v", got)
 		}
-		ui.Box(c)
+		ui.Box()
 	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
 	tt.Frame()
 }
@@ -166,12 +168,13 @@ func TestRadiusScaleIsOffset(t *testing.T) {
 // 颜色必须帧帧相同，否则半透明层越装越深。主题内容由 For 决定，
 // MyGo 自己会每帧重装基主题，所以不比指针。
 func TestApplyIsIdempotent(t *testing.T) {
-	accent := ui.RGB(22, 119, 255)
+	accent := s.RGB(22, 119, 255)
 	var first, last ui.Theme
 	var rounds int
 	var sameTheme, sameDerived bool
-	tt := ui.NewTesterWith(func(c *ui.Context) {
-		Apply(c, Options{Accent: &accent, ThinScrollbars: true})
+	tt := ui.NewTesterWith(func() {
+		c := ui.Current()
+		Apply(Options{Accent: &accent, ThinScrollbars: true})
 		now := *c.Theme()
 		last = now
 		rounds++
@@ -180,9 +183,9 @@ func TestApplyIsIdempotent(t *testing.T) {
 		} else {
 			sameTheme = first == now
 			sameDerived = first.Selection == now.Selection && first.Focus == now.Focus &&
-				first.AccentHover == now.AccentHover && Palette(c).Selected == now.Accent.Alpha(Effects().SelectedAlpha)
+				first.AccentHover == now.AccentHover && Palette().Selected == now.Accent.Alpha(Effects().SelectedAlpha)
 		}
-		ui.Box(c)
+		ui.Box()
 	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
 	tt.Frame()
 	tt.Frame()
@@ -200,23 +203,23 @@ func TestApplyIsIdempotent(t *testing.T) {
 // 投影按层与明暗分开，返回值必须是副本：组件改颜色不能改到发布中的语言。
 func TestShadowsArePerLayerCopies(t *testing.T) {
 	defer Use(Default())
-	tt := ui.NewTesterWith(func(c *ui.Context) {
-		overlay := ShadowsOf(c, LayerOverlay)
+	tt := ui.NewTesterWith(func() {
+		overlay := ShadowsOf(LayerOverlay)
 		if len(overlay) < 2 {
 			t.Fatalf("浮层投影只有 %d 层", len(overlay))
 		}
-		if ShadowsOf(c, LayerCard)[0].Y >= overlay[0].Y {
-			t.Errorf("卡片阴影 %g 不比浮层更浅 %g", ShadowsOf(c, LayerCard)[0].Y, overlay[0].Y)
+		if ShadowsOf(LayerCard)[0].Y >= overlay[0].Y {
+			t.Errorf("卡片阴影 %g 不比浮层更浅 %g", ShadowsOf(LayerCard)[0].Y, overlay[0].Y)
 		}
-		overlay[0].Color = ui.RGB(255, 0, 0)
-		if ShadowsOf(c, LayerOverlay)[0].Color == ui.RGB(255, 0, 0) {
+		overlay[0].Color = s.RGB(255, 0, 0)
+		if ShadowsOf(LayerOverlay)[0].Color == s.RGB(255, 0, 0) {
 			t.Fatal("改动返回值污染了发布中的投影")
 		}
-		el := Paint(ui.Box(c), c, LayerTooltip)
+		el := Paint(ui.Box(), LayerTooltip)
 		if !el.Valid() {
 			t.Fatal("Paint 弄丢了元素")
 		}
-		ui.Box(c)
+		ui.Box()
 	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
 	tt.Frame()
 }

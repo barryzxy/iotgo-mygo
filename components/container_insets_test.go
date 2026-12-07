@@ -6,13 +6,14 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // insetProbe 是容器包住的内容：内容往右下角偏移多少，容器就往里缩多少。
 // 量数值而不是扫像素，因为档位要管的是内衬，不是颜色。
-func insetProbe(c *ui.Context, name string) {
-	ui.Box(c).Size(10, 10).Label(name)
+func insetProbe(name string) {
+	ui.Box().Size(10, 10).Label(name)
 }
 
 // insets reads each container's own padding by comparing it with its content.
@@ -50,20 +51,20 @@ func onTier(got, want float32) bool { return got >= want-0.5 && got <= want+0.5 
 // second padding scale, so the group gets one DIP of slack.
 func TestCardRoleContainersShareOneInset(t *testing.T) {
 	var want float32
-	view := func(c *ui.Context) {
-		want = theme.InsetCard.Pad(c)
-		ui.Column(c).Gap(12).Children(func() {
-			ui.Box(c).Label("box-card").Children(func() {
-				layout.Card(c, func() { insetProbe(c, "in-card") })
+	view := func() {
+		want = theme.InsetCard.Pad()
+		ui.Column().Style(s.Gap(12)).Children(func() {
+			ui.Box().Label("box-card").Children(func() {
+				layout.Card(func() { insetProbe("in-card") })
 			})
-			ui.Box(c).Label("box-panel").Children(func() {
-				layout.Panel(c, func() { insetProbe(c, "in-panel") })
+			ui.Box().Label("box-panel").Children(func() {
+				layout.Panel(func() { insetProbe("in-panel") })
 			})
-			ui.Box(c).Label("box-well").Children(func() {
-				layout.Well(c, func() { insetProbe(c, "in-well") })
+			ui.Box().Label("box-well").Children(func() {
+				layout.Well(func() { insetProbe("in-well") })
 			})
-			ui.Box(c).Label("box-inset").Children(func() {
-				layout.Inset(c, func() { insetProbe(c, "in-inset") })
+			ui.Box().Label("box-inset").Children(func() {
+				layout.Inset(func() { insetProbe("in-inset") })
 			})
 		})
 	}
@@ -88,17 +89,17 @@ func TestCardRoleContainersShareOneInset(t *testing.T) {
 // and a bar has to stay clear of the face-height contract's line.
 func TestRowAndBarRolesKeepTheirTiers(t *testing.T) {
 	var rows, bars float32
-	view := func(c *ui.Context) {
-		rows, bars = theme.InsetRow.Pad(c), theme.InsetBar.Pad(c)
-		ui.Column(c).Gap(12).Children(func() {
-			ui.Box(c).Label("box-grouped").Children(func() {
-				layout.Grouped(c, []func(){func() { insetProbe(c, "in-row") }})
+	view := func() {
+		rows, bars = theme.InsetRow.Pad(), theme.InsetBar.Pad()
+		ui.Column().Style(s.Gap(12)).Children(func() {
+			ui.Box().Label("box-grouped").Children(func() {
+				layout.Grouped([]func(){func() { insetProbe("in-row") }})
 			})
-			ui.Box(c).Label("box-island").Children(func() {
-				layout.Island(c, func() { insetProbe(c, "in-island") })
+			ui.Box().Label("box-island").Children(func() {
+				layout.Island(func() { insetProbe("in-island") })
 			})
-			ui.Box(c).Label("box-bar").Children(func() {
-				layout.Bar(c, func() { insetProbe(c, "in-bar") }, nil, nil)
+			ui.Box().Label("box-bar").Children(func() {
+				layout.Bar(func() { insetProbe("in-bar") }, nil, nil)
 			})
 		})
 	}

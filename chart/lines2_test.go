@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,24 +21,24 @@ func TestLineVariantsPick(t *testing.T) {
 		view func(c *ui.Context, at *int)
 		tip  string
 	}{
-		{"Spline", func(c *ui.Context, at *int) { Spline(c, "x", months, []Series{web, app}, at, SplineOptions{}) }, "Feb: Web 5.5, App 2.5"},
-		{"Stream", func(c *ui.Context, at *int) { Stream(c, "x", months, []Series{web, app}, at, StreamOptions{}) }, "Feb: Web 5.5, App 2.5"},
-		{"Crosshair", func(c *ui.Context, at *int) { Crosshair(c, "x", months, []Series{web}, at, CrosshairOptions{}) }, "Feb: Web 5.5"},
-		{"Annotated", func(c *ui.Context, at *int) {
-			Annotated(c, "x", months, []Series{web}, []Note{{At: 0, Text: "Launch"}}, at, AnnotatedOptions{})
+		{"Spline", func(at *int) { Spline("x", months, []Series{web, app}, at, SplineOptions{}) }, "Feb: Web 5.5, App 2.5"},
+		{"Stream", func(at *int) { Stream("x", months, []Series{web, app}, at, StreamOptions{}) }, "Feb: Web 5.5, App 2.5"},
+		{"Crosshair", func(at *int) { Crosshair("x", months, []Series{web}, at, CrosshairOptions{}) }, "Feb: Web 5.5"},
+		{"Annotated", func(at *int) {
+			Annotated("x", months, []Series{web}, []Note{{At: 0, Text: "Launch"}}, at, AnnotatedOptions{})
 		}, "Feb: Web 5.5"},
-		{"Threshold", func(c *ui.Context, at *int) { Threshold(c, "x", months, web.Values, 4, at, ThresholdOptions{}) }, "Feb: x 5.5"},
-		{"ToggleLegend", func(c *ui.Context, at *int) {
-			ToggleLegend(c, "x", months, []Series{web, app}, &[]bool{false, false}, at, ToggleLegendOptions{})
+		{"Threshold", func(at *int) { Threshold("x", months, web.Values, 4, at, ThresholdOptions{}) }, "Feb: x 5.5"},
+		{"ToggleLegend", func(at *int) {
+			ToggleLegend("x", months, []Series{web, app}, &[]bool{false, false}, at, ToggleLegendOptions{})
 		}, "Feb: Web 5.5, App 2.5"},
-		{"RangeBand", func(c *ui.Context, at *int) {
-			RangeBand(c, "x", months, web.Values, []float64{2, 4, 1}, []float64{4, 7, 3}, at, RangeBandOptions{})
+		{"RangeBand", func(at *int) {
+			RangeBand("x", months, web.Values, []float64{2, 4, 1}, []float64{4, 7, 3}, at, RangeBandOptions{})
 		}, "Feb: 5.5 (4–7)"},
 	}
 	for _, k := range cases {
 		t.Run(k.name, func(t *testing.T) {
 			at := -1
-			tt := ui.NewTester(func(c *ui.Context) { k.view(c, &at) }, 500, 340)
+			tt := ui.NewTester(func() { k.view(&at) }, 500, 340)
 			if !tt.FramePending() {
 				t.Error("nothing grows in")
 			}
@@ -60,7 +61,7 @@ func TestLineVariantsPick(t *testing.T) {
 }
 
 func TestCrosshairReads(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Crosshair(c, "x", months, []Series{web, app}, new(-1), CrosshairOptions{}) }, 500, 340)
+	tt := ui.NewTester(func() { Crosshair("x", months, []Series{web, app}, new(-1), CrosshairOptions{}) }, 500, 340)
 	settles(t, tt, "chart")
 	if slices.Contains(tt.Texts(), "5.5") {
 		t.Fatal("readout shows before hover")
@@ -74,8 +75,8 @@ func TestCrosshairReads(t *testing.T) {
 }
 
 func TestAnnotatedNote(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Annotated(c, "x", months, []Series{web}, []Note{{At: 1, Text: "Launch"}}, new(-1), AnnotatedOptions{})
+	tt := ui.NewTester(func() {
+		Annotated("x", months, []Series{web}, []Note{{At: 1, Text: "Launch"}}, new(-1), AnnotatedOptions{})
 	}, 500, 340)
 	tt.Frame()
 	if !tt.FramePending() {
@@ -88,10 +89,10 @@ func TestAnnotatedNote(t *testing.T) {
 func TestThresholdTurnsDanger(t *testing.T) {
 	// A second 9 holds the axis still while Feb drops.
 	vs := []float64{3, 9, 2, 9}
-	var danger ui.Color
-	tt := ui.NewTester(func(c *ui.Context) {
-		danger = c.Theme().Danger
-		Threshold(c, "x", []string{"Jan", "Feb", "Mar", "Apr"}, vs, 6, new(-1), ThresholdOptions{})
+	var danger style.Color
+	tt := ui.NewTester(func() {
+		danger = style.Palette.Danger
+		Threshold("x", []string{"Jan", "Feb", "Mar", "Apr"}, vs, 6, new(-1), ThresholdOptions{})
 	}, 500, 340)
 	settles(t, tt, "chart")
 	all := ui.Rect{W: 500, H: 340}
@@ -108,10 +109,12 @@ func TestThresholdTurnsDanger(t *testing.T) {
 func TestToggleLegendHides(t *testing.T) {
 	hidden := []bool{false, false}
 	changed := 0
-	var green ui.Color
-	tt := ui.NewTester(func(c *ui.Context) {
+	var green style.Color
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		green = tone(c.Theme(), 1)
-		if ToggleLegend(c, "x", months, []Series{web, app}, &hidden, new(-1), ToggleLegendOptions{}).Changed() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ToggleLegend("x", months, []Series{web, app}, &hidden, new(-1), ToggleLegendOptions{}).Changed() {
 			changed++
 		}
 	}, 500, 380)
@@ -137,7 +140,7 @@ func TestToggleLegendHides(t *testing.T) {
 
 func TestStreamingScrolls(t *testing.T) {
 	vs := []float64{1, 3, 2}
-	tt := ui.NewTester(func(c *ui.Context) { Streaming(c, "Load", vs, StreamingOptions{Window: 5}) }, 500, 340)
+	tt := ui.NewTester(func() { Streaming("Load", vs, StreamingOptions{Window: 5}) }, 500, 340)
 	settles(t, tt, "chart")
 	vs = append(vs, 7)
 	tt.Frame()
@@ -163,8 +166,9 @@ func TestZoomChart(t *testing.T) {
 	labels := []string{"a", "b", "c", "d", "e"}
 	s := Series{Name: "s", Values: []float64{1, 4, 2, 5, 3}}
 	from, to, changed := 0, 2, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if ZoomChart(c, "x", labels, []Series{s}, &from, &to, ZoomChartOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ZoomChart("x", labels, []Series{s}, &from, &to, ZoomChartOptions{}).Changed() {
 			changed++
 		}
 	}, 500, 400)
@@ -202,8 +206,9 @@ func TestZoomChart(t *testing.T) {
 
 func TestNetworkGraphDrags(t *testing.T) {
 	at, changed := -1, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if NetworkGraph(c, "x", []string{"Ann", "Bo", "Cy"}, []Edge{{0, 1}, {1, 2}}, &at, NetworkGraphOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if NetworkGraph("x", []string{"Ann", "Bo", "Cy"}, []Edge{{0, 1}, {1, 2}}, &at, NetworkGraphOptions{}).Changed() {
 			changed++
 		}
 	}, 500, 340)
@@ -234,11 +239,11 @@ func TestNetworkGraphDrags(t *testing.T) {
 }
 
 func TestChartCard(t *testing.T) {
-	var danger ui.Color
-	tt := ui.NewTester(func(c *ui.Context) {
-		danger = c.Theme().Danger
-		ChartCard(c, "Revenue", "$12k", -3.5, ChartCardOptions{}, func() {
-			Sparkline(c, "Trend", []float64{1, 3, 2}, SparklineOptions{})
+	var danger style.Color
+	tt := ui.NewTester(func() {
+		danger = style.Palette.Danger
+		ChartCard("Revenue", "$12k", -3.5, ChartCardOptions{}, func() {
+			Sparkline("Trend", []float64{1, 3, 2}, SparklineOptions{})
 		})
 	}, 400, 300)
 	if !tt.FramePending() {
@@ -257,8 +262,8 @@ func TestChartCard(t *testing.T) {
 
 func TestComboLinePicks(t *testing.T) {
 	at := -1
-	tt := ui.NewTester(func(c *ui.Context) {
-		Combo(c, "x", months, Series{Name: "Bars", Values: []float64{1, 1, 10}}, Series{Name: "Line", Values: []float64{0, 5, 10}}, &at, ComboOptions{})
+	tt := ui.NewTester(func() {
+		Combo("x", months, Series{Name: "Bars", Values: []float64{1, 1, 10}}, Series{Name: "Line", Values: []float64{0, 5, 10}}, &at, ComboOptions{})
 	}, 500, 340)
 	settles(t, tt, "chart")
 	plot, feb := find(t, tt, "x"), find(t, tt, "Feb")
@@ -279,8 +284,8 @@ func TestComboLinePicks(t *testing.T) {
 func TestZoomRangeClearsPick(t *testing.T) {
 	labels := []string{"a", "b", "c", "d", "e"}
 	from, to := 0, 4
-	tt := ui.NewTester(func(c *ui.Context) {
-		ZoomChart(c, "x", labels, []Series{{Name: "s", Values: []float64{1, 4, 2, 5, 3}}}, &from, &to, ZoomChartOptions{})
+	tt := ui.NewTester(func() {
+		ZoomChart("x", labels, []Series{{Name: "s", Values: []float64{1, 4, 2, 5, 3}}}, &from, &to, ZoomChartOptions{})
 	}, 500, 400)
 	settles(t, tt, "chart")
 	tt.Key(0, ui.KeyTab)
@@ -295,8 +300,8 @@ func TestZoomRangeClearsPick(t *testing.T) {
 }
 
 func TestMarimekkoThinColumn(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Marimekko(c, "x", []string{"a", "b"}, []Series{{Name: "s", Values: []float64{1, 999}}}, new(-1), MarimekkoOptions{})
+	tt := ui.NewTester(func() {
+		Marimekko("x", []string{"a", "b"}, []Series{{Name: "s", Values: []float64{1, 999}}}, new(-1), MarimekkoOptions{})
 	}, 500, 340)
 	settles(t, tt, "chart")
 	if r := find(t, tt, "a, s: 1 (100%)"); r.W > 2 {
@@ -309,26 +314,26 @@ func TestC31Springs(t *testing.T) {
 		name string
 		view func(c *ui.Context, flip bool)
 	}{
-		{"Waffle", func(c *ui.Context, flip bool) {
-			Waffle(c, "x", []string{"a", "b"}, []float64{3, map[bool]float64{false: 1, true: 3}[flip]}, new(-1), WaffleOptions{})
+		{"Waffle", func(flip bool) {
+			Waffle("x", []string{"a", "b"}, []float64{3, map[bool]float64{false: 1, true: 3}[flip]}, new(-1), WaffleOptions{})
 		}},
-		{"Rings", func(c *ui.Context, flip bool) {
-			Rings(c, "x", []string{"a"}, []float64{map[bool]float64{false: 0.2, true: 0.8}[flip]}, new(-1), RingsOptions{})
+		{"Rings", func(flip bool) {
+			Rings("x", []string{"a"}, []float64{map[bool]float64{false: 0.2, true: 0.8}[flip]}, new(-1), RingsOptions{})
 		}},
-		{"Lollipop", func(c *ui.Context, flip bool) {
-			Lollipop(c, "x", months, []float64{3, map[bool]float64{false: 1, true: 3}[flip], 2}, new(-1), LollipopOptions{})
+		{"Lollipop", func(flip bool) {
+			Lollipop("x", months, []float64{3, map[bool]float64{false: 1, true: 3}[flip], 2}, new(-1), LollipopOptions{})
 		}},
-		{"Dendrogram", func(c *ui.Context, flip bool) {
-			Dendrogram(c, "x", []string{"a", "b", "c"}, []Join{{0, 1, map[bool]float64{false: 1, true: 2}[flip]}, {3, 2, 3}}, new(-1), DendrogramOptions{})
+		{"Dendrogram", func(flip bool) {
+			Dendrogram("x", []string{"a", "b", "c"}, []Join{{0, 1, map[bool]float64{false: 1, true: 2}[flip]}, {3, 2, 3}}, new(-1), DendrogramOptions{})
 		}},
-		{"Bump", func(c *ui.Context, flip bool) {
-			Bump(c, "x", months, []Series{web, {Name: "App", Values: []float64{1, map[bool]float64{false: 2, true: 9}[flip], 4}}}, new(-1), BumpOptions{})
+		{"Bump", func(flip bool) {
+			Bump("x", months, []Series{web, {Name: "App", Values: []float64{1, map[bool]float64{false: 2, true: 9}[flip], 4}}}, new(-1), BumpOptions{})
 		}},
 	}
 	for _, k := range cases {
 		t.Run(k.name, func(t *testing.T) {
 			flip := false
-			tt := ui.NewTester(func(c *ui.Context) { k.view(c, flip) }, 500, 400)
+			tt := ui.NewTester(func() { k.view(flip) }, 500, 400)
 			settles(t, tt, "chart")
 			flip = true
 			tt.Frame()

@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,14 +14,14 @@ type MaintenanceOptions struct {
 }
 
 // Maintenance is a rocking tools icon and a message.
-func Maintenance(c *ui.Context, o MaintenanceOptions) ui.Element {
+func Maintenance(o MaintenanceOptions) ui.Element {
 	if o.Title == "" {
 		o.Title = "Down for maintenance"
 	}
 	if o.Text == "" {
 		o.Text = "We will be back shortly."
 	}
-	root, _ := state(c, icon.Must("wrench"), c.Theme().Warning, o.Title, o.Text, "", false, func(i ui.Element) {
+	root, _ := state(icon.Must("wrench"), s.Palette.Warning, o.Title, o.Text, "", false, func(i ui.Element) {
 		k := i.Loop("rock", 1400*time.Millisecond, ui.Bounce(ui.EaseInOut))
 		i.Rotate(-14 + 28*k)
 	})

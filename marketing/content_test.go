@@ -20,9 +20,9 @@ func count(tt *ui.Tester, s string) int {
 }
 
 func TestHistoryAndSteps(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		History(c, []Milestone{{Year: "2019", Title: "Founded"}, {Year: "2023", Title: "500 studios", Icon: "users"}}, HistoryOptions{})
-		HowItWorks(c, []HowStep{{Title: "Add", Icon: "store"}, {Title: "Invite", Icon: "users"}, {Title: "Book", Icon: "flame"}}, HowItWorksOptions{})
+	tt := ui.NewTester(padded(func() {
+		History([]Milestone{{Year: "2019", Title: "Founded"}, {Year: "2023", Title: "500 studios", Icon: "users"}}, HistoryOptions{})
+		HowItWorks([]HowStep{{Title: "Add", Icon: "store"}, {Title: "Invite", Icon: "users"}, {Title: "Book", Icon: "flame"}}, HowItWorksOptions{})
 	}), 520, 700)
 	settles(t, tt)
 	for _, s := range []string{"2019", "Founded", "1", "2", "3", "Book"} {
@@ -30,10 +30,10 @@ func TestHistoryAndSteps(t *testing.T) {
 			t.Errorf("missing %q: %q", s, tt.Texts())
 		}
 	}
-	panics(t, "Kiln log", func(c *ui.Context) { History(c, []Milestone{{Title: "x"}}, HistoryOptions{Title: "Kiln log"}) })
-	panics(t, "2 to 6 steps", func(c *ui.Context) { HowItWorks(c, []HowStep{{Title: "Add", Icon: "store"}}, HowItWorksOptions{}) })
-	panics(t, "repeated", func(c *ui.Context) {
-		HowItWorks(c, []HowStep{{Title: "Add", Icon: "store"}, {Title: "Add", Icon: "users"}}, HowItWorksOptions{})
+	panics(t, "Kiln log", func() { History([]Milestone{{Title: "x"}}, HistoryOptions{Title: "Kiln log"}) })
+	panics(t, "2 to 6 steps", func() { HowItWorks([]HowStep{{Title: "Add", Icon: "store"}}, HowItWorksOptions{}) })
+	panics(t, "repeated", func() {
+		HowItWorks([]HowStep{{Title: "Add", Icon: "store"}, {Title: "Add", Icon: "users"}}, HowItWorksOptions{})
 	})
 }
 
@@ -44,8 +44,9 @@ func testApps() []Integration {
 
 func TestIntegrationsOpen(t *testing.T) {
 	apps, opened, changes := testApps(), "", 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Integrations(c, apps, &opened, IntegrationsOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Integrations(apps, &opened, IntegrationsOptions{}).Changed() {
 			changes++
 		}
 	}), 520, 600)
@@ -71,14 +72,14 @@ func TestIntegrationsOpen(t *testing.T) {
 	if opened == "Tillpoint" {
 		t.Error("a reorder under the press opened the app that slid in")
 	}
-	panics(t, "opened app", func(c *ui.Context) { o := "Nope"; Integrations(c, testApps(), &o, IntegrationsOptions{}) })
+	panics(t, "opened app", func() { o := "Nope"; Integrations(testApps(), &o, IntegrationsOptions{}) })
 }
 
 func TestVersusAndCase(t *testing.T) {
 	read := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		VersusTable(c, "Glaze", "Sheets", []Versus{{Feature: "Kiln booking", Us: true}, {Feature: "Free", Us: true, Them: true}}, VersusTableOptions{})
-		_, r := CaseStudy(c, Case{Company: "Riverbend", Icon: "flame", Quote: "No double bookings.", Name: "Priya Nair",
+	tt := ui.NewTester(padded(func() {
+		VersusTable("Glaze", "Sheets", []Versus{{Feature: "Kiln booking", Us: true}, {Feature: "Free", Us: true, Them: true}}, VersusTableOptions{})
+		_, r := CaseStudy(Case{Company: "Riverbend", Icon: "flame", Quote: "No double bookings.", Name: "Priya Nair",
 			Metrics: []Metric{{Value: "+38%", Label: "fill rate"}}}, CaseStudyOptions{})
 		if r.Clicked() {
 			read++
@@ -96,13 +97,13 @@ func TestVersusAndCase(t *testing.T) {
 	if read != 1 {
 		t.Errorf("read %d times", read)
 	}
-	panics(t, "two different names", func(c *ui.Context) { VersusTable(c, "A", "A", []Versus{{Feature: "x"}}, VersusTableOptions{}) })
+	panics(t, "two different names", func() { VersusTable("A", "A", []Versus{{Feature: "x"}}, VersusTableOptions{}) })
 	five := make([]Metric, 5)
 	for i := range five {
 		five[i] = Metric{Value: "1", Label: "x"}
 	}
-	panics(t, "Riverbend", func(c *ui.Context) {
-		CaseStudy(c, Case{Company: "Riverbend", Icon: "flame", Quote: "q", Name: "n", Metrics: five}, CaseStudyOptions{})
+	panics(t, "Riverbend", func() {
+		CaseStudy(Case{Company: "Riverbend", Icon: "flame", Quote: "q", Name: "n", Metrics: five}, CaseStudyOptions{})
 	})
 }
 
@@ -114,11 +115,12 @@ func testPosts() []Post {
 
 func TestBlogCardAndByline(t *testing.T) {
 	opens := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if BlogCard(c, testPosts()[0], BlogCardOptions{}).Clicked() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): this handler changes opens, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		BlogCard(testPosts()[0], BlogCardOptions{}).OnClick(func() {
 			opens++
-		}
-		Byline(c, "Daniel Okafor", nil, time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC), BylineOptions{Role: "Engineering", Minutes: 8})
+		})
+		Byline("Daniel Okafor", nil, time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC), BylineOptions{Role: "Engineering", Minutes: 8})
 	}), 400, 700)
 	settles(t, tt)
 	for _, s := range []string{"6 min read", "Oct 14, 2026", "8 min read", "Oct 1, 2026", "Engineering"} {
@@ -132,13 +134,13 @@ func TestBlogCardAndByline(t *testing.T) {
 	if opens != 1 {
 		t.Errorf("opened %d times", opens)
 	}
-	panics(t, "Plan a firing", func(c *ui.Context) { BlogCard(c, Post{Title: "Plan a firing", Author: "M"}, BlogCardOptions{}) })
-	panics(t, "Daniel", func(c *ui.Context) { Byline(c, "Daniel", nil, time.Time{}, BylineOptions{}) })
+	panics(t, "Plan a firing", func() { BlogCard(Post{Title: "Plan a firing", Author: "M"}, BlogCardOptions{}) })
+	panics(t, "Daniel", func() { Byline("Daniel", nil, time.Time{}, BylineOptions{}) })
 }
 
 func TestBlogListOpens(t *testing.T) {
 	posts, opened := testPosts(), ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { BlogList(c, posts, &opened, BlogListOptions{}) }), 480, 600)
+	tt := ui.NewTester(padded(func() { BlogList(posts, &opened, BlogListOptions{}) }), 480, 600)
 	settles(t, tt)
 	if exact(tt, "0 min read") {
 		t.Errorf("zero minutes showed a read time: %q", tt.Texts())
@@ -156,20 +158,20 @@ func TestBlogListOpens(t *testing.T) {
 		t.Error("a reorder under the press opened the post that slid in")
 	}
 	none := ""
-	et := ui.NewTester(padded(func(c *ui.Context) { BlogList(c, nil, &none, BlogListOptions{}) }), 480, 400)
+	et := ui.NewTester(padded(func() { BlogList(nil, &none, BlogListOptions{}) }), 480, 400)
 	settles(t, et)
 	if !exact(et, "No posts yet") {
 		t.Errorf("no empty state: %q", et.Texts())
 	}
-	panics(t, "repeated", func(c *ui.Context) { o := ""; BlogList(c, append(testPosts(), testPosts()[0]), &o, BlogListOptions{}) })
+	panics(t, "repeated", func() { o := ""; BlogList(append(testPosts(), testPosts()[0]), &o, BlogListOptions{}) })
 }
 
 func TestChangelogAndRoadmap(t *testing.T) {
 	d := time.Date(2026, 10, 20, 0, 0, 0, 0, time.UTC)
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Changelog(c, []Release{{Version: "2.4.0", Date: d, Changes: []Change{{Kind: ChangeNew, Text: "Waitlists"}, {Kind: ChangeFixed, Text: "Invoices"}}},
+	tt := ui.NewTester(padded(func() {
+		Changelog([]Release{{Version: "2.4.0", Date: d, Changes: []Change{{Kind: ChangeNew, Text: "Waitlists"}, {Kind: ChangeFixed, Text: "Invoices"}}},
 			{Version: "2.3.0", Date: d, Changes: []Change{{Kind: ChangeImproved, Text: "Faster"}}}}, ChangelogOptions{})
-		PublicRoadmap(c, []RoadItem{{Title: "Splits", Votes: 1}, {Title: "Sync", Stage: RoadBuilding, Votes: 211}}, PublicRoadmapOptions{})
+		PublicRoadmap([]RoadItem{{Title: "Splits", Votes: 1}, {Title: "Sync", Stage: RoadBuilding, Votes: 211}}, PublicRoadmapOptions{})
 	}), 520, 1200)
 	settles(t, tt)
 	for _, s := range []string{"New", "Fixed", "Improved", "Latest", "1 vote", "211 votes", "Nothing here yet"} {
@@ -180,10 +182,10 @@ func TestChangelogAndRoadmap(t *testing.T) {
 	if n := count(tt, "Latest"); n != 1 {
 		t.Errorf("%d releases marked latest", n)
 	}
-	panics(t, "known kind", func(c *ui.Context) {
-		Changelog(c, []Release{{Version: "1", Date: d, Changes: []Change{{Kind: 3, Text: "x"}}}}, ChangelogOptions{})
+	panics(t, "known kind", func() {
+		Changelog([]Release{{Version: "1", Date: d, Changes: []Change{{Kind: 3, Text: "x"}}}}, ChangelogOptions{})
 	})
-	panics(t, "known stage", func(c *ui.Context) { PublicRoadmap(c, []RoadItem{{Title: "x", Stage: 3}}, PublicRoadmapOptions{}) })
+	panics(t, "known stage", func() { PublicRoadmap([]RoadItem{{Title: "x", Stage: 3}}, PublicRoadmapOptions{}) })
 	if slices.Contains(tt.Texts(), "0 votes") {
 		t.Error("zero votes showed")
 	}

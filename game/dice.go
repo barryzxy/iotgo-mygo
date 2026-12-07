@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ var pips = [7][][2]int{{}, {{1, 1}}, {{0, 0}, {2, 2}}, {{0, 0}, {1, 1}, {2, 2}},
 	{{0, 0}, {2, 0}, {1, 1}, {0, 2}, {2, 2}}, {{0, 0}, {2, 0}, {0, 1}, {2, 1}, {0, 2}, {2, 2}}}
 
 // Dice rolls one to six dice that tumble; cue Drop.
-func Dice(c *ui.Context, faces *[]int, o DiceOptions) ui.Element {
+func Dice(faces *[]int, o DiceOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Roll, "Roll")
 	if faces == nil || len(*faces) == 0 || len(*faces) > 6 {
 		panic(fmt.Sprintf("game: Dice %q needs one to six dice", o.Roll))
@@ -37,24 +39,32 @@ func Dice(c *ui.Context, faces *[]int, o DiceOptions) ui.Element {
 		o.Rand = pick
 	}
 	t := c.Theme()
-	root := card(c).Gap(t.Space(4)).Padding(t.Space(5), t.Space(4)).AlignItems(ui.Center).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5), t.Space(4)), s.Align(s.Center)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	rolls := ui.Local(root, "rolls", func() int { return 0 })
 	root.Children(func() {
-		ui.Row(c).Wrap().Gap(t.Space(3)).Justify(ui.Center).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Wrap(true), s.Gap(t.Space(3)), s.Justify(s.Center)).Children(func() {
 			for i, f := range *faces {
 				// A new key per roll replays the tumble.
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key([2]int{i, *rolls})
-				die(c, f, time.Duration(i)*80*time.Millisecond)
+				die(f, time.Duration(i)*80*time.Millisecond)
 			}
 		})
-		kit.Numeric(c, fmt.Sprintf(o.Total, total)).FontSize(t.Rem(0.95)).Bold().Shrink(0).
+		kit.Numeric(fmt.Sprintf(o.Total, total)).FontSize(t.Rem(0.95)).Bold().Shrink(0).
 			ContentTransition(ui.ContentTransition{Numeric: true})
-		b := kit.Press(ui.ButtonBase(c).Label(o.Roll).Padding(t.Space(2), t.Space(5)).Radius(999).Shrink(0))
-		b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy)).TextColor(t.AccentText)
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		b := kit.Press(ui.ButtonBase().Label(o.Roll).Style(s.Padding(t.Space(2), t.Space(5)), s.Radius(999), s.NoShrink(true)))
+		b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy)).TextColor(s.Palette.AccentText)
 		b.Children(func() {
-			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				glyph(c, "dices", 16)
-				ui.Text(c, o.Roll).FontSize(t.Rem(0.85)).Bold().Shrink(0)
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+				glyph("dices", 16)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Roll).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
 		if b.Clicked() {
@@ -75,19 +85,23 @@ func Dice(c *ui.Context, faces *[]int, o DiceOptions) ui.Element {
 }
 
 // die is one face that tumbles in after delay.
-func die(c *ui.Context, f int, delay time.Duration) {
+func die(f int, delay time.Duration) {
+	c := ui.Current()
 	t := c.Theme()
 	size := t.Space(15)
-	d := ui.Box(c).Size(size, size).Shrink(0).Radius(t.Radius*1.4).Background(t.Background).Border(1, t.Border).
-		Shadow(0, 1, 3, 0, t.Text.Alpha(0.08)).Label(fmt.Sprint(f))
+	// TODO(mygo 1.0): .Shadow(s.Palette.Text.Alpha(0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	d := ui.Box().Size(size, size).Style(s.NoShrink(true), s.Radius(t.Radius*1.4), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: s.Palette.
+		Text.Alpha(0.08)})).Label(fmt.Sprint(f))
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	k := d.Keyframes("tumble", []ui.Keyframe{{Value: 1}, {At: 650 * time.Millisecond, Value: 0, Ease: ui.EaseOut}},
 		ui.KeyframeOptions{Delay: delay})
+	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 	d.Translate(0, -t.Space(6)*k).Rotate(-540*k).Scale(1+0.15*k, 1+0.15*k)
 	d.Draw(func(p *ui.Painter, r ui.Rect) {
 		cell := r.W / 4
 		for _, at := range pips[f] {
 			x, y := r.X+cell*float32(at[0]+1), r.Y+cell*float32(at[1]+1)
-			p.FillPath(ring(x, y, cell*0.32), t.Text)
+			p.FillPath(ring(x, y, cell*0.32), s.Palette.Text)
 		}
 	})
 }

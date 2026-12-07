@@ -11,11 +11,12 @@ import (
 
 func TestOption(t *testing.T) {
 	plan, changes := "free", 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Children(func() {
+	tt := ui.NewTester(func() {
+		ui.Column().Children(func() {
 			for _, v := range []string{"free", "pro"} {
 				label := map[string]string{"free": "Free plan", "pro": "Pro plan"}[v]
-				if Option(c, label, v, &plan).Changed() {
+				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+				if Option(label, v, &plan).Changed() {
 					changes++
 				}
 			}
@@ -40,7 +41,7 @@ func TestOption(t *testing.T) {
 				t.Errorf("nil selection panic %v, want the label", r)
 			}
 		}()
-		ui.Render(func(c *ui.Context) { Option(c, "Free plan", "free", nil) }, 100, 100, 1)
+		ui.Render(func() { Option("Free plan", "free", nil) }, 100, 100, 1)
 	}()
-	panics(t, "blank label", func() { ui.Render(func(c *ui.Context) { Option(c, "", "free", &plan) }, 100, 100, 1) })
+	panics(t, "blank label", func() { ui.Render(func() { Option("", "free", &plan) }, 100, 100, 1) })
 }

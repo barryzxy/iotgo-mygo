@@ -30,8 +30,8 @@ func TestRenderNumberGroup(t *testing.T) {
 
 // TestNumberTickerGroupedLabel checks a grouped ticker exposes a comma label.
 func TestNumberTickerGroupedLabel(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		NumberTicker(c, 2500000, NumberTickerOptions{Group: true})
+	tt := ui.NewTester(func() {
+		NumberTicker(2500000, NumberTickerOptions{Group: true})
 	}, 240, 60)
 	tt.Frame()
 	tt.Advance(time.Second)

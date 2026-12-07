@@ -3,40 +3,58 @@ package button
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // ButtonGroup joins buttons and selects one with a tap cue.
-func ButtonGroup(c *ui.Context, items []string, selected *int) ui.Element {
+func ButtonGroup(items []string, selected *int) ui.Element {
+	c := ui.Current()
 	if len(items) == 0 || selected == nil || *selected < 0 || *selected >= len(items) {
 		panic("button: ButtonGroup needs items and a valid selection")
 	}
 	t := c.Theme()
-	root := ui.Row(c).AlignSelf(ui.Start)
+	root := ui.Row().Style(s.AlignSelf(s.Start))
 	return root.Children(func() {
 		for i, item := range items {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
-			b := textBase(c, item)
+			b := textBase(item)
 			switch {
 			case len(items) == 1:
-				b.Radius(t.Radius).Border(1, t.Border)
+				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
+				b.Radius(t.Radius).Border(1, s.Palette.Border)
 			case i == 0:
-				b.Radius(t.Radius, 0, 0, t.Radius).Border(1, t.Border)
+				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
+				b.Radius(t.Radius, 0, 0, t.Radius).Border(1, s.Palette.Border)
 			case i == len(items)-1:
-				b.Radius(0, t.Radius, t.Radius, 0).BorderWidth(1, 0, 1, 1).BorderColor(t.Border)
+				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
+				b.Radius(0, t.Radius, t.Radius, 0).BorderWidth(1, 0, 1, 1).BorderColor(s.Palette.Border)
 			default:
-				b.Radius(0).BorderWidth(1, 0, 1, 1).BorderColor(t.Border)
+				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
+				b.Radius(0).BorderWidth(1, 0, 1, 1).BorderColor(s.Palette.Border)
 			}
-			bg, fg := t.Background, t.Text
+			bg, fg := s.Palette.Background, s.Palette.Text
+			// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			if i == *selected {
-				bg, fg = t.Accent.Alpha(0.14), t.Accent
+				bg, fg = s.Palette.Accent.Alpha(0.14), s.Palette.Accent
 			} else if b.Pressed() {
-				bg = t.SurfacePressed
+				bg = s.Palette.SurfacePressed
 			} else if b.Hovered() {
-				bg = t.SurfaceHover
+				bg = s.Palette.SurfaceHover
 			}
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy)).
-				Children(func() { ui.Text(c, item).SingleLine() })
+				Children(func() { ui.Text(item).Style(s.SingleLine(true)) })
 			if kit.Clicked(b, sound.Tap) && i != *selected {
 				*selected = i
 				root.SetChanged()

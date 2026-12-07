@@ -5,11 +5,13 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // ReactionPicker is a row of emoji; it scales in.
-func ReactionPicker(c *ui.Context, label string, emoji []string, chosen *string) ui.Element {
+func ReactionPicker(label string, emoji []string, chosen *string) ui.Element {
+	c := ui.Current()
 	if label == "" || len(emoji) == 0 || chosen == nil {
 		panic(fmt.Sprintf("chat: ReactionPicker %q needs a label, emoji and a choice", label))
 	}
@@ -19,20 +21,27 @@ func ReactionPicker(c *ui.Context, label string, emoji []string, chosen *string)
 		}
 	}
 	t := c.Theme()
-	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(0.5)).Padding(t.Space(1)).Radius(999).Background(t.Background).
-		Border(1, t.Border).Shadow(0, 4, 12, 0, kit.Shade(0.12)).FocusGroup(ui.Horizontal).Role(ui.RoleGroup).Label(label)
-	kit.Arrive(root, ui.Pose{Scale: 0.8, Fade: 1}, 0)
+	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(0.5)), s.Padding(t.Space(1)), s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border), s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.12)})).FocusGroup(ui.Horizontal).Role(ui.RoleGroup).Label(label)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Scale: 0.8}, 0)
 	return root.Children(func() {
 		for i, e := range emoji {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
-			b := kit.Press(ui.ButtonBase(c).Label(e).Size(t.Space(8), t.Space(8)).Center().Radius(999).Checked(e == *chosen))
-			bg := t.SurfaceHover.Alpha(unit(b.Hovered()))
+			b := kit.Press(ui.ButtonBase().Label(e).Size(t.Space(8), t.Space(8)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999)).Checked(e == *chosen))
+			bg := s.Palette.SurfaceHover.Alpha(unit(b.Hovered()))
 			if e == *chosen {
-				bg = t.Accent.Alpha(0.15)
+				bg = s.Palette.Accent.Alpha(0.15)
 			}
 			b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
-				face := ui.Text(c, e).FontSize(t.Rem(1.2))
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				face := ui.Text(e).Style(s.FontSize(t.Rem(1.2)))
+				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				k := 1 + 0.25*face.AnimateTo("grow", unit(b.Hovered()), ui.Bouncy)
+				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 				face.Scale(k, k)
 			})
 			if b.Clicked() {

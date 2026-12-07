@@ -11,8 +11,9 @@ func TestPollMessage(t *testing.T) {
 	options := []string{"Pizza", "Sushi"}
 	votes := []int{1, 2}
 	chosen, changed := 1, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if PollMessage(c, "Lunch?", options, &votes, &chosen, PollMessageOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if PollMessage("Lunch?", options, &votes, &chosen, PollMessageOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -40,28 +41,29 @@ func TestPollMessage(t *testing.T) {
 	}
 	panics(t, "votes out of step", func() {
 		v := []int{1}
-		render(func(c *ui.Context) { PollMessage(c, "q", options, &v, &chosen, PollMessageOptions{}) })
+		render(func() { PollMessage("q", options, &v, &chosen, PollMessageOptions{}) })
 	})
 	panics(t, "negative vote", func() {
 		v := []int{-1, 0}
-		render(func(c *ui.Context) { PollMessage(c, "q", options, &v, &chosen, PollMessageOptions{}) })
+		render(func() { PollMessage("q", options, &v, &chosen, PollMessageOptions{}) })
 	})
 	panics(t, "empty option", func() {
 		v := []int{0, 0}
-		render(func(c *ui.Context) { PollMessage(c, "q", []string{"a", ""}, &v, &chosen, PollMessageOptions{}) })
+		render(func() { PollMessage("q", []string{"a", ""}, &v, &chosen, PollMessageOptions{}) })
 	})
 	panics(t, "chosen without a vote", func() {
 		v := []int{0, 1}
 		n := 0
-		render(func(c *ui.Context) { PollMessage(c, "q", options, &v, &n, PollMessageOptions{}) })
+		render(func() { PollMessage("q", options, &v, &n, PollMessageOptions{}) })
 	})
 }
 
 func TestChannelList(t *testing.T) {
 	channels := []Channel{{Name: "general", Unread: 2}, {Name: "random"}, {Name: "design", Unread: 1}}
 	selected, changed := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if ChannelList(c, "Channels", channels, &selected).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ChannelList("Channels", channels, &selected).Changed() {
 			changed++
 		}
 	}), 400, 300)
@@ -81,15 +83,16 @@ func TestChannelList(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	panics(t, "negative unread", func() {
-		render(func(c *ui.Context) { ChannelList(c, "x", []Channel{{Name: "a", Unread: -1}}, &selected) })
+		render(func() { ChannelList("x", []Channel{{Name: "a", Unread: -1}}, &selected) })
 	})
 }
 
 func TestMembers(t *testing.T) {
 	online, offline := []string{"Ana", "Kai"}, []string{"Bo"}
 	chosen, changed := -1, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Members(c, "Members", online, offline, &chosen, MembersOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Members("Members", online, offline, &chosen, MembersOptions{}).Changed() {
 			changed++
 		}
 	}), 400, 300)
@@ -104,16 +107,16 @@ func TestMembers(t *testing.T) {
 	}
 	cues(t, before, sound.Tap)
 	panics(t, "no members", func() {
-		render(func(c *ui.Context) { Members(c, "x", nil, nil, &chosen, MembersOptions{}) })
+		render(func() { Members("x", nil, nil, &chosen, MembersOptions{}) })
 	})
 	panics(t, "empty name", func() {
-		render(func(c *ui.Context) { Members(c, "x", []string{""}, nil, &chosen, MembersOptions{}) })
+		render(func() { Members("x", []string{""}, nil, &chosen, MembersOptions{}) })
 	})
 }
 
 func TestOnlineBar(t *testing.T) {
 	names := []string{"Ana Reyes"}
-	tt := ui.NewTester(padded(func(c *ui.Context) { OnlineBar(c, "Online", names) }), 400, 200)
+	tt := ui.NewTester(padded(func() { OnlineBar("Online", names) }), 400, 200)
 	tt.Frame()
 	settles(t, tt, "bar")
 	if !tt.HasText("AR") {
@@ -129,7 +132,7 @@ func TestOnlineBar(t *testing.T) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "duplicate names", func() {
-		render(func(c *ui.Context) { OnlineBar(c, "x", []string{"a", "a"}) })
+		render(func() { OnlineBar("x", []string{"a", "a"}) })
 	})
-	panics(t, "no names", func() { render(func(c *ui.Context) { OnlineBar(c, "x", nil) }) })
+	panics(t, "no names", func() { render(func() { OnlineBar("x", nil) }) })
 }

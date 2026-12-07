@@ -3,6 +3,7 @@ package layout
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,18 +14,23 @@ type BentoTile struct {
 }
 
 // Bento is a grid of spanning tiles; tiles lift.
-func Bento(c *ui.Context, columns int, tiles []BentoTile) ui.Element {
+func Bento(columns int, tiles []BentoTile) ui.Element {
+	c := ui.Current()
 	if columns < 1 {
 		panic("layout: Bento needs a column")
 	}
 	t := c.Theme()
-	return ui.Grid(c).FillWidth().Columns(columns).Gap(t.Space(3)).Children(func() {
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Box().Style(s.Width(s.Fill), s.Columns(s.Repeat(columns, s.Fr(1))), s.Gap(t.Space(3))).Children(func() {
 		for i, tile := range tiles {
 			cols, rows := max(tile.Cols, 1), max(tile.Rows, 1)
 			if tile.Cols < 0 || tile.Rows < 0 || cols > columns {
 				panic("layout: Bento tile span out of range")
 			}
-			kit.Lift(kit.Card(c.Key(i)).Padding(theme.InsetCard.Pad(c)).Gap(t.Space(2))).ColumnSpan(cols).RowSpan(rows).
+			// TODO(mygo 1.0): Card no longer takes a context: give the key to the element it makes with .Key
+			// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Lift(kit.Card().Style(s.Padding(theme.InsetCard.Pad()), s.Gap(t.Space(2)))).ColumnSpan(cols).RowSpan(rows).
 				Children(tile.Content)
 		}
 	})

@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -34,7 +35,8 @@ type ConsoleOptions struct {
 }
 
 // Console shows log rows filtered by level; cue Toggle.
-func Console(c *ui.Context, label string, entries []LogEntry, filter *int, o ConsoleOptions) ui.Element {
+func Console(label string, entries []LogEntry, filter *int, o ConsoleOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || filter == nil || *filter < 0 || *filter > 7 {
 		panic(fmt.Sprintf("code: Console %q needs a label and a filter from 0 to 7", label))
 	}
@@ -52,22 +54,26 @@ func Console(c *ui.Context, label string, entries []LogEntry, filter *int, o Con
 	t := c.Theme()
 	names := [logLevelCount]string{o.Log, o.Warn, o.Error}
 	glyphs := [logLevelCount]string{"info", "triangle-alert", "circle-x"}
-	inks := [logLevelCount]ui.Color{t.TextMuted, t.Warning, t.Danger}
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup).Label(label)
+	inks := [logLevelCount]s.Color{s.Palette.TextMuted, s.Palette.Warning, s.Palette.Danger}
+	root := kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
-		kit.CardHead(c, "square-terminal", label, func() {
+		kit.CardHead("square-terminal", label, func() {
 			for lv := LogLevel(0); lv < logLevelCount; lv++ {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(lv)
 				on := *filter&(1<<lv) != 0
 				name := names[lv] + " " + strconv.Itoa(counts[lv])
-				b := kit.Press(ui.ButtonBase(c).Label(name).Padding(t.Space(0.5), t.Space(2)).Radius(999).Checked(on))
-				b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())).Mix(inks[lv].Alpha(0.14), unit(on)), ui.Snappy))
+				// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(name).Style(s.Padding(t.Space(0.5), t.Space(2)), s.Radius(999)).Checked(on))
+				b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(inks[lv].Alpha(0.14), unit(on)), ui.Snappy))
 				b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(inks[lv].Mix(t.Text, 0.3), unit(on)), ui.Snappy))
 				b.Children(func() {
-					ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
-						ui.Icon(c, icon.Must(glyphs[lv])).Size(12, 12).Shrink(0)
-						ui.Text(c, names[lv]).FontSize(t.Rem(0.75)).Shrink(0)
-						kit.Numeric(c, strconv.Itoa(counts[lv])).FontSize(t.Rem(0.7)).Bold().Shrink(0)
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
+						ui.Icon(icon.Must(glyphs[lv])).Size(12, 12).Style(s.NoShrink(true))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(names[lv]).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
+						kit.Numeric(strconv.Itoa(counts[lv])).FontSize(t.Rem(0.7)).Bold().Shrink(0)
 					})
 				})
 				if b.Clicked() {
@@ -78,29 +84,36 @@ func Console(c *ui.Context, label string, entries []LogEntry, filter *int, o Con
 				}
 			}
 		})
-		ui.Column(c).FillWidth().Padding(t.Space(1), 0).Children(func() {
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), 0)).Children(func() {
 			shown := 0
 			for i, e := range entries {
 				if *filter&(1<<e.Level) == 0 {
 					continue
 				}
 				c.Key(i)
-				row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(3)).
-					Background(inks[e.Level].Alpha(0.07 * unit(e.Level != LevelLog))).Transition(rowExit)
-				kit.Stagger(c, root, row, shown).Children(func() {
-					ui.Icon(c, icon.Must(glyphs[e.Level])).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(inks[e.Level]).Shrink(0)
-					txt := ui.Text(c, e.Text).Font("monospace").FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).Wrap()
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Background(inks[e.Level].Alpha(0.07 * unit(e.Level != LevelLog))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(3)), s.Background(inks[e.Level].Alpha(0.07*unit(e.Level != LevelLog)))).Transition(rowExit)
+				kit.Stagger(root, row, shown).Children(func() {
+					// TODO(mygo 1.0): .TextColor(inks[e.Level]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Icon(icon.Must(glyphs[e.Level])).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.TextColor(inks[e.Level]), s.NoShrink(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					txt := ui.Text(e.Text).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0))
 					if e.Level == LevelError {
-						txt.TextColor(t.Danger)
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						txt.TextColor(s.Palette.Danger)
 					}
 					if e.Source != "" {
-						kit.Muted(c, e.Source).Font("monospace").FontSize(t.Rem(0.7)).Shrink(0)
+						kit.Muted(e.Source).Font("monospace").FontSize(t.Rem(0.7)).Shrink(0)
 					}
 				})
 				shown++
 			}
 			if shown == 0 {
-				kit.Muted(c, o.Empty).FontSize(t.Rem(0.85)).Padding(t.Space(4)).AlignSelf(ui.Center).Transition(kit.Enter)
+				kit.Muted(o.Empty).FontSize(t.Rem(0.85)).Padding(t.Space(4)).AlignSelf(s.Center).Transition(kit.Enter)
 			}
 		})
 	})

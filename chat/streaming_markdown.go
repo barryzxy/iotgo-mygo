@@ -3,15 +3,17 @@ package chat
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/mdstream"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/markdown"
 )
 
 // StreamingMarkdown renders growing Markdown block by block.
-func StreamingMarkdown(c *ui.Context, m Message) ui.Element {
+func StreamingMarkdown(m Message) ui.Element {
+	c := ui.Current()
 	messages("StreamingMarkdown", []Message{m})
 	t := c.Theme()
-	root := shell(c, m.Mine)
+	root := shell(m.Mine)
 	blocks := mdstream.Segment(m.Text)
 	streaming := false
 	for _, b := range blocks {
@@ -25,24 +27,26 @@ func StreamingMarkdown(c *ui.Context, m Message) ui.Element {
 			c.OpenURL(url)
 		}
 	}
-	md.CodeBlock = func(c *ui.Context, b *markdown.CodeBlockView) {
-		box := ui.Column(c).AlignSelf(ui.Stretch).Clip().Radius(t.Radius).Background(t.Background).Border(1, t.Border)
+	md.CodeBlock = func(b *markdown.CodeBlockView) {
+		box := ui.Column().Style(s.AlignSelf(s.Stretch), s.Overflow(s.Clip), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		box.Role(ui.RoleGroup).Label(b.Language).Children(func() {
-			ui.Row(c).AlignItems(ui.Center).Padding(t.Space(1), t.Space(2)).Children(func() {
-				kit.Muted(c, b.Language).FontSize(t.Rem(0.8)).Grow(1)
-				b.CopyButton(c)
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Align(s.Center), s.Padding(t.Space(1), t.Space(2))).Children(func() {
+				kit.Muted(b.Language).FontSize(t.Rem(0.8)).Grow(1)
+				b.CopyButton()
 			})
-			b.Body(c)
+			b.Body()
 		})
 	}
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
 		for _, b := range blocks {
-			markdown.View(c, b.Text, &md)
+			markdown.View(b.Text, &md)
 		}
 		if streaming {
 			// A caret marks an unfinished stream.
-			ui.Box(c).Label("streaming").Width(6).Height(t.FontSize).Background(t.Text)
+			ui.Box().Label("streaming").Style(s.Width(6), s.Height(t.FontSize), s.Background(s.Palette.Text))
 		}
 	})
 }

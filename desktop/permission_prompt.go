@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,8 @@ const (
 type PermissionPromptOptions struct{ Icon, Title, Text, Allow, Deny, Allowed, Denied string }
 
 // PermissionPrompt asks to allow access; cue Tap.
-func PermissionPrompt(c *ui.Context, app, resource string, access *Access, o PermissionPromptOptions) ui.Element {
+func PermissionPrompt(app, resource string, access *Access, o PermissionPromptOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Icon, "shield")
 	def(&o.Title, "%s would like to access your %s")
 	def(&o.Allow, "Allow")
@@ -34,33 +36,42 @@ func PermissionPrompt(c *ui.Context, app, resource string, access *Access, o Per
 		panic(fmt.Sprintf("desktop: PermissionPrompt %q needs a resource and a known answer", app))
 	}
 	t := c.Theme()
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(5)).AlignItems(ui.Center).Role(ui.RoleAlertDialog).Label(fmt.Sprintf(o.Title, app, resource))
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(5)), s.Align(s.Center)).Role(ui.RoleAlertDialog).Label(fmt.Sprintf(o.Title, app, resource))
 	return root.Children(func() {
-		kit.Arrive(tile(c, o.Icon, t.Accent, t.Space(12)).Radius(999), ui.Pose{Scale: 0.6, Fade: 1}, 0)
-		ui.Text(c, fmt.Sprintf(o.Title, app, resource)).FontSize(t.Rem(0.92)).Bold().FillWidth().TextAlign(ui.Center).Wrap()
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(tile(o.Icon, s.Palette.Accent, t.Space(12)).Style(s.Radius(999)), s.Transform{Scale: 0.6}, 0)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.92)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Textf(o.Title, app, resource).Style(s.FontSize(t.Rem(0.92)), s.FontWeight(s.Bold), s.Width(s.Fill), s.TextAlign(s.Center))
 		if o.Text != "" {
-			kit.Muted(c, o.Text).FontSize(t.Rem(0.8)).FillWidth().TextAlign(ui.Center).Wrap()
+			kit.Muted(o.Text).FontSize(t.Rem(0.8)).FillWidth().TextAlign(s.Center).Wrap()
 		}
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("answers")
-		ui.Row(c).FillWidth().Wrap().Gap(t.Space(2)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(2))).Children(func() {
 			for _, a := range [2]Access{Denied, Allowed} {
 				label := o.Deny
 				if a == Allowed {
 					label = o.Allow
 				}
 				on := *access == a
-				b := kit.Press(ui.ButtonBase(c).Label(label).Checked(on).Grow(1).Basis(t.Space(30)).Padding(t.Space(2), t.Space(3)).Radius(999))
+				// TODO(mygo 1.0): .Basis(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(label).Checked(on).Style(s.Grow(1), s.Basis(t.Space(30)), s.Padding(t.Space(2), t.Space(3)), s.Radius(999)))
 				bg := t.Background.Mix(t.SurfaceHover, unit(b.Hovered()))
 				if a == Allowed {
 					bg = t.Accent.Mix(t.Text, 0.12*unit(b.Hovered()))
 				}
-				b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Border(2, b.AnimateColor("ring", t.Border.Mix(t.Accent, unit(on && a == Denied)).Mix(t.Text.Alpha(0.3), unit(on && a == Allowed)), ui.Snappy))
-				fg := t.Text
+				b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Border(2, b.AnimateColor("ring", t.Border.Mix(t.Accent, unit(on && a == Denied)).Mix(s.Palette.Text.Alpha(0.3), unit(on && a == Allowed)), ui.Snappy))
+				fg := s.Palette.Text
 				if a == Allowed {
-					fg = t.AccentText
+					fg = s.Palette.AccentText
 				}
 				b.Children(func() {
-					ui.Text(c, label).FontSize(t.Rem(0.8)).Bold().TextColor(fg).FillWidth().MinWidth(0).TextAlign(ui.Center).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(label).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(fg), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 				})
 				if b.Clicked() && !on {
 					*access = a
@@ -70,15 +81,18 @@ func PermissionPrompt(c *ui.Context, app, resource string, access *Access, o Per
 				}
 			}
 		})
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if *access != Undecided {
-			note, mark, ink := o.Allowed, "circle-check", t.Success
+			note, mark, ink := o.Allowed, "circle-check", s.Palette.Success
 			if *access == Denied {
-				note, mark, ink = o.Denied, "circle-x", t.Danger
+				note, mark, ink = o.Denied, "circle-x", s.Palette.Danger
 			}
 			c.Key(int(*access))
-			kit.Arrive(ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center), ui.Pose{Y: t.Space(1), Fade: 1}, 0).Children(func() {
-				glyph(c, mark, 14).TextColor(ink)
-				kit.Muted(c, note).FontSize(t.Rem(0.76)).Grow(1).MinWidth(0).Wrap()
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)), s.Transform{Y: t.Space(1)}, 0).Children(func() {
+				glyph(mark, 14).Style(s.TextColor(ink))
+				kit.Muted(note).FontSize(t.Rem(0.76)).Grow(1).MinWidth(0).Wrap()
 			})
 		}
 	})

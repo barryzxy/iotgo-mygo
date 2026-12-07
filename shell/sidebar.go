@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/feedback"
 	"github.com/egoist/mygo"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -199,6 +200,7 @@ func clampSide(o SidebarOptions, width float32) float32 {
 
 func (f *Frame) refresh() {
 	if f.host != nil {
+		// TODO(mygo 1.0): w.Invalidate() only repaints in 1.0, and runs no view again: keep what the view shows in signals, and set them (from a goroutine, in c.Post or w.Update)
 		f.host.Invalidate()
 	}
 }
@@ -206,69 +208,79 @@ func (f *Frame) refresh() {
 const sidebarDuration = 220 * time.Millisecond
 
 // view installs the theme, then the chrome, then the toast stack.
-func (f *Frame) view(c *ui.Context) {
+func (f *Frame) view() {
+	c := ui.Current()
 	if f.options.Theme != nil {
-		c.SetTheme(f.options.Theme(c))
+		c.SetTheme(f.options.Theme())
 	}
-	header := Header(c)
-	f.build(c, header)
-	drawToasts(c, f.options.Toasts, header)
+	header := Header()
+	f.build(header)
+	drawToasts(f.options.Toasts, header)
 }
 
 // build lays the sidebar and content out, then floats the header over them.
-func (f *Frame) build(c *ui.Context, header float32) {
+func (f *Frame) build(header float32) {
+	c := ui.Current()
 	page := f.page
 	t := c.Theme()
+	// TODO(mygo 1.0): c.Vibrancy() returns a ui.Reader[bool] in 1.0: read it with Get in a binding to follow it
 	vibrant := c.Vibrancy()
 	// MyGo paints the theme's background on the root unless told otherwise, which
 	// would cover the material whole and leave the sidebar the content's colour.
 	// The content column below stays opaque, so only the sidebar's strip and the
 	// header let the desktop through.
 	if vibrant {
-		c.Root().Background(ui.Transparent)
+		c.Root().Style(s.Background(s.Transparent))
 	}
-	root := ui.Column(c).Fill().Clip()
+	root := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Overflow(s.Clip))
 	if !vibrant {
-		root.Background(t.Background.Alpha(1))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		root.Background(s.Palette.Background.Alpha(1))
 	}
 	target := unit(f.open)
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	progress := root.Animate("side", target, sidebarDuration)
 	if c.Preferences().ReduceMotion {
 		progress = target
 	}
+	// TODO(mygo 1.0): c.Size() returns a ui.Reader[ui.Size] (.Get().Width, .Get().Height) in 1.0: read it with Get in a binding to follow it
 	width, _ := c.Size()
 	shown := f.sideWidth(width, progress)
 	flip := page != nil
 	root.Children(func() {
-		ui.Column(c.Key(flip)).Fill().Clip().Children(func() {
+		ui.Column().Key(flip).Style(s.Width(s.Fill), s.Height(s.Fill), s.Overflow(s.Clip)).Children(func() {
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if flip {
-				ui.Column(c).Fill().Background(t.Background.Alpha(1)).Children(func() { page(c) })
+				// TODO(mygo 1.0): .Background(s.Palette.Background.Alpha(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(s.Palette.Background.Alpha(1))).Children(func() { page() })
 				return
 			}
 			drawSide := f.options.Side != nil && shown > 1
-			ui.Row(c).Fill().Children(func() {
+			ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 				if drawSide {
-					f.side(c, shown, t)
+					f.side(shown, t)
 				}
-				ui.Column(c.Key("content")).Grow(1).MinWidth(0).FillHeight().Clip().
-					Background(t.Background.Alpha(1)).Padding(f.inset(header), 0, 0, 0).Children(func() {
-					ui.Column(c).Fill().Children(func() {
+				// TODO(mygo 1.0): .Background(s.Palette.Background.Alpha(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(f.inset(header)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Key("content").Style(s.Grow(1), s.MinWidth(0), s.Height(s.Fill), s.Overflow(s.Clip), s.Background(s.Palette.
+					Background.Alpha(1)), s.Padding(f.inset(header), 0, 0, 0)).Children(func() {
+					ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 						if f.options.Content != nil {
-							f.options.Content(c)
+							f.options.Content()
 						}
 					})
 					// Drawn last, over the content, and relative to this column: at
 					// the row's left it would mark the window's edge instead.
 					if drawSide {
-						divider(c)
+						divider()
 					}
 				})
 			})
 		})
 		// The header keeps its own layer so content can run under it.
-		f.header(c, shown, header)
+		f.header(shown, header)
 		if !flip && f.open && progress == 1 && f.options.Side != nil {
-			f.resizeHandle(c, shown)
+			f.resizeHandle(shown)
 		}
 	})
 }
@@ -293,21 +305,26 @@ func (f *Frame) sideWidth(width, progress float32) float32 {
 }
 
 // side draws the sidebar column clipped to its shown width.
-func (f *Frame) side(c *ui.Context, shown float32, t *ui.Theme) {
-	column := ui.Column(c.Key("side")).Width(shown).Shrink(0).FillHeight().Clip()
+func (f *Frame) side(shown float32, t *ui.Theme) {
+	c := ui.Current()
+	column := ui.Column().Key("side").Style(s.Width(shown), s.NoShrink(true), s.Height(s.Fill), s.Overflow(s.Clip))
+	// TODO(mygo 1.0): c.Vibrancy() returns a ui.Reader[bool] in 1.0: read it with Get in a binding to follow it
 	if !c.Vibrancy() {
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		column.Background(t.Surface.Alpha(1))
 	}
 	column.Children(func() {
-		inner := ui.Column(c).FillWidth().FillHeight().Shrink(0).Disabled(shown <= 1)
+		inner := ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.NoShrink(true)).Disabled(shown <= 1)
 		inner.Children(func() {
-			ui.Column(c).FillWidth().Grow(1).MinHeight(0).Clip().Children(func() {
+			ui.Column().Style(s.Width(s.Fill), s.Grow(1), s.MinHeight(0), s.Overflow(s.Clip)).Children(func() {
 				if f.options.Side != nil {
-					f.options.Side(c)
+					f.options.Side()
 				}
 			})
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if f.options.SideToolbar != nil {
-				ui.Toolbar(c, func() { f.options.SideToolbar(c) }).FillWidth().Shrink(0).Padding(t.Space(2))
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Toolbar(func() { f.options.SideToolbar() }).Style(s.Width(s.Fill), s.NoShrink(true), s.Padding(t.Space(2)))
 			}
 		})
 	})

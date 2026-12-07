@@ -2,6 +2,7 @@ package finance
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,8 @@ type PnLOptions struct {
 }
 
 // PnL shows profit and loss in sign color; rolls.
-func PnL(c *ui.Context, value float64, currency string, o PnLOptions) ui.Element {
+func PnL(value float64, currency string, o PnLOptions) ui.Element {
+	c := ui.Current()
 	if !finite(value) || currency == "" || o.Basis < 0 || !finite(o.Basis) {
 		panic("finance: PnL needs a finite value, a currency and a basis of zero or more")
 	}
@@ -30,28 +32,35 @@ func PnL(c *ui.Context, value float64, currency string, o PnLOptions) ui.Element
 	if value < 0 {
 		glyph = "trending-down"
 	}
-	root := kit.Card(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-			tile(c, glyph, ink)
-			kit.Muted(c, o.Label).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+			tile(glyph, ink)
+			kit.Muted(o.Label).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
 			if o.Period != "" {
-				kit.Chip(c, o.Period, t.TextMuted)
+				kit.Chip(o.Period, s.Palette.TextMuted)
 			}
 		})
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			amount := ui.Row(c).Grow(1).MinWidth(0)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+			amount := ui.Row().Style(s.Grow(1), s.MinWidth(0))
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			amount.TextColor(amount.AnimateColor("ink", ink, ui.Snappy)).Children(func() {
 				sign := ""
 				if value > 0 {
 					sign = "+"
 				}
-				ui.Text(c, sign).Bold().FontSize(t.Rem(1.8)).Shrink(0)
-				money(c, value, currency).Bold().FontSize(t.Rem(1.8)).Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(sign).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.8)), s.NoShrink(true))
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				money(value, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.8)), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 			if o.Basis > 0 {
-				changePill(c, change)
+				changePill(change)
 			}
 		})
 	})

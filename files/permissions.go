@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,7 +28,8 @@ type PermissionsOptions struct {
 }
 
 // Permissions picks owner, editor or viewer; cue Select.
-func Permissions(c *ui.Context, label string, role *PermissionRole, o PermissionsOptions) ui.Element {
+func Permissions(label string, role *PermissionRole, o PermissionsOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || role == nil || *role > Owner {
 		panic(fmt.Sprintf("files: Permissions %q needs a label and a known role", label))
 	}
@@ -38,34 +40,43 @@ func Permissions(c *ui.Context, label string, role *PermissionRole, o Permission
 	def(&o.EditorNote, "Can edit and share")
 	def(&o.OwnerNote, "Full control, including deleting")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1.5)).FocusGroup(ui.Vertical).Role(ui.RoleRadioGroup).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5))).FocusGroup(ui.Vertical).Role(ui.RoleRadioGroup).Label(label)
 	root.Children(func() {
 		for i, it := range []struct {
 			role              PermissionRole
 			name, note, glyph string
 		}{{Owner, o.Owner, o.OwnerNote, "crown"}, {Editor, o.Editor, o.EditorNote, "pencil"}, {Viewer, o.Viewer, o.ViewerNote, "eye"}} {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(it.role)
 			on := *role == it.role
-			row := kit.Press(ui.ButtonBase(c).Label(it.name).FillWidth().AlignItems(ui.Stretch).Padding(t.Space(2.5), t.Space(3)).
-				Radius(t.Radius).Checked(on).Role(ui.RoleRadio))
-			kit.Stagger(c, root, row, i)
-			row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())).Mix(t.Accent.Alpha(0.08), unit(on)), ui.Snappy))
+			// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := kit.Press(ui.ButtonBase().Label(it.name).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(2.5), t.Space(3)), s.Radius(t.Radius)).Checked(on).Role(ui.RoleRadio))
+			kit.Stagger(root, row, i)
+			row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())).Mix(s.Palette.Accent.Alpha(0.08), unit(on)), ui.Snappy))
 			row.Border(1, row.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
 			row.Children(func() {
-				ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 					ink := t.TextMuted.Mix(t.Accent, unit(on))
-					ui.Box(c).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).TextColor(ink).
-						Children(func() { ui.Icon(c, icon.Must(it.glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
-					ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-						ui.Text(c, it.name).Bold().FontSize(t.Rem(0.9))
-						kit.Muted(c, it.note).FontSize(t.Rem(0.8)).Wrap()
+					// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Box().Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(ink.Alpha(0.12)), s.TextColor(ink)).
+						Children(func() { ui.Icon(icon.Must(it.glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
+					ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(it.name).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)))
+						kit.Muted(it.note).FontSize(t.Rem(0.8)).Wrap()
 					})
-					ring := ui.Box(c).Size(t.Space(4.5), t.Space(4.5)).Shrink(0).Radius(999)
+					ring := ui.Box().Size(t.Space(4.5), t.Space(4.5)).Style(s.NoShrink(true), s.Radius(999))
+					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					ring.Border(t.Space(0.5), ring.AnimateColor("ring", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
+					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 					dot := ring.AnimateTo("dot", unit(on), ui.Bouncy)
 					ring.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 						d := r.W * 0.5 * dot
-						p.Fill(ui.Rect{X: r.X + (r.W-d)/2, Y: r.Y + (r.H-d)/2, W: d, H: d}, t.Accent, 999)
+						p.Fill(ui.Rect{X: r.X + (r.W-d)/2, Y: r.Y + (r.H-d)/2, W: d, H: d}, s.Palette.Accent, 999)
 					}))
 				})
 			})

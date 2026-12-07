@@ -22,8 +22,9 @@ func pull(tt *ui.Tester, x, y, dx, dy float32, steps int) {
 func TestShareSheet(t *testing.T) {
 	targets := []ShareTarget{{"Mail", "mail"}, {"Messages", "message-circle"}}
 	chosen, open, changed := -1, true, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if ShareSheet(c, "Share", "https://crychic.dev/a", targets, &chosen, &open, ShareSheetOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ShareSheet("Share", "https://crychic.dev/a", targets, &chosen, &open, ShareSheetOptions{}).Changed() {
 			changed++
 		}
 	}, 500, 500)
@@ -44,15 +45,15 @@ func TestShareSheet(t *testing.T) {
 	}
 	cues(t, before, sound.Pop, sound.Pop)
 	panics(t, "no link", func() {
-		render(func(c *ui.Context) { ch, o := -1, true; ShareSheet(c, "x", "", targets, &ch, &o, ShareSheetOptions{}) })
+		render(func() { ch, o := -1, true; ShareSheet("x", "", targets, &ch, &o, ShareSheetOptions{}) })
 	})
 }
 
 func TestActionSheet(t *testing.T) {
 	actions := []MenuItem{{"Archive", "archive", "", "", false}, {"Delete", "trash-2", "", "", false}}
 	chosen, open := -1, true
-	tt := ui.NewTester(func(c *ui.Context) {
-		ActionSheet(c, "Message", actions, &chosen, &open, ActionSheetOptions{})
+	tt := ui.NewTester(func() {
+		ActionSheet("Message", actions, &chosen, &open, ActionSheetOptions{})
 	}, 500, 500)
 	settles(t, tt, "sheet")
 	before := baseline()
@@ -73,8 +74,9 @@ func TestActionSheet(t *testing.T) {
 func TestMiniPlayer(t *testing.T) {
 	th := ui.LightTheme()
 	playing, changed := false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if MiniPlayer(c, "Song", "Band", &playing, 0.5, MiniPlayerOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if MiniPlayer("Song", "Band", &playing, 0.5, MiniPlayerOptions{}).Changed() {
 			changed++
 		}
 	}, 400, 200)
@@ -100,13 +102,15 @@ func TestMiniPlayer(t *testing.T) {
 		t.Errorf("toggle twice: playing %v, changed %d", playing, changed)
 	}
 	cues(t, before, sound.Toggle, sound.Toggle)
-	panics(t, "progress 2", func() { render(func(c *ui.Context) { p := false; MiniPlayer(c, "x", "", &p, 2, MiniPlayerOptions{}) }) })
+	panics(t, "progress 2", func() { render(func() { p := false; MiniPlayer("x", "", &p, 2, MiniPlayerOptions{}) }) })
 }
 
 func TestFloatingPanel(t *testing.T) {
 	at, changed := ui.Point{}, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if FloatingPanel(c, "Tools", &at, FloatingPanelOptions{Height: 300}, func() { ui.Text(c, "Brush") }).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if FloatingPanel("Tools", &at, FloatingPanelOptions{Height: 300}, func() { ui.Text("Brush") }).Changed() {
 			changed++
 		}
 	}, 400, 300)
@@ -128,8 +132,10 @@ func TestFloatingPanel(t *testing.T) {
 
 func TestPiPBox(t *testing.T) {
 	corner, changed := 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if PiPBox(c, "Call", &corner, PiPBoxOptions{Height: 300}, func() { ui.Text(c, "Ada") }).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if PiPBox("Call", &corner, PiPBoxOptions{Height: 300}, func() { ui.Text("Ada") }).Changed() {
 			changed++
 		}
 	}, 400, 300)
@@ -147,16 +153,19 @@ func TestPiPBox(t *testing.T) {
 		t.Errorf("Left: corner %d", corner)
 	}
 	cues(t, before, sound.Drop, sound.Drop)
-	panics(t, "corner 4", func() { render(func(c *ui.Context) { k := 4; PiPBox(c, "x", &k, PiPBoxOptions{}, func() {}) }) })
+	panics(t, "corner 4", func() { render(func() { k := 4; PiPBox("x", &k, PiPBoxOptions{}, func() {}) }) })
 }
 
 func TestSheetStack(t *testing.T) {
 	titles := []string{"Settings", "Account", "Password"}
 	depth, changed := 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if SheetStack(c, titles, &depth, func(i int) {
-			ui.Text(c, titles[i]+" body")
-			if i+1 < len(titles) && ui.ButtonBase(c).Label("Deeper "+titles[i]).Size(120, 32).Clicked() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if SheetStack(titles, &depth, func(i int) {
+			ui.Text(titles[i] + " body")
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+			if i+1 < len(titles) && ui.ButtonBase().Label("Deeper "+titles[i]).Size(120, 32).Clicked() {
 				depth++
 			}
 		}, SheetStackOptions{}).Changed() {
@@ -187,6 +196,6 @@ func TestSheetStack(t *testing.T) {
 	}
 	cues(t, before, sound.Open, sound.Open, sound.Close, sound.Close)
 	panics(t, "too deep", func() {
-		render(func(c *ui.Context) { d := 4; SheetStack(c, titles, &d, func(int) {}, SheetStackOptions{}) })
+		render(func() { d := 4; SheetStack(titles, &d, func(int) {}, SheetStackOptions{}) })
 	})
 }

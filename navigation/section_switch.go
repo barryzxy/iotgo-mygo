@@ -5,21 +5,24 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // SectionSwitch is segments over sections; the section slides.
-func SectionSwitch(c *ui.Context, label string, names []string, active *int, section func(i int)) ui.Element {
+func SectionSwitch(label string, names []string, active *int, section func(i int)) ui.Element {
+	c := ui.Current()
 	if section == nil {
 		panic(fmt.Sprintf("navigation: SectionSwitch %q needs sections", label))
 	}
 	t := c.Theme()
-	root := ui.Column(c).Gap(t.Space(3)).AlignItems(ui.Stretch)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Gap(t.Space(3)), s.Align(s.Stretch))
 	return root.Children(func() {
-		if choice.Segments(c, label, names, active).Changed() {
+		if choice.Segments(label, names, active).Changed() {
 			root.SetChanged()
 			kit.Log("SectionSwitch", "switched", "index", *active)
 		}
-		kit.Slide(c, *active, func() { section(*active) })
+		kit.Slide(*active, func() { section(*active) })
 	})
 }

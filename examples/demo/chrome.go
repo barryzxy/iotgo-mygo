@@ -13,6 +13,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/navigation"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/typography"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -64,48 +65,55 @@ func (a *App) pkgLabel() string {
 }
 
 // sidebar 是可滚动的包列表。SideNav 自带固定宽度，外层再给一点余量放滚动条。
-func (a *App) sidebar(c *ui.Context) {
+func (a *App) sidebar() {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Column(c).Width(t.Space(64)).Shrink(0).MinHeight(0).Children(func() {
-		ui.Scroll(c).Fill().Children(func() {
+	// TODO(mygo 1.0): .Width(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Column().Style(s.Width(t.Space(64)), s.NoShrink(true), s.MinHeight(0)).Children(func() {
+		ui.ScrollView().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key("demo/nav")
-			navigation.SideNav(c, "组件包", a.navItems(), &a.nav)
+			navigation.SideNav("组件包", a.navItems(), &a.nav)
 		})
 	})
 }
 
 // topBar 是标题、搜索与页签。搜索框绑 a.query，指针绑定即双向同步，不必挂回调。
-func (a *App) topBar(c *ui.Context) {
+func (a *App) topBar() {
+	c := ui.Current()
 	t := c.Theme()
-	layout.Bar(c, func() {
-		ui.Icon(c, icon.Must("component")).Size(20, 20).TextColor(t.Accent)
-		ui.Column(c).Gap(0).Children(func() {
-			typography.Title(c, "iotgo-mygo 组件示例")
-			kit.Muted(c, "示例页自动渲染活组件，目录页全量可查").FontSize(t.Rem(0.8))
+	layout.Bar(func() {
+		ui.Icon(icon.Must("component")).Size(20, 20).Style(s.TextColor(s.Palette.Accent))
+		ui.Column().Style(s.Gap(0)).Children(func() {
+			typography.Title("iotgo-mygo 组件示例")
+			kit.Muted("示例页自动渲染活组件，目录页全量可查").FontSize(t.Rem(0.8))
 		})
-		display.Badge(c, a.pkgLabel(), display.BadgeOptions{Variant: display.BadgeAccent})
+		display.Badge(a.pkgLabel(), display.BadgeOptions{Variant: display.BadgeAccent})
 	}, func() {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("demo/search")
-		input.SearchField(c, &a.query, input.SearchFieldOptions{Placeholder: "搜索包名、组件名或说明"}).
+		input.SearchField(&a.query, input.SearchFieldOptions{Placeholder: "搜索包名、组件名或说明"}).
 			Grow(1).MaxWidth(t.Space(56))
 	}, func() {
 		c.Key("demo/tabs")
-		choice.Segments(c, "视图", []string{"示例", "目录", "主题"}, &a.tab)
+		choice.Segments("视图", []string{"示例", "目录", "主题"}, &a.tab)
 	}).Shrink(0)
 }
 
 // statusBar 汇总规模、当前位置与最近事件。事件来自 kit.Log：点控件就能看到。
-func (a *App) statusBar(c *ui.Context) {
+func (a *App) statusBar() {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-		kit.Muted(c, fmt.Sprintf("%d 个包 · %d 条导出件 · %d 条可自动渲染", len(a.pkgs), len(entries), len(a.items))).FontSize(t.Rem(0.8))
-		kit.Muted(c, fmt.Sprintf("%d 条未渲染", len(a.broken))).FontSize(t.Rem(0.8))
-		kit.Muted(c, a.themeLabel()).FontSize(t.Rem(0.8))
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+		kit.Muted(fmt.Sprintf("%d 个包 · %d 条导出件 · %d 条可自动渲染", len(a.pkgs), len(entries), len(a.items))).FontSize(t.Rem(0.8))
+		kit.Muted(fmt.Sprintf("%d 条未渲染", len(a.broken))).FontSize(t.Rem(0.8))
+		kit.Muted(a.themeLabel()).FontSize(t.Rem(0.8))
 		if sound.Enabled() {
-			kit.Muted(c, "音效开").FontSize(t.Rem(0.8))
+			kit.Muted("音效开").FontSize(t.Rem(0.8))
 		}
-		ui.Row(c).Grow(1).Shrink(1).MinWidth(0).Justify(ui.End).Children(func() {
-			kit.Muted(c, a.lastNote()).FontSize(t.Rem(0.8))
+		ui.Row().Style(s.Grow(1), s.Shrink(1), s.MinWidth(0), s.Justify(s.End)).Children(func() {
+			kit.Muted(a.lastNote()).FontSize(t.Rem(0.8))
 		})
 	})
 }

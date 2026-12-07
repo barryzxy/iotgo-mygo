@@ -11,7 +11,7 @@ import (
 func TestRecipientIdentityDuringReorder(t *testing.T) {
 	to := []string{"ana@example.com", "ben@example.com"}
 	cc, bcc := []string{}, []string{}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Recipients(c, &to, &cc, &bcc, RecipientsOptions{}) }), 600, 250)
+	tt := ui.NewTester(padded(func() { Recipients(&to, &cc, &bcc, RecipientsOptions{}) }), 600, 250)
 	settles(t, tt)
 	r, _ := tt.Find("ana@example.com")
 	x, y := r.X+r.W/2, r.Y+r.H/2
@@ -29,7 +29,7 @@ func TestRecipientIdentityDuringReorder(t *testing.T) {
 
 func TestNotificationSettingIdentityDuringReorder(t *testing.T) {
 	settings := []NotificationSetting{{Event: "Replies"}, {Event: "Mentions"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { NotificationSettings(c, &settings, NotificationSettingsOptions{}) }), 600, 250)
+	tt := ui.NewTester(padded(func() { NotificationSettings(&settings, NotificationSettingsOptions{}) }), 600, 250)
 	settles(t, tt)
 	r, _ := tt.Find("Replies Push")
 	x, y := r.X+r.W/2, r.Y+r.H/2
@@ -49,8 +49,8 @@ func TestUnsubscribeReasonIdentityDuringReorder(t *testing.T) {
 	reason := ""
 	confirmed := false
 	reasons := []string{"Too many", "Other"}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Unsubscribe(c, reasons, &reason, &confirmed, UnsubscribeOptions{})
+	tt := ui.NewTester(padded(func() {
+		Unsubscribe(reasons, &reason, &confirmed, UnsubscribeOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	r, _ := tt.Find("Too many")
@@ -69,7 +69,7 @@ func TestUnsubscribeReasonIdentityDuringReorder(t *testing.T) {
 
 func TestMailRowArchiveConsumed(t *testing.T) {
 	archived := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { MailRow(c, testMail(), &archived) }), 500, 220)
+	tt := ui.NewTester(padded(func() { MailRow(testMail(), &archived) }), 500, 220)
 	settles(t, tt)
 	r, _ := tt.Find("Release")
 	tt.Press(r.X+5, r.Y+5)
@@ -91,7 +91,7 @@ func TestMailRowArchiveConsumed(t *testing.T) {
 func TestEndedCallFreezesDuration(t *testing.T) {
 	ended := true
 	started := time.Now().Add(-65 * time.Second)
-	tt := ui.NewTester(padded(func(c *ui.Context) { CallScreen(c, "Ana", started, &ended, CallScreenOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { CallScreen("Ana", started, &ended, CallScreenOptions{}) }), 500, 250)
 	tt.Advance(2 * time.Second)
 	if !tt.HasText("01:05") {
 		t.Fatalf("texts %q", tt.Texts())
@@ -105,7 +105,7 @@ func TestEndedCallFreezesDuration(t *testing.T) {
 func TestCallerEndedCallFreezesCurrentDuration(t *testing.T) {
 	ended := false
 	started := time.Now().Add(-65 * time.Second)
-	tt := ui.NewTester(padded(func(c *ui.Context) { CallScreen(c, "Ana", started, &ended, CallScreenOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { CallScreen("Ana", started, &ended, CallScreenOptions{}) }), 500, 250)
 	tt.Advance(2 * time.Second)
 	ended = true
 	tt.Frame()
@@ -134,7 +134,7 @@ func TestLaterTodayBoundary(t *testing.T) {
 func TestMailThreadLastDefault(t *testing.T) {
 	open := map[string]bool{}
 	messages := []ThreadMessage{{ID: "m1", Sender: "Ana", Body: "First", Time: "09:00"}, {ID: "m2", Sender: "Ben", Body: "Last", Time: "10:00"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { MailThread(c, messages, &open) }), 500, 300)
+	tt := ui.NewTester(padded(func() { MailThread(messages, &open) }), 500, 300)
 	settles(t, tt)
 	if tt.HasText("First") || !tt.HasText("Last") {
 		t.Errorf("initial texts %q", tt.Texts())

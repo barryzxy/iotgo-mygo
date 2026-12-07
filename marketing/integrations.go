@@ -8,6 +8,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,8 @@ type Integration struct {
 type IntegrationsOptions struct{ Title, Text, Connected string }
 
 // Integrations is a grid of app tiles; cue Tap.
-func Integrations(c *ui.Context, apps []Integration, opened *string, o IntegrationsOptions) ui.Element {
+func Integrations(apps []Integration, opened *string, o IntegrationsOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Connected, "Connected")
 	names := make([]string, len(apps))
 	for i, a := range apps {
@@ -35,30 +37,36 @@ func Integrations(c *ui.Context, apps []Integration, opened *string, o Integrati
 	}
 	unique("Integrations", names)
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
-		heading(c, o.Title, o.Text)
+		heading(o.Title, o.Text)
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("grid")
-		grid := ui.Row(c).FillWidth().Wrap().Gap(t.Space(3))
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		grid := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)))
 		grid.Children(func() {
 			for i, a := range apps {
 				on := a.Name == *opened
 				c.Key(strconv.Quote(a.Name))
-				b := kit.Press(ui.ButtonBase(c).Label(a.Name).Checked(on).Column().AlignItems(ui.Stretch).Grow(1).Basis(t.Space(52)).
-					MinWidth(0).Gap(t.Space(2)).Padding(t.Space(4)).Radius(t.Radius * 1.5))
+				// TODO(mygo 1.0): .Basis(t.Space(52)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(a.Name).Checked(on).Style(s.Direction(s.Vertical), s.Align(s.Stretch), s.Grow(1), s.Basis(t.Space(52)), s.MinWidth(0), s.Gap(t.Space(2)), s.Padding(t.Space(4)), s.Radius(t.Radius*1.5)))
 				lit := unit(on || b.Hovered())
 				b.Background(b.AnimateColor("bg", t.Background.Mix(t.Accent, 0.04*lit), ui.Snappy))
 				b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, lit), ui.Snappy))
-				kit.Stagger(c, grid, b, i).Children(func() {
-					ui.Row(c).FillWidth().AlignItems(ui.Center).Justify(ui.SpaceBetween).Children(func() {
-						tile(c, a.Icon, t.Accent, t.Space(10))
+				kit.Stagger(grid, b, i).Children(func() {
+					ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Justify(s.SpaceBetween)).Children(func() {
+						tile(a.Icon, s.Palette.Accent, t.Space(10))
 						if a.Connected {
-							kit.Chip(c, o.Connected, t.Success)
+							kit.Chip(o.Connected, s.Palette.Success)
 						}
 					})
-					ui.Text(c, a.Name).FontSize(t.Rem(0.9)).Bold().FillWidth().MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(a.Name).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 					if a.Text != "" {
-						kit.Muted(c, a.Text).FontSize(t.Rem(0.78)).FillWidth().Wrap()
+						kit.Muted(a.Text).FontSize(t.Rem(0.78)).FillWidth().Wrap()
 					}
 				})
 				if b.Clicked() {

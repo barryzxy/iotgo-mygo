@@ -13,7 +13,7 @@ import (
 )
 
 func TestOrderStatus(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { OrderStatus(c, Shipped, OrderStatusOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { OrderStatus(Shipped, OrderStatusOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Shipped") || !tt.HasText("Delivered") {
 		t.Errorf("texts %q", tt.Texts())
@@ -22,8 +22,8 @@ func TestOrderStatus(t *testing.T) {
 
 func TestOrderCard(t *testing.T) {
 	opened := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		OrderCard(c, "Order 1042", time.Now(), 95, "USD", Shipped, &opened, OrderCardOptions{})
+	tt := ui.NewTester(padded(func() {
+		OrderCard("Order 1042", time.Now(), 95, "USD", Shipped, &opened, OrderCardOptions{})
 	}), 600, 300)
 	settles(t, tt)
 	before := baseline()
@@ -36,8 +36,8 @@ func TestOrderCard(t *testing.T) {
 
 func TestOrderCardCopy(t *testing.T) {
 	opened := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		OrderCard(c, "Order 1042", time.Now(), 95, "USD", Placed, &opened, OrderCardOptions{Placed: "Custom placed"})
+	tt := ui.NewTester(padded(func() {
+		OrderCard("Order 1042", time.Now(), 95, "USD", Placed, &opened, OrderCardOptions{Placed: "Custom placed"})
 	}), 600, 300)
 	if !tt.HasText("Custom placed") {
 		t.Errorf("custom status %q", tt.Texts())
@@ -46,7 +46,7 @@ func TestOrderCardCopy(t *testing.T) {
 
 func TestTracking(t *testing.T) {
 	events := []TrackEvent{{Label: "Shipped", Location: "Shanghai", Time: time.Now(), Done: true}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Tracking(c, events, TrackingOptions{}) }), 500, 200)
+	tt := ui.NewTester(padded(func() { Tracking(events, TrackingOptions{}) }), 500, 200)
 	settles(t, tt)
 	if !tt.HasText("Shanghai") || !tt.HasText("Shipped") {
 		t.Errorf("texts %q", tt.Texts())
@@ -56,7 +56,7 @@ func TestTracking(t *testing.T) {
 func TestDelivery(t *testing.T) {
 	selected := 0
 	choices := []DeliveryOption{{Name: "Standard", Date: "Friday", Price: 5}, {Name: "Express", Date: "Tomorrow", Price: 12}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Delivery(c, "Delivery", choices, "USD", &selected, DeliveryOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { Delivery("Delivery", choices, "USD", &selected, DeliveryOptions{}) }), 500, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Express")
@@ -67,12 +67,12 @@ func TestDelivery(t *testing.T) {
 }
 
 func TestFreeShipping(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { FreeShipping(c, 80, 100, "USD", FreeShippingOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { FreeShipping(80, 100, "USD", FreeShippingOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("USD 20.00 away from free shipping") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	free := ui.NewTester(padded(func(c *ui.Context) { FreeShipping(c, 100, 100, "USD", FreeShippingOptions{}) }), 500, 180)
+	free := ui.NewTester(padded(func() { FreeShipping(100, 100, "USD", FreeShippingOptions{}) }), 500, 180)
 	if !free.HasText("Free shipping unlocked") {
 		t.Errorf("texts %q", free.Texts())
 	}
@@ -80,8 +80,8 @@ func TestFreeShipping(t *testing.T) {
 
 func TestUpsell(t *testing.T) {
 	added := []bool{false}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Upsell(c, "Related", []Product{testProduct()}, "USD", &added, UpsellOptions{})
+	tt := ui.NewTester(padded(func() {
+		Upsell("Related", []Product{testProduct()}, "USD", &added, UpsellOptions{})
 	}), 260, 500)
 	settles(t, tt)
 	before := baseline()
@@ -93,7 +93,7 @@ func TestUpsell(t *testing.T) {
 }
 
 func TestRecently(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Recently(c, "Recent", []Product{testProduct()}, "USD") }), 500, 300)
+	tt := ui.NewTester(padded(func() { Recently("Recent", []Product{testProduct()}, "USD") }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("Desk lamp") {
 		t.Errorf("texts %q", tt.Texts())
@@ -102,7 +102,7 @@ func TestRecently(t *testing.T) {
 
 func TestFlashSale(t *testing.T) {
 	ends := time.Now().Add(90 * time.Minute)
-	tt := ui.NewTester(padded(func(c *ui.Context) { FlashSale(c, "Flash sale", ends, FlashSaleOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { FlashSale("Flash sale", ends, FlashSaleOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := strings.Join(tt.Texts(), " ")
 	tt.Advance(1500 * time.Millisecond)
@@ -112,8 +112,8 @@ func TestFlashSale(t *testing.T) {
 }
 
 func TestFlashSaleDeadline(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		FlashSale(c, "Flash sale", time.Now().Add(500*time.Millisecond), FlashSaleOptions{})
+	tt := ui.NewTester(padded(func() {
+		FlashSale("Flash sale", time.Now().Add(500*time.Millisecond), FlashSaleOptions{})
 	}), 500, 180)
 	tt.Advance(600 * time.Millisecond)
 	if !tt.HasText("Sale ended") {
@@ -122,7 +122,7 @@ func TestFlashSaleDeadline(t *testing.T) {
 }
 
 func TestGiftCard(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { GiftCard(c, 50, "USD", "For you", GiftCardOptions{}) }), 400, 220)
+	tt := ui.NewTester(padded(func() { GiftCard(50, "USD", "For you", GiftCardOptions{}) }), 400, 220)
 	settles(t, tt)
 	if !tt.HasText("USD 50.00") || !tt.HasText("For you") {
 		t.Errorf("texts %q", tt.Texts())
@@ -130,7 +130,7 @@ func TestGiftCard(t *testing.T) {
 }
 
 func TestLoyalty(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Loyalty(c, 200, "Gold", 50, LoyaltyOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Loyalty(200, "Gold", 50, LoyaltyOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("200") || !tt.HasText("50 points to the next tier") {
 		t.Errorf("texts %q", tt.Texts())
@@ -138,7 +138,7 @@ func TestLoyalty(t *testing.T) {
 }
 
 func TestLoyaltyOverflow(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Loyalty(c, math.MaxInt, "Gold", 1, LoyaltyOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Loyalty(math.MaxInt, "Gold", 1, LoyaltyOptions{}) }), 500, 180)
 	settles(t, tt)
 	if _, ok := tt.Find(fmt.Sprint(math.MaxInt)); !ok {
 		t.Fatal("points missing")
@@ -163,8 +163,8 @@ func TestLoyaltyOverflow(t *testing.T) {
 
 func TestBundle(t *testing.T) {
 	selected := []bool{true}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Bundle(c, []Product{testProduct()}, &selected, "USD", BundleOptions{})
+	tt := ui.NewTester(padded(func() {
+		Bundle([]Product{testProduct()}, &selected, "USD", BundleOptions{})
 	}), 500, 220)
 	settles(t, tt)
 	before := baseline()
@@ -178,7 +178,7 @@ func TestBundle(t *testing.T) {
 func TestMiniCart(t *testing.T) {
 	open := false
 	items := []CartItem{{Product: testProduct(), Quantity: 1}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { MiniCart(c, items, "USD", &open, MiniCartOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { MiniCart(items, "USD", &open, MiniCartOptions{}) }), 500, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Cart")
@@ -190,9 +190,9 @@ func TestMiniCart(t *testing.T) {
 
 func TestMiniCartPopover(t *testing.T) {
 	open := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		MiniCart(c, nil, "USD", &open, MiniCartOptions{})
-		ui.Text(c, "after")
+	tt := ui.NewTester(padded(func() {
+		MiniCart(nil, "USD", &open, MiniCartOptions{})
+		ui.Text("after")
 	}), 500, 300)
 	settles(t, tt)
 	before, _ := tt.Find("after")
@@ -212,7 +212,7 @@ func TestReceiptSoldOut(t *testing.T) {
 	product := testProduct()
 	product.Stock = 0
 	items := []CartItem{{Product: product, Quantity: 1}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Receipt(c, "R-42", items, "USD", ReceiptOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { Receipt("R-42", items, "USD", ReceiptOptions{}) }), 500, 250)
 	settles(t, tt)
 	if !tt.HasText("USD 80.00") {
 		t.Errorf("texts %q", tt.Texts())
@@ -221,7 +221,7 @@ func TestReceiptSoldOut(t *testing.T) {
 
 func TestReceipt(t *testing.T) {
 	items := []CartItem{{Product: testProduct(), Quantity: 2}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Receipt(c, "R-42", items, "USD", ReceiptOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { Receipt("R-42", items, "USD", ReceiptOptions{}) }), 500, 250)
 	settles(t, tt)
 	if !tt.HasText("R-42") || !tt.HasText("USD 160.00") {
 		t.Errorf("texts %q", tt.Texts())

@@ -10,6 +10,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -71,26 +72,28 @@ func unique(component string, ids []string) {
 }
 
 // avatar is a photo or colored initials, size DIP wide.
-func avatar(c *ui.Context, u User, size float32) ui.Element {
-	t := c.Theme()
+func avatar(u User, size float32) ui.Element {
 	if u.Avatar == nil {
-		return display.Avatar(c, u.Name, nil).Size(size, size).FontSize(size * 0.36).Shrink(0).AlignSelf(ui.Center)
+		return display.Avatar(u.Name, nil).Size(size, size).FontSize(size * 0.36).Shrink(0).AlignSelf(style.Center)
 	}
-	box := ui.Box(c).Size(size, size).Shrink(0).Radius(999).Clip().Background(t.SurfaceHover).AlignSelf(ui.Center)
-	box.Children(func() { ui.Image(c, u.Avatar).Fill().Fit(ui.Cover) })
-	return kit.Arrive(box, ui.Pose{Fade: 1}, 0)
+	box := ui.Box().Size(size, size).Style(style.NoShrink(true), style.Radius(999), style.Overflow(style.Clip), style.Background(style.Palette.SurfaceHover), style.AlignSelf(style.Center))
+	box.Children(func() { ui.Image(u.Avatar).Fit(ui.Cover).Style(style.Width(style.Fill), style.Height(style.Fill)) })
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(box, style.Transform{}, 0)
 }
 
 // card is the shared arriving card surface.
-func card(c *ui.Context) ui.Element {
+func card() ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Radius(t.Radius).Border(1, t.Border).Background(t.Background).Clip()
-	return kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Overflow(style.Clip))
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 }
 
 // glyph is a Lucide icon size DIP square.
-func glyph(c *ui.Context, name string, size float32) ui.Element {
-	return ui.Icon(c, icon.Must(name)).Size(size, size).Shrink(0)
+func glyph(name string, size float32) ui.Element {
+	return ui.Icon(icon.Must(name)).Size(size, size).Style(style.NoShrink(true))
 }
 
 // ring is a circle starting at the top, clockwise.
@@ -106,43 +109,57 @@ func ring(cx, cy, r float32) *ui.Path {
 }
 
 // number groups an integer for the current locale.
-func number(c *ui.Context, n any) string {
+func number(n any) string {
+	c := ui.Current()
 	return i18n.FormatNumber(c.Region().FormatLocale(c.Locale()), n, i18n.NumberOptions{Integer: true})
 }
 
 // follow is a filled pill, outlined and checked once on.
-func follow(c *ui.Context, label, text, mark string, on bool) ui.Element {
+func follow(label, text, mark string, on bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Padding(t.Space(1), t.Space(3)).Radius(999).Shrink(0).Checked(on))
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1), t.Space(3)), style.Radius(999), style.NoShrink(true)).Checked(on))
 	hover := unit(b.Hovered())
 	b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, hover).Mix(t.Background.Mix(t.SurfaceHover, hover), unit(on)), ui.Snappy))
 	b.TextColor(b.AnimateColor("ink", t.AccentText.Mix(t.Text, unit(on)), ui.Snappy))
 	b.Border(1, b.AnimateColor("line", t.Accent.Mix(t.Border, unit(on)), ui.Snappy))
 	return b.Children(func() {
-		ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Gap(t.Space(1)), style.Align(style.Center)).Children(func() {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(on)
 			if on {
-				kit.Arrive(glyph(c, "check", 14), ui.Pose{Scale: 0.4, Fade: 1}, 0)
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(glyph("check", 14), style.Transform{Scale: 0.4}, 0)
 			} else {
-				glyph(c, mark, 14)
+				glyph(mark, 14)
 			}
-			ui.Text(c, text).FontSize(t.Rem(0.8)).Bold().Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(text).Style(style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold), style.NoShrink(true))
 		})
 	})
 }
 
 // byline is an author's avatar, name, handle and time.
-func byline(c *ui.Context, u User, when string, size float32) {
+func byline(u User, when string, size float32) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-		avatar(c, u, size)
-		ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.25)).Children(func() {
-			ui.Text(c, u.Name).FontSize(t.Rem(0.88)).Bold().FillWidth().MinWidth(0).SingleLine()
-			ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).TextColor(t.TextMuted).Children(func() {
-				ui.Text(c, u.Handle).FontSize(t.Rem(0.75)).MinWidth(0).SingleLine()
+	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Center)).Children(func() {
+		avatar(u, size)
+		// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.25))).Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(u.Name).Style(style.FontSize(t.Rem(0.88)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center), style.TextColor(style.Palette.TextMuted)).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(u.Handle).Style(style.FontSize(t.Rem(0.75)), style.MinWidth(0), style.SingleLine(true))
 				if when != "" {
-					ui.Box(c).Size(t.Space(0.75), t.Space(0.75)).Shrink(0).Radius(999).Background(t.TextMuted)
-					ui.Text(c, when).FontSize(t.Rem(0.75)).Shrink(0)
+					ui.Box().Size(t.Space(0.75), t.Space(0.75)).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.TextMuted))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(when).Style(style.FontSize(t.Rem(0.75)), style.NoShrink(true))
 				}
 			})
 		})
@@ -170,19 +187,23 @@ func star(r ui.Rect) *ui.Path {
 }
 
 // stars draws five stars, rating of them filled.
-func stars(c *ui.Context, rating int, size float32) ui.Element {
+func stars(rating int, size float32) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	row := ui.Row(c).Gap(t.Space(0.5)).Shrink(0)
+	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	row := ui.Row().Style(style.Gap(t.Space(0.5)), style.NoShrink(true))
 	return row.Children(func() {
 		for i := range 5 {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
-			box := ui.Box(c).Size(size, size).Shrink(0)
-			ink := t.Border
+			box := ui.Box().Size(size, size).Style(style.NoShrink(true))
+			ink := style.Palette.Border
 			if i < rating {
-				ink = t.Warning
+				ink = style.Palette.Warning
 			}
 			box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) { p.FillPath(star(r), ink) }))
-			kit.Arrive(box, ui.Pose{Scale: 0.4, Fade: 1}, time.Duration(i)*50*time.Millisecond)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(box, style.Transform{Scale: 0.4}, time.Duration(i)*50*time.Millisecond)
 		}
 	})
 }

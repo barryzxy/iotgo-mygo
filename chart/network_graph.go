@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -20,7 +21,8 @@ type NetworkGraphOptions struct {
 }
 
 // NetworkGraph rings nodes joined by edges; nodes drag.
-func NetworkGraph(c *ui.Context, label string, nodes []string, edges []Edge, at *int, o NetworkGraphOptions) ui.Element {
+func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o NetworkGraphOptions) ui.Element {
+	c := ui.Current()
 	named("NetworkGraph", label, nodes)
 	n := len(nodes)
 	for _, e := range edges {
@@ -38,7 +40,8 @@ func NetworkGraph(c *ui.Context, label string, nodes []string, edges []Edge, at 
 		}
 		return out
 	}
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(s.Width(s.Fill))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	pos := ui.Local(root, "pos", ring)
 	if len(*pos) != n {
 		*pos = ring()
@@ -49,19 +52,19 @@ func NetworkGraph(c *ui.Context, label string, nodes []string, edges []Edge, at 
 		root.SetChanged()
 	}
 	return root.Children(func() {
-		plot(c, label, mc.Axes{}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{}, o.Height, func(area ui.Element) {
 			g := grow(area)
 			b := area.LayoutBounds()
-			kit.Settle(c, area, []float32{b.W, b.H}, func() []float32 {
+			kit.Settle(area, []float32{b.W, b.H}, func() []float32 {
 				r := area.LayoutBounds()
 				return []float32{r.W, r.H}
 			})
 			ps := *pos
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for _, e := range edges {
-					ink := t.Border
+					ink := s.Palette.Border
 					if *at == e.From || *at == e.To {
-						ink = t.Accent
+						ink = s.Palette.Accent
 					}
 					var line ui.Path
 					line.MoveTo(mc.X(r, ps[e.From][0]), mc.Y(r, ps[e.From][1])).LineTo(mc.X(r, ps[e.To][0]), mc.Y(r, ps[e.To][1]))
@@ -69,9 +72,10 @@ func NetworkGraph(c *ui.Context, label string, nodes []string, edges []Edge, at 
 				}
 			}))
 			for i, name := range nodes {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(name)
 				d := t.Space(4)
-				node := mc.Point(c, ps[i][0], ps[i][1], d*g, d*g).Radius(999).Focusable().Label(name).Tooltip(name)
+				node := mc.Point(ps[i][0], ps[i][1], d*g, d*g).Radius(999).Focusable().Label(name).Tooltip(name)
 				move := func(fx, fy float32) {
 					ps[i] = [2]float32{max(0.04, min(0.96, ps[i][0]+fx)), max(0.04, min(0.96, ps[i][1]+fy))}
 				}
@@ -102,12 +106,12 @@ func NetworkGraph(c *ui.Context, label string, nodes []string, edges []Edge, at 
 					ink = ink.Alpha(0.4)
 				}
 				if node.Hovered() || *at == i {
-					node.Border(2, t.Text.Alpha(0.6))
+					node.Border(2, s.Palette.Text.Alpha(0.6))
 				}
 				node.Background(node.AnimateColor("ink", ink, ui.Snappy))
 				c.Key(name + ".label")
-				mc.Anchor(c, ps[i][0], ps[i][1], ui.Center, ui.Start, func() {
-					kit.Muted(c, name).NoWrap().FontSize(t.Rem(0.75)).Margin(d/2+t.Space(1), 0, 0, 0).Opacity(g)
+				mc.Anchor(ps[i][0], ps[i][1], s.Center, s.Start, func() {
+					kit.Muted(name).NoWrap().FontSize(t.Rem(0.75)).Margin(d/2+t.Space(1), 0, 0, 0).Style(ui.LiveOpacity(g))
 				})
 			}
 		})

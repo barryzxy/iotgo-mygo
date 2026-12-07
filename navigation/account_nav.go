@@ -6,29 +6,36 @@ import (
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // AccountNav is an avatar opening an account menu.
-func AccountNav(c *ui.Context, name string, image *ui.Bitmap, items []string, picked *int, open *bool) ui.Element {
+func AccountNav(name string, image *ui.Bitmap, items []string, picked *int, open *bool) ui.Element {
+	c := ui.Current()
 	if name == "" || len(items) == 0 || picked == nil || open == nil || *picked < -1 || *picked >= len(items) {
 		panic(fmt.Sprintf("navigation: AccountNav %q needs items, a pick or -1, and open", name))
 	}
 	t := c.Theme()
-	root := ui.Box(c).AlignSelf(ui.Start)
+	root := ui.Box().Style(s.AlignSelf(s.Start))
 	was := *open
 	root.Children(func() {
-		trigger := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Radius(999).Padding(t.Space(0.5))).Expanded(*open)
-		trigger.Background(trigger.AnimateColor("ring", t.Accent.Alpha(0.3*unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
-			display.Avatar(c, name, image)
+		// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		trigger := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Radius(999), s.Padding(t.Space(0.5)))).Expanded(*open)
+		trigger.Background(trigger.AnimateColor("ring", s.Palette.Accent.Alpha(0.3*unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
+			display.Avatar(name, image)
 		})
-		popup(c, trigger, open, func() {
-			ui.Column(c).Width(t.Space(52)).Gap(t.Space(0.5)).Children(func() {
-				ui.Text(c, name).Bold().SingleLine().Padding(t.Space(1.5), t.Space(3))
-				ui.Box(c).FillWidth().Height(1).Background(t.Border)
+		popup(trigger, open, func() {
+			// TODO(mygo 1.0): .Width(t.Space(52)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Width(t.Space(52)), s.Gap(t.Space(0.5))).Children(func() {
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(name).Style(s.FontWeight(s.Bold), s.SingleLine(true), s.Padding(t.Space(1.5), t.Space(3)))
+				ui.Box().Style(s.Width(s.Fill), s.Height(1), s.Background(s.Palette.Border))
 				for i, item := range items {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(i)
-					if kit.Clicked(row(c, item), sound.Tap) {
+					if kit.Clicked(row(item), sound.Tap) {
 						*picked, *open = i, false
 						root.SetChanged()
 						kit.Log("AccountNav", "picked", "index", i)

@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -18,7 +19,8 @@ type Flow struct {
 type SankeyOptions = LineOptions
 
 // Sankey links nodes by flows as wide as their value.
-func Sankey(c *ui.Context, label string, nodes []string, flows []Flow, at *int, o SankeyOptions) ui.Element {
+func Sankey(label string, nodes []string, flows []Flow, at *int, o SankeyOptions) ui.Element {
+	c := ui.Current()
 	named("Sankey", label, nodes)
 	n := len(nodes)
 	if len(flows) == 0 {
@@ -87,9 +89,9 @@ func Sankey(c *ui.Context, label string, nodes []string, flows []Flow, at *int, 
 		tops[l] -= size + gap
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
-		plot(c, label, mc.Axes{}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{}, o.Height, func(area ui.Element) {
 			g := grow(area)
 			his, ws := make([]float64, n), make([]float64, len(flows))
 			for i := range n {
@@ -120,16 +122,18 @@ func Sankey(c *ui.Context, label string, nodes []string, flows []Flow, at *int, 
 				}
 			}))
 			for i, name := range nodes {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(name)
 				tip := fmt.Sprintf("%s: "+o.Format, name, max(in[i], out[i]))
 				m, half := ys[i].Mid(), (ys[i].Hi-ys[i].Lo)/2*g
-				mark(c, root, at, i, xs[i], mc.Span{Lo: m - half, Hi: m + half}, tone(t, i), tip, "Sankey")
-				h, x := ui.Start, xs[i].Hi+0.01
+				mark(root, at, i, xs[i], mc.Span{Lo: m - half, Hi: m + half}, tone(t, i), tip, "Sankey")
+				h, x := s.Start, xs[i].Hi+0.01
 				if layer[i] == cols-1 {
-					h, x = ui.End, xs[i].Lo-0.01
+					h, x = s.End, xs[i].Lo-0.01
 				}
-				mc.Anchor(c, x, ys[i].Mid(), h, ui.Center, func() {
-					ui.Text(c, name).NoWrap().FontSize(t.Rem(0.75)).TextColor(t.TextMuted)
+				mc.Anchor(x, ys[i].Mid(), h, s.Center, func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(name).Style(s.NoWrap(true), s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted))
 				})
 			}
 		})

@@ -7,10 +7,10 @@ import (
 )
 
 func TestBadgeIcon(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Badge(c, "Live", BadgeOptions{Icon: "wifi"}) }, 300, 200)
+	tt := ui.NewTester(func() { Badge("Live", BadgeOptions{Icon: "wifi"}) }, 300, 200)
 	settles(t, tt, "Badge icon")
 	find(t, tt, "Live")
 	panics(t, "Badge icon name", func() {
-		ui.Render(func(c *ui.Context) { Badge(c, "Live", BadgeOptions{Icon: "no-such-icon"}) }, 10, 10, 1)
+		ui.Render(func() { Badge("Live", BadgeOptions{Icon: "no-such-icon"}) }, 10, 10, 1)
 	})
 }

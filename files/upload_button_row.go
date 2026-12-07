@@ -5,6 +5,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -25,7 +26,8 @@ type UploadButtonRowOptions struct {
 }
 
 // UploadButtonRow is Upload and a New menu; cue Open.
-func UploadButtonRow(c *ui.Context, action *UploadAction, o UploadButtonRowOptions) (root, upload, newMenu ui.Element) {
+func UploadButtonRow(action *UploadAction, o UploadButtonRowOptions) (root, upload, newMenu ui.Element) {
+	c := ui.Current()
 	if action == nil || *action > UploadNewFile {
 		panic("files: UploadButtonRow needs a known bound action")
 	}
@@ -34,16 +36,21 @@ func UploadButtonRow(c *ui.Context, action *UploadAction, o UploadButtonRowOptio
 	def(&o.Folder, "New folder")
 	def(&o.File, "New file")
 	t := c.Theme()
-	root = ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(2)).FocusGroup(ui.Horizontal).Role(ui.RoleToolbar).Label(o.Upload + " · " + o.New)
-	kit.Arrive(root, ui.Pose{Y: t.Space(1), Fade: 1}, 0)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2))).FocusGroup(ui.Horizontal).Role(ui.RoleToolbar).Label(o.Upload + " · " + o.New)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	root.Children(func() {
-		upload = kit.Press(ui.ButtonBase(c).Label(o.Upload).Padding(t.Space(1.5), t.Space(3)).Radius(t.Radius))
-		upload.Background(upload.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(upload.Hovered())), ui.Snappy)).TextColor(t.AccentText)
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		upload = kit.Press(ui.ButtonBase().Label(o.Upload).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius)))
+		upload.Background(upload.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(upload.Hovered())), ui.Snappy)).TextColor(s.Palette.AccentText)
 		upload.Children(func() {
-			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 				lift := upload.AnimateTo("lift", unit(upload.Hovered()), ui.Snappy)
-				ui.Icon(c, icon.Must("upload")).Size(theme.IconSizePx, theme.IconSizePx).Translate(0, -t.Space(0.5)*lift)
-				ui.Text(c, o.Upload).Bold().Shrink(0)
+				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+				ui.Icon(icon.Must("upload")).Size(theme.IconSizePx, theme.IconSizePx).Translate(0, -t.Space(0.5)*lift)
+				ui.Text(o.Upload).Style(s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
 		if upload.Clicked() {
@@ -52,13 +59,15 @@ func UploadButtonRow(c *ui.Context, action *UploadAction, o UploadButtonRowOptio
 			sound.Play(sound.Open)
 			kit.Log("UploadButtonRow", "upload")
 		}
-		newMenu = kit.Press(ui.ButtonBase(c).Label(o.New).Padding(t.Space(1.5), t.Space(2.5), t.Space(1.5), t.Space(3)).Radius(t.Radius).Border(1, t.Border))
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		newMenu = kit.Press(ui.ButtonBase().Label(o.New).Style(s.Padding(t.Space(1.5), t.Space(2.5), t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)))
 		newMenu.Background(newMenu.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(newMenu.Hovered())), ui.Snappy))
 		newMenu.Children(func() {
-			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, icon.Must("plus")).Size(theme.IconSizePx, theme.IconSizePx)
-				ui.Text(c, o.New).Bold().Shrink(0)
-				ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).TextColor(t.TextMuted)
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+				ui.Icon(icon.Must("plus")).Size(theme.IconSizePx, theme.IconSizePx)
+				ui.Text(o.New).Style(s.FontWeight(s.Bold), s.NoShrink(true))
+				ui.Icon(icon.Must("chevron-down")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.TextColor(s.Palette.TextMuted))
 			})
 		})
 		newMenu.Menu(func(m *ui.Menu) {

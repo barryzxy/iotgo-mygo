@@ -12,8 +12,8 @@ import (
 func dialogWith(t *testing.T, o ModalOptions) ui.Rect {
 	t.Helper()
 	open := true
-	tt := ui.NewTester(func(c *ui.Context) {
-		Modal(c, "Settings", &open, o, func() { ui.Text(c, "Body") })
+	tt := ui.NewTester(func() {
+		Modal("Settings", &open, o, func() { ui.Text("Body") })
 	}, 700, 500)
 	tt.Advance(time.Second)
 	return find(t, tt, "Close")
@@ -32,9 +32,11 @@ func TestModalWidth(t *testing.T) {
 
 func TestModalConfirm(t *testing.T) {
 	open, done, changed := false, 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Modal(c, "Profile", &open, ModalOptions{Confirm: "Save", Confirmed: func() { done++ }}, func() {
-			ui.Text(c, "Body")
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if Modal("Profile", &open, ModalOptions{Confirm: "Save", Confirmed: func() { done++ }}, func() {
+			ui.Text("Body")
 		}).Changed() {
 			changed++
 		}
@@ -55,8 +57,8 @@ func TestModalConfirm(t *testing.T) {
 
 func TestModalDangerCue(t *testing.T) {
 	open := false
-	tt := ui.NewTester(func(c *ui.Context) {
-		Modal(c, "Profile", &open, ModalOptions{Confirm: "Erase", Danger: true}, func() { ui.Text(c, "Body") })
+	tt := ui.NewTester(func() {
+		Modal("Profile", &open, ModalOptions{Confirm: "Erase", Danger: true}, func() { ui.Text("Body") })
 	}, 600, 400)
 	before := baseline()
 	open = true
@@ -71,9 +73,9 @@ func TestModalDangerCue(t *testing.T) {
 
 func TestModalFooter(t *testing.T) {
 	open := true
-	tt := ui.NewTester(func(c *ui.Context) {
-		Modal(c, "Profile", &open, ModalOptions{Confirm: "Save", Footer: func() { ui.Text(c, "Custom") }}, func() {
-			ui.Text(c, "Body")
+	tt := ui.NewTester(func() {
+		Modal("Profile", &open, ModalOptions{Confirm: "Save", Footer: func() { ui.Text("Custom") }}, func() {
+			ui.Text("Body")
 		})
 	}, 600, 400)
 	tt.Advance(time.Second)
@@ -86,8 +88,10 @@ func TestModalFooter(t *testing.T) {
 // outside it: KeepOpen holds it up, and the close button stays the way out.
 func TestModalKeepOpen(t *testing.T) {
 	open, changed := false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Modal(c, "Draft", &open, ModalOptions{KeepOpen: true}, func() { ui.Text(c, "Body") }).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if Modal("Draft", &open, ModalOptions{KeepOpen: true}, func() { ui.Text("Body") }).Changed() {
 			changed++
 		}
 	}, 600, 400)

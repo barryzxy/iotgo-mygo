@@ -5,14 +5,16 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Blob morphs a soft shape behind content.
-func Blob(c *ui.Context, content func()) ui.Element {
-	root := scene(c, content)
+func Blob(content func()) ui.Element {
+	c := ui.Current()
+	root := scene(content)
 	t := c.Theme()
-	k := 2 * math.Pi * float64(phase(c, root, 10*time.Second))
+	k := 2 * math.Pi * float64(phase(root, 10*time.Second))
 	const n = 48
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 		cx, cy, base := r.X+r.W/2, r.Y+r.H/2, min(r.W, r.H)*0.32
@@ -26,6 +28,6 @@ func Blob(c *ui.Context, content func()) ui.Element {
 				blob.LineTo(x, y)
 			}
 		}
-		p.FillPathGradient(blob.Close(), ui.LinearGradient{From: t.Accent.Alpha(0.35), To: t.Success.Alpha(0.25), Angle: 135})
+		p.FillPathGradient(blob.Close(), ui.LinearGradient{From: s.Palette.Accent.Alpha(0.35), To: s.Palette.Success.Alpha(0.25), Angle: 135})
 	})).Children(content)
 }

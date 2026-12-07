@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type DeployRecord struct {
 type DeploysOptions struct{ Title, Current, Failed, Rollback, Label string }
 
 // Deploys lists deploy history with rollback; cue Warning.
-func Deploys(c *ui.Context, deploys []DeployRecord, rollback *string, o DeploysOptions) ui.Element {
+func Deploys(deploys []DeployRecord, rollback *string, o DeploysOptions) ui.Element {
+	c := ui.Current()
 	if len(deploys) == 0 || rollback == nil {
 		panic("devtools: Deploys needs deploys and a rollback target")
 	}
@@ -43,56 +45,71 @@ func Deploys(c *ui.Context, deploys []DeployRecord, rollback *string, o DeploysO
 	def(&o.Rollback, "Roll back")
 	def(&o.Label, "%s to %s")
 	t := c.Theme()
-	root := card(c).Role(ui.RoleList)
+	root := card().Role(ui.RoleList)
 	root.Children(func() {
-		kit.CardHead(c, "history", o.Title, nil)
-		list := ui.Column(c).FillWidth().Padding(t.Space(3), t.Space(4))
+		kit.CardHead("history", o.Title, nil)
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(3), t.Space(4)))
 		list.Children(func() {
 			for i, d := range deploys {
-				ink := t.TextMuted
+				ink := s.Palette.TextMuted
 				switch {
 				case d.Current:
-					ink = t.Success
+					ink = s.Palette.Success
 				case d.Failed:
-					ink = t.Danger
+					ink = s.Palette.Danger
 				}
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(d.ID)
-				row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Stretch)
-				kit.Stagger(c, list, row, i).Children(func() {
-					ui.Column(c).Width(t.Space(3)).Shrink(0).AlignItems(ui.Center).Padding(t.Space(1.5), 0, 0, 0).Children(func() {
-						dot := ui.Box(c).Size(t.Space(3), t.Space(3)).Shrink(0).Radius(999).Background(ink)
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Stretch))
+				kit.Stagger(list, row, i).Children(func() {
+					// TODO(mygo 1.0): .Width(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Width(t.Space(3)), s.NoShrink(true), s.Align(s.Center), s.Padding(t.Space(1.5), 0, 0, 0)).Children(func() {
+						dot := ui.Box().Size(t.Space(3), t.Space(3)).Style(s.NoShrink(true), s.Radius(999), s.Background(ink))
 						if d.Current {
+							// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 							dot.Border(t.Space(0.75), ink.Alpha(0.3))
 						}
 						if i < len(deploys)-1 {
-							ui.Box(c).Width(1).Grow(1).MinHeight(t.Space(3)).Background(t.Border)
+							// TODO(mygo 1.0): .MinHeight(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Box().Style(s.Width(1), s.Grow(1), s.MinHeight(t.Space(3)), s.Background(s.Palette.Border))
 						}
 					})
-					ui.Row(c).Grow(1).MinWidth(0).Gap(t.Space(2)).AlignItems(ui.Start).Padding(0, 0, t.Space(3), 0).Children(func() {
-						ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-							ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-								ui.Text(c, d.Version).FontSize(t.Rem(0.85)).Bold().Shrink(0)
-								ui.Text(c, d.Commit).Font("monospace").FontSize(t.Rem(0.7)).TextColor(t.TextMuted).MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(2)), s.Align(s.Start), s.Padding(0, 0, t.Space(3), 0)).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+							// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Text(d.Version).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Text(d.Commit).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.TextMuted), s.MinWidth(0), s.SingleLine(true))
 							})
-							ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-								kit.Muted(c, d.Author).FontSize(t.Rem(0.75)).MinWidth(0).SingleLine()
-								dot(c)
-								kit.Muted(c, d.When).FontSize(t.Rem(0.75)).MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+								kit.Muted(d.Author).FontSize(t.Rem(0.75)).MinWidth(0).SingleLine()
+								dot()
+								kit.Muted(d.When).FontSize(t.Rem(0.75)).MinWidth(0).SingleLine()
 							})
 						})
 						switch {
 						case d.Current:
-							kit.Chip(c, o.Current, t.Success)
+							kit.Chip(o.Current, s.Palette.Success)
 						case d.Failed:
-							kit.Chip(c, o.Failed, t.Danger)
+							kit.Chip(o.Failed, s.Palette.Danger)
 						default:
-							b := outline(c, fmt.Sprintf(o.Label, o.Rollback, d.Version), o.Rollback, "undo-2", t.Warning)
-							if b.Clicked() {
+							b := outline(fmt.Sprintf(o.Label, o.Rollback, d.Version), o.Rollback, "undo-2", s.Palette.Warning)
+							// TODO(mygo 1.0): this handler changes *rollback, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+							b.OnClick(func() {
 								*rollback = d.ID
 								root.SetChanged()
 								sound.Play(sound.Warning)
 								kit.Log("Deploys", "rollback", "index", i)
-							}
+							})
 						}
 					})
 				})

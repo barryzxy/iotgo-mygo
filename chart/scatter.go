@@ -14,6 +14,6 @@ type Point struct {
 type ScatterOptions = LineOptions
 
 // Scatter places points on two axes.
-func Scatter(c *ui.Context, label string, points []Point, at *int, o ScatterOptions) ui.Element {
-	return dots(c, label, points, at, o, false, "Scatter")
+func Scatter(label string, points []Point, at *int, o ScatterOptions) ui.Element {
+	return dots(label, points, at, o, false, "Scatter")
 }

@@ -6,23 +6,30 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Citation is a numbered chip opening a source.
-func Citation(c *ui.Context, n int, src Source) ui.Element {
+func Citation(n int, src Source) ui.Element {
+	c := ui.Current()
 	if n < 1 {
 		panic(fmt.Sprintf("agent: Citation %d needs a number from 1", n))
 	}
 	validSource("Citation", src)
 	t := c.Theme()
 	name := strconv.Itoa(n)
-	root := kit.Press(ui.ButtonBase(c).Label(name+" "+src.Title).Tooltip(src.Title+" · "+src.Host).AlignSelf(ui.Center).
-		Center().MinWidth(t.Space(5)).Padding(t.Space(0.25), t.Space(1.25)).Radius(999))
-	root.Background(root.AnimateColor("bg", t.Accent.Alpha(0.12).Mix(t.Accent, unit(root.Hovered())), ui.Snappy))
+	// TODO(mygo 1.0): .MinWidth(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Press(ui.ButtonBase().Label(name+" "+src.Title).Tooltip(src.Title+" · "+src.Host).Style(s.AlignSelf(s.Center), s.Align(s.Center), s.Justify(s.Center), s.MinWidth(t.Space(5)), s.Padding(t.Space(0.25), t.Space(1.25)), s.Radius(999)))
+	root.Background(root.AnimateColor("bg", s.Palette.Accent.Alpha(0.12).Mix(t.Accent, unit(root.Hovered())), ui.Snappy))
 	root.TextColor(root.AnimateColor("ink", t.Accent.Mix(t.AccentText, unit(root.Hovered())), ui.Snappy))
 	kit.Lift(root)
-	root.Children(func() { ui.Text(c, name).FontSize(t.Rem(0.7)).Bold().Shrink(0) })
+	root.Children(func() {
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(name).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.NoShrink(true))
+	})
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if root.Clicked() {
 		if ui.SafeToOpen(src.URL) {
 			c.OpenURL(src.URL)

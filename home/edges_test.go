@@ -11,8 +11,9 @@ import (
 func TestLockOnePressOneTurn(t *testing.T) {
 	locked := true
 	changes := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Lock(c, "Front door", &locked, LockOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Lock("Front door", &locked, LockOptions{}).Changed() {
 			changes++
 		}
 	}), 400, 400)
@@ -50,7 +51,7 @@ func TestLockOnePressOneTurn(t *testing.T) {
 func TestSprinklersExternalStop(t *testing.T) {
 	zones := []Zone{{"Front lawn", 1}, {"Hedges", 8}}
 	running := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { Sprinklers(c, zones, &running, SprinklersOptions{}) }), 420, 500)
+	tt := ui.NewTester(padded(func() { Sprinklers(zones, &running, SprinklersOptions{}) }), 420, 500)
 	settles(t, tt)
 	click(t, tt, "Run Front lawn")
 	tt.Advance(30 * time.Second)
@@ -66,7 +67,7 @@ func TestSprinklersExternalStop(t *testing.T) {
 
 func TestGarageCopyBesideButton(t *testing.T) {
 	open := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { Garage(c, "Garage", &open, GarageOptions{Closed: "door"}) }), 420, 500)
+	tt := ui.NewTester(padded(func() { Garage("Garage", &open, GarageOptions{Closed: "door"}) }), 420, 500)
 	settles(t, tt)
 	click(t, tt, "Open Garage")
 	if !open {
@@ -78,8 +79,9 @@ func TestThermostatCustomRange(t *testing.T) {
 	target := 10.2
 	changes := 0
 	o := ThermostatOptions{Min: 10.2, Max: 11.2, Step: 0.5}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Thermostat(c, "Hall", &target, 20, o).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Thermostat("Hall", &target, 20, o).Changed() {
 			changes++
 		}
 	}), 420, 500)
@@ -101,16 +103,16 @@ func TestThermostatCustomRange(t *testing.T) {
 		t.Errorf("a step past the bottom reported: %d", changes)
 	}
 	for _, step := range []float64{math.Inf(1), 1e-16, math.SmallestNonzeroFloat64} {
-		panics(t, "finite range with a step", func(c *ui.Context) {
+		panics(t, "finite range with a step", func() {
 			v := 20.0
-			Thermostat(c, "Hall", &v, 20, ThermostatOptions{Step: step})
+			Thermostat("Hall", &v, 20, ThermostatOptions{Step: step})
 		})
 	}
 }
 
 func TestEnergyLongLabelsFit(t *testing.T) {
 	labels := []string{"Monday, October 19, 2026 at 06:00", "Tuesday, October 20, 2026 at 06:00", "Wednesday, October 21, 2026 at 06:00"}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Energy(c, []float64{4, 6, 5}, EnergyOptions{Labels: labels}) }), 320, 400)
+	tt := ui.NewTester(padded(func() { Energy([]float64{4, 6, 5}, EnergyOptions{Labels: labels}) }), 320, 400)
 	settles(t, tt)
 	var right float32
 	for _, l := range labels {
@@ -122,8 +124,8 @@ func TestEnergyLongLabelsFit(t *testing.T) {
 
 func TestSceneRunsFull(t *testing.T) {
 	runs, active := math.MaxInt-1, ""
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Scene(c, []SceneItem{{"Evening", "sunset"}, {"Away", "house"}}, &active, SceneOptions{Runs: &runs})
+	tt := ui.NewTester(padded(func() {
+		Scene([]SceneItem{{"Evening", "sunset"}, {"Away", "house"}}, &active, SceneOptions{Runs: &runs})
 	}), 420, 400)
 	settles(t, tt)
 	click(t, tt, "Evening")
@@ -137,15 +139,15 @@ func TestSceneRunsFull(t *testing.T) {
 	if runs != math.MaxInt || active != "Evening" {
 		t.Errorf("a full count still ran: %d %q", runs, active)
 	}
-	panics(t, "run count of 0 or more", func(c *ui.Context) {
+	panics(t, "run count of 0 or more", func() {
 		r, a := -1, ""
-		Scene(c, []SceneItem{{"Evening", "sunset"}}, &a, SceneOptions{Runs: &r})
+		Scene([]SceneItem{{"Evening", "sunset"}}, &a, SceneOptions{Runs: &r})
 	})
 }
 
 func TestEnergyLongPeakFits(t *testing.T) {
 	labels := []string{"Wednesday, October 21, 2026, 06:00–07:00 America/New_York", "Thursday, October 22, 2026, 06:00–07:00 America/New_York"}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Energy(c, []float64{4, 6}, EnergyOptions{Labels: labels}) }), 320, 400)
+	tt := ui.NewTester(padded(func() { Energy([]float64{4, 6}, EnergyOptions{Labels: labels}) }), 320, 400)
 	settles(t, tt)
 	title := rectOf(t, tt, "Energy today")
 	chip := rectOf(t, tt, "Peak "+labels[1])
@@ -158,5 +160,5 @@ func TestEnergyLongPeakFits(t *testing.T) {
 
 func TestLightNilNamesCaller(t *testing.T) {
 	level, tone := 0.5, 0
-	panics(t, `"Ceiling light"`, func(c *ui.Context) { Light(c, "Ceiling light", nil, &level, &tone, LightOptions{}) })
+	panics(t, `"Ceiling light"`, func() { Light("Ceiling light", nil, &level, &tone, LightOptions{}) })
 }

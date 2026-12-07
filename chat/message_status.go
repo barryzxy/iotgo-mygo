@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,7 +28,8 @@ type MessageStatusOptions struct {
 }
 
 // MessageStatus shows a sending clock or a failed retry.
-func MessageStatus(c *ui.Context, state SendState, retry func(), o MessageStatusOptions) ui.Element {
+func MessageStatus(state SendState, retry func(), o MessageStatusOptions) ui.Element {
+	c := ui.Current()
 	if state >= sendStateCount || retry == nil {
 		panic(fmt.Sprintf("chat: MessageStatus state %d needs a retry func", state))
 	}
@@ -35,21 +37,27 @@ func MessageStatus(c *ui.Context, state SendState, retry func(), o MessageStatus
 	def(&o.Failed, "Failed")
 	def(&o.Retry, "Retry")
 	t := c.Theme()
-	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(1)).AlignItems(ui.Center).Role(ui.RoleStatus)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1)), s.Align(s.Center)).Role(ui.RoleStatus)
 	if state == Sending {
 		root.Label(o.Sending).Tooltip(o.Sending).Children(func() {
-			ic := ui.Icon(c, icon.Must("clock-3")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
+			ic := ui.Icon(icon.Must("clock-3")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 			ic.Rotate(360 * float32(ic.Loop("spin", 2*time.Second, ui.Linear)))
 		})
 		return root
 	}
 	root.Label(o.Failed).Children(func() {
-		ui.Icon(c, icon.Must("triangle-alert")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Danger)
-		btn := kit.Press(ui.ButtonBase(c).Label(o.Retry).Row().Gap(t.Space(1.5)).AlignItems(ui.Center).
-			Padding(t.Space(1.5), t.Space(3)).Radius(999).TextColor(t.Danger))
-		btn.Background(btn.AnimateColor("bg", t.Danger.Alpha(0.12*unit(btn.Hovered())), ui.Snappy)).Children(func() {
-			ui.Icon(c, icon.Must("rotate-cw")).Size(theme.IconSizePx, theme.IconSizePx)
-			ui.Text(c, o.Retry).FontSize(t.Rem(0.9)).Bold().SingleLine()
+		ui.Icon(icon.Must("triangle-alert")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Danger))
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		btn := kit.Press(ui.ButtonBase().Label(o.Retry).Style(s.Direction(s.Horizontal), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999), s.TextColor(s.Palette.
+			Danger)))
+		btn.Background(btn.AnimateColor("bg", s.Palette.Danger.Alpha(0.12*unit(btn.Hovered())), ui.Snappy)).Children(func() {
+			ui.Icon(icon.Must("rotate-cw")).Size(theme.IconSizePx, theme.IconSizePx)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(o.Retry).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.SingleLine(true))
 		})
 		if btn.Clicked() {
 			retry()

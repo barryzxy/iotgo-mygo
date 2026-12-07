@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -13,7 +14,7 @@ import (
 func TestWheelShrinks(t *testing.T) {
 	names, vs := []string{"a", "b", "c"}, []float64{1, 1, 1}
 	at := -1
-	tt := ui.NewTester(func(c *ui.Context) { Pie(c, "Users", names, vs, &at, PieOptions{}) }, 500, 500)
+	tt := ui.NewTester(func() { Pie("Users", names, vs, &at, PieOptions{}) }, 500, 500)
 	settles(t, tt, "pie")
 	tt.Key(0, ui.KeyTab)
 	for range 3 {
@@ -31,7 +32,7 @@ func TestWheelShrinks(t *testing.T) {
 
 func TestRestingPointerKeepsKeys(t *testing.T) {
 	at := -1
-	tt := ui.NewTester(func(c *ui.Context) { Pie(c, "Users", []string{"a", "b", "c"}, []float64{1, 1, 1}, &at, PieOptions{}) }, 500, 500)
+	tt := ui.NewTester(func() { Pie("Users", []string{"a", "b", "c"}, []float64{1, 1, 1}, &at, PieOptions{}) }, 500, 500)
 	settles(t, tt, "pie")
 	r := find(t, tt, "Users")
 	tt.Move(r.X+r.W/2+30, r.Y+r.W/2-40)
@@ -51,7 +52,7 @@ func TestRestingPointerKeepsKeys(t *testing.T) {
 func TestWheelClickHitsPointer(t *testing.T) {
 	for _, key := range []ui.Key{ui.KeyRight, ui.KeyEscape} {
 		at := -1
-		tt := ui.NewTester(func(c *ui.Context) { Pie(c, "Users", []string{"a", "b", "c"}, []float64{1, 1, 1}, &at, PieOptions{}) }, 500, 500)
+		tt := ui.NewTester(func() { Pie("Users", []string{"a", "b", "c"}, []float64{1, 1, 1}, &at, PieOptions{}) }, 500, 500)
 		settles(t, tt, "pie")
 		r := find(t, tt, "Users")
 		x, y := r.X+r.W/2+30, r.Y+r.W/2-40
@@ -75,8 +76,8 @@ func TestWheelClickHitsPointer(t *testing.T) {
 func TestSunburstHitsShownAngles(t *testing.T) {
 	vs := []float64{9, 1}
 	at := -1
-	tt := ui.NewTester(func(c *ui.Context) {
-		Sunburst(c, "Users", []Node{{Name: "a", Value: vs[0]}, {Name: "b", Value: vs[1]}}, &at, SunburstOptions{})
+	tt := ui.NewTester(func() {
+		Sunburst("Users", []Node{{Name: "a", Value: vs[0]}, {Name: "b", Value: vs[1]}}, &at, SunburstOptions{})
 	}, 500, 500)
 	settles(t, tt, "sunburst")
 	r := find(t, tt, "Users")
@@ -101,13 +102,13 @@ func TestWheelHitsWhileGrowing(t *testing.T) {
 		reach  func(w float32) float32
 		picked int
 	}{
-		{"Pie", func(c *ui.Context, at *int) { Pie(c, "x", two, []float64{1, 1}, at, PieOptions{}) },
+		{"Pie", func(at *int) { Pie("x", two, []float64{1, 1}, at, PieOptions{}) },
 			1.5 * math.Pi * float64(g), func(w float32) float32 { return w / 4 }, 1},
-		{"Sunburst", func(c *ui.Context, at *int) { Sunburst(c, "x", nodes, at, SunburstOptions{}) },
+		{"Sunburst", func(at *int) { Sunburst("x", nodes, at, SunburstOptions{}) },
 			1.5 * math.Pi * float64(g), func(w float32) float32 { return w / 4 }, 1},
-		{"PolarArea", func(c *ui.Context, at *int) { PolarArea(c, "x", two, []float64{1, 1}, at, PolarAreaOptions{}) },
+		{"PolarArea", func(at *int) { PolarArea("x", two, []float64{1, 1}, at, PolarAreaOptions{}) },
 			0.5 * math.Pi, func(w float32) float32 { return w * 0.4 }, -1},
-		{"RadialBars", func(c *ui.Context, at *int) { RadialBars(c, "x", two, []float64{1, 1}, at, RadialBarsOptions{}) },
+		{"RadialBars", func(at *int) { RadialBars("x", two, []float64{1, 1}, at, RadialBarsOptions{}) },
 			1.3 * math.Pi, func(w float32) float32 { o := w/2 - 4; return o - o*0.75/2*0.4 }, -1},
 	}
 	if 1.5*float64(g) >= 1 {
@@ -116,7 +117,7 @@ func TestWheelHitsWhileGrowing(t *testing.T) {
 	for _, k := range cases {
 		t.Run(k.name, func(t *testing.T) {
 			at := -1
-			tt := ui.NewTester(func(c *ui.Context) { k.view(c, &at) }, 500, 500)
+			tt := ui.NewTester(func() { k.view(&at) }, 500, 500)
 			r := find(t, tt, "x")
 			tt.Advance(ms * time.Millisecond)
 			d := k.reach(r.W)
@@ -136,14 +137,15 @@ func TestLiftedSliceHits(t *testing.T) {
 	for _, donut := range []bool{false, true} {
 		at := -1
 		var size, outer, lift float32
-		tt := ui.NewTester(func(c *ui.Context) {
+		tt := ui.NewTester(func() {
+			c := ui.Current()
 			th := c.Theme()
 			size, lift = th.Space(56), th.Space(1.5)
 			outer = size/2 - th.Space(2)
 			if donut {
-				Donut(c, "x", []string{"a", "b"}, []float64{1, 1}, &at, DonutOptions{})
+				Donut("x", []string{"a", "b"}, []float64{1, 1}, &at, DonutOptions{})
 			} else {
-				Pie(c, "x", []string{"a", "b"}, []float64{1, 1}, &at, PieOptions{})
+				Pie("x", []string{"a", "b"}, []float64{1, 1}, &at, PieOptions{})
 			}
 		}, 500, 500)
 		at = 0
@@ -169,27 +171,27 @@ func TestValuesSpring(t *testing.T) {
 		name string
 		view func(c *ui.Context, flip bool)
 	}{
-		{"Sunburst", func(c *ui.Context, flip bool) {
+		{"Sunburst", func(flip bool) {
 			v := map[bool]float64{false: 2, true: 5}[flip]
-			Sunburst(c, "x", []Node{{Name: "a", Value: 3}, {Name: "b", Value: v}}, new(-1), SunburstOptions{})
+			Sunburst("x", []Node{{Name: "a", Value: 3}, {Name: "b", Value: v}}, new(-1), SunburstOptions{})
 		}},
-		{"Violin", func(c *ui.Context, flip bool) {
+		{"Violin", func(flip bool) {
 			mid := map[bool]float64{false: 2, true: 2.5}[flip]
-			Violin(c, "x", []Group{{"a", []float64{1, mid, 3}}, {"b", []float64{0, 10}}}, new(-1), ViolinOptions{})
+			Violin("x", []Group{{"a", []float64{1, mid, 3}}, {"b", []float64{0, 10}}}, new(-1), ViolinOptions{})
 		}},
-		{"Candles", func(c *ui.Context, flip bool) {
+		{"Candles", func(flip bool) {
 			low := map[bool]float64{false: 11, true: 10}[flip]
-			Candles(c, "x", []Candle{{"a", 10, 14, 9, 13}, {"b", 13, 15, low, 12}, {"c", 12, 16, 12, 15}}, new(-1), CandlesOptions{})
+			Candles("x", []Candle{{"a", 10, 14, 9, 13}, {"b", 13, 15, low, 12}, {"c", 12, 16, 12, 15}}, new(-1), CandlesOptions{})
 		}},
-		{"BoxPlot", func(c *ui.Context, flip bool) {
+		{"BoxPlot", func(flip bool) {
 			lo := map[bool]float64{false: 1, true: 1.5}[flip]
-			BoxPlot(c, "x", []Group{{"a", []float64{lo, 2, 3, 4, 5}}, {"b", []float64{0, 5, 10}}}, new(-1), BoxPlotOptions{})
+			BoxPlot("x", []Group{{"a", []float64{lo, 2, 3, 4, 5}}, {"b", []float64{0, 5, 10}}}, new(-1), BoxPlotOptions{})
 		}},
 	}
 	for _, k := range cases {
 		t.Run(k.name, func(t *testing.T) {
 			flip := false
-			tt := ui.NewTester(func(c *ui.Context) { k.view(c, flip) }, 500, 400)
+			tt := ui.NewTester(func() { k.view(flip) }, 500, 400)
 			settles(t, tt, "chart")
 			flip = true
 			tt.Frame()
@@ -203,8 +205,8 @@ func TestValuesSpring(t *testing.T) {
 }
 
 func TestSankeyNodesGrow(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Sankey(c, "x", []string{"Ads", "Site", "Buy"}, []Flow{{0, 1, 5}, {1, 2, 3}}, new(-1), SankeyOptions{})
+	tt := ui.NewTester(func() {
+		Sankey("x", []string{"Ads", "Site", "Buy"}, []Flow{{0, 1, 5}, {1, 2, 3}}, new(-1), SankeyOptions{})
 	}, 500, 400)
 	tt.Advance(100 * time.Millisecond)
 	early := find(t, tt, "Ads: 5")
@@ -227,11 +229,11 @@ func TestFlatViolin(t *testing.T) {
 
 func TestLinePaintStaysInPlot(t *testing.T) {
 	vs := []float64{8, 2, 10}
-	var accent ui.Color
-	tt := ui.NewTester(func(c *ui.Context) {
-		accent = c.Theme().Accent
-		ui.Column(c).Padding(60).Children(func() {
-			Line(c, "Visits", months, []Series{{Name: "Web", Values: vs}}, new(-1), LineOptions{})
+	var accent s.Color
+	tt := ui.NewTester(func() {
+		accent = s.Palette.Accent
+		ui.Column().Style(s.Padding(60)).Children(func() {
+			Line("Visits", months, []Series{{Name: "Web", Values: vs}}, new(-1), LineOptions{})
 		})
 	}, 500, 400)
 	settles(t, tt, "line")
@@ -248,8 +250,8 @@ func TestLinePaintStaysInPlot(t *testing.T) {
 
 func TestTreemapNests(t *testing.T) {
 	at := -1
-	tt := ui.NewTester(func(c *ui.Context) {
-		Treemap(c, "Disk", []Node{
+	tt := ui.NewTester(func() {
+		Treemap("Disk", []Node{
 			{Name: "Photos", Children: []Node{{Name: "Old", Value: 4}, {Name: "New", Value: 2}}},
 			{Name: "Music", Value: 3},
 		}, &at, TreemapOptions{})
@@ -265,21 +267,21 @@ func TestTreemapNests(t *testing.T) {
 		t.Errorf("at %d, want the child's 1", at)
 	}
 	panics(t, "zero leaf", func() {
-		render(func(c *ui.Context) { Treemap(c, "x", []Node{{Name: "a"}}, new(-1), TreemapOptions{}) })
+		render(func() { Treemap("x", []Node{{Name: "a"}}, new(-1), TreemapOptions{}) })
 	})
 }
 
 func TestTipsTakeWords(t *testing.T) {
 	candles := []Candle{{"Jan", 10, 14, 9, 13}, {"Feb", 13, 15, 11, 12}}
-	tt := ui.NewTester(func(c *ui.Context) {
-		Candles(c, "k", candles, new(-1), CandlesOptions{Tip: "%s: o %s h %s b %s c %s"})
-		BoxPlot(c, "b", []Group{{"Jan", []float64{1, 2, 3}}}, new(-1), BoxPlotOptions{Tip: "%s: mediana %s (%s–%s)"})
+	tt := ui.NewTester(func() {
+		Candles("k", candles, new(-1), CandlesOptions{Tip: "%s: o %s h %s b %s c %s"})
+		BoxPlot("b", []Group{{"Jan", []float64{1, 2, 3}}}, new(-1), BoxPlotOptions{Tip: "%s: mediana %s (%s–%s)"})
 	}, 500, 700)
 	settles(t, tt, "charts")
 	find(t, tt, "Jan: o 10 h 14 b 9 c 13")
 	find(t, tt, "Jan: mediana 2 (1.5–2.5)")
-	tt = ui.NewTester(func(c *ui.Context) {
-		Violin(c, "v", []Group{{"Jan", []float64{1, 2, 3}}, {"Feb", []float64{2, 4, 6}}}, new(-1), ViolinOptions{Tip: "%s: mediana %s, %d valores"})
+	tt = ui.NewTester(func() {
+		Violin("v", []Group{{"Jan", []float64{1, 2, 3}}, {"Feb", []float64{2, 4, 6}}}, new(-1), ViolinOptions{Tip: "%s: mediana %s, %d valores"})
 	}, 500, 300)
 	settles(t, tt, "violin")
 	feb := find(t, tt, "Feb")

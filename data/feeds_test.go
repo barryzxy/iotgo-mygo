@@ -7,11 +7,12 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // band counts pixels near k in rows y0 to y1.
-func band(tt *ui.Tester, y0, y1 float32, k ui.Color) int {
+func band(tt *ui.Tester, y0, y1 float32, k s.Color) int {
 	img := tt.Image()
 	n := 0
 	for y := int(y0); y < int(y1); y++ {
@@ -28,8 +29,8 @@ var who = []Column{{Title: "Name"}, {Title: "Age"}}
 
 func TestEmptyTable(t *testing.T) {
 	clicked := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if _, act := EmptyTable(c, "People", who, "No people yet", "Add person", EmptyTableOptions{}); act.Clicked() {
+	tt := ui.NewTester(func() {
+		if _, act := EmptyTable("People", who, "No people yet", "Add person", EmptyTableOptions{}); act.Clicked() {
 			clicked++
 		}
 	}, 500, 300)
@@ -44,26 +45,26 @@ func TestEmptyTable(t *testing.T) {
 	}
 	cues(t, before, sound.Tap)
 	panics(t, "no action", func() {
-		render(func(c *ui.Context) { EmptyTable(c, "x", who, "none", "", EmptyTableOptions{}) })
+		render(func() { EmptyTable("x", who, "none", "", EmptyTableOptions{}) })
 	})
 	panics(t, "bad icon", func() {
-		render(func(c *ui.Context) { EmptyTable(c, "x", who, "none", "Add", EmptyTableOptions{Icon: "nope"}) })
+		render(func() { EmptyTable("x", who, "none", "Add", EmptyTableOptions{Icon: "nope"}) })
 	})
 }
 
 func TestLoadingTable(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { LoadingTable(c, "People", who, 3) }, 500, 300)
+	tt := ui.NewTester(func() { LoadingTable("People", who, 3) }, 500, 300)
 	tt.Advance(time.Second)
 	if !tt.HasText("Age") || !tt.FramePending() {
 		t.Errorf("shows %q, sheen %v", tt.Texts(), tt.FramePending())
 	}
-	panics(t, "no rows", func() { render(func(c *ui.Context) { LoadingTable(c, "x", who, 0) }) })
+	panics(t, "no rows", func() { render(func() { LoadingTable("x", who, 0) }) })
 }
 
 func TestStatList(t *testing.T) {
 	visits := int64(120)
-	tt := ui.NewTester(func(c *ui.Context) {
-		StatList(c, "Today", []Stat{{Label: "Visits", Value: visits}, {Label: "Sales", Value: 4, Unit: "orders"}})
+	tt := ui.NewTester(func() {
+		StatList("Today", []Stat{{Label: "Visits", Value: visits}, {Label: "Sales", Value: 4, Unit: "orders"}})
 	}, 500, 300)
 	settles(t, tt, "stats")
 	if !tt.HasText("120") || !tt.HasText("orders") {
@@ -79,14 +80,14 @@ func TestStatList(t *testing.T) {
 		t.Errorf("shows %q", tt.Texts())
 	}
 	panics(t, "twins", func() {
-		render(func(c *ui.Context) { StatList(c, "x", []Stat{{Label: "a"}, {Label: "a"}}) })
+		render(func() { StatList("x", []Stat{{Label: "a"}, {Label: "a"}}) })
 	})
 }
 
 func TestRankList(t *testing.T) {
 	th := ui.LightTheme()
-	tt := ui.NewTester(func(c *ui.Context) {
-		RankList(c, "Top pages", []Ranked{{"Home", 10}, {"Docs", 5}}, RankListOptions{})
+	tt := ui.NewTester(func() {
+		RankList("Top pages", []Ranked{{"Home", 10}, {"Docs", 5}}, RankListOptions{})
 	}, 600, 200)
 	home, docs := find(t, tt, "Home"), find(t, tt, "Docs")
 	// At 150 ms the row shows; the bar still grows.
@@ -103,21 +104,21 @@ func TestRankList(t *testing.T) {
 	}
 	for _, v := range []float64{-1, math.NaN(), math.Inf(1)} {
 		panics(t, fmt.Sprint(v), func() {
-			render(func(c *ui.Context) { RankList(c, "x", []Ranked{{"a", v}}, RankListOptions{}) })
+			render(func() { RankList("x", []Ranked{{"a", v}}, RankListOptions{}) })
 		})
 	}
 }
 
 func TestTimelineList(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		TimelineList(c, "History", []Moment{{"Mar 2", "Founded", "Two people"}, {"Jun 9", "Launched", ""}})
+	tt := ui.NewTester(func() {
+		TimelineList("History", []Moment{{"Mar 2", "Founded", "Two people"}, {"Jun 9", "Launched", ""}})
 	}, 500, 300)
 	if !tt.HasText("Launched") || !tt.FramePending() {
 		t.Fatalf("shows %q, arriving %v", tt.Texts(), tt.FramePending())
 	}
 	settles(t, tt, "stagger")
 	panics(t, "no date", func() {
-		render(func(c *ui.Context) { TimelineList(c, "x", []Moment{{Title: "a"}}) })
+		render(func() { TimelineList("x", []Moment{{Title: "a"}}) })
 	})
 }
 
@@ -126,7 +127,7 @@ func TestLogList(t *testing.T) {
 	for i := range 200 {
 		lines = append(lines, LogLine{Level: Level(i % 4), Time: "12:00", Text: fmt.Sprintf("line %d", i)})
 	}
-	tt := ui.NewTester(func(c *ui.Context) { LogList(c, "Server", lines, LogListOptions{}) }, 600, 400)
+	tt := ui.NewTester(func() { LogList("Server", lines, LogListOptions{}) }, 600, 400)
 	settles(t, tt, "log")
 	if !tt.HasText("line 199") || tt.HasText("line 0") {
 		t.Fatalf("not at the end: %q", tt.Texts())
@@ -142,14 +143,14 @@ func TestLogList(t *testing.T) {
 		t.Errorf("new line did not fade in: %q", tt.Texts())
 	}
 	panics(t, "level", func() {
-		render(func(c *ui.Context) { LogList(c, "x", []LogLine{{Level: 9}}, LogListOptions{}) })
+		render(func() { LogList("x", []LogLine{{Level: 9}}, LogListOptions{}) })
 	})
 }
 
 func TestLogListFadesIn(t *testing.T) {
 	th := ui.LightTheme()
 	lines := []LogLine{{LevelInfo, "12:00", "booted"}}
-	tt := ui.NewTester(func(c *ui.Context) { LogList(c, "Server", lines, LogListOptions{}) }, 600, 400)
+	tt := ui.NewTester(func() { LogList("Server", lines, LogListOptions{}) }, 600, 400)
 	settles(t, tt, "log")
 	lines = append(lines, LogLine{LevelWarn, "12:01", "slow disk"})
 	tt.Frame()
@@ -165,7 +166,7 @@ func TestLogListFadesIn(t *testing.T) {
 func TestFeed(t *testing.T) {
 	posts := []Post{{"1", "Hello", "first"}}
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) { Feed(c, "News", posts) }, 500, 400)
+	tt := ui.NewTester(func() { Feed("News", posts) }, 500, 400)
 	settles(t, tt, "feed")
 	cues(t, before)
 	posts = append([]Post{{"2", "Update", "second"}}, posts...)
@@ -177,6 +178,6 @@ func TestFeed(t *testing.T) {
 	tt.Frame()
 	cues(t, before, sound.Notify)
 	panics(t, "twins", func() {
-		render(func(c *ui.Context) { Feed(c, "x", []Post{{"1", "a", ""}, {"1", "b", ""}}) })
+		render(func() { Feed("x", []Post{{"1", "a", ""}, {"1", "b", ""}}) })
 	})
 }

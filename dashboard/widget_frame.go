@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,8 @@ import (
 type WidgetFrameOptions struct{ Menu, Refresh, Icon, Note string }
 
 // WidgetFrame frames a widget; menu refresh reloads it; cue Tap.
-func WidgetFrame(c *ui.Context, title string, o WidgetFrameOptions, content func()) ui.Element {
+func WidgetFrame(title string, o WidgetFrameOptions, content func()) ui.Element {
+	c := ui.Current()
 	if title == "" || content == nil {
 		panic(fmt.Sprintf("dashboard: WidgetFrame %q needs a title and content", title))
 	}
@@ -22,20 +24,25 @@ func WidgetFrame(c *ui.Context, title string, o WidgetFrameOptions, content func
 	def(&o.Refresh, "Refresh")
 	def(&o.Icon, "layout-dashboard")
 	t := c.Theme()
-	root := card(c)
+	root := card()
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	loads := ui.Local(root, "loads", func() int { return 0 })
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(2), t.Space(2), t.Space(3)).
-			BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			ui.Icon(c, icon.Must(o.Icon)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
-			ui.Text(c, title).FontSize(t.Rem(0.85)).Bold().Grow(1).MinWidth(0).SingleLine()
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(2), t.Space(2), t.Space(3)), s.BorderColor(s.Palette.
+			Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {
+			ui.Icon(icon.Must(o.Icon)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(title).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			if o.Note != "" {
-				kit.Muted(c, o.Note).FontSize(t.Rem(0.7)).Shrink(0)
+				kit.Muted(o.Note).FontSize(t.Rem(0.7)).Shrink(0)
 			}
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key("menu")
-			menu := kit.Press(ui.ButtonBase(c).Label(o.Menu).Tooltip(o.Menu).Size(t.Space(7), t.Space(7)).Shrink(0).Center().Radius(999))
-			menu.Background(menu.AnimateColor("bg", t.SurfaceHover.Alpha(unit(menu.Hovered())), ui.Snappy))
-			menu.Children(func() { ui.Icon(c, icon.Must("ellipsis")).Size(theme.IconSizePx, theme.IconSizePx) })
+			menu := kit.Press(ui.ButtonBase().Label(o.Menu).Tooltip(o.Menu).Size(t.Space(7), t.Space(7)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+			menu.Background(menu.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(menu.Hovered())), ui.Snappy))
+			menu.Children(func() { ui.Icon(icon.Must("ellipsis")).Size(theme.IconSizePx, theme.IconSizePx) })
 			menu.Menu(func(m *ui.Menu) {
 				if m.Item(o.Refresh).Chosen() {
 					*loads++
@@ -46,8 +53,11 @@ func WidgetFrame(c *ui.Context, title string, o WidgetFrameOptions, content func
 			})
 		})
 		c.Key(*loads)
-		body := ui.Column(c).FillWidth().Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c))
-		kit.Arrive(body, ui.Pose{Y: t.Space(1), Fade: 1}, 0).Children(content)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		body := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad()))
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(body, s.Transform{Y: t.Space(1)}, 0).Children(content)
 	})
 	return root
 }

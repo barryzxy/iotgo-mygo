@@ -23,8 +23,10 @@ func swipe(tt *ui.Tester, x, y, dx float32) {
 
 func TestVirtualList(t *testing.T) {
 	chosen, changed := -1, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if VirtualList(c, "Rows", 10000, &chosen, func(i int) { ui.Text(c, fmt.Sprint("Row ", i)) }, VirtualListOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if VirtualList("Rows", 10000, &chosen, func(i int) { ui.Text(fmt.Sprint("Row ", i)) }, VirtualListOptions{}).Changed() {
 			changed++
 		}
 	}, 400, 400)
@@ -39,7 +41,7 @@ func TestVirtualList(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	panics(t, "height", func() {
-		render(func(c *ui.Context) { VirtualList(c, "x", 1, nil, func(int) {}, VirtualListOptions{Height: -1}) })
+		render(func() { VirtualList("x", 1, nil, func(int) {}, VirtualListOptions{Height: -1}) })
 	})
 }
 
@@ -51,12 +53,13 @@ func TestVirtualList(t *testing.T) {
 func TestVirtualListKeepAccent(t *testing.T) {
 	chosen := 1
 	look := func(o VirtualListOptions) (emphasized, focused bool) {
+		// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 		var st ui.ListState
 		o.State = &st
-		tt := ui.NewTester(func(c *ui.Context) {
-			VirtualList(c, "Rows", 4, &chosen, func(i int) { ui.Text(c, fmt.Sprint("Row ", i)) }, o)
+		tt := ui.NewTester(func() {
+			VirtualList("Rows", 4, &chosen, func(i int) { ui.Text(fmt.Sprint("Row ", i)) }, o)
 			// Read in the same pass: a ListState only knows the list it built this frame.
-			emphasized, focused = st.Emphasized(c), st.Focused(c)
+			emphasized, focused = st.Emphasized(), st.Focused()
 		}, 300, 200)
 		tt.Frame()
 		return emphasized, focused
@@ -72,7 +75,7 @@ func TestVirtualListKeepAccent(t *testing.T) {
 func TestGroupedList(t *testing.T) {
 	groups := []Group{{"Fruit", []string{"Apple", "Pear"}}, {"Greens", []string{"Kale"}}}
 	chosen := [2]int{-1, -1}
-	tt := ui.NewTester(func(c *ui.Context) { GroupedList(c, "Food", groups, &chosen, GroupedListOptions{}) }, 400, 400)
+	tt := ui.NewTester(func() { GroupedList("Food", groups, &chosen, GroupedListOptions{}) }, 400, 400)
 	before := baseline()
 	click(t, tt, "Kale")
 	if chosen != [2]int{1, 0} {
@@ -80,13 +83,13 @@ func TestGroupedList(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	panics(t, "not an item", func() {
-		render(func(c *ui.Context) { ch := [2]int{0, 5}; GroupedList(c, "x", groups, &ch, GroupedListOptions{}) })
+		render(func() { ch := [2]int{0, 5}; GroupedList("x", groups, &ch, GroupedListOptions{}) })
 	})
 }
 
 func TestReorderList(t *testing.T) {
 	items := []string{"a", "b", "c"}
-	tt := ui.NewTester(func(c *ui.Context) { ReorderList(c, "Steps", &items, ReorderListOptions{}) }, 400, 400)
+	tt := ui.NewTester(func() { ReorderList("Steps", &items, ReorderListOptions{}) }, 400, 400)
 	before := baseline()
 	click(t, tt, "b")
 	tt.Key(ui.Alt, ui.KeyUp)
@@ -105,7 +108,7 @@ func TestReorderList(t *testing.T) {
 
 func TestSwipeList(t *testing.T) {
 	items, archived := []string{"Mail", "News", "Bills"}, []string(nil)
-	tt := ui.NewTester(func(c *ui.Context) { SwipeList(c, "Inbox", &items, &archived) }, 400, 400)
+	tt := ui.NewTester(func() { SwipeList("Inbox", &items, &archived) }, 400, 400)
 	settles(t, tt, "list")
 	before := baseline()
 	r := find(t, tt, "News")
@@ -146,7 +149,7 @@ func TestSwipeList(t *testing.T) {
 func TestCardList(t *testing.T) {
 	cards := []Card{{"Free", "For one", "user"}, {"Team", "For five", "users"}}
 	chosen := -1
-	tt := ui.NewTester(func(c *ui.Context) { CardList(c, "Plans", cards, &chosen) }, 400, 400)
+	tt := ui.NewTester(func() { CardList("Plans", cards, &chosen) }, 400, 400)
 	settles(t, tt, "cards")
 	r := find(t, tt, "Team")
 	tt.Move(r.X+r.W/2, r.Y+r.H/2)
@@ -165,7 +168,7 @@ func TestCardList(t *testing.T) {
 func TestGridView(t *testing.T) {
 	tiles := []Tile{{"Photos", "image"}, {"Music", "music"}, {"Docs", "file-text"}}
 	chosen := -1
-	tt := ui.NewTester(func(c *ui.Context) { GridView(c, "Apps", tiles, &chosen, GridViewOptions{}) }, 500, 400)
+	tt := ui.NewTester(func() { GridView("Apps", tiles, &chosen, GridViewOptions{}) }, 500, 400)
 	before := baseline()
 	click(t, tt, "Music")
 	if chosen != 1 {
@@ -176,8 +179,9 @@ func TestGridView(t *testing.T) {
 
 func TestColumnPicker(t *testing.T) {
 	order := []string{"Name", "Size", "Date"}
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var hidden ui.Selection[string]
-	tt := ui.NewTester(func(c *ui.Context) { ColumnPicker(c, "Columns", &order, &hidden) }, 400, 400)
+	tt := ui.NewTester(func() { ColumnPicker("Columns", &order, &hidden) }, 400, 400)
 	before := baseline()
 	r := find(t, tt, "Size")
 	tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)

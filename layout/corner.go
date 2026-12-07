@@ -2,6 +2,7 @@ package layout
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,20 +18,30 @@ const (
 )
 
 // Corner places content at a parent's corner; content pops in.
-func Corner(c *ui.Context, spot CornerSpot, content func()) ui.Element {
+func Corner(spot CornerSpot, content func()) ui.Element {
+	c := ui.Current()
 	in := c.Theme().Space(2)
-	b := ui.Box(c).Absolute()
+	b := ui.Box().Style(s.Position(s.Absolute))
 	switch spot {
 	case CornerTopLeft:
+		// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
 		b.Top(in).Left(in)
 	case CornerTopRight:
+		// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
 		b.Top(in).Right(in)
 	case CornerBottomLeft:
+		// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
 		b.Bottom(in).Left(in)
 	case CornerBottomRight:
+		// TODO(mygo 1.0): .Right is an attribute now: put s.Right(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
 		b.Bottom(in).Right(in)
 	default:
 		panic("layout: Corner spot out of range")
 	}
-	return kit.Arrive(b, ui.Pose{Scale: 0.9, Fade: 1}, 0).Children(content)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(b, s.Transform{Scale: 0.9}, 0).Children(content)
 }

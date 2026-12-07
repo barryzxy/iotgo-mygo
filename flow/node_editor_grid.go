@@ -3,6 +3,7 @@ package flow
 import (
 	"math"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -46,7 +47,7 @@ func (v view) paintGrid(p *ui.Painter) {
 }
 
 // gridLines strokes one line along every visible row and column.
-func (v view) gridLines(p *ui.Painter, x0, y0 float64, br Pt, ink ui.Color) {
+func (v view) gridLines(p *ui.Painter, x0, y0 float64, br Pt, ink s.Color) {
 	for x := x0; x <= br.X; x += gridStep {
 		sx, _ := v.screen(Pt{X: x, Y: 0})
 		p.Fill(ui.Rect{X: sx, Y: v.r.Y, W: 1, H: v.r.H}, ink, 0)
@@ -58,7 +59,7 @@ func (v view) gridLines(p *ui.Painter, x0, y0 float64, br Pt, ink ui.Color) {
 }
 
 // gridMark draws the dots or cross tick that sits on one lattice crossing.
-func (v view) gridMark(p *ui.Painter, w Pt, ink ui.Color) {
+func (v view) gridMark(p *ui.Painter, w Pt, ink s.Color) {
 	sx, sy := v.screen(w)
 	switch v.grid {
 	case GridDots:

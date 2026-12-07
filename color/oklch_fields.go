@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type OklchFieldsOptions struct {
 }
 
 // OklchFields edits lightness, chroma and hue, noting sRGB's edge.
-func OklchFields(c *ui.Context, label string, value *ui.Color, o OklchFieldsOptions) ui.Element {
+func OklchFields(label string, value *s.Color, o OklchFieldsOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || value == nil {
 		panic("color: OklchFields needs a label and a color")
 	}
@@ -25,25 +27,31 @@ func OklchFields(c *ui.Context, label string, value *ui.Color, o OklchFieldsOpti
 	}
 	def(&o.Gamut, "Outside sRGB; most screens show the nearest color")
 	t := c.Theme()
-	root := ui.Column(c).AlignSelf(ui.Start).Gap(t.Space(1.5)).Label(label)
-	vals, made := kept(root, value, func(v ui.Color) [3]float64 {
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1.5))).Label(label)
+	vals, made := kept(root, value, func(v s.Color) [3]float64 {
 		l, ch, h := oklch(v)
 		return [3]float64{l * 100, ch, h}
 	})
 	return root.Children(func() {
-		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.End).Children(func() {
-			swatch(c, *value, t.Space(9), t.Space(9))
-			if triple(c, o.Names, vals, [3]float64{100, 0.4, 360}, [3]float64{1, 0.001, 1}) {
-				*value = ui.Oklch(float32(vals[0]/100), float32(vals[1]), float32(vals[2])).Alpha(float32(value.A) / 255)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.End)).Children(func() {
+			swatch(*value, t.Space(9), t.Space(9))
+			if triple(o.Names, vals, [3]float64{100, 0.4, 360}, [3]float64{1, 0.001, 1}) {
+				*value = s.Oklch(float32(vals[0]/100), float32(vals[1]), float32(vals[2])).Alpha(float32(value.A) / 255)
 				*made = *value
 				root.SetChanged()
 				kit.Log("OklchFields", "changed")
 			}
 		})
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if !inSRGB(vals[0]/100, vals[1], vals[2]) {
-			ui.Row(c.Key("gamut")).Gap(t.Space(1.5)).AlignItems(ui.Center).TextColor(t.Warning).Transition(kit.Enter).Children(func() {
-				ui.Icon(c, icon.Must("triangle-alert")).Size(theme.IconSizePx, theme.IconSizePx)
-				ui.Text(c, o.Gamut).FontSize(t.Rem(0.85))
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+			ui.Row().Key("gamut").Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(s.Palette.Warning)).Transition(kit.Enter).Children(func() {
+				ui.Icon(icon.Must("triangle-alert")).Size(theme.IconSizePx, theme.IconSizePx)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Gamut).Style(s.FontSize(t.Rem(0.85)))
 			})
 		}
 	})

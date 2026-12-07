@@ -8,30 +8,37 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // WorkspaceSwitcher picks a workspace from a list with avatars.
-func WorkspaceSwitcher(c *ui.Context, label string, spaces []string, picked *int, open *bool) ui.Element {
+func WorkspaceSwitcher(label string, spaces []string, picked *int, open *bool) ui.Element {
+	c := ui.Current()
 	if label == "" || len(spaces) == 0 || picked == nil || open == nil || !valid(*picked, len(spaces)) {
 		panic(fmt.Sprintf("navigation: WorkspaceSwitcher %q needs workspaces, a pick and open", label))
 	}
 	t := c.Theme()
-	root := ui.Box(c).AlignSelf(ui.Start)
+	root := ui.Box().Style(s.AlignSelf(s.Start))
 	was, shown := *open, *picked
-	avatar := func(name string) { display.Avatar(c, name, nil).Size(t.Space(6), t.Space(6)) }
+	avatar := func(name string) { display.Avatar(name, nil).Size(t.Space(6), t.Space(6)) }
 	root.Children(func() {
-		trigger := kit.Press(ui.ButtonBase(c).Label(label).Gap(t.Space(2)).Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius)).Expanded(*open)
-		trigger.Background(trigger.AnimateColor("bg", t.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		trigger := kit.Press(ui.ButtonBase().Label(label).Style(s.Gap(t.Space(2)), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius))).Expanded(*open)
+		trigger.Background(trigger.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(*open || trigger.Hovered())), ui.Snappy)).Children(func() {
 			avatar(spaces[*picked])
-			ui.Text(c, spaces[*picked]).Bold().SingleLine().ContentTransition(ui.ContentTransition{})
-			ui.Icon(c, icon.Must("chevrons-up-down")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
+			ui.Text(spaces[*picked]).Style(s.FontWeight(s.Bold), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
+			ui.Icon(icon.Must("chevrons-up-down")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
 		})
-		popup(c, trigger, open, func() {
-			ui.Column(c).Width(t.Space(56)).Gap(t.Space(0.5)).Children(func() {
+		popup(trigger, open, func() {
+			// TODO(mygo 1.0): .Width(t.Space(56)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Width(t.Space(56)), s.Gap(t.Space(0.5))).Children(func() {
 				for i, name := range spaces {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(i)
-					if kit.Clicked(checked(c, name, i == shown, func() { avatar(name) }), sound.Select) {
+					if kit.Clicked(checked(name, i == shown, func() { avatar(name) }), sound.Select) {
 						*picked, *open = i, false
 						root.SetChanged()
 						kit.Log("WorkspaceSwitcher", "picked", "index", i)

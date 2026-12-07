@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,14 +20,17 @@ type DrilldownOptions struct {
 }
 
 // Drilldown slides into submenus; a back row leads out.
-func Drilldown(c *ui.Context, label string, list []Node, chosen *string, trail *[]string, o DrilldownOptions) ui.Element {
+func Drilldown(label string, list []Node, chosen *string, trail *[]string, o DrilldownOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(list) == 0 || chosen == nil || trail == nil {
 		panic(fmt.Sprintf("navigation: Drilldown %q needs nodes, a choice and a trail", label))
 	}
 	nodes("Drilldown", list)
 	def(&o.Back, "Back")
 	t := c.Theme()
-	root := ui.Column(c).Width(t.Space(64)).Padding(t.Space(1)).Radius(t.Radius).Border(1, t.Border).Clip().Label(label)
+	// TODO(mygo 1.0): .Width(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(t.Space(64)), s.Padding(t.Space(1)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip)).Label(label)
 	level := list
 	for _, name := range *trail {
 		at := slices.IndexFunc(level, func(n Node) bool { return n.Label == name && n.Children != nil })
@@ -41,15 +45,20 @@ func Drilldown(c *ui.Context, label string, list []Node, chosen *string, trail *
 		kit.Log("Drilldown", event, "depth", len(*trail))
 	}
 	return root.Children(func() {
-		kit.Slide(c, len(*trail), func() {
-			ui.Column(c).FillWidth().Gap(t.Space(0.5)).FocusGroup(ui.Vertical).Children(func() {
+		kit.Slide(len(*trail), func() {
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical).Children(func() {
+				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if len(*trail) > 0 {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key("back")
-					up := kit.Press(ui.ButtonBase(c).Label(o.Back).FillWidth().Radius(t.Radius))
-					up.Background(up.AnimateColor("bg", t.SurfaceHover.Alpha(unit(up.Hovered())), ui.Snappy)).Children(func() {
-						ui.Row(c).Gap(t.Space(2)).Padding(theme.InsetBar.Pad(c)).AlignItems(ui.Center).TextColor(t.Accent).Children(func() {
-							ui.Icon(c, icon.Must("chevron-left")).Size(theme.IconSizePx, theme.IconSizePx)
-							ui.Text(c, (*trail)[len(*trail)-1]).Bold().SingleLine()
+					up := kit.Press(ui.ButtonBase().Label(o.Back).Style(s.Width(s.Fill), s.Radius(t.Radius)))
+					up.Background(up.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(up.Hovered())), ui.Snappy)).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Padding(theme.InsetBar.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Gap(t.Space(2)), s.Padding(theme.InsetBar.Pad()), s.Align(s.Center), s.TextColor(s.Palette.Accent)).Children(func() {
+							ui.Icon(icon.Must("chevron-left")).Size(theme.IconSizePx, theme.IconSizePx)
+							ui.Text((*trail)[len(*trail)-1]).Style(s.FontWeight(s.Bold), s.SingleLine(true))
 						})
 					})
 					if up.Clicked() {
@@ -59,16 +68,18 @@ func Drilldown(c *ui.Context, label string, list []Node, chosen *string, trail *
 				}
 				for _, n := range level {
 					c.Key(n.Label)
-					r := rowBase(c, n.Label)
+					r := rowBase(n.Label)
 					r.Children(func() {
-						ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-							ui.Text(c, n.Label).Grow(1).SingleLine()
+						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+							ui.Text(n.Label).Style(s.Grow(1), s.SingleLine(true))
 							if n.Children != nil {
-								ui.Icon(c, icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted)
+								ui.Icon(icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
 							}
 						})
 					})
-					if r.Clicked() {
+					// TODO(mygo 1.0): this handler changes *trail, *chosen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					r.OnClick(func() {
 						if n.Children != nil {
 							*trail = append(*trail, n.Label)
 							tap("down")
@@ -76,7 +87,7 @@ func Drilldown(c *ui.Context, label string, list []Node, chosen *string, trail *
 							*chosen = strings.Join(append(append([]string{}, *trail...), n.Label), "/")
 							tap("chose")
 						}
-					}
+					})
 				}
 			})
 		})

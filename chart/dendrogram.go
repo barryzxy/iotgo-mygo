@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -21,7 +22,8 @@ type DendrogramOptions struct {
 }
 
 // Dendrogram draws cluster joins; at picks a leaf.
-func Dendrogram(c *ui.Context, label string, leaves []string, joins []Join, at *int, o DendrogramOptions) ui.Element {
+func Dendrogram(label string, leaves []string, joins []Join, at *int, o DendrogramOptions) ui.Element {
+	c := ui.Current()
 	named("Dendrogram", label, leaves)
 	n := len(leaves)
 	if n < 2 || len(joins) != n-1 {
@@ -66,9 +68,9 @@ func Dendrogram(c *ui.Context, label string, leaves []string, joins []Join, at *
 	for i, name := range leaves {
 		bottom[i] = mc.Tick{At: xs[i], Label: name}
 	}
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
-		plot(c, label, mc.Axes{Left: ticks, Bottom: bottom}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{Left: ticks, Bottom: bottom}, o.Height, func(area ui.Element) {
 			g := grow(area)
 			hs := springs(area, "h", heights)
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
@@ -82,8 +84,9 @@ func Dendrogram(c *ui.Context, label string, leaves []string, joins []Join, at *
 				}
 			}))
 			for i, name := range leaves {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				dot(c, root, at, i, xs[i], 0, t.Space(3)*g, tone(t, 0), name, "Dendrogram")
+				dot(root, at, i, xs[i], 0, t.Space(3)*g, tone(t, 0), name, "Dendrogram")
 			}
 		})
 	})

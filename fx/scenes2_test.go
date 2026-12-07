@@ -5,33 +5,34 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestScenesMove2(t *testing.T) {
-	hi := func(c *ui.Context) func() { return func() { ui.Text(c, "Hi") } }
+	hi := func() func() { return func() { ui.Text("Hi") } }
 	ends := ui.Point{X: 0.1, Y: 0.7}
 	scenes := []struct {
 		name string
 		view func(c *ui.Context) ui.Element
 	}{
-		{"Waves", func(c *ui.Context) ui.Element { return Waves(c, hi(c)) }},
-		{"Blob", func(c *ui.Context) ui.Element { return Blob(c, hi(c)) }},
-		{"OrbitRings", func(c *ui.Context) ui.Element { return OrbitRings(c, hi(c)) }},
-		{"DotGlobe", func(c *ui.Context) ui.Element { return DotGlobe(c, hi(c)) }},
-		{"Beam", func(c *ui.Context) ui.Element { return Beam(c, ends, ui.Point{X: 0.9, Y: 0.7}, hi(c)) }},
-		{"ShimmerSurface", func(c *ui.Context) ui.Element { return ShimmerSurface(c, hi(c)) }},
-		{"Grain", func(c *ui.Context) ui.Element { return Grain(c, hi(c)) }},
-		{"Vignette", func(c *ui.Context) ui.Element { return Vignette(c, hi(c)) }},
-		{"Scanlines", func(c *ui.Context) ui.Element { return Scanlines(c, hi(c)) }},
-		{"Halftone", func(c *ui.Context) ui.Element { return Halftone(c, hi(c)) }},
-		{"Stripes", func(c *ui.Context) ui.Element { return Pattern(c, PatternOptions{}, hi(c)) }},
-		{"Checks", func(c *ui.Context) ui.Element { return Pattern(c, PatternOptions{Kind: Checks}, hi(c)) }},
-		{"MatrixRain", func(c *ui.Context) ui.Element { return MatrixRain(c, hi(c)) }},
-		{"LightRays", func(c *ui.Context) ui.Element { return LightRays(c, hi(c)) }},
-		{"ConicSpin", func(c *ui.Context) ui.Element { return ConicSpin(c, hi(c)) }},
-		{"Plasma", func(c *ui.Context) ui.Element { return Plasma(c, hi(c)) }},
-		{"Mesh", func(c *ui.Context) ui.Element { return Mesh(c, hi(c)) }},
+		{"Waves", func() ui.Element { return Waves(hi()) }},
+		{"Blob", func() ui.Element { return Blob(hi()) }},
+		{"OrbitRings", func() ui.Element { return OrbitRings(hi()) }},
+		{"DotGlobe", func() ui.Element { return DotGlobe(hi()) }},
+		{"Beam", func() ui.Element { return Beam(ends, ui.Point{X: 0.9, Y: 0.7}, hi()) }},
+		{"ShimmerSurface", func() ui.Element { return ShimmerSurface(hi()) }},
+		{"Grain", func() ui.Element { return Grain(hi()) }},
+		{"Vignette", func() ui.Element { return Vignette(hi()) }},
+		{"Scanlines", func() ui.Element { return Scanlines(hi()) }},
+		{"Halftone", func() ui.Element { return Halftone(hi()) }},
+		{"Stripes", func() ui.Element { return Pattern(PatternOptions{}, hi()) }},
+		{"Checks", func() ui.Element { return Pattern(PatternOptions{Kind: Checks}, hi()) }},
+		{"MatrixRain", func() ui.Element { return MatrixRain(hi()) }},
+		{"LightRays", func() ui.Element { return LightRays(hi()) }},
+		{"ConicSpin", func() ui.Element { return ConicSpin(hi()) }},
+		{"Plasma", func() ui.Element { return Plasma(hi()) }},
+		{"Mesh", func() ui.Element { return Mesh(hi()) }},
 	}
 	for _, s := range scenes {
 		t.Run(s.name, func(t *testing.T) { checkScene(t, s.name, "scene", s.view) })
@@ -40,11 +41,11 @@ func TestScenesMove2(t *testing.T) {
 
 // still renders an empty scene 300 by 160 at rest.
 func still(view func(c *ui.Context, content func()) ui.Element) *ui.Tester {
-	return ui.NewTester(func(c *ui.Context) { view(c, func() {}).Height(160) }, 300, 160)
+	return ui.NewTester(func() { view(func() {}).Height(160) }, 300, 160)
 }
 
 // weight sums how far r's pixels sit from bg.
-func weight(tt *ui.Tester, r ui.Rect, bg ui.Color) int {
+func weight(tt *ui.Tester, r ui.Rect, bg style.Color) int {
 	img, n := tt.Image(), 0
 	for y := int(r.Y); y < int(r.Y+r.H); y++ {
 		for x := int(r.X); x < int(r.X+r.W); x++ {
@@ -93,8 +94,8 @@ func TestDotGlobeIsRound(t *testing.T) {
 
 func TestBeam(t *testing.T) {
 	th := ui.LightTheme()
-	tt := ui.NewTester(func(c *ui.Context) {
-		Beam(c, ui.Point{X: 0.1, Y: 0.8}, ui.Point{X: 0.9, Y: 0.8}, func() {}).Height(160)
+	tt := ui.NewTester(func() {
+		Beam(ui.Point{X: 0.1, Y: 0.8}, ui.Point{X: 0.9, Y: 0.8}, func() {}).Style(style.Height(160))
 	}, 300, 160)
 	if !lit(tt, 30, 128, th.Background) || !lit(tt, 270, 128, th.Background) {
 		t.Error("anchors not drawn")
@@ -107,9 +108,9 @@ func TestBeam(t *testing.T) {
 	if lightest == 0 {
 		t.Error("no light ran along the beam")
 	}
-	panics(t, "anchor past the box", func() { render(func(c *ui.Context) { Beam(c, ui.Point{X: 1.2}, ui.Point{}, func() {}) }) })
+	panics(t, "anchor past the box", func() { render(func() { Beam(ui.Point{X: 1.2}, ui.Point{}, func() {}) }) })
 	nan := float32(math.NaN())
-	panics(t, "NaN anchor", func() { render(func(c *ui.Context) { Beam(c, ui.Point{}, ui.Point{X: nan}, func() {}) }) })
+	panics(t, "NaN anchor", func() { render(func() { Beam(ui.Point{}, ui.Point{X: nan}, func() {}) }) })
 }
 
 func TestShimmerSurfaceSheen(t *testing.T) {
@@ -125,7 +126,7 @@ func TestShimmerSurfaceSheen(t *testing.T) {
 }
 
 // near reports whether p matches k within 2 per channel.
-func near(p interface{ RGBA() (r, g, b, a uint32) }, k ui.Color) bool {
+func near(p interface{ RGBA() (r, g, b, a uint32) }, k style.Color) bool {
 	r, g, b, _ := p.RGBA()
 	return abs(int(r>>8)-int(k.R)) <= 2 && abs(int(g>>8)-int(k.G)) <= 2 && abs(int(b>>8)-int(k.B)) <= 2
 }
@@ -167,13 +168,13 @@ func TestHalftoneFollowsItsGradient(t *testing.T) {
 }
 
 func TestPatternKinds(t *testing.T) {
-	stripes := still(func(c *ui.Context, f func()) ui.Element { return Pattern(c, PatternOptions{}, f) })
-	checks := still(func(c *ui.Context, f func()) ui.Element { return Pattern(c, PatternOptions{Kind: Checks}, f) })
+	stripes := still(func(f func()) ui.Element { return Pattern(PatternOptions{}, f) })
+	checks := still(func(f func()) ui.Element { return Pattern(PatternOptions{Kind: Checks}, f) })
 	if shot(stripes) == shot(checks) || ink(checks, ui.Rect{W: 300, H: 160}) == 0 {
 		t.Error("kinds look alike")
 	}
 	panics(t, "unknown kind", func() {
-		render(func(c *ui.Context) { Pattern(c, PatternOptions{Kind: 7}, func() {}) })
+		render(func() { Pattern(PatternOptions{Kind: 7}, func() {}) })
 	})
 }
 

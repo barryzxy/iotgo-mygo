@@ -10,11 +10,13 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // moved reports open turning on or off.
 func moved(root ui.Element, open bool, component string) (opened, closed bool) {
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	was := ui.Local(root, "open", func() bool { return false })
 	opened, closed = open && !*was, !open && *was
 	*was = open
@@ -29,19 +31,23 @@ func moved(root ui.Element, open bool, component string) (opened, closed bool) {
 // away under a press on the dim: the kernel folds that press and the Escape
 // key into one dismissal, and a dialog holding a half-typed form tells the two
 // apart - the key puts a dialog away, the click need not.
-func dialog(c *ui.Context, open *bool, width float32, name string, dimmed *bool, body func()) ui.Element {
+func dialog(open *bool, width float32, name string, dimmed *bool, body func()) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	base := ui.DialogBase(c, open, func(backdrop, panel ui.Element) {
+	base := ui.DialogBase(open, func(backdrop, panel ui.Element) {
 		if dimmed != nil && backdrop.Clicked() {
 			*dimmed = true
 		}
-		kit.Arrive(backdrop.Background(kit.Shade(0.4)), ui.Pose{Fade: 1}, 0)
-		panel.FillWidth().MaxWidth(width).Padding(theme.InsetSection.Pad(c)).Radius(t.Radius*1.5).Background(t.Background).Shadow(0, 12, 32, 0, kit.Shade(0.24))
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(backdrop.Background(kit.Shade(0.4)), s.Transform{}, 0)
+		panel.FillWidth().MaxWidth(width).Padding(theme.InsetSection.Pad()).Radius(t.Radius*1.5).Background(s.Palette.Background).Shadow(0, 12, 32, 0, kit.Shade(0.24))
 		if name != "" {
 			panel.Label(name)
 		}
-		kit.Arrive(panel, ui.Pose{Scale: 0.95, Fade: 1}, 0)
-		ui.Column(c).FillWidth().Gap(t.Space(3)).Children(body)
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Children(body)
 	})
 	// The dim press and the key are the dismissal no button sound covers: the
 	// panel came down without choosing anything, so it says so here. A caller
@@ -53,36 +59,43 @@ func dialog(c *ui.Context, open *bool, width float32, name string, dimmed *bool,
 }
 
 // heading is a title row with a close button.
-func heading(c *ui.Context, title, closeLabel string) (shut ui.Element) {
+func heading(title, closeLabel string) (shut ui.Element) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, title).Bold().FontSize(t.Rem(1.1)).Grow(1).SingleLine()
-		shut = kit.Press(ui.ButtonBase(c).Label(closeLabel).Tooltip(closeLabel).Size(t.Space(8), t.Space(8)).Center().Radius(t.Radius))
-		shut.Background(shut.AnimateColor("bg", t.SurfaceHover.Alpha(unit(shut.Hovered())), ui.Snappy)).Children(func() {
-			ui.Icon(c, icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)), s.Grow(1), s.SingleLine(true))
+		shut = kit.Press(ui.ButtonBase().Label(closeLabel).Tooltip(closeLabel).Size(t.Space(8), t.Space(8)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)))
+		shut.Background(shut.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(shut.Hovered())), ui.Snappy)).Children(func() {
+			ui.Icon(icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
 		})
 	})
 	return shut
 }
 
 // primary is a filled button in tone; its caller cues.
-func primary(c *ui.Context, label string, tone, ink ui.Color) ui.Element {
+func primary(label string, tone, ink s.Color) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Padding(t.Space(2), t.Space(4)).Radius(t.Radius))
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(2), t.Space(4)), s.Radius(t.Radius)))
 	return b.Background(b.AnimateColor("bg", tone.Mix(ink, 0.12*unit(b.Hovered())), ui.Snappy)).TextColor(ink).
-		Children(func() { ui.Text(c, label).Bold().SingleLine() })
+		Children(func() { ui.Text(label).Style(s.FontWeight(s.Bold), s.SingleLine(true)) })
 }
 
 // side runs an overlay panel with a backdrop while open.
-func side(c *ui.Context, open *bool, label string, place func(back ui.Element) ui.Element, from ui.Pose, body func()) (closed bool) {
+func side(open *bool, label string, place func(back ui.Element) ui.Element, from s.Transform, body func()) (closed bool) {
 	if !*open {
 		return false
 	}
-	ui.Overlay(c, func() {
-		back := ui.Row(c).Absolute().Left(0).Top(0).Right(0).Bottom(0).Modal()
-		kit.Arrive(back.Background(kit.Shade(0.3)), ui.Pose{Fade: 1}, 0)
+	ui.Overlay(func() {
+		back := ui.Row().Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Right(0), s.Bottom(0)).Modal()
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		kit.Arrive(back.Background(kit.Shade(0.3)), s.Transform{}, 0)
 		back.Children(func() {
-			panel := place(back).Background(c.Theme().Background).Role(ui.RoleDialog).Label(label).Shadow(0, 12, 32, 0, kit.Shade(0.24))
+			panel := place(back).Background(s.Palette.Background).Role(ui.RoleDialog).Label(label).Shadow(0, 12, 32, 0, kit.Shade(0.24))
 			kit.Arrive(panel, from, 0).Children(body)
 			if panel.PressedOutside() || back.OverlayShortcut(0, ui.KeyEscape) {
 				*open, closed = false, true
@@ -93,55 +106,67 @@ func side(c *ui.Context, open *bool, label string, place func(back ui.Element) u
 }
 
 // bottom places a side panel on the window's bottom edge.
-func bottom(c *ui.Context) func(back ui.Element) ui.Element {
+func bottom() func(back ui.Element) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	return func(back ui.Element) ui.Element {
-		back.Justify(ui.Center).AlignItems(ui.End)
-		return ui.Column(c).FillWidth().MaxWidth(t.Space(120)).Padding(theme.InsetCard.Pad(c)).Gap(t.Space(3)).Radius(t.Radius * 2)
+		back.Justify(s.Center).AlignItems(s.End)
+		// TODO(mygo 1.0): .MaxWidth(t.Space(120)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		return ui.Column().Style(s.Width(s.Fill), s.MaxWidth(t.Space(120)), s.Padding(theme.InsetCard.Pad()), s.Gap(t.Space(3)), s.Radius(t.Radius*2))
 	}
 }
 
 // quiet is a ghost button; its caller cues.
-func quiet(c *ui.Context, label string) ui.Element {
+func quiet(label string) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Padding(t.Space(2), t.Space(3)).Radius(t.Radius))
-	return b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).
-		Children(func() { ui.Text(c, label).SingleLine() })
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius)))
+	return b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).
+		Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 }
 
 // entries lists menu items; pick runs for a click.
-func entries(c *ui.Context, items []MenuItem, on int, pick func(i int)) {
+func entries(items []MenuItem, on int, pick func(i int)) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Column(c).Width(t.Space(60)).Gap(t.Space(0.5)).FocusGroup(ui.Vertical).Children(func() {
+	// TODO(mygo 1.0): .Width(t.Space(60)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Column().Style(s.Width(t.Space(60)), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical).Children(func() {
 		for i, it := range items {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
 			if it.Group != "" && (i == 0 || items[i-1].Group != it.Group) {
-				kit.Muted(c, it.Group).FontSize(t.Rem(0.75)).FontWeight(600).Padding(t.Space(1), 0, 0, 0)
+				kit.Muted(it.Group).FontSize(t.Rem(0.75)).FontWeight(600).Padding(t.Space(1), 0, 0, 0)
 			}
-			b := kit.Press(ui.ButtonBase(c).Label(it.Label).FillWidth().Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius).Checked(i == on))
-			bg := t.SurfaceHover.Alpha(unit(b.Hovered()))
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(it.Label).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius)).Checked(i == on))
+			bg := s.Palette.SurfaceHover.Alpha(unit(b.Hovered()))
 			if i == on {
-				bg = t.Accent.Alpha(0.12)
+				bg = s.Palette.Accent.Alpha(0.12)
 			}
-			ink := t.Text
+			ink := s.Palette.Text
 			if it.Disabled {
 				// A row that cannot run keeps its place and loses its colour: the
 				// menu says what the app can do, and shows which of it is out of
 				// reach right now rather than pretending the action never existed.
-				bg, ink = t.Surface, t.TextMuted.Alpha(0.6)
+				bg, ink = s.Palette.Surface, s.Palette.TextMuted.Alpha(0.6)
 			}
 			b.Disabled(it.Disabled).
 				Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
-				n := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center)
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				n := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
 				if it.Icon != "" {
 					n.Children(func() {
-						ui.Icon(c, icon.Must(it.Icon)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(ink)
+						ui.Icon(icon.Must(it.Icon)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(ink))
 					})
 				}
 				n.Children(func() {
-					ui.Text(c, it.Label).Grow(1).SingleLine().TextColor(ink)
+					ui.Text(it.Label).Style(s.Grow(1), s.SingleLine(true), s.TextColor(ink))
 					if it.Keys != "" {
-						kit.Muted(c, it.Keys).FontSize(t.Rem(0.8))
+						kit.Muted(it.Keys).FontSize(t.Rem(0.8))
 					}
 				})
 			})
@@ -168,7 +193,7 @@ func items(component, label string, list []MenuItem, chosen *int) {
 }
 
 // lighter returns the lighter of two theme colors.
-func lighter(a, b ui.Color) ui.Color {
+func lighter(a, b s.Color) s.Color {
 	if int(a.R)+int(a.G)+int(a.B) > int(b.R)+int(b.G)+int(b.B) {
 		return a
 	}
@@ -203,7 +228,7 @@ func dist(a, b ui.Point) float32 {
 }
 
 // toned is a feedback tone's color and Lucide icon.
-func toned(t *ui.Theme, tone feedback.Tone) (ui.Color, string) {
+func toned(t *ui.Theme, tone feedback.Tone) (s.Color, string) {
 	switch tone {
 	case feedback.ToneInfo:
 		return t.Accent, "info"
@@ -217,12 +242,15 @@ func toned(t *ui.Theme, tone feedback.Tone) (ui.Color, string) {
 	panic("overlay: unknown tone")
 }
 
+// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
 // opening focuses its bound field when open turns true.
-func opening(c *ui.Context, root ui.Element, open bool) *ui.Handle {
+func opening(root ui.Element, open bool) *ui.Handle {
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	field := ui.Local(root, "field", func() ui.Handle { return ui.Handle{} })
 	asked := ui.Local(root, "asked", func() bool { return false })
 	if open && !*asked {
-		field.Focus(c)
+		// TODO(mygo 1.0): .Focus() gives the focus once and returns nothing in 1.0 (called every frame, it kept it): in a view, .AutoFocus(); from a handler, el.Focus()
+		field.Focus()
 	}
 	*asked = open
 	return field

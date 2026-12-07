@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ import (
 type PaymentRequestOptions struct{ Pay, Paid, Requests, Note string }
 
 // PaymentRequest shows who asks for how much; cue Success.
-func PaymentRequest(c *ui.Context, amount float64, payer, currency string, paid *bool, o PaymentRequestOptions) (root, pay ui.Element) {
+func PaymentRequest(amount float64, payer, currency string, paid *bool, o PaymentRequestOptions) (root, pay ui.Element) {
+	c := ui.Current()
 	if amount <= 0 || !finite(amount) || payer == "" || currency == "" || paid == nil {
 		panic(fmt.Sprintf("finance: PaymentRequest from %q needs a positive amount, a currency and bound state", payer))
 	}
@@ -23,30 +25,37 @@ func PaymentRequest(c *ui.Context, amount float64, payer, currency string, paid 
 	def(&o.Paid, "Paid")
 	def(&o.Requests, "%s requests")
 	t := c.Theme()
-	root = kit.Card(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root = kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-			display.Avatar(c, payer, nil).Size(t.Space(10), t.Space(10)).Shrink(0)
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				ui.Text(c, fmt.Sprintf(o.Requests, payer)).Bold().FontSize(t.Rem(0.9)).FillWidth().SingleLine()
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
+			display.Avatar(payer, nil).Size(t.Space(10), t.Space(10)).Shrink(0)
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Textf(o.Requests, payer).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Width(s.Fill), s.SingleLine(true))
 				if o.Note != "" {
-					kit.Muted(c, o.Note).FontSize(t.Rem(0.8)).FillWidth().Wrap()
+					kit.Muted(o.Note).FontSize(t.Rem(0.8)).FillWidth().Wrap()
 				}
 			})
 		})
-		money(c, amount, currency).Bold().FontSize(t.Rem(2))
+		// TODO(mygo 1.0): .FontSize(t.Rem(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		money(amount, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(2)))
 		name, glyph := o.Pay, "send-horizontal"
 		if *paid {
 			name, glyph = o.Paid, "circle-check"
 		}
-		pay = kit.Press(ui.ButtonBase(c).Label(name).FillWidth().Padding(t.Space(2.5), t.Space(3)).Radius(t.Radius).
-			TextColor(t.AccentText).Disabled(*paid))
+		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		pay = kit.Press(ui.ButtonBase().Label(name).Style(s.Width(s.Fill), s.Padding(t.Space(2.5), t.Space(3)), s.Radius(t.Radius), s.TextColor(s.Palette.
+			AccentText)).Disabled(*paid))
 		pay.Background(pay.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(pay.Hovered())).Mix(t.Success, unit(*paid)), ui.Snappy))
 		pay.Children(func() {
-			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
-				ui.Text(c, name).Bold().Shrink(0).ContentTransition(ui.ContentTransition{})
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+				ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+				ui.Text(name).Style(s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
 			})
 		})
 	})

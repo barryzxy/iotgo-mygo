@@ -1,8 +1,11 @@
 package button
 
 import (
+	"time"
+
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +16,7 @@ type FollowButtonOptions struct {
 }
 
 // FollowButton swaps labels with a width transition.
-func FollowButton(c *ui.Context, following *bool, o FollowButtonOptions) ui.Element {
+func FollowButton(following *bool, o FollowButtonOptions) ui.Element {
 	if following == nil {
 		panic("button: FollowButton needs state")
 	}
@@ -23,21 +26,25 @@ func FollowButton(c *ui.Context, following *bool, o FollowButtonOptions) ui.Elem
 	if o.Following == "" {
 		o.Following = "Following"
 	}
-	t := c.Theme()
-	root := textBase(c, o.Follow).Border(1, t.Border).Transition(ui.ElementTransition{Size: true})
+
+	root := textBase(o.Follow).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Size: true}))
 	root.Children(func() {
-		label, bg, fg := o.Follow, t.Surface, t.Text
+		label, bg, fg := o.Follow, s.Palette.Surface, s.Palette.Text
 		if *following {
-			label, bg, fg = o.Following, t.Accent.Alpha(0.14), t.Accent
+			label, bg, fg = o.Following, s.Palette.Accent.Alpha(0.14), s.Palette.Accent
 		}
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		root.Label(label).Background(root.AnimateColor("bg", bg, ui.Snappy)).TextColor(fg)
-		ui.Text(c, label).SingleLine().ContentTransition(ui.ContentTransition{})
+		ui.Text(label).Style(s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 	})
-	if root.Clicked() {
+	// TODO(mygo 1.0): this handler changes *following, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	root.OnClick(func() {
 		*following = !*following
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("FollowButton", "toggled", "following", *following)
-	}
+	})
 	return root
 }

@@ -23,8 +23,9 @@ func panicsWith(t *testing.T, want string, view func(c *ui.Context)) {
 func TestAccessibility(t *testing.T) {
 	var v A11y
 	changes := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Accessibility(c, &v, AccessibilityOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Accessibility(&v, AccessibilityOptions{}).Changed() {
 			changes++
 		}
 	}), 420, 520)
@@ -48,13 +49,13 @@ func TestAccessibility(t *testing.T) {
 		t.Errorf("the chosen size changed again: %+v, %d changes", v, changes)
 	}
 	cues(t, before)
-	panicsWith(t, "Accessibility", func(c *ui.Context) { Accessibility(c, &A11y{TextSize: 4}, AccessibilityOptions{}) })
+	panicsWith(t, "Accessibility", func() { Accessibility(&A11y{TextSize: 4}, AccessibilityOptions{}) })
 }
 
 func TestSignOut(t *testing.T) {
 	clicks := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if _, in := SignOut(c, "Maya Chen", SignOutOptions{}); in.Clicked() {
+	tt := ui.NewTester(padded(func() {
+		if _, in := SignOut("Maya Chen", SignOutOptions{}); in.Clicked() {
 			clicks++
 		}
 	}), 420, 400)
@@ -68,13 +69,14 @@ func TestSignOut(t *testing.T) {
 		t.Errorf("sign in reported %d clicks", clicks)
 	}
 	cues(t, before, sound.Tap)
-	panicsWith(t, "SignOut needs a name", func(c *ui.Context) { SignOut(c, "", SignOutOptions{}) })
+	panicsWith(t, "SignOut needs a name", func() { SignOut("", SignOutOptions{}) })
 }
 
 func TestVerifyBanner(t *testing.T) {
 	resent, changes := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if VerifyBanner(c, "maya@kiln.co", &resent, VerifyBannerOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if VerifyBanner("maya@kiln.co", &resent, VerifyBannerOptions{}).Changed() {
 			changes++
 		}
 	}), 520, 300)
@@ -90,8 +92,8 @@ func TestVerifyBanner(t *testing.T) {
 	}
 	cues(t, before, sound.Send)
 	full := math.MaxInt
-	panicsWith(t, "VerifyBanner", func(c *ui.Context) { VerifyBanner(c, "not an email", &resent, VerifyBannerOptions{}) })
-	tt = ui.NewTester(padded(func(c *ui.Context) { VerifyBanner(c, "maya@kiln.co", &full, VerifyBannerOptions{}) }), 520, 300)
+	panicsWith(t, "VerifyBanner", func() { VerifyBanner("not an email", &resent, VerifyBannerOptions{}) })
+	tt = ui.NewTester(padded(func() { VerifyBanner("maya@kiln.co", &full, VerifyBannerOptions{}) }), 520, 300)
 	settles(t, tt)
 	before = baseline()
 	click(t, tt, "Resend email")

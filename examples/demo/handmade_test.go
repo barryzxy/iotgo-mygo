@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/smithchart"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,6 +31,7 @@ func resetHand() {
 	handSaved, handWipe = 0, 0
 	handName, handSent = handNameSeed, ""
 	handAction, handOpen = -1, false
+	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 	handScroll = ui.ScrollState{}
 	handCat, handStatic, handCues = "conn", false, true
 	handSmithView = smithchart.View{}
@@ -57,10 +59,13 @@ func TestHandmadeDemos(t *testing.T) {
 			}
 			// 舞台与 app 里的 handStage 同一个形状：示例里的 Grow(1) 需要一个有界的框，
 			// 否则滚动区会被内容撑到刚好装下，MaxY 永远是 0，测的就不是滚动了。
-			tt := ui.NewTester(func(c *ui.Context) {
+			tt := ui.NewTester(func() {
+				c := ui.Current()
 				t := c.Theme()
-				ui.Column(c).FillWidth().Height(t.Space(space)).Padding(t.Space(1)).
-					Children(func() { draw(c) })
+				// TODO(mygo 1.0): .Height(t.Space(space)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Width(s.Fill), s.Height(t.Space(space)), s.Padding(t.Space(1))).
+					Children(func() { draw() })
 			}, 760, 560)
 			tt.Frame()
 			check(t, tt)

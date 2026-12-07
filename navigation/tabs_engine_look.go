@@ -4,6 +4,7 @@ import (
 	"math"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,48 +21,50 @@ func (cfg tabsConfig) scale() float32 {
 }
 
 // tabPaintItem reads state during the build round.
-func tabPaintItem(c *ui.Context, tab ui.Element, active bool, cfg tabsConfig) {
+func tabPaintItem(tab ui.Element, active bool, cfg tabsConfig) {
+	c := ui.Current()
 	t := c.Theme()
-	color := t.TextMuted
-	background := ui.Color{}
+	color := s.Palette.TextMuted
+	background := s.Color{}
 	if active {
-		color = t.Text
+		color = s.Palette.Text
 		if cfg.look == lookLine || cfg.look == lookBar {
-			color = t.Accent
+			color = s.Palette.Accent
 		}
 	}
 	if tab.Hovered() {
-		background = t.Text.Alpha(.05)
+		background = s.Palette.Text.Alpha(.05)
 	}
 	if tab.Pressed() {
-		background = t.Text.Alpha(.1)
+		background = s.Palette.Text.Alpha(.1)
 	}
 	if cfg.look == lookCard {
-		tab.Border(1, t.Border)
+		tab.Border(1, s.Palette.Border)
 		if active {
-			background = t.Surface
-			tab.Border(1, t.Accent)
+			background = s.Palette.Surface
+			tab.Border(1, s.Palette.Accent)
 		}
 	}
 	if active && (cfg.noSlide || cfg.flow == flowWrap) {
 		switch cfg.look {
 		case lookSegment:
-			background = t.Surface
+			background = s.Palette.Surface
 		case lookHighlight:
-			background = t.Text.Alpha(.08)
+			background = s.Palette.Text.Alpha(.08)
 		}
 	}
 	tab.Background(background).TextColor(color)
 	if active && (cfg.noSlide || cfg.flow == flowWrap) && (cfg.look == lookLine || cfg.look == lookBar) {
 		thickness := t.Space(.5)
 		tab.DrawOver(func(p *ui.Painter, r ui.Rect) {
-			p.Fill(tabEdge(r, cfg.axis, thickness), t.Accent, thickness/2)
+			p.Fill(tabEdge(r, cfg.axis, thickness), s.Palette.Accent, thickness/2)
 		})
 	}
 }
 
 // tabPaintEdge slides the indicator between items.
-func tabPaintEdge(c *ui.Context, list, active ui.Element, cfg tabsConfig) {
+func tabPaintEdge(list, active ui.Element, cfg tabsConfig) {
+	c := ui.Current()
 	if cfg.look == lookCard || cfg.noSlide || cfg.flow == flowWrap {
 		return
 	}
@@ -75,12 +78,12 @@ func tabPaintEdge(c *ui.Context, list, active ui.Element, cfg tabsConfig) {
 	w := list.Animate("indicator-w", ar.W, d)
 	h := list.Animate("indicator-h", ar.H, d)
 	t := c.Theme()
-	ink, radius := t.Text.Alpha(.08), t.Radius
+	ink, radius := s.Palette.Text.Alpha(.08), t.Radius
 	if cfg.look == lookSegment {
-		ink = t.Surface
+		ink = s.Palette.Surface
 	}
 	if cfg.look == lookLine || cfg.look == lookBar {
-		ink = t.Accent
+		ink = s.Palette.Accent
 		thickness, inset := t.Space(.5), float32(0)
 		if cfg.look == lookBar {
 			inset = t.Space(2)
@@ -121,10 +124,12 @@ func tabEdge(r ui.Rect, axis tabAxis, thickness float32) ui.Rect {
 }
 
 // tabPlaceClose parks a button over its slot this round.
-func tabPlaceClose(c *ui.Context, button, slot, list ui.Element) {
+func tabPlaceClose(button, slot, list ui.Element) {
+	c := ui.Current()
 	r, parent, previous := slot.LayoutBounds(), list.LayoutBounds(), button.LayoutBounds()
 	button.Absolute().Left(r.X - parent.X).Top(r.Y - parent.Y).Hidden(r.W <= 0 || r.H <= 0)
 	if r != previous {
+		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 		c.Invalidate()
 	}
 }
@@ -139,18 +144,22 @@ const (
 )
 
 // tabOperationSize is a scaled square hit target.
-func tabOperationSize(c *ui.Context, cfg tabsConfig) float32 { return c.Theme().Space(6) * cfg.scale() }
+func tabOperationSize(cfg tabsConfig) float32 {
+	c := ui.Current()
+	return c.Theme().Space(6) * cfg.scale()
+}
 
 // tabOperation keeps native button behavior and glyphs.
-func tabOperation(c *ui.Context, button ui.Element, sym tabSymbol, label string, cfg tabsConfig) {
+func tabOperation(button ui.Element, sym tabSymbol, label string, cfg tabsConfig) {
+	c := ui.Current()
 	t := c.Theme()
-	size, ink := tabOperationSize(c, cfg), t.TextMuted
+	size, ink := tabOperationSize(cfg), s.Palette.TextMuted
 	button.Size(size, size).Shrink(0).Radius(t.Radius).Label(label).Tooltip(label)
 	if button.Hovered() {
-		button.Background(t.Text.Alpha(.08))
+		button.Background(s.Palette.Text.Alpha(.08))
 	}
 	if button.Pressed() {
-		button.Background(t.Text.Alpha(.15))
+		button.Background(s.Palette.Text.Alpha(.15))
 	}
 	button.Draw(func(p *ui.Painter, r ui.Rect) {
 		x, y := r.X+r.W/2, r.Y+r.H/2
@@ -160,7 +169,7 @@ func tabOperation(c *ui.Context, button ui.Element, sym tabSymbol, label string,
 			// The rotated cross needs sqrt2 to match the plus.
 			d = d*math.Sqrt2 - stroke/2
 			// Line draws axial segments, so rotate 45 degrees.
-			p.Transform(ui.Rotation(45), x, y, func() {
+			p.Transform(ui.Rotation(45).Around(x, y), func() {
 				p.Line(x-d, y, x+d, y, stroke, ink)
 				p.Line(x, y-d, x, y+d, stroke, ink)
 			})

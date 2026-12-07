@@ -12,8 +12,9 @@ var fields, ops = []string{"Name", "Age"}, []string{"is", "contains"}
 func TestFilterBuilder(t *testing.T) {
 	var rs []Rule
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if FilterBuilder(c, "Filters", fields, ops, &rs, FilterBuilderOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if FilterBuilder("Filters", fields, ops, &rs, FilterBuilderOptions{}).Changed() {
 			changed++
 		}
 	}, 600, 400)
@@ -37,9 +38,9 @@ func TestFilterBuilder(t *testing.T) {
 	cues(t, before, sound.Pop, sound.Pop, sound.Delete)
 	settles(t, tt, "removed")
 	panics(t, "unknown field", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			r := []Rule{{"Height", "is", ""}}
-			FilterBuilder(c, "x", fields, ops, &r, FilterBuilderOptions{})
+			FilterBuilder("x", fields, ops, &r, FilterBuilderOptions{})
 		})
 	})
 }
@@ -47,8 +48,9 @@ func TestFilterBuilder(t *testing.T) {
 func TestQueryBuilder(t *testing.T) {
 	q := Query{Rules: []Rule{{"Name", "is", "Ada"}}}
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if QueryBuilder(c, "Query", fields, ops, &q, QueryBuilderOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if QueryBuilder("Query", fields, ops, &q, QueryBuilderOptions{}).Changed() {
 			changed++
 		}
 	}, 700, 500)
@@ -74,8 +76,9 @@ func TestQueryBuilder(t *testing.T) {
 
 func TestFacets(t *testing.T) {
 	facets := []Facet{{"Color", []FacetOption{{"Red", 12}, {"Blue", 3}}}, {"Size", []FacetOption{{"Red", 1}}}}
+	// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 	var chosen ui.Selection[string]
-	tt := ui.NewTester(func(c *ui.Context) { Facets(c, "Filters", facets, &chosen) }, 400, 400)
+	tt := ui.NewTester(func() { Facets("Filters", facets, &chosen) }, 400, 400)
 	if !tt.HasText("12") {
 		t.Fatalf("counts %q", tt.Texts())
 	}
@@ -86,9 +89,9 @@ func TestFacets(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle)
 	panics(t, "negative", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			var s ui.Selection[string]
-			Facets(c, "x", []Facet{{"a", []FacetOption{{"b", -1}}}}, &s)
+			Facets("x", []Facet{{"a", []FacetOption{{"b", -1}}}}, &s)
 		})
 	})
 }
@@ -96,7 +99,7 @@ func TestFacets(t *testing.T) {
 func TestResults(t *testing.T) {
 	results := []Result{{"Go tour", "Learn go fast"}, {"Rust book", "Ownership"}}
 	chosen := -1
-	tt := ui.NewTester(func(c *ui.Context) { Results(c, "Search", "go", results, &chosen, ResultsOptions{}) }, 500, 400)
+	tt := ui.NewTester(func() { Results("Search", "go", results, &chosen, ResultsOptions{}) }, 500, 400)
 	if !tt.FramePending() {
 		t.Error("results do not stagger in")
 	}
@@ -107,7 +110,7 @@ func TestResults(t *testing.T) {
 		t.Errorf("chose %d", chosen)
 	}
 	cues(t, before, sound.Tap)
-	empty := ui.NewTester(func(c *ui.Context) { ch := -1; Results(c, "Search", "zz", nil, &ch, ResultsOptions{}) }, 400, 200)
+	empty := ui.NewTester(func() { ch := -1; Results("Search", "zz", nil, &ch, ResultsOptions{}) }, 400, 200)
 	if !empty.HasText("No results") {
 		t.Errorf("empty %q", empty.Texts())
 	}
@@ -115,7 +118,7 @@ func TestResults(t *testing.T) {
 
 func TestTableFooter(t *testing.T) {
 	page, size := 0, 10
-	tt := ui.NewTester(func(c *ui.Context) { TableFooter(c, 42, &page, &size, TableFooterOptions{}) }, 600, 300)
+	tt := ui.NewTester(func() { TableFooter(42, &page, &size, TableFooterOptions{}) }, 600, 300)
 	if !tt.HasText("1–10 of 42") {
 		t.Fatalf("range %q", tt.Texts())
 	}
@@ -139,15 +142,15 @@ func TestTableFooter(t *testing.T) {
 	}
 	cues(t, before, sound.Tap, sound.Tap, sound.Tap, sound.Tap, sound.Open, sound.Select, sound.Close)
 	panics(t, "page", func() {
-		render(func(c *ui.Context) { p, s := 5, 10; TableFooter(c, 42, &p, &s, TableFooterOptions{}) })
+		render(func() { p, s := 5, 10; TableFooter(42, &p, &s, TableFooterOptions{}) })
 	})
 }
 
 func TestBulkBar(t *testing.T) {
 	count, chosen, clears := 0, -1, 0
 	actions := []Action{{"Archive", "archive"}, {"Delete", "trash-2"}}
-	tt := ui.NewTester(func(c *ui.Context) {
-		if _, clear := BulkBar(c, count, actions, &chosen, BulkBarOptions{}); clear.Clicked() {
+	tt := ui.NewTester(func() {
+		if _, clear := BulkBar(count, actions, &chosen, BulkBarOptions{}); clear.Clicked() {
 			clears++
 			count = 0
 		}
@@ -174,7 +177,7 @@ func TestBulkBar(t *testing.T) {
 func TestRowActions(t *testing.T) {
 	chosen, open := -1, false
 	actions := []Action{{"Edit", "pencil"}, {"Delete", "trash-2"}}
-	tt := ui.NewTester(func(c *ui.Context) { RowActions(c, "More actions", actions, &chosen, &open) }, 500, 400)
+	tt := ui.NewTester(func() { RowActions("More actions", actions, &chosen, &open) }, 500, 400)
 	before := baseline()
 	click(t, tt, "More actions")
 	if !open || !tt.HasText("Delete") {

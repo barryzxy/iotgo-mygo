@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,14 +13,15 @@ import (
 type VariantStock struct {
 	Name   string
 	Stock  int
-	Swatch ui.Color
+	Swatch style.Color
 }
 
 // VariantsOptions word the groups; Stock takes the count left.
 type VariantsOptions struct{ Color, Size, Stock string }
 
 // Variants picks a swatch and size, sold-out struck; cue Select.
-func Variants(c *ui.Context, colors, sizes []VariantStock, color, size *int, o VariantsOptions) ui.Element {
+func Variants(colors, sizes []VariantStock, color, size *int, o VariantsOptions) ui.Element {
+	c := ui.Current()
 	if len(colors) == 0 || len(sizes) == 0 || color == nil || size == nil ||
 		*color < -1 || *color >= len(colors) || *size < -1 || *size >= len(sizes) {
 		panic("shop: Variants needs options and selections or -1")
@@ -37,32 +39,39 @@ func Variants(c *ui.Context, colors, sizes []VariantStock, color, size *int, o V
 	def(&o.Size, "Size")
 	def(&o.Stock, "%d left")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(3)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3))).Role(ui.RoleGroup)
 	root.Children(func() {
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for g, group := range []struct {
 			name     string
 			items    []VariantStock
 			selected *int
 		}{{o.Color, colors, color}, {o.Size, sizes, size}} {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(g)
-			ui.Column(c).FillWidth().Gap(t.Space(1.5)).Children(func() {
-				ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-					ui.Text(c, group.name).FontSize(t.Rem(0.8)).Bold()
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1.5))).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(group.name).Style(style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold))
 					if s := *group.selected; s >= 0 {
-						kit.Muted(c, group.items[s].Name).FontSize(t.Rem(0.8)).ContentTransition(ui.ContentTransition{})
+						kit.Muted(group.items[s].Name).FontSize(t.Rem(0.8)).ContentTransition(ui.ContentTransition{})
 						if n := group.items[s].Stock; n < 5 {
-							kit.Chip(c, fmt.Sprintf(o.Stock, n), t.Warning)
+							kit.Chip(fmt.Sprintf(o.Stock, n), style.Palette.Warning)
 						}
 					}
 				})
-				ui.Row(c).Wrap().Gap(t.Space(2)).FocusGroup(ui.Horizontal).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Wrap(true), style.Gap(t.Space(2))).FocusGroup(ui.Horizontal).Children(func() {
 					for i, v := range group.items {
 						c.Key(v.Name)
 						on := *group.selected == i
 						out := v.Stock == 0
 						name := fmt.Sprintf("%s (%s)", v.Name, fmt.Sprintf(o.Stock, v.Stock))
 						swatch := v.Swatch.A > 0
-						b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(v.Name).Radius(999).Checked(on)).Disabled(out)
+						b := kit.Press(ui.ButtonBase().Label(name).Tooltip(v.Name).Style(style.Radius(999)).Checked(on)).Disabled(out)
 						if swatch {
 							b.Size(t.Space(9), t.Space(9)).Padding(t.Space(0.75))
 						} else {
@@ -75,14 +84,16 @@ func Variants(c *ui.Context, colors, sizes []VariantStock, color, size *int, o V
 							}
 							var slash ui.Path
 							slash.MoveTo(r.X+r.W*0.2, r.Y+r.H*0.8).LineTo(r.X+r.W*0.8, r.Y+r.H*0.2)
-							p.StrokePath(&slash, 1, t.TextMuted)
+							p.StrokePath(&slash, 1, style.Palette.TextMuted)
 						}))
 						b.Children(func() {
 							if swatch {
-								ui.Box(c).Fill().Radius(999).Background(v.Swatch)
+								// TODO(mygo 1.0): .Background(v.Swatch) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Radius(999), style.Background(v.Swatch))
 								return
 							}
-							ui.Text(c, v.Name).FontSize(t.Rem(0.85)).Bold().Shrink(0).TextAlign(ui.Center)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(v.Name).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.NoShrink(true), style.TextAlign(style.Center))
 						})
 						if b.Clicked() && !out && !on {
 							*group.selected = i

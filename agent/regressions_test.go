@@ -5,14 +5,15 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestAgentBoardColumnsAndFlight(t *testing.T) {
 	for _, settle := range []time.Duration{800 * time.Millisecond, 1500 * time.Millisecond} {
 		agents := []BoardAgent{{Name: "Alpha", Status: Working}, {Name: "Beta", Status: Blocked}}
-		tt := ui.NewTester(func(c *ui.Context) {
-			ui.Column(c).Width(500).Padding(10).Children(func() { AgentBoard(c, "Team", agents, AgentBoardOptions{}) })
+		tt := ui.NewTester(func() {
+			ui.Column().Style(s.Width(500), s.Padding(10)).Children(func() { AgentBoard("Team", agents, AgentBoardOptions{}) })
 		}, 600, 500)
 		tt.Advance(settle)
 		a, _ := tt.Find("Alpha")
@@ -35,7 +36,7 @@ func TestAgentBoardColumnsAndFlight(t *testing.T) {
 
 func TestSearchStepsLabelsLikeKeys(t *testing.T) {
 	steps := []SearchStep{{Label: "sep.Reading"}, {Label: "Reading", State: StepRunning}}
-	render(func(c *ui.Context) { SearchSteps(c, "Search", steps) })
+	render(func() { SearchSteps("Search", steps) })
 	defer func() {
 		if recover() == nil {
 			t.Error("duplicate labels did not panic")
@@ -59,8 +60,8 @@ func dark(tt *ui.Tester, r ui.Rect) int {
 
 func TestContextFilesLongNameAndEmpty(t *testing.T) {
 	files := []ContextFile{{Name: strings.Repeat("quarterly-revenue-", 6) + ".csv", Size: 10}}
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Width(320).Padding(10).Children(func() { ContextFiles(c, "Files", &files, ContextFilesOptions{}) })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Width(320), s.Padding(10)).Children(func() { ContextFiles("Files", &files, ContextFilesOptions{}) })
 	}, 500, 300)
 	tt.Advance(time.Second)
 	r, ok := tt.Find("Remove " + files[0].Name)
@@ -77,8 +78,8 @@ func TestContextFilesLongNameAndEmpty(t *testing.T) {
 func TestRateAnswerLongReasonFits(t *testing.T) {
 	rating, reason, sent := -1, -1, false
 	long := []string{strings.Repeat("The answer ignored the attached spreadsheet ", 3)}
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Width(320).Padding(10).Children(func() { RateAnswer(c, &rating, long, &reason, &sent, RateAnswerOptions{}) })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Width(320), s.Padding(10)).Children(func() { RateAnswer(&rating, long, &reason, &sent, RateAnswerOptions{}) })
 	}, 500, 400)
 	tt.Advance(time.Second)
 	if r := find(t, tt, long[0]); r.X+r.W > 330 {
@@ -95,7 +96,7 @@ func TestDiffKinds(t *testing.T) {
 
 func TestAgentWelcomeSharedLabel(t *testing.T) {
 	chosen := -1
-	render(func(c *ui.Context) {
-		AgentWelcome(c, "Hi", []Suggestion{{Text: "Research", Icon: "search"}}, []Capability{{Icon: "search", Title: "Research"}}, &chosen, AgentWelcomeOptions{})
+	render(func() {
+		AgentWelcome("Hi", []Suggestion{{Text: "Research", Icon: "search"}}, []Capability{{Icon: "search", Title: "Research"}}, &chosen, AgentWelcomeOptions{})
 	})
 }

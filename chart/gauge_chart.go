@@ -5,6 +5,7 @@ import (
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -19,7 +20,8 @@ type GaugeChartOptions struct {
 }
 
 // GaugeChart is a half arc with bands and a needle.
-func GaugeChart(c *ui.Context, label string, value, lo, hi float64, o GaugeChartOptions) ui.Element {
+func GaugeChart(label string, value, lo, hi float64, o GaugeChartOptions) ui.Element {
+	c := ui.Current()
 	if label == "" {
 		panic("chart: GaugeChart needs a label")
 	}
@@ -35,16 +37,18 @@ func GaugeChart(c *ui.Context, label string, value, lo, hi float64, o GaugeChart
 	def(&o.Format, "%g")
 	t := c.Theme()
 	size := side("GaugeChart", label, o.Size, t.Space(56))
-	inks := []ui.Color{t.Success, t.Warning, t.Danger}
+	inks := []style.Color{style.Palette.Success, style.Palette.Warning, style.Palette.Danger}
 	tip := fmt.Sprintf("%s: "+o.Format, label, value)
-	root := ui.Column(c).AlignItems(ui.Center).Gap(t.Space(1))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Align(style.Center), style.Gap(t.Space(1)))
 	return root.Children(func() {
-		box := ui.Box(c).Size(size, size/2+t.Space(2)).Role(ui.RoleMeter).Label(label).Range(lo, hi, value).Tooltip(tip)
+		box := ui.Box().Size(size, size/2+t.Space(2)).Role(ui.RoleMeter).Label(label).Range(lo, hi, value).Tooltip(tip)
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		frac := box.AnimateTo("needle", float32((value-lo)/(hi-lo)), ui.Bouncy) * grow(box)
 		box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			cx, cy := r.X+r.W/2, r.Y+size/2
 			outer := size/2 - t.Space(1)
-			arc := func(a, b float64, ink ui.Color) {
+			arc := func(a, b float64, ink style.Color) {
 				s := mc.Slice{Start: -math.Pi/2 + math.Pi*(a-lo)/(hi-lo), End: -math.Pi/2 + math.Pi*(b-lo)/(hi-lo)}
 				p.FillPath(mc.Sector(cx, cy, outer*0.78, outer, s), ink)
 			}
@@ -53,7 +57,7 @@ func GaugeChart(c *ui.Context, label string, value, lo, hi float64, o GaugeChart
 				arc(from, b, inks[min(i, 2)].Alpha(0.75))
 				from = b
 			}
-			rest := t.Border
+			rest := style.Palette.Border
 			if len(o.Bands) > 0 {
 				rest = inks[min(len(o.Bands), 2)].Alpha(0.75)
 			}
@@ -62,9 +66,9 @@ func GaugeChart(c *ui.Context, label string, value, lo, hi float64, o GaugeChart
 			tx, ty := mc.Polar(cx, cy, outer*0.9, a)
 			var needle ui.Path
 			needle.MoveTo(cx, cy).LineTo(tx, ty)
-			p.StrokePath(&needle, 3, t.Text)
-			p.FillPath(new(ui.Path).Circle(cx, cy, t.Space(1.5)), t.Text)
+			p.StrokePath(&needle, 3, style.Palette.Text)
+			p.FillPath(new(ui.Path).Circle(cx, cy, t.Space(1.5)), style.Palette.Text)
 		}))
-		kit.Numeric(c, fmt.Sprintf(o.Format, value)).FontSize(t.Rem(1.3)).Bold().ContentTransition(ui.ContentTransition{Numeric: true})
+		kit.Numeric(fmt.Sprintf(o.Format, value)).FontSize(t.Rem(1.3)).Bold().ContentTransition(ui.ContentTransition{Numeric: true})
 	})
 }

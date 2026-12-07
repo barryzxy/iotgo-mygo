@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type HeartRateOptions struct {
 }
 
 // HeartRate beats at bpm over a line of recent samples.
-func HeartRate(c *ui.Context, bpm int, samples []int, o HeartRateOptions) ui.Element {
+func HeartRate(bpm int, samples []int, o HeartRateOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Heart rate")
 	if bpm < 20 || bpm > 250 || len(samples) < 2 {
 		panic(fmt.Sprintf("health: HeartRate %q needs 20 to 250 bpm and two or more samples, got %d", o.Title, bpm))
@@ -36,34 +38,42 @@ func HeartRate(c *ui.Context, bpm int, samples []int, o HeartRateOptions) ui.Ele
 		def(&o.Zones[i], z)
 	}
 	t := c.Theme()
-	zone, ink := 0, t.Success
+	zone, ink := 0, style.Palette.Success
 	switch {
 	case bpm >= 140:
-		zone, ink = 2, t.Danger
+		zone, ink = 2, style.Palette.Danger
 	case bpm >= 100:
-		zone, ink = 1, t.Warning
+		zone, ink = 1, style.Palette.Warning
 	}
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(style.Gap(t.Space(3)), style.Padding(t.Space(4))).Role(ui.RoleGroup)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-			beat := ui.Box(c).Size(t.Space(11), t.Space(11)).Shrink(0).Center().Radius(t.Radius).Background(t.Danger.Alpha(0.12)).TextColor(t.Danger)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(func() {
+			// TODO(mygo 1.0): .Background(style.Palette.Danger.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			beat := ui.Box().Size(t.Space(11), t.Space(11)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Danger.Alpha(0.12)), style.TextColor(style.Palette.Danger))
 			beat.Children(func() {
-				g := glyph(c, "heart", 22)
+				g := glyph("heart", 22)
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 				v := float64(g.Loop("beat", time.Duration(float64(time.Minute)/float64(bpm)), ui.Linear))
 				k := 1 + 0.2*float32(math.Max(0, 1-v*5))
+				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 				g.Scale(k, k)
 			})
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				kit.Muted(c, o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
-				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.End).Children(func() {
-					kit.Numeric(c, fmt.Sprint(bpm)).FontSize(t.Rem(1.6)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
-					kit.Muted(c, o.Unit).FontSize(t.Rem(0.78)).Shrink(0)
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
+				kit.Muted(o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.End)).Children(func() {
+					kit.Numeric(fmt.Sprint(bpm)).FontSize(t.Rem(1.6)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+					kit.Muted(o.Unit).FontSize(t.Rem(0.78)).Shrink(0)
 				})
 			})
-			kit.Chip(c, o.Zones[zone], ink)
+			kit.Chip(o.Zones[zone], ink)
 		})
-		trend(c, values, float64(lo)-5, float64(hi)+5, t.Danger, t.Space(20), math.NaN())
-		kit.Muted(c, fmt.Sprintf(o.Range, lo, hi)).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+		trend(values, float64(lo)-5, float64(hi)+5, style.Palette.Danger, t.Space(20), math.NaN())
+		kit.Muted(fmt.Sprintf(o.Range, lo, hi)).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
 	})
 	return root
 }

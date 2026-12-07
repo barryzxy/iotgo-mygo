@@ -17,14 +17,14 @@ type VerticalTabsOptions struct {
 }
 
 // VerticalTabs are tabs in a column; the indicator slides.
-func VerticalTabs(c *ui.Context, label string, names []string, active *int, o VerticalTabsOptions) ui.Element {
+func VerticalTabs(label string, names []string, active *int, o VerticalTabsOptions) ui.Element {
 	tabs("VerticalTabs", label, names, active)
 	placement := o.Placement
 	if placement == TabPlacementAuto {
 		placement = TabPlacementLeft
 	}
 	var picked bool
-	root, _ := TabBar(c, active, tabItems(names), TabBarOptions{
+	root, _ := TabBar(active, tabItems(names), TabBarOptions{
 		Label: label, Look: TabLookHighlight, Placement: placement, Justify: o.Justify,
 		Overflow: TabOverflowNone, NoSlide: o.NoSlide, Prefix: o.Prefix, Suffix: o.Suffix,
 		Leading: o.Leading, Trailing: o.Trailing, Changed: func(int) { picked = true },

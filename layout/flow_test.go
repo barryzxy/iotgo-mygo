@@ -5,14 +5,15 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestCollapse(t *testing.T) {
 	open := true
 	height := float32(0)
-	tt := ui.NewTester(func(c *ui.Context) {
-		height = Collapse(c, open, func() { ui.Box(c).Label("Body").Size(100, 100) }).LayoutBounds().H
+	tt := ui.NewTester(func() {
+		height = Collapse(open, func() { ui.Box().Label("Body").Size(100, 100) }).LayoutBounds().H
 	}, 300, 200)
 	tt.Frame()
 	if height != 100 {
@@ -39,18 +40,18 @@ func TestCollapse(t *testing.T) {
 }
 
 func TestReveal(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Reveal(c, func() { ui.Text(c, "Revealed") })
+	tt := ui.NewTester(func() {
+		Reveal(func() { ui.Text("Revealed") })
 	}, 300, 200)
 	settles(t, tt, "Reveal")
 	find(t, tt, "Revealed")
 }
 
 func TestDivider(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Children(func() {
-			Divider(c, DividerOptions{Label: "or"})
-			Divider(c, DividerOptions{})
+	tt := ui.NewTester(func() {
+		ui.Column().Children(func() {
+			Divider(DividerOptions{Label: "or"})
+			Divider(DividerOptions{})
 		})
 	}, 300, 200)
 	settles(t, tt, "Divider growth")
@@ -60,11 +61,11 @@ func TestDivider(t *testing.T) {
 }
 
 func TestVDivider(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Row(c).Height(30).Children(func() {
-			ui.Text(c, "Left")
-			VDivider(c)
-			ui.Text(c, "Right")
+	tt := ui.NewTester(func() {
+		ui.Row().Style(s.Height(30)).Children(func() {
+			ui.Text("Left")
+			VDivider()
+			ui.Text("Right")
 		})
 	}, 300, 200)
 	settles(t, tt, "VDivider growth")
@@ -76,12 +77,13 @@ func TestVDivider(t *testing.T) {
 func TestGutter(t *testing.T) {
 	n := float32(2)
 	var gap float32
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		gap = c.Theme().Space(n)
-		ui.Row(c).Children(func() {
-			ui.Text(c, "Left")
-			Gutter(c, n)
-			ui.Text(c, "Right")
+		ui.Row().Children(func() {
+			ui.Text("Left")
+			Gutter(n)
+			ui.Text("Right")
 		})
 	}, 300, 200)
 	check := func() {
@@ -99,8 +101,8 @@ func TestGutter(t *testing.T) {
 }
 
 func TestBar(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Bar(c, func() { ui.Text(c, "Start") }, func() { ui.Text(c, "Center") }, func() { ui.Text(c, "End") })
+	tt := ui.NewTester(func() {
+		Bar(func() { ui.Text("Start") }, func() { ui.Text("Center") }, func() { ui.Text("End") })
 	}, 400, 200)
 	settles(t, tt, "Bar slots")
 	start, center, end := find(t, tt, "Start"), find(t, tt, "Center"), find(t, tt, "End")
@@ -114,10 +116,13 @@ func TestBar(t *testing.T) {
 
 func TestPageHeader(t *testing.T) {
 	clicked := false
-	tt := ui.NewTester(func(c *ui.Context) {
-		PageHeader(c, "Projects", PageHeaderOptions{
+	tt := ui.NewTester(func() {
+		PageHeader("Projects", PageHeaderOptions{
 			Subtitle: "All projects",
-			Actions:  func() { clicked = ui.Button(c, "New").Clicked() || clicked },
+			Actions: func() {
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
+				clicked = ui.Button("New").Clicked() || clicked
+			},
 		})
 	}, 500, 200)
 	settles(t, tt, "PageHeader")
@@ -132,8 +137,8 @@ func TestPageHeader(t *testing.T) {
 }
 
 func TestPageFooter(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		PageFooter(c, func() { ui.Text(c, "Terms") })
+	tt := ui.NewTester(func() {
+		PageFooter(func() { ui.Text("Terms") })
 	}, 300, 200)
 	settles(t, tt, "PageFooter")
 	find(t, tt, "Terms")
@@ -142,9 +147,10 @@ func TestPageFooter(t *testing.T) {
 func TestPane(t *testing.T) {
 	open, changed := true, 0
 	height := float32(0)
-	tt := ui.NewTester(func(c *ui.Context) {
-		root := Collapsible(c, "Properties", &open, func() { ui.Box(c).Label("Width").Size(100, 100) })
+	tt := ui.NewTester(func() {
+		root := Collapsible("Properties", &open, func() { ui.Box().Label("Width").Size(100, 100) })
 		height = root.LayoutBounds().H
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if root.Changed() {
 			changed++
 		}

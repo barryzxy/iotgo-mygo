@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type DonutOptions struct {
 }
 
 // Donut is a ring with the total in its center.
-func Donut(c *ui.Context, label string, names []string, vs []float64, at *int, o DonutOptions) ui.Element {
+func Donut(label string, names []string, vs []float64, at *int, o DonutOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Format, "%g")
 	def(&o.Total, "Total")
 	sum := 0.0
@@ -23,10 +25,10 @@ func Donut(c *ui.Context, label string, names []string, vs []float64, at *int, o
 		sum += v
 	}
 	t := c.Theme()
-	return pies(c, label, names, vs, at, o.Size, 0.62, o.Format, "Donut", func() {
-		ui.Column(c).AlignItems(ui.Center).Children(func() {
-			kit.Numeric(c, fmt.Sprintf(o.Format, sum)).FontSize(t.Rem(1.4)).Bold().ContentTransition(ui.ContentTransition{Numeric: true})
-			kit.Muted(c, o.Total).FontSize(t.Rem(0.8))
+	return pies(label, names, vs, at, o.Size, 0.62, o.Format, "Donut", func() {
+		ui.Column().Style(s.Align(s.Center)).Children(func() {
+			kit.Numeric(fmt.Sprintf(o.Format, sum)).FontSize(t.Rem(1.4)).Bold().ContentTransition(ui.ContentTransition{Numeric: true})
+			kit.Muted(o.Total).FontSize(t.Rem(0.8))
 		})
 	})
 }

@@ -6,6 +6,6 @@ import "github.com/egoist/mygo/ui"
 //
 // The kernel's ui.SplitVertical draws the line and answers the arrows. What
 // is this face's is the bad-value panic and the log of a size that moved.
-func SplitStack(c *ui.Context, size *float32, first, second func()) ui.Element {
-	return pane(c, "SplitStack", size, first, second, true, false)
+func SplitStack(size *float32, first, second func()) ui.Element {
+	return pane("SplitStack", size, first, second, true, false)
 }

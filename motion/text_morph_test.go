@@ -9,7 +9,7 @@ import (
 
 func TestTextMorph(t *testing.T) {
 	text := "ab"
-	tt := ui.NewTester(func(c *ui.Context) { TextMorph(c, text, TextMorphOptions{}) }, 300, 60)
+	tt := ui.NewTester(func() { TextMorph(text, TextMorphOptions{}) }, 300, 60)
 	tt.Frame()
 	if _, ok := tt.Find("a"); !ok {
 		t.Fatal("first string never drawn")
@@ -32,7 +32,7 @@ func TestTextMorph(t *testing.T) {
 
 func TestTextMorphSharedStays(t *testing.T) {
 	text := "cat"
-	tt := ui.NewTester(func(c *ui.Context) { TextMorph(c, text, TextMorphOptions{}) }, 300, 60)
+	tt := ui.NewTester(func() { TextMorph(text, TextMorphOptions{}) }, 300, 60)
 	tt.Frame()
 	text = "cot" // shares c and t with the previous string.
 	tt.Frame()
@@ -50,7 +50,7 @@ func TestTextMorphSharedStays(t *testing.T) {
 
 func TestTextMorphReduceMotion(t *testing.T) {
 	text := "ab"
-	tt := ui.NewTester(func(c *ui.Context) { TextMorph(c, text, TextMorphOptions{}) }, 300, 60)
+	tt := ui.NewTester(func() { TextMorph(text, TextMorphOptions{}) }, 300, 60)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Frame()
 	text = "cd"

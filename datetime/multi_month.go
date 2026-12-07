@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/i18n"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,21 +17,24 @@ type MultiMonthOptions struct {
 }
 
 // MultiMonth picks a day from two months side by side.
-func MultiMonth(c *ui.Context, date *time.Time, o MultiMonthOptions) ui.Element {
+func MultiMonth(date *time.Time, o MultiMonthOptions) ui.Element {
+	c := ui.Current()
 	if date == nil {
 		panic("datetime: MultiMonth needs a date")
 	}
 	def(&o.Previous, "Previous month")
 	def(&o.Next, "Next month")
 	t := c.Theme()
-	root := ui.Column(c).Gap(t.Space(2)).AlignSelf(ui.Start)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Gap(t.Space(2)), s.AlignSelf(s.Start))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	cursor := ui.Local(root, "cursor", func() time.Time { return *date })
 	first := ui.Local(root, "first", func() time.Time { return monthOf(*date) })
 	return root.Children(func() {
-		loc := locale(c)
+		loc := locale()
 		title := i18n.FormatDate(loc, *first, i18n.DateOptions{Skeleton: "yMMMM"}) + " – " +
 			i18n.FormatDate(loc, addMonths(*first, 1), i18n.DateOptions{Skeleton: "yMMMM"})
-		back, ahead := head(c, title, o.Previous, o.Next)
+		back, ahead := head(title, o.Previous, o.Next)
 		if back.Clicked() {
 			*first = addMonths(*first, -1)
 			*cursor = *first
@@ -39,10 +43,11 @@ func MultiMonth(c *ui.Context, date *time.Time, o MultiMonthOptions) ui.Element 
 			*first = addMonths(*first, 1)
 			*cursor = *first
 		}
-		ui.Row(c).Gap(t.Space(4)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Gap(t.Space(4))).Children(func() {
 			for i := range 2 {
 				m := addMonths(*first, i)
-				day, _ := grid(c, m, cursor, false, func(d time.Time) look {
+				day, _ := grid(m, cursor, false, func(d time.Time) look {
 					return look{chosen: sameDay(d, *date) && d.Month() == m.Month()}
 				})
 				if !day.IsZero() {

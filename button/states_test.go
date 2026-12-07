@@ -10,8 +10,9 @@ import (
 
 func TestButtonGroup(t *testing.T) {
 	selected, changed := 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if ButtonGroup(c, []string{"A", "B"}, &selected).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ButtonGroup([]string{"A", "B"}, &selected).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -22,13 +23,14 @@ func TestButtonGroup(t *testing.T) {
 	if selected != 1 || changed != 1 || !appended(taps, sound.Tap) {
 		t.Errorf("selected %d, changed %d, cues %v", selected, changed, sound.Recent())
 	}
-	panics(t, "ButtonGroup items", func() { ui.Render(func(c *ui.Context) { ButtonGroup(c, nil, new(int)) }, 10, 10, 1) })
+	panics(t, "ButtonGroup items", func() { ui.Render(func() { ButtonGroup(nil, new(int)) }, 10, 10, 1) })
 }
 
 func TestToggleButton(t *testing.T) {
 	on, changed := false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Toggle(c, "Bold", &on).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Toggle("Bold", &on).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -45,18 +47,19 @@ func TestToggleButton(t *testing.T) {
 	if on || changed != 2 || !appended(taps, sound.Toggle, sound.Toggle) {
 		t.Errorf("off %v, changed %d", on, changed)
 	}
-	panics(t, "Toggle state", func() { ui.Render(func(c *ui.Context) { Toggle(c, "Bold", nil) }, 10, 10, 1) })
+	panics(t, "Toggle state", func() { ui.Render(func() { Toggle("Bold", nil) }, 10, 10, 1) })
 }
 
 func TestLoadingButton(t *testing.T) {
 	busy, clicks := false, 0
 	width := float32(0)
-	tt := ui.NewTester(func(c *ui.Context) {
-		b := LoadingButton(c, "Save", busy, LoadingButtonOptions{})
+	tt := ui.NewTester(func() {
+		b := LoadingButton("Save", busy, LoadingButtonOptions{})
 		width = b.LayoutBounds().W
-		if b.Clicked() {
+		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		b.OnClick(func() {
 			clicks++
-		}
+		})
 	}, 300, 200)
 	taps := baseline()
 	if err := tt.Click("Save"); err != nil {
@@ -86,8 +89,9 @@ func TestLoadingButton(t *testing.T) {
 
 func TestConfirmButton(t *testing.T) {
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if ConfirmButton(c, "Delete", ConfirmButtonOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ConfirmButton("Delete", ConfirmButtonOptions{}).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -115,8 +119,9 @@ func TestConfirmButton(t *testing.T) {
 
 func TestHoldButton(t *testing.T) {
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if HoldButton(c, "Hold", HoldButtonOptions{Duration: 100 * time.Millisecond}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if HoldButton("Hold", HoldButtonOptions{Duration: 100 * time.Millisecond}).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -139,8 +144,9 @@ func TestHoldButton(t *testing.T) {
 
 func TestHoldButtonReducedMotion(t *testing.T) {
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if HoldButton(c, "Hold", HoldButtonOptions{Duration: 100 * time.Millisecond}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if HoldButton("Hold", HoldButtonOptions{Duration: 100 * time.Millisecond}).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -162,7 +168,7 @@ func TestHoldButtonReducedMotion(t *testing.T) {
 }
 
 func TestCopyButton(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { CopyButton(c, "Copy", "copy me") }, 300, 200)
+	tt := ui.NewTester(func() { CopyButton("Copy", "copy me") }, 300, 200)
 	pops := baseline()
 	if err := tt.Click("Copy"); err != nil {
 		t.Fatal(err)
@@ -175,8 +181,9 @@ func TestCopyButton(t *testing.T) {
 
 func TestShareButton(t *testing.T) {
 	selected, changed := -1, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if ShareButton(c, "Share", []string{"Email", "Copy link"}, &selected).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ShareButton("Share", []string{"Email", "Copy link"}, &selected).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -193,5 +200,5 @@ func TestShareButton(t *testing.T) {
 	if selected != 0 || changed != 1 || !appended(opens, sound.Open) {
 		t.Errorf("selected %d, changed %d", selected, changed)
 	}
-	panics(t, "ShareButton targets", func() { ui.Render(func(c *ui.Context) { ShareButton(c, "Share", nil, new(int)) }, 10, 10, 1) })
+	panics(t, "ShareButton targets", func() { ui.Render(func() { ShareButton("Share", nil, new(int)) }, 10, 10, 1) })
 }

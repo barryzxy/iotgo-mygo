@@ -7,19 +7,23 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/markdown"
 	"github.com/egoist/mygo/ui/markdown/parser"
 )
 
 // MarkdownMessage is a bubble rendered with ui/markdown.
-func MarkdownMessage(c *ui.Context, m Message) ui.Element {
+func MarkdownMessage(m Message) ui.Element {
+	c := ui.Current()
 	messages("MarkdownMessage", []Message{m})
 	t := c.Theme()
-	root := shell(c, false)
+	root := shell(false)
 	if m.Mine {
-		root.AlignSelf(ui.End)
+		// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
+		root.AlignSelf(s.End)
 	}
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	md := ui.Local(root, "md", func() *markdown.Options { return &markdown.Options{} })
 	anchor := ui.Local(root, "anchor", func() string { return "" })
 	left := ui.Local(root, "left", func() int { return 0 })
@@ -29,6 +33,7 @@ func MarkdownMessage(c *ui.Context, m Message) ui.Element {
 		case strings.HasPrefix(url, "#"):
 			*anchor = strings.ToLower(url[1:])
 			*left = 2
+			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(time.Millisecond)
 			sound.Play(sound.Open)
 			kit.Log("MarkdownMessage", "anchor")
@@ -37,6 +42,7 @@ func MarkdownMessage(c *ui.Context, m Message) ui.Element {
 			sound.Play(sound.Open)
 			kit.Log("MarkdownMessage", "link")
 		default:
+			// TODO(mygo 1.0): c.Router is gone: keep the *ui.Router you made, or use the *ui.Route a page's function gets
 			r := c.Router()
 			bad := strings.ContainsAny(url, "\\\x00") || strings.HasPrefix(url, "//")
 			if i := strings.IndexAny(url, ":/?#"); r != nil && !bad && (i < 0 || url[i] != ':') {
@@ -47,52 +53,64 @@ func MarkdownMessage(c *ui.Context, m Message) ui.Element {
 		}
 	}
 	th := markdown.DefaultTheme(t)
-	(*md).CodeBlock = func(c *ui.Context, b *markdown.CodeBlockView) {
-		box := ui.Column(c).AlignSelf(ui.Stretch).Clip().Radius(t.Radius).Background(t.Background).Border(1, t.Border)
+	(*md).CodeBlock = func(b *markdown.CodeBlockView) {
+		box := ui.Column().Style(s.AlignSelf(s.Stretch), s.Overflow(s.Clip), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		box.Role(ui.RoleGroup).Label(b.Language).Direction(ui.LeftToRight).Children(func() {
-			ui.Row(c).AlignItems(ui.Center).Padding(t.Space(1), t.Space(2)).Children(func() {
-				kit.Muted(c, b.Language).FontSize(t.Rem(0.8)).Grow(1)
-				if cp := b.CopyButton(c); cp.Clicked() {
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Align(s.Center), s.Padding(t.Space(1), t.Space(2))).Children(func() {
+				kit.Muted(b.Language).FontSize(t.Rem(0.8)).Grow(1)
+				if cp := b.CopyButton(); cp.Clicked() {
 					sound.Play(sound.Pop)
 					kit.Log("MarkdownMessage", "copied", "runes", utf8.RuneCountInString(b.Code()))
 				}
 			})
-			b.Body(c)
+			b.Body()
 		})
 	}
-	(*md).Block = func(c *ui.Context, d *parser.Document, i int) bool {
+	(*md).Block = func(d *parser.Document, i int) bool {
+		c := ui.Current()
 		b := d.Block(i)
 		if *anchor == "" || b.Kind != parser.Heading || b.Level < 1 || b.Level > 6 {
 			return false
 		}
 		hs := th.Headings[b.Level-1]
 		text := parser.PlainText(d.Inlines(i))
-		h := ui.Column(c).Gap(t.Space(1))
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		h := ui.Column().Style(s.Gap(t.Space(1)))
 		h.Children(func() {
-			e := ui.Text(c, text).FontSize(hs.Size * t.FontSize).FontWeight(hs.Weight)
+			// TODO(mygo 1.0): .FontSize(hs.Size * t.FontSize) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .FontWeight(hs.Weight) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			e := ui.Text(text).Style(s.FontSize(hs.Size*t.FontSize), s.FontWeight(s.Weight(hs.Weight)))
 			if hs.Color.A != 0 {
+				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				e.TextColor(hs.Color)
 			}
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if hs.Rule {
-				ui.Box(c).FillWidth().Height(1).Background(th.Rule)
+				// TODO(mygo 1.0): .Background(th.Rule) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Style(s.Width(s.Fill), s.Height(1), s.Background(th.Rule))
 			}
 		})
 		if markdown.Slug(text) == *anchor && !*done {
 			*done = true
+			// TODO(mygo 1.0): .ScrollIntoView takes ui.ScrollIntoViewOptions{Align: …} in 1.0 (zero: as little as shows it) and returns nothing
 			h.ScrollIntoView()
+			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(time.Millisecond)
 		}
 		return true
 	}
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	*done = false
 	out := root.Children(func() {
-		markdown.View(c, m.Text, *md)
+		markdown.View(m.Text, *md)
 	})
 	if *anchor != "" {
 		*left--
 		if *left <= 0 {
 			*anchor = ""
+			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(time.Millisecond)
 		}
 	}

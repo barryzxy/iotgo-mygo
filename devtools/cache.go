@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/typography"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type CacheStats struct {
 type CacheOptions struct{ Title, HitRate, Hits, Misses, Keys, Evictions, Of, Idle string }
 
 // Cache shows a cache's hit rate and size.
-func Cache(c *ui.Context, s CacheStats, o CacheOptions) ui.Element {
+func Cache(s CacheStats, o CacheOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Cache")
 	if s.Hits < 0 || s.Misses < 0 || s.Keys < 0 || s.Evictions < 0 || s.Size < 0 || s.Capacity <= 0 || s.Size > s.Capacity {
 		panic(fmt.Sprintf("devtools: Cache %q needs non-negative counts and a size within a positive capacity", o.Title))
@@ -41,7 +43,7 @@ func Cache(c *ui.Context, s CacheStats, o CacheOptions) ui.Element {
 	requests := float64(s.Hits) + float64(s.Misses)
 	rate := 0.0
 	text := o.Idle
-	ink := t.TextMuted
+	ink := style.Palette.TextMuted
 	if requests > 0 {
 		rate = float64(s.Hits) / requests
 		pct := rate * 100
@@ -55,67 +57,81 @@ func Cache(c *ui.Context, s CacheStats, o CacheOptions) ui.Element {
 		text = strconv.FormatFloat(pct, 'f', 1, 64) + "%"
 		switch {
 		case rate >= 0.9:
-			ink = t.Success
+			ink = style.Palette.Success
 		case rate >= 0.7:
-			ink = t.Warning
+			ink = style.Palette.Warning
 		default:
-			ink = t.Danger
+			ink = style.Palette.Danger
 		}
 	}
-	root := card(c).Role(ui.RoleGroup)
+	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
-		kit.CardHead(c, "zap", o.Title, nil)
-		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3), t.Space(4), t.Space(4), t.Space(4)).Children(func() {
-			ui.Row(c).FillWidth().Gap(t.Space(4)).AlignItems(ui.Center).Children(func() {
-				gauge := ui.Box(c).Size(t.Space(26), t.Space(26)).Shrink(0).Center()
+		kit.CardHead("zap", o.Title, nil)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(t.Space(3), t.Space(4), t.Space(4), t.Space(4))).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(4)), style.Align(style.Center)).Children(func() {
+				gauge := ui.Box().Size(t.Space(26), t.Space(26)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center))
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 				sweep := gauge.Keyframes("sweep", []ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				share := gauge.AnimateTo("rate", float32(rate), ui.Smooth)
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				col := gauge.AnimateColor("ink", ink, ui.Snappy)
 				gauge.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 					w := t.Space(2)
 					cx, cy, rr := r.X+r.W/2, r.Y+r.H/2, min(r.W, r.H)/2-w/2
-					p.StrokePath(ring(cx, cy, rr), w, t.SurfaceHover)
+					p.StrokePath(ring(cx, cy, rr), w, style.Palette.SurfaceHover)
 					if share*sweep > 0 {
 						p.StrokePath(ring(cx, cy, rr).Trim(0, share*sweep), w, col)
 					}
 				}))
 				gauge.Children(func() {
-					ui.Column(c).AlignItems(ui.Center).Children(func() {
-						kit.Numeric(c, text).FontSize(t.Rem(1.05)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
-						kit.Muted(c, o.HitRate).FontSize(t.Rem(0.62)).Shrink(0)
+					ui.Column().Style(style.Align(style.Center)).Children(func() {
+						kit.Numeric(text).FontSize(t.Rem(1.05)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+						kit.Muted(o.HitRate).FontSize(t.Rem(0.62)).Shrink(0)
 					})
 				})
-				grid := ui.Grid(c).Columns(2).Grow(1).MinWidth(0).Gap(t.Space(2))
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				grid := ui.Box().Style(style.Columns(style.Repeat(2, style.Fr(1))), style.Grow(1), style.MinWidth(0), style.Gap(t.Space(2)))
 				grid.Children(func() {
 					for i, stat := range []struct {
 						name string
 						n    int64
 					}{{o.Hits, s.Hits}, {o.Misses, s.Misses}, {o.Keys, s.Keys}, {o.Evictions, s.Evictions}} {
-						cell := ui.Column(c).MinWidth(0).Gap(t.Space(0.5)).Padding(t.Space(2)).Radius(t.Radius).Background(t.SurfaceHover.Alpha(0.6))
-						kit.Stagger(c, grid, cell, i).Children(func() {
-							kit.Muted(c, stat.name).FontSize(t.Rem(0.65)).Bold().FillWidth().MinWidth(0).SingleLine()
-							kit.Numeric(c, number(c, stat.n)).FontSize(t.Rem(0.9)).Bold().FillWidth().MinWidth(0).SingleLine().
+						// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Background(style.Palette.SurfaceHover.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						cell := ui.Column().Style(style.MinWidth(0), style.Gap(t.Space(0.5)), style.Padding(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.SurfaceHover.Alpha(0.6)))
+						kit.Stagger(grid, cell, i).Children(func() {
+							kit.Muted(stat.name).FontSize(t.Rem(0.65)).Bold().FillWidth().MinWidth(0).SingleLine()
+							kit.Numeric(number(stat.n)).FontSize(t.Rem(0.9)).Bold().FillWidth().MinWidth(0).SingleLine().
 								ContentTransition(ui.ContentTransition{Numeric: true})
 						})
 					}
 				})
 			})
-			ui.Column(c).FillWidth().Gap(t.Space(1.5)).Children(func() {
-				ui.Row(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
-					glyph(c, "hard-drive", 14).TextColor(t.TextMuted)
-					typography.Bytes(c, s.Size).FontSize(t.Rem(0.75)).Bold().Shrink(0)
-					kit.Muted(c, o.Of).FontSize(t.Rem(0.75)).Shrink(0)
-					typography.Bytes(c, s.Capacity).FontSize(t.Rem(0.75)).TextColor(t.TextMuted).Shrink(0)
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1.5))).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Align(style.Center)).Children(func() {
+					glyph("hard-drive", 14).Style(style.TextColor(style.Palette.TextMuted))
+					typography.Bytes(s.Size).FontSize(t.Rem(0.75)).Bold().Shrink(0)
+					kit.Muted(o.Of).FontSize(t.Rem(0.75)).Shrink(0)
+					typography.Bytes(s.Capacity).FontSize(t.Rem(0.75)).TextColor(style.Palette.TextMuted).Shrink(0)
 				})
 				fill := float64(s.Size) / float64(s.Capacity)
-				tone := t.Accent
+				tone := style.Palette.Accent
 				if fill >= 0.9 {
-					tone = t.Warning
+					tone = style.Palette.Warning
 				}
-				meter(c, float32(fill), tone).Height(t.Space(1.5))
+				// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				meter(float32(fill), tone).Style(style.Height(t.Space(1.5)))
 			})
 			if len(s.History) > 1 {
-				chart := ui.Box(c).FillWidth().Height(t.Space(12))
+				// TODO(mygo 1.0): .Height(t.Space(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				chart := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(12)))
 				draw := chart.Keyframes("draw", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 				// Scale from just under the lowest rate, so changes show.
 				lo, _ := bounds("Cache", s.History)

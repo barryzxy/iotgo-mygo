@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,8 +16,10 @@ const paneMin = 40
 
 func TestSplitPaneDrags(t *testing.T) {
 	size, changes := float32(100), 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if SplitPane(c, &size, func() { ui.Text(c, "Left") }, func() { ui.Text(c, "Right") }).Fill().Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if SplitPane(&size, func() { ui.Text("Left") }, func() { ui.Text("Right") }).Style(s.Width(s.Fill), s.Height(s.Fill)).Changed() {
 			changes++
 		}
 	}, 400, 200)
@@ -43,13 +46,13 @@ func TestSplitPaneDrags(t *testing.T) {
 	if size != paneMin {
 		t.Errorf("size %v, want clamp to %d", size, paneMin)
 	}
-	panics(t, "nil size", func() { ui.Render(func(c *ui.Context) { SplitPane(c, nil, nil, nil) }, 10, 10, 1) })
+	panics(t, "nil size", func() { ui.Render(func() { SplitPane(nil, nil, nil) }, 10, 10, 1) })
 }
 
 func TestSplitStackDrags(t *testing.T) {
 	size := float32(80)
-	tt := ui.NewTester(func(c *ui.Context) {
-		SplitStack(c, &size, func() { ui.Text(c, "Top") }, func() { ui.Text(c, "Bottom") }).Fill()
+	tt := ui.NewTester(func() {
+		SplitStack(&size, func() { ui.Text("Top") }, func() { ui.Text("Bottom") }).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 300, 300)
 	cues := count(sound.Tick)
 	tt.Move(150, 80)
@@ -74,16 +77,17 @@ func TestSplitStackDrags(t *testing.T) {
 
 // splitPanes are two named boxes, so a test can read the panes' own rects
 // instead of the box of some text inside them.
-func splitPanes(c *ui.Context) (first, second func()) {
-	return func() { ui.Box(c).Fill().Label("First") }, func() { ui.Box(c).Fill().Label("Second") }
+func splitPanes() (first, second func()) {
+	return func() { ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill)).Label("First") }, func() { ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill)).Label("Second") }
 }
 
 func TestSplitPaneKeepsChainedLimits(t *testing.T) {
 	size := float32(300)
-	tt := ui.NewTester(func(c *ui.Context) {
-		first, second := splitPanes(c)
-		SplitPane(c, &size, first, second).
-			SplitLimits(ui.SplitLimits{FirstMin: 180, SecondMin: 360}).Fill()
+	tt := ui.NewTester(func() {
+		first, second := splitPanes()
+		// TODO(mygo 1.0): SplitLimits is a split's .Limits in 1.0, called before Style
+		SplitPane(&size, first, second).
+			SplitLimits(ui.SplitLimits{FirstMin: 180, SecondMin: 360}).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 900, 200)
 	// SplitLimits only answers a split, so a face that wrapped the kernel's
 	// in a box would swallow it and leave the divider free to run to 40.
@@ -111,9 +115,10 @@ func TestSplitPaneKeepsChainedLimits(t *testing.T) {
 
 func TestSplitPaneDoubleClickResets(t *testing.T) {
 	size := float32(300)
-	tt := ui.NewTester(func(c *ui.Context) {
-		first, second := splitPanes(c)
-		SplitPane(c, &size, first, second).SplitReset(220).Fill()
+	tt := ui.NewTester(func() {
+		first, second := splitPanes()
+		// TODO(mygo 1.0): SplitReset is a split's .Reset in 1.0, called before Style
+		SplitPane(&size, first, second).SplitReset(220).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 800, 200)
 	tt.ClickAt(302, 100)
 	tt.ClickAt(302, 100)
@@ -124,9 +129,9 @@ func TestSplitPaneDoubleClickResets(t *testing.T) {
 
 func TestSplitPaneDividerTakesKeys(t *testing.T) {
 	size := float32(300)
-	tt := ui.NewTester(func(c *ui.Context) {
-		first, second := splitPanes(c)
-		SplitPane(c, &size, first, second).Fill()
+	tt := ui.NewTester(func() {
+		first, second := splitPanes()
+		SplitPane(&size, first, second).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 800, 200)
 	tt.ClickAt(302, 100)
 	tt.Key(0, ui.KeyRight)
@@ -145,9 +150,9 @@ func TestSplitPaneDividerTakesKeys(t *testing.T) {
 
 func TestSplitPanePercentShares(t *testing.T) {
 	share := float32(25)
-	tt := ui.NewTester(func(c *ui.Context) {
-		first, second := splitPanes(c)
-		SplitPanePercent(c, &share, first, second).Fill()
+	tt := ui.NewTester(func() {
+		first, second := splitPanes()
+		SplitPanePercent(&share, first, second).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 400, 200)
 	if x := find(t, tt, "Second").X; x < 95 || x > 105 {
 		t.Errorf("a quarter of 400: second pane at %v, want about 100", x)
@@ -163,15 +168,15 @@ func TestSplitPanePercentShares(t *testing.T) {
 	}
 	bad := float32(-1)
 	panics(t, "negative share", func() {
-		ui.Render(func(c *ui.Context) { SplitPanePercent(c, &bad, nil, nil) }, 10, 10, 1)
+		ui.Render(func() { SplitPanePercent(&bad, nil, nil) }, 10, 10, 1)
 	})
 }
 
 func TestSplitStackPercentShares(t *testing.T) {
 	share := float32(25)
-	tt := ui.NewTester(func(c *ui.Context) {
-		first, second := splitPanes(c)
-		SplitStackPercent(c, &share, first, second).Fill()
+	tt := ui.NewTester(func() {
+		first, second := splitPanes()
+		SplitStackPercent(&share, first, second).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 300, 400)
 	if y := find(t, tt, "Second").Y; y < 95 || y > 105 {
 		t.Errorf("a quarter of 400: second pane at %v, want about 100", y)
@@ -195,14 +200,16 @@ func TestSplitStackPercentShares(t *testing.T) {
 		t.Errorf("dragged down 100 DIPs: share %v, want about 37 percent", share)
 	}
 	panics(t, "nil share", func() {
-		ui.Render(func(c *ui.Context) { SplitStackPercent(c, nil, nil, nil) }, 10, 10, 1)
+		ui.Render(func() { SplitStackPercent(nil, nil, nil) }, 10, 10, 1)
 	})
 }
 
 func TestSidebarLayoutToggles(t *testing.T) {
 	open, changes := true, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if SidebarLayout(c, &open, func() { ui.Text(c, "Side") }, func() { ui.Text(c, "Main") }).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if SidebarLayout(&open, func() { ui.Text("Side") }, func() { ui.Text("Main") }).Changed() {
 			changes++
 		}
 	}, 600, 300)
@@ -219,13 +226,15 @@ func TestSidebarLayoutToggles(t *testing.T) {
 	if after := find(t, tt, "Main").X; !(before > mid && mid > after) {
 		t.Errorf("main did not slide: %v, %v, %v", before, mid, after)
 	}
-	panics(t, "nil open", func() { ui.Render(func(c *ui.Context) { SidebarLayout(c, nil, nil, nil) }, 10, 10, 1) })
+	panics(t, "nil open", func() { ui.Render(func() { SidebarLayout(nil, nil, nil) }, 10, 10, 1) })
 }
 
 func TestSplitPaneStillPressIsNoChange(t *testing.T) {
 	size, changes := float32(100), 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if SplitPane(c, &size, func() { ui.Text(c, "Left") }, func() { ui.Text(c, "Right") }).Fill().Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if SplitPane(&size, func() { ui.Text("Left") }, func() { ui.Text("Right") }).Style(s.Width(s.Fill), s.Height(s.Fill)).Changed() {
 			changes++
 		}
 	}, 400, 200)
@@ -242,8 +251,8 @@ func TestSplitPaneStillPressIsNoChange(t *testing.T) {
 
 func TestSplitPaneNarrowKeepsMinimum(t *testing.T) {
 	size := float32(paneMin)
-	tt := ui.NewTester(func(c *ui.Context) {
-		SplitPane(c, &size, func() {}, func() {}).Fill()
+	tt := ui.NewTester(func() {
+		SplitPane(&size, func() {}, func() {}).Style(s.Width(s.Fill), s.Height(s.Fill))
 	}, 60, 100)
 	tt.Move(40, 50)
 	tt.Press(40, 50)
@@ -257,11 +266,13 @@ func TestSplitPaneNarrowKeepsMinimum(t *testing.T) {
 func TestSplitStackKeepsCallerKey(t *testing.T) {
 	order, ids := []string{"a", "b"}, map[string]uint64{}
 	sizes := map[string]*float32{"a": new(float32(60)), "b": new(float32(60))}
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Fill().Children(func() {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
 			for _, k := range order {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(k)
-				ids[k] = SplitStack(c, sizes[k], func() {}, func() {}).ID()
+				ids[k] = SplitStack(sizes[k], func() {}, func() {}).ID()
 			}
 		})
 	}, 300, 300)

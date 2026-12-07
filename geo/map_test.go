@@ -13,8 +13,9 @@ var studio = Point{Lat: 37.7599, Lng: -122.4148}
 func TestMapCanvasZoomAndPan(t *testing.T) {
 	view := View{Center: studio, Zoom: 17}
 	changes := 0
-	tt := ui.NewTester(padded(within(400, func(c *ui.Context) {
-		if MapCanvas(c, &view, []MapPin{{Name: "Studio", At: studio}}, MapCanvasOptions{}).Changed() {
+	tt := ui.NewTester(padded(within(400, func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if MapCanvas(&view, []MapPin{{Name: "Studio", At: studio}}, MapCanvasOptions{}).Changed() {
 			changes++
 		}
 	})), 520, 500)
@@ -44,23 +45,24 @@ func TestMapCanvasZoomAndPan(t *testing.T) {
 }
 
 func TestMapCanvasRejects(t *testing.T) {
-	panics(t, "MapCanvas", func(c *ui.Context) {
-		MapCanvas(c, &View{Center: studio, Zoom: 2}, nil, MapCanvasOptions{})
+	panics(t, "MapCanvas", func() {
+		MapCanvas(&View{Center: studio, Zoom: 2}, nil, MapCanvasOptions{})
 	})
-	panics(t, "repeated", func(c *ui.Context) {
-		MapCanvas(c, &View{Center: studio, Zoom: 14}, []MapPin{{Name: "A1", At: studio}, {Name: "A1", At: studio}}, MapCanvasOptions{})
+	panics(t, "repeated", func() {
+		MapCanvas(&View{Center: studio, Zoom: 14}, []MapPin{{Name: "A1", At: studio}, {Name: "A1", At: studio}}, MapCanvasOptions{})
 	})
-	panics(t, "latitude", func(c *ui.Context) {
-		MapCanvas(c, &View{Center: Point{Lat: 89, Lng: 0}, Zoom: 14}, nil, MapCanvasOptions{})
+	panics(t, "latitude", func() {
+		MapCanvas(&View{Center: Point{Lat: 89, Lng: 0}, Zoom: 14}, nil, MapCanvasOptions{})
 	})
 }
 
 func TestPinDrops(t *testing.T) {
 	clicks := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Pin(c, "Studio", PinOptions{Tint: 1}).Clicked() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		Pin("Studio", PinOptions{Tint: 1}).OnClick(func() {
 			clicks++
-		}
+		})
 	}), 400, 300)
 	settles(t, tt)
 	if tt.FramePending() {
@@ -90,13 +92,13 @@ func TestPinDrops(t *testing.T) {
 	if clicks != 1 {
 		t.Errorf("%d clicks", clicks)
 	}
-	panics(t, "tint", func(c *ui.Context) { Pin(c, "Studio", PinOptions{Tint: 4}) })
+	panics(t, "tint", func() { Pin("Studio", PinOptions{Tint: 4}) })
 }
 
 func TestClusterCount(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Cluster(c, 27, ClusterOptions{})
-		Cluster(c, 1840, ClusterOptions{})
+	tt := ui.NewTester(padded(func() {
+		Cluster(27, ClusterOptions{})
+		Cluster(1840, ClusterOptions{})
 	}), 400, 300)
 	settles(t, tt)
 	if !exact(tt, "27") || !exact(tt, "999+") || exact(tt, "1840") {
@@ -105,7 +107,7 @@ func TestClusterCount(t *testing.T) {
 	if _, ok := tt.Find("1840 places"); !ok {
 		t.Error("cluster is not named by its full count")
 	}
-	panics(t, "at least 2", func(c *ui.Context) { Cluster(c, 1, ClusterOptions{}) })
+	panics(t, "at least 2", func() { Cluster(1, ClusterOptions{}) })
 }
 
 func searchPlaces() []Place {
@@ -119,8 +121,8 @@ func searchPlaces() []Place {
 func TestLocationSearchFilters(t *testing.T) {
 	query, picked := "", ""
 	places := searchPlaces()
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		LocationSearch(c, &query, places, &picked, LocationSearchOptions{From: &studio})
+	tt := ui.NewTester(padded(func() {
+		LocationSearch(&query, places, &picked, LocationSearchOptions{From: &studio})
 	}), 520, 700)
 	settles(t, tt)
 	if !exact(tt, "0 m") {
@@ -154,8 +156,8 @@ func TestLocationSearchFilters(t *testing.T) {
 func TestLocationSearchKeepsIdentity(t *testing.T) {
 	query, picked := "", ""
 	places := searchPlaces()
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		LocationSearch(c, &query, places, &picked, LocationSearchOptions{})
+	tt := ui.NewTester(padded(func() {
+		LocationSearch(&query, places, &picked, LocationSearchOptions{})
 	}), 520, 700)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Mission Clay Supply", func() { places[0], places[1] = places[1], places[0] })
@@ -166,7 +168,7 @@ func TestLocationSearchKeepsIdentity(t *testing.T) {
 
 func TestPlaceCard(t *testing.T) {
 	p := Place{Name: "Dolores Park Café", Address: "501 Dolores St", Hours: "7:00–19:00", At: studio, Rating: 4.6, Reviews: 1284, Open: true}
-	tt := ui.NewTester(padded(func(c *ui.Context) { PlaceCard(c, p, PlaceCardOptions{}) }), 520, 600)
+	tt := ui.NewTester(padded(func() { PlaceCard(p, PlaceCardOptions{}) }), 520, 600)
 	settles(t, tt)
 	for _, s := range []string{"4.6", "(1,284)", "Open", "7:00–19:00"} {
 		if !exact(tt, s) {
@@ -179,7 +181,7 @@ func TestPlaceCard(t *testing.T) {
 	if !exact(tt, "Closed") || exact(tt, "4.6") {
 		t.Errorf("closed, unrated card shows %q", tt.Texts())
 	}
-	panics(t, "rating", func(c *ui.Context) { PlaceCard(c, Place{Name: "Café", At: studio, Rating: 6}, PlaceCardOptions{}) })
+	panics(t, "rating", func() { PlaceCard(Place{Name: "Café", At: studio, Rating: 6}, PlaceCardOptions{}) })
 }
 
 func TestDirectionsTotals(t *testing.T) {
@@ -187,16 +189,16 @@ func TestDirectionsTotals(t *testing.T) {
 		{Text: "Head north on Bryant St", Turn: "arrow-up", Meters: 350, Minutes: 30},
 		{Text: "Turn left onto 20th St", Turn: "corner-up-left", Meters: 1650, Minutes: 38},
 	}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Directions(c, steps, DirectionsOptions{}) }), 520, 700)
+	tt := ui.NewTester(padded(func() { Directions(steps, DirectionsOptions{}) }), 520, 700)
 	settles(t, tt)
 	for _, s := range []string{"2.0 km", "1 h 8 min", "350 m", "You have arrived"} {
 		if !exact(tt, s) {
 			t.Errorf("missing %q in %q", s, tt.Texts())
 		}
 	}
-	panics(t, "text", func(c *ui.Context) { Directions(c, []Step{{Text: " ", Turn: "arrow-up"}}, DirectionsOptions{}) })
-	panics(t, "minutes", func(c *ui.Context) {
-		Directions(c, []Step{{Text: "Go", Turn: "arrow-up", Minutes: 100001}}, DirectionsOptions{})
+	panics(t, "text", func() { Directions([]Step{{Text: " ", Turn: "arrow-up"}}, DirectionsOptions{}) })
+	panics(t, "minutes", func() {
+		Directions([]Step{{Text: "Go", Turn: "arrow-up", Minutes: 100001}}, DirectionsOptions{})
 	})
 }
 
@@ -215,14 +217,14 @@ func TestSpanRounds(t *testing.T) {
 			t.Errorf("span(%v, %v) = %q, want %q", c.m, c.imperial, got, c.want)
 		}
 	}
-	panics(t, "Distance", func(c *ui.Context) { Distance(c, math.NaN(), DistanceOptions{}) })
-	panics(t, "Distance", func(c *ui.Context) { Distance(c, -1, DistanceOptions{}) })
+	panics(t, "Distance", func() { Distance(math.NaN(), DistanceOptions{}) })
+	panics(t, "Distance", func() { Distance(-1, DistanceOptions{}) })
 }
 
 func TestDistanceBadge(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Distance(c, 4200, DistanceOptions{Minutes: 68})
-		Distance(c, 850, DistanceOptions{})
+	tt := ui.NewTester(padded(func() {
+		Distance(4200, DistanceOptions{Minutes: 68})
+		Distance(850, DistanceOptions{})
 	}), 400, 300)
 	settles(t, tt)
 	if !exact(tt, "4.2 km") || !exact(tt, "1 h 8 min") || !exact(tt, "850 m") {
@@ -235,7 +237,7 @@ func TestDistanceBadge(t *testing.T) {
 
 func TestCompassTurnsShortWay(t *testing.T) {
 	heading := 350.0
-	tt := ui.NewTester(padded(func(c *ui.Context) { Compass(c, heading, CompassOptions{}) }), 400, 400)
+	tt := ui.NewTester(padded(func() { Compass(heading, CompassOptions{}) }), 400, 400)
 	settles(t, tt)
 	if !exact(tt, "350°") || !exact(tt, "N") {
 		t.Fatalf("compass texts %q", tt.Texts())
@@ -265,5 +267,5 @@ func TestCompassTurnsShortWay(t *testing.T) {
 	if !exact(tt, "10°") {
 		t.Errorf("compass texts %q", tt.Texts())
 	}
-	panics(t, "finite", func(c *ui.Context) { Compass(c, math.Inf(1), CompassOptions{}) })
+	panics(t, "finite", func() { Compass(math.Inf(1), CompassOptions{}) })
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/input"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,8 @@ type SymbolSearchOptions struct {
 }
 
 // SymbolSearch filters symbols as typed, marking the match; cue Select.
-func SymbolSearch(c *ui.Context, label string, symbols []Symbol, query *string, chosen *int, o SymbolSearchOptions) (root, field ui.Element) {
+func SymbolSearch(label string, symbols []Symbol, query *string, chosen *int, o SymbolSearchOptions) (root, field ui.Element) {
+	c := ui.Current()
 	if label == "" || len(symbols) == 0 || query == nil || chosen == nil || *chosen < -1 || *chosen >= len(symbols) {
 		panic(fmt.Sprintf("code: SymbolSearch %q needs symbols, a query and a choice or -1", label))
 	}
@@ -35,35 +37,40 @@ func SymbolSearch(c *ui.Context, label string, symbols []Symbol, query *string, 
 	def(&o.Count, "%d of %d")
 	def(&o.Line, ":%d")
 	t := c.Theme()
-	root = kit.Card(c).FillWidth().Role(ui.RoleGroup).Label(label)
+	root = kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Padding(t.Space(2)).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			field = input.SearchField(c, query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Grow(1)
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Padding(t.Space(2)), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 1, 0)).Children(func() {
+			field = input.SearchField(query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Grow(1)
 		})
 		if field.Changed() {
 			root.SetChanged()
 		}
 		q := strings.TrimSpace(*query)
 		hits := 0
-		ui.Column(c).FillWidth().Padding(t.Space(1)).FocusGroup(ui.Vertical).Role(ui.RoleList).Children(func() {
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Width(style.Fill), style.Padding(t.Space(1))).FocusGroup(ui.Vertical).Role(ui.RoleList).Children(func() {
 			seen := map[string]int{}
 			for i, s := range symbols {
 				lo, hi := kit.IndexFold(s.Name, q)
 				if q != "" && lo < 0 {
 					continue
 				}
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(ident(seen, fmt.Sprintf("%d %q %d", s.Kind, s.Name, s.Line)))
 				on := i == *chosen
-				b := kit.Press(ui.ButtonBase(c).Label(s.Name).FillWidth().AlignItems(ui.Stretch).Padding(t.Space(1.25), t.Space(2)).
-					Radius(t.Radius).Checked(on))
-				kit.Stagger(c, root, b, hits)
+				// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(s.Name).Style(style.Width(style.Fill), style.Align(style.Stretch), style.Padding(t.Space(1.25), t.Space(2)), style.Radius(t.Radius)).Checked(on))
+				kit.Stagger(root, b, hits)
 				hits++
-				b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())).Mix(t.Accent.Alpha(0.12), unit(on)), ui.Snappy))
+				b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
 				b.Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-						kindBadge(c, s.Kind)
-						ui.RichText(c, kit.Marked(t, s.Name, lo, hi)...).Font("monospace").FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
-						kit.Muted(c, fmt.Sprintf(o.Line, s.Line)).Font("monospace").FontSize(t.Rem(0.75)).Shrink(0)
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+						kindBadge(s.Kind)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Spans(kit.Marked(t, s.Name, lo, hi)).Style(style.Font("monospace"), style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+						kit.Muted(fmt.Sprintf(o.Line, s.Line)).Font("monospace").FontSize(t.Rem(0.75)).Shrink(0)
 					})
 				})
 				if b.Clicked() && !on {
@@ -74,14 +81,18 @@ func SymbolSearch(c *ui.Context, label string, symbols []Symbol, query *string, 
 				}
 			}
 			if hits == 0 {
-				ui.Column(c.Key("empty")).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(4)).Transition(kit.Enter).Children(func() {
-					ui.Icon(c, icon.Must("search-x")).Size(20, 20).TextColor(t.TextMuted)
-					kit.Muted(c, o.Empty).FontSize(t.Rem(0.85))
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				ui.Column().Key("empty").Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center), style.Padding(t.Space(4))).Transition(kit.Enter).Children(func() {
+					ui.Icon(icon.Must("search-x")).Size(20, 20).Style(style.TextColor(style.Palette.TextMuted))
+					kit.Muted(o.Empty).FontSize(t.Rem(0.85))
 				})
 			}
 		})
-		ui.Row(c).FillWidth().Padding(t.Space(1.5), t.Space(3)).BorderWidth(1, 0, 0, 0).BorderColor(t.Border).Children(func() {
-			kit.Numeric(c, fmt.Sprintf(o.Count, hits, len(symbols))).FontSize(t.Rem(0.75)).TextColor(t.TextMuted).
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Padding(t.Space(1.5), t.Space(3)), style.BorderColor(style.Palette.Border), style.BorderWidth(1, 0, 0, 0)).Children(func() {
+			kit.Numeric(fmt.Sprintf(o.Count, hits, len(symbols))).FontSize(t.Rem(0.75)).TextColor(style.Palette.TextMuted).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 	})

@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type UnitFieldOptions struct {
 }
 
 // UnitField pairs a number with a unit select.
-func UnitField(c *ui.Context, label string, value *float64, unit *string, units []string, o UnitFieldOptions) ui.Element {
+func UnitField(label string, value *float64, unit *string, units []string, o UnitFieldOptions) ui.Element {
+	c := ui.Current()
 	if value == nil || !finite(*value) || unit == nil || !slices.Contains(units, *unit) {
 		panic("input: UnitField needs a finite value and selected unit")
 	}
@@ -29,13 +31,16 @@ func UnitField(c *ui.Context, label string, value *float64, unit *string, units 
 		panic("input: UnitField needs units and a valid range")
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	return root.Children(func() {
-		ui.Text(c, label).FontWeight(500)
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Radius(t.Radius).Background(t.Background).Border(1, t.Border).Children(func() {
-			in := ui.NumberInput(c, value, o.Min, o.Max, o.Step).Grow(1).Padding(t.Space(2), 0, t.Space(2), t.Space(3))
+		ui.Text(label).Style(s.FontWeight(500))
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Children(func() {
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			in := ui.NumberInput(value, o.Min, o.Max, o.Step).Style(s.Grow(1), s.Padding(t.Space(2), 0, t.Space(2), t.Space(3)))
 			changed(root, in)
-			menu := ui.MenuButton(c, "", func(m *ui.Menu) {
+			menu := ui.MenuButton("", func(m *ui.Menu) {
 				for _, choice := range units {
 					if m.Item(choice).Checked(choice == *unit).Chosen() {
 						*unit = choice
@@ -45,7 +50,7 @@ func UnitField(c *ui.Context, label string, value *float64, unit *string, units 
 					}
 				}
 			})
-			menu.Children(func() { ui.Text(c, *unit).ContentTransition(ui.ContentTransition{}) })
+			menu.Children(func() { ui.Text(*unit).ContentTransition(ui.ContentTransition{}) })
 		})
 	})
 }

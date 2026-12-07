@@ -4,20 +4,22 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Grain flickers faint dither dots over content.
-func Grain(c *ui.Context, content func()) ui.Element {
-	root := scene(c, content)
+func Grain(content func()) ui.Element {
+	c := ui.Current()
+	root := scene(content)
 	t := c.Theme()
-	seed := uint32(48 * phase(c, root, 4*time.Second))
+	seed := uint32(48 * phase(root, 4*time.Second))
 	cell, dot := t.Space(3), t.Space(0.5)
 	return root.Children(content).DrawOver(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 		n := int(r.W * r.H / (cell * cell))
 		for i := range n {
 			x, y := r.X+rnd(i, seed)*r.W, r.Y+rnd(i, seed+100)*r.H
-			p.Fill(ui.Rect{X: x, Y: y, W: dot, H: dot}, t.Text.Alpha(0.15), 0)
+			p.Fill(ui.Rect{X: x, Y: y, W: dot, H: dot}, s.Palette.Text.Alpha(0.15), 0)
 		}
 	}))
 }

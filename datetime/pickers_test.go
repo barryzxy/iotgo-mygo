@@ -12,8 +12,9 @@ func TestDatePicker(t *testing.T) {
 	date := time.Date(2026, 3, 2, 14, 30, 0, 0, time.UTC)
 	changed := 0
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		if DateInput(c, "Due", &date).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if DateInput("Due", &date).Changed() {
 			changed++
 		}
 	}, 400, 500)
@@ -34,7 +35,7 @@ func TestDatePicker(t *testing.T) {
 func TestDateTimePicker(t *testing.T) {
 	at := time.Date(2026, 3, 2, 9, 30, 0, 0, time.UTC)
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) { DateTimePicker(c, "Starts", &at, DateTimePickerOptions{}) }, 500, 200)
+	tt := ui.NewTester(func() { DateTimePicker("Starts", &at, DateTimePickerOptions{}) }, 500, 200)
 	settles(t, tt, "DateTimePicker")
 	tt.Key(0, ui.KeyTab)
 	tt.Key(0, ui.KeyTab)
@@ -49,7 +50,7 @@ func TestDateTimePicker(t *testing.T) {
 func TestTimePicker(t *testing.T) {
 	at := time.Date(2026, 3, 2, 9, 30, 0, 0, time.UTC)
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) { TimePicker(c, "Alarm", &at, TimePickerOptions{Step: 15}) }, 400, 300)
+	tt := ui.NewTester(func() { TimePicker("Alarm", &at, TimePickerOptions{Step: 15}) }, 400, 300)
 	tt.Key(0, ui.KeyTab)
 	tt.Key(0, ui.KeyDown)
 	tt.Frame()
@@ -62,13 +63,13 @@ func TestTimePicker(t *testing.T) {
 		t.Errorf("at %v", at)
 	}
 	cues(t, before, sound.Tick, sound.Tick)
-	panics(t, "step 7", func() { render(func(c *ui.Context) { TimePicker(c, "A", &at, TimePickerOptions{Step: 7}) }) })
+	panics(t, "step 7", func() { render(func() { TimePicker("A", &at, TimePickerOptions{Step: 7}) }) })
 }
 
 func TestMonthPicker(t *testing.T) {
 	date := time.Date(2026, 3, 31, 9, 0, 0, 0, time.UTC)
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) { MonthPicker(c, &date, MonthPickerOptions{}) }, 400, 300)
+	tt := ui.NewTester(func() { MonthPicker(&date, MonthPickerOptions{}) }, 400, 300)
 	click(t, tt, "Jun")
 	if date != time.Date(2026, 6, 30, 9, 0, 0, 0, time.UTC) {
 		t.Fatalf("date %v", date)
@@ -85,7 +86,7 @@ func TestMonthPicker(t *testing.T) {
 
 func TestYearPicker(t *testing.T) {
 	date := time.Date(2024, 2, 29, 9, 0, 0, 0, time.UTC)
-	tt := ui.NewTester(func(c *ui.Context) { YearPicker(c, &date, YearPickerOptions{}) }, 400, 300)
+	tt := ui.NewTester(func() { YearPicker(&date, YearPickerOptions{}) }, 400, 300)
 	find(t, tt, "2020 – 2029")
 	click(t, tt, "2025")
 	if date != time.Date(2025, 2, 28, 9, 0, 0, 0, time.UTC) {
@@ -99,7 +100,7 @@ func TestYearPicker(t *testing.T) {
 func TestQuarterPicker(t *testing.T) {
 	date := time.Date(2026, 2, 14, 9, 0, 0, 0, time.UTC)
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) { QuarterPicker(c, &date, QuarterPickerOptions{}) }, 400, 200)
+	tt := ui.NewTester(func() { QuarterPicker(&date, QuarterPickerOptions{}) }, 400, 200)
 	click(t, tt, "Q3")
 	if date != time.Date(2026, 7, 1, 9, 0, 0, 0, time.UTC) {
 		t.Errorf("date %v", date)

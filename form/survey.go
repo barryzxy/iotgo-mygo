@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,8 @@ type SurveyOptions struct {
 }
 
 // Survey asks one question at a time; -1 means unanswered.
-func Survey(c *ui.Context, questions []Question, answers *[]int, o SurveyOptions) (root, back ui.Element) {
+func Survey(questions []Question, answers *[]int, o SurveyOptions) (root, back ui.Element) {
+	c := ui.Current()
 	if len(questions) == 0 || answers == nil || len(*answers) != len(questions) {
 		panic("form: Survey needs questions and one answer slot each")
 	}
@@ -35,37 +37,46 @@ func Survey(c *ui.Context, questions []Question, answers *[]int, o SurveyOptions
 	def(&o.Back, "Back")
 	def(&o.Done, "Thanks for your answers.")
 	t := c.Theme()
-	root = ui.Column(c).FillWidth().Gap(t.Space(3))
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	at := ui.Local(root, "at", func() int { return 0 })
 	dir := ui.Local(root, "dir", func() float32 { return 1 })
 	root.Children(func() {
 		i, shift := *at, *dir*t.Space(8)
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if i == len(questions) {
-			kit.Arrive(ui.Text(c, o.Done).FontWeight(600), ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(ui.Text(o.Done).Style(s.FontWeight(600)), s.Transform{Y: t.Space(2)}, 0)
 			return
 		}
-		ui.Row(c).FillWidth().AlignItems(ui.Center).Children(func() {
-			kit.Muted(c, fmt.Sprintf(o.Progress, i+1, len(questions))).Grow(1)
+		ui.Row().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {
+			kit.Muted(fmt.Sprintf(o.Progress, i+1, len(questions))).Grow(1)
 			if i == 0 {
 				return
 			}
-			if back = button.Ghost(c, o.Back); back.Clicked() {
+			if back = button.Ghost(o.Back); back.Clicked() {
 				*at, *dir = i-1, -1
 				kit.Log("Survey", "back", "question", i-1)
 			}
 		})
-		ui.Box(c).FillWidth().Clip().Children(func() {
-			q := ui.Column(c.Key(i)).FillWidth().Gap(t.Space(2)).
+		ui.Box().Style(s.Width(s.Fill), s.Overflow(s.Clip)).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+			// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+			// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
+			q := ui.Column().Key(i).Style(s.Width(s.Fill), s.Gap(t.Space(2))).
 				Transition(ui.ElementTransition{Enter: &ui.Motion{X: shift}, Exit: &ui.Motion{X: -shift}})
 			q.Children(func() {
-				ui.Text(c, questions[i].Text).FontWeight(600)
+				ui.Text(questions[i].Text).Style(s.FontWeight(600))
 				for j, opt := range questions[i].Options {
-					if answer(c, opt, (*answers)[i] == j).Clicked() {
+					// TODO(mygo 1.0): this handler changes (*answers)[i], *at, *dir, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					answer(opt, (*answers)[i] == j).OnClick(func() {
 						(*answers)[i], *at, *dir = j, i+1, 1
 						sound.Play(sound.Select)
 						root.SetChanged()
 						kit.Log("Survey", "answer", "question", i, "option", j)
-					}
+					})
 				}
 			})
 		})
@@ -74,15 +85,17 @@ func Survey(c *ui.Context, questions []Question, answers *[]int, o SurveyOptions
 }
 
 // answer is a survey option row tinted when chosen.
-func answer(c *ui.Context, label string, on bool) ui.Element {
+func answer(label string, on bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).FillWidth().Padding(t.Space(2.5), t.Space(3)).Radius(t.Radius))
-	border, bg := t.Border, t.Background
+	// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(s.Fill), s.Padding(t.Space(2.5), t.Space(3)), s.Radius(t.Radius)))
+	border, bg := s.Palette.Border, s.Palette.Background
 	if on {
-		border, bg = t.Accent, t.Accent.Alpha(0.08)
+		border, bg = s.Palette.Accent, s.Palette.Accent.Alpha(0.08)
 	} else if b.Hovered() {
-		bg = t.Surface
+		bg = s.Palette.Surface
 	}
 	return b.Checked(on).Border(1, b.AnimateColor("border", border, ui.Snappy)).
-		Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() { ui.Text(c, label) })
+		Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() { ui.Text(label) })
 }

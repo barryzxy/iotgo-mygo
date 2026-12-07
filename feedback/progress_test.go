@@ -5,13 +5,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestProgressBar(t *testing.T) {
 	v := 0.25
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Width(400).Children(func() { Progress(c, "Upload", v) })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Width(400)).Children(func() { Progress("Upload", v) })
 	}, 400, 100)
 	v = 0.75
 	tt.Frame()
@@ -26,26 +27,26 @@ func TestProgressBar(t *testing.T) {
 		t.Errorf("fill does not end at 75%%: 290=%v 310=%v", at(290), at(310))
 	}
 	for _, bad := range []float64{-0.1, 1.5, math.NaN()} {
-		panics(t, "bad value", func() { render(func(c *ui.Context) { Progress(c, "x", bad) }) })
+		panics(t, "bad value", func() { render(func() { Progress("x", bad) }) })
 	}
 }
 
 func TestStripedAndSegments(t *testing.T) {
 	done := 1
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Gap(8).Children(func() {
-			StripedProgress(c, "Sync", 0.5)
-			SegmentProgress(c, "Steps", 4, done)
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Gap(8)).Children(func() {
+			StripedProgress("Sync", 0.5)
+			SegmentProgress("Steps", 4, done)
 		})
 	}, 400, 100)
 	loops(t, tt, "stripes")
-	panics(t, "done past n", func() { render(func(c *ui.Context) { SegmentProgress(c, "x", 3, 4) }) })
+	panics(t, "done past n", func() { render(func() { SegmentProgress("x", 3, 4) }) })
 }
 
 func TestSegmentProgressStaggers(t *testing.T) {
 	done := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Width(400).Children(func() { SegmentProgress(c, "Steps", 4, done) })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Width(400)).Children(func() { SegmentProgress("Steps", 4, done) })
 	}, 400, 40)
 	done = 4
 	tt.Frame()
@@ -58,7 +59,7 @@ func TestSegmentProgressStaggers(t *testing.T) {
 }
 
 func TestGaugeNeedleAngles(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Gauge(c, "Speed", 25, 0, 100, GaugeOptions{}) }, 300, 200)
+	tt := ui.NewTester(func() { Gauge("Speed", 25, 0, 100, GaugeOptions{}) }, 300, 200)
 	tt.Advance(2 * time.Second)
 	r, th := find(t, tt, "Speed"), ui.LightTheme()
 	cx, cy := r.X+r.W/2, r.Y+th.Space(19)-th.Space(1.5)
@@ -70,10 +71,10 @@ func TestGaugeNeedleAngles(t *testing.T) {
 
 func TestRingAndGauge(t *testing.T) {
 	v := 0.4
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Row(c).Gap(8).Children(func() {
-			ProgressRing(c, "Done", v, ProgressRingOptions{})
-			Gauge(c, "Speed", v*100, 0, 100, GaugeOptions{Format: "%.0f km/h"})
+	tt := ui.NewTester(func() {
+		ui.Row().Style(style.Gap(8)).Children(func() {
+			ProgressRing("Done", v, ProgressRingOptions{})
+			Gauge("Speed", v*100, 0, 100, GaugeOptions{Format: "%.0f km/h"})
 		})
 	}, 400, 200)
 	find(t, tt, "40%")
@@ -83,23 +84,23 @@ func TestRingAndGauge(t *testing.T) {
 	settles(t, tt, "ring and needle")
 	find(t, tt, "90%")
 	panics(t, "gauge out of range", func() {
-		render(func(c *ui.Context) { Gauge(c, "x", 120, 0, 100, GaugeOptions{}) })
+		render(func() { Gauge("x", 120, 0, 100, GaugeOptions{}) })
 	})
 	panics(t, "gauge infinite", func() {
-		render(func(c *ui.Context) { Gauge(c, "x", 0, math.Inf(-1), 1, GaugeOptions{}) })
+		render(func() { Gauge("x", 0, math.Inf(-1), 1, GaugeOptions{}) })
 	})
 }
 
 func TestLoaders(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Row(c).Gap(8).Children(func() {
-			IndeterminateBar(c, "Connecting").Width(80)
-			Spinner(c, "Small", SpinnerOptions{Size: SpinSmall})
-			Spinner(c, "Large", SpinnerOptions{Size: SpinLarge})
-			DotsLoader(c, "Dots")
-			PulseLoader(c, "Pulse")
-			BarsLoader(c, "Bars")
-			OrbitLoader(c, "Orbit")
+	tt := ui.NewTester(func() {
+		ui.Row().Style(style.Gap(8)).Children(func() {
+			IndeterminateBar("Connecting").Style(style.Width(80))
+			Spinner("Small", SpinnerOptions{Size: SpinSmall})
+			Spinner("Large", SpinnerOptions{Size: SpinLarge})
+			DotsLoader("Dots")
+			PulseLoader("Pulse")
+			BarsLoader("Bars")
+			OrbitLoader("Orbit")
 		})
 	}, 600, 100)
 	for _, s := range []string{"Connecting", "Small", "Large", "Dots", "Pulse", "Bars", "Orbit"} {
@@ -115,17 +116,17 @@ func TestLoaders(t *testing.T) {
 	if s, ok := tt.Find("Large"); !ok || s.W != ui.LightTheme().Space(10) {
 		t.Errorf("large spin %v", s)
 	}
-	panics(t, "unknown size", func() { render(func(c *ui.Context) { Spinner(c, "x", SpinnerOptions{Size: 7}) }) })
-	panics(t, "no label", func() { render(func(c *ui.Context) { DotsLoader(c, "") }) })
+	panics(t, "unknown size", func() { render(func() { Spinner("x", SpinnerOptions{Size: 7}) }) })
+	panics(t, "no label", func() { render(func() { DotsLoader("") }) })
 }
 
 func TestSkeletons(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Gap(8).Width(320).Children(func() {
-			Skeleton(c)
-			SkeletonText(c, 3)
-			SkeletonCard(c)
-			SkeletonList(c, 2)
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Gap(8), style.Width(320)).Children(func() {
+			Skeleton()
+			SkeletonText(3)
+			SkeletonCard()
+			SkeletonList(2)
 		})
 	}, 400, 700)
 	moved := false
@@ -139,6 +140,6 @@ func TestSkeletons(t *testing.T) {
 		t.Error("sheen did not move over two seconds")
 	}
 	loops(t, tt, "skeletons")
-	panics(t, "no lines", func() { render(func(c *ui.Context) { SkeletonText(c, 0) }) })
-	panics(t, "no rows", func() { render(func(c *ui.Context) { SkeletonList(c, 0) }) })
+	panics(t, "no lines", func() { render(func() { SkeletonText(0) }) })
+	panics(t, "no rows", func() { render(func() { SkeletonList(0) }) })
 }

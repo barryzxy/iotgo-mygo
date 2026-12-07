@@ -3,6 +3,7 @@ package mail
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -10,7 +11,8 @@ import (
 type SpamOptions struct{ Warning, Detail, NotSpam string }
 
 // Spam marks a message as not spam; cue Tap.
-func Spam(c *ui.Context, spam *bool, o SpamOptions) ui.Element {
+func Spam(spam *bool, o SpamOptions) ui.Element {
+	c := ui.Current()
 	if spam == nil {
 		panic("mail: Spam needs state")
 	}
@@ -18,22 +20,35 @@ func Spam(c *ui.Context, spam *bool, o SpamOptions) ui.Element {
 	def(&o.Detail, "Be careful with its links and attachments.")
 	def(&o.NotSpam, "Not spam")
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(2.5), t.Space(3)).Radius(t.Radius).
-		Background(t.Warning.Alpha(0.1)).Border(1, t.Warning.Alpha(0.5)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Background(s.Palette.Warning.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Border(s.Palette.Warning.Alpha(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2.5), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
+		Warning.Alpha(0.1)), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Warning.Alpha(0.5))).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	shown := root.AnimateTo("spam", unit(*spam), ui.Snappy)
-	root.Opacity(shown).Translate(0, -t.Space(2)*(1-shown))
+	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+	// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+	root.Style(ui.LiveOpacity(shown)).Translate(0, -t.Space(2)*(1-shown))
 	root.Children(func() {
-		tile(c, "shield-alert", t.Warning)
-		ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-			ui.Text(c, o.Warning).FontSize(t.Rem(0.85)).Bold().Wrap().FillWidth()
-			kit.Muted(c, o.Detail).FontSize(t.Rem(0.75)).Wrap().FillWidth()
+		tile("shield-alert", s.Palette.Warning)
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(o.Warning).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Width(s.Fill))
+			kit.Muted(o.Detail).FontSize(t.Rem(0.75)).Wrap().FillWidth()
 		})
-		b := kit.Press(ui.ButtonBase(c).Label(o.NotSpam).Padding(t.Space(1.5), t.Space(3)).Radius(999).Shrink(0).Disabled(!*spam))
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		b := kit.Press(ui.ButtonBase().Label(o.NotSpam).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999), s.NoShrink(true)).Disabled(!*spam))
 		b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
-		b.Border(1, t.Border).Children(func() {
-			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				glyph(c, "check", 14).TextColor(t.Success)
-				ui.Text(c, o.NotSpam).FontSize(t.Rem(0.8)).Bold().Shrink(0)
+		b.Border(1, s.Palette.Border).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+				glyph("check", 14).Style(s.TextColor(s.Palette.Success))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.NotSpam).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
 		if b.Clicked() && *spam {

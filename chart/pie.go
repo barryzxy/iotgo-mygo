@@ -11,6 +11,6 @@ type PieOptions struct {
 }
 
 // Pie slices a circle; the chosen slice lifts.
-func Pie(c *ui.Context, label string, names []string, vs []float64, at *int, o PieOptions) ui.Element {
-	return pies(c, label, names, vs, at, o.Size, 0, o.Format, "Pie", nil)
+func Pie(label string, names []string, vs []float64, at *int, o PieOptions) ui.Element {
+	return pies(label, names, vs, at, o.Size, 0, o.Format, "Pie", nil)
 }

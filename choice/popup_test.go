@@ -12,8 +12,8 @@ import (
 // however it left: chosen, or folded by the escape key.
 func TestSelectPopupCues(t *testing.T) {
 	one := "a"
-	tt := ui.NewTester(func(c *ui.Context) {
-		Select(c, "Letter", SelectOptions[string]{Items: []string{"a", "b", "c"}, Selected: &one})
+	tt := ui.NewTester(func() {
+		Select("Letter", SelectOptions[string]{Items: []string{"a", "b", "c"}, Selected: &one})
 	}, 300, 300)
 	before := baseline()
 	click(t, tt, "Letter")
@@ -43,8 +43,8 @@ func TestSelectPopupCues(t *testing.T) {
 // toggle only: the leaving chime waits for the fold, not for the choice.
 func TestMultiDropdownCues(t *testing.T) {
 	two := []string{"a"}
-	tt := ui.NewTester(func(c *ui.Context) {
-		MultiDropdown(c, "Tags", []string{"a", "b"}, &two)
+	tt := ui.NewTester(func() {
+		MultiDropdown("Tags", []string{"a", "b"}, &two)
 	}, 300, 300)
 	before := baseline()
 	click(t, tt, "Tags")

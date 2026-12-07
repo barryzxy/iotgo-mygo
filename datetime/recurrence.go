@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/i18n"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -43,7 +44,8 @@ type RecurrenceOptions struct {
 }
 
 // Recurrence edits a repeat rule and summarizes it.
-func Recurrence(c *ui.Context, label string, rule *Rule, o RecurrenceOptions) ui.Element {
+func Recurrence(label string, rule *Rule, o RecurrenceOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || rule == nil || rule.Every < 1 || rule.Every > 99 || rule.Unit < UnitDay || rule.Unit > UnitYear {
 		panic("datetime: Recurrence needs a label and a rule of 1 to 99 known units")
 	}
@@ -61,27 +63,33 @@ func Recurrence(c *ui.Context, label string, rule *Rule, o RecurrenceOptions) ui
 	def(&o.Unit, "Unit")
 	def(&o.Days, "Days")
 	t := c.Theme()
-	loc := locale(c)
-	root := ui.Column(c).AlignSelf(ui.Start).Gap(t.Space(3)).Label(label)
-	return kit.Arrive(root, ui.Pose{Y: 4, Fade: 1}, 0).Children(func() {
+	loc := locale()
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.AlignSelf(style.Start), style.Gap(t.Space(3))).Label(label)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(root, style.Transform{Y: 4}, 0).Children(func() {
 		every, unit, changed := float64(rule.Every), o.Units[rule.Unit], false
-		ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			if choice.Stepper(c, o.Interval, &every, 1, 99, 1, choice.StepperOptions{}).Changed() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+			if choice.Stepper(o.Interval, &every, 1, 99, 1, choice.StepperOptions{}).Changed() {
 				rule.Every, changed = int(every), true
 			}
-			if choice.Dropdown(c, o.Unit, o.Units[:], &unit).Changed() {
+			if choice.Dropdown(o.Unit, o.Units[:], &unit).Changed() {
 				rule.Unit, changed = Unit(slices.Index(o.Units[:], unit)), true
 			}
 		})
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if rule.Unit == UnitWeek {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key("days")
-			ui.Box(c).Transition(kit.Enter).Children(func() {
-				changed = choice.DayToggles(c, o.Days, &rule.Days, choice.DayTogglesOptions{
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+			ui.Box().Transition(kit.Enter).Children(func() {
+				changed = choice.DayToggles(o.Days, &rule.Days, choice.DayTogglesOptions{
 					Letters: i18n.Weekdays(loc, i18n.Narrow, true), Names: i18n.Weekdays(loc, i18n.Wide, true),
 				}).Changed() || changed
 			})
 		}
-		kit.Muted(c, summary(c, *rule, o)).ContentTransition(ui.ContentTransition{})
+		kit.Muted(summary(*rule, o)).ContentTransition(ui.ContentTransition{})
 		if changed {
 			root.SetChanged()
 			kit.Log("Recurrence", "changed", "every", rule.Every, "unit", int(rule.Unit))
@@ -90,7 +98,8 @@ func Recurrence(c *ui.Context, label string, rule *Rule, o RecurrenceOptions) ui
 }
 
 // summary writes a rule in words.
-func summary(c *ui.Context, r Rule, o RecurrenceOptions) string {
+func summary(r Rule, o RecurrenceOptions) string {
+	c := ui.Current()
 	s := o.One[r.Unit]
 	if r.Every > 1 {
 		s = fmt.Sprintf(o.Many[r.Unit], r.Every)
@@ -98,7 +107,7 @@ func summary(c *ui.Context, r Rule, o RecurrenceOptions) string {
 	if r.Unit != UnitWeek {
 		return s
 	}
-	names, first := i18n.Weekdays(locale(c), i18n.Abbreviated, true), int(c.Region().FirstWeekday)
+	names, first := i18n.Weekdays(locale(), i18n.Abbreviated, true), int(c.Region().FirstWeekday)
 	var on []string
 	for i := range 7 {
 		if d := (first + i) % 7; r.Days[d] {

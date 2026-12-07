@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type WorkloadPerson struct {
 type WorkloadOptions struct{ Title, Over, Balanced string }
 
 // Workload shows people with load bars.
-func Workload(c *ui.Context, people []WorkloadPerson, o WorkloadOptions) ui.Element {
+func Workload(people []WorkloadPerson, o WorkloadOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Workload")
 	def(&o.Over, "%d over capacity")
 	def(&o.Balanced, "Balanced")
@@ -39,37 +41,45 @@ func Workload(c *ui.Context, people []WorkloadPerson, o WorkloadOptions) ui.Elem
 	}
 	unique("Workload", names)
 	t := c.Theme()
-	root := card(c)
+	root := card()
 	root.Children(func() {
-		kit.CardHead(c, "gauge", o.Title, func() {
+		kit.CardHead("gauge", o.Title, func() {
 			if over > 0 {
-				kit.Chip(c, fmt.Sprintf(o.Over, over), t.Danger)
+				kit.Chip(fmt.Sprintf(o.Over, over), s.Palette.Danger)
 			} else {
-				kit.Chip(c, o.Balanced, t.Success)
+				kit.Chip(o.Balanced, s.Palette.Success)
 			}
 		})
-		list := ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3))
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3)))
 		list.Children(func() {
 			for i, person := range people {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(person.Name)
-				ink := t.Accent
+				ink := s.Palette.Accent
 				switch {
 				case person.Load > 1:
-					ink = t.Danger
+					ink = s.Palette.Danger
 				case person.Load >= 0.85:
-					ink = t.Warning
+					ink = s.Palette.Warning
 				}
-				row := ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center)
-				kit.Stagger(c, list, row, i).Children(func() {
-					display.Avatar(c, person.Name, nil).Size(t.Space(8), t.Space(8)).FontSize(t.Rem(0.65))
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(1)).Children(func() {
-						ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-							ui.Text(c, person.Name).FontSize(t.Rem(0.8)).Bold().MinWidth(0).SingleLine()
-							kit.Muted(c, person.Role).FontSize(t.Rem(0.7)).Grow(1).MinWidth(0).SingleLine()
-							kit.Numeric(c, fmt.Sprintf("%.0f%%", math.Round(person.Load*100))).FontSize(t.Rem(0.75)).Bold().
+				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center))
+				kit.Stagger(list, row, i).Children(func() {
+					display.Avatar(person.Name, nil).Size(t.Space(8), t.Space(8)).FontSize(t.Rem(0.65))
+					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(person.Name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.MinWidth(0), s.SingleLine(true))
+							kit.Muted(person.Role).FontSize(t.Rem(0.7)).Grow(1).MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+							kit.Numeric(fmt.Sprintf("%.0f%%", math.Round(person.Load*100))).FontSize(t.Rem(0.75)).Bold().
 								TextColor(row.AnimateColor("ink", ink, ui.Snappy)).Shrink(0)
 						})
-						progress(c, min(1, person.Load), ink)
+						progress(min(1, person.Load), ink)
 					})
 				})
 			}

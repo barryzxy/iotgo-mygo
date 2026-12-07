@@ -2,6 +2,7 @@ package typography
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,13 +13,16 @@ type LabelOptions struct {
 }
 
 // Label is medium text with an optional required mark.
-func Label(c *ui.Context, text string, o LabelOptions) ui.Element {
+func Label(text string, o LabelOptions) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return ui.Row(c).Gap(t.Space(1)).FontWeight(500).Children(func() {
-		ui.Text(c, text).ContentTransition(ui.ContentTransition{})
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Row().Style(s.Gap(t.Space(1)), s.FontWeight(500)).Children(func() {
+		ui.Text(text).ContentTransition(ui.ContentTransition{})
 		if o.Required {
-			mark := ui.Text(c, "*").TextColor(t.Danger)
-			kit.Arrive(mark, ui.Pose{Scale: 0.5, Fade: 1}, 0)
+			mark := ui.Text("*").Style(s.TextColor(s.Palette.Danger))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(mark, s.Transform{Scale: 0.5}, 0)
 		}
 	})
 }

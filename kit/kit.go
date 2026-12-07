@@ -7,12 +7,13 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Press shrinks e while it is pressed.
 func Press(e ui.Element) ui.Element {
-	p := ui.Pose{}
+	p := style.Transform{}
 	if e.Pressed() {
 		p.Scale = 0.97
 	}
@@ -21,7 +22,7 @@ func Press(e ui.Element) ui.Element {
 
 // Lift raises e 2 DIP while it is hovered.
 func Lift(e ui.Element) ui.Element {
-	p := ui.Pose{}
+	p := style.Transform{}
 	if e.Hovered() {
 		p.Y = -2
 	}
@@ -29,7 +30,7 @@ func Lift(e ui.Element) ui.Element {
 }
 
 // Arrive eases from a pose to rest on first build.
-func Arrive(e ui.Element, from ui.Pose, delay time.Duration) ui.Element {
+func Arrive(e ui.Element, from style.Transform, delay time.Duration) ui.Element {
 	p := e.Keyframes("crychic.arrive", []ui.Keyframe{{Value: 1}, {At: 200 * time.Millisecond, Value: 0, Ease: ui.EaseOut}},
 		ui.KeyframeOptions{Delay: delay})
 	s := from.Scale
@@ -37,11 +38,13 @@ func Arrive(e ui.Element, from ui.Pose, delay time.Duration) ui.Element {
 		s = 1
 	}
 	k := 1 + (s-1)*p
-	return e.Translate(from.X*p, from.Y*p).Scale(k, k).Opacity(1 - from.Fade*p)
+	return e.Translate(from.X*p, from.Y*p).Scale(k, k).Style(ui.LiveOpacity(1 - from.Fade*p))
 }
 
 var popSpring = ui.Bouncy
 
+// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 var (
 	// Enter fades an element in from 4 DIP below.
 	Enter = ui.ElementTransition{
@@ -80,16 +83,19 @@ func Changed(e ui.Element, cue sound.Cue) bool {
 // 只给表面，不给内衬：满幅内容的卡（代码块、文件卡、商品卡）故意贴着边框排布，
 // 在这里装默认 Padding 会把它们撑开。要留白由调用方取档位
 // theme.InsetCard.Pad(c)，这样同一个角色在各包里仍是一个数。
-func Card(c *ui.Context) ui.Element {
+func Card() ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return ui.Column(c).Background(t.Background).Border(1, t.Border).Radius(t.Radius).
-		Shadow(0, 1, 3, 0, Shade(0.06))
+	// TODO(mygo 1.0): .Shadow(Shade(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Column().Style(style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Radius(t.Radius), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: Shade(0.06)}))
 }
 
 // Settle rebuilds when e's laid-out read differs from used.
-func Settle(c *ui.Context, e ui.Element, used []float32, read func() []float32) {
+func Settle(e ui.Element, used []float32, read func() []float32) {
+	c := ui.Current()
 	e.DrawOver(func(*ui.Painter, ui.Rect) {
 		if !slices.Equal(read(), used) {
+			// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 			c.Invalidate()
 		}
 	})
@@ -102,9 +108,11 @@ func Resting(e ui.Element) bool {
 }
 
 // Slide keys content, sliding in toward the side moved to.
-func Slide(c *ui.Context, key int, content func()) {
+func Slide(key int, content func()) {
+	c := ui.Current()
 	t := c.Theme()
-	box := ui.Box(c).Clip()
+	box := ui.Box().Style(style.Overflow(style.Clip))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	last := ui.Local(box, "key", func() int { return key })
 	dir := ui.Local(box, "dir", func() float32 { return 1 })
 	if key != *last {
@@ -119,7 +127,10 @@ func Slide(c *ui.Context, key int, content func()) {
 		shift = -shift
 	}
 	box.Children(func() {
-		ui.Column(c.Key(key)).Transition(ui.ElementTransition{Enter: &ui.Motion{X: shift}, Exit: &ui.Motion{X: -shift}}).
+		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+		// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+		// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
+		ui.Column().Key(key).Transition(ui.ElementTransition{Enter: &ui.Motion{X: shift}, Exit: &ui.Motion{X: -shift}}).
 			Children(content)
 	})
 }
@@ -130,16 +141,16 @@ func Inside(radius float32, fn func(p *ui.Painter, r ui.Rect)) func(p *ui.Painte
 }
 
 // Shade is black at alpha a, for shadows.
-func Shade(a float32) ui.Color { return ui.RGBA(0, 0, 0, a) }
+func Shade(a float32) style.Color { return style.RGBA(0, 0, 0, a) }
 
 // Muted returns secondary text.
-func Muted(c *ui.Context, s string) ui.Element {
-	return ui.Text(c, s).TextColor(c.Theme().TextMuted)
+func Muted(s string) ui.Element {
+	return ui.Text(s).Style(style.TextColor(style.Palette.TextMuted))
 }
 
 // Numeric returns text whose digits roll on change.
-func Numeric(c *ui.Context, s string) ui.Element {
-	return ui.Text(c, s).ContentTransition(ui.ContentTransition{Numeric: true})
+func Numeric(s string) ui.Element {
+	return ui.Text(s).ContentTransition(ui.ContentTransition{Numeric: true})
 }
 
 // Log records a component state change at debug level.

@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type SocialNotification struct {
 type NotificationsFeedOptions struct{ Likes, Follows, Like, Follow, Two, Many string }
 
 // NotificationsFeed groups likes and follows.
-func NotificationsFeed(c *ui.Context, notifications []SocialNotification, o NotificationsFeedOptions) ui.Element {
+func NotificationsFeed(notifications []SocialNotification, o NotificationsFeedOptions) ui.Element {
+	c := ui.Current()
 	if len(notifications) == 0 {
 		panic("social: NotificationsFeed needs notifications")
 	}
@@ -42,18 +44,22 @@ func NotificationsFeed(c *ui.Context, notifications []SocialNotification, o Noti
 	def(&o.Two, "%s and %s")
 	def(&o.Many, "%s and %d others")
 	t := c.Theme()
-	root := card(c).Role(ui.RoleGroup)
+	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
 		groups := []struct {
 			kind, title, format, mark string
-			ink                       ui.Color
-		}{{"like", o.Likes, o.Like, "heart", t.Danger}, {"follow", o.Follows, o.Follow, "user-plus", t.Accent}}
+			ink                       s.Color
+		}{{"like", o.Likes, o.Like, "heart", s.Palette.Danger}, {"follow", o.Follows, o.Follow, "user-plus", s.Palette.Accent}}
 		n := 0
 		for g, group := range groups {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(group.kind)
-			section := ui.Column(c).FillWidth().Padding(t.Space(1.5))
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			section := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1.5)))
 			if g > 0 {
-				section.BorderWidth(1, 0, 0, 0).BorderColor(t.Border)
+				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
+				section.BorderWidth(1, 0, 0, 0).BorderColor(s.Palette.Border)
 			}
 			section.Children(func() {
 				header := false
@@ -62,20 +68,28 @@ func NotificationsFeed(c *ui.Context, notifications []SocialNotification, o Noti
 						continue
 					}
 					if !header {
-						kit.Muted(c, group.title).FontSize(t.Rem(0.72)).Bold().Padding(t.Space(1), t.Space(2))
+						kit.Muted(group.title).FontSize(t.Rem(0.72)).Bold().Padding(t.Space(1), t.Space(2))
 						header = true
 					}
 					c.Key(notice.ID)
-					row := ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(2)).Radius(t.Radius)
+					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius))
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())), ui.Snappy))
-					kit.Stagger(c, root, row, n).Children(func() {
-						ui.Box(c).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999).Background(group.ink.Alpha(0.14)).
-							TextColor(group.ink).Children(func() { glyph(c, group.mark, 16) })
-						ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(1)).Children(func() {
-							display.AvatarGroup(c, notice.Actors, display.AvatarGroupOptions{})
-							ui.RichText(c, phrase(group.format, actors(notice.Actors, o))...).FontSize(t.Rem(0.82)).Wrap().FillWidth()
+					kit.Stagger(root, row, n).Children(func() {
+						// TODO(mygo 1.0): .Background(group.ink.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .TextColor(group.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Box().Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(group.ink.Alpha(0.14)), s.TextColor(group.ink)).Children(func() { glyph(group.mark, 16) })
+						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
+							display.AvatarGroup(notice.Actors, display.AvatarGroupOptions{})
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Spans(phrase(group.format, actors(notice.Actors, o))).Style(s.FontSize(t.Rem(0.82)), s.Wrap(true), s.Width(s.Fill))
 						})
-						kit.Muted(c, notice.Time).FontSize(t.Rem(0.72)).Shrink(0).AlignSelf(ui.Start)
+						kit.Muted(notice.Time).FontSize(t.Rem(0.72)).Shrink(0).AlignSelf(s.Start)
 					})
 					n++
 				}
@@ -102,5 +116,5 @@ func phrase(format, who string) []ui.Span {
 		panic(fmt.Sprintf("social: NotificationsFeed format %q needs one %%s", format))
 	}
 	before, after, _ := strings.Cut(format, "%s")
-	return []ui.Span{{Text: before}, {Text: who, Weight: 700}, {Text: after}}
+	return []ui.Span{{Text: before}, {Text: who, Style: s.FontWeight(700)}, {Text: after}}
 }

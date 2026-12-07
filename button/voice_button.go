@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type VoiceButtonOptions struct {
 }
 
 // VoiceButton toggles recording and pulses rings while on.
-func VoiceButton(c *ui.Context, recording *bool, o VoiceButtonOptions) ui.Element {
+func VoiceButton(recording *bool, o VoiceButtonOptions) ui.Element {
+	c := ui.Current()
 	if recording == nil {
 		panic("button: VoiceButton needs state")
 	}
@@ -25,8 +27,10 @@ func VoiceButton(c *ui.Context, recording *bool, o VoiceButtonOptions) ui.Elemen
 		o.Label = "Voice"
 	}
 	t := c.Theme()
-	root := kit.Press(ui.ButtonBase(c).Label(o.Label).Tooltip(o.Label).AlignSelf(ui.Start).Size(t.Space(10), t.Space(10)).Center().
-		Radius(999).Background(t.Surface).Border(1, t.Border).Checked(*recording))
+	root := kit.Press(ui.ButtonBase().Label(o.Label).Tooltip(o.Label).Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.
+		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border)).Size(t.Space(10), t.Space(10)).
+		Checked(*recording))
 	if *recording {
 		phase := root.Loop("rings", 1600*time.Millisecond, ui.Linear)
 		root.DrawOver(func(p *ui.Painter, r ui.Rect) {
@@ -37,8 +41,8 @@ func VoiceButton(c *ui.Context, recording *bool, o VoiceButtonOptions) ui.Elemen
 					k--
 				}
 				grow := 10 * k
-				p.Stroke(ui.Rect{X: r.X - grow, Y: r.Y - grow, W: r.W + 2*grow, H: r.H + 2*grow},
-					t.Accent.Alpha(0.35*(1-k)), 999, 1)
+				p.Border(ui.Rect{X: r.X - grow, Y: r.Y - grow, W: r.W + 2*grow, H: r.H + 2*grow},
+					s.Palette.Accent.Alpha(0.35*(1-k)), 1, 999)
 			}
 		})
 	}
@@ -47,7 +51,7 @@ func VoiceButton(c *ui.Context, recording *bool, o VoiceButtonOptions) ui.Elemen
 		if *recording {
 			name = "mic-off"
 		}
-		ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+		ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 	})
 	if root.Clicked() {
 		*recording = !*recording

@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,11 +20,12 @@ func lit(t *testing.T, tt *ui.Tester, label string) bool {
 func TestTour(t *testing.T) {
 	step, open, changed := 0, true, 0
 	steps := []TourStep{{"Name it", "Type a name."}, {"Save it", "Keep your work."}}
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(40).Gap(200).Children(func() {
-			a := ui.ButtonBase(c).Label("Name field").Size(120, 32)
-			b := ui.ButtonBase(c).Label("Save button").Size(120, 32)
-			if Tour(c, "Intro", []ui.Element{a, b}, steps, &step, &open, TourOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Padding(40), style.Gap(200)).Children(func() {
+			a := ui.ButtonBase().Label("Name field").Size(120, 32)
+			b := ui.ButtonBase().Label("Save button").Size(120, 32)
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if Tour("Intro", []ui.Element{a, b}, steps, &step, &open, TourOptions{}).Changed() {
 				changed++
 			}
 		})
@@ -47,14 +49,14 @@ func TestTour(t *testing.T) {
 	}
 	cues(t, before, sound.Tick, sound.Tick)
 	panics(t, "anchor per step", func() {
-		render(func(c *ui.Context) { s, o := 0, true; Tour(c, "x", nil, steps, &s, &o, TourOptions{}) })
+		render(func() { s, o := 0, true; Tour("x", nil, steps, &s, &o, TourOptions{}) })
 	})
 }
 
 func TestPreviewPane(t *testing.T) {
 	key := -1
-	tt := ui.NewTester(func(c *ui.Context) {
-		PreviewPane(c, "Preview", key, PreviewPaneOptions{}, func() { ui.Text(c, fmt.Sprint("Item ", key)) })
+	tt := ui.NewTester(func() {
+		PreviewPane("Preview", key, PreviewPaneOptions{}, func() { ui.Text(fmt.Sprint("Item ", key)) })
 	}, 400, 300)
 	if !tt.HasText("Select an item to preview") {
 		t.Fatalf("empty %q", tt.Texts())
@@ -72,5 +74,5 @@ func TestPreviewPane(t *testing.T) {
 	if tt.HasText("Item 1") {
 		t.Errorf("old item stayed: %q", tt.Texts())
 	}
-	panics(t, "bad key", func() { render(func(c *ui.Context) { PreviewPane(c, "x", -2, PreviewPaneOptions{}, func() {}) }) })
+	panics(t, "bad key", func() { render(func() { PreviewPane("x", -2, PreviewPaneOptions{}, func() {}) }) })
 }

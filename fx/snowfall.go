@@ -5,14 +5,16 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Snowfall drops swaying flakes behind content.
-func Snowfall(c *ui.Context, content func()) ui.Element {
-	root := scene(c, content)
+func Snowfall(content func()) ui.Element {
+	c := ui.Current()
+	root := scene(content)
 	t := c.Theme()
-	k := phase(c, root, 12*time.Second)
+	k := phase(root, 12*time.Second)
 	const n = 50
 	return root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 		for i := range n {
@@ -21,7 +23,7 @@ func Snowfall(c *ui.Context, content func()) ui.Element {
 			sway := t.Space(2) * float32(math.Sin(2*math.Pi*float64(2*fall*k+rnd(i, 3))))
 			var flake ui.Path
 			p.FillPath(flake.Circle(r.X+rnd(i, 4)*r.W+sway, r.Y+y*r.H, t.Space(0.5)+t.Space(0.75)*rnd(i, 5)),
-				t.TextMuted.Alpha(0.5))
+				s.Palette.TextMuted.Alpha(0.5))
 		}
 	})).Children(content)
 }

@@ -10,8 +10,8 @@ import (
 
 func TestQuickLinks(t *testing.T) {
 	picked := -1
-	tt := ui.NewTester(func(c *ui.Context) {
-		QuickLinks(c, "Shortcuts", []NavItem{{"Home", "house"}, {"Docs", "book"}}, &picked)
+	tt := ui.NewTester(func() {
+		QuickLinks("Shortcuts", []NavItem{{"Home", "house"}, {"Docs", "book"}}, &picked)
 	}, 500, 200)
 	r := find(t, tt, "Docs")
 	tt.Move(r.X+r.W/2, r.Y+r.H/2)
@@ -30,7 +30,7 @@ func TestQuickLinks(t *testing.T) {
 func TestFooterNav(t *testing.T) {
 	picked := [2]int{-1, -1}
 	gs := []LinkGroup{{"Product", []string{"Pricing"}}, {"Company", []string{"About", "Careers"}}}
-	tt := ui.NewTester(func(c *ui.Context) { FooterNav(c, "Footer", gs, &picked) }, 600, 300)
+	tt := ui.NewTester(func() { FooterNav("Footer", gs, &picked) }, 600, 300)
 	if !tt.FramePending() {
 		t.Error("the columns did not arrive")
 	}
@@ -45,7 +45,7 @@ func TestFooterNav(t *testing.T) {
 
 func TestSitemap(t *testing.T) {
 	picked := ""
-	tt := ui.NewTester(func(c *ui.Context) { Sitemap(c, "Pages", site, &picked) }, 400, 400)
+	tt := ui.NewTester(func() { Sitemap("Pages", site, &picked) }, 400, 400)
 	if !tt.FramePending() || !tt.HasText("Deploy") {
 		t.Fatalf("rows did not fade in: %q", tt.Texts())
 	}
@@ -60,18 +60,18 @@ func TestSitemap(t *testing.T) {
 }
 
 func TestKeyHints(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		KeyHints(c, "Shortcuts", []KeyHint{{[]string{"⌘", "K"}, "Search"}, {[]string{"Esc"}, "Close"}})
+	tt := ui.NewTester(func() {
+		KeyHints("Shortcuts", []KeyHint{{[]string{"⌘", "K"}, "Search"}, {[]string{"Esc"}, "Close"}})
 	}, 500, 100)
 	if !tt.HasText("Search") || !tt.HasText("Esc") || !tt.FramePending() {
 		t.Errorf("hints %q, arriving %v", tt.Texts(), tt.FramePending())
 	}
-	panics(t, "no keys", func() { render(func(c *ui.Context) { KeyHints(c, "x", []KeyHint{{nil, "Search"}}) }) })
+	panics(t, "no keys", func() { render(func() { KeyHints("x", []KeyHint{{nil, "Search"}}) }) })
 }
 
 func TestRelatedNav(t *testing.T) {
 	picked := -1
-	tt := ui.NewTester(func(c *ui.Context) { RelatedNav(c, "Related", []string{"Install", "Deploy"}, &picked) }, 400, 200)
+	tt := ui.NewTester(func() { RelatedNav("Related", []string{"Install", "Deploy"}, &picked) }, 400, 200)
 	r := find(t, tt, "Deploy")
 	tt.Move(r.X+r.W/2, r.Y+r.H/2)
 	tt.Frame()
@@ -87,14 +87,15 @@ func TestRelatedNav(t *testing.T) {
 }
 
 // pages routes /inbox and /sent to titled text.
-func pages(rt *ui.Route, c *ui.Context) {
+func pages(rt *ui.Route) {
+	// TODO(mygo 1.0): this switch runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	switch {
 	case rt.Match("/inbox"):
 		rt.Title("Inbox")
-		ui.Text(c, "Inbox page")
+		ui.Text("Inbox page")
 	case rt.Match("/sent"):
 		rt.Title("Sent")
-		ui.Text(c, "Sent page")
+		ui.Text("Sent page")
 	}
 }
 
@@ -102,11 +103,12 @@ var mail = []Page{{"Inbox", "/inbox"}, {"Sent", "/sent"}}
 
 func TestRecentNav(t *testing.T) {
 	r, open, changed := ui.NewRouter("/inbox"), false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if RecentNav(c, "History", r, &open, RecentNavOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if RecentNav("History", r, &open, RecentNavOptions{}).Changed() {
 			changed++
 		}
-		r.View(c, func(rt *ui.Route) { pages(rt, c) })
+		r.View(func(rt *ui.Route) { pages(rt) })
 	}, 500, 300)
 	r.Push("/sent")
 	settles(t, tt, "pushed")
@@ -131,7 +133,7 @@ func TestRecentNav(t *testing.T) {
 	if n := countText(tt, "Inbox") - shut; n != 2 {
 		t.Errorf("a page seen twice should be one row, its label and text: %q", tt.Texts())
 	}
-	panics(t, "no open", func() { render(func(c *ui.Context) { RecentNav(c, "x", ui.NewRouter("/"), nil, RecentNavOptions{}) }) })
+	panics(t, "no open", func() { render(func() { RecentNav("x", ui.NewRouter("/"), nil, RecentNavOptions{}) }) })
 }
 
 // countText counts entries equal to s.
@@ -156,23 +158,24 @@ func TestRoutedPicksTheDeepestPage(t *testing.T) {
 
 func TestSegmentNav(t *testing.T) {
 	r := ui.NewRouter("/inbox")
-	tt := ui.NewTester(func(c *ui.Context) { SegmentNav(c, "Mail", r, mail) }, 400, 100)
+	tt := ui.NewTester(func() { SegmentNav("Mail", r, mail) }, 400, 100)
 	before := baseline()
 	click(t, tt, "Sent")
 	if r.Path() != "/sent" {
 		t.Errorf("path %q", r.Path())
 	}
 	cues(t, before, sound.Select)
-	panics(t, "path under no page", func() { render(func(c *ui.Context) { SegmentNav(c, "x", ui.NewRouter("/settings"), mail) }) })
+	panics(t, "path under no page", func() { render(func() { SegmentNav("x", ui.NewRouter("/settings"), mail) }) })
 	panics(t, "twin paths", func() {
-		render(func(c *ui.Context) { SegmentNav(c, "x", ui.NewRouter("/a"), []Page{{"A", "/a"}, {"B", "/a"}}) })
+		render(func() { SegmentNav("x", ui.NewRouter("/a"), []Page{{"A", "/a"}, {"B", "/a"}}) })
 	})
 }
 
 func TestRouterTabs(t *testing.T) {
 	r, changed := ui.NewRouter("/inbox"), 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if RouterTabs(c, "Mail", r, mail, func(rt *ui.Route) { pages(rt, c) }).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if RouterTabs("Mail", r, mail, func(rt *ui.Route) { pages(rt) }).Changed() {
 			changed++
 		}
 	}, 500, 300)
@@ -192,7 +195,7 @@ func TestRouterTabs(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	rr := ui.NewRouter("/inbox")
-	tr := ui.NewTester(func(c *ui.Context) { RouterTabs(c, "Mail", rr, mail, func(rt *ui.Route) { pages(rt, c) }) }, 500, 300)
+	tr := ui.NewTester(func() { RouterTabs("Mail", rr, mail, func(rt *ui.Route) { pages(rt) }) }, 500, 300)
 	tr.SetDirection(ui.RightToLeft)
 	settles(t, tr, "right to left")
 	rest = find(t, tr, "Inbox page")

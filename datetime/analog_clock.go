@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo/i18n"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type AnalogClockOptions struct {
 }
 
 // AnalogClock shows the time with sweeping hands.
-func AnalogClock(c *ui.Context, o AnalogClockOptions) ui.Element {
+func AnalogClock(o AnalogClockOptions) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	if o.Size == 0 {
 		o.Size = t.Space(40)
@@ -32,12 +34,14 @@ func AnalogClock(c *ui.Context, o AnalogClockOptions) ui.Element {
 	now := c.Now().In(o.Location)
 	still := c.Preferences().ReduceMotion
 	if still {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(time.Second - time.Duration(now.Nanosecond()))
 	} else {
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(time.Minute - time.Duration(now.Second())*time.Second - time.Duration(now.Nanosecond()))
 	}
-	label := i18n.FormatDate(locale(c), now, i18n.DateOptions{Skeleton: "jm"})
-	return ui.Box(c).Size(o.Size, o.Size).Shrink(0).Role(ui.RoleImage).Label(label).Draw(func(p *ui.Painter, r ui.Rect) {
+	label := i18n.FormatDate(locale(), now, i18n.DateOptions{Skeleton: "jm"})
+	return ui.Box().Size(o.Size, o.Size).Style(s.NoShrink(true)).Role(ui.RoleImage).Label(label).Draw(func(p *ui.Painter, r ui.Rect) {
 		at := p.Now().In(o.Location)
 		sec := float64(at.Second())
 		if !still {
@@ -47,9 +51,9 @@ func AnalogClock(c *ui.Context, o AnalogClockOptions) ui.Element {
 		cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/2-1
 		var face ui.Path
 		face.Circle(cx, cy, rad)
-		p.FillPath(&face, t.Surface)
-		p.StrokePath(&face, 1, t.Border)
-		hand := func(turn float64, length, width float32, col ui.Color) {
+		p.FillPath(&face, s.Palette.Surface)
+		p.StrokePath(&face, 1, s.Palette.Border)
+		hand := func(turn float64, length, width float32, col s.Color) {
 			a := 2*math.Pi*turn - math.Pi/2
 			segment(p, cx, cy, cx+length*float32(math.Cos(a)), cy+length*float32(math.Sin(a)), width, col)
 		}
@@ -60,13 +64,13 @@ func AnalogClock(c *ui.Context, o AnalogClockOptions) ui.Element {
 				in = rad * 0.8
 			}
 			cs, sn := float32(math.Cos(a)), float32(math.Sin(a))
-			segment(p, cx+in*cs, cy+in*sn, cx+rad*0.95*cs, cy+rad*0.95*sn, t.Space(0.5), t.TextMuted)
+			segment(p, cx+in*cs, cy+in*sn, cx+rad*0.95*cs, cy+rad*0.95*sn, t.Space(0.5), s.Palette.TextMuted)
 		}
 		minute := float64(at.Minute()) + sec/60
-		hand((float64(at.Hour()%12)+minute/60)/12, rad*0.5, t.Space(1), t.Text)
-		hand(minute/60, rad*0.75, t.Space(0.75), t.Text)
-		hand(sec/60, rad*0.85, t.Space(0.25), t.Accent)
+		hand((float64(at.Hour()%12)+minute/60)/12, rad*0.5, t.Space(1), s.Palette.Text)
+		hand(minute/60, rad*0.75, t.Space(0.75), s.Palette.Text)
+		hand(sec/60, rad*0.85, t.Space(0.25), s.Palette.Accent)
 		var hub ui.Path
-		p.FillPath(hub.Circle(cx, cy, t.Space(1)), t.Accent)
+		p.FillPath(hub.Circle(cx, cy, t.Space(1)), s.Palette.Accent)
 	})
 }

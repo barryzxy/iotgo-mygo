@@ -9,7 +9,7 @@ import (
 
 func TestAllocation(t *testing.T) {
 	parts := []AllocationPart{{Name: "Stocks", Share: 0.6}, {Name: "Cash", Share: 0.4}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Allocation(c, "Allocation", parts) }), 500, 250)
+	tt := ui.NewTester(padded(func() { Allocation("Allocation", parts) }), 500, 250)
 	settles(t, tt)
 	if !tt.HasText("Stocks") || !tt.HasText("60%") {
 		t.Errorf("texts %q", tt.Texts())
@@ -19,7 +19,7 @@ func TestAllocation(t *testing.T) {
 func TestWallet(t *testing.T) {
 	sent := -1
 	coins := []Coin{{Symbol: "BTC", Amount: 0.5, Value: 20000}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Wallet(c, coins, "USD", &sent, WalletOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Wallet(coins, "USD", &sent, WalletOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Send BTC")
@@ -30,7 +30,7 @@ func TestWallet(t *testing.T) {
 }
 
 func TestLoanCalc(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { LoanCalc(c, 1000, 0.12, 1, "USD", LoanCalcOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { LoanCalc(1000, 0.12, 1, "USD", LoanCalcOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("USD 88.85") {
 		t.Errorf("texts %q", tt.Texts())
@@ -38,7 +38,7 @@ func TestLoanCalc(t *testing.T) {
 }
 
 func TestLoanCalcTinyRate(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { LoanCalc(c, 1000, 1e-16, 1, "USD", LoanCalcOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { LoanCalc(1000, 1e-16, 1, "USD", LoanCalcOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Monthly payment") {
 		t.Errorf("texts %q", tt.Texts())
@@ -46,7 +46,7 @@ func TestLoanCalcTinyRate(t *testing.T) {
 }
 
 func TestMortgage(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Mortgage(c, 1000, 0.12, 2, "USD", MortgageOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { Mortgage(1000, 0.12, 2, "USD", MortgageOptions{}) }), 500, 250)
 	settles(t, tt)
 	if !tt.HasText("USD 1,000.00") || !tt.HasText("Year 2") {
 		t.Errorf("texts %q", tt.Texts())
@@ -54,7 +54,7 @@ func TestMortgage(t *testing.T) {
 }
 
 func TestTaxSummary(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { TaxSummary(c, 1000, 100, 0.1, "USD", TaxSummaryOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { TaxSummary(1000, 100, 0.1, "USD", TaxSummaryOptions{}) }), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("USD 90.00") {
 		t.Errorf("texts %q", tt.Texts())
@@ -63,7 +63,7 @@ func TestTaxSummary(t *testing.T) {
 
 func TestSplitBill(t *testing.T) {
 	people := 2
-	tt := ui.NewTester(padded(func(c *ui.Context) { SplitBill(c, 100, &people, "USD", SplitBillOptions{}) }), 500, 220)
+	tt := ui.NewTester(padded(func() { SplitBill(100, &people, "USD", SplitBillOptions{}) }), 500, 220)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Increase")
@@ -76,14 +76,14 @@ func TestSplitBill(t *testing.T) {
 func TestSplitBillBounds(t *testing.T) {
 	people := 101
 	panics(t, func() {
-		ui.Render(func(c *ui.Context) { SplitBill(c, 100, &people, "USD", SplitBillOptions{}) }, 500, 200, 1)
+		ui.Render(func() { SplitBill(100, &people, "USD", SplitBillOptions{}) }, 500, 200, 1)
 	})
 }
 
 func TestSplitBillCopy(t *testing.T) {
 	people := 2
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		SplitBill(c, 100, &people, "USD", SplitBillOptions{Decrease: "Fewer", Increase: "More"})
+	tt := ui.NewTester(padded(func() {
+		SplitBill(100, &people, "USD", SplitBillOptions{Decrease: "Fewer", Increase: "More"})
 	}), 500, 220)
 	if !tt.HasText("Fewer") || !tt.HasText("More") {
 		t.Errorf("custom labels %q", tt.Texts())
@@ -91,8 +91,8 @@ func TestSplitBillCopy(t *testing.T) {
 }
 
 func TestSavingsGoal(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		SavingsGoal(c, "Home", 500, 1000, "2027-01-01", "USD", SavingsGoalOptions{})
+	tt := ui.NewTester(padded(func() {
+		SavingsGoal("Home", 500, 1000, "2027-01-01", "USD", SavingsGoalOptions{})
 	}), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("Target 2027-01-01") || !tt.HasText("USD 500.00") {
@@ -102,8 +102,8 @@ func TestSavingsGoal(t *testing.T) {
 
 func TestTransfer(t *testing.T) {
 	amount, confirmed := "100", false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Transfer(c, "Checking", "Savings", &amount, "USD", &confirmed, TransferOptions{})
+	tt := ui.NewTester(padded(func() {
+		Transfer("Checking", "Savings", &amount, "USD", &confirmed, TransferOptions{})
 	}), 500, 250)
 	settles(t, tt)
 	before := baseline()
@@ -116,8 +116,8 @@ func TestTransfer(t *testing.T) {
 
 func TestCardControls(t *testing.T) {
 	frozen, online, limit := false, true, 1000.0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		CardControls(c, &frozen, &online, &limit, "USD", CardControlsOptions{})
+	tt := ui.NewTester(padded(func() {
+		CardControls(&frozen, &online, &limit, "USD", CardControlsOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	before := baseline()
@@ -130,8 +130,8 @@ func TestCardControls(t *testing.T) {
 }
 
 func TestStatement(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Statement(c, "October", []Transaction{testTransaction()}, "USD", StatementOptions{})
+	tt := ui.NewTester(padded(func() {
+		Statement("October", []Transaction{testTransaction()}, "USD", StatementOptions{})
 	}), 500, 220)
 	settles(t, tt)
 	if !tt.HasText("October") || !tt.HasText("USD -24.00") {

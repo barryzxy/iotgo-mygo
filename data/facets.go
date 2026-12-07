@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/motion"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,8 +22,10 @@ type Facet struct {
 	Options []FacetOption
 }
 
+// TODO(mygo 1.0): ui.Selection is gone: a multiple selection is a *ui.Set[K] (ui.NewSet[K]()) given to the collection's .SelectMany, one row a *ui.Signal[K] given to .Select
 // Facets checks options; chosen holds "title/label".
-func Facets(c *ui.Context, label string, facets []Facet, chosen *ui.Selection[string]) ui.Element {
+func Facets(label string, facets []Facet, chosen *ui.Selection[string]) ui.Element {
+	c := ui.Current()
 	if label == "" || len(facets) == 0 || chosen == nil {
 		panic(fmt.Sprintf("data: Facets %q needs facets and a choice", label))
 	}
@@ -40,25 +43,30 @@ func Facets(c *ui.Context, label string, facets []Facet, chosen *ui.Selection[st
 	}
 	named("Facets", label, titles)
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(4)).Role(ui.RoleGroup).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4))).Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
 		for _, f := range facets {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(f.Title)
-			ui.Column(c).FillWidth().Gap(t.Space(1.5)).Children(func() {
-				kit.Muted(c, f.Title).Bold().FontSize(t.Rem(0.75))
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5))).Children(func() {
+				kit.Muted(f.Title).Bold().FontSize(t.Rem(0.75))
 				for _, op := range f.Options {
 					key := f.Title + "/" + op.Label
 					on := chosen.Has(key)
 					c.Key(op.Label)
-					ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-						if checkbox(c, op.Label, &on, false).Changed() {
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+						// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+						if checkbox(op.Label, &on, false).Changed() {
 							toggle(chosen, key)
 							root.SetChanged()
 							sound.Play(sound.Toggle)
 							kit.Log("Facets", "toggled", "on", on)
 						}
-						ui.Text(c, op.Label).Grow(1).SingleLine()
-						motion.RollingDigits(c, int64(op.Count)).FontSize(t.Rem(0.75)).TextColor(t.TextMuted)
+						ui.Text(op.Label).Style(s.Grow(1), s.SingleLine(true))
+						motion.RollingDigits(int64(op.Count)).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted)
 					})
 				}
 			})

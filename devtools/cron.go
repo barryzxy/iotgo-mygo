@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type CronJob struct {
 type CronOptions struct{ Title, Next, Due, Paused, Failed string }
 
 // Cron lists scheduled jobs counting down to their next run.
-func Cron(c *ui.Context, jobs []CronJob, o CronOptions) ui.Element {
+func Cron(jobs []CronJob, o CronOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Scheduled jobs")
 	if len(jobs) == 0 {
 		panic(fmt.Sprintf("devtools: Cron %q needs jobs", o.Title))
@@ -38,44 +40,56 @@ func Cron(c *ui.Context, jobs []CronJob, o CronOptions) ui.Element {
 	def(&o.Paused, "Paused")
 	def(&o.Failed, "Last run failed")
 	t := c.Theme()
-	root := card(c).Role(ui.RoleList)
+	root := card().Role(ui.RoleList)
 	root.Children(func() {
-		kit.CardHead(c, "calendar-clock", o.Title, func() { kit.Chip(c, fmt.Sprint(len(jobs)), t.Accent) })
-		list := ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(t.Space(1.5))
+		kit.CardHead("calendar-clock", o.Title, func() { kit.Chip(fmt.Sprint(len(jobs)), s.Palette.Accent) })
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5)))
 		list.Children(func() {
 			for i, j := range jobs {
-				ink := t.Accent
+				ink := s.Palette.Accent
 				switch {
 				case j.Paused:
-					ink = t.TextMuted
+					ink = s.Palette.TextMuted
 				case j.Failed:
-					ink = t.Danger
+					ink = s.Palette.Danger
 				}
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(j.Name)
-				row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2)).Radius(t.Radius)
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())), ui.Snappy))
-				kit.Stagger(c, list, row, i).Children(func() {
-					tile(c, "clock", ink, t.Space(8))
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-						ui.Text(c, j.Name).Font("monospace").FontSize(t.Rem(0.8)).Bold().FillWidth().MinWidth(0).SingleLine()
-						ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-							kit.Muted(c, j.Schedule).Font("monospace").FontSize(t.Rem(0.68)).Shrink(0).MaxWidth(t.Space(28)).SingleLine()
+				kit.Stagger(list, row, i).Children(func() {
+					tile("clock", ink, t.Space(8))
+					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(j.Name).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
+						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+							kit.Muted(j.Schedule).Font("monospace").FontSize(t.Rem(0.68)).Shrink(0).MaxWidth(t.Space(28)).SingleLine()
 							if j.Failed {
-								dot(c)
-								ui.Text(c, o.Failed).FontSize(t.Rem(0.68)).TextColor(t.Danger).MinWidth(0).SingleLine()
+								dot()
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Text(o.Failed).Style(s.FontSize(t.Rem(0.68)), s.TextColor(s.Palette.Danger), s.MinWidth(0), s.SingleLine(true))
 							}
 						})
 					})
 					if j.Paused {
-						kit.Chip(c, o.Paused, t.TextMuted)
+						kit.Chip(o.Paused, s.Palette.TextMuted)
 						return
 					}
-					left := countdown(c, j.Next)
-					text, tone := fmt.Sprintf(o.Next, span(left)), t.Text
+					left := countdown(j.Next)
+					text, tone := fmt.Sprintf(o.Next, span(left)), s.Palette.Text
 					if left == 0 {
-						text, tone = o.Due, t.Warning
+						text, tone = o.Due, s.Palette.Warning
 					}
-					n := kit.Numeric(c, text).Font("monospace").FontSize(t.Rem(0.75)).Bold().Shrink(0).
+					n := kit.Numeric(text).Font("monospace").FontSize(t.Rem(0.75)).Bold().Shrink(0).
 						ContentTransition(ui.ContentTransition{Numeric: true})
 					n.TextColor(n.AnimateColor("ink", tone, ui.Snappy))
 				})

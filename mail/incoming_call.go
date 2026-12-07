@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,8 @@ import (
 type IncomingCallOptions struct{ Accept, Decline, Calling, Accepted, Declined string }
 
 // IncomingCall accepts or declines a pulsing call; cue Notify.
-func IncomingCall(c *ui.Context, caller string, accepted, declined *bool, o IncomingCallOptions) ui.Element {
+func IncomingCall(caller string, accepted, declined *bool, o IncomingCallOptions) ui.Element {
+	c := ui.Current()
 	if caller == "" || accepted == nil || declined == nil {
 		panic(fmt.Sprintf("mail: IncomingCall %q needs caller and state", caller))
 	}
@@ -23,12 +25,15 @@ func IncomingCall(c *ui.Context, caller string, accepted, declined *bool, o Inco
 	def(&o.Accepted, "Call accepted")
 	def(&o.Declined, "Call declined")
 	t := c.Theme()
-	root := card(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(5), t.Space(4))
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(5), t.Space(4)))
 	root.Children(func() {
 		done := *accepted || *declined
-		rings := ui.Box(c).Size(t.Space(30), t.Space(30)).Center()
+		rings := ui.Box().Size(t.Space(30), t.Space(30)).Style(s.Align(s.Center), s.Justify(s.Center))
 		phase := float32(0)
 		if !done {
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 			phase = rings.Loop("ring", 1500*time.Millisecond, ui.Linear)
 		}
 		rings.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
@@ -44,11 +49,12 @@ func IncomingCall(c *ui.Context, caller string, accepted, declined *bool, o Inco
 				rad := t.Space(8) + (r.W/2-t.Space(8))*k
 				var ring ui.Path
 				ring.Circle(cx, cy, rad)
-				p.StrokePath(&ring, 1.5, t.Accent.Alpha(0.6*(1-k)))
+				p.StrokePath(&ring, 1.5, s.Palette.Accent.Alpha(0.6*(1-k)))
 			}
 		}))
-		rings.Children(func() { avatar(c, caller, 16) })
-		ui.Text(c, caller).FontSize(t.Rem(1.05)).Bold()
+		rings.Children(func() { avatar(caller, 16) })
+		// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(caller).Style(s.FontSize(t.Rem(1.05)), s.FontWeight(s.Bold))
 		status := o.Calling
 		switch {
 		case *accepted:
@@ -56,16 +62,20 @@ func IncomingCall(c *ui.Context, caller string, accepted, declined *bool, o Inco
 		case *declined:
 			status = o.Declined
 		}
-		kit.Muted(c, status).FontSize(t.Rem(0.8)).ContentTransition(ui.ContentTransition{})
-		ui.Row(c).Gap(t.Space(12)).Padding(t.Space(3), 0, 0, 0).Children(func() {
-			decline := roundAction(c, o.Decline, "phone-off", t.Danger, t.AccentText).Disabled(done)
-			accept := roundAction(c, o.Accept, "phone", t.Success, t.AccentText).Disabled(done)
+		kit.Muted(status).FontSize(t.Rem(0.8)).ContentTransition(ui.ContentTransition{})
+		// TODO(mygo 1.0): .Gap(t.Space(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Gap(t.Space(12)), s.Padding(t.Space(3), 0, 0, 0)).Children(func() {
+			decline := roundAction(o.Decline, "phone-off", s.Palette.Danger, s.Palette.AccentText).Disabled(done)
+			accept := roundAction(o.Accept, "phone", s.Palette.Success, s.Palette.AccentText).Disabled(done)
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if accept.Clicked() && !done {
 				*accepted = true
 				root.SetChanged()
 				sound.Play(sound.Notify)
 				kit.Log("IncomingCall", "accepted")
 			}
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if decline.Clicked() && !done {
 				*declined = true
 				root.SetChanged()

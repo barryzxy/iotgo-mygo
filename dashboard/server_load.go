@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,8 @@ import (
 type ServerLoadOptions struct{ Title, CPU, Memory, Host string }
 
 // ServerLoad shows CPU and memory bars that warm with load.
-func ServerLoad(c *ui.Context, cpu, memory float64, o ServerLoadOptions) ui.Element {
+func ServerLoad(cpu, memory float64, o ServerLoadOptions) ui.Element {
+	c := ui.Current()
 	if cpu < 0 || cpu > 100 || memory < 0 || memory > 100 || !finite(cpu) || !finite(memory) {
 		panic("dashboard: ServerLoad needs CPU and memory in [0,100]")
 	}
@@ -20,40 +22,47 @@ func ServerLoad(c *ui.Context, cpu, memory float64, o ServerLoadOptions) ui.Elem
 	def(&o.CPU, "CPU")
 	def(&o.Memory, "Memory")
 	t := c.Theme()
-	heat := func(v float64) ui.Color {
+	heat := func(v float64) s.Color {
 		switch {
 		case v >= 90:
-			return t.Danger
+			return s.Palette.Danger
 		case v >= 70:
-			return t.Warning
+			return s.Palette.Warning
 		}
-		return t.Accent
+		return s.Palette.Accent
 	}
-	root := card(c)
+	root := card()
 	root.Children(func() {
-		kit.CardHead(c, "server", o.Title, func() {
+		kit.CardHead("server", o.Title, func() {
 			if o.Host != "" {
-				kit.Chip(c, o.Host, t.TextMuted)
+				kit.Chip(o.Host, s.Palette.TextMuted)
 			}
 		})
-		list := ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetCard.Pad(c))
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetCard.Pad()))
 		list.Children(func() {
 			for i, row := range []struct {
 				name, glyph string
 				value       float64
 			}{{o.CPU, "cpu", cpu}, {o.Memory, "memory-stick", memory}} {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
 				ink := heat(row.value)
-				line := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center)
-				kit.Stagger(c, list, line, i).Children(func() {
-					tile(c, row.glyph, ink)
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(1.5)).Children(func() {
-						ui.Row(c).FillWidth().Gap(t.Space(2)).Children(func() {
-							ui.Text(c, row.name).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
-							kit.Numeric(c, fmt.Sprintf("%.0f%%", row.value)).Bold().FontSize(t.Rem(0.85)).TextColor(ink).Shrink(0).
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				line := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center))
+				kit.Stagger(list, line, i).Children(func() {
+					tile(row.glyph, ink)
+					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1.5))).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(row.name).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+							kit.Numeric(fmt.Sprintf("%.0f%%", row.value)).Bold().FontSize(t.Rem(0.85)).TextColor(ink).Shrink(0).
 								ContentTransition(ui.ContentTransition{Numeric: true})
 						})
-						progress(c, row.value/100, ink)
+						progress(row.value/100, ink)
 					})
 				})
 			}

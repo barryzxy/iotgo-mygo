@@ -5,6 +5,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,13 +22,14 @@ type NumberTickerOptions struct {
 var count = []ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: 1, Ease: ui.EaseOut}}
 
 // NumberTicker counts to value with easing, from where it shows.
-func NumberTicker(c *ui.Context, value float64, o NumberTickerOptions) ui.Element {
+func NumberTicker(value float64, o NumberTickerOptions) ui.Element {
 	finite("NumberTicker", value)
 	finite("NumberTicker", o.From)
 	if o.Format == "" {
 		o.Format = "%.0f"
 	}
-	root := ui.Box(c)
+	root := ui.Box()
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	from := ui.Local(root, "from", func() float64 { return o.From })
 	to := ui.Local(root, "to", func() float64 { return value })
 	shown := ui.Local(root, "shown", func() float64 { return o.From })
@@ -35,15 +37,16 @@ func NumberTicker(c *ui.Context, value float64, o NumberTickerOptions) ui.Elemen
 		*from, *to = *shown, value
 	}
 	return root.Children(func() {
-		w := ui.Box(c.Key(*to))
+		w := ui.Box().Key(*to)
 		*shown = *to
 		if *from != *to {
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 			if k := w.Keyframes("crychic.count", count); k < 1 {
 				*shown = *from + (*to-*from)*float64(k)
 			}
 		}
 		w.Children(func() {
-			ui.Text(c, renderNumber(o.Format, *shown, o.Group)).FontFeatures("tnum").
+			ui.Text(renderNumber(o.Format, *shown, o.Group)).Style(style.FontFeatures("tnum")).
 				Label(renderNumber(o.Format, *to, o.Group))
 		})
 	})

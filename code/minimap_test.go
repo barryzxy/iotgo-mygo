@@ -21,8 +21,9 @@ func goLines(n int) string {
 func TestMinimap(t *testing.T) {
 	at, changed := 0, 0
 	src := goLines(200)
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Minimap(c, "Editor map", "go", src, 20, &at, MinimapOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Minimap("Editor map", "go", src, 20, &at, MinimapOptions{}).Changed() {
 			changed++
 		}
 	}), 300, 300)
@@ -42,8 +43,9 @@ func TestMinimap(t *testing.T) {
 		t.Errorf("at %d after a drag", at)
 	}
 	cues(t, before, sound.Tick)
-	keys := ui.NewTester(padded(func(c *ui.Context) {
-		if Minimap(c, "Keys", "go", src, 20, &at, MinimapOptions{}).Changed() {
+	keys := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Minimap("Keys", "go", src, 20, &at, MinimapOptions{}).Changed() {
 			changed++
 		}
 	}), 300, 300)
@@ -60,18 +62,18 @@ func TestMinimap(t *testing.T) {
 	}
 	panics(t, "window over lines", func() {
 		n := 0
-		render(func(c *ui.Context) { Minimap(c, "x", "go", goLines(10), 20, &n, MinimapOptions{}) })
+		render(func() { Minimap("x", "go", goLines(10), 20, &n, MinimapOptions{}) })
 	})
 	panics(t, "start out of range", func() {
 		n := 200
-		render(func(c *ui.Context) { Minimap(c, "x", "go", src, 20, &n, MinimapOptions{}) })
+		render(func() { Minimap("x", "go", src, 20, &n, MinimapOptions{}) })
 	})
 }
 
 func TestMinimapDrawsTokens(t *testing.T) {
 	at := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Minimap(c, "Tokens", "go", "func main() {\n\n\treturn\n}", 1, &at, MinimapOptions{Height: 160})
+	tt := ui.NewTester(padded(func() {
+		Minimap("Tokens", "go", "func main() {\n\n\treturn\n}", 1, &at, MinimapOptions{Height: 160})
 	}), 300, 300)
 	settles(t, tt, "tokens")
 	r := find(t, tt, "Tokens")
@@ -90,8 +92,8 @@ func TestMinimapDrawsTokens(t *testing.T) {
 
 func TestMinimapSlowDrag(t *testing.T) {
 	at := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Minimap(c, "Slow map", "go", goLines(10), 2, &at, MinimapOptions{Height: 160})
+	tt := ui.NewTester(padded(func() {
+		Minimap("Slow map", "go", goLines(10), 2, &at, MinimapOptions{Height: 160})
 	}), 300, 300)
 	settles(t, tt, "slow map")
 	r := find(t, tt, "Slow map")
@@ -111,8 +113,9 @@ func TestMinimapSlowDrag(t *testing.T) {
 
 func TestMinimapUnscrollable(t *testing.T) {
 	at, changed := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Minimap(c, "Whole file", "go", goLines(2), 2, &at, MinimapOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Minimap("Whole file", "go", goLines(2), 2, &at, MinimapOptions{}).Changed() {
 			changed++
 		}
 	}), 300, 300)
@@ -127,8 +130,8 @@ func TestMinimapUnscrollable(t *testing.T) {
 
 func TestMinimapPressMotion(t *testing.T) {
 	at := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Minimap(c, "Motion map", "go", goLines(20), 2, &at, MinimapOptions{})
+	tt := ui.NewTester(padded(func() {
+		Minimap("Motion map", "go", goLines(20), 2, &at, MinimapOptions{})
 	}), 300, 300)
 	settles(t, tt, "motion map")
 	r := find(t, tt, "Motion map")

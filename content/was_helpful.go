@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,8 @@ const (
 type WasHelpfulOptions struct{ Question, Yes, No, Thanks string }
 
 // WasHelpful asks yes or no about a page; cue Pop.
-func WasHelpful(c *ui.Context, vote *Helpful, o WasHelpfulOptions) ui.Element {
+func WasHelpful(vote *Helpful, o WasHelpfulOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Question, "Was this page helpful?")
 	def(&o.Yes, "Yes")
 	def(&o.No, "No")
@@ -32,40 +34,55 @@ func WasHelpful(c *ui.Context, vote *Helpful, o WasHelpfulOptions) ui.Element {
 		panic(fmt.Sprintf("content: WasHelpful %q needs a known vote", o.Question))
 	}
 	t := c.Theme()
-	root := card(c).Gap(t.Space(2)).Padding(theme.InsetCard.Pad(c)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad())).Role(ui.RoleGroup)
 	return root.Children(func() {
-		line := ui.Row(c).FillWidth().Wrap().Gap(t.Space(3)).AlignItems(ui.Center)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		line := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)), s.Align(s.Center))
 		seen := line.LayoutBounds().W
-		kit.Settle(c, line, []float32{seen}, func() []float32 { return []float32{line.LayoutBounds().W} })
+		kit.Settle(line, []float32{seen}, func() []float32 { return []float32{line.LayoutBounds().W} })
 		// Labels get the line less pill padding and icon.
 		room := t.Space(30)
 		if seen > 0 {
 			room = max(t.Space(6), seen-t.Space(10))
 		}
 		line.Children(func() {
-			ui.Text(c, o.Question).FontSize(t.Rem(0.88)).Bold().Grow(1).Basis(t.Space(40)).MinWidth(0).Wrap()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Basis(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(o.Question).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.Grow(1), s.Basis(t.Space(40)), s.MinWidth(0))
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key("answers")
-			ui.Row(c).Wrap().Gap(t.Space(2)).MinWidth(0).MaxWidth(max(seen, t.Space(30))).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .MaxWidth(max(seen, t.Space(30))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Wrap(true), s.Gap(t.Space(2)), s.MinWidth(0), s.MaxWidth(max(seen, t.Space(30)))).Children(func() {
 				for _, a := range [2]struct {
 					v          Helpful
 					text, mark string
 				}{{Helped, o.Yes, "thumbs-up"}, {NotHelped, o.No, "thumbs-down"}} {
 					on := *vote == a.v
-					ink := t.Success
+					ink := s.Palette.Success
 					if a.v == NotHelped {
-						ink = t.Danger
+						ink = s.Palette.Danger
 					}
-					b := kit.Press(ui.ButtonBase(c).Label(a.text).Checked(on).Padding(t.Space(1.5), t.Space(3)).Radius(999))
+					// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					b := kit.Press(ui.ButtonBase().Label(a.text).Checked(on).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999)))
 					b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.14), unit(on)), ui.Snappy))
 					b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(on)), ui.Snappy))
 					b.Children(func() {
-						ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 							c.Key(on)
-							mk := glyph(c, a.mark, 14).TextColor(t.TextMuted.Mix(ink, unit(on)))
+							// TODO(mygo 1.0): .TextColor(t.TextMuted.Mix(ink, unit(on))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							mk := glyph(a.mark, 14).Style(s.TextColor(t.TextMuted.Mix(ink, unit(on))))
 							if on {
-								kit.Arrive(mk, ui.Pose{Scale: 0.5, Rotate: -20, Fade: 1}, 0)
+								// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+								kit.Arrive(mk, s.Transform{Scale: 0.5, Rotate: -20}, 0)
 							}
-							ui.Text(c, a.text).FontSize(t.Rem(0.8)).Bold().TextColor(t.Text.Mix(ink, unit(on))).Shrink(0).MaxWidth(room).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .TextColor(t.Text.Mix(ink, unit(on))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .MaxWidth(room) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(a.text).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(ink, unit(on))), s.NoShrink(true), s.MaxWidth(room), s.SingleLine(true))
 						})
 					})
 					if b.Clicked() && !on {
@@ -79,7 +96,8 @@ func WasHelpful(c *ui.Context, vote *Helpful, o WasHelpfulOptions) ui.Element {
 		})
 		if *vote != Unrated {
 			c.Key("thanks")
-			kit.Arrive(kit.Muted(c, o.Thanks).FontSize(t.Rem(0.78)).FillWidth().Wrap(), ui.Pose{Y: t.Space(1), Fade: 1}, 0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(kit.Muted(o.Thanks).FontSize(t.Rem(0.78)).FillWidth().Wrap(), s.Transform{Y: t.Space(1)}, 0)
 		}
 	})
 }

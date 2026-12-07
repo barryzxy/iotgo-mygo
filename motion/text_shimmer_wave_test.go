@@ -8,8 +8,8 @@ import (
 )
 
 func TestTextShimmerWave(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		TextShimmer(c, "CRYCHIC", TextShimmerOptions{Variant: ShimmerWave})
+	tt := ui.NewTester(func() {
+		TextShimmer("CRYCHIC", TextShimmerOptions{Variant: ShimmerWave})
 	}, 300, 80)
 	tt.Frame()
 	before := append(tt.Image().Pix[:0:0], tt.Image().Pix...)
@@ -18,8 +18,8 @@ func TestTextShimmerWave(t *testing.T) {
 		t.Error("wave variant did not animate between frames")
 	}
 	// The band default must still move too (no regression on the original path).
-	band := ui.NewTester(func(c *ui.Context) {
-		TextShimmer(c, "CRYCHIC", TextShimmerOptions{})
+	band := ui.NewTester(func() {
+		TextShimmer("CRYCHIC", TextShimmerOptions{})
 	}, 300, 80)
 	band.Frame()
 	p0 := append(band.Image().Pix[:0:0], band.Image().Pix...)
@@ -30,8 +30,8 @@ func TestTextShimmerWave(t *testing.T) {
 }
 
 func TestTextShimmerWaveReduceMotion(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		TextShimmer(c, "CRYCHIC", TextShimmerOptions{Variant: ShimmerWave})
+	tt := ui.NewTester(func() {
+		TextShimmer("CRYCHIC", TextShimmerOptions{Variant: ShimmerWave})
 	}, 300, 80)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Frame()

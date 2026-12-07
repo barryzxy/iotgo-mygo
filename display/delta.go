@@ -4,20 +4,21 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Delta is a signed change colored up or down.
-func Delta(c *ui.Context, value float64) ui.Element {
+func Delta(value float64) ui.Element {
 	if !finite(value) {
 		panic("display: Delta value must be finite")
 	}
-	t := c.Theme()
-	color := t.TextMuted
+
+	color := s.Palette.TextMuted
 	if value > 0 {
-		color = t.Success
+		color = s.Palette.Success
 	} else if value < 0 {
-		color = t.Danger
+		color = s.Palette.Danger
 	}
-	return kit.Numeric(c, fmt.Sprintf("%+.1f", value)).TextColor(color)
+	return kit.Numeric(fmt.Sprintf("%+.1f", value)).TextColor(color)
 }

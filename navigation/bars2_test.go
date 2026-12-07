@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,11 +18,13 @@ func bare(t *testing.T, tt *ui.Tester, label string) bool {
 }
 
 func TestSkipLink(t *testing.T) {
+	// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
 	var h ui.Handle
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Fill().Children(func() {
-			SkipLink(c, "Skip to content", &h)
-			ui.Column(c).Focusable().Label("Main").Bind(&h).Padding(80).Children(func() { ui.Text(c, "Body") })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
+			SkipLink("Skip to content", &h)
+			// TODO(mygo 1.0): Bind is gone: keep the element with .Ref(&el)
+			ui.Column().Focusable().Label("Main").Bind(&h).Style(style.Padding(80)).Children(func() { ui.Text("Body") })
 		})
 	}, 400, 300)
 	settles(t, tt, "SkipLink")
@@ -40,12 +43,12 @@ func TestSkipLink(t *testing.T) {
 		t.Error("focus did not move to the content")
 	}
 	cues(t, before, sound.Tap)
-	panics(t, "no target", func() { render(func(c *ui.Context) { SkipLink(c, "Skip", nil) }) })
+	panics(t, "no target", func() { render(func() { SkipLink("Skip", nil) }) })
 }
 
 func TestPagerDots(t *testing.T) {
 	page := 0
-	tt := ui.NewTester(func(c *ui.Context) { PagerDots(c, "Slides", &page, 4, PagerDotsOptions{}) }, 300, 100)
+	tt := ui.NewTester(func() { PagerDots("Slides", &page, 4, PagerDotsOptions{}) }, 300, 100)
 	before := baseline()
 	click(t, tt, "Page 3")
 	if page != 2 || !tt.FramePending() {
@@ -60,13 +63,14 @@ func TestPagerDots(t *testing.T) {
 		t.Errorf("Right gave page %d", page)
 	}
 	cues(t, before, sound.Tick, sound.Tick)
-	panics(t, "one page", func() { render(func(c *ui.Context) { p := 0; PagerDots(c, "x", &p, 1, PagerDotsOptions{}) }) })
+	panics(t, "one page", func() { render(func() { p := 0; PagerDots("x", &p, 1, PagerDotsOptions{}) }) })
 }
 
 func TestPageIndicator(t *testing.T) {
 	page, changed := 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if PageIndicator(c, "Results", &page, 10, PageIndicatorOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if PageIndicator("Results", &page, 10, PageIndicatorOptions{}).Changed() {
 			changed++
 		}
 	}, 300, 100)
@@ -82,24 +86,26 @@ func TestPageIndicator(t *testing.T) {
 		t.Errorf("page %d, changed %d", page, changed)
 	}
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick)
-	panics(t, "page past the end", func() { render(func(c *ui.Context) { p := 10; PageIndicator(c, "x", &p, 10, PageIndicatorOptions{}) }) })
+	panics(t, "page past the end", func() { render(func() { p := 10; PageIndicator("x", &p, 10, PageIndicatorOptions{}) }) })
 }
 
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // scrolled builds a tall scroll tracked by st beside extra.
 func scrolled(st *ui.ScrollState, extra func(c *ui.Context)) func(c *ui.Context) {
-	return func(c *ui.Context) {
-		ui.Column(c).Fill().Children(func() {
-			extra(c)
-			ui.Scroll(c).Height(200).TrackScroll(st).Label("Feed").Children(func() { ui.Box(c).Height(2000).Width(200) })
+	return func() {
+		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
+			extra()
+			ui.ScrollView().Style(style.Height(200)).TrackScroll(st).Label("Feed").Children(func() { ui.Box().Style(style.Height(2000), style.Width(200)) })
 		})
 	}
 }
 
 func TestToTop(t *testing.T) {
+	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 	var st ui.ScrollState
 	ups := 0
-	tt := ui.NewTester(scrolled(&st, func(c *ui.Context) {
-		if _, up := ToTop(c, "Back to top", &st, ToTopOptions{}); up.Clicked() {
+	tt := ui.NewTester(scrolled(&st, func() {
+		if _, up := ToTop("Back to top", &st, ToTopOptions{}); up.Clicked() {
 			ups++
 		}
 	}), 300, 300)
@@ -124,8 +130,10 @@ func TestToTop(t *testing.T) {
 
 func TestSectionSwitch(t *testing.T) {
 	active, changed := 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if SectionSwitch(c, "Views", []string{"Day", "Week"}, &active, func(i int) { ui.Text(c, fmt.Sprint("Section ", i)) }).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if SectionSwitch("Views", []string{"Day", "Week"}, &active, func(i int) { ui.Text(fmt.Sprint("Section ", i)) }).Changed() {
 			changed++
 		}
 	}, 400, 200)
@@ -139,13 +147,13 @@ func TestSectionSwitch(t *testing.T) {
 		t.Errorf("sections %q", tt.Texts())
 	}
 	cues(t, before, sound.Select)
-	panics(t, "no sections", func() { render(func(c *ui.Context) { a := 0; SectionSwitch(c, "x", []string{"A"}, &a, nil) }) })
+	panics(t, "no sections", func() { render(func() { a := 0; SectionSwitch("x", []string{"A"}, &a, nil) }) })
 }
 
 func TestWizardNav(t *testing.T) {
 	step, changed, done := 0, 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		root, finish := WizardNav(c, "Setup", &step, 3, WizardNavOptions{})
+	tt := ui.NewTester(func() {
+		root, finish := WizardNav("Setup", &step, 3, WizardNavOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -169,10 +177,11 @@ func TestWizardNav(t *testing.T) {
 }
 
 func TestFloatingNav(t *testing.T) {
+	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 	var st ui.ScrollState
 	active := 0
-	tt := ui.NewTester(scrolled(&st, func(c *ui.Context) {
-		FloatingNav(c, "Sections", []string{"Intro", "Docs"}, &active, &st, FloatingNavOptions{})
+	tt := ui.NewTester(scrolled(&st, func() {
+		FloatingNav("Sections", []string{"Intro", "Docs"}, &active, &st, FloatingNavOptions{})
 	}), 400, 300)
 	settles(t, tt, "FloatingNav")
 	if tt.HasText("Docs") {
@@ -196,8 +205,9 @@ func TestFloatingNav(t *testing.T) {
 func TestStepperNav(t *testing.T) {
 	current, changed := 0, 0
 	steps := []Step{{"Plan", "Pick a plan"}, {"Pay", "Add a card"}, {"Ship", ""}}
-	tt := ui.NewTester(func(c *ui.Context) {
-		if StepperNav(c, "Order", steps, &current).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if StepperNav("Order", steps, &current).Changed() {
 			changed++
 		}
 	}, 400, 400)
@@ -210,12 +220,12 @@ func TestStepperNav(t *testing.T) {
 		t.Errorf("current %d, changed %d, filling %v", current, changed, tt.FramePending())
 	}
 	cues(t, before, sound.Select)
-	panics(t, "one step", func() { render(func(c *ui.Context) { s := 0; StepperNav(c, "x", steps[:1], &s) }) })
+	panics(t, "one step", func() { render(func() { s := 0; StepperNav("x", steps[:1], &s) }) })
 }
 
 func TestTabBarBadges(t *testing.T) {
 	active, counts := 0, []int{3, 12}
-	tt := ui.NewTester(func(c *ui.Context) { TabBarBadges(c, "Inbox", []string{"All", "Mentions"}, counts, &active) }, 400, 100)
+	tt := ui.NewTester(func() { TabBarBadges("Inbox", []string{"All", "Mentions"}, counts, &active) }, 400, 100)
 	settles(t, tt, "TabBarBadges")
 	before := baseline()
 	click(t, tt, "Mentions")
@@ -229,5 +239,5 @@ func TestTabBarBadges(t *testing.T) {
 		t.Error("the count did not roll")
 	}
 	cues(t, before, sound.Select)
-	panics(t, "short counts", func() { render(func(c *ui.Context) { a := 0; TabBarBadges(c, "x", []string{"A", "B"}, []int{1}, &a) }) })
+	panics(t, "short counts", func() { render(func() { a := 0; TabBarBadges("x", []string{"A", "B"}, []int{1}, &a) }) })
 }

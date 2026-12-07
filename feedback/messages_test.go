@@ -5,31 +5,33 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestAlertAndFriends(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Gap(8).Children(func() {
-			Alert(c, ToneWarning, "Disk almost full", "Free some space.")
-			InlineMessage(c, ToneSuccess, "Saved")
-			Notice(c, "inbox", "All caught up", "No new mail.")
-			Callout(c, ToneInfo, "Tip", func() { ui.Text(c, "Press K to search.") })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Gap(8)).Children(func() {
+			Alert(ToneWarning, "Disk almost full", "Free some space.")
+			InlineMessage(ToneSuccess, "Saved")
+			Notice("inbox", "All caught up", "No new mail.")
+			Callout(ToneInfo, "Tip", func() { ui.Text("Press K to search.") })
 		})
 	}, 500, 500)
 	for _, s := range []string{"Disk almost full", "Free some space.", "Saved", "All caught up", "Tip", "Press K to search."} {
 		find(t, tt, s)
 	}
 	settles(t, tt, "arrivals")
-	panics(t, "unknown tone", func() { render(func(c *ui.Context) { Alert(c, Tone(9), "x", "") }) })
-	panics(t, "empty alert", func() { render(func(c *ui.Context) { Alert(c, ToneInfo, "", "") }) })
-	panics(t, "nil callout", func() { render(func(c *ui.Context) { Callout(c, ToneInfo, "x", nil) }) })
+	panics(t, "unknown tone", func() { render(func() { Alert(Tone(9), "x", "") }) })
+	panics(t, "empty alert", func() { render(func() { Alert(ToneInfo, "", "") }) })
+	panics(t, "nil callout", func() { render(func() { Callout(ToneInfo, "x", nil) }) })
 }
 
 func TestDismissibleAlert(t *testing.T) {
 	open, changes := true, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if DismissibleAlert(c, ToneDanger, "Payment failed", "Card declined.", &open, DismissibleAlertOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if DismissibleAlert(ToneDanger, "Payment failed", "Card declined.", &open, DismissibleAlertOptions{}).Changed() {
 			changes++
 		}
 	}, 400, 200)
@@ -48,8 +50,8 @@ func TestDismissibleAlert(t *testing.T) {
 
 func TestBanner(t *testing.T) {
 	open, acts := true, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		_, act := Banner(c, "A new version is out.", "Update", &open, BannerOptions{Close: "Hide"})
+	tt := ui.NewTester(func() {
+		_, act := Banner("A new version is out.", "Update", &open, BannerOptions{Close: "Hide"})
 		if act.Clicked() {
 			acts++
 		}
@@ -67,12 +69,13 @@ func TestBanner(t *testing.T) {
 
 func TestToaster(t *testing.T) {
 	acted := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if ui.Button(c, "Add").Clicked() {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
+		ui.Button("Add").OnClick(func() {
 			c.AddToast(ui.Toast{ID: "up", Title: "Uploaded", Description: "report.pdf", Type: "success", Timeout: -1,
 				Action: "Open", OnAction: func() { acted++ }})
-		}
-		Toaster(c, ToasterOptions{})
+		})
+		Toaster(ToasterOptions{})
 	}, 600, 400)
 	before := baseline()
 	click(t, tt, "Add")
@@ -93,24 +96,26 @@ func TestToaster(t *testing.T) {
 	cues(t, before, sound.Notify, sound.Tap, sound.Notify, sound.Close)
 	panics(t, "unknown type", func() {
 		added := false
-		ui.NewTester(func(c *ui.Context) {
+		ui.NewTester(func() {
+			c := ui.Current()
 			if !added {
 				added = true
 				c.AddToast(ui.Toast{Title: "x", Type: "odd"})
 			}
-			Toaster(c, ToasterOptions{})
+			Toaster(ToasterOptions{})
 		}, 200, 200).Frame()
 	})
 }
 
 func TestToasterEscapeAndFirstBuild(t *testing.T) {
 	added := false
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		if !added {
 			added = true
 			c.AddToast(ui.Toast{ID: "a", Title: "Hello", Timeout: -1, Action: "Go"})
 		}
-		Toaster(c, ToasterOptions{})
+		Toaster(ToasterOptions{})
 	}, 500, 300)
 	tt.Frame()
 	if !tt.FramePending() {
@@ -130,7 +135,8 @@ func TestToasterEscapeAndFirstBuild(t *testing.T) {
 func TestToasterHiddenToasts(t *testing.T) {
 	var add []string
 	closeID := ""
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		for _, id := range add {
 			c.AddToast(ui.Toast{ID: id, Title: "Toast " + id, Timeout: -1})
 		}
@@ -139,7 +145,7 @@ func TestToasterHiddenToasts(t *testing.T) {
 			c.CloseToast(closeID)
 			closeID = ""
 		}
-		Toaster(c, ToasterOptions{})
+		Toaster(ToasterOptions{})
 	}, 600, 500)
 	before := baseline()
 	add = []string{"A", "B", "C"}
@@ -165,8 +171,8 @@ func TestToasterHiddenToasts(t *testing.T) {
 
 func TestToastCard(t *testing.T) {
 	acts, closes := 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		_, act, dismiss := ToastCard(c, ToneInfo, "Invite sent", "To ada@example.com", ToastCardOptions{Action: "Copy link"})
+	tt := ui.NewTester(func() {
+		_, act, dismiss := ToastCard(ToneInfo, "Invite sent", "To ada@example.com", ToastCardOptions{Action: "Copy link"})
 		if act.Clicked() {
 			acts++
 		}
@@ -187,11 +193,12 @@ func TestToastCard(t *testing.T) {
 func TestSnackbarInk(t *testing.T) {
 	open := true
 	var th ui.Theme
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		th = *c.Theme()
 		th.Inverse = th.Accent
 		c.SetTheme(&th)
-		Snackbar(c, "MMMM", "", &open)
+		Snackbar("MMMM", "", &open)
 	}, 400, 200)
 	tt.Advance(time.Second)
 	r := find(t, tt, "MMMM")
@@ -209,7 +216,7 @@ func TestSnackbarInk(t *testing.T) {
 
 func TestSnackbar(t *testing.T) {
 	open := false
-	tt := ui.NewTester(func(c *ui.Context) { Snackbar(c, "Message archived", "Undo", &open) }, 500, 200)
+	tt := ui.NewTester(func() { Snackbar("Message archived", "Undo", &open) }, 500, 200)
 	before := baseline()
 	open = true
 	tt.Frame()

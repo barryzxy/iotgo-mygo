@@ -5,6 +5,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,27 +18,33 @@ type ToastCardOptions struct {
 }
 
 // toastFace styles a toast card's surface.
-func toastFace(c *ui.Context, e ui.Element) ui.Element {
+func toastFace(e ui.Element) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return e.Row().AlignItems(ui.Start).Gap(t.Space(3)).Width(t.Space(90)).Padding(theme.InsetCard.Pad(c)).Radius(t.Radius+2).
-		Background(t.Background).Border(1, t.Border).Shadow(0, 6, 20, 0, kit.Shade(0.18))
+	return e.Row().AlignItems(s.Start).Gap(t.Space(3)).Width(t.Space(90)).Padding(theme.InsetCard.Pad()).Radius(t.Radius+2).
+		Background(s.Palette.Background).Border(1, s.Palette.Border).Shadow(0, 6, 20, 0, kit.Shade(0.18))
 }
 
 // toastBody is a toast's icon, title and description.
-func toastBody(c *ui.Context, tone Tone, title, body string) {
+func toastBody(tone Tone, title, body string) {
+	c := ui.Current()
 	t := c.Theme()
 	col, glyph := look(t, tone)
-	ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(col).Margin(t.Space(0.5), 0, 0, 0)
-	ui.Column(c).Grow(1).Gap(t.Space(1)).Children(func() {
-		ui.Text(c, title).Bold()
+	// TODO(mygo 1.0): .TextColor(col) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Margin(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(col), s.Margin(t.Space(0.5), 0, 0, 0))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Column().Style(s.Grow(1), s.Gap(t.Space(1))).Children(func() {
+		ui.Text(title).Style(s.FontWeight(s.Bold))
 		if body != "" {
-			kit.Muted(c, body)
+			kit.Muted(body)
 		}
 	})
 }
 
 // ToastCard is one toast: icon, title, body, action and close.
-func ToastCard(c *ui.Context, tone Tone, title, body string, o ToastCardOptions) (root, act, dismiss ui.Element) {
+func ToastCard(tone Tone, title, body string, o ToastCardOptions) (root, act, dismiss ui.Element) {
+	c := ui.Current()
 	if title == "" {
 		panic("feedback: ToastCard needs a title")
 	}
@@ -45,17 +52,19 @@ func ToastCard(c *ui.Context, tone Tone, title, body string, o ToastCardOptions)
 		o.Close = "Close"
 	}
 	t := c.Theme()
-	root = toastFace(c, ui.Row(c)).Role(ui.RoleStatus).Label(title)
-	kit.Arrive(root, ui.Pose{X: t.Space(6), Fade: 1}, 0)
+	root = toastFace(ui.Row()).Role(ui.RoleStatus).Label(title)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{X: t.Space(6)}, 0)
 	root.Children(func() {
-		toastBody(c, tone, title, body)
-		ui.Column(c).Gap(t.Space(2)).AlignItems(ui.End).Children(func() {
-			dismiss = closer(c, o.Close)
+		toastBody(tone, title, body)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Gap(t.Space(2)), s.Align(s.End)).Children(func() {
+			dismiss = closer(o.Close)
 			if kit.Clicked(dismiss, sound.Close) {
 				kit.Log("ToastCard", "closed")
 			}
 			if o.Action != "" {
-				act = button(c, o.Action, false)
+				act = button(o.Action, false)
 				if kit.Clicked(act, sound.Tap) {
 					kit.Log("ToastCard", "action")
 				}

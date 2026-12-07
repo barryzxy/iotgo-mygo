@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,29 +13,34 @@ import (
 type HashtagOptions struct{ Posts string }
 
 // Hashtag opens a tag chip with count; cue Tap.
-func Hashtag(c *ui.Context, tag string, count int, opened *bool, o HashtagOptions) ui.Element {
+func Hashtag(tag string, count int, opened *bool, o HashtagOptions) ui.Element {
+	c := ui.Current()
 	if tag == "" || count < 0 || opened == nil {
 		panic(fmt.Sprintf("social: Hashtag %q needs a count and state", tag))
 	}
 	def(&o.Posts, "%s posts")
 	t := c.Theme()
-	root := ui.Row(c).FillWidth()
+	root := ui.Row().Style(s.Width(s.Fill))
 	room := root.LayoutBounds().W
-	kit.Settle(c, root, []float32{room}, func() []float32 { return []float32{root.LayoutBounds().W} })
+	kit.Settle(root, []float32{room}, func() []float32 { return []float32{root.LayoutBounds().W} })
 	// The count takes two fifths at most.
 	counted := room * 0.4
 	named := max(0, room-counted-t.Space(14))
 	root.Children(func() {
-		chip := kit.Press(ui.ButtonBase(c).Label(tag).Row().Gap(t.Space(2)).AlignItems(ui.Center).
-			Padding(t.Space(1), t.Space(3), t.Space(1), t.Space(1)).Radius(999).Checked(*opened))
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		chip := kit.Press(ui.ButtonBase().Label(tag).Style(s.Direction(s.Horizontal), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(3), t.Space(1), t.Space(1)), s.Radius(999)).Checked(*opened))
 		hover := unit(chip.Hovered())
-		chip.Background(chip.AnimateColor("bg", t.Accent.Alpha(0.08).Mix(t.Accent.Alpha(0.16), max(hover, unit(*opened))), ui.Snappy))
-		kit.Arrive(chip, ui.Pose{Scale: 0.9, Fade: 1}, 0).Children(func() {
-			ui.Box(c).Size(t.Space(6), t.Space(6)).Shrink(0).Center().Radius(999).Background(t.Accent).TextColor(t.AccentText).Children(func() {
-				glyph(c, "hash", 14)
+		chip.Background(chip.AnimateColor("bg", s.Palette.Accent.Alpha(0.08).Mix(s.Palette.Accent.Alpha(0.16), max(hover, unit(*opened))), ui.Snappy))
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(chip, s.Transform{Scale: 0.9}, 0).Children(func() {
+			ui.Box().Size(t.Space(6), t.Space(6)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText)).Children(func() {
+				glyph("hash", 14)
 			})
-			ui.Text(c, tag).FontSize(t.Rem(0.85)).Bold().TextColor(t.Accent).Shrink(0).MaxWidth(named).SingleLine()
-			kit.Numeric(c, fmt.Sprintf(o.Posts, number(c, count))).FontSize(t.Rem(0.78)).TextColor(t.TextMuted).Shrink(0).
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .MaxWidth(named) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(tag).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent), s.NoShrink(true), s.MaxWidth(named), s.SingleLine(true))
+			kit.Numeric(fmt.Sprintf(o.Posts, number(count))).FontSize(t.Rem(0.78)).TextColor(s.Palette.TextMuted).Shrink(0).
 				MaxWidth(counted).SingleLine()
 		})
 		if chip.Clicked() {

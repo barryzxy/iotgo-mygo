@@ -5,6 +5,6 @@ import (
 )
 
 // Segmented is Segments under MyGo's native name; both stay in sync.
-func Segmented(c *ui.Context, label string, labels []string, selected *int) ui.Element {
-	return Segments(c, label, labels, selected)
+func Segmented(label string, labels []string, selected *int) ui.Element {
+	return Segments(label, labels, selected)
 }

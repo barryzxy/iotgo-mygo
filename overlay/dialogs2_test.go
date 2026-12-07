@@ -6,14 +6,16 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestShortcutSheet(t *testing.T) {
 	groups := []ShortcutGroup{{"Edit", []Shortcut{{"Copy", []string{"Ctrl", "C"}}}}, {"View", []Shortcut{{"Zoom in", []string{"Ctrl", "+"}}}}}
 	open, changed := false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if ShortcutSheet(c, "Shortcuts", groups, &open, ShortcutSheetOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ShortcutSheet("Shortcuts", groups, &open, ShortcutSheetOptions{}).Changed() {
 			changed++
 		}
 	}, 700, 500)
@@ -30,17 +32,19 @@ func TestShortcutSheet(t *testing.T) {
 	}
 	cues(t, before, sound.Open, sound.Close)
 	panics(t, "no keys", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			o := true
-			ShortcutSheet(c, "x", []ShortcutGroup{{"A", []Shortcut{{"Copy", nil}}}}, &o, ShortcutSheetOptions{})
+			ShortcutSheet("x", []ShortcutGroup{{"A", []Shortcut{{"Copy", nil}}}}, &o, ShortcutSheetOptions{})
 		})
 	})
 }
 
 func TestStepDialog(t *testing.T) {
 	step, open, changed := 0, true, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if StepDialog(c, "Checkout", []string{"Name", "Plan", "Pay"}, &step, &open, func(i int) { ui.Text(c, fmt.Sprint("Page ", i)) },
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if StepDialog("Checkout", []string{"Name", "Plan", "Pay"}, &step, &open, func(i int) { ui.Text(fmt.Sprint("Page ", i)) },
 			StepDialogOptions{Count: "Paso %d de %d"}).Changed() {
 			changed++
 		}
@@ -67,8 +71,8 @@ func TestStepDialog(t *testing.T) {
 
 func TestRenameDialog(t *testing.T) {
 	name, open, changed := "report.pdf", false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if root, _ := RenameDialog(c, "Rename file", &name, &open, RenameDialogOptions{}); root.Changed() {
+	tt := ui.NewTester(func() {
+		if root, _ := RenameDialog("Rename file", &name, &open, RenameDialogOptions{}); root.Changed() {
 			changed++
 		}
 	}, 600, 400)
@@ -92,8 +96,8 @@ func TestRenameDialog(t *testing.T) {
 func TestSessionTimeout(t *testing.T) {
 	deadline, open, stays, changed := time.Now().Add(5*time.Second), true, 0, 0
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		root, stay, _ := SessionTimeout(c, deadline, &open, SessionTimeoutOptions{})
+	tt := ui.NewTester(func() {
+		root, stay, _ := SessionTimeout(deadline, &open, SessionTimeoutOptions{})
 		if stay.Clicked() {
 			stays++
 		}
@@ -120,15 +124,15 @@ func TestSessionTimeout(t *testing.T) {
 		t.Errorf("expiry: open %v, changed %d", open, changed)
 	}
 	panics(t, "no deadline", func() {
-		render(func(c *ui.Context) { o := true; SessionTimeout(c, time.Time{}, &o, SessionTimeoutOptions{}) })
+		render(func() { o := true; SessionTimeout(time.Time{}, &o, SessionTimeoutOptions{}) })
 	})
 }
 
 func TestFeedbackWidget(t *testing.T) {
 	text, open, sent := "", false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).FillWidth().FillHeight().Justify(ui.End).Padding(16).Children(func() {
-			if _, send := FeedbackWidget(c, &text, &open, FeedbackWidgetOptions{}); send.Clicked() {
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Justify(s.End), s.Padding(16)).Children(func() {
+			if _, send := FeedbackWidget(&text, &open, FeedbackWidgetOptions{}); send.Clicked() {
 				sent++
 			}
 		})
@@ -155,12 +159,12 @@ func TestFeedbackWidget(t *testing.T) {
 func TestAskReportsCloses(t *testing.T) {
 	for _, rename := range []bool{false, true} {
 		value, open, changed := "report.pdf", false, 0
-		tt := ui.NewTester(func(c *ui.Context) {
+		tt := ui.NewTester(func() {
 			var root ui.Element
 			if rename {
-				root, _ = RenameDialog(c, "Rename file", &value, &open, RenameDialogOptions{})
+				root, _ = RenameDialog("Rename file", &value, &open, RenameDialogOptions{})
 			} else {
-				root, _ = PromptDialog(c, "Rename file", &value, &open, PromptDialogOptions{})
+				root, _ = PromptDialog("Rename file", &value, &open, PromptDialogOptions{})
 			}
 			if root.Changed() {
 				changed++

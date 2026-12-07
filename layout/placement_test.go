@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,12 +18,13 @@ func TestDock(t *testing.T) {
 			open := true
 			clicked := 0
 			var bounds ui.Rect
-			tt := ui.NewTester(func(c *ui.Context) {
-				ui.Box(c).Size(400, 200).Children(func() {
-					if ui.Button(c, "Canvas").Fill().Clicked() {
+			tt := ui.NewTester(func() {
+				ui.Box().Size(400, 200).Children(func() {
+					// TODO(mygo 1.0): this handler changes clicked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					ui.Button("Canvas").Style(s.Width(s.Fill), s.Height(s.Fill)).OnClick(func() {
 						clicked++
-					}
-					bounds = Dock(c, tc.side, open, func() { ui.Text(c, "Inspector") }).LayoutBounds()
+					})
+					bounds = Dock(tc.side, open, func() { ui.Text("Inspector") }).LayoutBounds()
 				})
 			}, 400, 200)
 			tt.Frame()
@@ -62,9 +64,11 @@ func TestRail(t *testing.T) {
 	active, changed := 0, 0
 	pad := float32(0)
 	items := []RailItem{{Icon: "house", Label: "Home"}, {Icon: "search", Label: "Search"}}
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		pad = c.Theme().Space(2)
-		if Rail(c, items, &active).Changed() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Rail(items, &active).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -82,11 +86,11 @@ func TestRail(t *testing.T) {
 }
 
 func TestTiles(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(20).Children(func() {
-			Tiles(c, 80, []func(){
-				func() { ui.Text(c, "One") },
-				func() { ui.Text(c, "Two") },
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(20)).Children(func() {
+			Tiles(80, []func(){
+				func() { ui.Text("One") },
+				func() { ui.Text("Two") },
 			})
 		})
 	}, 300, 200)
@@ -99,8 +103,8 @@ func TestTiles(t *testing.T) {
 }
 
 func TestShowcase(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Showcase(c, func() { ui.Text(c, "Featured") })
+	tt := ui.NewTester(func() {
+		Showcase(func() { ui.Text("Featured") })
 	}, 300, 200)
 	settles(t, tt, "Showcase")
 	r := find(t, tt, "Featured")
@@ -111,8 +115,8 @@ func TestShowcase(t *testing.T) {
 
 func TestRatio(t *testing.T) {
 	weights := []float32{1, 3}
-	tt := ui.NewTester(func(c *ui.Context) {
-		Ratio(c, weights, []func(){func() { ui.Text(c, "A") }, func() { ui.Text(c, "B") }})
+	tt := ui.NewTester(func() {
+		Ratio(weights, []func(){func() { ui.Text("A") }, func() { ui.Text("B") }})
 	}, 400, 200)
 	before := find(t, tt, "B").X
 	weights = []float32{3, 1}
@@ -125,9 +129,9 @@ func TestRatio(t *testing.T) {
 
 func TestResponsive(t *testing.T) {
 	width := float32(500)
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Box(c).Width(width).Children(func() {
-			Responsive(c, 400, []func(){func() { ui.Text(c, "A") }, func() { ui.Text(c, "B") }})
+	tt := ui.NewTester(func() {
+		ui.Box().Style(s.Width(width)).Children(func() {
+			Responsive(400, []func(){func() { ui.Text("A") }, func() { ui.Text("B") }})
 		})
 	}, 600, 300)
 	tt.Advance(time2s)
@@ -146,12 +150,22 @@ func TestResponsive(t *testing.T) {
 
 func TestBreakpoint(t *testing.T) {
 	var th ui.Theme
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		th = *c.Theme()
-		Breakpoint(c,
-			func() { ui.Box(c).Label("Compact").Size(100, 100).Background(th.Accent) },
-			func() { ui.Box(c).Label("Regular").Size(100, 100).Background(th.Danger) },
-			func() { ui.Box(c).Label("Wide").Size(100, 100).Background(th.Success) },
+		Breakpoint(
+			func() {
+				// TODO(mygo 1.0): .Background(th.Accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Label("Compact").Size(100, 100).Style(s.Background(th.Accent))
+			},
+			func() {
+				// TODO(mygo 1.0): .Background(th.Danger) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Label("Regular").Size(100, 100).Style(s.Background(th.Danger))
+			},
+			func() {
+				// TODO(mygo 1.0): .Background(th.Success) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Label("Wide").Size(100, 100).Style(s.Background(th.Success))
+			},
 		)
 	}, 500, 200)
 	tt.Advance(time2s)
@@ -184,10 +198,14 @@ func TestBreakpoint(t *testing.T) {
 
 func TestStage(t *testing.T) {
 	var th ui.Theme
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		th = *c.Theme()
-		ui.Box(c).Size(400, 300).Children(func() {
-			Stage(c, 200, 100, func() { ui.Box(c).Fill().Background(th.Accent) })
+		ui.Box().Size(400, 300).Children(func() {
+			Stage(200, 100, func() {
+				// TODO(mygo 1.0): .Background(th.Accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Background(th.Accent))
+			})
 		})
 	}, 400, 300)
 	settles(t, tt, "Stage scale")
@@ -198,9 +216,9 @@ func TestStage(t *testing.T) {
 }
 
 func TestCorner(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Box(c).Size(300, 200).Children(func() {
-			Corner(c, CornerTopRight, func() { ui.Text(c, "Badge") })
+	tt := ui.NewTester(func() {
+		ui.Box().Size(300, 200).Children(func() {
+			Corner(CornerTopRight, func() { ui.Text("Badge") })
 		})
 	}, 300, 200)
 	settles(t, tt, "Corner pop")
@@ -212,9 +230,9 @@ func TestCorner(t *testing.T) {
 
 func TestFloat(t *testing.T) {
 	x, y := float32(40), float32(30)
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Box(c).Size(300, 200).Children(func() {
-			Float(c, x, y, func() { ui.Text(c, "Pin") })
+	tt := ui.NewTester(func() {
+		ui.Box().Size(300, 200).Children(func() {
+			Float(x, y, func() { ui.Text("Pin") })
 		})
 	}, 300, 200)
 	r := find(t, tt, "Pin")

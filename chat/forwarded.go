@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,20 +14,24 @@ type ForwardedOptions struct {
 }
 
 // Forwarded is a "forwarded from" header in a bubble.
-func Forwarded(c *ui.Context, from string, m Message, o ForwardedOptions) ui.Element {
+func Forwarded(from string, m Message, o ForwardedOptions) ui.Element {
+	c := ui.Current()
 	if from == "" {
 		panic("chat: Forwarded needs a source")
 	}
 	messages("Forwarded", []Message{m})
 	def(&o.From, "Forwarded from %s")
 	t := c.Theme()
-	root := shell(c, m.Mine)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := shell(m.Mine)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
-		ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Opacity(0.75).Children(func() {
-			ui.Icon(c, icon.Must("forward")).Size(theme.IconSizePx, theme.IconSizePx)
-			ui.Text(c, sprintf(o.From, from)).Italic().FontSize(t.Rem(0.75)).SingleLine()
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.Opacity(0.75)).Children(func() {
+			ui.Icon(icon.Must("forward")).Size(theme.IconSizePx, theme.IconSizePx)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(sprintf(o.From, from)).Style(s.Italic(true), s.FontSize(t.Rem(0.75)), s.SingleLine(true))
 		})
-		ui.Text(c, m.Text).Wrap()
+		ui.Text(m.Text)
 	})
 }

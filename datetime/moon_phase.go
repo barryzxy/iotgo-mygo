@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,8 @@ const synodic = 29.530588853
 var newMoon = time.Date(2000, 1, 6, 18, 14, 0, 0, time.UTC)
 
 // MoonPhase draws the moon as lit on day.
-func MoonPhase(c *ui.Context, day time.Time, o MoonPhaseOptions) ui.Element {
+func MoonPhase(day time.Time, o MoonPhaseOptions) ui.Element {
+	c := ui.Current()
 	if day.IsZero() {
 		panic("datetime: MoonPhase needs a day")
 	}
@@ -33,14 +35,16 @@ func MoonPhase(c *ui.Context, day time.Time, o MoonPhaseOptions) ui.Element {
 	cycles := day.Sub(newMoon).Hours() / 24 / synodic
 	name := o.Names[int((cycles-math.Floor(cycles))*8+0.5)%8]
 	size := t.Space(16)
-	root := ui.Box(c).Size(size, size).Shrink(0).Role(ui.RoleImage).Label(name).Tooltip(name)
+	root := ui.Box().Size(size, size).Style(s.NoShrink(true)).Role(ui.RoleImage).Label(name).Tooltip(name)
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	shown := float64(root.AnimateTo("cycles", float32(cycles), ui.Smooth))
-	return kit.Arrive(root, ui.Pose{Scale: 0.8, Fade: 1}, 0).Draw(func(p *ui.Painter, r ui.Rect) {
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(root, s.Transform{Scale: 0.8}, 0).Draw(func(p *ui.Painter, r ui.Rect) {
 		f := shown - math.Floor(shown)
 		cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/2-1
 		var disc ui.Path
-		p.FillPath(disc.Circle(cx, cy, rad), t.Surface)
-		p.StrokePath(&disc, 1, t.Border)
+		p.FillPath(disc.Circle(cx, cy, rad), s.Palette.Surface)
+		p.StrokePath(&disc, 1, s.Palette.Border)
 		side, k := float32(1), float32(math.Cos(2*math.Pi*f))
 		if f > 0.5 {
 			side = -1
@@ -60,6 +64,6 @@ func MoonPhase(c *ui.Context, day time.Time, o MoonPhaseOptions) ui.Element {
 			a := math.Pi * float64(i) / n
 			lit.LineTo(cx+side*k*rad*float32(math.Sin(a)), cy-rad*float32(math.Cos(a)))
 		}
-		p.FillPath(lit.Close(), t.Warning)
+		p.FillPath(lit.Close(), s.Palette.Warning)
 	})
 }

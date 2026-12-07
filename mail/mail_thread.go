@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/layout"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type ThreadMessage struct {
 }
 
 // MailThread toggles collapsed messages; the last starts open; cue Toggle.
-func MailThread(c *ui.Context, messages []ThreadMessage, open *map[string]bool) ui.Element {
+func MailThread(messages []ThreadMessage, open *map[string]bool) ui.Element {
+	c := ui.Current()
 	if len(messages) == 0 || open == nil || *open == nil {
 		panic("mail: MailThread needs messages and state")
 	}
@@ -28,26 +30,32 @@ func MailThread(c *ui.Context, messages []ThreadMessage, open *map[string]bool) 
 	}
 	unique("MailThread", ids)
 	t := c.Theme()
-	root := card(c)
+	root := card()
 	root.Children(func() {
 		for i, m := range messages {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(m.ID)
 			expanded, set := (*open)[m.ID]
 			if !set && i == len(messages)-1 {
 				expanded = true
 			}
-			item := ui.Column(c).FillWidth()
+			item := ui.Column().Style(s.Width(s.Fill))
 			if i < len(messages)-1 {
-				item.BorderWidth(0, 0, 1, 0).BorderColor(t.Border)
+				// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
+				item.BorderWidth(0, 0, 1, 0).BorderColor(s.Palette.Border)
 			}
-			kit.Stagger(c, root, item, i).Children(func() {
-				header := kit.Press(ui.ButtonBase(c).Label(m.Sender).FillWidth().AlignItems(ui.Stretch).Padding(t.Space(2.5), t.Space(3)).Checked(expanded))
+			kit.Stagger(root, item, i).Children(func() {
+				// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				header := kit.Press(ui.ButtonBase().Label(m.Sender).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(2.5), t.Space(3))).Checked(expanded))
 				header.Background(header.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(header.Hovered())), ui.Snappy))
 				header.Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-						avatar(c, m.Sender, 8)
-						ui.Text(c, m.Sender).FontSize(t.Rem(0.85)).Bold().Grow(1).MinWidth(0).SingleLine()
-						kit.Muted(c, m.Time).FontSize(t.Rem(0.72)).Shrink(0)
+					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
+						avatar(m.Sender, 8)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(m.Sender).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+						kit.Muted(m.Time).FontSize(t.Rem(0.72)).Shrink(0)
 					})
 				})
 				if header.Clicked() {
@@ -56,8 +64,10 @@ func MailThread(c *ui.Context, messages []ThreadMessage, open *map[string]bool) 
 					sound.Play(sound.Toggle)
 					kit.Log("MailThread", "toggled", "index", i, "open", (*open)[m.ID])
 				}
-				layout.Collapse(c, expanded, func() {
-					ui.Text(c, m.Body).FontSize(t.Rem(0.85)).Wrap().FillWidth().Padding(0, t.Space(3), t.Space(3), t.Space(13.5))
+				layout.Collapse(expanded, func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(m.Body).Style(s.FontSize(t.Rem(0.85)), s.Width(s.Fill), s.Padding(0, t.Space(3), t.Space(3), t.Space(13.5)))
 				})
 			})
 		}

@@ -10,8 +10,8 @@ import (
 // TestMagnetRangeFalloff checks the pull decays to nothing past Range, so a
 // far pointer leaves the content at rest instead of dragging it.
 func TestMagnetRangeFalloff(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Magnet(c, func() { dot(c) }, MagnetOptions{Range: 60, Intensity: 0.9})
+	tt := ui.NewTester(padded(func() {
+		Magnet(func() { dot() }, MagnetOptions{Range: 60, Intensity: 0.9})
 	}), 400, 400)
 	r := find(t, tt, "dot")
 
@@ -39,6 +39,6 @@ func TestMagnetNilContent(t *testing.T) {
 			t.Error("nil content did not panic")
 		}
 	}()
-	tt := ui.NewTester(func(c *ui.Context) { Magnet(c, nil, MagnetOptions{}) }, 100, 100)
+	tt := ui.NewTester(func() { Magnet(nil, MagnetOptions{}) }, 100, 100)
 	tt.Frame()
 }

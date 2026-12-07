@@ -6,18 +6,21 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/feedback"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestCalloutPopover(t *testing.T) {
 	th := ui.LightTheme()
 	open, changed := false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		a := ui.ButtonBase(c).Label("Tip").Size(80, 32)
-		if a.Clicked() {
+	tt := ui.NewTester(func() {
+		a := ui.ButtonBase().Label("Tip").Size(80, 32)
+		// TODO(mygo 1.0): this handler changes open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		a.OnClick(func() {
 			open = !open
-		}
-		if CalloutPopover(c, a, &open, feedback.ToneDanger, "Careful", "This cannot be undone.").Changed() {
+		})
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if CalloutPopover(a, &open, feedback.ToneDanger, "Careful", "This cannot be undone.").Changed() {
 			changed++
 		}
 	}, 500, 400)
@@ -41,13 +44,13 @@ func TestCalloutPopover(t *testing.T) {
 	}
 	cues(t, before, sound.Open)
 	panics(t, "tone 9", func() {
-		render(func(c *ui.Context) { o := true; CalloutPopover(c, ui.Box(c), &o, 9, "x", "") })
+		render(func() { o := true; CalloutPopover(ui.Box(), &o, 9, "x", "") })
 	})
 }
 
 func TestInfoPopover(t *testing.T) {
 	open := false
-	tt := ui.NewTester(func(c *ui.Context) { InfoPopover(c, "About tax", "Prices include VAT.", &open) }, 500, 400)
+	tt := ui.NewTester(func() { InfoPopover("About tax", "Prices include VAT.", &open) }, 500, 400)
 	before := baseline()
 	click(t, tt, "About tax")
 	if !open || !tt.HasText("Prices include VAT.") {
@@ -63,12 +66,13 @@ func TestInfoPopover(t *testing.T) {
 
 func TestConfirmPopover(t *testing.T) {
 	open, yes := false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		a := ui.ButtonBase(c).Label("Delete file").Size(120, 32)
-		if a.Clicked() {
+	tt := ui.NewTester(func() {
+		a := ui.ButtonBase().Label("Delete file").Size(120, 32)
+		// TODO(mygo 1.0): this handler changes open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		a.OnClick(func() {
 			open = !open
-		}
-		if _, y := ConfirmPopover(c, a, &open, ConfirmPopoverOptions{Question: "Delete it?"}); y.Clicked() {
+		})
+		if _, y := ConfirmPopover(a, &open, ConfirmPopoverOptions{Question: "Delete it?"}); y.Clicked() {
 			yes++
 		}
 	}, 500, 400)
@@ -93,8 +97,8 @@ func TestConfirmPopover(t *testing.T) {
 
 func TestSelectMenu(t *testing.T) {
 	chosen, open := -1, false
-	tt := ui.NewTester(func(c *ui.Context) {
-		SelectMenu(c, "Color", []string{"Red", "Green", "Blue"}, &chosen, &open, SelectMenuOptions{})
+	tt := ui.NewTester(func() {
+		SelectMenu("Color", []string{"Red", "Green", "Blue"}, &chosen, &open, SelectMenuOptions{})
 	}, 500, 400)
 	if !tt.HasText("Select") {
 		t.Fatalf("placeholder %q", tt.Texts())
@@ -117,13 +121,15 @@ func TestSelectMenu(t *testing.T) {
 
 func TestMentionMenu(t *testing.T) {
 	text, chosen, open := "", -1, false
-	tt := ui.NewTester(func(c *ui.Context) {
-		field := ui.TextInput(c, &text).Label("Message").Width(300)
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep text in a *ui.Signal and pass it
+		field := ui.TextInput(&text).Label("Message").Style(s.Width(300))
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if field.Changed() && strings.HasSuffix(text, "@") {
 			open = true
 		}
 		q := text[strings.LastIndex(text, "@")+1:]
-		MentionMenu(c, "People", field, q, []string{"Ada", "Adam", "Bob"}, &chosen, &open, MentionMenuOptions{})
+		MentionMenu("People", field, q, []string{"Ada", "Adam", "Bob"}, &chosen, &open, MentionMenuOptions{})
 	}, 500, 400)
 	click(t, tt, "Message")
 	tt.Type("hi @")
@@ -156,12 +162,14 @@ func TestMentionMenu(t *testing.T) {
 func TestSlashMenu(t *testing.T) {
 	text, chosen, open := "", -1, false
 	commands := []MenuItem{{"Heading", "heading", "", "", false}, {"Image", "image", "", "", false}, {"Table", "table", "", "", false}}
-	tt := ui.NewTester(func(c *ui.Context) {
-		field := ui.TextInput(c, &text).Label("Note").Width(300)
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep text in a *ui.Signal and pass it
+		field := ui.TextInput(&text).Label("Note").Style(s.Width(300))
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if field.Changed() && strings.HasPrefix(text, "/") {
 			open = true
 		}
-		SlashMenu(c, "Blocks", field, strings.TrimPrefix(text, "/"), commands, &chosen, &open, SlashMenuOptions{})
+		SlashMenu("Blocks", field, strings.TrimPrefix(text, "/"), commands, &chosen, &open, SlashMenuOptions{})
 	}, 500, 400)
 	click(t, tt, "Note")
 	tt.Type("/ta")

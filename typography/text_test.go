@@ -22,7 +22,7 @@ func TestTextTransitions(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			text := "first"
-			tt := ui.NewTester(func(c *ui.Context) { tc.build(c, text) }, 300, 200)
+			tt := ui.NewTester(func() { tc.build(text) }, 300, 200)
 			text = "second"
 			tt.Frame()
 			settles(t, tt, tc.name)
@@ -34,10 +34,10 @@ func TestTextTransitions(t *testing.T) {
 }
 
 func TestHeading(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Children(func() {
-			Heading(c, "Highest", 1)
-			Heading(c, "Lowest", 6)
+	tt := ui.NewTester(func() {
+		ui.Column().Children(func() {
+			Heading("Highest", 1)
+			Heading("Lowest", 6)
 		})
 	}, 300, 200)
 	settles(t, tt, "Heading")
@@ -45,7 +45,7 @@ func TestHeading(t *testing.T) {
 		t.Error("heading levels did not change size")
 	}
 	for _, level := range []int{0, 7} {
-		panics(t, "Heading level", func() { ui.Render(func(c *ui.Context) { Heading(c, "Bad", level) }, 10, 10, 1) })
+		panics(t, "Heading level", func() { ui.Render(func() { Heading("Bad", level) }, 10, 10, 1) })
 	}
 }
 
@@ -60,7 +60,7 @@ func TestTextArrivals(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			tt := ui.NewTester(func(c *ui.Context) { tc.build(c, "Words") }, 300, 200)
+			tt := ui.NewTester(func() { tc.build("Words") }, 300, 200)
 			settles(t, tt, tc.name)
 			find(t, tt, "Words")
 		})
@@ -69,8 +69,8 @@ func TestTextArrivals(t *testing.T) {
 
 func TestLabel(t *testing.T) {
 	text := "Email"
-	tt := ui.NewTester(func(c *ui.Context) {
-		Label(c, text, LabelOptions{Required: true})
+	tt := ui.NewTester(func() {
+		Label(text, LabelOptions{Required: true})
 	}, 300, 200)
 	settles(t, tt, "Label mark")
 	if !tt.HasText("*") {

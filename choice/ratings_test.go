@@ -5,15 +5,17 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestKnob(t *testing.T) {
 	v, changes := 50.0, 0
 	var r ui.Rect
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(20).Children(func() {
-			k := Knob(c, "Gain", &v, 0, 100, KnobOptions{Step: 5})
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Padding(20)).Children(func() {
+			k := Knob("Gain", &v, 0, 100, KnobOptions{Step: 5})
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if k.Changed() {
 				changes++
 			}
@@ -49,9 +51,9 @@ func TestKnob(t *testing.T) {
 func TestStarRating(t *testing.T) {
 	v := 0
 	var r ui.Rect
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(20).Children(func() {
-			r = StarRating(c, "Rating", &v, StarRatingOptions{}).LayoutBounds()
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Padding(20)).Children(func() {
+			r = StarRating("Rating", &v, StarRatingOptions{}).LayoutBounds()
 		})
 	}, 300, 120)
 	tt.Frame()
@@ -72,7 +74,7 @@ func TestStarRating(t *testing.T) {
 
 func TestEmojiRating(t *testing.T) {
 	v := 0
-	tt := ui.NewTester(func(c *ui.Context) { EmojiRating(c, "Mood", &v, EmojiRatingOptions{}) }, 300, 120)
+	tt := ui.NewTester(func() { EmojiRating("Mood", &v, EmojiRatingOptions{}) }, 300, 120)
 	before := baseline()
 	click(t, tt, "Good")
 	if v != 4 {
@@ -88,7 +90,7 @@ func TestEmojiRating(t *testing.T) {
 
 func TestNPS(t *testing.T) {
 	score := -1
-	tt := ui.NewTester(func(c *ui.Context) { NPS(c, "Recommend", &score, NPSOptions{High: "Surely"}) }, 500, 120)
+	tt := ui.NewTester(func() { NPS("Recommend", &score, NPSOptions{High: "Surely"}) }, 500, 120)
 	find(t, tt, "Not likely")
 	find(t, tt, "Surely")
 	before := baseline()
@@ -100,13 +102,13 @@ func TestNPS(t *testing.T) {
 	settles(t, tt, "NPS cell")
 	panics(t, "score 11", func() {
 		s := 11
-		ui.Render(func(c *ui.Context) { NPS(c, "x", &s, NPSOptions{}) }, 50, 50, 1)
+		ui.Render(func() { NPS("x", &s, NPSOptions{}) }, 50, 50, 1)
 	})
 }
 
 func TestLikert(t *testing.T) {
 	v := -1
-	tt := ui.NewTester(func(c *ui.Context) { Likert(c, "The docs are clear.", &v, LikertOptions{}) }, 600, 160)
+	tt := ui.NewTester(func() { Likert("The docs are clear.", &v, LikertOptions{}) }, 600, 160)
 	before := baseline()
 	click(t, tt, "Agree")
 	if v != 3 {
@@ -118,7 +120,7 @@ func TestLikert(t *testing.T) {
 
 func TestThumbs(t *testing.T) {
 	v := 0
-	tt := ui.NewTester(func(c *ui.Context) { Thumbs(c, "Answer", &v, ThumbsOptions{}) }, 200, 80)
+	tt := ui.NewTester(func() { Thumbs("Answer", &v, ThumbsOptions{}) }, 200, 80)
 	before := baseline()
 	click(t, tt, "Helpful")
 	if v != 1 {
@@ -135,8 +137,8 @@ func TestThumbs(t *testing.T) {
 
 func TestNumberStepper(t *testing.T) {
 	v := 0.8
-	tt := ui.NewTester(func(c *ui.Context) {
-		Stepper(c, "Opacity", &v, 0, 1, 0.1, StepperOptions{Format: "%.1f"})
+	tt := ui.NewTester(func() {
+		Stepper("Opacity", &v, 0, 1, 0.1, StepperOptions{Format: "%.1f"})
 	}, 240, 80)
 	before := baseline()
 	click(t, tt, "Increase Opacity")
@@ -158,12 +160,14 @@ func TestWheel(t *testing.T) {
 	spacing := float32(4)
 	months := []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun"}
 	var r ui.Rect
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		th := *c.Theme()
 		th.Spacing = spacing
 		c.SetTheme(&th)
-		ui.Column(c).Padding(20).Children(func() {
-			w := Wheel(c, "Month", months, &sel)
+		ui.Column().Style(style.Padding(20)).Children(func() {
+			w := Wheel("Month", months, &sel)
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if w.Changed() {
 				changes++
 			}

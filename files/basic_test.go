@@ -14,8 +14,9 @@ import (
 func TestFileList(t *testing.T) {
 	list := sampleFiles()
 	selected, sort, changed := -1, SortName, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if FileList(c, "Files", list, &selected, &sort, FileListOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if FileList("Files", list, &selected, &sort, FileListOptions{}).Changed() {
 			changed++
 		}
 	}), 600, 300)
@@ -40,7 +41,7 @@ func TestFileList(t *testing.T) {
 func TestFileGrid(t *testing.T) {
 	list := sampleFiles()
 	selected := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) { FileGrid(c, "Grid", list, &selected, FileGridOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { FileGrid("Grid", list, &selected, FileGridOptions{}) }), 500, 300)
 	settles(t, tt)
 	beforeImage := bytes.Clone(tt.Image().Pix)
 	selected = 1
@@ -62,7 +63,7 @@ func TestFileIcon(t *testing.T) {
 		t.Error("wrong extension icons")
 	}
 	name := "main.go"
-	tt := ui.NewTester(padded(func(c *ui.Context) { FileIcon(c, name, FileIconOptions{}) }), 100, 100)
+	tt := ui.NewTester(padded(func() { FileIcon(name, FileIconOptions{}) }), 100, 100)
 	settles(t, tt)
 	if !tt.HasText("GO") {
 		t.Errorf("texts %q", tt.Texts())
@@ -76,20 +77,20 @@ func TestFileIcon(t *testing.T) {
 }
 
 func renderFileIcon(name string) {
-	ui.Render(func(c *ui.Context) { FileIcon(c, name, FileIconOptions{}) }, 100, 100, 1)
+	ui.Render(func() { FileIcon(name, FileIconOptions{}) }, 100, 100, 1)
 }
 
 func TestDropzone(t *testing.T) {
 	paths := []string{}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Dropzone(c, "Upload", &paths, DropzoneOptions{}) }), 500, 250)
+	tt := ui.NewTester(padded(func() { Dropzone("Upload", &paths, DropzoneOptions{}) }), 500, 250)
 	settles(t, tt)
 	if !tt.HasText("Drop files here") {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	before := baseline()
 	called := false
-	ui.Render(func(c *ui.Context) {
-		root := ui.Box(c)
+	ui.Render(func() {
+		root := ui.Box()
 		if !called {
 			appendDrop(root, &paths, []string{"/tmp/a", "/tmp/b"})
 			called = true
@@ -103,7 +104,7 @@ func TestDropzone(t *testing.T) {
 
 func TestUploadList(t *testing.T) {
 	uploads := []UploadItem{{Name: "a.txt", Size: 1000, Progress: 0.4}, {Name: "b.go", Size: 2000, Progress: 0.8}, {Name: "c.md", Size: 10, Progress: 1}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { UploadList(c, "Uploads", &uploads, UploadListOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { UploadList("Uploads", &uploads, UploadListOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("40%") || !tt.HasText("400 B") || !tt.HasText("Done c.md") || tt.HasText("Cancel c.md") {
 		t.Errorf("texts %q", tt.Texts())

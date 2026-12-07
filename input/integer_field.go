@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type IntegerFieldOptions struct {
 }
 
 // IntegerField types a whole number and nudges it by step.
-func IntegerField(c *ui.Context, label string, value *int, o IntegerFieldOptions) ui.Element {
+func IntegerField(label string, value *int, o IntegerFieldOptions) ui.Element {
+	c := ui.Current()
 	if value == nil {
 		panic("input: IntegerField needs a value")
 	}
@@ -30,24 +32,29 @@ func IntegerField(c *ui.Context, label string, value *int, o IntegerFieldOptions
 		o.Step = 1
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	text := ui.Local(root, "text", func() string { return strconv.Itoa(*value) })
 	return root.Children(func() {
-		ui.Text(c, label).FontWeight(500)
-		field, typed := numberBase(c), ui.Element{}
+		ui.Text(label).Style(s.FontWeight(500))
+		field, typed := numberBase(), ui.Element{}
 		stepped := false
 		field.Children(func() {
-			decrease := ui.ButtonBase(c).Label("Decrease " + label).Padding(t.Space(2)).TextColor(t.TextMuted)
-			kit.Press(decrease).Children(func() { ui.Text(c, "−") })
-			typed = ui.TextInputBase(c, text).Grow(1).Label(label)
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			decrease := ui.ButtonBase().Label("Decrease "+label).Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))
+			kit.Press(decrease).Children(func() { ui.Text("−") })
+			typed = ui.TextInputBase(text).Style(s.Grow(1)).Label(label)
 			if changed(root, typed) {
 				if n, err := strconv.Atoi(*text); err == nil && n >= o.Min && n <= o.Max {
 					*value = n
 				}
 			}
-			increase := ui.ButtonBase(c).Label("Increase " + label).Padding(t.Space(2)).TextColor(t.TextMuted)
-			kit.Press(increase).Children(func() { ui.Text(c, "+") })
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			increase := ui.ButtonBase().Label("Increase "+label).Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))
+			kit.Press(increase).Children(func() { ui.Text("+") })
 			step := 0
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … }) (left as it is: the if has an init, an else, or leaves the function)
 			if decrease.Clicked() {
 				step = -o.Step
 			} else if increase.Clicked() {
@@ -68,17 +75,21 @@ func IntegerField(c *ui.Context, label string, value *int, o IntegerFieldOptions
 		if stepped || !hot {
 			*text = strconv.Itoa(*value)
 		}
-		border := t.Border
+		border := s.Palette.Border
 		if o.Error != "" {
-			border = t.Danger
+			border = s.Palette.Danger
 		} else if hot {
-			border = t.Accent
+			border = s.Palette.Accent
 		}
+		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
 		field.FillWidth().Border(1, border)
 		if o.Error != "" {
-			kit.Arrive(ui.Text(c, o.Error).TextColor(t.Danger).FontSize(t.Rem(0.85)), ui.Pose{Fade: 1}, 0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(ui.Text(o.Error).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
 		} else if o.Help != "" {
-			kit.Muted(c, o.Help).FontSize(t.Rem(0.85))
+			kit.Muted(o.Help).FontSize(t.Rem(0.85))
 		}
 	})
 }

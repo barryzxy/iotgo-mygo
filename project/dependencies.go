@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type Link struct {
 type DependenciesOptions struct{ Title, BlockedBy, Blocks, None, Open, Clear string }
 
 // Dependencies shows blocked-by and blocks links; cue Open.
-func Dependencies(c *ui.Context, blockedBy, blocks []Link, opened *string, o DependenciesOptions) ui.Element {
+func Dependencies(blockedBy, blocks []Link, opened *string, o DependenciesOptions) ui.Element {
+	c := ui.Current()
 	if opened == nil {
 		panic("project: Dependencies needs opened state")
 	}
@@ -45,51 +47,65 @@ func Dependencies(c *ui.Context, blockedBy, blocks []Link, opened *string, o Dep
 		}
 	}
 	t := c.Theme()
-	root := card(c)
+	root := card()
 	root.Children(func() {
-		kit.CardHead(c, "git-branch", o.Title, func() {
+		kit.CardHead("git-branch", o.Title, func() {
 			if open > 0 {
-				kit.Chip(c, fmt.Sprintf(o.Open, open), t.Danger)
+				kit.Chip(fmt.Sprintf(o.Open, open), s.Palette.Danger)
 			} else {
-				kit.Chip(c, o.Clear, t.Success)
+				kit.Chip(o.Clear, s.Palette.Success)
 			}
 		})
-		body := ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(2.5), t.Space(2), t.Space(3), t.Space(2))
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		body := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(2.5), t.Space(2), t.Space(3), t.Space(2)))
 		body.Children(func() {
 			groups := []struct {
 				name, glyph string
-				ink         ui.Color
+				ink         s.Color
 				links       []Link
-			}{{o.BlockedBy, "octagon-x", t.Danger, blockedBy}, {o.Blocks, "arrow-right", t.Accent, blocks}}
+			}{{o.BlockedBy, "octagon-x", s.Palette.Danger, blockedBy}, {o.Blocks, "arrow-right", s.Palette.Accent, blocks}}
 			for g, group := range groups {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(g)
-				ui.Column(c).FillWidth().Gap(t.Space(0.5)).Children(func() {
-					ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(0, t.Space(1)).TextColor(group.ink).Children(func() {
-						glyph(c, group.glyph, 14)
-						ui.Text(c, group.name).FontSize(t.Rem(0.75)).Bold().Shrink(0)
-						kit.Muted(c, fmt.Sprint(len(group.links))).FontSize(t.Rem(0.7))
+				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(group.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(0, t.Space(1)), s.TextColor(group.ink)).Children(func() {
+						glyph(group.glyph, 14)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(group.name).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true))
+						kit.Muted(fmt.Sprint(len(group.links))).FontSize(t.Rem(0.7))
 					})
 					if len(group.links) == 0 {
-						kit.Muted(c, o.None).FontSize(t.Rem(0.8)).Padding(t.Space(1), t.Space(1))
+						kit.Muted(o.None).FontSize(t.Rem(0.8)).Padding(t.Space(1), t.Space(1))
 					}
-					list := ui.Column(c).FillWidth()
+					list := ui.Column().Style(s.Width(s.Fill))
 					list.Children(func() {
 						for i, link := range group.links {
 							c.Key(link.Key)
-							b := kit.Press(ui.ButtonBase(c).Label(link.Key).Role(ui.RoleLink).FillWidth().AlignItems(ui.Stretch).
-								Padding(t.Space(1.5), t.Space(1)).Radius(t.Radius))
+							// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							b := kit.Press(ui.ButtonBase().Label(link.Key).Role(ui.RoleLink).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.5), t.Space(1)), s.Radius(t.Radius)))
 							b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
 							nudge := b.AnimateTo("nudge", t.Space(0.75)*unit(b.Hovered()), ui.Snappy)
-							kit.Stagger(c, list, b, i).Children(func() {
-								ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
+							kit.Stagger(list, b, i).Children(func() {
+								// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 									name, ink := statusLook(t, link.Status)
-									glyph(c, name, 14).TextColor(ink)
-									kit.Muted(c, link.Key).FontSize(t.Rem(0.7)).Bold().Shrink(0)
-									text := ui.Text(c, link.Title).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).SingleLine()
+									// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+									glyph(name, 14).Style(s.TextColor(ink))
+									kit.Muted(link.Key).FontSize(t.Rem(0.7)).Bold().Shrink(0)
+									// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+									text := ui.Text(link.Title).Style(s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 									if link.Status == Done {
-										text.Strikethrough().TextColor(t.TextMuted)
+										// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+										// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
+										text.Strikethrough().TextColor(s.Palette.TextMuted)
 									}
-									glyph(c, "chevron-right", 14).TextColor(t.TextMuted).Translate(nudge, 0)
+									// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+									glyph("chevron-right", 14).Style(s.TextColor(s.Palette.TextMuted)).Translate(nudge, 0)
 								})
 							})
 							if b.Clicked() {

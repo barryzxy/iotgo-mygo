@@ -8,10 +8,10 @@ import (
 
 func TestTransitionPanel(t *testing.T) {
 	active := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		TransitionPanel(c, active, []func(){
-			func() { ui.Text(c, "one").Label("one") },
-			func() { ui.Text(c, "two").Label("two") },
+	tt := ui.NewTester(func() {
+		TransitionPanel(active, []func(){
+			func() { ui.Text("one").Label("one") },
+			func() { ui.Text("two").Label("two") },
 		}, TransitionPanelOptions{})
 	}, 200, 100)
 	if _, ok := tt.Find("one"); !ok {
@@ -29,6 +29,6 @@ func TestTransitionPanel(t *testing.T) {
 	if _, ok := tt.Find("one"); ok {
 		t.Error("old panel still mounted")
 	}
-	panics(t, "no panels", func() { render(func(c *ui.Context) { TransitionPanel(c, 0, nil, TransitionPanelOptions{}) }) })
-	panics(t, "nil panel", func() { render(func(c *ui.Context) { TransitionPanel(c, 0, []func(){nil}, TransitionPanelOptions{}) }) })
+	panics(t, "no panels", func() { render(func() { TransitionPanel(0, nil, TransitionPanelOptions{}) }) })
+	panics(t, "nil panel", func() { render(func() { TransitionPanel(0, []func(){nil}, TransitionPanelOptions{}) }) })
 }

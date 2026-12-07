@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type RecentFilesOptions struct {
 }
 
 // RecentFiles lists files by when they were opened; cue Tap.
-func RecentFiles(c *ui.Context, label string, list []FileItem, opened *int, o RecentFilesOptions) ui.Element {
+func RecentFiles(label string, list []FileItem, opened *int, o RecentFilesOptions) ui.Element {
+	c := ui.Current()
 	validFiles("RecentFiles", label, list)
 	if opened == nil || *opened < -1 || *opened >= len(list) {
 		panic(fmt.Sprintf("files: RecentFiles %q needs an open index or -1", label))
@@ -26,31 +28,37 @@ func RecentFiles(c *ui.Context, label string, list []FileItem, opened *int, o Re
 		o.FormatDate = func(t time.Time) string { return t.Format("Jan 2, 15:04") }
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(0.5)).FocusGroup(ui.Vertical).Role(ui.RoleList).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical).Role(ui.RoleList).Label(label)
 	root.Children(func() {
 		seen := map[string]int{}
 		for i, f := range list {
 			key := fmt.Sprintf("%q %q", f.Path, f.Name)
 			seen[key]++
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(fmt.Sprint(key, seen[key]))
 			on := i == *opened
-			row := kit.Press(ui.ButtonBase(c).Label(f.Name).FillWidth().AlignItems(ui.Stretch).Padding(t.Space(1.5), t.Space(2)).
-				Radius(t.Radius).Checked(on))
-			kit.Stagger(c, root, row, i)
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := kit.Press(ui.ButtonBase().Label(f.Name).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(on))
+			kit.Stagger(root, row, i)
 			hover := row.AnimateTo("hover", unit(row.Hovered()), ui.Snappy)
-			row.Background(row.AnimateColor("bg", t.SurfaceHover.Alpha(unit(row.Hovered())).Mix(t.Accent.Alpha(0.12), unit(on)), ui.Snappy))
+			row.Background(row.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(row.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
 			row.Children(func() {
-				ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-					fileTile(c, f, t.Space(8))
-					ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-						ui.Text(c, f.Name).FontSize(t.Rem(0.85)).FillWidth().SingleLine()
+				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
+					fileTile(f, t.Space(8))
+					ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(f.Name).Style(s.FontSize(t.Rem(0.85)), s.Width(s.Fill), s.SingleLine(true))
 						if f.Path != "" {
-							kit.Muted(c, f.Path).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+							kit.Muted(f.Path).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
 						}
 					})
-					kit.Muted(c, o.FormatDate(f.Modified)).FontSize(t.Rem(0.75)).Shrink(0)
-					arrow := ui.Icon(c, icon.Must("arrow-up-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.TextMuted)
-					arrow.Opacity(hover).Translate(t.Space(1)*(1-hover), 0)
+					kit.Muted(o.FormatDate(f.Modified)).FontSize(t.Rem(0.75)).Shrink(0)
+					arrow := ui.Icon(icon.Must("arrow-up-right")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true), s.TextColor(s.Palette.TextMuted))
+					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+					// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+					arrow.Style(ui.LiveOpacity(hover)).Translate(t.Space(1)*(1-hover), 0)
 				})
 			})
 			if row.Clicked() {

@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,8 @@ type ErrorGroup struct {
 type ErrorsOptions struct{ Title, Label, Event, Events, User, Users, Resolved, Empty string }
 
 // Errors lists grouped errors with counts; cue Select.
-func Errors(c *ui.Context, groups []ErrorGroup, selected *string, o ErrorsOptions) ui.Element {
+func Errors(groups []ErrorGroup, selected *string, o ErrorsOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Errors")
 	if selected == nil {
 		panic(fmt.Sprintf("devtools: Errors %q needs a selection", o.Title))
@@ -57,52 +59,62 @@ func Errors(c *ui.Context, groups []ErrorGroup, selected *string, o ErrorsOption
 	t := c.Theme()
 	plural := func(n int64, one, many string) string {
 		if n == 1 {
-			return fmt.Sprintf(one, number(c, n))
+			return fmt.Sprintf(one, number(n))
 		}
-		return fmt.Sprintf(many, number(c, n))
+		return fmt.Sprintf(many, number(n))
 	}
-	root := card(c).Role(ui.RoleList)
+	root := card().Role(ui.RoleList)
 	root.Children(func() {
-		kit.CardHead(c, "bug", o.Title, func() { kit.Chip(c, plural(total, o.Event, o.Events), t.Danger) })
-		list := ui.Column(c).FillWidth().Gap(t.Space(0.5)).Padding(t.Space(1.5))
+		kit.CardHead("bug", o.Title, func() { kit.Chip(plural(total, o.Event, o.Events), s.Palette.Danger) })
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5)))
 		list.Children(func() {
 			if len(groups) == 0 {
-				empty(c, "shield-check", o.Empty)
+				empty("shield-check", o.Empty)
 			}
 			for i, g := range groups {
 				on := *selected == g.ID
-				ink, mark := t.Danger, "bug"
+				ink, mark := s.Palette.Danger, "bug"
 				if g.Resolved {
-					ink, mark = t.Success, "circle-check"
+					ink, mark = s.Palette.Success, "circle-check"
 				}
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(g.ID)
-				b := kit.Press(ui.ButtonBase(c).Label(fmt.Sprintf(o.Label, g.Type, g.Message)).FillWidth().Padding(t.Space(2)).
-					Radius(t.Radius).Checked(on))
-				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent.Alpha(0.08), unit(on)), ui.Snappy))
-				kit.Stagger(c, list, b, i).Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-						tile(c, mark, ink, t.Space(8))
-						ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-							ui.Text(c, g.Type).Font("monospace").FontSize(t.Rem(0.78)).Bold().TextColor(ink).FillWidth().MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Label, g.Type, g.Message)).Style(s.Width(s.Fill), s.Padding(t.Space(2)), s.Radius(t.Radius)).Checked(on))
+				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.08), unit(on)), ui.Snappy))
+				kit.Stagger(list, b, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+						tile(mark, ink, t.Space(8))
+						// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(g.Type).Style(s.Font("monospace"), s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.TextColor(ink), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 							if g.Message != "" {
-								ui.Text(c, g.Message).FontSize(t.Rem(0.75)).FillWidth().MinWidth(0).SingleLine()
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Text(g.Message).Style(s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 							}
-							ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-								kit.Muted(c, plural(g.Users, o.User, o.Users)).FontSize(t.Rem(0.68)).Shrink(0)
+							// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+								kit.Muted(plural(g.Users, o.User, o.Users)).FontSize(t.Rem(0.68)).Shrink(0)
 								if g.Last != "" {
-									dot(c)
-									kit.Muted(c, g.Last).FontSize(t.Rem(0.68)).MinWidth(0).SingleLine()
+									dot()
+									kit.Muted(g.Last).FontSize(t.Rem(0.68)).MinWidth(0).SingleLine()
 								}
 							})
 						})
-						ui.Column(c).Width(t.Space(20)).Shrink(0).Gap(t.Space(1)).AlignItems(ui.End).Children(func() {
+						// TODO(mygo 1.0): .Width(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Column().Style(s.Width(t.Space(20)), s.NoShrink(true), s.Gap(t.Space(1)), s.Align(s.End)).Children(func() {
 							if g.Resolved {
-								kit.Chip(c, o.Resolved, t.Success)
+								kit.Chip(o.Resolved, s.Palette.Success)
 							} else {
-								kit.Numeric(c, number(c, g.Count)).FontSize(t.Rem(0.9)).Bold().Shrink(0).MaxWidth(t.Space(20)).SingleLine()
+								kit.Numeric(number(g.Count)).FontSize(t.Rem(0.9)).Bold().Shrink(0).MaxWidth(t.Space(20)).SingleLine()
 							}
 							if len(g.Trend) > 1 {
-								trend(c, g.Trend, ink)
+								trend(g.Trend, ink)
 							}
 						})
 					})
@@ -120,10 +132,13 @@ func Errors(c *ui.Context, groups []ErrorGroup, selected *string, o ErrorsOption
 }
 
 // trend is a small line that draws in.
-func trend(c *ui.Context, points []float64, ink ui.Color) {
+func trend(points []float64, ink s.Color) {
+	c := ui.Current()
 	t := c.Theme()
 	lo, hi := bounds("trend", points)
-	box := ui.Box(c).FillWidth().Height(t.Space(5))
+	// TODO(mygo 1.0): .Height(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	box := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(5)))
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	draw := box.Keyframes("draw", []ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 	box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 		p.StrokePath(spark(r, points, lo, hi).Trim(0, draw), t.Space(0.375), ink)

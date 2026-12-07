@@ -11,8 +11,8 @@ import (
 // TestToolbarDynamicExpand checks the search tap morphs the pill into a field.
 func TestToolbarDynamicExpand(t *testing.T) {
 	q := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		ToolbarDynamic(c, &q, ToolbarDynamicOptions{Placeholder: "Find notes"})
+	tt := ui.NewTester(func() {
+		ToolbarDynamic(&q, ToolbarDynamicOptions{Placeholder: "Find notes"})
 	}, 320, 60)
 	tt.Frame()
 	if _, ok := tt.Find("search"); !ok {
@@ -47,8 +47,8 @@ func TestToolbarDynamicExpand(t *testing.T) {
 // TestToolbarDynamicControlledOpen checks a host-owned Open drives the state.
 func TestToolbarDynamicControlledOpen(t *testing.T) {
 	open := true
-	tt := ui.NewTester(func(c *ui.Context) {
-		ToolbarDynamic(c, nil, ToolbarDynamicOptions{Open: &open})
+	tt := ui.NewTester(func() {
+		ToolbarDynamic(nil, ToolbarDynamicOptions{Open: &open})
 	}, 320, 60)
 	tt.Frame()
 	if _, ok := tt.Find("back"); !ok {

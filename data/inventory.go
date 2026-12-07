@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,8 @@ type InventoryOptions struct {
 }
 
 // Inventory shows SKU rows with stock bars colored by level.
-func Inventory(c *ui.Context, label string, stock []Stock, o InventoryOptions) ui.Element {
+func Inventory(label string, stock []Stock, o InventoryOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(stock) == 0 || !finite64(o.Low) || o.Low < 0 || o.Low >= 0.5 {
 		panic(fmt.Sprintf("data: Inventory %q needs stock and Low below 0.5", label))
 	}
@@ -40,23 +42,27 @@ func Inventory(c *ui.Context, label string, stock []Stock, o InventoryOptions) u
 	}
 	def(&o.Of, "%d / %d")
 	t := c.Theme()
-	root := frame(c, label).Dividers(1, t.Border)
+	root := frame(label).Dividers(style.Rule{Width: 1, Color: style.Palette.Border})
 	return root.Children(func() {
 		for _, s := range stock {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(s.SKU)
 			frac := float64(s.Count) / float64(s.Max)
-			ink := t.Success
+			ink := style.Palette.Success
 			switch {
 			case frac <= o.Low:
-				ink = t.Danger
+				ink = style.Palette.Danger
 			case frac <= 2*o.Low:
-				ink = t.Warning
+				ink = style.Palette.Warning
 			}
-			hovered(c, false).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Children(func() {
-				kit.Muted(c, s.SKU).FontFeatures("tnum").Width(t.Space(24)).Shrink(0).SingleLine()
-				ui.Text(c, s.Name).Grow(1).SingleLine()
-				ui.Row(c).Width(t.Space(36)).Shrink(0).Children(func() { bar(c, s.Name, float32(frac), ink) })
-				kit.Numeric(c, fmt.Sprintf(o.Of, s.Count, s.Max)).Width(t.Space(16)).Shrink(0).TextAlign(ui.End)
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			hovered(false).Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(theme.InsetRow.Pad())).Children(func() {
+				kit.Muted(s.SKU).FontFeatures("tnum").Width(t.Space(24)).Shrink(0).SingleLine()
+				ui.Text(s.Name).Style(style.Grow(1), style.SingleLine(true))
+				// TODO(mygo 1.0): .Width(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Width(t.Space(36)), style.NoShrink(true)).Children(func() { bar(s.Name, float32(frac), ink) })
+				kit.Numeric(fmt.Sprintf(o.Of, s.Count, s.Max)).Width(t.Space(16)).Shrink(0).TextAlign(style.End)
 			})
 		}
 	})

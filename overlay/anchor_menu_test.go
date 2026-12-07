@@ -8,9 +8,9 @@ import (
 )
 
 // formatTrigger is a caller-built trigger with a visible area to click.
-func formatTrigger(c *ui.Context) ui.Element {
-	return ui.ButtonBase(c).Label("Format").Size(100, 32).Children(func() {
-		ui.Text(c, "Format")
+func formatTrigger() ui.Element {
+	return ui.ButtonBase().Label("Format").Size(100, 32).Children(func() {
+		ui.Text("Format")
 	})
 }
 
@@ -22,8 +22,8 @@ func TestAnchorMenu(t *testing.T) {
 		{Label: "Export", Icon: "download", Group: "File"},
 	}
 	chosen, open := -1, false
-	tt := ui.NewTester(func(c *ui.Context) {
-		AnchorMenu(c, formatTrigger(c), "Format", list, &chosen, &open)
+	tt := ui.NewTester(func() {
+		AnchorMenu(formatTrigger(), "Format", list, &chosen, &open)
 	}, 500, 400)
 	if tt.HasText("Bold") {
 		t.Fatalf("menu opened on its own: %q", tt.Texts())
@@ -46,24 +46,24 @@ func TestAnchorMenu(t *testing.T) {
 func TestAnchorMenuChecks(t *testing.T) {
 	open, chosen := false, -1
 	panics(t, "no items", func() {
-		render(func(c *ui.Context) {
-			AnchorMenu(c, formatTrigger(c), "Format", nil, &chosen, &open)
+		render(func() {
+			AnchorMenu(formatTrigger(), "Format", nil, &chosen, &open)
 		})
 	})
 	panics(t, "no open", func() {
-		render(func(c *ui.Context) {
-			AnchorMenu(c, formatTrigger(c), "Format", []MenuItem{{Label: "Bold"}}, &chosen, nil)
+		render(func() {
+			AnchorMenu(formatTrigger(), "Format", []MenuItem{{Label: "Bold"}}, &chosen, nil)
 		})
 	})
 	panics(t, "no label", func() {
-		render(func(c *ui.Context) {
-			AnchorMenu(c, formatTrigger(c), "", []MenuItem{{Label: "Bold"}}, &chosen, &open)
+		render(func() {
+			AnchorMenu(formatTrigger(), "", []MenuItem{{Label: "Bold"}}, &chosen, &open)
 		})
 	})
 	stale := 4
 	panics(t, "stale choice", func() {
-		render(func(c *ui.Context) {
-			AnchorMenu(c, formatTrigger(c), "Format", []MenuItem{{Label: "Bold"}}, &stale, &open)
+		render(func() {
+			AnchorMenu(formatTrigger(), "Format", []MenuItem{{Label: "Bold"}}, &stale, &open)
 		})
 	})
 }

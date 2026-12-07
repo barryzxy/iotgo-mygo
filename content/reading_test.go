@@ -15,8 +15,9 @@ import (
 
 func TestPrevNextSteps(t *testing.T) {
 	pages, current, changes := []string{"Quickstart", "Studio setup", "Book a kiln"}, 0, 0
-	tt := ui.NewTester(within(480, func(c *ui.Context) {
-		if PrevNext(c, pages, &current, PrevNextOptions{}).Changed() {
+	tt := ui.NewTester(within(480, func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if PrevNext(pages, &current, PrevNextOptions{}).Changed() {
 			changes++
 		}
 	}), 480, 300)
@@ -31,13 +32,13 @@ func TestPrevNextSteps(t *testing.T) {
 	if current != 2 || changes != 2 || exact(tt, "Next") {
 		t.Errorf("current %d, changes %d, texts %q", current, changes, tt.Texts())
 	}
-	panics(t, "current one", func(c *ui.Context) { n := 3; PrevNext(c, pages, &n, PrevNextOptions{}) })
-	panics(t, "repeated", func(c *ui.Context) { PrevNext(c, []string{"A", "A"}, new(int), PrevNextOptions{}) })
+	panics(t, "current one", func() { n := 3; PrevNext(pages, &n, PrevNextOptions{}) })
+	panics(t, "repeated", func() { PrevNext([]string{"A", "A"}, new(int), PrevNextOptions{}) })
 }
 
 func TestEditLinkOpens(t *testing.T) {
 	url := "https://github.com/glaze-studio/docs/edit/main/kilns.md"
-	tt := ui.NewTester(padded(func(c *ui.Context) { EditLink(c, url, time.Time{}, EditLinkOptions{}) }), 480, 200)
+	tt := ui.NewTester(padded(func() { EditLink(url, time.Time{}, EditLinkOptions{}) }), 480, 200)
 	settles(t, tt)
 	if tt.HasText("Updated") {
 		t.Errorf("a zero date still shows: %q", tt.Texts())
@@ -48,13 +49,14 @@ func TestEditLinkOpens(t *testing.T) {
 	if !slices.Equal(tt.OpenedURLs(), []string{url}) {
 		t.Errorf("opened %q", tt.OpenedURLs())
 	}
-	panics(t, "needs a url", func(c *ui.Context) { EditLink(c, " ", time.Time{}, EditLinkOptions{}) })
+	panics(t, "needs a url", func() { EditLink(" ", time.Time{}, EditLinkOptions{}) })
 }
 
 func TestWasHelpfulVotes(t *testing.T) {
 	vote, changes := Unrated, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if WasHelpful(c, &vote, WasHelpfulOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if WasHelpful(&vote, WasHelpfulOptions{}).Changed() {
 			changes++
 		}
 	}), 480, 300)
@@ -67,13 +69,13 @@ func TestWasHelpfulVotes(t *testing.T) {
 	if vote != NotHelped || changes != 2 || !exact(tt, "Thanks for the feedback.") {
 		t.Errorf("vote %d, changes %d, texts %q", vote, changes, tt.Texts())
 	}
-	panics(t, "known vote", func(c *ui.Context) { v := Helpful(7); WasHelpful(c, &v, WasHelpfulOptions{}) })
+	panics(t, "known vote", func() { v := Helpful(7); WasHelpful(&v, WasHelpfulOptions{}) })
 }
 
 func TestDocCrumbsAndEmbed(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		DocCrumbs(c, []string{"Docs", "API", "Webhooks"})
-		Embed(c, "Kiln 2", EmbedOptions{Host: "glaze.studio"}, func() { ui.Text(c, "Peak 2232°F") })
+	tt := ui.NewTester(padded(func() {
+		DocCrumbs([]string{"Docs", "API", "Webhooks"})
+		Embed("Kiln 2", EmbedOptions{Host: "glaze.studio"}, func() { ui.Text("Peak 2232°F") })
 	}), 480, 400)
 	settles(t, tt)
 	for _, s := range []string{"Webhooks", "glaze.studio", "Peak 2232°F"} {
@@ -81,15 +83,16 @@ func TestDocCrumbsAndEmbed(t *testing.T) {
 			t.Errorf("%q missing: %q", s, tt.Texts())
 		}
 	}
-	panics(t, "blank part", func(c *ui.Context) { DocCrumbs(c, []string{"Docs", ""}) })
-	panics(t, "needs a title and a body", func(c *ui.Context) { Embed(c, "Kiln", EmbedOptions{}, nil) })
+	panics(t, "blank part", func() { DocCrumbs([]string{"Docs", ""}) })
+	panics(t, "needs a title and a body", func() { Embed("Kiln", EmbedOptions{}, nil) })
 }
 
 func TestVersionSelectPicks(t *testing.T) {
 	versions := []DocVersion{{Name: "v3.2", Latest: true}, {Name: "v3.1"}, {Name: "v3.0"}}
 	current, changes := "v3.2", 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if VersionSelect(c, versions, &current, VersionSelectOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if VersionSelect(versions, &current, VersionSelectOptions{}).Changed() {
 			changes++
 		}
 	}), 400, 400)
@@ -103,11 +106,11 @@ func TestVersionSelectPicks(t *testing.T) {
 	if current != "v3.1" || changes != 2 {
 		t.Errorf("current %q, changes %d", current, changes)
 	}
-	panics(t, "at most one latest", func(c *ui.Context) {
+	panics(t, "at most one latest", func() {
 		s := "a"
-		VersionSelect(c, []DocVersion{{Name: "a", Latest: true}, {Name: "b", Latest: true}}, &s, VersionSelectOptions{})
+		VersionSelect([]DocVersion{{Name: "a", Latest: true}, {Name: "b", Latest: true}}, &s, VersionSelectOptions{})
 	})
-	panics(t, "current version", func(c *ui.Context) { s := "v9"; VersionSelect(c, versions, &s, VersionSelectOptions{}) })
+	panics(t, "current version", func() { s := "v9"; VersionSelect(versions, &s, VersionSelectOptions{}) })
 }
 
 func TestVersionSelectLongListScrolls(t *testing.T) {
@@ -116,7 +119,7 @@ func TestVersionSelectLongListScrolls(t *testing.T) {
 		versions = append(versions, DocVersion{Name: fmt.Sprintf("v%d.0", i)})
 	}
 	current := "v40.0"
-	tt := ui.NewTester(padded(func(c *ui.Context) { VersionSelect(c, versions, &current, VersionSelectOptions{}) }), 400, 420)
+	tt := ui.NewTester(padded(func() { VersionSelect(versions, &current, VersionSelectOptions{}) }), 400, 420)
 	settles(t, tt)
 	click(t, tt, "Docs version")
 	settles(t, tt)
@@ -132,7 +135,7 @@ func TestVersionSelectLongListScrolls(t *testing.T) {
 
 func TestLinkCardOpens(t *testing.T) {
 	url := "https://docs.glaze.studio/api"
-	tt := ui.NewTester(padded(func(c *ui.Context) { LinkCard(c, "API reference", "Every endpoint.", url, LinkCardOptions{}) }), 480, 300)
+	tt := ui.NewTester(padded(func() { LinkCard("API reference", "Every endpoint.", url, LinkCardOptions{}) }), 480, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "API reference")
@@ -140,20 +143,20 @@ func TestLinkCardOpens(t *testing.T) {
 	if !exact(tt, "docs.glaze.studio") || !slices.Equal(tt.OpenedURLs(), []string{url}) {
 		t.Errorf("texts %q, opened %q", tt.Texts(), tt.OpenedURLs())
 	}
-	panics(t, "absolute url", func(c *ui.Context) { LinkCard(c, "API", "", "/api", LinkCardOptions{}) })
+	panics(t, "absolute url", func() { LinkCard("API", "", "/api", LinkCardOptions{}) })
 }
 
 func TestCaptionedImageChecks(t *testing.T) {
 	img := ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 4, 4)))
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		CaptionedImage(c, img, "A mug after a cone 6 firing.", CaptionedImageOptions{Credit: "Photo: Daniel"})
+	tt := ui.NewTester(padded(func() {
+		CaptionedImage(img, "A mug after a cone 6 firing.", CaptionedImageOptions{Credit: "Photo: Daniel"})
 	}), 480, 500)
 	settles(t, tt)
 	if !exact(tt, "Photo: Daniel") {
 		t.Errorf("credit missing: %q", tt.Texts())
 	}
-	panics(t, "needs an image", func(c *ui.Context) { CaptionedImage(c, nil, "Mug", CaptionedImageOptions{}) })
-	panics(t, "0.25 to 4", func(c *ui.Context) { CaptionedImage(c, img, "Mug", CaptionedImageOptions{Ratio: 5}) })
+	panics(t, "needs an image", func() { CaptionedImage(nil, "Mug", CaptionedImageOptions{}) })
+	panics(t, "0.25 to 4", func() { CaptionedImage(img, "Mug", CaptionedImageOptions{Ratio: 5}) })
 }
 
 func TestReadingTimeMinutes(t *testing.T) {
@@ -167,7 +170,7 @@ func TestReadingTimeMinutes(t *testing.T) {
 		{1611, 0.4, []string{"8 min read", "5 min left"}},
 		{1611, 1, []string{"8 min read", "0 min left"}},
 	} {
-		tt := ui.NewTester(padded(func(ctx *ui.Context) { ReadingTime(ctx, c.words, ReadingTimeOptions{Progress: c.progress}) }), 400, 200)
+		tt := ui.NewTester(padded(func() { ReadingTime(c.words, ReadingTimeOptions{Progress: c.progress}) }), 400, 200)
 		settles(t, tt)
 		for _, w := range c.want {
 			if !exact(tt, w) {
@@ -178,28 +181,28 @@ func TestReadingTimeMinutes(t *testing.T) {
 			t.Errorf("no progress still shows time left: %q", tt.Texts())
 		}
 	}
-	panics(t, "50 to 1000 wpm", func(c *ui.Context) { ReadingTime(c, 10, ReadingTimeOptions{WPM: 10}) })
-	panics(t, "progress 0 to 1", func(c *ui.Context) { ReadingTime(c, 10, ReadingTimeOptions{Progress: float32(math.NaN())}) })
+	panics(t, "50 to 1000 wpm", func() { ReadingTime(10, ReadingTimeOptions{WPM: 10}) })
+	panics(t, "progress 0 to 1", func() { ReadingTime(10, ReadingTimeOptions{Progress: float32(math.NaN())}) })
 }
 
 func TestStickyNoteKeepsTilt(t *testing.T) {
 	shot := func(tilt float32) []byte {
-		tt := ui.NewTester(padded(func(c *ui.Context) { StickyNote(c, "Wax the feet.", StickyNoteOptions{Tilt: tilt}) }), 300, 300)
+		tt := ui.NewTester(padded(func() { StickyNote("Wax the feet.", StickyNoteOptions{Tilt: tilt}) }), 300, 300)
 		settles(t, tt)
 		return tt.Image().Pix
 	}
 	if bytes.Equal(shot(8), shot(-8)) {
 		t.Error("tilts 8 and -8 render the same")
 	}
-	panics(t, "tint 0 to 3", func(c *ui.Context) { StickyNote(c, "x", StickyNoteOptions{Tint: 4}) })
-	panics(t, "tilt -8 to 8", func(c *ui.Context) { StickyNote(c, "x", StickyNoteOptions{Tilt: 9}) })
+	panics(t, "tint 0 to 3", func() { StickyNote("x", StickyNoteOptions{Tint: 4}) })
+	panics(t, "tilt -8 to 8", func() { StickyNote("x", StickyNoteOptions{Tilt: 9}) })
 }
 
 func TestQuoteAndTimelineChecks(t *testing.T) {
 	d := func(day int) time.Time { return time.Date(2026, 10, day, 9, 0, 0, 0, time.UTC) }
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Quote(c, "We stopped double-booking.", "Priya Nair", QuoteOptions{Role: "Owner"})
-		StoryTimeline(c, []Beat{{Date: d(2), Title: "Thrown", Icon: "hand"}, {Date: d(9), Title: "Fired", Icon: "flame"}}, StoryTimelineOptions{})
+	tt := ui.NewTester(padded(func() {
+		Quote("We stopped double-booking.", "Priya Nair", QuoteOptions{Role: "Owner"})
+		StoryTimeline([]Beat{{Date: d(2), Title: "Thrown", Icon: "hand"}, {Date: d(9), Title: "Fired", Icon: "flame"}}, StoryTimelineOptions{})
 	}), 480, 500)
 	settles(t, tt)
 	for _, s := range []string{"Owner", "Oct 2026", "Fired"} {
@@ -207,15 +210,15 @@ func TestQuoteAndTimelineChecks(t *testing.T) {
 			t.Errorf("%q missing: %q", s, tt.Texts())
 		}
 	}
-	panics(t, "a source", func(c *ui.Context) { Quote(c, "x", "", QuoteOptions{}) })
-	panics(t, "comes before", func(c *ui.Context) {
-		StoryTimeline(c, []Beat{{Date: d(9), Title: "B", Icon: "flame"}, {Date: d(2), Title: "A", Icon: "hand"}}, StoryTimelineOptions{})
+	panics(t, "a source", func() { Quote("x", "", QuoteOptions{}) })
+	panics(t, "comes before", func() {
+		StoryTimeline([]Beat{{Date: d(9), Title: "B", Icon: "flame"}, {Date: d(2), Title: "A", Icon: "hand"}}, StoryTimelineOptions{})
 	})
 }
 
 func TestPrintBarCopies(t *testing.T) {
 	link := "https://docs.glaze.studio/kilns"
-	tt := ui.NewTester(padded(func(c *ui.Context) { PrintBar(c, link, PrintBarOptions{}) }), 480, 200)
+	tt := ui.NewTester(padded(func() { PrintBar(link, PrintBarOptions{}) }), 480, 200)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Print")
@@ -234,5 +237,5 @@ func TestPrintBarCopies(t *testing.T) {
 	if exact(tt, "Link copied") {
 		t.Error("the copied note never clears")
 	}
-	panics(t, "needs a link", func(c *ui.Context) { PrintBar(c, "", PrintBarOptions{}) })
+	panics(t, "needs a link", func() { PrintBar("", PrintBarOptions{}) })
 }

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,7 @@ func TestColumnBrowserScrollsLongColumns(t *testing.T) {
 		names = append(names, fmt.Sprintf("invoice-%02d.pdf", i+1))
 	}
 	selected := []int{-1}
-	tt := ui.NewTester(padded(func(c *ui.Context) { ColumnBrowser(c, "Browse", [][]string{names}, &selected) }), 500, 400)
+	tt := ui.NewTester(padded(func() { ColumnBrowser("Browse", [][]string{names}, &selected) }), 500, 400)
 	settles(t, tt)
 	first := find(t, tt, names[0])
 	tt.Scroll(first.X+first.W/2, first.Y+first.H/2, 0, 2000)
@@ -32,7 +33,7 @@ func TestColumnBrowserScrollsLongColumns(t *testing.T) {
 func TestColumnBrowserKeysWholePaths(t *testing.T) {
 	columns := [][]string{{"Finance", "Marketing"}, {"Reports"}, {"budget.xlsx"}}
 	selected := []int{0, 0, -1}
-	tt := ui.NewTester(padded(func(c *ui.Context) { ColumnBrowser(c, "Browse", columns, &selected) }), 600, 300)
+	tt := ui.NewTester(padded(func() { ColumnBrowser("Browse", columns, &selected) }), 600, 300)
 	settles(t, tt)
 	r := find(t, tt, "budget.xlsx")
 	x, y := r.X+r.W/2, r.Y+r.H/2
@@ -49,28 +50,28 @@ func TestColumnBrowserKeysWholePaths(t *testing.T) {
 
 func TestCopyNeverBecomesAKey(t *testing.T) {
 	render := func(view func(c *ui.Context)) { ui.Render(view, 500, 400, 1) }
-	render(func(c *ui.Context) {
-		Storage(c, "Storage", []StoragePart{{Name: "Free", Bytes: 1}}, 10, StorageOptions{})
+	render(func() {
+		Storage("Storage", []StoragePart{{Name: "Free", Bytes: 1}}, 10, StorageOptions{})
 	})
-	render(func(c *ui.Context) { Compress(c, "Zip", 10, 5, CompressOptions{Before: "Size", After: "Size"}) })
+	render(func() { Compress("Zip", 10, 5, CompressOptions{Before: "Size", After: "Size"}) })
 	f := FileItem{Name: "a.txt"}
 	choice := ConflictNone
-	render(func(c *ui.Context) {
-		Conflict(c, "a.txt", f, f, &choice, ConflictOptions{Yours: "Copy", Theirs: "Copy"})
+	render(func() {
+		Conflict("a.txt", f, f, &choice, ConflictOptions{Yours: "Copy", Theirs: "Copy"})
 	})
 }
 
 func TestZipListTotals(t *testing.T) {
 	opened := -1
 	half := []ZipEntry{{Name: "a", Size: math.MaxInt64 / 2, Compressed: math.MaxInt64 / 4}, {Name: "b", Size: math.MaxInt64 / 2, Compressed: math.MaxInt64 / 4}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { ZipList(c, "big.zip", half, &opened, ZipListOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { ZipList("big.zip", half, &opened, ZipListOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("−50%") {
 		t.Errorf("savings %q", tt.Texts())
 	}
 	panics(t, func() {
-		ui.Render(func(c *ui.Context) {
-			ZipList(c, "x", []ZipEntry{{Name: "a", Size: math.MaxInt64}, {Name: "b", Size: 1}}, &opened, ZipListOptions{})
+		ui.Render(func() {
+			ZipList("x", []ZipEntry{{Name: "a", Size: math.MaxInt64}, {Name: "b", Size: 1}}, &opened, ZipListOptions{})
 		}, 500, 300, 1)
 	})
 }
@@ -78,7 +79,7 @@ func TestZipListTotals(t *testing.T) {
 func TestDownloadRowLongWait(t *testing.T) {
 	opened := false
 	item := FileItem{Name: "archive.tar", Size: 10_000_000_000}
-	tt := ui.NewTester(padded(func(c *ui.Context) { DownloadRow(c, item, 0, 1, &opened, DownloadRowOptions{}) }), 500, 200)
+	tt := ui.NewTester(padded(func() { DownloadRow(item, 0, 1, &opened, DownloadRowOptions{}) }), 500, 200)
 	settles(t, tt)
 	if strings.Contains(strings.Join(tt.Texts(), " "), "-") || !tt.HasText("115740d left") {
 		t.Errorf("texts %q", tt.Texts())
@@ -94,10 +95,10 @@ func TestChipsStayInsideAndHover(t *testing.T) {
 	long := strings.Repeat("contract", 25)
 	flags := []bool{false}
 	chosen := -1
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Width(300).Padding(10).Gap(8).Children(func() {
-			FileTags(c, "Tags", []string{long}, &flags)
-			FileTypeFilter(c, "Types", []TypeCount{{Kind: long, Sample: "a.pdf", Count: 3}}, &chosen)
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Width(300), s.Padding(10), s.Gap(8)).Children(func() {
+			FileTags("Tags", []string{long}, &flags)
+			FileTypeFilter("Types", []TypeCount{{Kind: long, Sample: "a.pdf", Count: 3}}, &chosen)
 		})
 	}, 600, 300)
 	settles(t, tt)

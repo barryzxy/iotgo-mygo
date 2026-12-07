@@ -1,8 +1,11 @@
 package feedback
 
-import "github.com/egoist/mygo/ui"
+import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+	// SpinSize is a Spinner's size step.
+)
 
-// SpinSize is a Spinner's size step.
 type SpinSize uint8
 
 // The three Spinner sizes.
@@ -19,7 +22,8 @@ type SpinnerOptions struct {
 }
 
 // Spinner is an arc turning around a faint ring.
-func Spinner(c *ui.Context, label string, o SpinnerOptions) ui.Element {
+func Spinner(label string, o SpinnerOptions) ui.Element {
+	c := ui.Current()
 	if label == "" {
 		panic("feedback: Spinner needs a label")
 	}
@@ -36,12 +40,12 @@ func Spinner(c *ui.Context, label string, o SpinnerOptions) ui.Element {
 		panic("feedback: unknown SpinSize")
 	}
 	w := max(1.5, size/10)
-	return ui.Box(c).Size(size, size).Shrink(0).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
+	return ui.Box().Size(size, size).Style(s.NoShrink(true)).Role(ui.RoleProgress).Label(label).Range(0, 1, -1).Draw(func(p *ui.Painter, r ui.Rect) {
 		p.AnimationFrame()
 		cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/2-w
 		turn := float32(p.Now().UnixMilli()%800) / 800 * 360
 		var ring, arc ui.Path
-		p.StrokePath(ring.Circle(cx, cy, rad), w, t.Accent.Alpha(0.18))
-		p.Transform(ui.Rotation(turn), cx, cy, func() { p.StrokePath(arc.Circle(cx, cy, rad).Trim(0, 0.28), w, t.Accent) })
+		p.StrokePath(ring.Circle(cx, cy, rad), w, s.Palette.Accent.Alpha(0.18))
+		p.Transform(ui.Rotation(turn).Around(cx, cy), func() { p.StrokePath(arc.Circle(cx, cy, rad).Trim(0, 0.28), w, s.Palette.Accent) })
 	})
 }

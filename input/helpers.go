@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -33,7 +34,8 @@ func changed(root, input ui.Element) bool {
 }
 
 // numberBase is the row holding a number and its arrows.
-func numberBase(c *ui.Context) ui.Element {
+func numberBase() ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	return ui.Row(c).AlignItems(ui.Center).Radius(t.Radius).Background(t.Background)
+	return ui.Row().Style(style.Align(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Background))
 }

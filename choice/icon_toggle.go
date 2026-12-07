@@ -5,29 +5,36 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // iconToggle is a toggle whose icon swaps and lifts.
-func iconToggle(c *ui.Context, component, label, off, on string, value *bool, lift float32) ui.Element {
+func iconToggle(component, label, off, on string, value *bool, lift float32) ui.Element {
+	c := ui.Current()
 	if label == "" || value == nil {
 		panic("choice: " + component + " needs a label and state")
 	}
 	glyphs := [2]*ui.SVG{icon.Must(off), icon.Must(on)}
 	t := c.Theme()
-	b := ui.ToggleBase(c, value).Label(label).Size(t.Space(8), t.Space(8)).Radius(t.Radius)
+	b := ui.ToggleBase(value).Label(label).Size(t.Space(8), t.Space(8)).Style(s.Radius(t.Radius))
 	shown := *value
-	bg, fg := ui.Color{}, t.TextMuted
+	bg, fg := s.Color{}, s.Palette.TextMuted
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	switch {
 	case shown:
-		bg, fg = t.Accent.Alpha(0.12), t.Accent
+		bg, fg = s.Palette.Accent.Alpha(0.12), s.Palette.Accent
 	case b.Hovered():
-		bg, fg = t.SurfaceHover, t.Text
+		bg, fg = s.Palette.SurfaceHover, s.Palette.Text
 	}
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	b.Background(b.AnimateColor("bg", bg, quick)).TextColor(b.AnimateColor("fg", fg, quick))
 	kit.Press(b).Children(func() {
-		ui.Icon(c, glyphs[int(unit(shown))]).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{}).
-			AnimatePose(ui.Pose{Y: -lift * unit(shown)}, ui.Bouncy)
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+		ui.Icon(glyphs[int(unit(shown))]).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{}).
+			AnimatePose(s.Transform{Y: -lift * unit(shown)}, ui.Bouncy)
 	})
 	if kit.Changed(b, sound.Toggle) {
 		kit.Log(component, "toggled", "on", *value)
@@ -36,6 +43,6 @@ func iconToggle(c *ui.Context, component, label, off, on string, value *bool, li
 }
 
 // IconToggle is a pressable icon that swaps when toggled.
-func IconToggle(c *ui.Context, label, offIcon, onIcon string, on *bool) ui.Element {
-	return iconToggle(c, "IconToggle", label, offIcon, onIcon, on, 0)
+func IconToggle(label, offIcon, onIcon string, on *bool) ui.Element {
+	return iconToggle("IconToggle", label, offIcon, onIcon, on, 0)
 }

@@ -10,10 +10,11 @@ import (
 
 func TestTextLink(t *testing.T) {
 	clicks := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if TextLink(c, "Documentation", "https://example.com/docs").Clicked() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		TextLink("Documentation", "https://example.com/docs").OnClick(func() {
 			clicks++
-		}
+		})
 	}, 400, 200)
 	r := find(t, tt, "Documentation")
 	tt.Move(r.X+r.W/2, r.Y+r.H/2)
@@ -29,8 +30,8 @@ func TestTextLink(t *testing.T) {
 }
 
 func TestExternalLink(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ExternalLink(c, "Repository", "https://example.com/repo")
+	tt := ui.NewTester(func() {
+		ExternalLink("Repository", "https://example.com/repo")
 	}, 400, 200)
 	r := find(t, tt, "Repository")
 	tt.Move(r.X+r.W/2, r.Y+r.H/2)
@@ -47,8 +48,8 @@ func TestExternalLink(t *testing.T) {
 
 func TestAnchorHeading(t *testing.T) {
 	clicks := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		_, copyAnchor := AnchorHeading(c, "Introduction", "intro")
+	tt := ui.NewTester(func() {
+		_, copyAnchor := AnchorHeading("Introduction", "intro")
 		if copyAnchor.Clicked() {
 			clicks++
 		}
@@ -64,13 +65,14 @@ func TestAnchorHeading(t *testing.T) {
 	if clicks != 1 || tt.Clipboard() != "#intro" || count(sound.Pop) != pops+1 {
 		t.Errorf("clicks %d, clipboard %q, cues %d", clicks, tt.Clipboard(), count(sound.Pop)-pops)
 	}
-	panics(t, "AnchorHeading anchor", func() { ui.Render(func(c *ui.Context) { AnchorHeading(c, "Title", "") }, 10, 10, 1) })
+	panics(t, "AnchorHeading anchor", func() { ui.Render(func() { AnchorHeading("Title", "") }, 10, 10, 1) })
 }
 
 func TestFootnote(t *testing.T) {
 	open, changed := false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Footnote(c, 1, "A supporting note", &open).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Footnote(1, "A supporting note", &open).Changed() {
 			changed++
 		}
 	}, 400, 200)
@@ -90,8 +92,8 @@ func TestFootnote(t *testing.T) {
 }
 
 func TestLinkValidation(t *testing.T) {
-	panics(t, "TextLink label", func() { ui.Render(func(c *ui.Context) { TextLink(c, "", "https://example.com") }, 10, 10, 1) })
-	panics(t, "TextLink URL", func() { ui.Render(func(c *ui.Context) { TextLink(c, "Link", "") }, 10, 10, 1) })
-	panics(t, "Footnote number", func() { ui.Render(func(c *ui.Context) { Footnote(c, 0, "Note", new(bool)) }, 10, 10, 1) })
-	panics(t, "Footnote open", func() { ui.Render(func(c *ui.Context) { Footnote(c, 1, "Note", nil) }, 10, 10, 1) })
+	panics(t, "TextLink label", func() { ui.Render(func() { TextLink("", "https://example.com") }, 10, 10, 1) })
+	panics(t, "TextLink URL", func() { ui.Render(func() { TextLink("Link", "") }, 10, 10, 1) })
+	panics(t, "Footnote number", func() { ui.Render(func() { Footnote(0, "Note", new(bool)) }, 10, 10, 1) })
+	panics(t, "Footnote open", func() { ui.Render(func() { Footnote(1, "Note", nil) }, 10, 10, 1) })
 }

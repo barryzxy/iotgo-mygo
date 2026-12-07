@@ -14,6 +14,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/editor"
 )
@@ -55,17 +56,19 @@ func linesOf(code string) []string {
 }
 
 // round is an icon button; the caller plays its cue.
-func round(c *ui.Context, name, glyph string) ui.Element {
+func round(name, glyph string) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999))
-	b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
+	b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999)))
+	b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
 	return b.Children(func() {
-		ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+		ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 	})
 }
 
 // released plays Tick after a drag or key move.
 func released(s ui.Element, component string, value float64) {
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	moved := ui.Local(s, "moved", func() bool { return false })
 	*moved = *moved || s.Changed()
 	if _, _, held := s.Dragged(); *moved && !held {
@@ -81,7 +84,8 @@ type highlighter struct {
 	theme *editor.Theme
 }
 
-func newHighlighter(c *ui.Context, lang string) *highlighter {
+func newHighlighter(lang string) *highlighter {
+	c := ui.Current()
 	h := &highlighter{theme: editor.DefaultTheme(c.Theme())}
 	if l := editor.LanguageNamed(lang); l != nil {
 		h.tok = l.Tokenizer
@@ -92,7 +96,7 @@ func newHighlighter(c *ui.Context, lang string) *highlighter {
 // line returns the spans of a line, tabs as spaces.
 func (h *highlighter) line(state uint64, line string) ([]ui.Span, uint64) {
 	if h.tok == nil {
-		return []ui.Span{{Text: untab(line), Color: h.theme.Text}}, 0
+		return []ui.Span{{Text: untab(line), Style: style.TextColor(h.theme.Text)}}, 0
 	}
 	toks, next := h.tok.Tokenize(line, state, nil)
 	out := make([]ui.Span, 0, len(toks)+1)
@@ -105,11 +109,11 @@ func (h *highlighter) line(state uint64, line string) ([]ui.Span, uint64) {
 		if ink.A == 0 {
 			ink = h.theme.Text
 		}
-		out = append(out, ui.Span{Text: untab(line[at:tk.End]), Color: ink})
+		out = append(out, ui.Span{Text: untab(line[at:tk.End]), Style: style.TextColor(ink)})
 		at = tk.End
 	}
 	if at < len(line) {
-		out = append(out, ui.Span{Text: untab(line[at:]), Color: h.theme.Text})
+		out = append(out, ui.Span{Text: untab(line[at:]), Style: style.TextColor(h.theme.Text)})
 	}
 	return out, next
 }
@@ -117,27 +121,34 @@ func (h *highlighter) line(state uint64, line string) ([]ui.Span, uint64) {
 func untab(s string) string { return strings.ReplaceAll(s, "\t", "    ") }
 
 // codeBody builds lines; mark styles rows, tail ends them.
-func codeBody(c *ui.Context, lang, code string, numbers bool, mark func(i int, row ui.Element), tail func(i int)) {
+func codeBody(lang, code string, numbers bool, mark func(i int, row ui.Element), tail func(i int)) {
+	c := ui.Current()
 	t := c.Theme()
-	h := newHighlighter(c, lang)
+	h := newHighlighter(lang)
 	lines := linesOf(code)
 	digits := float32(len(strconv.Itoa(len(lines))))
 	state := uint64(0)
-	ui.Column(c).FillWidth().Padding(t.Space(2), 0).Children(func() {
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Column().Style(style.Width(style.Fill), style.Padding(t.Space(2), 0)).Children(func() {
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, line := range lines {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
 			var spans []ui.Span
 			spans, state = h.line(state, line)
-			row := ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(0, t.Space(3))
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(0, t.Space(3)))
 			if mark != nil {
 				mark(i, row)
 			}
 			row.Children(func() {
 				if numbers {
-					kit.Numeric(c, strconv.Itoa(i+1)).Font("monospace").FontSize(t.Rem(0.8)).TextColor(t.TextMuted.Alpha(0.7)).
-						Width(t.Space(2 * digits)).Shrink(0).TextAlign(ui.End).LineHeight(1.6)
+					kit.Numeric(strconv.Itoa(i + 1)).Font("monospace").FontSize(t.Rem(0.8)).TextColor(style.Palette.TextMuted.Alpha(0.7)).
+						Width(t.Space(2 * digits)).Shrink(0).TextAlign(style.End).LineHeight(1.6)
 				}
-				ui.RichText(c, spans...).Font("monospace").FontSize(t.Rem(0.8)).LineHeight(1.6).Grow(1).MinWidth(0).Wrap()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Spans(spans).Style(style.Font("monospace"), style.FontSize(t.Rem(0.8)), style.LineHeight(1.6), style.Grow(1), style.MinWidth(0), style.Wrap(true))
 				if tail != nil {
 					tail(i)
 				}
@@ -147,47 +158,59 @@ func codeBody(c *ui.Context, lang, code string, numbers bool, mark func(i int, r
 }
 
 // pair is a two-way switch; the caller plays cues.
-func pair(c *ui.Context, left, right, leftGlyph, rightGlyph string, onLeft bool) (l, r ui.Element) {
+func pair(left, right, leftGlyph, rightGlyph string, onLeft bool) (l, r ui.Element) {
+	c := ui.Current()
 	t := c.Theme()
-	track := ui.Row(c).Shrink(0).Padding(t.Space(0.5)).Radius(999).Background(t.Surface).Border(1, t.Border).FocusGroup(ui.Horizontal)
+	// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	track := ui.Row().Style(style.NoShrink(true), style.Padding(t.Space(0.5)), style.Radius(999), style.Background(style.Palette.Surface), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).FocusGroup(ui.Horizontal)
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	x := track.AnimateTo("thumb", unit(!onLeft), ui.Snappy)
 	track.Draw(kit.Inside(999, func(p *ui.Painter, b ui.Rect) {
 		pad := t.Space(0.5) + 1
 		w := (b.W - 2*pad) / 2
-		p.Fill(ui.Rect{X: b.X + pad + w*x, Y: b.Y + pad, W: w, H: b.H - 2*pad}, t.Background, 999)
+		p.Fill(ui.Rect{X: b.X + pad + w*x, Y: b.Y + pad, W: w, H: b.H - 2*pad}, style.Palette.Background, 999)
 	}))
 	track.Children(func() {
-		l = pairSide(c, left, leftGlyph, onLeft)
-		r = pairSide(c, right, rightGlyph, !onLeft)
+		l = pairSide(left, leftGlyph, onLeft)
+		r = pairSide(right, rightGlyph, !onLeft)
 	})
 	return l, r
 }
 
-func pairSide(c *ui.Context, name, glyph string, on bool) ui.Element {
+func pairSide(name, glyph string, on bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(name).Width(t.Space(22)).Padding(t.Space(1), t.Space(2)).Radius(999).Checked(on))
+	// TODO(mygo 1.0): .Width(t.Space(22)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(name).Style(style.Width(t.Space(22)), style.Padding(t.Space(1), t.Space(2)), style.Radius(999)).Checked(on))
 	b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(on || b.Hovered())), ui.Snappy))
 	return b.Children(func() {
-		ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0)
-			ui.Text(c, name).FontSize(t.Rem(0.8)).Shrink(0)
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
+			ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(style.NoShrink(true))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(name).Style(style.FontSize(t.Rem(0.8)), style.NoShrink(true))
 		})
 	})
 }
 
 // action is a labeled icon button; callers play its cue.
-func action(c *ui.Context, label, glyph string, primary bool) ui.Element {
+func action(label, glyph string, primary bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Padding(t.Space(1.5), t.Space(3)).Radius(t.Radius))
+	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius)))
 	if primary {
-		b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy)).TextColor(t.AccentText)
+		b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy)).TextColor(style.Palette.AccentText)
 	} else {
-		b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy)).Border(1, t.Border)
+		b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy)).Border(1, style.Palette.Border)
 	}
 	return b.Children(func() {
-		ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0)
-			ui.Text(c, label).FontSize(t.Rem(0.85)).Bold().Shrink(0)
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
+			ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(style.NoShrink(true))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(label).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.NoShrink(true))
 		})
 	})
 }
@@ -200,16 +223,19 @@ func edited(root ui.Element, component string) {
 }
 
 // fieldLabel is the visible caption over an input.
-func fieldLabel(c *ui.Context, text string) ui.Element {
-	return kit.Muted(c, text).FontSize(c.Theme().Rem(0.75)).Bold()
+func fieldLabel(text string) ui.Element {
+	c := ui.Current()
+	return kit.Muted(text).FontSize(c.Theme().Rem(0.75)).Bold()
 }
 
 // captioned shows a caption over a field built before it.
-func captioned(c *ui.Context, caption string, field func()) {
+func captioned(caption string, field func()) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Grid(c).Columns(1).FillWidth().Gap(t.Space(1)).Children(func() {
-		ui.Column(c).RowStart(2).ColumnStart(1).MinWidth(0).Children(field)
-		fieldLabel(c, caption).RowStart(1).ColumnStart(1)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Box().Style(style.Columns(style.Repeat(1, style.Fr(1))), style.Width(style.Fill), style.Gap(t.Space(1))).Children(func() {
+		ui.Column().Style(style.RowStart(2), style.ColumnStart(1), style.MinWidth(0)).Children(field)
+		fieldLabel(caption).Style(style.RowStart(1), style.ColumnStart(1))
 	})
 }
 
@@ -219,18 +245,25 @@ func ident(seen map[string]int, s string) string {
 	return s + "#" + strconv.Itoa(seen[s])
 }
 
+// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 // rowExit fades a row out; stagger brings rows in.
 var rowExit = ui.ElementTransition{Duration: 160 * time.Millisecond, Exit: &ui.Motion{}}
 
 // codeHeader is a file bar: glyph, title, language and actions.
-func codeHeader(c *ui.Context, title, lang string, actions func()) {
+func codeHeader(title, lang string, actions func()) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(3)).
-		Background(t.SurfaceHover).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-		ui.Icon(c, icon.Must(glyphFor(title))).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0).TextColor(t.TextMuted)
-		ui.Text(c, title).Font("monospace").FontSize(t.Rem(0.8)).Bold().Grow(1).MinWidth(0).SingleLine()
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(3)), style.Background(style.Palette.
+		SurfaceHover), style.BorderColor(style.Palette.
+		Border), style.BorderWidth(0, 0, 1, 0)).Children(func() {
+		ui.Icon(icon.Must(glyphFor(title))).Size(theme.IconSizePx, theme.IconSizePx).Style(style.NoShrink(true), style.TextColor(style.Palette.TextMuted))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(title).Style(style.Font("monospace"), style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 		if lang != "" && lang != title {
-			langChip(c, lang)
+			langChip(lang)
 		}
 		if actions != nil {
 			actions()
@@ -239,17 +272,20 @@ func codeHeader(c *ui.Context, title, lang string, actions func()) {
 }
 
 // langChip is a language name after its colored dot.
-func langChip(c *ui.Context, lang string) {
+func langChip(lang string) {
+	c := ui.Current()
 	t := c.Theme()
 	ink, _ := langInk(t, lang)
-	ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Shrink(0).Children(func() {
-		ui.Box(c).Size(t.Space(2), t.Space(2)).Radius(999).Background(ink)
-		kit.Muted(c, lang).FontSize(t.Rem(0.75)).Shrink(0)
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center), style.NoShrink(true)).Children(func() {
+		// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Size(t.Space(2), t.Space(2)).Style(style.Radius(999), style.Background(ink))
+		kit.Muted(lang).FontSize(t.Rem(0.75)).Shrink(0)
 	})
 }
 
 // langInk is a language's theme color; known reports a match.
-func langInk(t *ui.Theme, lang string) (ink ui.Color, known bool) {
+func langInk(t *ui.Theme, lang string) (ink style.Color, known bool) {
 	switch strings.ToLower(lang) {
 	case "go":
 		return t.Accent, true
@@ -279,20 +315,27 @@ func glyphFor(name string) string {
 }
 
 // termChrome is a terminal title bar with three lights.
-func termChrome(c *ui.Context, title string, fg ui.Color) {
+func termChrome(title string, fg style.Color) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).
-		BorderWidth(0, 0, 1, 0).BorderColor(fg.Alpha(0.12)).Children(func() {
-		for _, ink := range []ui.Color{t.Danger, t.Warning, t.Success} {
-			ui.Box(c).Size(t.Space(2.5), t.Space(2.5)).Shrink(0).Radius(999).Background(ink)
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .BorderColor(fg.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center), style.Padding(t.Space(2), t.Space(3)), style.BorderColor(fg.Alpha(0.12)), style.BorderWidth(0, 0, 1, 0)).Children(func() {
+		for _, ink := range []style.Color{style.Palette.Danger, style.Palette.Warning, style.Palette.Success} {
+			// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(style.NoShrink(true), style.Radius(999), style.Background(ink))
 		}
-		ui.Text(c, title).FontSize(t.Rem(0.75)).TextColor(fg.Alpha(0.6)).Grow(1).MinWidth(0).TextAlign(ui.Center).SingleLine()
-		ui.Box(c).Width(t.Space(9.5)).Shrink(0)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .TextColor(fg.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(title).Style(style.FontSize(t.Rem(0.75)), style.TextColor(fg.Alpha(0.6)), style.Grow(1), style.MinWidth(0), style.TextAlign(style.Center), style.SingleLine(true))
+		// TODO(mygo 1.0): .Width(t.Space(9.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Style(style.Width(t.Space(9.5)), style.NoShrink(true))
 	})
 }
 
 // valueInk colors a debugger value by its look.
-func valueInk(t *ui.Theme, v string) ui.Color {
+func valueInk(t *ui.Theme, v string) style.Color {
 	switch {
 	case strings.HasPrefix(v, `"`), strings.HasPrefix(v, "'"):
 		return t.Success
@@ -330,18 +373,20 @@ var (
 )
 
 // kindBadge is the icon tile of a symbol kind.
-func kindBadge(c *ui.Context, kind SymbolKind) ui.Element {
+func kindBadge(kind SymbolKind) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	glyphs := [4]string{"square-function", "box", "variable", "pi"}
-	inks := [4]ui.Color{t.Accent, t.Success, t.Warning, t.TextMuted}
-	badge := ui.Box(c).Size(t.Space(5.5), t.Space(5.5)).Shrink(0).Center().Radius(t.Radius).
-		Background(inks[kind].Alpha(0.14)).TextColor(inks[kind])
-	return badge.Children(func() { ui.Icon(c, icon.Must(glyphs[kind])).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
+	inks := [4]style.Color{style.Palette.Accent, style.Palette.Success, style.Palette.Warning, style.Palette.TextMuted}
+	// TODO(mygo 1.0): .Background(inks[kind].Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(inks[kind]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	badge := ui.Box().Size(t.Space(5.5), t.Space(5.5)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(inks[kind].Alpha(0.14)), style.TextColor(inks[kind]))
+	return badge.Children(func() { ui.Icon(icon.Must(glyphs[kind])).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 }
 
 // copyButton copies text; it plays Pop.
-func copyButton(c *ui.Context, name, text string) ui.Element {
-	return button.CopyButton(c, name, text)
+func copyButton(name, text string) ui.Element {
+	return button.CopyButton(name, text)
 }
 
 func age(d time.Duration) string {
@@ -387,6 +432,7 @@ func compact(n int) string {
 
 // watchEditor reports buffer changes of an editor state.
 func watchEditor(root ui.Element, st *editor.State, component string) {
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	w := ui.Local(root, "watch", func() *editorWatch { return &editorWatch{} })
 	if (*w).state != st {
 		(*w).state = st
@@ -406,7 +452,7 @@ type editorWatch struct {
 	version uint64
 }
 
-func inversePair(t *ui.Theme) (ui.Color, ui.Color) {
+func inversePair(t *ui.Theme) (style.Color, style.Color) {
 	bg, fg := t.Inverse, t.InverseText
 	if bg.A == 0 {
 		bg = t.Text
@@ -419,4 +465,4 @@ func inversePair(t *ui.Theme) (ui.Color, ui.Color) {
 
 // t40 is the default panel height.
 
-func t40(c *ui.Context) float32 { return c.Theme().Space(40) }
+func t40() float32 { c := ui.Current(); return c.Theme().Space(40) }

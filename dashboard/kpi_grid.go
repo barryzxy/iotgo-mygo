@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type KPI struct {
 }
 
 // KPIGrid shows KPI tiles in two columns; values roll.
-func KPIGrid(c *ui.Context, tiles []KPI) ui.Element {
+func KPIGrid(tiles []KPI) ui.Element {
+	c := ui.Current()
 	if len(tiles) == 0 {
 		panic("dashboard: KPIGrid needs tiles")
 	}
@@ -29,24 +31,28 @@ func KPIGrid(c *ui.Context, tiles []KPI) ui.Element {
 	}
 	unique("KPIGrid", names)
 	t := c.Theme()
-	root := ui.Grid(c).Columns(2).FillWidth().Gap(t.Space(3)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Box().Style(s.Columns(s.Repeat(2, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(3))).Role(ui.RoleGroup)
 	root.Children(func() {
 		for i, tile := range tiles {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(tile.Label)
-			box := kit.Card(c).Gap(t.Space(1.5)).Padding(theme.InsetCard.Pad(c)).MinWidth(0)
+			box := kit.Card().Gap(t.Space(1.5)).Padding(theme.InsetCard.Pad()).MinWidth(0)
 			box.BorderColor(box.AnimateColor("edge", t.Border.Mix(t.Accent, 0.5*unit(box.Hovered())), ui.Snappy))
-			kit.Stagger(c, root, box, i).Children(func() {
-				ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).TextColor(t.TextMuted).Children(func() {
+			kit.Stagger(root, box, i).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
 					if tile.Icon != "" {
-						ui.Icon(c, icon.Must(tile.Icon)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0)
+						ui.Icon(icon.Must(tile.Icon)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true))
 					}
-					kit.Muted(c, tile.Label).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).SingleLine()
+					kit.Muted(tile.Label).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).SingleLine()
 				})
-				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-					kit.Numeric(c, tile.Value).Bold().FontSize(t.Rem(1.5)).Grow(1).MinWidth(0).SingleLine().
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+					kit.Numeric(tile.Value).Bold().FontSize(t.Rem(1.5)).Grow(1).MinWidth(0).SingleLine().
 						ContentTransition(ui.ContentTransition{Numeric: true})
 					if tile.Delta != "" {
-						deltaChip(c, tile.Delta)
+						deltaChip(tile.Delta)
 					}
 				})
 				if len(tile.Points) > 1 {
@@ -54,7 +60,8 @@ func KPIGrid(c *ui.Context, tiles []KPI) ui.Element {
 					for j, value := range tile.Points {
 						points[j] = Point{Value: value}
 					}
-					series(c, fmt.Sprintf("KPIGrid tile %q", tile.Label), points, t.Accent).Height(t.Space(10))
+					// TODO(mygo 1.0): .Height(t.Space(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					series(fmt.Sprintf("KPIGrid tile %q", tile.Label), points, s.Palette.Accent).Style(s.Height(t.Space(10)))
 				}
 			})
 		}

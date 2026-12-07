@@ -14,8 +14,9 @@ func TestAlarmRow(t *testing.T) {
 	var r ui.Rect
 	before := baseline()
 	at := time.Date(2026, 3, 2, 7, 30, 0, 0, time.UTC)
-	tt := ui.NewTester(func(c *ui.Context) {
-		row := AlarmRow(c, "Wake up", at, &days, &on, AlarmRowOptions{})
+	tt := ui.NewTester(func() {
+		row := AlarmRow("Wake up", at, &days, &on, AlarmRowOptions{})
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if row.Changed() {
 			changed++
 		}
@@ -29,13 +30,13 @@ func TestAlarmRow(t *testing.T) {
 	}
 	settles(t, tt, "AlarmRow dims")
 	cues(t, before, sound.Toggle, sound.Toggle)
-	panics(t, "nil switch", func() { render(func(c *ui.Context) { AlarmRow(c, "A", at, &days, nil, AlarmRowOptions{}) }) })
+	panics(t, "nil switch", func() { render(func() { AlarmRow("A", at, &days, nil, AlarmRowOptions{}) }) })
 }
 
 func TestZoneSelect(t *testing.T) {
 	zone := "UTC"
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) { ZoneSelect(c, "Time zone", &zone, ZoneSelectOptions{}) }, 400, 500)
+	tt := ui.NewTester(func() { ZoneSelect("Time zone", &zone, ZoneSelectOptions{}) }, 400, 500)
 	settles(t, tt, "ZoneSelect")
 	click(t, tt, "Time zone")
 	tt.Type("tokyo")
@@ -49,7 +50,7 @@ func TestZoneSelect(t *testing.T) {
 
 func TestRelativeDate(t *testing.T) {
 	var date time.Time
-	tt := ui.NewTester(func(c *ui.Context) { RelativeDate(c, "Remind me", &date, RelativeDateOptions{}) }, 500, 200)
+	tt := ui.NewTester(func() { RelativeDate("Remind me", &date, RelativeDateOptions{}) }, 500, 200)
 	date = tt.Now()
 	tt.Frame()
 	before := baseline()
@@ -59,13 +60,13 @@ func TestRelativeDate(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	panics(t, "unlabeled choice", func() {
-		render(func(c *ui.Context) { RelativeDate(c, "R", &date, RelativeDateOptions{Choices: []Relative{{"", 2}}}) })
+		render(func() { RelativeDate("R", &date, RelativeDateOptions{Choices: []Relative{{"", 2}}}) })
 	})
 }
 
 func TestPresetRange(t *testing.T) {
 	var start, end time.Time
-	tt := ui.NewTester(func(c *ui.Context) { PresetRange(c, "Period", &start, &end, PresetRangeOptions{}) }, 600, 300)
+	tt := ui.NewTester(func() { PresetRange("Period", &start, &end, PresetRangeOptions{}) }, 600, 300)
 	start, end = tt.Now(), tt.Now()
 	tt.Frame()
 	if tt.HasText("From") {
@@ -85,8 +86,8 @@ func TestPresetRange(t *testing.T) {
 func TestTimeRangeSlider(t *testing.T) {
 	from, to := 9*time.Hour, 17*time.Hour
 	before := baseline()
-	tt := ui.NewTester(func(c *ui.Context) {
-		TimeRangeSlider(c, "Open hours", &from, &to, TimeRangeSliderOptions{})
+	tt := ui.NewTester(func() {
+		TimeRangeSlider("Open hours", &from, &to, TimeRangeSliderOptions{})
 	}, 500, 160)
 	tt.Key(0, ui.KeyTab)
 	tt.Key(0, ui.KeyRight)
@@ -96,8 +97,8 @@ func TestTimeRangeSlider(t *testing.T) {
 	}
 	cues(t, before, sound.Tick)
 	from, to = 9*time.Hour, 17*time.Hour
-	odd := ui.NewTester(func(c *ui.Context) {
-		TimeRangeSlider(c, "Open hours", &from, &to, TimeRangeSliderOptions{Step: 90 * time.Second})
+	odd := ui.NewTester(func() {
+		TimeRangeSlider("Open hours", &from, &to, TimeRangeSliderOptions{Step: 90 * time.Second})
 	}, 500, 160)
 	odd.Key(0, ui.KeyTab)
 	for range 3 {
@@ -109,6 +110,6 @@ func TestTimeRangeSlider(t *testing.T) {
 	}
 	off := 9*time.Hour + 10*time.Minute
 	panics(t, "off the step", func() {
-		render(func(c *ui.Context) { TimeRangeSlider(c, "T", &off, &to, TimeRangeSliderOptions{}) })
+		render(func() { TimeRangeSlider("T", &off, &to, TimeRangeSliderOptions{}) })
 	})
 }

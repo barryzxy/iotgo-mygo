@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ import (
 type Step struct{ Title, Detail string }
 
 // StepperNav is vertical steps with descriptions; lines fill.
-func StepperNav(c *ui.Context, label string, steps []Step, current *int) ui.Element {
+func StepperNav(label string, steps []Step, current *int) ui.Element {
+	c := ui.Current()
 	if label == "" || len(steps) < 2 || current == nil || !valid(*current, len(steps)) {
 		panic(fmt.Sprintf("navigation: StepperNav %q needs two steps and a current one", label))
 	}
@@ -25,45 +27,61 @@ func StepperNav(c *ui.Context, label string, steps []Step, current *int) ui.Elem
 		}
 	}
 	t := c.Theme()
-	root := ui.Column(c).Width(t.Space(80)).FocusGroup(ui.Vertical).Label(label)
+	// TODO(mygo 1.0): .Width(t.Space(80)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(t.Space(80))).FocusGroup(ui.Vertical).Label(label)
 	shown := *current
 	return root.Children(func() {
 		for i, s := range steps {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
 			done, on := i < shown, i == shown
-			b := kit.Press(ui.ButtonBase(c).Label(s.Title).FillWidth().Radius(t.Radius).Checked(on))
+			b := kit.Press(ui.ButtonBase().Label(s.Title).Style(style.Width(style.Fill), style.Radius(t.Radius)).Checked(on))
 			b.Children(func() {
-				ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Stretch).Children(func() {
-					ui.Column(c).AlignItems(ui.Center).Children(func() {
-						bg, edge, fg := t.Background, t.Border, t.TextMuted
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Stretch)).Children(func() {
+					ui.Column().Style(style.Align(style.Center)).Children(func() {
+						bg, edge, fg := style.Palette.Background, style.Palette.Border, style.Palette.TextMuted
 						switch {
 						case done:
-							bg, edge, fg = t.Accent, t.Accent, t.AccentText
+							bg, edge, fg = style.Palette.Accent, style.Palette.Accent, style.Palette.AccentText
 						case on:
-							edge, fg = t.Accent, t.Accent
+							edge, fg = style.Palette.Accent, style.Palette.Accent
 						}
-						dot := ui.Box(c).Size(t.Space(7), t.Space(7)).Shrink(0).Center().Radius(999).Border(2, b.AnimateColor("edge", edge, ui.Snappy))
+						// TODO(mygo 1.0): .Border(b.AnimateColor("edge", edge, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						dot := ui.Box().Size(t.Space(7), t.Space(7)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.BorderWidth(2), style.BorderColor(b.AnimateColor("edge", edge, ui.Snappy)))
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 						dot.Background(dot.AnimateColor("bg", bg, ui.Snappy)).TextColor(dot.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
+							// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 							if done {
-								ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+								ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 							} else {
-								kit.Numeric(c, strconv.Itoa(i+1)).Bold().FontSize(t.Rem(0.8)).ContentTransition(ui.ContentTransition{})
+								kit.Numeric(strconv.Itoa(i + 1)).Bold().FontSize(t.Rem(0.8)).ContentTransition(ui.ContentTransition{})
 							}
 						})
 						if i < len(steps)-1 {
-							line := ui.Column(c).Grow(1).Width(2).MinHeight(t.Space(4)).Margin(t.Space(1), 0).Radius(999).Background(t.Border).Clip()
+							// TODO(mygo 1.0): .MinHeight(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .Margin(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							line := ui.Column().Style(style.Grow(1), style.Width(2), style.MinHeight(t.Space(4)), style.Margin(t.Space(1), 0), style.Radius(999), style.Background(style.Palette.Border), style.Overflow(style.Clip))
+							// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 							k := line.AnimateTo("fill", unit(done), ui.Smooth)
 							line.Children(func() {
-								ui.Box(c).Grow(k).FillWidth().Background(t.Accent)
-								ui.Box(c).Grow(1 - k)
+								// TODO(mygo 1.0): .Grow(k) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Grow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Box().Style(style.Grow(k), style.Width(style.Fill), style.Background(style.Palette.Accent))
+								// TODO(mygo 1.0): .Grow(1 - k) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Grow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Box().Style(style.Grow(1 - k))
 							})
 						}
 					})
-					ui.Column(c).Grow(1).Gap(t.Space(0.5)).Padding(t.Space(1), 0, t.Space(4), 0).Children(func() {
-						title := ui.Text(c, s.Title).Bold().SingleLine()
+					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(style.Grow(1), style.Gap(t.Space(0.5)), style.Padding(t.Space(1), 0, t.Space(4), 0)).Children(func() {
+						title := ui.Text(s.Title).Style(style.FontWeight(style.Bold), style.SingleLine(true))
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						title.TextColor(title.AnimateColor("fg", t.TextMuted.Mix(t.Text, unit(done || on)), ui.Snappy))
 						if s.Detail != "" {
-							kit.Muted(c, s.Detail).FontSize(t.Rem(0.85))
+							kit.Muted(s.Detail).FontSize(t.Rem(0.85))
 						}
 					})
 				})

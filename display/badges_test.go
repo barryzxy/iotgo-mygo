@@ -12,19 +12,19 @@ import (
 func TestBadge(t *testing.T) {
 	for _, variant := range []BadgeVariant{BadgeNeutral, BadgeAccent, BadgeSuccess, BadgeWarning, BadgeDanger} {
 		t.Run(fmt.Sprint(variant), func(t *testing.T) {
-			tt := ui.NewTester(func(c *ui.Context) { Badge(c, "Live", BadgeOptions{Variant: variant}) }, 300, 200)
+			tt := ui.NewTester(func() { Badge("Live", BadgeOptions{Variant: variant}) }, 300, 200)
 			settles(t, tt, "Badge")
 			find(t, tt, "Live")
 		})
 	}
 	panics(t, "Badge variant", func() {
-		ui.Render(func(c *ui.Context) { Badge(c, "Live", BadgeOptions{Variant: BadgeVariant(9)}) }, 10, 10, 1)
+		ui.Render(func() { Badge("Live", BadgeOptions{Variant: BadgeVariant(9)}) }, 10, 10, 1)
 	})
 }
 
 func TestDotBadge(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		DotBadge(c, DotBadgeOptions{}, func() { ui.Text(c, "Inbox") })
+	tt := ui.NewTester(func() {
+		DotBadge(DotBadgeOptions{}, func() { ui.Text("Inbox") })
 	}, 300, 200)
 	settles(t, tt, "DotBadge")
 	find(t, tt, "Inbox")
@@ -32,19 +32,19 @@ func TestDotBadge(t *testing.T) {
 
 func TestCountBadge(t *testing.T) {
 	count := 2
-	tt := ui.NewTester(func(c *ui.Context) {
-		CountBadge(c, count, func() { ui.Text(c, "Inbox") })
+	tt := ui.NewTester(func() {
+		CountBadge(count, func() { ui.Text("Inbox") })
 	}, 300, 200)
 	count = 120
 	tt.Frame()
 	settles(t, tt, "CountBadge")
 	find(t, tt, "99+")
-	panics(t, "CountBadge count", func() { ui.Render(func(c *ui.Context) { CountBadge(c, -1, func() {}) }, 10, 10, 1) })
+	panics(t, "CountBadge count", func() { ui.Render(func() { CountBadge(-1, func() {}) }, 10, 10, 1) })
 }
 
 func TestStatusBadge(t *testing.T) {
 	live := false
-	tt := ui.NewTester(func(c *ui.Context) { StatusBadge(c, "Deploy", live) }, 300, 200)
+	tt := ui.NewTester(func() { StatusBadge("Deploy", live) }, 300, 200)
 	find(t, tt, "Deploy")
 	live = true
 	tt.Frame()
@@ -60,15 +60,16 @@ func TestStatusBadge(t *testing.T) {
 }
 
 func TestTag(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Tag(c, "Design", TagOptions{Icon: "tag"}) }, 300, 200)
+	tt := ui.NewTester(func() { Tag("Design", TagOptions{Icon: "tag"}) }, 300, 200)
 	settles(t, tt, "Tag")
 	find(t, tt, "Design")
 }
 
 func TestRemovableTag(t *testing.T) {
 	visible, changed := true, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if RemovableTag(c, "Docs", &visible).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if RemovableTag("Docs", &visible).Changed() {
 			changed++
 		}
 	}, 300, 200)
@@ -80,26 +81,26 @@ func TestRemovableTag(t *testing.T) {
 	if visible || changed != 1 || !appended(before, sound.Delete) || tt.HasText("Docs") {
 		t.Errorf("visible %v, changed %d, texts %q", visible, changed, tt.Texts())
 	}
-	panics(t, "RemovableTag state", func() { ui.Render(func(c *ui.Context) { RemovableTag(c, "Docs", nil) }, 10, 10, 1) })
+	panics(t, "RemovableTag state", func() { ui.Render(func() { RemovableTag("Docs", nil) }, 10, 10, 1) })
 }
 
 func TestChip(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Chip(c, "Ada", testBitmap()) }, 300, 200)
+	tt := ui.NewTester(func() { Chip("Ada", testBitmap()) }, 300, 200)
 	r := find(t, tt, "Ada")
 	tt.Move(r.X+r.W/2, r.Y+r.H/2)
 	settles(t, tt, "Chip hover")
-	panics(t, "Chip avatar", func() { ui.Render(func(c *ui.Context) { Chip(c, "Ada", nil) }, 10, 10, 1) })
+	panics(t, "Chip avatar", func() { ui.Render(func() { Chip("Ada", nil) }, 10, 10, 1) })
 }
 
 func TestAvatar(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Avatar(c, "Crychic UI", nil) }, 300, 200)
+	tt := ui.NewTester(func() { Avatar("Crychic UI", nil) }, 300, 200)
 	settles(t, tt, "Avatar initials")
 	find(t, tt, "CU")
-	panics(t, "Avatar name", func() { ui.Render(func(c *ui.Context) { Avatar(c, " ", nil) }, 10, 10, 1) })
+	panics(t, "Avatar name", func() { ui.Render(func() { Avatar(" ", nil) }, 10, 10, 1) })
 }
 
 func TestAvatarImage(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Avatar(c, "Ada", testBitmap()) }, 300, 200)
+	tt := ui.NewTester(func() { Avatar("Ada", testBitmap()) }, 300, 200)
 	settles(t, tt, "Avatar image")
 	if tt.HasText("AD") {
 		t.Error("image avatar still shows initials")
@@ -108,7 +109,7 @@ func TestAvatarImage(t *testing.T) {
 
 func TestAvatarLateImage(t *testing.T) {
 	var image *ui.Bitmap
-	tt := ui.NewTester(func(c *ui.Context) { Avatar(c, "Ada", image) }, 300, 200)
+	tt := ui.NewTester(func() { Avatar("Ada", image) }, 300, 200)
 	settles(t, tt, "Avatar initials")
 	image = testBitmap()
 	tt.Frame()
@@ -119,8 +120,8 @@ func TestAvatarLateImage(t *testing.T) {
 }
 
 func TestAvatarGroup(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		AvatarGroup(c, []string{"Ada Lovelace", "Grace Hopper", "Alan Turing", "Katherine Johnson"}, AvatarGroupOptions{Max: 3})
+	tt := ui.NewTester(func() {
+		AvatarGroup([]string{"Ada Lovelace", "Grace Hopper", "Alan Turing", "Katherine Johnson"}, AvatarGroupOptions{Max: 3})
 	}, 400, 200)
 	settles(t, tt, "AvatarGroup arrival")
 	more := find(t, tt, "+1")
@@ -134,18 +135,18 @@ func TestAvatarGroup(t *testing.T) {
 
 func TestAvatarStatus(t *testing.T) {
 	status := PresenceOffline
-	tt := ui.NewTester(func(c *ui.Context) { AvatarStatus(c, "Ada", nil, status) }, 300, 200)
+	tt := ui.NewTester(func() { AvatarStatus("Ada", nil, status) }, 300, 200)
 	settles(t, tt, "AvatarStatus arrival")
 	status = PresenceBusy
 	tt.Frame()
 	settles(t, tt, "AvatarStatus color")
 	panics(t, "AvatarStatus status", func() {
-		ui.Render(func(c *ui.Context) { AvatarStatus(c, "Ada", nil, PresenceStatus(9)) }, 10, 10, 1)
+		ui.Render(func() { AvatarStatus("Ada", nil, PresenceStatus(9)) }, 10, 10, 1)
 	})
 }
 
 func TestPersona(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { Persona(c, "Ada Lovelace", "Engineer", nil) }, 400, 200)
+	tt := ui.NewTester(func() { Persona("Ada Lovelace", "Engineer", nil) }, 400, 200)
 	settles(t, tt, "Persona")
 	find(t, tt, "Ada Lovelace")
 	find(t, tt, "Engineer")

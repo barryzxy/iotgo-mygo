@@ -7,13 +7,14 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestCrumbsFold(t *testing.T) {
 	path := []string{"Home", "Work", "Projects", "Crychic", "Docs", "Readme"}
 	chosen := -1
-	tt := ui.NewTester(func(c *ui.Context) { Breadcrumbs(c, "Path", path, &chosen, BreadcrumbsOptions{}) }, 700, 100)
+	tt := ui.NewTester(func() { Breadcrumbs("Path", path, &chosen, BreadcrumbsOptions{}) }, 700, 100)
 	if tt.HasText("Projects") || !tt.HasText("Docs") || !tt.HasText("Readme") {
 		t.Fatalf("shown %q", tt.Texts())
 	}
@@ -47,7 +48,7 @@ func TestPaginationSlots(t *testing.T) {
 		}
 	}
 	page := 10
-	tt := ui.NewTester(func(c *ui.Context) { Pagination(c, "Pages", &page, 20, PaginationOptions{}) }, 600, 100)
+	tt := ui.NewTester(func() { Pagination("Pages", &page, 20, PaginationOptions{}) }, 600, 100)
 	before := baseline()
 	click(t, tt, "Page 11")
 	if page != 11 || !tt.FramePending() {
@@ -59,12 +60,12 @@ func TestPaginationSlots(t *testing.T) {
 	}
 	cues(t, before, sound.Tick, sound.Tick)
 	settles(t, tt, "Pagination")
-	panics(t, "page 0", func() { render(func(c *ui.Context) { p := 0; Pagination(c, "x", &p, 3, PaginationOptions{}) }) })
+	panics(t, "page 0", func() { render(func() { p := 0; Pagination("x", &p, 3, PaginationOptions{}) }) })
 }
 
 func TestPager(t *testing.T) {
 	page := 1
-	tt := ui.NewTester(func(c *ui.Context) { Pager(c, "Pages", &page, 5, PagerOptions{}) }, 500, 100)
+	tt := ui.NewTester(func() { Pager("Pages", &page, 5, PagerOptions{}) }, 500, 100)
 	before := baseline()
 	click(t, tt, "Next")
 	if page != 2 || !tt.HasText("Page 2 of 5") {
@@ -76,8 +77,8 @@ func TestPager(t *testing.T) {
 
 func TestLoadMore(t *testing.T) {
 	shown := 10
-	tt := ui.NewTester(func(c *ui.Context) {
-		LoadMore(c, "Posts", &shown, 25, func(i int) { ui.Text(c, fmt.Sprintf("Post %d", i)) }, LoadMoreOptions{})
+	tt := ui.NewTester(func() {
+		LoadMore("Posts", &shown, 25, func(i int) { ui.Textf("Post %d", i) }, LoadMoreOptions{})
 	}, 400, 1200)
 	settles(t, tt, "LoadMore")
 	before := baseline()
@@ -96,9 +97,9 @@ func TestLoadMore(t *testing.T) {
 
 func TestInfiniteListAsksOnce(t *testing.T) {
 	count, loading, asks := 30, false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		InfiniteList(c, "Feed", count, loading, func(i int) { ui.Box(c).Height(30).Label(fmt.Sprintf("Row %d", i)) },
-			func() { asks++; loading = true }, InfiniteListOptions{}).Height(200)
+	tt := ui.NewTester(func() {
+		InfiniteList("Feed", count, loading, func(i int) { ui.Box().Style(style.Height(30)).Label(fmt.Sprintf("Row %d", i)) },
+			func() { asks++; loading = true }, InfiniteListOptions{}).Style(style.Height(200))
 	}, 300, 300)
 	settles(t, tt, "InfiniteList")
 	if asks != 0 {
@@ -121,8 +122,8 @@ func TestInfiniteListAsksOnce(t *testing.T) {
 		t.Errorf("asked for more while away from the end: %d", asks)
 	}
 	short, shortAsks := 2, 0
-	ts := ui.NewTester(func(c *ui.Context) {
-		InfiniteList(c, "Feed", short, false, func(i int) { ui.Box(c).Height(30) }, func() { shortAsks++ }, InfiniteListOptions{}).Height(200)
+	ts := ui.NewTester(func() {
+		InfiniteList("Feed", short, false, func(i int) { ui.Box().Style(style.Height(30)) }, func() { shortAsks++ }, InfiniteListOptions{}).Style(style.Height(200))
 	}, 300, 300)
 	ts.Advance(time.Second)
 	if shortAsks != 1 {
@@ -132,12 +133,13 @@ func TestInfiniteListAsksOnce(t *testing.T) {
 
 func TestInfiniteListRowsFromAClick(t *testing.T) {
 	count, loading, asks := 30, false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if ui.ButtonBase(c).Label("Done").Size(40, 20).Clicked() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): this handler changes count, loading, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		ui.ButtonBase().Label("Done").Size(40, 20).OnClick(func() {
 			count, loading = count+10, false
-		}
-		InfiniteList(c, "Feed", count, loading, func(i int) { ui.Box(c).Height(30) },
-			func() { asks++; loading = true }, InfiniteListOptions{}).Height(200)
+		})
+		InfiniteList("Feed", count, loading, func(i int) { ui.Box().Style(style.Height(30)) },
+			func() { asks++; loading = true }, InfiniteListOptions{}).Style(style.Height(200))
 	}, 300, 300)
 	settles(t, tt, "InfiniteList")
 	r := find(t, tt, "Feed")
@@ -152,7 +154,7 @@ func TestInfiniteListRowsFromAClick(t *testing.T) {
 
 func TestSteps(t *testing.T) {
 	current := 0
-	tt := ui.NewTester(func(c *ui.Context) { Steps(c, "Checkout", []string{"Cart", "Address", "Pay"}, &current) }, 600, 150)
+	tt := ui.NewTester(func() { Steps("Checkout", []string{"Cart", "Address", "Pay"}, &current) }, 600, 150)
 	before := baseline()
 	click(t, tt, "Pay")
 	if current != 2 || !tt.FramePending() {
@@ -160,5 +162,5 @@ func TestSteps(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	settles(t, tt, "Steps")
-	panics(t, "one step", func() { render(func(c *ui.Context) { s := 0; Steps(c, "x", []string{"A"}, &s) }) })
+	panics(t, "one step", func() { render(func() { s := 0; Steps("x", []string{"A"}, &s) }) })
 }

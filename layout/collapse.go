@@ -1,12 +1,16 @@
 package layout
 
-import "github.com/egoist/mygo/ui"
+import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+	// Collapse shows content while open; its height springs.
+)
 
-// Collapse shows content while open; its height springs.
-func Collapse(c *ui.Context, open bool, content func()) ui.Element {
-	return ui.Column(c).FillWidth().Transition(ui.ElementTransition{Size: true, Animation: &collapseSpring}).Children(func() {
+func Collapse(open bool, content func()) ui.Element {
+	return ui.Column().Style(s.Width(s.Fill), ui.Animate(&ui.Transition{Animation: collapseSpring, Size: true})).Children(func() {
 		if open {
-			ui.Column(c.Key("body")).FillWidth().Transition(collapseMotion).Children(content)
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+			ui.Column().Key("body").Style(s.Width(s.Fill)).Transition(collapseMotion).Children(content)
 		}
 	})
 }

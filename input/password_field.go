@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,29 +18,34 @@ type PasswordFieldOptions struct {
 }
 
 // PasswordField masks input, reveals it and shows strength.
-func PasswordField(c *ui.Context, label string, value *string, o PasswordFieldOptions) ui.Element {
+func PasswordField(label string, value *string, o PasswordFieldOptions) ui.Element {
+	c := ui.Current()
 	if value == nil {
 		panic("input: PasswordField needs a value")
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	visible := ui.Local(root, "visible", func() bool { return false })
 	return root.Children(func() {
-		ui.Text(c, label).FontWeight(500)
-		row := ui.Row(c).FillWidth().AlignItems(ui.Center).Radius(t.Radius).Background(t.Background).Border(1, t.Border)
+		ui.Text(label).Style(style.FontWeight(500))
+		row := ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 		row.Children(func() {
-			in := ui.TextInputBase(c, value).Grow(1).Placeholder(o.Placeholder).Padding(t.Space(2), t.Space(3))
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			in := ui.TextInputBase(value).Placeholder(o.Placeholder).Style(style.Grow(1), style.Padding(t.Space(2), t.Space(3)))
 			if !*visible {
 				in.Password()
 			}
 			changed(root, in)
-			button := ui.ButtonBase(c).Label("Reveal " + label).Padding(t.Space(2)).TextColor(t.TextMuted)
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			button := ui.ButtonBase().Label("Reveal "+label).Style(style.Padding(t.Space(2)), style.TextColor(style.Palette.TextMuted))
 			kit.Press(button).Children(func() {
 				name := "eye"
 				if *visible {
 					name = "eye-off"
 				}
-				ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+				ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 			})
 			if kit.Clicked(button, sound.Toggle) {
 				*visible = !*visible
@@ -48,13 +54,17 @@ func PasswordField(c *ui.Context, label string, value *string, o PasswordFieldOp
 			}
 		})
 		score := passwordStrength(*value)
-		ui.Row(c).Gap(t.Space(1)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Gap(t.Space(1))).Children(func() {
 			for i := range 4 {
-				bar := ui.Box(c.Key(i)).Grow(1).Basis(0).Height(t.Space(1)).Radius(999)
-				color := t.Border
+				// TODO(mygo 1.0): .Height(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				bar := ui.Box().Key(i).Style(style.Grow(1), style.Basis(0), style.Height(t.Space(1)), style.Radius(999))
+				color := style.Palette.Border
 				if i < score {
-					color = t.Success
+					color = style.Palette.Success
 				}
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				bar.Background(bar.AnimateColor("score", color, ui.Snappy))
 			}
 		})

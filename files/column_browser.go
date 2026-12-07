@@ -7,11 +7,13 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // ColumnBrowser shows Finder-style folder columns that slide in; cue Select.
-func ColumnBrowser(c *ui.Context, label string, columns [][]string, selected *[]int) ui.Element {
+func ColumnBrowser(label string, columns [][]string, selected *[]int) ui.Element {
+	c := ui.Current()
 	if label == "" || len(columns) == 0 || selected == nil || len(*selected) != len(columns) {
 		panic(fmt.Sprintf("files: ColumnBrowser %q needs columns and one selection each", label))
 	}
@@ -28,9 +30,10 @@ func ColumnBrowser(c *ui.Context, label string, columns [][]string, selected *[]
 		}
 	}
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Clip().Role(ui.RoleGroup).Label(label)
+	root := kit.Card().FillWidth().Clip().Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
-		ui.ScrollHorizontal(c).FillWidth().Height(t.Space(56)).Children(func() {
+		// TODO(mygo 1.0): .Height(t.Space(56)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Width(style.Fill), style.Height(t.Space(56))).Children(func() {
 			for i, column := range columns {
 				if i > 0 && (*selected)[i-1] < 0 {
 					break
@@ -40,28 +43,34 @@ func ColumnBrowser(c *ui.Context, label string, columns [][]string, selected *[]
 				for k := range i {
 					path[k] = columns[k][(*selected)[k]]
 				}
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(fmt.Sprintf("%q", path))
-				col := ui.Scroll(c).Width(t.Space(42)).FillHeight().Shrink(0).Padding(t.Space(1)).BorderWidth(0, 1, 0, 0).BorderColor(t.Border).
+				// TODO(mygo 1.0): .Width(t.Space(42)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				col := ui.ScrollView().Style(style.Width(t.Space(42)), style.Height(style.Fill), style.NoShrink(true), style.Padding(t.Space(1)), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 1, 0, 0)).
 					FocusGroup(ui.Vertical).Role(ui.RoleList)
-				kit.Arrive(col, ui.Pose{X: t.Space(4), Fade: 1}, 0).Children(func() {
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(col, style.Transform{X: t.Space(4)}, 0).Children(func() {
 					for j, name := range column {
 						c.Key(name)
 						on := (*selected)[i] == j
 						last := i == len(columns)-1
-						row := kit.Press(ui.ButtonBase(c).Label(name).FillWidth().AlignItems(ui.Stretch).Padding(t.Space(1), t.Space(1.5)).
-							Radius(t.Radius).Checked(on))
-						row.Background(row.AnimateColor("bg", t.SurfaceHover.Alpha(unit(row.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy))
+						// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						row := kit.Press(ui.ButtonBase().Label(name).Style(style.Width(style.Fill), style.Align(style.Stretch), style.Padding(t.Space(1), t.Space(1.5)), style.Radius(t.Radius)).Checked(on))
+						row.Background(row.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(row.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy))
 						row.TextColor(row.AnimateColor("ink", t.Text.Mix(t.AccentText, unit(on)), ui.Snappy))
 						row.Children(func() {
-							ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
+							// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
 								glyph := "folder"
 								if last {
 									glyph = glyphFor(name)
 								}
-								ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0)
-								ui.Text(c, name).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).SingleLine()
+								ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(style.NoShrink(true))
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Text(name).Style(style.FontSize(t.Rem(0.8)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 								if !last {
-									ui.Icon(c, icon.Must("chevron-right")).Size(12, 12).Shrink(0).Opacity(0.6)
+									ui.Icon(icon.Must("chevron-right")).Size(12, 12).Style(style.NoShrink(true), style.Opacity(0.6))
 								}
 							})
 						})

@@ -1,8 +1,11 @@
 package display
 
-import "github.com/egoist/mygo/ui"
+import (
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+	// PresenceStatus is a person's availability.
+)
 
-// PresenceStatus is a person's availability.
 type PresenceStatus int
 
 // Presence states.
@@ -14,24 +17,28 @@ const (
 )
 
 // AvatarStatus adds an animated presence dot to an avatar.
-func AvatarStatus(c *ui.Context, name string, image *ui.Bitmap, status PresenceStatus) ui.Element {
+func AvatarStatus(name string, image *ui.Bitmap, status PresenceStatus) ui.Element {
+	c := ui.Current()
 	if status < PresenceOffline || status > PresenceBusy {
 		panic("display: AvatarStatus status out of range")
 	}
 	t := c.Theme()
-	color := t.TextMuted
+	color := s.Palette.TextMuted
 	switch status {
 	case PresenceOnline:
-		color = t.Success
+		color = s.Palette.Success
 	case PresenceAway:
-		color = t.Warning
+		color = s.Palette.Warning
 	case PresenceBusy:
-		color = t.Danger
+		color = s.Palette.Danger
 	}
-	root := ui.Box(c).AlignSelf(ui.Start)
+	root := ui.Box().Style(s.AlignSelf(s.Start))
 	return root.Children(func() {
-		avatarCircle(c, name, image, t.Space(10))
-		dot := ui.Box(c).Absolute().Bottom(0).Right(0).Size(t.Space(2.5), t.Space(2.5)).Radius(999).Border(t.Space(0.5), t.Background)
+		avatarCircle(name, image, t.Space(10))
+		// TODO(mygo 1.0): .Border(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		dot := ui.Box().Style(s.Position(s.Absolute), s.Bottom(0), s.Right(0), s.Radius(999), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.Background)).Size(t.Space(2.5), t.Space(2.5))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		dot.Background(dot.AnimateColor("presence", color, ui.Snappy))
 	})
 }

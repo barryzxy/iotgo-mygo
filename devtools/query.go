@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,8 @@ import (
 type QueryOptions struct{ Title, Database, Placeholder, Run, Line, Lines string }
 
 // Query edits SQL; blank SQL never runs; cue Tap.
-func Query(c *ui.Context, sql *string, o QueryOptions) (root, run ui.Element) {
+func Query(sql *string, o QueryOptions) (root, run ui.Element) {
+	c := ui.Current()
 	def(&o.Title, "Query")
 	if sql == nil {
 		panic(fmt.Sprintf("devtools: Query %q needs SQL state", o.Title))
@@ -24,37 +26,49 @@ func Query(c *ui.Context, sql *string, o QueryOptions) (root, run ui.Element) {
 	def(&o.Line, "%d line")
 	def(&o.Lines, "%d lines")
 	t := c.Theme()
-	root = card(c).Role(ui.RoleGroup)
+	root = card().Role(ui.RoleGroup)
 	root.Children(func() {
-		kit.CardHead(c, "square-terminal", o.Title, func() {
+		kit.CardHead("square-terminal", o.Title, func() {
 			if o.Database != "" {
-				kit.Chip(c, o.Database, t.Accent)
+				kit.Chip(o.Database, s.Palette.Accent)
 			}
 		})
-		frame := ui.Column(c).FillWidth().Padding(t.Space(2.5), t.Space(3)).Background(t.SurfaceHover.Alpha(0.5))
+		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(s.Palette.SurfaceHover.Alpha(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		frame := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(2.5), t.Space(3)), s.Background(s.Palette.SurfaceHover.Alpha(0.5)))
+		// TODO(mygo 1.0): .BorderColor is an attribute now: put s.BorderColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .BorderWidth is an attribute now: put s.BorderWidth(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		frame.BorderWidth(0, 0, 1, 0).BorderColor(frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy))
 		frame.Children(func() {
-			in := ui.TextAreaBase(c, sql).Label(o.Title).Placeholder(o.Placeholder).Font("monospace").FontSize(t.Rem(0.8)).
-				FillWidth().Lines(4, 10)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			in := ui.TextAreaBase(sql).Placeholder(o.Placeholder).
+				Lines(4, 10).Label(o.Title).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.Width(s.Fill))
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if in.Changed() {
 				root.SetChanged()
 				kit.Log("Query", "edited", "runes", utf8.RuneCountInString(*sql))
 			}
 		})
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3))).Children(func() {
 			n := strings.Count(*sql, "\n") + 1
 			format := o.Lines
 			if n == 1 {
 				format = o.Line
 			}
-			kit.Muted(c, fmt.Sprintf(format, n)).FontSize(t.Rem(0.72)).Grow(1).MinWidth(0).SingleLine()
+			kit.Muted(fmt.Sprintf(format, n)).FontSize(t.Rem(0.72)).Grow(1).MinWidth(0).SingleLine()
 			blank := strings.TrimSpace(*sql) == ""
-			run = kit.Press(ui.ButtonBase(c).Label(o.Run).Padding(t.Space(1.5), t.Space(3)).Radius(t.Radius).Shrink(0).Disabled(blank))
-			run.Background(run.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(run.Hovered())), ui.Snappy)).TextColor(t.AccentText)
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			run = kit.Press(ui.ButtonBase().Label(o.Run).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.NoShrink(true)).Disabled(blank))
+			run.Background(run.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(run.Hovered())), ui.Snappy)).TextColor(s.Palette.AccentText)
 			run.Children(func() {
-				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					glyph(c, "play", 14)
-					ui.Text(c, o.Run).FontSize(t.Rem(0.8)).Bold().Shrink(0)
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+					glyph("play", 14)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(o.Run).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
 			if run.Clicked() && !blank {

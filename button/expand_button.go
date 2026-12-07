@@ -5,6 +5,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type ExpandButtonOptions struct {
 }
 
 // ExpandButton turns its chevron one hundred eighty degrees.
-func ExpandButton(c *ui.Context, expanded *bool, o ExpandButtonOptions) ui.Element {
+func ExpandButton(expanded *bool, o ExpandButtonOptions) ui.Element {
+	c := ui.Current()
 	if expanded == nil {
 		panic("button: ExpandButton needs state")
 	}
@@ -23,10 +25,14 @@ func ExpandButton(c *ui.Context, expanded *bool, o ExpandButtonOptions) ui.Eleme
 		o.Label = "Expand"
 	}
 	t := c.Theme()
-	root := kit.Press(ui.ButtonBase(c).Label(o.Label).Tooltip(o.Label).AlignSelf(ui.Start).Size(t.Space(10), t.Space(10)).Center().
-		Radius(t.Radius).Background(t.Surface).Border(1, t.Border).Expanded(*expanded))
+	root := kit.Press(ui.ButtonBase().Label(o.Label).Tooltip(o.Label).Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.
+		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border)).Size(t.Space(10), t.Space(10)).
+		Expanded(*expanded))
 	root.Children(func() {
-		chevron := ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
+		chevron := ui.Icon(icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx)
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		chevron.Rotate(chevron.AnimateTo("turn", 180*unit(*expanded), ui.Snappy))
 	})
 	if root.Clicked() {

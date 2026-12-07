@@ -2,6 +2,7 @@ package layout
 
 import (
 	"github.com/egoist/mygo/plugins/glass"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -47,42 +48,47 @@ type ScrollEdgeOptions struct {
 	// Extent is how far from the edge it reaches.
 	Extent float32
 	// Background is what content scrolls over; unset, the theme's.
-	Background ui.Color
+	Background s.Color
 	// Color tints ScrollEdgeBlur, fading with it.
-	Color ui.Color
+	Color s.Color
 	// Uncolored leaves the blur bare, without Color.
 	Uncolored bool
 }
 
 // ScrollEdge draws a bar's edge effect alone, for custom controls.
-func ScrollEdge(c *ui.Context, o ScrollEdgeOptions) ui.Element {
-	edge := ui.Box(c).Absolute().Left(0).Right(0).PassThrough()
+func ScrollEdge(o ScrollEdgeOptions) ui.Element {
+	edge := ui.Box().Style(s.Position(s.Absolute), s.Left(0), s.Right(0)).PassThrough(true)
 	if o.Bottom {
+		// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
 		edge.Bottom(0)
 	} else {
+		// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
 		edge.Top(0)
 	}
 	extent := max(0, o.Extent)
 	bg := o.Background
 	if bg.A == 0 {
-		bg = c.Theme().Background
+		bg = s.Palette.Background
 	}
-	thicken := func(base float32) ui.Color {
+	thicken := func(base float32) s.Color {
 		return bg.Alpha(1 - (1-scrollEdgeBackground)/(1-base))
 	}
 	switch o.Style {
 	case ScrollEdgeGlass:
+		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 		edge.Height(extent)
 	case ScrollEdgeHard:
 		over := thicken(glassHardEdge)
 		material := glass.ScrollEdge{Hard: true, Bottom: o.Bottom, Background: o.Background}
+		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 		edge.Height(extent).Material(tinted{material, ui.LinearGradient{From: over, To: over}})
 	case ScrollEdgeBlur:
-		mask := &ui.LinearGradient{From: ui.RGB(0, 0, 0), To: ui.Transparent, Angle: 180, Start: 0.3, End: 1}
+		mask := &ui.LinearGradient{From: s.RGB(0, 0, 0), To: s.Transparent, Angle: 180, Start: 0.3, End: 1}
 		if o.Bottom {
 			mask.Angle = 0
 		}
 		blur := glass.Blur{Radius: scrollEdgeBlur, Mask: mask}
+		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 		edge.Height(extent + scrollEdgeBlurExtra)
 		color := o.Color
 		if color.A == 0 {
@@ -101,6 +107,7 @@ func ScrollEdge(c *ui.Context, o ScrollEdgeOptions) ui.Element {
 			over.Angle = 0
 		}
 		material := glass.ScrollEdge{Bottom: o.Bottom, Background: o.Background}
+		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 		edge.Height(extent + scrollEdgeSoftExtra).Material(tinted{material, over})
 	}
 	return edge

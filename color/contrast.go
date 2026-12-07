@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type ContrastOptions struct {
 }
 
 // Contrast shows fg on bg, its ratio and marks.
-func Contrast(c *ui.Context, fg, bg ui.Color, o ContrastOptions) ui.Element {
+func Contrast(fg, bg style.Color, o ContrastOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Sample, "Aa")
 	def(&o.AA, "AA")
 	def(&o.AAA, "AAA")
@@ -26,34 +28,47 @@ func Contrast(c *ui.Context, fg, bg ui.Color, o ContrastOptions) ui.Element {
 	def(&o.Fail, "fails")
 	t := c.Theme()
 	r := ratio(fg.Over(bg), bg)
-	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(3)).AlignItems(ui.Center)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(style.AlignSelf(style.Start), style.Gap(t.Space(3)), style.Align(style.Center))
 	return root.Children(func() {
-		card := ui.Box(c).Size(t.Space(20), t.Space(14)).Center().Radius(t.Radius).Border(1, t.Border)
+		card := ui.Box().Size(t.Space(20), t.Space(14)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		card.Background(card.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
-			s := ui.Text(c, o.Sample).FontSize(t.Rem(1.75)).Bold()
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			s := ui.Text(o.Sample).Style(style.FontSize(t.Rem(1.75)), style.FontWeight(style.Bold))
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			s.TextColor(s.AnimateColor("fg", fg, ui.Snappy))
 		})
-		ui.Column(c).Gap(t.Space(1.5)).Children(func() {
-			kit.Numeric(c, fmt.Sprintf("%.2f:1", r)).FontSize(t.Rem(1.25)).Bold().ContentTransition(ui.ContentTransition{Numeric: true})
-			ui.Row(c).Gap(t.Space(2)).Children(func() {
-				mark(c, o.AA, r >= 4.5, o)
-				mark(c, o.AAA, r >= 7, o)
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Gap(t.Space(1.5))).Children(func() {
+			kit.Numeric(fmt.Sprintf("%.2f:1", r)).FontSize(t.Rem(1.25)).Bold().ContentTransition(ui.ContentTransition{Numeric: true})
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(style.Gap(t.Space(2))).Children(func() {
+				mark(o.AA, r >= 4.5, o)
+				mark(o.AAA, r >= 7, o)
 			})
 		})
 	})
 }
 
 // mark is a pass or fail pill.
-func mark(c *ui.Context, name string, pass bool, o ContrastOptions) {
+func mark(name string, pass bool, o ContrastOptions) {
+	c := ui.Current()
 	t := c.Theme()
-	tint, glyph, word := t.Danger, "x", o.Fail
+	tint, glyph, word := style.Palette.Danger, "x", o.Fail
 	if pass {
-		tint, glyph, word = t.Success, "check", o.Pass
+		tint, glyph, word = style.Palette.Success, "check", o.Pass
 	}
-	m := ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Padding(t.Space(0.5), t.Space(2)).Radius(999).TextColor(t.AccentText).
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	m := ui.Row().Style(style.Gap(t.Space(1)), style.Align(style.Center), style.Padding(t.Space(0.5), t.Space(2)), style.Radius(999), style.TextColor(style.Palette.AccentText)).
 		Role(ui.RoleText).Label(name + " " + word)
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	m.Background(m.AnimateColor("tint", tint, ui.Snappy)).Children(func() {
-		ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
-		ui.Text(c, name).FontSize(t.Rem(0.85)).Bold()
+		ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(name).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold))
 	})
 }

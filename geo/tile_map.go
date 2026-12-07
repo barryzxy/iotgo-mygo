@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/tileproj"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/netimage"
 )
@@ -22,7 +23,8 @@ type TileMapOptions struct {
 }
 
 // TileMap draws live map tiles with pins over them.
-func TileMap(c *ui.Context, view *View, pins []MapPin, o TileMapOptions) ui.Element {
+func TileMap(view *View, pins []MapPin, o TileMapOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Label, "Map")
 	if o.Width == 0 {
 		o.Width = 320
@@ -48,22 +50,26 @@ func TileMap(c *ui.Context, view *View, pins []MapPin, o TileMapOptions) ui.Elem
 	}
 	unique("TileMap", names)
 	t := c.Theme()
-	root := ui.Box(c).Size(o.Width, o.Height).Radius(t.Radius).Clip().Border(1, t.Border).
+	root := ui.Box().Size(o.Width, o.Height).Style(s.Radius(t.Radius), s.Overflow(s.Clip), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
 		Role(ui.RoleGroup).Label(o.Label)
 	cx, cy := tileproj.XY(view.Center.Lat, view.Center.Lng, o.Zoom)
 	cells := tileproj.Grid(view.Center.Lat, view.Center.Lng, o.Zoom, o.TileSize, int(o.Width), int(o.Height))
 	return root.Children(func() {
 		for _, cell := range cells {
 			url := tileproj.URL(o.TileURL, cell.X, cell.Y, cell.Z)
-			netimage.Image(c, url, netimage.Options{Fit: ui.FillBox, MaxSide: o.TileSize, NoFade: true}).
+			netimage.Image(url, netimage.Options{Fit: ui.FillBox, MaxSide: o.TileSize, NoFade: true}).
 				Absolute().Left(float32(cell.Left)).Top(float32(cell.Top)).Size(float32(o.TileSize), float32(o.TileSize))
 		}
 		for _, m := range pins {
 			mx, my := tileproj.XY(m.At.Lat, m.At.Lng, o.Zoom)
 			px := o.Width/2 + float32(mx-cx)*float32(o.TileSize) - 5
 			py := o.Height/2 + float32(my-cy)*float32(o.TileSize) - 5
-			ui.Box(c).Absolute().Left(px).Top(py).Size(10, 10).Radius(999).
-				Background(t.Danger).Border(2, t.Background).Label(m.Name)
+			// TODO(mygo 1.0): .Left(px) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Top(py) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Style(s.Position(s.Absolute), s.Left(px), s.Top(py), s.Radius(999), s.Background(s.Palette.
+				Danger), s.BorderWidth(2), s.BorderColor(s.Palette.
+				Background)).Size(10, 10).
+				Label(m.Name)
 		}
 	})
 }

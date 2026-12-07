@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/flag"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,8 @@ type Country struct {
 type RegionSelectOptions struct{ Country, Region string }
 
 // RegionSelect picks a country, then a region; cue Select.
-func RegionSelect(c *ui.Context, countries []Country, country, region *string, o RegionSelectOptions) ui.Element {
+func RegionSelect(countries []Country, country, region *string, o RegionSelectOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Country, "Country")
 	def(&o.Region, "Region")
 	names := make([]string, len(countries))
@@ -42,20 +44,28 @@ func RegionSelect(c *ui.Context, countries []Country, country, region *string, o
 		panic(fmt.Sprintf("geo: RegionSelect region %q is not in %q", *region, *country))
 	}
 	t := c.Theme()
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	open := ui.Local(root, "open", func() bool { return false })
 	return root.Children(func() {
-		kit.Muted(c, o.Country).FontSize(t.Rem(0.72)).Bold().FillWidth().MinWidth(0).SingleLine()
+		kit.Muted(o.Country).FontSize(t.Rem(0.72)).Bold().FillWidth().MinWidth(0).SingleLine()
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("country")
-		ui.Column(c).FillWidth().Children(func() {
-			trigger := kit.Press(ui.ButtonBase(c).Label(*country).Role(ui.RoleMenuButton).Expanded(*open).FillWidth().
-				Padding(t.Space(2), t.Space(3)).Radius(t.Radius).Border(1, t.Border))
+		ui.Column().Style(s.Width(s.Fill)).Children(func() {
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			trigger := kit.Press(ui.ButtonBase().Label(*country).Role(ui.RoleMenuButton).Expanded(*open).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
+				Border)))
 			trigger.Background(trigger.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, max(unit(trigger.Hovered()), unit(*open))), ui.Snappy))
 			trigger.Children(func() {
-				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-					regionFlag(c, *country, t)
-					ui.Text(c, *country).FontSize(t.Rem(0.86)).Bold().Grow(1).MinWidth(0).SingleLine().ContentTransition(ui.ContentTransition{})
-					glyph(c, "chevron-down", 14).TextColor(t.TextMuted).Rotate(trigger.AnimateTo("turn", 180*unit(*open), ui.Snappy))
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+					regionFlag(*country, t)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(*country).Style(s.FontSize(t.Rem(0.86)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
+					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+					glyph("chevron-down", 14).Style(s.TextColor(s.Palette.TextMuted)).Rotate(trigger.AnimateTo("turn", 180*unit(*open), ui.Snappy))
 				})
 			})
 			if trigger.Clicked() {
@@ -66,21 +76,27 @@ func RegionSelect(c *ui.Context, countries []Country, country, region *string, o
 					kit.Log("RegionSelect", "opened")
 				}
 			}
-			ui.PopoverBase(c, trigger, open, func(panel ui.Element) {
+			ui.PopoverBase(trigger, open, func(panel ui.Element) {
 				panel.Margin(t.Space(1), 0, 0, 0).MinWidth(t.Space(56)).Padding(t.Space(1)).Radius(t.Radius).
-					Background(t.Background).Border(1, t.Border).Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(0, 0)
-				kit.Arrive(panel, ui.Pose{Scale: 0.95, Fade: 1}, 0)
-				ui.Scroll(c).FillWidth().MaxHeight(t.Space(64)).Gap(t.Space(0.5)).Role(ui.RoleMenu).Children(func() {
+					Background(s.Palette.Background).Border(1, s.Palette.Border).Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(0, 0)
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
+				// TODO(mygo 1.0): .MaxHeight(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.ScrollView().Style(s.Width(s.Fill), s.MaxHeight(t.Space(64)), s.Gap(t.Space(0.5))).Role(ui.RoleMenu).Children(func() {
 					for i, k := range countries {
 						c.Key(strconv.Quote(k.Name))
 						on := k.Name == *country
-						item := kit.Press(ui.ButtonBase(c).Label(k.Name).Role(ui.RoleMenuItemRadio).Checked(on).FillWidth().Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius))
-						item.Background(item.AnimateColor("bg", t.SurfaceHover.Alpha(unit(item.Hovered())), ui.Snappy))
+						// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						item := kit.Press(ui.ButtonBase().Label(k.Name).Role(ui.RoleMenuItemRadio).Checked(on).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)))
+						item.Background(item.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(item.Hovered())), ui.Snappy))
 						item.Children(func() {
-							ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-								ui.Text(c, k.Name).FontSize(t.Rem(0.84)).Grow(1).MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								ui.Text(k.Name).Style(s.FontSize(t.Rem(0.84)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 								if on {
-									glyph(c, "check", 14).TextColor(t.Accent)
+									glyph("check", 14).Style(s.TextColor(s.Palette.Accent))
 								}
 							})
 						})
@@ -97,18 +113,24 @@ func RegionSelect(c *ui.Context, countries []Country, country, region *string, o
 				})
 			})
 		})
-		kit.Muted(c, o.Region).FontSize(t.Rem(0.72)).Bold().FillWidth().MinWidth(0).SingleLine()
+		kit.Muted(o.Region).FontSize(t.Rem(0.72)).Bold().FillWidth().MinWidth(0).SingleLine()
 		c.Key(strconv.Quote(*country))
-		chips := ui.Row(c).FillWidth().Wrap().Gap(t.Space(1.5)).Role(ui.RoleRadioGroup).Label(o.Region)
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		chips := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5))).Role(ui.RoleRadioGroup).Label(o.Region)
 		chips.Children(func() {
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, name := range regions {
 				c.Key(strconv.Quote(name))
 				on := name == *region
-				b := kit.Press(ui.ButtonBase(c).Label(name).Role(ui.RoleRadio).Checked(on).Padding(t.Space(1), t.Space(3)).Radius(999).
-					Border(1, t.Border.Mix(t.Accent, unit(on))))
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Border(t.Border.Mix(t.Accent, unit(on))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(name).Role(ui.RoleRadio).Checked(on).Style(s.Padding(t.Space(1), t.Space(3)), s.Radius(999), s.BorderWidth(1), s.BorderColor(t.Border.Mix(t.Accent, unit(on)))))
 				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy))
-				kit.Stagger(c, chips, b, i).Children(func() {
-					ui.Text(c, name).FontSize(t.Rem(0.78)).Bold().TextColor(t.Text.Mix(t.AccentText, unit(on))).Shrink(0).MaxWidth(t.Space(48)).SingleLine()
+				kit.Stagger(chips, b, i).Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.AccentText, unit(on))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .MaxWidth(t.Space(48)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(name).Style(s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(t.AccentText, unit(on))), s.NoShrink(true), s.MaxWidth(t.Space(48)), s.SingleLine(true))
 				})
 				if b.Clicked() && !on {
 					*region = name
@@ -122,12 +144,13 @@ func RegionSelect(c *ui.Context, countries []Country, country, region *string, o
 }
 
 // regionFlag draws a country flag, else the globe glyph.
-func regionFlag(c *ui.Context, name string, t *ui.Theme) {
+func regionFlag(name string, t *ui.Theme) {
 	if code, ok := flag.CodeByName(name); ok {
 		if svg := flag.Get(code); svg != nil {
-			ui.Icon(c, svg).Size(theme.IconSizePx, theme.IconSizePx)
+			ui.Icon(svg).Size(theme.IconSizePx, theme.IconSizePx)
 			return
 		}
 	}
-	glyph(c, "globe", 16).TextColor(t.Accent)
+	// TODO(mygo 1.0): .TextColor(t.Accent) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	glyph("globe", 16).Style(s.TextColor(t.Accent))
 }

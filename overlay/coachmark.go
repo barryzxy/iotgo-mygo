@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,38 +18,53 @@ type CoachmarkOptions struct {
 }
 
 // Coachmark is one tip at a pulsing anchor.
-func Coachmark(c *ui.Context, anchor ui.Element, title, text string, open *bool, o CoachmarkOptions) ui.Element {
+func Coachmark(anchor ui.Element, title, text string, open *bool, o CoachmarkOptions) ui.Element {
+	c := ui.Current()
 	if title == "" || open == nil {
 		panic(fmt.Sprintf("overlay: Coachmark %q needs open", title))
 	}
 	def(&o.GotIt, "Got it")
 	t := c.Theme()
-	root := ui.Box(c)
+	root := ui.Box()
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if *open {
-		ui.Overlay(c, func() {
-			dot := ui.Box(c).AttachTo(anchor, ui.AnchorTopRight, ui.AnchorCenter).Size(t.Space(3), t.Space(3)).Radius(999).
-				Background(t.Accent).PassThrough()
+		ui.Overlay(func() {
+			// TODO(mygo 1.0): .AttachTo is not in 1.0: see docs/ui/migration.md
+			dot := ui.Box().AttachTo(anchor, s.AnchorTopRight, s.AnchorCenter).Size(t.Space(3), t.Space(3)).Style(s.Radius(999), s.Background(s.Palette.
+				Accent)).PassThrough(true)
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 			k := dot.Loop("pulse", 1400*time.Millisecond, ui.EaseOut)
-			dot.Border(t.Space(0.5), t.Accent.Alpha(0.5*(1-k))).Scale(1+k, 1+k)
-			card := ui.Column(c).AttachTo(anchor, ui.AnchorBottom, ui.AnchorTop).Margin(t.Space(3), 0, 0, 0).Width(t.Space(68)).
-				Padding(theme.InsetCard.Pad(c)).Gap(t.Space(2)).Radius(t.Radius).Background(t.Accent).TextColor(t.AccentText).Role(ui.RoleDialog).Label(title)
-			kit.Arrive(card, ui.Pose{Y: -t.Space(2), Fade: 1}, 0).Children(func() {
-				ui.Text(c, title).Bold()
-				ui.Text(c, text).FontSize(t.Rem(0.9))
-				ui.Row(c).FillWidth().Justify(ui.End).Children(func() {
-					b := kit.Press(ui.ButtonBase(c).Label(o.GotIt).Padding(t.Space(1.5), t.Space(3)).Radius(t.Radius))
-					b.Background(b.AnimateColor("bg", t.AccentText.Alpha(0.16+0.1*unit(b.Hovered())), ui.Snappy)).
-						Children(func() { ui.Text(c, o.GotIt).Bold() })
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+			dot.Border(t.Space(0.5), s.Palette.Accent.Alpha(0.5*(1-k))).Scale(1+k, 1+k)
+			// TODO(mygo 1.0): .Margin(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Width(t.Space(68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			card := ui.Column().AttachTo(anchor, s.AnchorBottom, s.AnchorTop).Style(s.Margin(t.Space(3), 0, 0, 0), s.Width(t.Space(68)), s.Padding(theme.InsetCard.Pad()), s.Gap(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
+				Accent), s.TextColor(s.Palette.
+				AccentText)).Role(ui.RoleDialog).Label(title)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(card, s.Transform{Y: -t.Space(2)}, 0).Children(func() {
+				ui.Text(title).Style(s.FontWeight(s.Bold))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(text).Style(s.FontSize(t.Rem(0.9)))
+				ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(func() {
+					// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					b := kit.Press(ui.ButtonBase().Label(o.GotIt).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius)))
+					b.Background(b.AnimateColor("bg", s.Palette.AccentText.Alpha(0.16+0.1*unit(b.Hovered())), ui.Snappy)).
+						Children(func() { ui.Text(o.GotIt).Style(s.FontWeight(s.Bold)) })
 					if b.Clicked() {
 						*open = false
 						root.SetChanged()
 					}
 				})
 			})
-			if card.OverlayShortcut(0, ui.KeyEscape) {
+			// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			card.OverlayShortcut(0, ui.KeyEscape, func() {
 				*open = false
 				root.SetChanged()
-			}
+			})
 		})
 	}
 	if _, closed := moved(root, *open, "Coachmark"); closed {

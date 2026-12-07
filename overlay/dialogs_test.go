@@ -9,8 +9,10 @@ import (
 
 func TestModal(t *testing.T) {
 	open, changed := false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Modal(c, "Settings", &open, ModalOptions{}, func() { ui.Text(c, "Body") }).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if Modal("Settings", &open, ModalOptions{}, func() { ui.Text("Body") }).Changed() {
 			changed++
 		}
 	}, 600, 400)
@@ -33,13 +35,13 @@ func TestModal(t *testing.T) {
 		t.Errorf("close button: open %v, changed %d", open, changed)
 	}
 	cues(t, before, sound.Open, sound.Close, sound.Open, sound.Close)
-	panics(t, "no content", func() { render(func(c *ui.Context) { o := true; Modal(c, "x", &o, ModalOptions{}, nil) }) })
+	panics(t, "no content", func() { render(func() { o := true; Modal("x", &o, ModalOptions{}, nil) }) })
 }
 
 func TestConfirmAndDangerDialogs(t *testing.T) {
 	open, yes, changed := true, 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		root, confirm := ConfirmDialog(c, "Publish?", "Everyone will see it.", &open, ConfirmDialogOptions{})
+	tt := ui.NewTester(func() {
+		root, confirm := ConfirmDialog("Publish?", "Everyone will see it.", &open, ConfirmDialogOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -72,8 +74,8 @@ func TestConfirmAndDangerDialogs(t *testing.T) {
 	cues(t, before, sound.Close)
 
 	open, yes = false, 0
-	td := ui.NewTester(func(c *ui.Context) {
-		if _, confirm := DangerDialog(c, "Delete project?", "This cannot be undone.", &open, DangerDialogOptions{}); confirm.Clicked() {
+	td := ui.NewTester(func() {
+		if _, confirm := DangerDialog("Delete project?", "This cannot be undone.", &open, DangerDialogOptions{}); confirm.Clicked() {
 			yes++
 		}
 	}, 600, 400)
@@ -89,8 +91,8 @@ func TestConfirmAndDangerDialogs(t *testing.T) {
 
 func TestPromptDialog(t *testing.T) {
 	value, open, changed := "old", false, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if root, _ := PromptDialog(c, "Rename", &value, &open, PromptDialogOptions{}); root.Changed() {
+	tt := ui.NewTester(func() {
+		if root, _ := PromptDialog("Rename", &value, &open, PromptDialogOptions{}); root.Changed() {
 			changed++
 		}
 	}, 600, 400)
@@ -127,8 +129,8 @@ func TestPromptDialog(t *testing.T) {
 
 func TestFullscreenModal(t *testing.T) {
 	open := false
-	tt := ui.NewTester(func(c *ui.Context) {
-		FullscreenModal(c, "Editor", &open, FullscreenModalOptions{}, func() { ui.Text(c, "Canvas") })
+	tt := ui.NewTester(func() {
+		FullscreenModal("Editor", &open, FullscreenModalOptions{}, func() { ui.Text("Canvas") })
 	}, 600, 400)
 	before := baseline()
 	open = true
@@ -150,8 +152,9 @@ func TestFullscreenModal(t *testing.T) {
 func TestWhatsNew(t *testing.T) {
 	page, open, changed := 0, true, 0
 	fs := []Feature{{"sparkles", "Themes", "Pick a look."}, {"zap", "Speed", "Twice as fast."}, {"bell", "Alerts", "Hear about it."}}
-	tt := ui.NewTester(func(c *ui.Context) {
-		if WhatsNew(c, "What's new", fs, &page, &open, WhatsNewOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if WhatsNew("What's new", fs, &page, &open, WhatsNewOptions{}).Changed() {
 			changed++
 		}
 	}, 600, 400)
@@ -172,6 +175,6 @@ func TestWhatsNew(t *testing.T) {
 	}
 	cues(t, before, sound.Swipe, sound.Swipe, sound.Swipe, sound.Swipe, sound.Tap)
 	panics(t, "page past the end", func() {
-		render(func(c *ui.Context) { p, o := 3, true; WhatsNew(c, "x", fs, &p, &o, WhatsNewOptions{}) })
+		render(func() { p, o := 3, true; WhatsNew("x", fs, &p, &o, WhatsNewOptions{}) })
 	})
 }

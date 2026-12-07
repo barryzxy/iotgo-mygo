@@ -10,6 +10,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/overlay"
 	"github.com/barryzxy/iotgo-mygo/smithchart"
 	"github.com/barryzxy/iotgo-mygo/typography"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -40,6 +41,7 @@ var handmade = map[string]handDemo{
 // handNameSeed 是示例的开局值：测试打完字要拿它拼出期望，所以它得能在一处改掉。
 const handNameSeed = "gateway-01"
 
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // 跨帧状态放包级变量：控件吃指针，值必须活得比一轮绘制长。测试点完直接读这些字段，
 // 不去断言屏幕上出现了哪些字——措辞一改测试就跟着改，那是在抄视图代码。
 var (
@@ -58,43 +60,51 @@ var (
 // handButton 演示 Button 的一个引擎 + Options.Variant：档位是选项里的枚举，不是
 // 五个函数。图标一律与文字同义（save 对「保存」、trash 对「删除」），高危档用
 // Destructive 而不是靠颜色暗示。
-func handButton(c *ui.Context) {
+func handButton() {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-		if button.Button(c, "保存", button.ButtonOptions{Variant: button.ButtonSolid, Icon: "save"}).Clicked() {
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+		if button.Button("保存", button.ButtonOptions{Variant: button.ButtonSolid, Icon: "save"}).Clicked() {
 			handSaved++
+			// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 			c.Invalidate()
 		}
-		if button.Button(c, "删除", button.ButtonOptions{Variant: button.ButtonDestructive, Icon: "trash"}).Clicked() {
+		if button.Button("删除", button.ButtonOptions{Variant: button.ButtonDestructive, Icon: "trash"}).Clicked() {
 			handWipe++
 			c.Invalidate()
 		}
 		// Dense 是工具条那一档：行密的时候按钮脸要矮，不靠宿主自己改 padding。
-		button.Button(c, "取消", button.ButtonOptions{Variant: button.ButtonOutline, Dense: true})
+		button.Button("取消", button.ButtonOptions{Variant: button.ButtonOutline, Dense: true})
 	})
-	ui.Text(c, fmt.Sprintf("已保存 %d 次，删除 %d 次", handSaved, handWipe)).
-		FontSize(t.Rem(0.85)).TextColor(t.TextMuted)
+	// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Textf("已保存 %d 次，删除 %d 次", handSaved, handWipe).
+		Style(style.FontSize(t.Rem(0.85)), style.TextColor(style.Palette.TextMuted))
 }
 
 // handInput 演示 TextInput 的两条承诺：值以指针绑定、变更与提交在下一轮汇报；
 // 以及 LeadingIcon 只是装饰，可读名必须自己链上去（见该字段的注释）。
-func handInput(c *ui.Context) {
+func handInput() {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Column(c).FillWidth().Gap(t.Space(1)).Children(func() {
-		field := input.TextInput(c, &handName, input.TextInputOptions{
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1))).Children(func() {
+		field := input.TextInput(&handName, input.TextInputOptions{
 			Placeholder: "gateway-01", LeadingIcon: "id-card",
 		}).Label("设备名")
 		if field.Submitted() {
 			handSent = handName
+			// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 			c.Invalidate()
 		}
-		typography.Caption(c, "回车提交，最后一次提交的是 "+fmt.Sprintf("%q", handSent)).TextColor(t.TextMuted)
+		typography.Caption("回车提交，最后一次提交的是 " + fmt.Sprintf("%q", handSent)).TextColor(style.Palette.TextMuted)
 	})
 }
 
 // handAnchorMenu 演示浮层要宿主自备的两样：一个 trigger（库不替你造按钮）和
 // open/chosen 两个指针（收起与选中态都存在宿主这边）。菜单项的图标同样带文字。
-func handAnchorMenu(c *ui.Context) {
+func handAnchorMenu() {
+	c := ui.Current()
 	t := c.Theme()
 	menu := []overlay.MenuItem{
 		{Label: "导出配置", Icon: "download"},
@@ -102,25 +112,28 @@ func handAnchorMenu(c *ui.Context) {
 		{Label: "恢复出厂", Icon: "trash", Group: "危险"},
 		{Label: "移除设备", Icon: "eraser", Disabled: true},
 	}
-	trigger := button.Button(c, "设备操作", button.ButtonOptions{Variant: button.ButtonQuiet, Dense: true})
-	overlay.AnchorMenu(c, trigger, "设备操作", menu, &handAction, &handOpen)
+	trigger := button.Button("设备操作", button.ButtonOptions{Variant: button.ButtonQuiet, Dense: true})
+	overlay.AnchorMenu(trigger, "设备操作", menu, &handAction, &handOpen)
 	picked := "还没选过"
 	if handAction >= 0 && handAction < len(menu) {
 		picked = menu[handAction].Label
 	}
-	ui.Text(c, picked).FontSize(t.Rem(0.85)).TextColor(t.TextMuted)
+	// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Text(picked).Style(style.FontSize(t.Rem(0.85)), style.TextColor(style.Palette.TextMuted))
 }
 
 // handScrollArea 演示把滚动位置交给宿主：State 传自己的 ScrollState，切换页签或
 // 重进路由时偏移不会丢，测试也能直接读写它来确认滚动真的生效。
-func handScrollArea(c *ui.Context) {
+func handScrollArea() {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Column(c).FillWidth().Grow(1).MinHeight(0).Children(func() {
-		layout.ScrollArea(c, layout.ScrollAreaOptions{State: &handScroll, Gap: t.Space(1)}, func() {
+	ui.Column().Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0)).Children(func() {
+		layout.ScrollArea(layout.ScrollAreaOptions{State: &handScroll, Gap: t.Space(1)}, func() {
 			for i := 0; i < 24; i++ {
-				ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-					typography.Caption(c, fmt.Sprintf("第 %02d 行", i+1)).TextColor(t.TextMuted)
-					ui.Text(c, "寄存器 0x"+fmt.Sprintf("%04X", i*8)).Grow(1).SingleLine()
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+					typography.Caption(fmt.Sprintf("第 %02d 行", i+1)).TextColor(style.Palette.TextMuted)
+					ui.Text("寄存器 0x"+fmt.Sprintf("%04X", i*8)).Style(style.Grow(1), style.SingleLine(true))
 				})
 			}
 		}).FillWidth().Grow(1).MinHeight(0)
@@ -138,8 +151,8 @@ var handCats = []form.SettingsCategory{
 				{ID: "static", Title: "静态地址", Description: "关掉 DHCP，手动填主机与端口。", Toggle: &handStatic},
 				{
 					ID: "host", Title: "主机地址", Description: "设备的 IP 或域名。", Stacked: true,
-					Build: func(c *ui.Context) {
-						input.TextInput(c, &handName, input.TextInputOptions{
+					Build: func() {
+						input.TextInput(&handName, input.TextInputOptions{
 							Placeholder: "192.168.1.20", LeadingIcon: "globe",
 						}).Label("主机地址")
 					},
@@ -160,8 +173,8 @@ var handCats = []form.SettingsCategory{
 
 // handSettings 演示 SettingsPage 的分类栏 + 右侧内容区：分类选中态是宿主持有的
 // *string，页面自己不管状态。整页需要的高度远超卡片，舞台给它单独放宽。
-func handSettings(c *ui.Context) {
-	form.SettingsPage(c, &handCat, handCats, form.SettingsPageOptions{
+func handSettings() {
+	form.SettingsPage(&handCat, handCats, form.SettingsPageOptions{
 		Title: "设备设置", SearchLabel: "搜索设置项", SearchPlaceholder: "音效",
 	})
 }
@@ -202,25 +215,27 @@ func handSmithSchemeName() string {
 // 同一件事的两侧：Grid.Thin 管轴两头那圈挤成墨墙的线，Scheme 管一张印刷图的五
 // 个角色该用什么墨色——方案只说它接管的那几色，盘面、刻度与数字仍跟主题，所以
 // 「换一套配色」不必抄一份主题的颜色，也不必怕深色窗口上看不见深墨。
-func handSmith(c *ui.Context) {
+func handSmith() {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Column(c).FillWidth().Grow(1).MinHeight(0).Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-			handToggle(c, "导纳读法", handSmithTurn != 0, func() {
+	ui.Column().Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+			handToggle("导纳读法", handSmithTurn != 0, func() {
 				if handSmithTurn == 0 {
 					handSmithTurn = 180
 				} else {
 					handSmithTurn = 0
 				}
 			})
-			handToggle(c, "细致网格", handSmithFine, func() { handSmithFine = !handSmithFine })
-			handToggle(c, "两端降密", handSmithThin, func() { handSmithThin = !handSmithThin })
-			handToggle(c, "配色："+handSmithSchemeName(), handSmithScheme != 0, func() {
+			handToggle("细致网格", handSmithFine, func() { handSmithFine = !handSmithFine })
+			handToggle("两端降密", handSmithThin, func() { handSmithThin = !handSmithThin })
+			handToggle("配色："+handSmithSchemeName(), handSmithScheme != 0, func() {
 				handSmithScheme = (handSmithScheme + 1) % len(handSmithSchemeNames)
 			})
-			handToggle(c, "Q 值圆", handSmithQuality, func() { handSmithQuality = !handSmithQuality })
-			handToggle(c, "驻波", handSmithWave, func() { handSmithWave = !handSmithWave })
-			typography.Caption(c, "读数 "+smithchart.FormatZ(handSmithZ)).TextColor(t.TextMuted)
+			handToggle("Q 值圆", handSmithQuality, func() { handSmithQuality = !handSmithQuality })
+			handToggle("驻波", handSmithWave, func() { handSmithWave = !handSmithWave })
+			typography.Caption("读数 " + smithchart.FormatZ(handSmithZ)).TextColor(style.Palette.TextMuted)
 		})
 		// AllLabels 是印刷图那一套，Q 值圆与驻波不在里面：它们是在盘上算出来的
 		// 读数，不是盘面自带的数字，所以只由这三个开关说了算。
@@ -240,7 +255,7 @@ func handSmith(c *ui.Context) {
 			given := s.Palette(t)
 			pal = &given
 		}
-		smithchart.Chart(c, smithchart.Props{
+		smithchart.Chart(smithchart.Props{
 			Labels:  labels,
 			Grid:    grid,
 			View:    &handSmithView,
@@ -250,6 +265,7 @@ func handSmith(c *ui.Context) {
 			Points:  []smithchart.Point{{Z: handSmithZ, Name: "Input", VSWR: true}},
 			OnPick: func(z smithchart.Z) {
 				handSmithZ = z
+				// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 				c.Invalidate()
 			},
 		}).FillWidth().Grow(1).MinHeight(0)
@@ -258,13 +274,15 @@ func handSmith(c *ui.Context) {
 
 // handToggle 是圆图工具条上的一个开关档：亮的那档用 Solid，其余用 Quiet，
 // 于是「按下去了没有」是看得见的。几档都长同一个形状，就不必各写一遍。
-func handToggle(c *ui.Context, label string, on bool, flip func()) {
+func handToggle(label string, on bool, flip func()) {
+	c := ui.Current()
 	variant := button.ButtonQuiet
 	if on {
 		variant = button.ButtonSolid
 	}
-	if button.Button(c, label, button.ButtonOptions{Variant: variant, Dense: true}).Clicked() {
+	if button.Button(label, button.ButtonOptions{Variant: variant, Dense: true}).Clicked() {
 		flip()
+		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 		c.Invalidate()
 	}
 }

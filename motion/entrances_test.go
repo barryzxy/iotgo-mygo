@@ -5,12 +5,13 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestFadeIn(t *testing.T) {
 	var run uint64
-	tt := ui.NewTester(func(c *ui.Context) { FadeIn(c, run, func() { dot(c) }) }, 200, 100)
+	tt := ui.NewTester(func() { FadeIn(run, func() { dot() }) }, 200, 100)
 	th := ui.LightTheme()
 	r := find(t, tt, "dot")
 	cx, cy := int(r.X+20), int(r.Y+20)
@@ -32,8 +33,11 @@ func TestFadeIn(t *testing.T) {
 
 func TestSlideIn(t *testing.T) {
 	side := Bottom
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(40).Children(func() { SlideIn(c.Key(side), SlideInOptions{From: side}, func() { dot(c) }) })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(40)).Children(func() {
+			// TODO(mygo 1.0): SlideIn no longer takes a context: give the key to the element it makes with .Key
+			SlideIn(SlideInOptions{From: side}, func() { dot() })
+		})
 	}, 200, 200)
 	y0 := find(t, tt, "dot").Y
 	settles(t, tt, "slide")
@@ -48,11 +52,11 @@ func TestSlideIn(t *testing.T) {
 	if x1 := find(t, tt, "dot").X; x0-x1 < 20 {
 		t.Errorf("rtl start should come from the right: %v to %v", x0, x1)
 	}
-	panics(t, "bad side", func() { render(func(c *ui.Context) { SlideIn(c, SlideInOptions{From: 9}, func() {}) }) })
+	panics(t, "bad side", func() { render(func() { SlideIn(SlideInOptions{From: 9}, func() {}) }) })
 }
 
 func TestScaleIn(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { ScaleIn(c, func() { dot(c) }) }, 200, 100)
+	tt := ui.NewTester(func() { ScaleIn(func() { dot() }) }, 200, 100)
 	if w := find(t, tt, "dot").W; w > 37 {
 		t.Errorf("starts at %v wide, want 36", w)
 	}
@@ -63,8 +67,8 @@ func TestScaleIn(t *testing.T) {
 }
 
 func TestBlurIn(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(40).Children(func() { BlurIn(c, func() { dot(c) }) })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(40)).Children(func() { BlurIn(func() { dot() }) })
 	}, 200, 200)
 	bg := ui.LightTheme().Background
 	r := find(t, tt, "dot")
@@ -79,8 +83,8 @@ func TestBlurIn(t *testing.T) {
 }
 
 func TestFlipIn(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(40).Children(func() { FlipIn(c, func() { dot(c) }) })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(40)).Children(func() { FlipIn(func() { dot() }) })
 	}, 200, 200)
 	if h := find(t, tt, "dot").H; h > 10 {
 		t.Errorf("starts %v tall, want edge-on", h)
@@ -93,13 +97,13 @@ func TestFlipIn(t *testing.T) {
 
 func TestStagger(t *testing.T) {
 	n := 3
-	tt := ui.NewTester(func(c *ui.Context) {
-		Stagger(c, n, func(i int) { ui.Text(c, fmt.Sprint("Item ", i)) }, StaggerOptions{})
+	tt := ui.NewTester(func() {
+		Stagger(n, func(i int) { ui.Text(fmt.Sprint("Item ", i)) }, StaggerOptions{})
 	}, 300, 300)
 	tt.Advance(2 * time.Second)
 	rest := []float32{find(t, tt, "Item 0").Y, find(t, tt, "Item 2").Y}
-	tt2 := ui.NewTester(func(c *ui.Context) {
-		Stagger(c, 3, func(i int) { ui.Text(c, fmt.Sprint("Item ", i)) }, StaggerOptions{})
+	tt2 := ui.NewTester(func() {
+		Stagger(3, func(i int) { ui.Text(fmt.Sprint("Item ", i)) }, StaggerOptions{})
 	}, 300, 300)
 	tt2.Advance(120 * time.Millisecond)
 	if d0, d2 := find(t, tt2, "Item 0").Y-rest[0], find(t, tt2, "Item 2").Y-rest[1]; d0 >= d2 {
@@ -111,5 +115,5 @@ func TestStagger(t *testing.T) {
 	if tt.FramePending() {
 		t.Error("an item added later waited for its index")
 	}
-	panics(t, "negative n", func() { render(func(c *ui.Context) { Stagger(c, -1, func(int) {}, StaggerOptions{}) }) })
+	panics(t, "negative n", func() { render(func() { Stagger(-1, func(int) {}, StaggerOptions{}) }) })
 }

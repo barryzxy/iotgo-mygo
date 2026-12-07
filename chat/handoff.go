@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,19 +16,23 @@ type HandoffOptions struct {
 }
 
 // Handoff is an "agent joined" event with an avatar.
-func Handoff(c *ui.Context, name string, image *ui.Bitmap, at time.Time, o HandoffOptions) ui.Element {
+func Handoff(name string, image *ui.Bitmap, at time.Time, o HandoffOptions) ui.Element {
+	c := ui.Current()
 	if name == "" || at.IsZero() {
 		panic(fmt.Sprintf("chat: Handoff %q needs a name and a time", name))
 	}
 	def(&o.Joined, "%s joined the chat")
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Justify(ui.Center).Role(ui.RoleStatus)
-	kit.Arrive(root, ui.Pose{Fade: 1}, 0)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Justify(s.Center)).Role(ui.RoleStatus)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{}, 0)
 	return root.Children(func() {
-		display.Avatar(c, name, image)
-		ui.Column(c).Children(func() {
-			ui.Text(c, sprintf(o.Joined, name)).FontSize(t.Rem(0.9))
-			kit.Muted(c, when(c, at)).FontSize(t.Rem(0.75))
+		display.Avatar(name, image)
+		ui.Column().Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(sprintf(o.Joined, name)).Style(s.FontSize(t.Rem(0.9)))
+			kit.Muted(when(at)).FontSize(t.Rem(0.75))
 		})
 	})
 }

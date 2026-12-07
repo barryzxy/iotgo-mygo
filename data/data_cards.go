@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type Entry struct {
 }
 
 // DataCards lays records out as cards in a grid.
-func DataCards(c *ui.Context, label string, entries []Entry, chosen *int) ui.Element {
+func DataCards(label string, entries []Entry, chosen *int) ui.Element {
+	c := ui.Current()
 	if label == "" || len(entries) == 0 || chosen == nil || *chosen < -1 || *chosen >= len(entries) {
 		panic(fmt.Sprintf("data: DataCards %q needs entries and a choice or -1", label))
 	}
@@ -26,23 +28,30 @@ func DataCards(c *ui.Context, label string, entries []Entry, chosen *int) ui.Ele
 	}
 	unique("DataCards", label, titles)
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Wrap().Gap(t.Space(3)).Role(ui.RoleList).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3))).Role(ui.RoleList).Label(label)
 	shown := *chosen
 	return root.Children(func() {
 		for i, e := range entries {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(e.Title)
 			on := i == shown
-			b := kit.Press(ui.ButtonBase(c).Label(e.Title).Width(t.Space(56)).Gap(t.Space(2)).Padding(t.Space(3)).Radius(t.Radius).
-				Background(t.Background).Shadow(0, 1, 3, 0, kit.Shade(0.06)).Checked(on)).Column().AlignItems(ui.Stretch)
+			// TODO(mygo 1.0): .Width(t.Space(56)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(e.Title).Style(s.Width(t.Space(56)), s.Gap(t.Space(2)), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
+				Background), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)})).Checked(on)).Column().AlignItems(s.Stretch)
 			b.Translate(0, -t.Space(1)*b.AnimateTo("lift", unit(b.Hovered()), ui.Snappy)).
 				Border(1, b.AnimateColor("edge", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
-			kit.Arrive(b, ui.Pose{Y: t.Space(3), Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
-				ui.Text(c, e.Title).Bold()
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(b, s.Transform{Y: t.Space(3)}, time.Duration(i)*40*time.Millisecond).Children(func() {
+				ui.Text(e.Title).Style(s.FontWeight(s.Bold))
 				for k, f := range e.Fields {
 					c.Key(k)
-					ui.Row(c).FillWidth().Gap(t.Space(2)).Children(func() {
-						kit.Muted(c, f.Key).Grow(1).SingleLine()
-						ui.Text(c, f.Value).SingleLine()
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
+						kit.Muted(f.Key).Grow(1).SingleLine()
+						ui.Text(f.Value).Style(s.SingleLine(true))
 					})
 				}
 			})

@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type FunnelStage struct {
 type ConversionOptions struct{ Title, Overall string }
 
 // Conversion shows a funnel with each step's rate.
-func Conversion(c *ui.Context, stages []FunnelStage, o ConversionOptions) ui.Element {
+func Conversion(stages []FunnelStage, o ConversionOptions) ui.Element {
+	c := ui.Current()
 	if len(stages) < 2 || stages[0].Count <= 0 {
 		panic("dashboard: Conversion needs two stages and a positive first count")
 	}
@@ -41,31 +43,40 @@ func Conversion(c *ui.Context, stages []FunnelStage, o ConversionOptions) ui.Ele
 		return fmt.Sprintf("%.0f%%", 100*(float64(a)/float64(b)))
 	}
 	t := c.Theme()
-	root := card(c)
+	root := card()
 	root.Children(func() {
-		kit.CardHead(c, "filter", o.Title, func() {
-			kit.Chip(c, fmt.Sprintf(o.Overall, rate(stages[len(stages)-1].Count, stages[0].Count)), t.Accent)
+		kit.CardHead("filter", o.Title, func() {
+			kit.Chip(fmt.Sprintf(o.Overall, rate(stages[len(stages)-1].Count, stages[0].Count)), s.Palette.Accent)
 		})
-		list := ui.Column(c).FillWidth().Gap(t.Space(1)).Padding(theme.InsetCard.Pad(c))
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(theme.InsetCard.Pad()))
 		list.Children(func() {
 			for i, stage := range stages {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(stage.Label)
-				row := ui.Column(c).FillWidth().Gap(t.Space(1))
-				kit.Stagger(c, list, row, i).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
+				kit.Stagger(list, row, i).Children(func() {
 					if i > 0 {
-						ui.Row(c).FillWidth().Gap(t.Space(1)).AlignItems(ui.Center).Justify(ui.Center).TextColor(t.TextMuted).
+						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Align(s.Center), s.Justify(s.Center), s.TextColor(s.Palette.TextMuted)).
 							Children(func() {
-								ui.Icon(c, icon.Must("arrow-down")).Size(12, 12)
-								kit.Numeric(c, rate(stage.Count, stages[i-1].Count)).FontSize(t.Rem(0.7)).Bold().Shrink(0)
+								ui.Icon(icon.Must("arrow-down")).Size(12, 12)
+								kit.Numeric(rate(stage.Count, stages[i-1].Count)).FontSize(t.Rem(0.7)).Bold().Shrink(0)
 							})
 					}
-					ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-						ui.Text(c, stage.Label).Bold().FontSize(t.Rem(0.85)).Grow(1).MinWidth(0).SingleLine()
-						kit.Numeric(c, number(c, stage.Count)).FontSize(t.Rem(0.85)).Shrink(0)
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(stage.Label).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+						kit.Numeric(number(stage.Count)).FontSize(t.Rem(0.85)).Shrink(0)
 					})
-					bar := ui.Box(c).FillWidth().Height(t.Space(6))
+					// TODO(mygo 1.0): .Height(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(6)))
+					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 					w := bar.AnimateTo("w", float32(float64(stage.Count)/first), ui.Smooth)
-					ink := t.Accent.Alpha(1 - 0.5*float32(i)/float32(len(stages)-1))
+					ink := s.Palette.Accent.Alpha(1 - 0.5*float32(i)/float32(len(stages)-1))
 					bar.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 						bw := max(t.Space(1), r.W*w)
 						p.Fill(ui.Rect{X: r.X + (r.W-bw)/2, Y: r.Y, W: bw, H: r.H}, ink, t.Space(1))

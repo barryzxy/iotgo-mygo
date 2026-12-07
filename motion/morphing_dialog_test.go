@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,10 +13,10 @@ import (
 // the close glyph collapses it again.
 func TestMorphingDialogOpenClose(t *testing.T) {
 	open := false
-	tt := ui.NewTester(func(c *ui.Context) {
-		MorphingDialog(c, &open,
-			func() { ui.Text(c, "Preview").FontSize(13) },
-			func() { ui.Text(c, "Detail-body").FontSize(13) },
+	tt := ui.NewTester(func() {
+		MorphingDialog(&open,
+			func() { ui.Text("Preview").Style(s.FontSize(13)) },
+			func() { ui.Text("Detail-body").Style(s.FontSize(13)) },
 			MorphingDialogOptions{},
 		)
 	}, 480, 360)
@@ -56,10 +57,10 @@ func TestMorphingDialogOpenClose(t *testing.T) {
 // still sound a leaving, since the chime rides the flag and not the button.
 func TestMorphingDialogDismissed(t *testing.T) {
 	open := false
-	tt := ui.NewTester(func(c *ui.Context) {
-		MorphingDialog(c, &open,
-			func() { ui.Text(c, "Preview").FontSize(13) },
-			func() { ui.Text(c, "Detail-body").FontSize(13) },
+	tt := ui.NewTester(func() {
+		MorphingDialog(&open,
+			func() { ui.Text("Preview").Style(s.FontSize(13)) },
+			func() { ui.Text("Detail-body").Style(s.FontSize(13)) },
 			MorphingDialogOptions{},
 		)
 	}, 480, 360)
@@ -95,9 +96,9 @@ func TestMorphingDialogDismissed(t *testing.T) {
 
 // TestMorphingDialogNilOpen checks a nil host still renders the card trigger.
 func TestMorphingDialogNilOpen(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		MorphingDialog(c, nil,
-			func() { ui.Text(c, "Card").FontSize(13) },
+	tt := ui.NewTester(func() {
+		MorphingDialog(nil,
+			func() { ui.Text("Card").Style(s.FontSize(13)) },
 			func() {},
 			MorphingDialogOptions{},
 		)

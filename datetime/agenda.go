@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/i18n"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,7 +31,8 @@ type AgendaOptions struct {
 }
 
 // Agenda lists events under their days; a click picks one.
-func Agenda(c *ui.Context, label string, events []Event, picked *int, o AgendaOptions) ui.Element {
+func Agenda(label string, events []Event, picked *int, o AgendaOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || picked == nil || *picked < -1 || *picked >= len(events) {
 		panic("datetime: Agenda needs a label and a pick of -1 or an event index")
 	}
@@ -41,36 +43,44 @@ func Agenda(c *ui.Context, label string, events []Event, picked *int, o AgendaOp
 	}
 	def(&o.Empty, "Nothing scheduled")
 	t := c.Theme()
-	loc := locale(c)
+	loc := locale()
 	at := func(x time.Time) string { return i18n.FormatDate(loc, x, i18n.DateOptions{Skeleton: "jm"}) }
-	root := ui.Column(c).FillWidth().Gap(t.Space(1)).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Label(label)
 	shown := *picked
-	return kit.Arrive(root, ui.Pose{Y: 4, Fade: 1}, 0).Children(func() {
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(root, s.Transform{Y: 4}, 0).Children(func() {
 		if len(events) == 0 {
-			kit.Muted(c, o.Empty)
+			kit.Muted(o.Empty)
 			return
 		}
 		for i, e := range events {
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if i == 0 || !sameDay(e.Start, events[i-1].Start) {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(fmt.Sprint("day", e.Start.Format(time.DateOnly)))
-				ui.Text(c, i18n.FormatDate(loc, e.Start, i18n.DateOptions{Skeleton: "yMMMEd"})).FontSize(t.Rem(0.85)).
-					Bold().TextColor(t.TextMuted).Transition(kit.Enter)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				ui.Text(i18n.FormatDate(loc, e.Start, i18n.DateOptions{Skeleton: "yMMMEd"})).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.TextColor(s.Palette.
+					TextMuted)).Transition(kit.Enter)
 			}
 			c.Key(eventKey{e, i - slices.Index(events, e)})
-			row := kit.Press(ui.ButtonBase(c).Label(e.Title).FillWidth().Padding(t.Space(2), t.Space(3)).Radius(t.Radius)).
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := kit.Press(ui.ButtonBase().Label(e.Title).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius))).
 				Checked(shown == i).Transition(kit.Enter)
-			bg := t.Accent.Alpha(0)
+			bg := s.Palette.Accent.Alpha(0)
 			switch {
 			case shown == i:
-				bg = t.Accent.Alpha(0.14)
+				bg = s.Palette.Accent.Alpha(0.14)
 			case row.Hovered():
-				bg = t.SurfaceHover
+				bg = s.Palette.SurfaceHover
 			}
 			row.Background(row.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
-				ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-					ui.Box(c).Size(t.Space(1), t.Space(5)).Radius(999).Background(t.Accent)
-					kit.Numeric(c, at(e.Start)+" – "+at(e.End)).TextColor(t.TextMuted).Shrink(0)
-					ui.Text(c, e.Title)
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+					ui.Box().Size(t.Space(1), t.Space(5)).Style(s.Radius(999), s.Background(s.Palette.Accent))
+					kit.Numeric(at(e.Start) + " – " + at(e.End)).TextColor(s.Palette.TextMuted).Shrink(0)
+					ui.Text(e.Title)
 				})
 			})
 			if kit.Clicked(row, sound.Tap) {

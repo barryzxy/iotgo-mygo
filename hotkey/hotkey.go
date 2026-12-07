@@ -11,6 +11,7 @@ import (
 	"sync"
 	"unicode"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -48,7 +49,7 @@ type Options struct {
 	Platform Platform
 	// Color 是键帽文字色，零值沿用主题的次要色。画在实心按钮脸上时
 	// 传按钮自己的前景色，否则键帽会沉在底色里看不见。
-	Color ui.Color
+	Color style.Color
 	// FontSize 是键帽字号，零值用 12。角标要贴在控件的角上、不跟标签抢地方，
 	// 得比正文小一档；正文 14 时配 10，读得清又不压过名字。
 	FontSize float32
@@ -63,7 +64,8 @@ var isApple = sync.OnceValue(func() bool {
 })
 
 // Caps 将以 "+" 连接的快捷键字符串渲染成键帽行，供组件与示例直接绘制。
-func Caps(c *ui.Context, keys string, p Options) ui.Element {
+func Caps(keys string, p Options) ui.Element {
+	c := ui.Current()
 	apple := p.Platform == Apple || p.Platform == Auto && isApple()
 	parts := orderParts(splitKeys(keys), apple)
 	joined := p.Compact || p.Variant == Borderless
@@ -72,18 +74,18 @@ func Caps(c *ui.Context, keys string, p Options) ui.Element {
 	if p.Variant == Borderless {
 		gap = 6
 	}
-	root := ui.Row(c).Gap(gap).AlignItems(ui.Center).Shrink(0)
+	root := ui.Row().Style(style.Gap(gap), style.Align(style.Center), style.NoShrink(true))
 	root.Children(func() {
 		if joined {
-			capOf(c, t, p).Gap(4).Children(func() {
+			capOf(t, p).Style(style.Gap(4)).Children(func() {
 				for i, k := range parts {
-					keyOf(c, i, k, apple)
+					keyOf(i, k, apple)
 				}
 			})
 			return
 		}
 		for i, k := range parts {
-			capOf(c, t, p).Children(func() { keyOf(c, i, k, apple) })
+			capOf(t, p).Children(func() { keyOf(i, k, apple) })
 		}
 	})
 	return root
@@ -91,41 +93,43 @@ func Caps(c *ui.Context, keys string, p Options) ui.Element {
 
 // capOf 绘制单个键帽容器，使用主题颜色和圆角。
 // 文字色设在容器上，里面的 keyOf 靠继承变色，不要逐段再设一次。
-func capOf(c *ui.Context, t *ui.Theme, p Options) ui.Element {
+func capOf(t *ui.Theme, p Options) ui.Element {
 	fontSize := p.FontSize
 	if fontSize == 0 {
 		fontSize = 12
 	}
 	ink := p.Color
-	if ink == (ui.Color{}) {
+	if ink == (style.Color{}) {
 		ink = t.TextMuted
 	}
-	e := ui.Row(c).
-		AlignItems(ui.Center).
-		Justify(ui.Center).
-		Height(fontSize * 1.8).
-		MinWidth(fontSize * 1.6).
-		PaddingX(6).
-		Radius(max(2, t.Radius-2)).
-		FontSize(fontSize).
-		LineHeight(1.1).
-		TextColor(ink).
-		Shrink(0)
+	// TODO(mygo 1.0): .Height(fontSize * 1.8) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .MinWidth(fontSize * 1.6) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Radius(max(2, t.Radius-2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .FontSize(fontSize) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	e := ui.Row().
+		Style(style.Align(style.Center), style.Justify(style.Center), style.Height(fontSize*1.8), style.MinWidth(fontSize*1.6), style.Padding(0, 6, 0, 6), style.Radius(max(2, t.Radius-2)), style.FontSize(fontSize), style.LineHeight(1.1), style.TextColor(ink), style.NoShrink(true))
 	switch p.Variant {
 	case Outlined:
 		// 边框跟着墨色走：控件把 Color 设成自己的前景色时（如实心按钮上的白），
 		// 再取主题的 Border 就会在深色脸上画出一条暗边。
 		line := p.Color
-		if line == (ui.Color{}) {
+		if line == (style.Color{}) {
 			line = t.Border
 		}
+		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 		e.Border(1, line)
 	case Borderless:
+		// TODO(mygo 1.0): .PaddingX is an attribute now: put s.PaddingX(…) in the element's Style, given a signal or a function of the state
 		e.PaddingX(2)
 		if p.Tight {
-			e.PaddingX(0).MinWidth(0).Justify(ui.Start)
+			// TODO(mygo 1.0): .Justify is an attribute now: put s.Justify(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .MinWidth is an attribute now: put s.MinWidth(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .PaddingX is an attribute now: put s.PaddingX(…) in the element's Style, given a signal or a function of the state
+			e.PaddingX(0).MinWidth(0).Justify(style.Start)
 		}
 	default: // Filled
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		e.Background(ink.Alpha(0.07))
 	}
 	return e
@@ -133,24 +137,27 @@ func capOf(c *ui.Context, t *ui.Theme, p Options) ui.Element {
 
 // keyOf 在键帽内绘制单个按键的文字或 Unicode 符号。
 // index 用于给同一键帽内的多个按键分配独立 ui.Key，避免状态复用。
-func keyOf(c *ui.Context, index int, key string, apple bool) {
+func keyOf(index int, key string, apple bool) {
 	k := strings.ToLower(key)
 	// Apple 平台符号优先；非 Apple 平台使用英文缩写。
 	if apple {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if sym, ok := appleSymbols[k]; ok {
-			ui.Text(c.Key(index), sym).SingleLine()
+			ui.Text(sym).Key(index).Style(style.SingleLine(true))
 			return
 		}
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if name, ok := plainNames[k]; ok {
-		ui.Text(c.Key(index), name).SingleLine()
+		ui.Text(name).Key(index).Style(style.SingleLine(true))
 		return
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if uni, ok := unicodeSymbols[k]; ok {
-		ui.Text(c.Key(index), uni).SingleLine()
+		ui.Text(uni).Key(index).Style(style.SingleLine(true))
 		return
 	}
-	ui.Text(c.Key(index), startCase(key)).SingleLine()
+	ui.Text(startCase(key)).Key(index).Style(style.SingleLine(true))
 }
 
 // appleSymbols 是 Apple 平台专用修饰符符号；仅在 apple=true 时使用。

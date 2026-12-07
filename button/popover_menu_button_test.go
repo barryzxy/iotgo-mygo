@@ -3,13 +3,14 @@ package button
 import (
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestPopoverMenuButton(t *testing.T) {
 	picked := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		PopoverMenuButton(c, "More", func(m *ui.Menu) {
+	tt := ui.NewTester(func() {
+		PopoverMenuButton("More", func(m *ui.Menu) {
 			if m.Item("Rename").Chosen() {
 				picked = "Rename"
 			}
@@ -26,22 +27,22 @@ func TestPopoverMenuButton(t *testing.T) {
 		t.Fatalf("picked %q", picked)
 	}
 	panics(t, "no label", func() {
-		ui.Render(func(c *ui.Context) {
-			PopoverMenuButton(c, "", func(m *ui.Menu) {}, PopoverMenuButtonOptions{})
+		ui.Render(func() {
+			PopoverMenuButton("", func(m *ui.Menu) {}, PopoverMenuButtonOptions{})
 		}, 300, 200, 1)
 	})
 	panics(t, "no build", func() {
-		ui.Render(func(c *ui.Context) {
-			PopoverMenuButton(c, "More", nil, PopoverMenuButtonOptions{})
+		ui.Render(func() {
+			PopoverMenuButton("More", nil, PopoverMenuButtonOptions{})
 		}, 300, 200, 1)
 	})
 }
 
 func TestPopoverMenuButtonAnchors(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		PopoverMenuButton(c, "Side", func(m *ui.Menu) {
+	tt := ui.NewTester(func() {
+		PopoverMenuButton("Side", func(m *ui.Menu) {
 			m.Item("Next")
-		}, PopoverMenuButtonOptions{At: ui.AnchorBottomEnd, Self: ui.AnchorTopEnd})
+		}, PopoverMenuButtonOptions{At: s.AnchorBottomEnd, Self: s.AnchorTopEnd})
 	}, 300, 200)
 	tt.Frame()
 	if !tt.HasText("Side") {

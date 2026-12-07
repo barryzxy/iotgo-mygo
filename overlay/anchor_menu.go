@@ -3,6 +3,7 @@ package overlay
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,13 +18,14 @@ import (
 // The host owns both pointers and starts picked at -1, the "nothing chosen yet"
 // value: a number outside [-1, len(menu)] is refused, and every label has to be
 // readable on its own because an icon-only item cannot be announced.
-func AnchorMenu(c *ui.Context, trigger ui.Element, label string, list []MenuItem, chosen *int, open *bool) ui.Element {
+func AnchorMenu(trigger ui.Element, label string, list []MenuItem, chosen *int, open *bool) ui.Element {
+	c := ui.Current()
 	items("AnchorMenu", label, list, chosen)
 	if open == nil {
 		panic("overlay: AnchorMenu needs open")
 	}
 	t := c.Theme()
-	root := ui.Box(c).AlignSelf(ui.Start)
+	root := ui.Box().Style(s.AlignSelf(s.Start))
 	shown := *chosen
 	root.Children(func() {
 		trigger = trigger.Expanded(*open)
@@ -31,11 +33,13 @@ func AnchorMenu(c *ui.Context, trigger ui.Element, label string, list []MenuItem
 			*open = !*open
 			root.SetChanged()
 		}
-		if ui.PopoverBase(c, trigger, open, func(panel ui.Element) {
-			panel.Margin(t.Space(1), 0, 0, 0).Padding(t.Space(1)).Radius(t.Radius).Background(t.Background).
-				Border(1, t.Border).Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(0.5, 0)
-			kit.Arrive(panel, ui.Pose{Scale: 0.95, Fade: 1}, 0)
-			entries(c, list, shown, func(i int) {
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if ui.PopoverBase(trigger, open, func(panel ui.Element) {
+			panel.Margin(t.Space(1), 0, 0, 0).Padding(t.Space(1)).Radius(t.Radius).Background(s.Palette.Background).
+				Border(1, s.Palette.Border).Shadow(0, 8, 24, 0, kit.Shade(0.16)).TransformOrigin(0.5, 0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
+			entries(list, shown, func(i int) {
 				*chosen, *open = i, false
 				root.SetChanged()
 				sound.Play(sound.Select)

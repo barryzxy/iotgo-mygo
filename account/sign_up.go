@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type SignUpValue struct {
 type SignUpOptions struct{ Title, Subtitle, Name, Email, Password, Rule, Terms, Submit string }
 
 // SignUp registers with terms; cue Success.
-func SignUp(c *ui.Context, value *SignUpValue, o SignUpOptions) (root, submit ui.Element) {
+func SignUp(value *SignUpValue, o SignUpOptions) (root, submit ui.Element) {
+	c := ui.Current()
 	if value == nil {
 		panic("account: SignUp needs a value")
 	}
@@ -32,33 +34,46 @@ func SignUp(c *ui.Context, value *SignUpValue, o SignUpOptions) (root, submit ui
 	def(&o.Terms, "Accept terms")
 	def(&o.Submit, "Create account")
 	t := c.Theme()
-	root = card(c).Gap(t.Space(4)).Padding(t.Space(5)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5))).Role(ui.RoleGroup)
 	root.Children(func() {
-		head(c, "user-plus", o.Title, o.Subtitle)
-		ui.Column(c).FillWidth().Gap(t.Space(3)).Children(func() {
-			name := field(c, o.Name, "user", &value.Name, false)
-			email := field(c, o.Email, "mail", &value.Email, false)
-			password := field(c, o.Password, "lock", &value.Password, true)
+		head("user-plus", o.Title, o.Subtitle)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Children(func() {
+			name := field(o.Name, "user", &value.Name, false)
+			email := field(o.Email, "mail", &value.Email, false)
+			password := field(o.Password, "lock", &value.Password, true)
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if name.Changed() || email.Changed() || password.Changed() {
 				root.SetChanged()
 			}
 			long := utf8.RuneCountInString(value.Password) >= 8
-			rule := ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center)
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			rule := ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center))
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			rule.TextColor(rule.AnimateColor("ink", t.TextMuted.Mix(t.Success, unit(long)), ui.Snappy)).Children(func() {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(long)
 				mark := "circle"
 				if long {
 					mark = "circle-check"
 				}
-				kit.Arrive(glyph(c, mark, 14), ui.Pose{Scale: 0.5, Fade: 1}, 0)
-				ui.Text(c, o.Rule).FontSize(t.Rem(0.75)).Shrink(0)
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(glyph(mark, 14), s.Transform{Scale: 0.5}, 0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Rule).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 			})
 		})
-		terms := kit.Press(ui.ButtonBase(c).Label(o.Terms).AlignSelf(ui.Start).Padding(t.Space(1), 0).Radius(t.Radius).Checked(value.Terms))
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		terms := kit.Press(ui.ButtonBase().Label(o.Terms).Style(s.AlignSelf(s.Start), s.Padding(t.Space(1), 0), s.Radius(t.Radius)).Checked(value.Terms))
 		terms.Children(func() {
-			ui.Row(c).Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-				tick(c, value.Terms, terms.Hovered())
-				ui.Text(c, o.Terms).FontSize(t.Rem(0.82)).Shrink(0)
+			// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
+				tick(value.Terms, terms.Hovered())
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Terms).Style(s.FontSize(t.Rem(0.82)), s.NoShrink(true))
 			})
 		})
 		if terms.Clicked() {
@@ -68,7 +83,7 @@ func SignUp(c *ui.Context, value *SignUpValue, o SignUpOptions) (root, submit ui
 			kit.Log("SignUp", "terms", value.Terms)
 		}
 		valid := strings.TrimSpace(value.Name) != "" && validEmail(value.Email) && utf8.RuneCountInString(value.Password) >= 8 && value.Terms
-		submit = primary(c, o.Submit, "").FillWidth().Disabled(!valid)
+		submit = primary(o.Submit, "").Style(s.Width(s.Fill)).Disabled(!valid)
 		if submit.Clicked() && valid {
 			submit.SetChanged()
 			root.SetChanged()

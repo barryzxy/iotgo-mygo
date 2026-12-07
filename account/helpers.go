@@ -10,6 +10,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -34,113 +35,153 @@ func validEmail(s string) bool {
 }
 
 // glyph is a Lucide icon size DIP square.
-func glyph(c *ui.Context, name string, size float32) ui.Element {
-	return ui.Icon(c, icon.Must(name)).Size(size, size).Shrink(0)
+func glyph(name string, size float32) ui.Element {
+	return ui.Icon(icon.Must(name)).Size(size, size).Style(style.NoShrink(true))
 }
 
 // card is the shared arriving card surface.
-func card(c *ui.Context) ui.Element {
+func card() ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Radius(t.Radius*1.5).Border(1, t.Border).Background(t.Background).
-		Shadow(0, 1, 3, 0, t.Text.Alpha(0.06))
-	return kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): .Shadow(style.Palette.Text.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.
+		Text.Alpha(0.06)}))
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 }
 
 // tile is a tinted round icon square.
-func tile(c *ui.Context, mark string, ink ui.Color, size float32) ui.Element {
+func tile(mark string, ink style.Color, size float32) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	box := ui.Box(c).Size(size, size).Shrink(0).Center().Radius(t.Radius).Background(ink.Alpha(0.12)).TextColor(ink)
-	return box.Children(func() { glyph(c, mark, size*0.5) })
+	// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	box := ui.Box().Size(size, size).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius), style.Background(ink.Alpha(0.12)), style.TextColor(ink))
+	return box.Children(func() { glyph(mark, size*0.5) })
 }
 
 // head is a form header: icon tile, title, optional subtitle.
-func head(c *ui.Context, mark, title, sub string) {
+func head(mark, title, sub string) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-		kit.Arrive(tile(c, mark, t.Accent, t.Space(10)), ui.Pose{Scale: 0.6, Fade: 1}, 0)
-		ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-			ui.Text(c, title).FontSize(t.Rem(1.05)).Bold().Wrap().FillWidth()
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(func() {
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(tile(mark, style.Palette.Accent, t.Space(10)), style.Transform{Scale: 0.6}, 0)
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(title).Style(style.FontSize(t.Rem(1.05)), style.FontWeight(style.Bold), style.Width(style.Fill))
 			if sub != "" {
-				kit.Muted(c, sub).FontSize(t.Rem(0.8)).Wrap().FillWidth()
+				kit.Muted(sub).FontSize(t.Rem(0.8)).Wrap().FillWidth()
 			}
 		})
 	})
 }
 
 // field is a framed input built before its caption.
-func field(c *ui.Context, caption, mark string, value *string, password bool) ui.Element {
+func field(caption, mark string, value *string, password bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	var in ui.Element
-	ui.Grid(c).Columns(1).FillWidth().Gap(t.Space(1)).Children(func() {
-		frame := ui.Row(c).RowStart(2).ColumnStart(1).FillWidth().MinWidth(0).Gap(t.Space(2)).AlignItems(ui.Center).
-			Padding(t.Space(2), t.Space(3)).Radius(t.Radius).Background(t.Background)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Box().Style(style.Columns(style.Repeat(1, style.Fr(1))), style.Width(style.Fill), style.Gap(t.Space(1))).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		frame := ui.Row().Style(style.RowStart(2), style.ColumnStart(1), style.Width(style.Fill), style.MinWidth(0), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(2), t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.
+			Background))
+		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		frame.Border(1, frame.AnimateColor("ring", t.Border.Mix(t.Accent, unit(frame.FocusWithin())), ui.Snappy))
 		frame.Children(func() {
-			glyph(c, mark, 16).TextColor(t.TextMuted)
-			in = ui.TextInputBase(c, value).Label(caption).Placeholder(caption).FontSize(t.Rem(0.88)).Grow(1).MinWidth(0)
+			glyph(mark, 16).Style(style.TextColor(style.Palette.TextMuted))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			in = ui.TextInputBase(value).Placeholder(caption).Label(caption).Style(style.FontSize(t.Rem(0.88)), style.Grow(1), style.MinWidth(0))
 			if password {
 				in.Password()
 			}
 		})
-		ui.Text(c, caption).RowStart(1).ColumnStart(1).FontSize(t.Rem(0.78)).Bold().TextColor(t.TextMuted)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(caption).Style(style.RowStart(1), style.ColumnStart(1), style.FontSize(t.Rem(0.78)), style.FontWeight(style.Bold), style.TextColor(style.Palette.TextMuted))
 	})
 	return in
 }
 
 // primary is the accent action with an optional icon.
-func primary(c *ui.Context, label, mark string) ui.Element {
+func primary(label, mark string) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Padding(t.Space(2), t.Space(3.5)).Radius(t.Radius))
-	b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy)).TextColor(t.AccentText)
-	return b.Children(func() { content(c, label, mark) })
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(2), t.Space(3.5)), style.Radius(t.Radius)))
+	b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy)).TextColor(style.Palette.AccentText)
+	return b.Children(func() { content(label, mark) })
 }
 
 // outline is the bordered secondary action.
-func outline(c *ui.Context, label, text, mark string, ink ui.Color) ui.Element {
+func outline(label, text, mark string, ink style.Color) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(label).Padding(t.Space(2), t.Space(3)).Radius(t.Radius).Shrink(0))
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(2), t.Space(3)), style.Radius(t.Radius), style.NoShrink(true)))
 	b.Background(b.AnimateColor("bg", t.Background.Mix(ink.Alpha(0.1), unit(b.Hovered())), ui.Snappy))
 	b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(b.Hovered())*0.6), ui.Snappy)).TextColor(ink)
-	return b.Children(func() { content(c, text, mark) })
+	return b.Children(func() { content(text, mark) })
 }
 
-func content(c *ui.Context, text, mark string) {
+func content(text, mark string) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
 		if mark != "" {
-			glyph(c, mark, 16)
+			glyph(mark, 16)
 		}
-		ui.Text(c, text).FontSize(t.Rem(0.85)).Bold().Shrink(0)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(text).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.NoShrink(true))
 	})
 }
 
 // note is a tinted status line that pops in.
-func note(c *ui.Context, mark, text string, ink ui.Color) ui.Element {
+func note(mark, text string, ink style.Color) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	row := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(2.5)).Radius(t.Radius).
-		Background(ink.Alpha(0.1)).TextColor(ink)
-	return kit.Arrive(row, ui.Pose{Y: -t.Space(1), Fade: 1}, 0).Children(func() {
-		glyph(c, mark, 16)
-		ui.Text(c, text).FontSize(t.Rem(0.82)).Bold().Grow(1).MinWidth(0).Wrap()
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Background(ink.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(2), t.Space(2.5)), style.Radius(t.Radius), style.Background(ink.Alpha(0.1)), style.TextColor(ink))
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(row, style.Transform{Y: -t.Space(1)}, 0).Children(func() {
+		glyph(mark, 16)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(text).Style(style.FontSize(t.Rem(0.82)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0))
 	})
 }
 
 // empty is a centered empty-list state.
-func empty(c *ui.Context, mark, text string) {
+func empty(mark, text string) {
+	c := ui.Current()
 	t := c.Theme()
-	col := ui.Column(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(6), t.Space(3))
-	kit.Arrive(col, ui.Pose{Scale: 0.9, Fade: 1}, 0).Children(func() {
-		kit.Arrive(tile(c, mark, t.TextMuted, t.Space(10)), ui.Pose{Scale: 0.5, Fade: 1}, 120*time.Millisecond)
-		kit.Muted(c, text).FontSize(t.Rem(0.85))
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	col := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(6), t.Space(3)))
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(col, style.Transform{Scale: 0.9}, 0).Children(func() {
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(tile(mark, style.Palette.TextMuted, t.Space(10)), style.Transform{Scale: 0.5}, 120*time.Millisecond)
+		kit.Muted(text).FontSize(t.Rem(0.85))
 	})
 }
 
 // meter is a bar filled to share in ink.
-func meter(c *ui.Context, share float32, ink ui.Color) ui.Element {
+func meter(share float32, ink style.Color) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	bar := ui.Box(c).FillWidth().Height(t.Space(1.5)).Radius(999).Background(t.SurfaceHover)
+	// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Background(style.Palette.SurfaceHover))
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	grow := bar.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	w := grow * bar.AnimateTo("share", max(0, min(1, share)), ui.Smooth)
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	col := bar.AnimateColor("ink", ink, ui.Snappy)
 	return bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w, H: r.H}, col, 999)
@@ -148,34 +189,47 @@ func meter(c *ui.Context, share float32, ink ui.Color) ui.Element {
 }
 
 // dot joins two meta texts with a drawn dot.
-func dot(c *ui.Context) {
+func dot() {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Box(c).Size(t.Space(0.75), t.Space(0.75)).Shrink(0).Radius(999).Background(t.TextMuted.Alpha(0.6))
+	// TODO(mygo 1.0): .Background(style.Palette.TextMuted.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Box().Size(t.Space(0.75), t.Space(0.75)).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.TextMuted.Alpha(0.6)))
 }
 
 // track is a switch drawing with a sliding knob.
-func track(c *ui.Context, on, hover bool) {
+func track(on, hover bool) {
+	c := ui.Current()
 	t := c.Theme()
-	b := ui.Box(c).Size(t.Space(9), t.Space(5)).Shrink(0).Radius(999)
+	b := ui.Box().Size(t.Space(9), t.Space(5)).Style(style.NoShrink(true), style.Radius(999))
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	b.Background(b.AnimateColor("track", t.SurfaceHover.Mix(t.Border, 0.6*unit(hover)).Mix(t.Accent, unit(on)), ui.Snappy))
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	x := b.AnimateTo("knob", unit(on), ui.Snappy)
 	pad := t.Space(0.5)
 	b.Draw(func(p *ui.Painter, r ui.Rect) {
 		d := r.H - 2*pad
-		p.Fill(ui.Rect{X: r.X + pad + x*(r.W-r.H), Y: r.Y + pad, W: d, H: d}, t.Background, d/2)
+		p.Fill(ui.Rect{X: r.X + pad + x*(r.W-r.H), Y: r.Y + pad, W: d, H: d}, style.Palette.Background, d/2)
 	})
 }
 
 // tick is a checkbox square whose check pops in.
-func tick(c *ui.Context, on, hover bool) {
+func tick(on, hover bool) {
+	c := ui.Current()
 	t := c.Theme()
-	box := ui.Box(c).Size(t.Space(5), t.Space(5)).Shrink(0).Center().Radius(t.Radius * 0.6)
-	box.Background(box.AnimateColor("bg", t.Background.Mix(t.Accent, unit(on)), ui.Snappy)).TextColor(t.AccentText)
+	box := ui.Box().Size(t.Space(5), t.Space(5)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius*0.6))
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+	box.Background(box.AnimateColor("bg", t.Background.Mix(t.Accent, unit(on)), ui.Snappy)).TextColor(style.Palette.AccentText)
+	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	box.Border(1, box.AnimateColor("line", t.Border.Mix(t.Accent, max(unit(on), unit(hover))), ui.Snappy))
 	box.Children(func() {
 		if on {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key("check")
-			kit.Arrive(glyph(c, "check", 14), ui.Pose{Scale: 0.3, Fade: 1}, 0)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(glyph("check", 14), style.Transform{Scale: 0.3}, 0)
 		}
 	})
 }
@@ -191,5 +245,7 @@ func unique(component string, items []string) {
 	}
 }
 
+// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 // rowExit fades a removed row out.
 var rowExit = ui.ElementTransition{Duration: 160 * time.Millisecond, Exit: &ui.Motion{}}

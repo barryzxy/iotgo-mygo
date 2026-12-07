@@ -2,6 +2,7 @@ package flow
 
 import (
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -25,7 +26,7 @@ type NodeEditorOptions struct {
 	// EdgeKind routes the links; straight by default.
 	EdgeKind EdgeKind
 	// Background is the canvas color; zero uses the surface.
-	Background ui.Color
+	Background s.Color
 	// Grid paints a lattice under the nodes; GridNone leaves it plain.
 	Grid GridKind
 	// Change runs on the UI thread after an edit lands.
@@ -40,7 +41,8 @@ type NodeEditorOptions struct {
 type EditorState = editState
 
 // NodeEditor draws g on a pan-zoom canvas you can edit.
-func NodeEditor(c *ui.Context, label string, g *FlowGraph, o NodeEditorOptions) ui.Element {
+func NodeEditor(label string, g *FlowGraph, o NodeEditorOptions) ui.Element {
+	c := ui.Current()
 	if label == "" {
 		panic("diagram: NodeEditor needs a label")
 	}
@@ -49,31 +51,36 @@ func NodeEditor(c *ui.Context, label string, g *FlowGraph, o NodeEditorOptions) 
 	}
 	t := c.Theme()
 	if o.Background.A == 0 {
-		o.Background = t.Surface
+		o.Background = s.Palette.Surface
 	}
 	if g.hist == nil {
 		g.Reset(DefaultHistory)
 	}
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(s.Width(s.Fill))
 	if o.Height > 0 {
+		// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 		root.Height(o.Height)
 	} else {
+		// TODO(mygo 1.0): .Fill is an attribute now: put s.Fill(…) in the element's Style, given a signal or a function of the state
 		root.Fill()
 	}
 	return root.Children(func() {
-		canvas := ui.Box(c).Fill().Clip().Role(ui.RoleImage).Label(label).Focusable().Background(o.Background)
+		// TODO(mygo 1.0): .Background(o.Background) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		canvas := ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Overflow(s.Clip), s.Background(o.Background)).Role(ui.RoleImage).Label(label).Focusable()
 		st := keepEditState(canvas)
 		// 输入回调里绝不能用捕获的 canvas 句柄（SetChanged/Shortcut 会跨帧
 		// 取节点而 panic）：改 st 后 return true，deliver 会自动请求新帧重绘。
+		// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
 		canvas.HandleInput(func(ev ui.InputEvent) bool { return navigate(st, g, o, ev) })
+		// TODO(mygo 1.0): .Cursor is an attribute now: put s.Cursor(…) in the element's Style, given a signal or a function of the state
 		canvas.Cursor(cursorOf(st))
 		canvas.Draw(func(p *ui.Painter, r ui.Rect) {
 			st.vw, st.vh = float64(r.W), float64(r.H)
-			paint(p, view{cam: st.cam, r: r, t: *t, col: theme.Palette(c), kind: o.EdgeKind, grid: o.Grid}, g, st)
+			paint(p, view{cam: st.cam, r: r, t: *t, col: theme.Palette(), kind: o.EdgeKind, grid: o.Grid}, g, st)
 		})
 		if o.Controls != nil {
-			ui.Box(c).Absolute().Top(0).Right(0).Bottom(0).Left(0).PassThrough().Fill().Children(func() {
-				o.Controls(c, st)
+			ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Right(0), s.Bottom(0), s.Left(0), s.Width(s.Fill), s.Height(s.Fill)).PassThrough(true).Children(func() {
+				o.Controls(st)
 			})
 		}
 	})
@@ -82,6 +89,7 @@ func NodeEditor(c *ui.Context, label string, g *FlowGraph, o NodeEditorOptions) 
 // navigate edits the graph from raw input events.
 func navigate(st *editState, g *FlowGraph, o NodeEditorOptions, ev ui.InputEvent) bool {
 	world := st.cam.ToWorld(Pt{X: float64(ev.X), Y: float64(ev.Y)})
+	// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
 	switch ev.Kind {
 	case ui.InputPointerDown:
 		return press(st, g, world, Pt{X: float64(ev.X), Y: float64(ev.Y)}, ev.Button, ev.Mods&ui.Shift != 0)
@@ -182,13 +190,13 @@ func clampZoom(c Camera) Camera {
 }
 
 // cursorOf picks a pointer shape for the current gesture.
-func cursorOf(st *editState) ui.Cursor {
+func cursorOf(st *editState) s.CursorShape {
 	switch {
 	case st.panning || st.drag >= 0:
-		return ui.CursorGrabbing
+		return s.CursorGrabbing
 	case st.link >= 0:
-		return ui.CursorCrosshair
+		return s.CursorCrosshair
 	default:
-		return ui.CursorGrab
+		return s.CursorGrab
 	}
 }

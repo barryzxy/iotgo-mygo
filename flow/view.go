@@ -12,6 +12,8 @@ import (
 // keep them waiting for what is on the far side of it.
 const zoomEase = 180 * time.Millisecond
 
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
+// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
 // View is where an operator has a screen:
 // how large it is drawn, how far it
 // is scrolled, and what is chosen. The app keeps it, so the screen holds its

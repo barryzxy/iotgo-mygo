@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,8 @@ type Bill struct {
 type BillsOptions struct{ Title, Pay, PayFor, Paid, AllPaid string }
 
 // Bills lists due bills under their unpaid total; cue Success.
-func Bills(c *ui.Context, bills []Bill, paid *[]bool, currency string, o BillsOptions) ui.Element {
+func Bills(bills []Bill, paid *[]bool, currency string, o BillsOptions) ui.Element {
+	c := ui.Current()
 	if len(bills) == 0 || paid == nil || len(*paid) != len(bills) || currency == "" {
 		panic("finance: Bills needs bills, one paid flag each and a currency")
 	}
@@ -46,23 +48,33 @@ func Bills(c *ui.Context, bills []Bill, paid *[]bool, currency string, o BillsOp
 	def(&o.Paid, "Paid")
 	def(&o.AllPaid, "All bills paid")
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		kit.CardHead(c, "calendar", o.Title, func() {
-			money(c, due, currency).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+		kit.CardHead("calendar", o.Title, func() {
+			money(due, currency).Style(s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 		if due == 0 {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key("all")
-			banner := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Padding(t.Space(2), t.Space(3)).
-				Margin(t.Space(2), t.Space(3), 0, t.Space(3)).Radius(t.Radius).Background(t.Success.Alpha(0.1)).TextColor(t.Success)
-			kit.Arrive(banner, ui.Pose{Scale: 0.95, Fade: 1}, 0).Children(func() {
-				ui.Icon(c, icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx)
-				ui.Text(c, o.AllPaid).Bold().FontSize(t.Rem(0.85)).Shrink(0)
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Margin(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Background(s.Palette.Success.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			banner := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Margin(t.Space(2), t.Space(3), 0, t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
+				Success.Alpha(0.1)), s.TextColor(s.Palette.
+				Success))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(banner, s.Transform{Scale: 0.95}, 0).Children(func() {
+				ui.Icon(icon.Must("circle-check")).Size(theme.IconSizePx, theme.IconSizePx)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.AllPaid).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.NoShrink(true))
 			})
 		}
 		c.Key("rows")
-		list := ui.Column(c).FillWidth().Padding(t.Space(1), t.Space(3), t.Space(2), t.Space(3))
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(3), t.Space(2), t.Space(3)))
 		list.Children(func() {
 			for i, b := range bills {
 				c.Key(b.Name)
@@ -74,31 +86,42 @@ func Bills(c *ui.Context, bills []Bill, paid *[]bool, currency string, o BillsOp
 				}
 				ink := palette(t, i)
 				if late {
-					ink = t.Danger
+					ink = s.Palette.Danger
 				}
 				var pay ui.Element
-				row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2), 0).
-					BorderWidth(0, 0, 1, 0).BorderColor(t.Border.Alpha(unit(i < len(bills)-1)))
-				kit.Stagger(c, list, row, i).Children(func() {
-					tile(c, glyph, ink)
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-						ui.Text(c, b.Name).Bold().FontSize(t.Rem(0.9)).FillWidth().SingleLine()
-						when := kit.Muted(c, b.Due).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .BorderColor(s.Palette.Border.Alpha(unit(i < len(bills)-1))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), 0), s.BorderColor(s.Palette.
+					Border.Alpha(unit(i < len(bills)-1))), s.BorderWidth(0, 0, 1, 0))
+				kit.Stagger(list, row, i).Children(func() {
+					tile(glyph, ink)
+					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(b.Name).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Width(s.Fill), s.SingleLine(true))
+						when := kit.Muted(b.Due).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
 						if late {
-							when.TextColor(t.Danger)
+							when.TextColor(s.Palette.Danger)
 						}
 					})
-					amount := money(c, b.Amount, currency).Bold().FontSize(t.Rem(0.85)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					amount := money(b.Amount, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.NoShrink(true))
 					if done {
-						amount.TextColor(t.TextMuted).Strikethrough()
-						kit.Arrive(kit.Chip(c, o.Paid, t.Success), ui.Pose{Scale: 0.8, Fade: 1}, 0)
+						// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						amount.TextColor(s.Palette.TextMuted).Strikethrough()
+						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+						kit.Arrive(kit.Chip(o.Paid, s.Palette.Success), s.Transform{Scale: 0.8}, 0)
 						return
 					}
 					name := fmt.Sprintf(o.PayFor, b.Name)
-					pay = kit.Press(ui.ButtonBase(c).Label(name).Radius(999).Shrink(0).TextColor(t.AccentText))
+					pay = kit.Press(ui.ButtonBase().Label(name).Style(s.Radius(999), s.NoShrink(true), s.TextColor(s.Palette.AccentText)))
 					pay.Background(pay.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(pay.Hovered())), ui.Snappy))
 					pay.Children(func() {
-						ui.Text(c, o.Pay).FontSize(t.Rem(0.8)).Bold().Padding(t.Space(1), t.Space(3)).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(o.Pay).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Padding(t.Space(1), t.Space(3)), s.NoShrink(true))
 					})
 				})
 				if !done && pay.Clicked() {

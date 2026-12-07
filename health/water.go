@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type WaterOptions struct {
 }
 
 // Water fills glasses toward a goal; cue Pop.
-func Water(c *ui.Context, glasses *int, goal int, o WaterOptions) ui.Element {
+func Water(glasses *int, goal int, o WaterOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Title, "Water")
 	if o.Size == 0 {
 		o.Size = 250
@@ -27,7 +29,9 @@ func Water(c *ui.Context, glasses *int, goal int, o WaterOptions) ui.Element {
 	def(&o.Glass, "Glass %d")
 	def(&o.Add, "Add a glass")
 	t := c.Theme()
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	set := func(n int) {
 		*glasses = n
 		root.SetChanged()
@@ -35,20 +39,25 @@ func Water(c *ui.Context, glasses *int, goal int, o WaterOptions) ui.Element {
 		kit.Log("Water", "glasses", "count", n)
 	}
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-			tile(c, "droplets", t.Accent, t.Space(11))
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				kit.Muted(c, o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
-				kit.Numeric(c, fmt.Sprintf(o.Of, number(c, *glasses*o.Size), number(c, goal*o.Size))).FontSize(t.Rem(1.05)).Bold().
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+			tile("droplets", s.Palette.Accent, t.Space(11))
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+				kit.Muted(o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+				kit.Numeric(fmt.Sprintf(o.Of, number(*glasses*o.Size), number(goal*o.Size))).FontSize(t.Rem(1.05)).Bold().
 					FillWidth().MinWidth(0).SingleLine().ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 		})
-		row := ui.Row(c).FillWidth().Wrap().Gap(t.Space(1.5))
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		row := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5)))
 		row.Children(func() {
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i := range max(goal, *glasses) {
 				full := i < *glasses
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				b := kit.Press(ui.ButtonBase(c).Label(fmt.Sprintf(o.Glass, i+1)).Checked(full).Size(t.Space(9), t.Space(12)).Shrink(0))
+				b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Glass, i+1)).Checked(full).Size(t.Space(9), t.Space(12)).Style(s.NoShrink(true)))
 				level := b.AnimateTo("level", unit(full), ui.Bouncy)
 				hover := b.AnimateTo("hover", unit(b.Hovered()), ui.Snappy)
 				b.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
@@ -58,7 +67,7 @@ func Water(c *ui.Context, glasses *int, goal int, o WaterOptions) ui.Element {
 						LineTo(r.X+r.W-inset, r.Y+r.H*0.94).LineTo(r.X+inset, r.Y+r.H*0.94)
 					glass.Close()
 					fill := r.H * 0.86 * max(0, min(1, level))
-					p.Clip(ui.Rect{X: r.X, Y: r.Y + r.H*0.94 - fill, W: r.W, H: fill}, 0, func() { p.FillPath(&glass, t.Accent.Alpha(0.75)) })
+					p.Clip(ui.Rect{X: r.X, Y: r.Y + r.H*0.94 - fill, W: r.W, H: fill}, 0, func() { p.FillPath(&glass, s.Palette.Accent.Alpha(0.75)) })
 					p.StrokePath(&glass, t.Space(0.5), t.Border.Mix(t.Accent, 0.4+0.6*hover))
 				}))
 				if b.Clicked() {
@@ -71,12 +80,15 @@ func Water(c *ui.Context, glasses *int, goal int, o WaterOptions) ui.Element {
 			}
 		})
 		c.Key("add")
-		add := kit.Press(ui.ButtonBase(c).Label(o.Add).FillWidth().Padding(t.Space(2), 0).Radius(999).Disabled(*glasses >= 12))
-		add.Background(add.AnimateColor("bg", t.Accent.Alpha(0.1).Mix(t.Accent.Alpha(0.2), unit(add.Hovered())), ui.Snappy)).TextColor(t.Accent)
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		add := kit.Press(ui.ButtonBase().Label(o.Add).Style(s.Width(s.Fill), s.Padding(t.Space(2), 0), s.Radius(999)).Disabled(*glasses >= 12))
+		add.Background(add.AnimateColor("bg", s.Palette.Accent.Alpha(0.1).Mix(s.Palette.Accent.Alpha(0.2), unit(add.Hovered())), ui.Snappy)).TextColor(s.Palette.Accent)
 		add.Children(func() {
-			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				glyph(c, "plus", 16)
-				ui.Text(c, o.Add).FontSize(t.Rem(0.82)).Bold().Shrink(0)
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+				glyph("plus", 16)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Add).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
 		if add.Clicked() && *glasses < 12 {

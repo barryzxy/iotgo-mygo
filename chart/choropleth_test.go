@@ -72,24 +72,24 @@ func TestMercatorClampsPoles(t *testing.T) {
 func TestChoroplethRejectsBadInput(t *testing.T) {
 	good := GeoRegion{ID: "A", Label: "Alpha", Value: 1, Polygons: []Polygon{{Rings: [][]GeoPoint{{{0, 0}, {1, 0}, {1, 1}, {0, 1}}}}}}
 	panics(t, "no regions", func() {
-		ui.Render(func(c *ui.Context) { Choropleth(c, "m", nil, ptr(-1), ChoroplethOptions{}) }, 400, 300, 1)
+		ui.Render(func() { Choropleth("m", nil, ptr(-1), ChoroplethOptions{}) }, 400, 300, 1)
 	})
 	panics(t, "short ring", func() {
 		r := GeoRegion{ID: "A", Label: "Alpha", Value: 1, Polygons: []Polygon{{Rings: [][]GeoPoint{{{0, 0}, {1, 1}}}}}}
-		ui.Render(func(c *ui.Context) { Choropleth(c, "m", []GeoRegion{r}, ptr(-1), ChoroplethOptions{}) }, 400, 300, 1)
+		ui.Render(func() { Choropleth("m", []GeoRegion{r}, ptr(-1), ChoroplethOptions{}) }, 400, 300, 1)
 	})
 	panics(t, "twin id", func() {
 		a := good
 		b := good
-		ui.Render(func(c *ui.Context) { Choropleth(c, "m", []GeoRegion{a, b}, ptr(-1), ChoroplethOptions{}) }, 400, 300, 1)
+		ui.Render(func() { Choropleth("m", []GeoRegion{a, b}, ptr(-1), ChoroplethOptions{}) }, 400, 300, 1)
 	})
 	panics(t, "infinite value", func() {
 		r := good
 		r.Value = math.Inf(1)
-		ui.Render(func(c *ui.Context) { Choropleth(c, "m", []GeoRegion{r}, ptr(-1), ChoroplethOptions{}) }, 400, 300, 1)
+		ui.Render(func() { Choropleth("m", []GeoRegion{r}, ptr(-1), ChoroplethOptions{}) }, 400, 300, 1)
 	})
 	panics(t, "bad selection", func() {
-		ui.Render(func(c *ui.Context) { Choropleth(c, "m", []GeoRegion{good}, ptr(7), ChoroplethOptions{}) }, 400, 300, 1)
+		ui.Render(func() { Choropleth("m", []GeoRegion{good}, ptr(7), ChoroplethOptions{}) }, 400, 300, 1)
 	})
 }
 
@@ -103,8 +103,8 @@ func TestChoroplethRendersSurvives(t *testing.T) {
 		{ID: "North", Label: "North", Value: 40, Polygons: []Polygon{box(-10, 20, 10, 40)}},
 		{ID: "South", Label: "South", Value: 8, Polygons: []Polygon{box(-10, 0, 10, 18)}},
 	}
-	tt := ui.NewTester(func(c *ui.Context) {
-		Choropleth(c, "Countries", regions, ptr(-1), ChoroplethOptions{})
+	tt := ui.NewTester(func() {
+		Choropleth("Countries", regions, ptr(-1), ChoroplethOptions{})
 	}, 600, 400)
 	settles(t, tt, "choropleth")
 }

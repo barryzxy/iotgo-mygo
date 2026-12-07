@@ -10,8 +10,8 @@ var fan = []NavItem{{Label: "Edit", Icon: "pencil"}, {Label: "Copy", Icon: "copy
 
 func TestRadialMenu(t *testing.T) {
 	picked := -1
-	tt := ui.NewTester(func(c *ui.Context) {
-		RadialMenu(c, fan, RadialMenuOptions{OnPick: func(i int) { picked = i }})
+	tt := ui.NewTester(func() {
+		RadialMenu(fan, RadialMenuOptions{OnPick: func(i int) { picked = i }})
 	}, 400, 400)
 	settles(t, tt, "RadialMenu")
 	// Folded: only the trigger exists, no tool labels leak out.
@@ -43,7 +43,7 @@ func TestRadialMenu(t *testing.T) {
 }
 
 func TestRadialMenuReduceMotion(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { RadialMenu(c, fan, RadialMenuOptions{}) }, 400, 400)
+	tt := ui.NewTester(func() { RadialMenu(fan, RadialMenuOptions{}) }, 400, 400)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	settles(t, tt, "still")
 	if _, ok := tt.Find("Copy"); ok {
@@ -56,23 +56,23 @@ func TestRadialMenuReduceMotion(t *testing.T) {
 
 func TestRadialMenuGuards(t *testing.T) {
 	panics(t, "too few", func() {
-		render(func(c *ui.Context) { RadialMenu(c, []NavItem{{Label: "A", Icon: "copy"}}, RadialMenuOptions{}) })
+		render(func() { RadialMenu([]NavItem{{Label: "A", Icon: "copy"}}, RadialMenuOptions{}) })
 	})
 	panics(t, "too many", func() {
 		many := make([]NavItem, 7)
 		for i := range many {
 			many[i] = NavItem{Label: string(rune('A' + i)), Icon: "copy"}
 		}
-		render(func(c *ui.Context) { RadialMenu(c, many, RadialMenuOptions{}) })
+		render(func() { RadialMenu(many, RadialMenuOptions{}) })
 	})
 	panics(t, "blank label", func() {
-		render(func(c *ui.Context) {
-			RadialMenu(c, []NavItem{{Icon: "copy"}, {Label: "B", Icon: "star"}}, RadialMenuOptions{})
+		render(func() {
+			RadialMenu([]NavItem{{Icon: "copy"}, {Label: "B", Icon: "star"}}, RadialMenuOptions{})
 		})
 	})
 	panics(t, "bad icon", func() {
-		render(func(c *ui.Context) {
-			RadialMenu(c, []NavItem{{Label: "A", Icon: "nope"}, {Label: "B", Icon: "copy"}}, RadialMenuOptions{})
+		render(func() {
+			RadialMenu([]NavItem{{Label: "A", Icon: "nope"}, {Label: "B", Icon: "copy"}}, RadialMenuOptions{})
 		})
 	})
 }

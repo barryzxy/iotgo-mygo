@@ -11,7 +11,7 @@ import (
 func TestTeamListsKeepIdentity(t *testing.T) {
 	cards := []Card{{ID: "v", Brand: "Visa", Last4: "4242", Expiry: "08/28"}, {ID: "m", Brand: "Mastercard", Last4: "5555", Expiry: "01/27"}}
 	chosen := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { PaymentMethods(c, cards, &chosen, PaymentMethodsOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { PaymentMethods(cards, &chosen, PaymentMethodsOptions{}) }), 500, 400)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Mastercard ending 5555", func() { cards[0], cards[1] = cards[1], cards[0] })
 	if chosen == "v" {
@@ -19,7 +19,7 @@ func TestTeamListsKeepIdentity(t *testing.T) {
 	}
 
 	members := []Member{{ID: "a", Name: "Daniel Okafor", Email: "d@k.co", Role: "Admin"}, {ID: "b", Name: "Priya Nair", Email: "p@k.co", Role: "Editor"}}
-	tt = ui.NewTester(padded(func(c *ui.Context) { TeamMembers(c, &members, TeamMembersOptions{}) }), 500, 400)
+	tt = ui.NewTester(padded(func() { TeamMembers(&members, TeamMembersOptions{}) }), 500, 400)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Remove Priya Nair", func() { members[0], members[1] = members[1], members[0] })
 	if len(members) == 1 && members[0].ID == "b" {
@@ -27,7 +27,7 @@ func TestTeamListsKeepIdentity(t *testing.T) {
 	}
 
 	steps := []Step{{ID: "a", Title: "Add your logo"}, {ID: "b", Title: "Invite your team"}}
-	tt = ui.NewTester(padded(func(c *ui.Context) { Onboarding(c, &steps, OnboardingOptions{}) }), 500, 500)
+	tt = ui.NewTester(padded(func() { Onboarding(&steps, OnboardingOptions{}) }), 500, 500)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Invite your team", func() { steps[0], steps[1] = steps[1], steps[0] })
 	for _, s := range steps {
@@ -37,7 +37,7 @@ func TestTeamListsKeepIdentity(t *testing.T) {
 	}
 
 	settings := []Setting{{ID: "a", Title: "Show online status", Detail: "x"}, {ID: "b", Title: "Share usage data", Detail: "y"}}
-	tt = ui.NewTester(padded(func(c *ui.Context) { Privacy(c, &settings, PrivacyOptions{}) }), 500, 400)
+	tt = ui.NewTester(padded(func() { Privacy(&settings, PrivacyOptions{}) }), 500, 400)
 	settles(t, tt)
 	swapUnderPress(t, tt, "Share usage data", func() { settings[0], settings[1] = settings[1], settings[0] })
 	for _, s := range settings {
@@ -49,71 +49,71 @@ func TestTeamListsKeepIdentity(t *testing.T) {
 
 func TestTeamRepeatsPanic(t *testing.T) {
 	cases := map[string]func(c *ui.Context){
-		"PaymentMethods": func(c *ui.Context) {
+		"PaymentMethods": func() {
 			k := Card{ID: "a", Brand: "Visa", Last4: "4242", Expiry: "1/28"}
-			PaymentMethods(c, []Card{k, k}, new(string), PaymentMethodsOptions{})
+			PaymentMethods([]Card{k, k}, new(string), PaymentMethodsOptions{})
 		},
-		"TeamMembers": func(c *ui.Context) {
+		"TeamMembers": func() {
 			m := []Member{{ID: "a", Name: "A", Email: "a@k.co", Role: "R"}, {ID: "a", Name: "B", Email: "b@k.co", Role: "R"}}
-			TeamMembers(c, &m, TeamMembersOptions{})
+			TeamMembers(&m, TeamMembersOptions{})
 		},
-		"RoleSelect": func(c *ui.Context) {
+		"RoleSelect": func() {
 			r := Role{Name: "Admin", Description: "All"}
-			RoleSelect(c, "Role", []Role{r, r}, new(string))
+			RoleSelect("Role", []Role{r, r}, new(string))
 		},
-		"PendingInvites": func(c *ui.Context) {
+		"PendingInvites": func() {
 			i := Invite{ID: "a", Email: "a@k.co", Role: "R", Sent: "now"}
 			v := []Invite{i, i}
-			PendingInvites(c, &v, PendingInvitesOptions{})
+			PendingInvites(&v, PendingInvitesOptions{})
 		},
-		"OrgSwitcher": func(c *ui.Context) {
+		"OrgSwitcher": func() {
 			o := Org{ID: "a", Name: "Kiln", Plan: "Free"}
 			cur := "a"
-			OrgSwitcher(c, []Org{o, o}, &cur, OrgSwitcherOptions{})
+			OrgSwitcher([]Org{o, o}, &cur, OrgSwitcherOptions{})
 		},
-		"NotifyPrefs": func(c *ui.Context) {
+		"NotifyPrefs": func() {
 			tp := []Topic{{ID: "a", Name: "Orders"}, {ID: "a", Name: "Comments"}}
-			NotifyPrefs(c, &tp, NotifyPrefsOptions{})
+			NotifyPrefs(&tp, NotifyPrefsOptions{})
 		},
-		"ConnectedApps": func(c *ui.Context) {
+		"ConnectedApps": func() {
 			a := App{ID: "a", Name: "Slack", Access: "x", Since: "y"}
 			v := []App{a, a}
-			ConnectedApps(c, &v, ConnectedAppsOptions{})
+			ConnectedApps(&v, ConnectedAppsOptions{})
 		},
-		"AuditLog": func(c *ui.Context) {
+		"AuditLog": func() {
 			e := AuditEvent{ID: "a", Actor: "Maya", Action: "x", Time: "now"}
-			AuditLog(c, []AuditEvent{e, e}, AuditLogOptions{})
+			AuditLog([]AuditEvent{e, e}, AuditLogOptions{})
 		},
-		"AccountMenu": func(c *ui.Context) {
+		"AccountMenu": func() {
 			it := MenuItem{ID: "a", Label: "Profile", Icon: "user"}
-			AccountMenu(c, "Maya", "m@k.co", []MenuItem{it, it}, new(string), AccountMenuOptions{})
+			AccountMenu("Maya", "m@k.co", []MenuItem{it, it}, new(string), AccountMenuOptions{})
 		},
 	}
 	for name, view := range cases {
 		t.Run(name, func(t *testing.T) { panics(t, "account: "+name, view) })
 	}
-	panics(t, "signout is reserved", func(c *ui.Context) {
-		AccountMenu(c, "Maya", "m@k.co", []MenuItem{{ID: "signout", Label: "Out", Icon: "x"}}, new(string), AccountMenuOptions{})
+	panics(t, "signout is reserved", func() {
+		AccountMenu("Maya", "m@k.co", []MenuItem{{ID: "signout", Label: "Out", Icon: "x"}}, new(string), AccountMenuOptions{})
 	})
-	panics(t, "is not an organization", func(c *ui.Context) {
+	panics(t, "is not an organization", func() {
 		cur := "z"
-		OrgSwitcher(c, []Org{{ID: "a", Name: "Kiln", Plan: "Free"}}, &cur, OrgSwitcherOptions{})
+		OrgSwitcher([]Org{{ID: "a", Name: "Kiln", Plan: "Free"}}, &cur, OrgSwitcherOptions{})
 	})
-	panics(t, "ready without a URL", func(c *ui.Context) {
+	panics(t, "ready without a URL", func() {
 		s := ExportReady
-		DataExport(c, &s, 1, DataExportOptions{})
+		DataExport(&s, 1, DataExportOptions{})
 	})
 }
 
 func TestOwnerStaysAndInvitesResendOnce(t *testing.T) {
 	members := []Member{{ID: "a", Name: "Maya Chen", Email: "m@k.co", Role: "Owner", Owner: true}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { TeamMembers(c, &members, TeamMembersOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { TeamMembers(&members, TeamMembersOptions{}) }), 500, 300)
 	settles(t, tt)
 	if tt.HasText("Remove Maya Chen") {
 		t.Error("the owner can be removed")
 	}
 	invites := []Invite{{ID: "a", Email: "jonas@berg.se", Role: "Editor", Sent: "now"}}
-	tt = ui.NewTester(padded(func(c *ui.Context) { PendingInvites(c, &invites, PendingInvitesOptions{}) }), 500, 300)
+	tt = ui.NewTester(padded(func() { PendingInvites(&invites, PendingInvitesOptions{}) }), 500, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Resend jonas@berg.se")
@@ -131,7 +131,7 @@ func TestOwnerStaysAndInvitesResendOnce(t *testing.T) {
 
 func TestDangerZoneNeedsTypedName(t *testing.T) {
 	action := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) { DangerZone(c, "kiln-co", &action, DangerZoneOptions{}) }), 500, 600)
+	tt := ui.NewTester(padded(func() { DangerZone("kiln-co", &action, DangerZoneOptions{}) }), 500, 600)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Delete kiln-co")
@@ -160,8 +160,8 @@ func TestDangerZoneNeedsTypedName(t *testing.T) {
 
 func TestDataExportAndMenus(t *testing.T) {
 	status := ExportIdle
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		DataExport(c, &status, 0.4, DataExportOptions{URL: "https://kiln.co/x.zip"})
+	tt := ui.NewTester(padded(func() {
+		DataExport(&status, 0.4, DataExportOptions{URL: "https://kiln.co/x.zip"})
 	}), 500, 400)
 	settles(t, tt)
 	click(t, tt, "Request export")
@@ -179,7 +179,7 @@ func TestDataExportAndMenus(t *testing.T) {
 
 	chosen := ""
 	items := []MenuItem{{ID: "settings", Label: "Settings", Icon: "settings"}}
-	tt = ui.NewTester(padded(func(c *ui.Context) { AccountMenu(c, "Maya Chen", "m@k.co", items, &chosen, AccountMenuOptions{}) }), 500, 500)
+	tt = ui.NewTester(padded(func() { AccountMenu("Maya Chen", "m@k.co", items, &chosen, AccountMenuOptions{}) }), 500, 500)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Account menu")
@@ -191,7 +191,7 @@ func TestDataExportAndMenus(t *testing.T) {
 
 	orgs := []Org{{ID: "k", Name: "Kiln & Co.", Plan: "Studio"}, {ID: "b", Name: "Berg Furniture", Plan: "Pro"}}
 	current := "k"
-	tt = ui.NewTester(padded(func(c *ui.Context) { OrgSwitcher(c, orgs, &current, OrgSwitcherOptions{}) }), 500, 500)
+	tt = ui.NewTester(padded(func() { OrgSwitcher(orgs, &current, OrgSwitcherOptions{}) }), 500, 500)
 	settles(t, tt)
 	if !exact(tt, "KC") {
 		t.Errorf("initials skip symbols: %q", tt.Texts())
@@ -205,7 +205,7 @@ func TestDataExportAndMenus(t *testing.T) {
 
 func TestOnboardingWelcomeAndLockout(t *testing.T) {
 	steps := []Step{{ID: "a", Title: "Add your logo", Done: true}, {ID: "b", Title: "Invite your team"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Onboarding(c, &steps, OnboardingOptions{}) }), 500, 500)
+	tt := ui.NewTester(padded(func() { Onboarding(&steps, OnboardingOptions{}) }), 500, 500)
 	settles(t, tt)
 	click(t, tt, "Invite your team")
 	if !exact(tt, "You're all set") || !exact(tt, "2 of 2 done") {
@@ -214,7 +214,7 @@ func TestOnboardingWelcomeAndLockout(t *testing.T) {
 
 	page := 0
 	slides := []Slide{{Icon: "sparkles", Title: "Welcome", Text: "Hi"}, {Icon: "users", Title: "Team", Text: "Invite"}}
-	tt = ui.NewTester(padded(func(c *ui.Context) { Welcome(c, slides, &page, WelcomeOptions{}) }), 500, 500)
+	tt = ui.NewTester(padded(func() { Welcome(slides, &page, WelcomeOptions{}) }), 500, 500)
 	settles(t, tt)
 	click(t, tt, "Next")
 	if page != 1 || tt.HasText("Skip") {
@@ -226,11 +226,12 @@ func TestOnboardingWelcomeAndLockout(t *testing.T) {
 	}
 
 	var start time.Time
-	tt = ui.NewTester(padded(func(c *ui.Context) {
+	tt = ui.NewTester(padded(func() {
+		c := ui.Current()
 		if start.IsZero() {
 			start = c.Now()
 		}
-		Lockout(c, start, start.Add(5*time.Minute), LockoutOptions{})
+		Lockout(start, start.Add(5*time.Minute), LockoutOptions{})
 	}), 500, 500)
 	tt.Frame()
 	if !exact(tt, "05:00") {
@@ -246,11 +247,12 @@ func TestOnboardingWelcomeAndLockout(t *testing.T) {
 	}
 
 	start = time.Time{}
-	tt = ui.NewTester(padded(func(c *ui.Context) {
+	tt = ui.NewTester(padded(func() {
+		c := ui.Current()
 		if start.IsZero() {
 			start = c.Now()
 		}
-		Lockout(c, start, start.Add(90*time.Second+time.Nanosecond), LockoutOptions{})
+		Lockout(start, start.Add(90*time.Second+time.Nanosecond), LockoutOptions{})
 	}), 500, 500)
 	tt.Frame()
 	if !exact(tt, "01:31") {

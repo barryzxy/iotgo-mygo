@@ -8,13 +8,14 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
 
 // tone is series i's color: theme hues, lighter each lap.
-func tone(t *ui.Theme, i int) ui.Color {
-	base := []ui.Color{t.Accent, t.Success, t.Warning, t.Danger}
+func tone(t *ui.Theme, i int) s.Color {
+	base := []s.Color{t.Accent, t.Success, t.Warning, t.Danger}
 	return base[i%len(base)].Mix(t.Background, 0.35*float32(i/len(base)%3))
 }
 
@@ -23,6 +24,7 @@ func grow(e ui.Element) float32 {
 	return e.Keyframes("crychic.grow", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 }
 
+// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
 // spring moves marks to new values.
 var spring = ui.ElementTransition{Animation: &ui.Snappy}
 
@@ -76,7 +78,8 @@ func def(field *string, english string) {
 }
 
 // height is h, or the default for zero.
-func height(c *ui.Context, h float32) float32 {
+func height(h float32) float32 {
+	c := ui.Current()
 	if h < 0 || math.IsNaN(float64(h)) || math.IsInf(float64(h), 0) {
 		panic("chart: Height must be finite and not negative")
 	}
@@ -98,12 +101,14 @@ func side(comp, label string, v, fallback float32) float32 {
 }
 
 // plot is a labeled plot with muted axis labels.
-func plot(c *ui.Context, label string, axes mc.Axes, h float32, build func(area ui.Element)) ui.Element {
+func plot(label string, axes mc.Axes, h float32, build func(area ui.Element)) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	axes.Label = func(_ mc.Side, tick mc.Tick) {
-		ui.Text(c, tick.Label).NoWrap().FontSize(t.Rem(0.7)).TextColor(t.TextMuted)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(tick.Label).Style(s.NoWrap(true), s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.TextMuted))
 	}
-	return mc.Plot(c, axes, build).Label(label).FillWidth().Height(height(c, h)).Gap(t.Space(1.5))
+	return mc.Plot(axes, build).Label(label).FillWidth().Height(height(h)).Gap(t.Space(1.5))
 }
 
 // grid draws a hairline at each tick.
@@ -117,31 +122,43 @@ func grid(t *ui.Theme, ticks []mc.Tick) func(p *ui.Painter, r ui.Rect) {
 }
 
 // follow tips the hovered point; a click picks it.
-func follow(c *ui.Context, root, area ui.Element, at, hover *int, xs []float32, top float32, describe func(i int) string, component string) {
+func follow(root, area ui.Element, at, hover *int, xs []float32, top float32, describe func(i int) string, component string) {
+	c := ui.Current()
 	t := c.Theme()
-	mc.Select(c, area, hover, xs, describe)
+	mc.Select(area, hover, xs, describe)
 	if area.Clicked() && *hover >= 0 {
 		pick(root, at, *hover, component)
 	}
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if i := *hover; i >= 0 {
-		mc.RuleX(c, xs[i], 1).Background(t.TextMuted.Alpha(0.5))
-		mc.Anchor(c, xs[i], top, ui.Center, ui.End, func() {
-			tip := ui.Text(c, describe(i)).NoWrap().FontSize(t.Rem(0.75)).Padding(t.Space(0.5), t.Space(2)).Radius(t.Radius).
-				Background(t.Background).Border(1, t.Border).Margin(0, 0, t.Space(1), 0)
-			kit.Arrive(tip, ui.Pose{Y: t.Space(1), Fade: 1}, 0)
+		mc.RuleX(xs[i], 1).Background(s.Palette.TextMuted.Alpha(0.5))
+		mc.Anchor(xs[i], top, s.Center, s.End, func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Margin(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			tip := ui.Text(describe(i)).Style(s.NoWrap(true), s.FontSize(t.Rem(0.75)), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
+				Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+				Border), s.Margin(0, 0, t.Space(1), 0))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(tip, s.Transform{Y: t.Space(1)}, 0)
 		})
 	}
 }
 
 // legend lists series names by their colors.
-func legend(c *ui.Context, names []string) {
+func legend(names []string) {
+	c := ui.Current()
 	t := c.Theme()
-	ui.Row(c).Wrap().Gap(t.Space(3)).Children(func() {
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Row().Style(s.Wrap(true), s.Gap(t.Space(3))).Children(func() {
 		for i, n := range names {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
-			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				ui.Box(c).Size(t.Space(2.5), t.Space(2.5)).Radius(999).Background(tone(t, i))
-				kit.Muted(c, n).NoWrap().FontSize(t.Rem(0.8))
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+				// TODO(mygo 1.0): .Background(tone(t, i)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.Radius(999), s.Background(tone(t, i)))
+				kit.Muted(n).NoWrap().FontSize(t.Rem(0.8))
 			})
 		}
 	})

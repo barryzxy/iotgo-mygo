@@ -5,6 +5,7 @@ import (
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -22,11 +23,12 @@ type wheel struct {
 }
 
 // build lays the wheel in root and returns its box.
-func (w wheel) build(c *ui.Context, root ui.Element, at *int, center func()) ui.Element {
+func (w wheel) build(root ui.Element, at *int, center func()) ui.Element {
 	if w.high == 0 {
 		w.high = w.size
 	}
-	box := ui.Box(c).Size(w.size, w.high).Shrink(0).Center().Focusable().Role(ui.RoleGroup).Label(w.label)
+	box := ui.Box().Size(w.size, w.high).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center)).Focusable().Role(ui.RoleGroup).Label(w.label)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	hot := ui.Local(box, "hot", func() int { return -1 })
 	under := ui.Local(box, "under", func() int { return -1 })
 	if *hot >= w.n {
@@ -34,6 +36,7 @@ func (w wheel) build(c *ui.Context, root ui.Element, at *int, center func()) ui.
 	}
 	g := grow(box)
 	pointed := -1
+	// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
 	x, y, over := box.PointerPosition()
 	if over {
 		pointed = w.hit(x-w.size/2, y-w.high/2, g)
@@ -47,6 +50,7 @@ func (w wheel) build(c *ui.Context, root ui.Element, at *int, center func()) ui.
 			*hot = -1
 		}
 	}
+	// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 	switch {
 	case box.Shortcut(0, ui.KeyRight), box.Shortcut(0, ui.KeyDown):
 		*hot = (*hot + 1) % w.n
@@ -56,6 +60,7 @@ func (w wheel) build(c *ui.Context, root ui.Element, at *int, center func()) ui.
 		*hot = -1
 	}
 	// Keys pick the highlight; a pointer picks what it hits.
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	if box.Shortcut(0, ui.KeyEnter) || box.Shortcut(0, ui.KeySpace) {
 		if *hot >= 0 {
 			pick(root, at, *hot, w.comp)
@@ -76,7 +81,8 @@ func (w wheel) build(c *ui.Context, root ui.Element, at *int, center func()) ui.
 }
 
 // pies draws shares as slices around a hole.
-func pies(c *ui.Context, label string, names []string, vs []float64, at *int, size, hole float32, format, comp string, center func()) ui.Element {
+func pies(label string, names []string, vs []float64, at *int, size, hole float32, format, comp string, center func()) ui.Element {
+	c := ui.Current()
 	named(comp, label, names)
 	if len(vs) != len(names) {
 		panic(fmt.Sprintf("chart: %s %q needs a value per name", comp, label))
@@ -96,13 +102,15 @@ func pies(c *ui.Context, label string, names []string, vs []float64, at *int, si
 	def(&format, "%g")
 	t := c.Theme()
 	size = side(comp, label, size, t.Space(56))
-	root := ui.Column(c).Gap(t.Space(3)).AlignItems(ui.Center)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Gap(t.Space(3)), style.Align(style.Center))
 	root.Children(func() {
 		slices := mc.Pie(springs(root, "v", vs), 0.02)
 		outer := size/2 - t.Space(2)
 		inner := outer * hole
 		lifts := make([]float32, len(vs))
 		for i := range vs {
+			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			lifts[i] = root.AnimateTo(fmt.Sprint("lift", i), unit(i == *at), ui.Bouncy)
 		}
 		wheel{label: label, comp: comp, n: len(vs), size: size,
@@ -132,8 +140,8 @@ func pies(c *ui.Context, label string, names []string, vs []float64, at *int, si
 					p.FillPath(mc.Sector(cx, cy, inner, outer, s), ink)
 				}
 			},
-		}.build(c, root, at, center)
-		legend(c, names)
+		}.build(root, at, center)
+		legend(names)
 	})
 	return root
 }

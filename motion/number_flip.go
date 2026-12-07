@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/barryzxy/iotgo-mygo/theme"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,19 +16,20 @@ type NumberFlipOptions struct {
 	// Role picks the type scale; the zero value is body text.
 	Role theme.Role
 	// Color is the ink; alpha zero inherits the foreground.
-	Color ui.Color
+	Color style.Color
 	// Label is the accessible name; Value when empty.
 	Label string
 }
 
 // NumberFlip rolls a value to a new one: differing characters slide, those
 // that stay staying, the rest crossfade. At rest it is plain text, read once.
-func NumberFlip(c *ui.Context, o NumberFlipOptions) ui.Element {
+func NumberFlip(o NumberFlipOptions) ui.Element {
 	name := o.Label
 	if name == "" {
 		name = o.Value
 	}
-	root := ui.Row(c).MinWidth(0).Role(ui.RoleText).Label(name)
+	root := ui.Row().Style(style.MinWidth(0)).Role(ui.RoleText).Label(name)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	shown := ui.Local(root, "shown", func() string { return o.Value })
 	down := ui.Local(root, "down", func() bool { return false })
 	if *shown != o.Value {
@@ -35,7 +37,7 @@ func NumberFlip(c *ui.Context, o NumberFlipOptions) ui.Element {
 	}
 	anim := theme.Anim(theme.MotionRoll)
 	return root.Children(func() {
-		txt := theme.Style(c, o.Role).Apply(ui.Text(c, o.Value))
+		txt := theme.Style(o.Role).Apply(ui.Text(o.Value))
 		txt = txt.FontFeatures("tnum").AccessHidden(true).SingleLine()
 		if o.Color.A != 0 {
 			txt = txt.TextColor(o.Color)

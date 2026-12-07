@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -30,7 +31,7 @@ func settles(t *testing.T, tt *ui.Tester, what string) {
 	}
 }
 
-func near(img *image.RGBA, x, y int, want ui.Color) bool {
+func near(img *image.RGBA, x, y int, want style.Color) bool {
 	p := img.RGBAAt(x, y)
 	d := func(a, b uint8) bool { return a-b < 4 || b-a < 4 }
 	return d(p.R, want.R) && d(p.G, want.G) && d(p.B, want.B)

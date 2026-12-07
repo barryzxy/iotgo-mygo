@@ -8,16 +8,16 @@ import (
 
 // Streaming shows a caret until its last block settles.
 func TestStreamingMarkdownCaret(t *testing.T) {
-	open := ui.NewTester(padded(func(c *ui.Context) {
-		StreamingMarkdown(c, Message{Sender: "bot", Text: "one\n\ntwo", At: now})
+	open := ui.NewTester(padded(func() {
+		StreamingMarkdown(Message{Sender: "bot", Text: "one\n\ntwo", At: now})
 	}), 400, 300)
 	open.Frame()
 	if _, ok := open.Find("streaming"); !ok {
 		t.Errorf("open stream missing caret in %q", open.Texts())
 	}
 
-	done := ui.NewTester(padded(func(c *ui.Context) {
-		StreamingMarkdown(c, Message{Sender: "bot", Text: "one\n\ntwo\n\n", At: now})
+	done := ui.NewTester(padded(func() {
+		StreamingMarkdown(Message{Sender: "bot", Text: "one\n\ntwo\n\n", At: now})
 	}), 400, 300)
 	done.Frame()
 	if _, ok := done.Find("streaming"); ok {

@@ -11,8 +11,8 @@ import (
 func TestReturns(t *testing.T) {
 	selected := -1
 	reason := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Returns(c, []Product{testProduct()}, "USD", []string{"Damaged", "Wrong size"}, &selected, &reason, ReturnsOptions{})
+	tt := ui.NewTester(padded(func() {
+		Returns([]Product{testProduct()}, "USD", []string{"Damaged", "Wrong size"}, &selected, &reason, ReturnsOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	before := baseline()
@@ -26,7 +26,7 @@ func TestReturns(t *testing.T) {
 
 func TestSeller(t *testing.T) {
 	followed := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { Seller(c, "芽衣商店", 4.8, &followed, SellerOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Seller("芽衣商店", 4.8, &followed, SellerOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Follow")
@@ -39,8 +39,8 @@ func TestSeller(t *testing.T) {
 func TestQandA(t *testing.T) {
 	questions := []Question{}
 	draft := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		QandA(c, &questions, &draft, QandAOptions{})
+	tt := ui.NewTester(padded(func() {
+		QandA(&questions, &draft, QandAOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	click(t, tt, "Ask a question")
@@ -56,8 +56,8 @@ func TestQandA(t *testing.T) {
 func TestQandAFocus(t *testing.T) {
 	questions := []Question{}
 	draft := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		QandA(c, &questions, &draft, QandAOptions{})
+	tt := ui.NewTester(padded(func() {
+		QandA(&questions, &draft, QandAOptions{})
 	}), 500, 350)
 	settles(t, tt)
 	click(t, tt, "Ask a question")
@@ -74,7 +74,7 @@ func TestQandAFocus(t *testing.T) {
 func TestSizeGuide(t *testing.T) {
 	open := false
 	rows := []SizeRow{{Size: "M", Chest: "96 cm", Waist: "80 cm"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { SizeGuide(c, rows, &open, SizeGuideOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { SizeGuide(rows, &open, SizeGuideOptions{}) }), 500, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Size guide")
@@ -87,9 +87,9 @@ func TestSizeGuide(t *testing.T) {
 func TestSizeGuidePopover(t *testing.T) {
 	open := false
 	rows := []SizeRow{{Size: "S", Chest: "96 cm", Waist: "80 cm"}, {Size: "XXXL", Chest: "120 cm", Waist: "100 cm"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		SizeGuide(c, rows, &open, SizeGuideOptions{})
-		ui.Text(c, "after")
+	tt := ui.NewTester(padded(func() {
+		SizeGuide(rows, &open, SizeGuideOptions{})
+		ui.Text("after")
 	}), 500, 400)
 	settles(t, tt)
 	before, _ := tt.Find("after")
@@ -114,7 +114,7 @@ func TestSizeGuidePopover(t *testing.T) {
 
 func TestSpecs(t *testing.T) {
 	groups := []SpecGroup{{Name: "Dimensions", Rows: []SpecRow{{Name: "Height", Value: "40 cm"}}}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Specs(c, groups) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Specs(groups) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("Dimensions") || !tt.HasText("40 cm") {
 		t.Errorf("texts %q", tt.Texts())
@@ -123,7 +123,7 @@ func TestSpecs(t *testing.T) {
 
 func TestSpecsMotion(t *testing.T) {
 	groups := []SpecGroup{{Name: "Dimensions", Rows: []SpecRow{{Name: "Height", Value: "40 cm"}}}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Specs(c, groups) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Specs(groups) }), 500, 180)
 	tt.Frame()
 	if !tt.FramePending() {
 		t.Error("specs have no arrival motion")
@@ -136,7 +136,7 @@ func TestStoreHours(t *testing.T) {
 		{Day: "Fri", Open: "09:00", Close: "17:00"}, {Day: "Sat"},
 	}
 	now := time.Date(2026, 10, 23, 12, 0, 0, 0, time.UTC)
-	tt := ui.NewTester(padded(func(c *ui.Context) { StoreHours(c, now, hours, StoreHoursOptions{}) }), 500, 350)
+	tt := ui.NewTester(padded(func() { StoreHours(now, hours, StoreHoursOptions{}) }), 500, 350)
 	settles(t, tt)
 	if !tt.HasText("Open now") || !tt.HasText("09:00–17:00") {
 		t.Errorf("texts %q", tt.Texts())
@@ -152,7 +152,7 @@ func TestStoreHoursOvernight(t *testing.T) {
 		time.Date(2026, 10, 23, 23, 0, 0, 0, time.UTC),
 		time.Date(2026, 10, 24, 1, 0, 0, 0, time.UTC),
 	} {
-		tt := ui.NewTester(padded(func(c *ui.Context) { StoreHours(c, now, hours, StoreHoursOptions{}) }), 500, 350)
+		tt := ui.NewTester(padded(func() { StoreHours(now, hours, StoreHoursOptions{}) }), 500, 350)
 		tt.Frame()
 		if !tt.HasText("Open now") {
 			t.Errorf("%v texts %q", now, tt.Texts())
@@ -165,7 +165,7 @@ func TestStoreHoursOvernight(t *testing.T) {
 
 func TestThankYou(t *testing.T) {
 	before := baseline()
-	tt := ui.NewTester(padded(func(c *ui.Context) { ThankYou(c, "1042", ThankYouOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { ThankYou("1042", ThankYouOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("Order 1042") {
 		t.Errorf("texts %q", tt.Texts())

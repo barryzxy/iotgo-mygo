@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,8 @@ type Coin struct {
 type WalletOptions struct{ Title, Send, SendFor, Sent string }
 
 // Wallet shows coin balances under their total; cue Send.
-func Wallet(c *ui.Context, coins []Coin, currency string, sent *int, o WalletOptions) ui.Element {
+func Wallet(coins []Coin, currency string, sent *int, o WalletOptions) ui.Element {
+	c := ui.Current()
 	if len(coins) == 0 || currency == "" || sent == nil || *sent < -1 || *sent >= len(coins) {
 		panic("finance: Wallet needs coins, a currency and send state")
 	}
@@ -43,42 +45,53 @@ func Wallet(c *ui.Context, coins []Coin, currency string, sent *int, o WalletOpt
 	def(&o.SendFor, "Send %s")
 	def(&o.Sent, "Sent")
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		kit.CardHead(c, "wallet", o.Title, func() {
-			money(c, total, currency).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+		kit.CardHead("wallet", o.Title, func() {
+			money(total, currency).Style(s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 		})
-		list := ui.Column(c).FillWidth().Padding(t.Space(1), t.Space(3), t.Space(2), t.Space(3))
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(3), t.Space(2), t.Space(3)))
 		list.Children(func() {
 			for i, coin := range coins {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(coin.Symbol)
 				var send ui.Element
-				row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2), 0).
-					BorderWidth(0, 0, 1, 0).BorderColor(t.Border.Alpha(unit(i < len(coins)-1)))
-				kit.Stagger(c, list, row, i).Children(func() {
-					symbolTile(c, coin.Symbol)
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-						ui.Text(c, coin.Symbol).Bold().FontSize(t.Rem(0.9)).FillWidth().SingleLine()
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .BorderColor(s.Palette.Border.Alpha(unit(i < len(coins)-1))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), 0), s.BorderColor(s.Palette.
+					Border.Alpha(unit(i < len(coins)-1))), s.BorderWidth(0, 0, 1, 0))
+				kit.Stagger(list, row, i).Children(func() {
+					symbolTile(coin.Symbol)
+					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(coin.Symbol).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Width(s.Fill), s.SingleLine(true))
 						if coin.Name != "" {
-							kit.Muted(c, coin.Name).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+							kit.Muted(coin.Name).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
 						}
 					})
-					ui.Column(c).Shrink(0).AlignItems(ui.End).Gap(t.Space(0.5)).Children(func() {
-						money(c, coin.Value, currency).Bold().FontSize(t.Rem(0.85)).Shrink(0)
-						kit.Numeric(c, strconv.FormatFloat(coin.Amount, 'f', -1, 64)+" "+coin.Symbol).
-							FontSize(t.Rem(0.75)).TextColor(t.TextMuted).Shrink(0)
+					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.NoShrink(true), s.Align(s.End), s.Gap(t.Space(0.5))).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						money(coin.Value, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.NoShrink(true))
+						kit.Numeric(strconv.FormatFloat(coin.Amount, 'f', -1, 64) + " " + coin.Symbol).
+							FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted).Shrink(0)
 					})
 					if *sent == i {
 						c.Key("sent")
-						kit.Arrive(kit.Chip(c, o.Sent, t.Success), ui.Pose{Scale: 0.8, Fade: 1}, 0)
+						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+						kit.Arrive(kit.Chip(o.Sent, s.Palette.Success), s.Transform{Scale: 0.8}, 0)
 					}
 					c.Key("send")
-					send = kit.Press(ui.ButtonBase(c).Label(fmt.Sprintf(o.SendFor, coin.Symbol)).Tooltip(o.Send).
-						Size(t.Space(8), t.Space(8)).Shrink(0).Center().Radius(999).Border(1, t.Border))
-					send.Background(send.AnimateColor("bg", t.Accent.Alpha(0.12*unit(send.Hovered())), ui.Snappy)).
+					send = kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.SendFor, coin.Symbol)).Tooltip(o.Send).
+						Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border)))
+					send.Background(send.AnimateColor("bg", s.Palette.Accent.Alpha(0.12*unit(send.Hovered())), ui.Snappy)).
 						TextColor(send.AnimateColor("ink", t.Text.Mix(t.Accent, unit(send.Hovered())), ui.Snappy))
-					send.Children(func() { ui.Icon(c, icon.Must("send")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
+					send.Children(func() { ui.Icon(icon.Must("send")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 				})
 				if send.Clicked() {
 					*sent = i

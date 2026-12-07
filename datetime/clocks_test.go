@@ -20,7 +20,7 @@ func shot(tt *ui.Tester) uint64 {
 }
 
 func TestAnalogClockSweeps(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { AnalogClock(c, AnalogClockOptions{}) }, 200, 200)
+	tt := ui.NewTester(func() { AnalogClock(AnalogClockOptions{}) }, 200, 200)
 	a := shot(tt)
 	tt.Advance(250 * time.Millisecond)
 	if shot(tt) == a || !tt.FramePending() {
@@ -37,11 +37,11 @@ func TestAnalogClockSweeps(t *testing.T) {
 	if shot(tt) == b {
 		t.Error("hand did not tick under reduced motion")
 	}
-	panics(t, "negative size", func() { render(func(c *ui.Context) { AnalogClock(c, AnalogClockOptions{Size: -1}) }) })
+	panics(t, "negative size", func() { render(func() { AnalogClock(AnalogClockOptions{Size: -1}) }) })
 }
 
 func TestDigitalClock(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) { DigitalClock(c, DigitalClockOptions{Seconds: true}) }, 400, 100)
+	tt := ui.NewTester(func() { DigitalClock(DigitalClockOptions{Seconds: true}) }, 400, 100)
 	first := tt.Texts()
 	var frames []uint64
 	for range 4 {
@@ -59,23 +59,25 @@ func TestDigitalClock(t *testing.T) {
 
 func TestWorldClock(t *testing.T) {
 	ahead := time.FixedZone("ahead", 0)
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
+		c := ui.Current()
 		_, here := c.Now().Zone()
 		ahead = time.FixedZone("ahead", here+3*3600)
-		WorldClock(c, []Zone{{"Home", c.Now().Location()}, {"East", ahead}}, WorldClockOptions{})
+		WorldClock([]Zone{{"Home", c.Now().Location()}, {"East", ahead}}, WorldClockOptions{})
 	}, 400, 200)
 	onMinute(tt)
 	settles(t, tt, "WorldClock")
 	find(t, tt, "Same time")
 	find(t, tt, "3 h ahead")
-	panics(t, "nil location", func() { render(func(c *ui.Context) { WorldClock(c, []Zone{{"X", nil}}, WorldClockOptions{}) }) })
+	panics(t, "nil location", func() { render(func() { WorldClock([]Zone{{"X", nil}}, WorldClockOptions{}) }) })
 }
 
 func TestStopwatch(t *testing.T) {
 	before := baseline()
 	changes := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Stopwatch(c, StopwatchOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Stopwatch(StopwatchOptions{}).Changed() {
 			changes++
 		}
 	}, 400, 400)
@@ -103,8 +105,9 @@ func TestStopwatch(t *testing.T) {
 func TestCountdown(t *testing.T) {
 	before := baseline()
 	changes := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Countdown(c, 3*time.Second, CountdownOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Countdown(3*time.Second, CountdownOptions{}).Changed() {
 			changes++
 		}
 	}, 400, 400)
@@ -122,14 +125,15 @@ func TestCountdown(t *testing.T) {
 	if changes != 3 {
 		t.Errorf("%d changes, want 3", changes)
 	}
-	panics(t, "zero total", func() { render(func(c *ui.Context) { Countdown(c, 0, CountdownOptions{}) }) })
+	panics(t, "zero total", func() { render(func() { Countdown(0, CountdownOptions{}) }) })
 }
 
 func TestPomodoro(t *testing.T) {
 	before := baseline()
 	changes := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Pomodoro(c, PomodoroOptions{Work: 2 * time.Second, Break: time.Second}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Pomodoro(PomodoroOptions{Work: 2 * time.Second, Break: time.Second}).Changed() {
 			changes++
 		}
 	}, 400, 400)
@@ -149,10 +153,11 @@ func TestPomodoro(t *testing.T) {
 
 func TestDigitalClockFollowsTheHourCycle(t *testing.T) {
 	var am, pm, written string
-	tt := ui.NewTester(func(c *ui.Context) {
-		am, pm = i18n.DayPeriods(locale(c), i18n.Abbreviated)
-		written = i18n.FormatDate(locale(c), c.Now(), i18n.DateOptions{Skeleton: "jm"})
-		DigitalClock(c, DigitalClockOptions{})
+	tt := ui.NewTester(func() {
+		c := ui.Current()
+		am, pm = i18n.DayPeriods(locale(), i18n.Abbreviated)
+		written = i18n.FormatDate(locale(), c.Now(), i18n.DateOptions{Skeleton: "jm"})
+		DigitalClock(DigitalClockOptions{})
 	}, 400, 100)
 	tt.SetLocale("en-US")
 	tt.Frame()

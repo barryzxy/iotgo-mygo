@@ -5,6 +5,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,26 +20,29 @@ const (
 )
 
 // SortButton cycles none, ascending and descending.
-func SortButton(c *ui.Context, label string, direction *SortDirection) ui.Element {
+func SortButton(label string, direction *SortDirection) ui.Element {
 	if direction == nil || *direction < SortNone || *direction > SortDescending {
 		panic("button: SortButton needs a valid direction")
 	}
-	t := c.Theme()
-	root := textBase(c, label).Border(1, t.Border).Background(t.Surface)
+
+	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
 	root.Children(func() {
-		ui.Text(c, label).SingleLine()
+		ui.Text(label).Style(s.SingleLine(true))
 		name := "arrow-up-down"
 		if *direction != SortNone {
 			name = "arrow-up"
 		}
-		arrow := ui.Icon(c, icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+		arrow := ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		arrow.Rotate(arrow.AnimateTo("turn", 180*unit(*direction == SortDescending), ui.Snappy))
 	})
-	if root.Clicked() {
+	// TODO(mygo 1.0): this handler changes *direction, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	root.OnClick(func() {
 		*direction = (*direction + 1) % 3
 		root.SetChanged()
 		sound.Play(sound.Tick)
 		kit.Log("SortButton", "changed", "direction", *direction)
-	}
+	})
 	return root
 }

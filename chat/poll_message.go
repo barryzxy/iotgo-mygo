@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type PollMessageOptions struct {
 }
 
 // PollMessage shows options with vote bars; bars grow.
-func PollMessage(c *ui.Context, question string, options []string, votes *[]int, chosen *int, o PollMessageOptions) ui.Element {
+func PollMessage(question string, options []string, votes *[]int, chosen *int, o PollMessageOptions) ui.Element {
+	c := ui.Current()
 	if question == "" || len(options) == 0 || votes == nil || len(*votes) != len(options) || chosen == nil || *chosen < -1 || *chosen >= len(options) {
 		panic(fmt.Sprintf("chat: PollMessage %q needs a question, options, votes each and a choice or -1", question))
 	}
@@ -35,43 +37,51 @@ func PollMessage(c *ui.Context, question string, options []string, votes *[]int,
 	}
 	def(&o.Total, "%d votes")
 	t := c.Theme()
-	root := ui.Column(c).AlignSelf(ui.Start).Width(t.Space(76)).Gap(t.Space(1.5)).Padding(t.Space(3)).Radius(t.Radius*2).
-		Background(t.Surface).Border(1, t.Border).FocusGroup(ui.Vertical).Role(ui.RoleGroup).Label(question)
+	// TODO(mygo 1.0): .Width(t.Space(76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.AlignSelf(s.Start), s.Width(t.Space(76)), s.Gap(t.Space(1.5)), s.Padding(t.Space(3)), s.Radius(t.Radius*2), s.Background(s.Palette.
+		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border)).FocusGroup(ui.Vertical).Role(ui.RoleGroup).Label(question)
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	g := root.Keyframes("crychic.grow", []ui.Keyframe{{Value: 0}, {At: 500 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 	root.Children(func() {
-		ui.Text(c, question).Bold().Wrap()
+		ui.Text(question).Style(s.FontWeight(s.Bold))
 		for i, opt := range options {
 			if opt == "" {
 				panic(fmt.Sprintf("chat: PollMessage %q options must not be empty", question))
 			}
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
 			frac := float32(0)
 			if total > 0 {
 				frac = float32((*votes)[i]) / float32(total)
 			}
-			b := kit.Press(ui.ButtonBase(c).Label(opt).Row().FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).
-				Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius).Checked(i == *chosen))
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(opt).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(i == *chosen))
 			bar := b.AnimateTo(fmt.Sprint("bar.", i), frac, ui.Smooth) * g
 			bg := t.Background.Mix(t.SurfaceHover, unit(b.Hovered()))
 			if i == *chosen {
-				bg = t.Accent.Alpha(0.1)
+				bg = s.Palette.Accent.Alpha(0.1)
 			}
-			b.Background(b.AnimateColor(fmt.Sprint("bg.", i), bg, ui.Snappy)).Border(1, t.Border)
+			b.Background(b.AnimateColor(fmt.Sprint("bg.", i), bg, ui.Snappy)).Border(1, s.Palette.Border)
 			b.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 				if bar > 0 {
-					p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * bar, H: r.H}, t.Accent.Alpha(0.18), t.Radius)
+					p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * bar, H: r.H}, s.Palette.Accent.Alpha(0.18), t.Radius)
 				}
 			}))
 			b.Children(func() {
+				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if i == *chosen {
-					ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent)
+					ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent))
 				}
-				ui.Text(c, opt).Grow(1).SingleLine()
+				ui.Text(opt).Style(s.Grow(1), s.SingleLine(true))
 				pct := 0
 				if total > 0 {
 					pct = int(float64((*votes)[i])*100/float64(total) + 0.5)
 				}
-				kit.Numeric(c, strconv.Itoa(pct)+"%").FontSize(t.Rem(0.85)).TextColor(t.TextMuted)
+				kit.Numeric(strconv.Itoa(pct) + "%").FontSize(t.Rem(0.85)).TextColor(s.Palette.TextMuted)
 			})
 			if b.Clicked() && i != *chosen {
 				if *chosen >= 0 {
@@ -84,7 +94,7 @@ func PollMessage(c *ui.Context, question string, options []string, votes *[]int,
 				kit.Log("PollMessage", "voted", "index", i)
 			}
 		}
-		kit.Muted(c, fmt.Sprintf(o.Total, total)).FontSize(t.Rem(0.8)).ContentTransition(ui.ContentTransition{})
+		kit.Muted(fmt.Sprintf(o.Total, total)).FontSize(t.Rem(0.8)).ContentTransition(ui.ContentTransition{})
 	})
 	return root
 }

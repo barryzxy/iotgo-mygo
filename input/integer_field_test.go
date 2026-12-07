@@ -9,8 +9,9 @@ import (
 
 func TestTextFieldBuffer(t *testing.T) {
 	buf, edits := ui.NewTextBuffer(""), 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if TextField(c, "Notes", nil, TextFieldOptions{Buffer: buf}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if TextField("Notes", nil, TextFieldOptions{Buffer: buf}).Changed() {
 			edits++
 		}
 	}, 400, 240)
@@ -25,8 +26,8 @@ func TestTextFieldBuffer(t *testing.T) {
 
 func TestTextFieldLeadsWithIcon(t *testing.T) {
 	value := ""
-	tt := ui.NewTester(func(c *ui.Context) {
-		TextField(c, "User", &value, TextFieldOptions{LeadingIcon: "user"})
+	tt := ui.NewTester(func() {
+		TextField("User", &value, TextFieldOptions{LeadingIcon: "user"})
 	}, 400, 240)
 	before := baseline()
 	r := find(t, tt, "User")
@@ -40,17 +41,18 @@ func TestTextFieldLeadsWithIcon(t *testing.T) {
 func TestTextFieldTakesOneBinding(t *testing.T) {
 	panics(t, "TextField both bindings", func() {
 		s, buf := "", ui.NewTextBuffer("")
-		ui.Render(func(c *ui.Context) { TextField(c, "x", &s, TextFieldOptions{Buffer: buf}) }, 10, 10, 1)
+		ui.Render(func() { TextField("x", &s, TextFieldOptions{Buffer: buf}) }, 10, 10, 1)
 	})
 	panics(t, "TextField no binding", func() {
-		ui.Render(func(c *ui.Context) { TextField(c, "x", nil, TextFieldOptions{}) }, 10, 10, 1)
+		ui.Render(func() { TextField("x", nil, TextFieldOptions{}) }, 10, 10, 1)
 	})
 }
 
 func TestIntegerField(t *testing.T) {
 	slave, changes := 1, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if IntegerField(c, "Slave", &slave, IntegerFieldOptions{Min: 1, Max: 247}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if IntegerField("Slave", &slave, IntegerFieldOptions{Min: 1, Max: 247}).Changed() {
 			changes++
 		}
 	}, 300, 200)
@@ -79,8 +81,8 @@ func TestIntegerField(t *testing.T) {
 
 func TestIntegerFieldTyping(t *testing.T) {
 	slave := 1
-	tt := ui.NewTester(func(c *ui.Context) {
-		IntegerField(c, "Slave", &slave, IntegerFieldOptions{Min: 1, Max: 247})
+	tt := ui.NewTester(func() {
+		IntegerField("Slave", &slave, IntegerFieldOptions{Min: 1, Max: 247})
 	}, 300, 200)
 	right := find(t, tt, "Decrease Slave")
 	tt.ClickAt(right.X+right.W+12, right.Y+right.H/2)
@@ -97,14 +99,14 @@ func TestIntegerFieldTyping(t *testing.T) {
 
 func TestIntegerFieldPanics(t *testing.T) {
 	panics(t, "IntegerField value", func() {
-		ui.Render(func(c *ui.Context) { IntegerField(c, "n", nil, IntegerFieldOptions{}) }, 10, 10, 1)
+		ui.Render(func() { IntegerField("n", nil, IntegerFieldOptions{}) }, 10, 10, 1)
 	})
 	panics(t, "IntegerField range", func() {
 		n := 5
-		ui.Render(func(c *ui.Context) { IntegerField(c, "n", &n, IntegerFieldOptions{Min: 9, Max: 1}) }, 10, 10, 1)
+		ui.Render(func() { IntegerField("n", &n, IntegerFieldOptions{Min: 9, Max: 1}) }, 10, 10, 1)
 	})
 	panics(t, "IntegerField step", func() {
 		n := 5
-		ui.Render(func(c *ui.Context) { IntegerField(c, "n", &n, IntegerFieldOptions{Step: -1}) }, 10, 10, 1)
+		ui.Render(func() { IntegerField("n", &n, IntegerFieldOptions{Step: -1}) }, 10, 10, 1)
 	})
 }

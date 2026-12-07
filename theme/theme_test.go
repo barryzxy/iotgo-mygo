@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,7 @@ func TestWithAccentIsolationAndContrast(t *testing.T) {
 		}
 		base.Focus.A = 255
 		before := *base
-		for _, color := range []ui.Color{ui.RGB(255, 255, 255), ui.RGB(0, 0, 0), ui.RGB(255, 230, 0), ui.RGB(22, 119, 255), ui.RGB(128, 0, 128)} {
+		for _, color := range []style.Color{style.RGB(255, 255, 255), style.RGB(0, 0, 0), style.RGB(255, 230, 0), style.RGB(22, 119, 255), style.RGB(128, 0, 128)} {
 			got := WithAccent(base, color)
 			if !reflect.DeepEqual(*base, before) || got == base || got.Dark != dark || got.Accent != color || got.Focus.A != 255 {
 				t.Fatal("主题被污染或用户设置丢失")
@@ -36,9 +37,9 @@ func TestWithAccentIsolationAndContrast(t *testing.T) {
 func TestPaletteStatusReadable(t *testing.T) {
 	for _, dark := range []bool{false, true} {
 		var col Colors
-		tt := ui.NewTesterWith(func(c *ui.Context) {
-			col = Palette(c)
-			ui.Box(c)
+		tt := ui.NewTesterWith(func() {
+			col = Palette()
+			ui.Box()
 		}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
 		tt.SetDark(dark)
 		tt.Frame()
@@ -53,13 +54,13 @@ func TestPaletteStatusReadable(t *testing.T) {
 
 // 分类色必须按索引循环取用，负索引不得越界 panic。
 func TestSeriesColorWraps(t *testing.T) {
-	var first, atLen, last, neg ui.Color
-	tt := ui.NewTesterWith(func(c *ui.Context) {
-		first = SeriesColor(c, 0)
-		atLen = SeriesColor(c, len(seriesPalette))
-		last = SeriesColor(c, len(seriesPalette)-1)
-		neg = SeriesColor(c, -1)
-		ui.Box(c)
+	var first, atLen, last, neg style.Color
+	tt := ui.NewTesterWith(func() {
+		first = SeriesColor(0)
+		atLen = SeriesColor(len(seriesPalette))
+		last = SeriesColor(len(seriesPalette) - 1)
+		neg = SeriesColor(-1)
+		ui.Box()
 	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)})
 	tt.Frame()
 	if first != atLen {
@@ -72,11 +73,11 @@ func TestSeriesColorWraps(t *testing.T) {
 
 // shell 主题钩子必须跟随系统明暗和字号，启用强调色不能覆盖高对比度偏好。
 func TestForFollowsPreferences(t *testing.T) {
-	accent := ui.RGB(22, 119, 255)
+	accent := style.RGB(22, 119, 255)
 	var got *ui.Theme
-	tt := ui.NewTesterWith(func(c *ui.Context) {
-		got = For(c, Options{Accent: &accent, ThinScrollbars: true})
-		ui.Box(c)
+	tt := ui.NewTesterWith(func() {
+		got = For(Options{Accent: &accent, ThinScrollbars: true})
+		ui.Box()
 	}, 240, 120, ui.TesterOptions{Now: time.Unix(0, 0)})
 	tt.Frame()
 	font := got.FontSize

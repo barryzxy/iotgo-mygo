@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -11,7 +12,8 @@ import (
 type ShareCountOptions struct{ One, Label string }
 
 // ShareCount rolls a share count.
-func ShareCount(c *ui.Context, count int, o ShareCountOptions) ui.Element {
+func ShareCount(count int, o ShareCountOptions) ui.Element {
+	c := ui.Current()
 	if count < 0 {
 		panic("social: ShareCount must not be negative")
 	}
@@ -22,13 +24,17 @@ func ShareCount(c *ui.Context, count int, o ShareCountOptions) ui.Element {
 		format = o.One
 	}
 	t := c.Theme()
-	root := ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).AlignSelf(ui.Start).Padding(t.Space(1), t.Space(3), t.Space(1), t.Space(1)).
-		Radius(999).Background(t.Accent.Alpha(0.08))
-	kit.Arrive(root, ui.Pose{Scale: 0.9, Fade: 1}, 0)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center), s.AlignSelf(s.Start), s.Padding(t.Space(1), t.Space(3), t.Space(1), t.Space(1)), s.Radius(999), s.Background(s.Palette.
+		Accent.Alpha(0.08)))
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Scale: 0.9}, 0)
 	root.Children(func() {
-		ui.Box(c).Size(t.Space(7), t.Space(7)).Shrink(0).Center().Radius(999).Background(t.Accent).TextColor(t.AccentText).
-			Children(func() { glyph(c, "share-2", 14) })
-		kit.Numeric(c, fmt.Sprintf(format, number(c, count))).FontSize(t.Rem(0.85)).Bold().TextColor(t.Accent).Shrink(0)
+		ui.Box().Size(t.Space(7), t.Space(7)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText)).
+			Children(func() { glyph("share-2", 14) })
+		kit.Numeric(fmt.Sprintf(format, number(count))).FontSize(t.Rem(0.85)).Bold().TextColor(s.Palette.Accent).Shrink(0)
 	})
 	return root
 }

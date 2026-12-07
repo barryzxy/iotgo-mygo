@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -26,7 +27,8 @@ type VersionsOptions struct {
 }
 
 // Versions shows file versions on a rail; cue Success.
-func Versions(c *ui.Context, label string, versions []VersionItem, restored *int, o VersionsOptions) ui.Element {
+func Versions(label string, versions []VersionItem, restored *int, o VersionsOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(versions) == 0 || restored == nil || *restored < -1 || *restored >= len(versions) {
 		panic(fmt.Sprintf("files: Versions %q needs versions and a restore index or -1", label))
 	}
@@ -43,50 +45,68 @@ func Versions(c *ui.Context, label string, versions []VersionItem, restored *int
 		o.FormatDate = func(t time.Time) string { return t.Format("Jan 2, 15:04") }
 	}
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Padding(t.Space(1), 0).Role(ui.RoleList).Label(label)
+	root := kit.Card().FillWidth().Padding(t.Space(1), 0).Role(ui.RoleList).Label(label)
 	root.Children(func() {
 		for i, v := range versions {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(v.ID)
-			row := ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(0, t.Space(3))
-			kit.Stagger(c, root, row, i).Children(func() {
-				ui.Column(c).Width(t.Space(4)).Shrink(0).AlignItems(ui.Center).FillHeight().Children(func() {
-					top := t.Border.Alpha(unit(i > 0))
-					ui.Box(c).Width(1).Height(t.Space(3)).Background(top)
-					ink := t.TextMuted
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(0, t.Space(3)))
+			kit.Stagger(root, row, i).Children(func() {
+				// TODO(mygo 1.0): .Width(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Width(t.Space(4)), s.NoShrink(true), s.Align(s.Center), s.Height(s.Fill)).Children(func() {
+					top := s.Palette.Border.Alpha(unit(i > 0))
+					// TODO(mygo 1.0): .Height(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Background(top) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Box().Style(s.Width(1), s.Height(t.Space(3)), s.Background(top))
+					ink := s.Palette.TextMuted
 					if v.Current {
-						ink = t.Accent
+						ink = s.Palette.Accent
 					}
-					ui.Box(c).Size(t.Space(2.5), t.Space(2.5)).Shrink(0).Radius(999).Background(ink).Border(t.Space(0.5), t.Background)
-					ui.Box(c).Width(1).Grow(1).Background(t.Border.Alpha(unit(i < len(versions)-1)))
+					// TODO(mygo 1.0): .Border(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.NoShrink(true), s.Radius(999), s.Background(ink), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.Background))
+					// TODO(mygo 1.0): .Background(s.Palette.Border.Alpha(unit(i < len(versions)-1))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Box().Style(s.Width(1), s.Grow(1), s.Background(s.Palette.Border.Alpha(unit(i < len(versions)-1))))
 				})
-				ui.Row(c).Grow(1).MinWidth(0).Gap(t.Space(2.5)).AlignItems(ui.Center).Padding(t.Space(2), 0).Children(func() {
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-						ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-							ui.Text(c, v.ID).Font("monospace").FontSize(t.Rem(0.8)).Bold().Shrink(0)
+				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2), 0)).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(v.ID).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 							if v.Current {
-								kit.Chip(c, o.Current, t.Accent)
+								kit.Chip(o.Current, s.Palette.Accent)
 							}
 						})
-						ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
+						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 							if v.Author != "" {
-								display.Avatar(c, v.Author, nil).Size(t.Space(4.5), t.Space(4.5)).FontSize(t.Rem(0.5)).Shrink(0)
-								kit.Muted(c, v.Author).FontSize(t.Rem(0.75)).Shrink(0)
-								kit.Muted(c, "·").FontSize(t.Rem(0.75))
+								display.Avatar(v.Author, nil).Size(t.Space(4.5), t.Space(4.5)).FontSize(t.Rem(0.5)).Shrink(0)
+								kit.Muted(v.Author).FontSize(t.Rem(0.75)).Shrink(0)
+								kit.Muted("·").FontSize(t.Rem(0.75))
 							}
-							kit.Muted(c, o.FormatDate(v.Modified)).FontSize(t.Rem(0.75)).Shrink(0)
-							kit.Muted(c, "·").FontSize(t.Rem(0.75))
-							sizeText(c, v.Size).FontSize(t.Rem(0.75))
+							kit.Muted(o.FormatDate(v.Modified)).FontSize(t.Rem(0.75)).Shrink(0)
+							kit.Muted("·").FontSize(t.Rem(0.75))
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							sizeText(v.Size).Style(s.FontSize(t.Rem(0.75)))
 						})
 					})
 					if v.Current {
 						return
 					}
 					name := o.Restore + " " + v.ID
-					b := kit.Press(ui.ButtonBase(c).Label(name).Tooltip(o.Restore).Padding(t.Space(1), t.Space(2.5)).Radius(t.Radius).Border(1, t.Border))
+					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					b := kit.Press(ui.ButtonBase().Label(name).Tooltip(o.Restore).Style(s.Padding(t.Space(1), t.Space(2.5)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)))
 					b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy)).Children(func() {
-						ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-							ui.Icon(c, icon.Must("history")).Size(12, 12)
-							ui.Text(c, o.Restore).FontSize(t.Rem(0.8)).Shrink(0)
+						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+							ui.Icon(icon.Must("history")).Size(12, 12)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(o.Restore).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 						})
 					})
 					if b.Clicked() {

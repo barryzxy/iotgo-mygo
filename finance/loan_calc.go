@@ -5,6 +5,7 @@ import (
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,8 @@ import (
 type LoanCalcOptions struct{ Title, Payment, Amount, Rate, Term, Year, Years, Principal, Interest string }
 
 // LoanCalc shows the monthly payment and cost split; rolls.
-func LoanCalc(c *ui.Context, principal, annualRate float64, years int, currency string, o LoanCalcOptions) ui.Element {
+func LoanCalc(principal, annualRate float64, years int, currency string, o LoanCalcOptions) ui.Element {
+	c := ui.Current()
 	if principal <= 0 || annualRate < 0 || years <= 0 || years > 50 || !finite(principal) || !finite(annualRate) || currency == "" {
 		panic("finance: LoanCalc needs a positive principal, a rate, 1–50 years and a currency")
 	}
@@ -37,25 +39,31 @@ func LoanCalc(c *ui.Context, principal, annualRate float64, years int, currency 
 		panic("finance: LoanCalc rate overflows")
 	}
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		kit.CardHead(c, "calculator", o.Title, nil)
-		ui.Column(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Children(func() {
-			ui.Column(c).Gap(t.Space(0.5)).Children(func() {
-				kit.Muted(c, o.Payment).FontSize(t.Rem(0.8))
-				money(c, payment, currency).Bold().FontSize(t.Rem(1.8)).Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+		kit.CardHead("calculator", o.Title, nil)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3))).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Gap(t.Space(0.5))).Children(func() {
+				kit.Muted(o.Payment).FontSize(t.Rem(0.8))
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				money(payment, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.8)), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 			})
-			ui.Row(c).FillWidth().Gap(t.Space(2)).Children(func() {
-				fact(c, o.Amount, moneyText(c, principal, currency))
-				fact(c, o.Rate, fmt.Sprintf("%.2f%%", annualRate*100))
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
+				fact(o.Amount, moneyText(principal, currency))
+				fact(o.Rate, fmt.Sprintf("%.2f%%", annualRate*100))
 				term := o.Years
 				if years == 1 {
 					term = o.Year
 				}
-				fact(c, o.Term, fmt.Sprintf(term, years))
+				fact(o.Term, fmt.Sprintf(term, years))
 			})
-			split(c, []float64{principal, interest}, []string{o.Principal, o.Interest}, currency)
+			split([]float64{principal, interest}, []string{o.Principal, o.Interest}, currency)
 		})
 	})
 	return root

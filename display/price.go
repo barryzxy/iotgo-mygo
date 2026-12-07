@@ -2,19 +2,22 @@ package display
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Price shows a current price and an old struck price.
-func Price(c *ui.Context, current, old float64, currency string) ui.Element {
+func Price(current, old float64, currency string) ui.Element {
+	c := ui.Current()
 	if currency == "" || !finite(current) || !finite(old) || current < 0 || old < current {
 		panic("display: Price needs nonnegative values and an old price")
 	}
 	t := c.Theme()
-	return ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-		kit.Numeric(c, currency+" "+formatMoney(c, current)).Bold().FontSize(t.Rem(1.25))
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+		kit.Numeric(currency + " " + formatMoney(current)).Bold().FontSize(t.Rem(1.25))
 		if old > current {
-			kit.Muted(c, currency+" "+formatMoney(c, old)).Strikethrough()
+			kit.Muted(currency + " " + formatMoney(old)).Strikethrough()
 		}
 	})
 }

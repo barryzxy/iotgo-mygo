@@ -11,8 +11,9 @@ import (
 func TestCSVPreview(t *testing.T) {
 	text, header := "name,age\nAda,36\nGrace,45", true
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if CSVPreview(c, "Import", text, &header, CSVPreviewOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if CSVPreview("Import", text, &header, CSVPreviewOptions{}).Changed() {
 			changed++
 		}
 	}, 600, 400)
@@ -41,8 +42,8 @@ func TestCSVPreview(t *testing.T) {
 
 func TestColumnMapper(t *testing.T) {
 	mapping := []string{"", "Email"}
-	tt := ui.NewTester(func(c *ui.Context) {
-		ColumnMapper(c, "Columns", []string{"full name", "mail"}, []string{"Name", "Email"}, &mapping, ColumnMapperOptions{})
+	tt := ui.NewTester(func() {
+		ColumnMapper("Columns", []string{"full name", "mail"}, []string{"Name", "Email"}, &mapping, ColumnMapperOptions{})
 	}, 600, 400)
 	click(t, tt, "Map full name")
 	settles(t, tt, "menu")
@@ -53,23 +54,23 @@ func TestColumnMapper(t *testing.T) {
 	}
 	cues(t, before, sound.Select, sound.Close)
 	panics(t, "unknown field", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			m := []string{"Phone"}
-			ColumnMapper(c, "x", []string{"a"}, []string{"Name"}, &m, ColumnMapperOptions{})
+			ColumnMapper("x", []string{"a"}, []string{"Name"}, &m, ColumnMapperOptions{})
 		})
 	})
 	panics(t, "short mapping", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			var m []string
-			ColumnMapper(c, "x", []string{"a"}, []string{"Name"}, &m, ColumnMapperOptions{})
+			ColumnMapper("x", []string{"a"}, []string{"Name"}, &m, ColumnMapperOptions{})
 		})
 	})
 }
 
 func TestExportMenu(t *testing.T) {
 	chosen, open := -1, false
-	tt := ui.NewTester(func(c *ui.Context) {
-		ExportMenu(c, "Export", []Export{{"CSV", "a,b"}, {"JSON", `["a","b"]`}}, &chosen, &open)
+	tt := ui.NewTester(func() {
+		ExportMenu("Export", []Export{{"CSV", "a,b"}, {"JSON", `["a","b"]`}}, &chosen, &open)
 	}, 500, 400)
 	before := baseline()
 	click(t, tt, "Export")
@@ -85,8 +86,8 @@ func TestTableToolbarAndDensity(t *testing.T) {
 	query, d := "", DensityDefault
 	changed := 0
 	var hits int
-	tt := ui.NewTester(func(c *ui.Context) {
-		root, filters, _ := TableToolbar(c, "People", &query, &d, TableToolbarOptions{})
+	tt := ui.NewTester(func() {
+		root, filters, _ := TableToolbar("People", &query, &d, TableToolbarOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -111,13 +112,13 @@ func TestTableToolbarAndDensity(t *testing.T) {
 	if DensityCompact.Pad(th) >= DensityDefault.Pad(th) || DensityRoomy.Pad(th) <= DensityDefault.Pad(th) {
 		t.Error("densities out of order")
 	}
-	own := ui.NewTester(func(c *ui.Context) {
-		TableToolbar(c, "x", &query, &d, TableToolbarOptions{Densities: [3]string{"Dicht", "Normal", "Weit"}})
+	own := ui.NewTester(func() {
+		TableToolbar("x", &query, &d, TableToolbarOptions{Densities: [3]string{"Dicht", "Normal", "Weit"}})
 	}, 900, 200)
 	if !own.HasText("Dicht") || own.HasText("Compact") {
 		t.Errorf("density copy not passed: %q", own.Texts())
 	}
 	panics(t, "density", func() {
-		render(func(c *ui.Context) { d := Density(9); DensitySwitch(c, "x", &d, DensitySwitchOptions{}) })
+		render(func() { d := Density(9); DensitySwitch("x", &d, DensitySwitchOptions{}) })
 	})
 }

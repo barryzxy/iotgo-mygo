@@ -5,6 +5,7 @@ import (
 	"sort"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -18,7 +19,8 @@ type BumpOptions struct {
 }
 
 // Bump draws ranks over labels; at picks series.
-func Bump(c *ui.Context, label string, labels []string, series []Series, at *int, o BumpOptions) ui.Element {
+func Bump(label string, labels []string, series []Series, at *int, o BumpOptions) ui.Element {
+	c := ui.Current()
 	vals, names := table("Bump", label, labels, series)
 	chosen("Bump", label, at, len(series))
 	def(&o.Tip, "%s: #%d in %s")
@@ -53,9 +55,9 @@ func Bump(c *ui.Context, label string, labels []string, series []Series, at *int
 	for i := range labels {
 		xs[i] = x.At(i)
 	}
-	root := ui.Column(c).FillWidth()
+	root := ui.Column().Style(style.Width(style.Fill))
 	return root.Children(func() {
-		plot(c, label, mc.Axes{Left: left, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
+		plot(label, mc.Axes{Left: left, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
 			g := grow(area)
 			aims, ys := make([][]float32, n), make([][]float32, n)
 			for s := range ranks {
@@ -70,17 +72,19 @@ func Bump(c *ui.Context, label string, labels []string, series []Series, at *int
 					if *at >= 0 && *at != s {
 						ink = ink.Alpha(0.25)
 					}
+					// TODO(mygo 1.0): .Trim is not in 1.0: see docs/ui/migration.md
 					p.StrokePath(mc.Line(r, xs, ys[s], mc.CurveMonotone).Trim(0, g), 3, ink)
 				}
 			}))
 			for s := range series {
 				for i := range labels {
+					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 					c.Key(fmt.Sprint(s, ".", i))
 					tip := fmt.Sprintf(o.Tip, names[s], int(ranks[s][i]), labels[i])
-					dot(c, root, at, s, xs[i], aims[s][i], t.Space(3)*g, tone(t, s), tip, "Bump")
+					dot(root, at, s, xs[i], aims[s][i], t.Space(3)*g, tone(t, s), tip, "Bump")
 				}
 			}
 		})
-		legend(c, names)
+		legend(names)
 	})
 }

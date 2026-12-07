@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type DurationPickerOptions struct {
 }
 
 // DurationPicker sets hours and minutes with two steppers.
-func DurationPicker(c *ui.Context, label string, d *time.Duration, o DurationPickerOptions) ui.Element {
+func DurationPicker(label string, d *time.Duration, o DurationPickerOptions) ui.Element {
+	c := ui.Current()
 	if o.MaxHours == 0 {
 		o.MaxHours = 23
 	}
@@ -36,10 +38,11 @@ func DurationPicker(c *ui.Context, label string, d *time.Duration, o DurationPic
 	}
 	t := c.Theme()
 	h, m := float64(*d/time.Hour), float64(*d%time.Hour/time.Minute)
-	root := ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(3)).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(3))).Label(label)
 	return root.Children(func() {
-		a := choice.Stepper(c, o.Hours, &h, 0, float64(o.MaxHours), 1, choice.StepperOptions{Format: o.HourFormat}).Changed()
-		b := choice.Stepper(c, o.Minutes, &m, 0, float64(60-o.Step), float64(o.Step),
+		a := choice.Stepper(o.Hours, &h, 0, float64(o.MaxHours), 1, choice.StepperOptions{Format: o.HourFormat}).Changed()
+		b := choice.Stepper(o.Minutes, &m, 0, float64(60-o.Step), float64(o.Step),
 			choice.StepperOptions{Format: o.MinuteFormat}).Changed()
 		if a || b {
 			*d = time.Duration(h)*time.Hour + time.Duration(m)*time.Minute

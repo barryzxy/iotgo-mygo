@@ -2,6 +2,7 @@ package flow
 
 import (
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -25,6 +26,7 @@ func minimapScale(d *Doc, wide, tall float32) float32 {
 	return min(wide/d.Width, tall/d.Height)
 }
 
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // windowBox is the part of the screen the canvas is holding: how far it was
 // scrolled, and how much a frame of that size takes at this zoom. It is
 // kept within the screen, since a canvas wider than the board shows the
@@ -74,28 +76,29 @@ func paintMinimap(p *ui.Painter, r ui.Rect, d *Doc, scale float32, win Box, pal 
 	// The box takes the accent, the one color the map has left: the blocks
 	// are muted and the card is the face of a node, so anything darker would
 	// read as the card's own frame.
-	p.Stroke(ui.Rect{
+	p.Border(ui.Rect{
 		X: r.X + win.X*scale, Y: r.Y + win.Y*scale,
 		W: win.W * scale, H: win.H * scale,
-	}, pal.Accent, 1, minimapLine)
+	}, pal.Accent, minimapLine, 1)
 }
 
 // buildMinimap floats the whole screen at the canvas's other corner from its
 // toolbar: someone zoomed into one part of a board needs to know which part,
 // and to reach another without hunting for the wheel.
-func (s *screen) buildMinimap(c *ui.Context, pal Palette, avail ui.Rect) {
+func (s *screen) buildMinimap(pal Palette, avail ui.Rect) {
 	scale := minimapScale(s.doc, minimapWide, minimapTall)
 	if scale <= 0 {
 		return
 	}
 	win := windowBox(s.doc, s.view.Scroll, avail, s.zoom)
-	ui.Box(c.Key("diagram-minimap")).Absolute().Left(minimapEdge).Bottom(minimapEdge).
-		Size(s.doc.Width*scale, s.doc.Height*scale).Radius(4).
-		Background(pal.NodeFill).Border(1, pal.NodeBorder).
+	// TODO(mygo 1.0): .Background(pal.NodeFill) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Border(pal.NodeBorder) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
+	ui.Box().Key("diagram-minimap").Style(style.Position(style.Absolute), style.Left(minimapEdge), style.Bottom(minimapEdge), style.Radius(4), style.Background(pal.NodeFill), style.BorderWidth(1), style.BorderColor(pal.NodeBorder), style.Cursor(style.CursorPointer)).Size(s.doc.Width*scale, s.doc.Height*scale).
 		Draw(func(p *ui.Painter, r ui.Rect) {
 			paintMinimap(p, r, s.doc, scale, win, pal, s.view.Selected)
 		}).
-		Role(ui.RoleImage).Label(s.labels.Minimap).Cursor(ui.CursorPointer).
+		Role(ui.RoleImage).Label(s.labels.Minimap).
 		HandleInput(func(ev ui.InputEvent) bool { return s.overview(scale, avail, ev) })
 }
 
@@ -103,6 +106,7 @@ func (s *screen) buildMinimap(c *ui.Context, pal Palette, avail ui.Rect) {
 // drag held there takes the box along with the pointer. A move with nothing
 // held is the pointer passing over, which scrolls nothing.
 func (s *screen) overview(scale float32, avail ui.Rect, ev ui.InputEvent) bool {
+	// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
 	switch {
 	case ev.Kind == ui.InputPointerDown && ev.Button == 0:
 		s.view.look = true

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,8 +14,10 @@ func nan() float64 { return math.NaN() }
 
 func TestFlipCard(t *testing.T) {
 	flipped, changes := false, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if FlipCard(c, "Card", &flipped, func() { ui.Text(c, "Front") }, func() { ui.Text(c, "Back") }).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if FlipCard("Card", &flipped, func() { ui.Text("Front") }, func() { ui.Text("Back") }).Changed() {
 			changes++
 		}
 	}), 300, 200)
@@ -34,11 +37,11 @@ func TestFlipCard(t *testing.T) {
 		t.Errorf("after the turn: pending %v, texts %q", tt.FramePending(), tt.Texts())
 	}
 	tall := false
-	tt2 := ui.NewTester(padded(func(c *ui.Context) {
-		FlipCard(c, "Tall", &tall, func() { ui.Text(c, "One") }, func() {
-			ui.Text(c, "A")
-			ui.Text(c, "B")
-			ui.Text(c, "C")
+	tt2 := ui.NewTester(padded(func() {
+		FlipCard("Tall", &tall, func() { ui.Text("One") }, func() {
+			ui.Text("A")
+			ui.Text("B")
+			ui.Text("C")
 		})
 	}), 300, 300)
 	card, line := find(t, tt2, "Tall"), find(t, tt2, "One").H
@@ -53,12 +56,12 @@ func TestFlipCard(t *testing.T) {
 	if last := find(t, tt2, "C"); last.Y+last.H > card.Y+card.H {
 		t.Errorf("back face spills: card %v, last line %v", card, last)
 	}
-	panics(t, "nil flipped", func() { render(func(c *ui.Context) { FlipCard(c, "x", nil, func() {}, func() {}) }) })
+	panics(t, "nil flipped", func() { render(func() { FlipCard("x", nil, func() {}, func() {}) }) })
 }
 
 func TestTiltCard(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		TiltCard(c, func() { ui.Box(c).Size(120, 80).Label("face") }, TiltCardOptions{})
+	tt := ui.NewTester(padded(func() {
+		TiltCard(func() { ui.Box().Size(120, 80).Label("face") }, TiltCardOptions{})
 	}), 300, 220)
 	flat := find(t, tt, "face")
 	tt.Move(flat.X+5, flat.Y+5)
@@ -77,8 +80,8 @@ func TestTiltCard(t *testing.T) {
 // TestTiltCardHoverScale checks a hover pop widens the face, and a reduced
 // motion host keeps it at its resting size.
 func TestTiltCardHoverScale(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		TiltCard(c, func() { ui.Box(c).Size(100, 60).Label("face") }, TiltCardOptions{HoverScale: 1.2})
+	tt := ui.NewTester(padded(func() {
+		TiltCard(func() { ui.Box().Size(100, 60).Label("face") }, TiltCardOptions{HoverScale: 1.2})
 	}), 300, 220)
 	flat := find(t, tt, "face")
 	tt.Move(flat.X+flat.W/2, flat.Y+flat.H/2)
@@ -94,9 +97,9 @@ func TestTiltCardHoverScale(t *testing.T) {
 }
 
 func TestHoverZoom(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		HoverZoom(c, func() {
-			ui.Box(c).Size(100, 60).Center().Children(func() { ui.Box(c).Size(50, 30).Label("pic") })
+	tt := ui.NewTester(padded(func() {
+		HoverZoom(func() {
+			ui.Box().Size(100, 60).Style(s.Align(s.Center), s.Justify(s.Center)).Children(func() { ui.Box().Size(50, 30).Label("pic") })
 		})
 	}), 300, 200)
 	r := find(t, tt, "pic")
@@ -115,9 +118,9 @@ func TestHoverZoom(t *testing.T) {
 }
 
 func TestParallax(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Parallax(c, []float32{0, 1}, func(i int) {
-			ui.Box(c).Fill().Center().Children(func() { ui.Box(c).Size(20, 20).Label([]string{"far", "near"}[i]) })
+	tt := ui.NewTester(func() {
+		Parallax([]float32{0, 1}, func(i int) {
+			ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() { ui.Box().Size(20, 20).Label([]string{"far", "near"}[i]) })
 		}, ParallaxOptions{})
 	}, 300, 200)
 	x0 := find(t, tt, "near").X
@@ -131,13 +134,13 @@ func TestParallax(t *testing.T) {
 		t.Errorf("near %v, left %v, right %v, far %v", x0, left, right, find(t, tt, "far").X)
 	}
 	panics(t, "NaN depth", func() {
-		render(func(c *ui.Context) { Parallax(c, []float32{float32(nan())}, func(int) {}, ParallaxOptions{}) })
+		render(func() { Parallax([]float32{float32(nan())}, func(int) {}, ParallaxOptions{}) })
 	})
 }
 
 func TestMarquee(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		Marquee(c, MarqueeOptions{}, func() { ui.Text(c, "News") }).Width(200)
+	tt := ui.NewTester(func() {
+		Marquee(MarqueeOptions{}, func() { ui.Text("News") }).Style(s.Width(200))
 	}, 300, 80)
 	// The clip cuts the first copy as it leaves.
 	shown := func() float32 { return find(t, tt, "News").W }
@@ -160,8 +163,8 @@ func TestMarquee(t *testing.T) {
 	if shown() == paused {
 		t.Error("did not resume after hover")
 	}
-	wide := ui.NewTester(func(c *ui.Context) {
-		Marquee(c, MarqueeOptions{}, func() { ui.Text(c, "Hi") }).Width(300)
+	wide := ui.NewTester(func() {
+		Marquee(MarqueeOptions{}, func() { ui.Text("Hi") }).Style(s.Width(300))
 	}, 300, 40)
 	for range 12 {
 		wide.Advance(170 * time.Millisecond)
@@ -170,8 +173,8 @@ func TestMarquee(t *testing.T) {
 		}
 	}
 	for _, rm := range []bool{false, true} {
-		odd := ui.NewTester(func(c *ui.Context) {
-			Marquee(c, MarqueeOptions{}, func() { ui.Box(c).Size(24.4, 24.4).Background(c.Theme().Accent) }).Width(112.8)
+		odd := ui.NewTester(func() {
+			Marquee(MarqueeOptions{}, func() { ui.Box().Size(24.4, 24.4).Style(s.Background(s.Palette.Accent)) }).Style(s.Width(112.8))
 		}, 200, 60)
 		odd.SetPreferences(ui.Preferences{ReduceMotion: rm})
 		odd.Move(10, 10)
@@ -181,12 +184,12 @@ func TestMarquee(t *testing.T) {
 			t.Errorf("fractional sizes, paused, reduce motion %v: keeps rebuilding", rm)
 		}
 	}
-	panics(t, "negative speed", func() { render(func(c *ui.Context) { Marquee(c, MarqueeOptions{Speed: -1}, func() {}) }) })
+	panics(t, "negative speed", func() { render(func() { Marquee(MarqueeOptions{Speed: -1}, func() {}) }) })
 }
 
 func TestVerticalMarquee(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		VerticalMarquee(c, VerticalMarqueeOptions{Height: 60}, func() { ui.Text(c, "Line") })
+	tt := ui.NewTester(func() {
+		VerticalMarquee(VerticalMarqueeOptions{Height: 60}, func() { ui.Text("Line") })
 	}, 300, 120)
 	tt.Advance(50 * time.Millisecond)
 	h0 := find(t, tt, "Line").H
@@ -196,6 +199,6 @@ func TestVerticalMarquee(t *testing.T) {
 	}
 	loops(t, tt, "vertical marquee")
 	panics(t, "NaN height", func() {
-		render(func(c *ui.Context) { VerticalMarquee(c, VerticalMarqueeOptions{Height: float32(nan())}, func() {}) })
+		render(func() { VerticalMarquee(VerticalMarqueeOptions{Height: float32(nan())}, func() {}) })
 	})
 }

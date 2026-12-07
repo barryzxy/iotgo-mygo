@@ -6,9 +6,10 @@ import (
 )
 
 // FormRow sets fields side by side, stacking them when narrow.
-func FormRow(c *ui.Context, fields []func()) ui.Element {
+func FormRow(fields []func()) ui.Element {
+	c := ui.Current()
 	if len(fields) == 0 {
 		panic("form: FormRow needs fields")
 	}
-	return layout.Responsive(c, float32(len(fields))*c.Theme().Rem(14), fields)
+	return layout.Responsive(float32(len(fields))*c.Theme().Rem(14), fields)
 }

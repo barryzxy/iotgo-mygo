@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,7 +30,8 @@ type ConflictOptions struct {
 }
 
 // Conflict compares two copies, keeping one or both; cue Select.
-func Conflict(c *ui.Context, label string, mine, theirs FileItem, choice *ConflictChoice, o ConflictOptions) ui.Element {
+func Conflict(label string, mine, theirs FileItem, choice *ConflictChoice, o ConflictOptions) ui.Element {
+	c := ui.Current()
 	validFile("Conflict", mine)
 	validFile("Conflict", theirs)
 	if label == "" || choice == nil || *choice > KeepBoth {
@@ -44,26 +46,39 @@ func Conflict(c *ui.Context, label string, mine, theirs FileItem, choice *Confli
 		o.FormatDate = func(t time.Time) string { return t.Format("Jan 2, 15:04") }
 	}
 	t := c.Theme()
-	root := kit.Card(c).FillWidth().Role(ui.RoleGroup).Label(label)
-	kit.Arrive(root, ui.Pose{Y: t.Space(1), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	root.Children(func() {
-		kit.CardHead(c, "git-compare", label, nil)
-		ui.Row(c).FillWidth().Gap(t.Space(2)).Padding(t.Space(3)).Children(func() {
+		kit.CardHead("git-compare", label, nil)
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3))).Children(func() {
 			copyCard := func(key, name string, f FileItem, on bool) {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(key)
-				card := ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(1.5)).Padding(t.Space(2.5)).Radius(t.Radius)
-				card.Background(card.AnimateColor("bg", t.Surface.Mix(t.Accent.Alpha(0.08), unit(on)), ui.Snappy))
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				card := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(1.5)), s.Padding(t.Space(2.5)), s.Radius(t.Radius))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				card.Background(card.AnimateColor("bg", t.Surface.Mix(s.Palette.Accent.Alpha(0.08), unit(on)), ui.Snappy))
+				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				card.Border(1, card.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
 				card.Children(func() {
-					kit.Muted(c, name).FontSize(t.Rem(0.7)).Bold()
-					ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-						fileTile(c, f, t.Space(7))
-						ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-							ui.Text(c, f.Name).FontSize(t.Rem(0.8)).Bold().FillWidth().SingleLine()
-							ui.Row(c).Gap(t.Space(1)).Children(func() {
-								sizeText(c, f.Size).FontSize(t.Rem(0.7))
-								kit.Muted(c, "·").FontSize(t.Rem(0.7))
-								kit.Muted(c, o.FormatDate(f.Modified)).FontSize(t.Rem(0.7)).Shrink(0)
+					kit.Muted(name).FontSize(t.Rem(0.7)).Bold()
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+						fileTile(f, t.Space(7))
+						ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(f.Name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Width(s.Fill), s.SingleLine(true))
+							// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Row().Style(s.Gap(t.Space(1))).Children(func() {
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								sizeText(f.Size).Style(s.FontSize(t.Rem(0.7)))
+								kit.Muted("·").FontSize(t.Rem(0.7))
+								kit.Muted(o.FormatDate(f.Modified)).FontSize(t.Rem(0.7)).Shrink(0)
 							})
 						})
 					})
@@ -72,21 +87,26 @@ func Conflict(c *ui.Context, label string, mine, theirs FileItem, choice *Confli
 			copyCard("mine", o.Yours, mine, *choice == KeepMine || *choice == KeepBoth)
 			copyCard("theirs", o.Theirs, theirs, *choice == KeepTheirs || *choice == KeepBoth)
 		})
-		ui.Row(c).FillWidth().Gap(t.Space(2)).Padding(0, t.Space(3), t.Space(3), t.Space(3)).FocusGroup(ui.Horizontal).Role(ui.RoleRadioGroup).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(0, t.Space(3), t.Space(3), t.Space(3))).FocusGroup(ui.Horizontal).Role(ui.RoleRadioGroup).Children(func() {
 			for _, it := range []struct {
 				choice      ConflictChoice
 				name, glyph string
 			}{{KeepMine, o.Mine, "user"}, {KeepTheirs, o.KeepTheirs, "cloud"}, {KeepBoth, o.Both, "copy"}} {
 				c.Key(it.choice)
 				on := *choice == it.choice
-				b := kit.Press(ui.ButtonBase(c).Label(it.name).Grow(1).Basis(0).Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius).Checked(on).Role(ui.RoleRadio))
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(it.name).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(on).Role(ui.RoleRadio))
 				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy))
 				b.TextColor(b.AnimateColor("ink", t.Text.Mix(t.AccentText, unit(on)), ui.Snappy))
 				b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
 				b.Children(func() {
-					ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-						ui.Icon(c, icon.Must(it.glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0)
-						ui.Text(c, it.name).FontSize(t.Rem(0.8)).Bold().Shrink(0)
+					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+						ui.Icon(icon.Must(it.glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(it.name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 					})
 				})
 				if b.Clicked() && !on {

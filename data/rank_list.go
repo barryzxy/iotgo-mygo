@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,8 @@ type RankListOptions struct {
 }
 
 // RankList ranks rows with bars by value; bars grow.
-func RankList(c *ui.Context, label string, items []Ranked, o RankListOptions) ui.Element {
+func RankList(label string, items []Ranked, o RankListOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(items) == 0 {
 		panic(fmt.Sprintf("data: RankList %q needs items", label))
 	}
@@ -38,20 +40,25 @@ func RankList(c *ui.Context, label string, items []Ranked, o RankListOptions) ui
 	unique("RankList", label, names)
 	def(&o.Format, "%g")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(2)).Role(ui.RoleList).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleList).Label(label)
 	return root.Children(func() {
 		for i, it := range items {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(it.Label)
 			frac := float32(0)
 			if top > 0 {
 				frac = float32(it.Value / top)
 			}
-			row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center)
-			kit.Arrive(row, ui.Pose{Y: t.Space(2), Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
-				kit.Numeric(c, strconv.Itoa(i+1)).TextColor(t.TextMuted).Width(t.Space(5)).Shrink(0)
-				ui.Text(c, it.Label).Width(t.Space(28)).Shrink(0).SingleLine()
-				bar(c, it.Label, frac, t.Accent)
-				kit.Numeric(c, fmt.Sprintf(o.Format, it.Value)).Width(t.Space(14)).Shrink(0).TextAlign(ui.End)
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center))
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(row, s.Transform{Y: t.Space(2)}, time.Duration(i)*40*time.Millisecond).Children(func() {
+				kit.Numeric(strconv.Itoa(i + 1)).TextColor(s.Palette.TextMuted).Width(t.Space(5)).Shrink(0)
+				// TODO(mygo 1.0): .Width(t.Space(28)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(it.Label).Style(s.Width(t.Space(28)), s.NoShrink(true), s.SingleLine(true))
+				bar(it.Label, frac, s.Palette.Accent)
+				kit.Numeric(fmt.Sprintf(o.Format, it.Value)).Width(t.Space(14)).Shrink(0).TextAlign(s.End)
 			})
 		}
 	})

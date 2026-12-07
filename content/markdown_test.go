@@ -30,8 +30,8 @@ func TestStyleMarkdownPassesThrough(t *testing.T) {
 }
 
 func TestMarkdownWithFrontmatter(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Markdown(c, "---\ntitle: t\n---\n\nBody after front matter.",
+	tt := ui.NewTester(padded(func() {
+		Markdown("---\ntitle: t\n---\n\nBody after front matter.",
 			MarkdownOptions{Title: "note.md", Frontmatter: true})
 	}), 640, 480)
 	settles(t, tt)
@@ -39,13 +39,13 @@ func TestMarkdownWithFrontmatter(t *testing.T) {
 	if !strings.Contains(joined, "note.md") || !strings.Contains(joined, "Body after front matter") {
 		t.Fatalf("texts %q, want title bar and body", joined)
 	}
-	panics(t, "needs text", func(c *ui.Context) { Markdown(c, "   ", MarkdownOptions{}) })
+	panics(t, "needs text", func() { Markdown("   ", MarkdownOptions{}) })
 }
 
 func TestMarkdownStreamReveals(t *testing.T) {
 	doc := ""
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		MarkdownStream(c, doc, MarkdownOptions{Title: "reply"})
+	tt := ui.NewTester(padded(func() {
+		MarkdownStream(doc, MarkdownOptions{Title: "reply"})
 	}), 640, 480)
 	tt.Frame() // an empty source must render, not panic
 	doc = "# Heading one\n\nBody words arrive here."

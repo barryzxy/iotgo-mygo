@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type GiftData struct {
 type GiftOptions struct{ Send, Count string }
 
 // Gift sends gifts with counts; cue Pop.
-func Gift(c *ui.Context, gifts *[]GiftData, selected *int, o GiftOptions) ui.Element {
+func Gift(gifts *[]GiftData, selected *int, o GiftOptions) ui.Element {
+	c := ui.Current()
 	if gifts == nil || len(*gifts) == 0 || selected == nil || *selected < -1 || *selected >= len(*gifts) {
 		panic("social: Gift needs gifts and selection")
 	}
@@ -34,26 +36,33 @@ func Gift(c *ui.Context, gifts *[]GiftData, selected *int, o GiftOptions) ui.Ele
 	def(&o.Send, "Send")
 	def(&o.Count, "×%s")
 	t := c.Theme()
-	inks := []ui.Color{t.Danger, t.Warning, t.Accent, t.Success}
-	root := ui.Grid(c).Columns(3).FillWidth().Gap(t.Space(2)).Role(ui.RoleGroup)
+	inks := []s.Color{s.Palette.Danger, s.Palette.Warning, s.Palette.Accent, s.Palette.Success}
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Box().Style(s.Columns(s.Repeat(3, s.Fr(1))), s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleGroup)
 	root.Children(func() {
+		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, gift := range *gifts {
 			ink := inks[i%len(inks)]
 			on := *selected == i
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(gift.ID)
-			b := kit.Press(ui.ButtonBase(c).Label(gift.Name).Column().Gap(t.Space(1)).AlignItems(ui.Center).MinWidth(0).
-				Padding(t.Space(3), t.Space(2)).Radius(t.Radius * 1.5).Checked(on).Disabled(gift.Count == math.MaxInt))
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(gift.Name).Style(s.Direction(s.Vertical), s.Gap(t.Space(1)), s.Align(s.Center), s.MinWidth(0), s.Padding(t.Space(3), t.Space(2)), s.Radius(t.Radius*1.5)).Checked(on).Disabled(gift.Count == math.MaxInt))
 			hover := unit(b.Hovered())
 			b.Background(b.AnimateColor("bg", t.Background.Mix(ink.Alpha(0.08), max(hover, unit(on))), ui.Snappy))
 			b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(on)), ui.Snappy))
-			kit.Stagger(c, root, b, i).Children(func() {
+			kit.Stagger(root, b, i).Children(func() {
 				c.Key(gift.Count)
-				tile := ui.Box(c).Size(t.Space(11), t.Space(11)).Center().Radius(999).Background(ink.Alpha(0.14)).TextColor(ink)
-				kit.Arrive(tile, ui.Pose{Scale: 1.35, Rotate: -12}, 0).Children(func() { glyph(c, gift.Icon, 22) })
-				ui.Text(c, gift.Name).FontSize(t.Rem(0.8)).Bold().FillWidth().MinWidth(0).SingleLine().TextAlign(ui.Center)
-				kit.Numeric(c, fmt.Sprintf(o.Count, number(c, gift.Count))).FontSize(t.Rem(0.72)).TextColor(ink).
-					FillWidth().MinWidth(0).SingleLine().TextAlign(ui.Center)
-				kit.Muted(c, o.Send).FontSize(t.Rem(0.68)).Shrink(0)
+				// TODO(mygo 1.0): .Background(ink.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				tile := ui.Box().Size(t.Space(11), t.Space(11)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(ink.Alpha(0.14)), s.TextColor(ink))
+				kit.Arrive(tile, s.Transform{Scale: 1.35, Rotate: -12}, 0).Children(func() { glyph(gift.Icon, 22) })
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(gift.Name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true), s.TextAlign(s.Center))
+				kit.Numeric(fmt.Sprintf(o.Count, number(gift.Count))).FontSize(t.Rem(0.72)).TextColor(ink).
+					FillWidth().MinWidth(0).SingleLine().TextAlign(s.Center)
+				kit.Muted(o.Send).FontSize(t.Rem(0.68)).Shrink(0)
 			})
 			if b.Clicked() && gift.Count < math.MaxInt {
 				(*gifts)[i].Count++

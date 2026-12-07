@@ -17,8 +17,8 @@ func TestProposedDiff(t *testing.T) {
 		cue           sound.Cue
 	}{{"Apply", "Applied", Allowed, sound.Success}, {"Reject", "Rejected", Denied, sound.Close}} {
 		decision, changed := Undecided, 0
-		tt := ui.NewTester(padded(func(c *ui.Context) {
-			if root, _, _ := ProposedDiff(c, "docs/deck.md", diff, &decision, ProposedDiffOptions{}); root.Changed() {
+		tt := ui.NewTester(padded(func() {
+			if root, _, _ := ProposedDiff("docs/deck.md", diff, &decision, ProposedDiffOptions{}); root.Changed() {
 				changed++
 			}
 		}), 600, 400)
@@ -34,12 +34,12 @@ func TestProposedDiff(t *testing.T) {
 		}
 		cues(t, before, tc.cue)
 	}
-	panics(t, "nil decision", func() { render(func(c *ui.Context) { ProposedDiff(c, "a", "+b", nil, ProposedDiffOptions{}) }) })
+	panics(t, "nil decision", func() { render(func() { ProposedDiff("a", "+b", nil, ProposedDiffOptions{}) }) })
 }
 
 func TestEvalScore(t *testing.T) {
 	checks := []EvalCheck{{Name: "Accuracy", Score: 0.92, Pass: 0.8}, {Name: "Tone", Score: 0.55, Pass: 0.7}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { EvalScore(c, "Evals", checks, EvalScoreOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { EvalScore("Evals", checks, EvalScoreOptions{}) }), 500, 300)
 	settles(t, tt, "evals")
 	for _, s := range []string{"1 of 2 passed", "0.92", "0.55"} {
 		if !tt.HasText(s) {
@@ -47,15 +47,15 @@ func TestEvalScore(t *testing.T) {
 		}
 	}
 	panics(t, "over one", func() {
-		render(func(c *ui.Context) { EvalScore(c, "E", []EvalCheck{{Name: "x", Score: 2}}, EvalScoreOptions{}) })
+		render(func() { EvalScore("E", []EvalCheck{{Name: "x", Score: 2}}, EvalScoreOptions{}) })
 	})
 }
 
 func TestRateAnswer(t *testing.T) {
 	rating, reason, sent, sends := 0, -1, false, 0
 	reasons := []string{"Inaccurate", "Too long"}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if _, send := RateAnswer(c, &rating, reasons, &reason, &sent, RateAnswerOptions{}); send.Clicked() {
+	tt := ui.NewTester(padded(func() {
+		if _, send := RateAnswer(&rating, reasons, &reason, &sent, RateAnswerOptions{}); send.Clicked() {
 			sends++
 		}
 	}), 500, 300)
@@ -82,8 +82,8 @@ func TestRateAnswer(t *testing.T) {
 func TestStreamCode(t *testing.T) {
 	code := "package main\n\nfunc main() {\n\tprintln(\"hi\")\n}\n"
 	done, copies := false, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if _, cp := StreamCode(c, "go", code, done, StreamCodeOptions{}); cp.Clicked() {
+	tt := ui.NewTester(padded(func() {
+		if _, cp := StreamCode("go", code, done, StreamCodeOptions{}); cp.Clicked() {
 			copies++
 		}
 	}), 500, 400)
@@ -105,24 +105,24 @@ func TestStreamCode(t *testing.T) {
 		t.Errorf("clipboard %q copies %d", tt.Clipboard(), copies)
 	}
 	cues(t, before, sound.Pop)
-	panics(t, "empty code", func() { render(func(c *ui.Context) { StreamCode(c, "go", "", false, StreamCodeOptions{}) }) })
+	panics(t, "empty code", func() { render(func() { StreamCode("go", "", false, StreamCodeOptions{}) }) })
 }
 
 func TestSearchSteps(t *testing.T) {
 	steps := []SearchStep{{Label: "Searching", Count: 12, State: StepDone}, {Label: "Reading", Count: 3, State: StepRunning}, {Label: "Writing"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { SearchSteps(c, "Research", steps) }), 600, 200)
+	tt := ui.NewTester(padded(func() { SearchSteps("Research", steps) }), 600, 200)
 	tt.Frame()
 	if !tt.HasText("12") || !tt.HasText("Reading") || !moves(tt, 200*time.Millisecond) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	panics(t, "negative count", func() {
-		render(func(c *ui.Context) { SearchSteps(c, "S", []SearchStep{{Label: "x", Count: -1}}) })
+		render(func() { SearchSteps("S", []SearchStep{{Label: "x", Count: -1}}) })
 	})
 }
 
 func TestImageGenerating(t *testing.T) {
 	progress := 0.4
-	tt := ui.NewTester(padded(func(c *ui.Context) { ImageGenerating(c, "A lighthouse at dusk", progress) }), 500, 450)
+	tt := ui.NewTester(padded(func() { ImageGenerating("A lighthouse at dusk", progress) }), 500, 450)
 	tt.Frame()
 	if !tt.HasText("40%") || !tt.HasText("A lighthouse at dusk") || !moves(tt, 200*time.Millisecond) {
 		t.Errorf("texts %q", tt.Texts())
@@ -130,24 +130,25 @@ func TestImageGenerating(t *testing.T) {
 	progress = 1
 	tt.Frame()
 	settles(t, tt, "finished image")
-	panics(t, "over one", func() { render(func(c *ui.Context) { ImageGenerating(c, "x", 2) }) })
+	panics(t, "over one", func() { render(func() { ImageGenerating("x", 2) }) })
 }
 
 func TestAgentHandoff(t *testing.T) {
 	at := time.Date(2026, 10, 24, 9, 30, 0, 0, time.Local)
-	tt := ui.NewTester(padded(func(c *ui.Context) { AgentHandoff(c, "Researcher", "Writer", "Sources gathered", at) }), 600, 300)
+	tt := ui.NewTester(padded(func() { AgentHandoff("Researcher", "Writer", "Sources gathered", at) }), 600, 300)
 	tt.Frame()
 	if !tt.HasText("Researcher") || !tt.HasText("Sources gathered") || !moves(tt, 200*time.Millisecond) {
 		t.Errorf("texts %q", tt.Texts())
 	}
 	settles(t, tt, "handoff")
-	panics(t, "zero time", func() { render(func(c *ui.Context) { AgentHandoff(c, "a", "b", "", time.Time{}) }) })
+	panics(t, "zero time", func() { render(func() { AgentHandoff("a", "b", "", time.Time{}) }) })
 }
 
 func TestStopButton(t *testing.T) {
 	running, changed := true, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if StopButton(c, running, StopButtonOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if StopButton(running, StopButtonOptions{}).Changed() {
 			changed++
 		}
 	}), 300, 200)
@@ -175,8 +176,9 @@ func TestStopButton(t *testing.T) {
 func TestPromptHistory(t *testing.T) {
 	entries := []string{"Draft the deck", "Review the brief", "Plan the sprint"}
 	at, changed := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if PromptHistory(c, entries, &at, PromptHistoryOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if PromptHistory(entries, &at, PromptHistoryOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -204,7 +206,7 @@ func TestPromptHistory(t *testing.T) {
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick)
 	panics(t, "bad position", func() {
 		n := 3
-		render(func(c *ui.Context) { PromptHistory(c, entries, &n, PromptHistoryOptions{}) })
+		render(func() { PromptHistory(entries, &n, PromptHistoryOptions{}) })
 	})
 }
 
@@ -212,8 +214,9 @@ func TestAgentWelcome(t *testing.T) {
 	chosen, changed := -1, 0
 	prompts := []Suggestion{{Text: "Draft the deck", Icon: "presentation"}, {Text: "Plan a trip", Icon: "map"}}
 	caps := []Capability{{Icon: "search", Title: "Research", Text: "Reads the web"}, {Icon: "code", Title: "Code"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if AgentWelcome(c, "Good morning, Ana", prompts, caps, &chosen, AgentWelcomeOptions{Subtitle: "How can I help?"}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if AgentWelcome("Good morning, Ana", prompts, caps, &chosen, AgentWelcomeOptions{Subtitle: "How can I help?"}).Changed() {
 			changed++
 		}
 	}), 700, 500)

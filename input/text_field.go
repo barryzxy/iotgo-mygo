@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,12 +23,15 @@ type TextFieldOptions struct {
 }
 
 // TextField is a labeled input with a shaking error.
-func TextField(c *ui.Context, label string, value *string, o TextFieldOptions) ui.Element {
+func TextField(label string, value *string, o TextFieldOptions) ui.Element {
+	c := ui.Current()
 	if value == nil && o.Buffer == nil || value != nil && o.Buffer != nil {
 		panic("input: TextField needs exactly one of a value and a Buffer")
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	last := ui.Local(root, "error", func() string { return o.Error })
 	run := ui.Local(root, "run", func() uint64 { return 0 })
 	if o.Error != *last {
@@ -35,42 +39,53 @@ func TextField(c *ui.Context, label string, value *string, o TextFieldOptions) u
 		(*run)++
 	}
 	return root.Children(func() {
-		ui.Text(c, label).FontWeight(500)
-		field, input := ui.Row(c), ui.Element{}
+		ui.Text(label).Style(s.FontWeight(500))
+		field, input := ui.Row(), ui.Element{}
 		hot := false
 		field.Children(func() {
 			if o.LeadingIcon != "" {
-				ui.Icon(c, icon.Must(o.LeadingIcon)).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.TextMuted).Shrink(0)
+				ui.Icon(icon.Must(o.LeadingIcon)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
 			}
 			if o.Buffer != nil {
-				input = ui.TextInputBufferBase(c, o.Buffer)
+				input = ui.TextInputBufferBase(o.Buffer)
 			} else {
-				input = ui.TextInputBase(c, value)
+				input = ui.TextInputBase(value)
 			}
 			input.Grow(1).Placeholder(o.Placeholder)
 			if o.ReadOnly {
-				input.ReadOnly(true).TextColor(t.TextMuted)
+				input.ReadOnly(true).TextColor(s.Palette.TextMuted)
 			}
 			hot = input.Focused()
 			changed(root, input)
 		})
-		border := t.Border
+		border := s.Palette.Border
 		if o.Error != "" {
-			border = t.Danger
+			border = s.Palette.Danger
 		} else if hot {
-			border = t.Accent
+			border = s.Palette.Accent
 		}
-		field.FillWidth().AlignItems(ui.Center).Gap(t.Space(2)).Padding(t.Space(2), t.Space(3)).
-			Radius(t.Radius).Background(t.Background).Border(1, field.AnimateColor("border", border, ui.Snappy))
+		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .AlignItems is an attribute now: put s.AlignItems(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+		field.FillWidth().AlignItems(s.Center).Gap(t.Space(2)).Padding(t.Space(2), t.Space(3)).
+			Radius(t.Radius).Background(s.Palette.Background).Border(1, field.AnimateColor("border", border, ui.Snappy))
 		if o.Error != "" {
-			err := ui.Text(c, o.Error).TextColor(t.Danger).FontSize(t.Rem(0.85))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			err := ui.Text(o.Error).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85)))
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 			shake := err.Keyframes("shake", []ui.Keyframe{
 				{Value: 0}, {At: 50 * time.Millisecond, Value: -4}, {At: 100 * time.Millisecond, Value: 4},
 				{At: 160 * time.Millisecond, Value: 0, Ease: ui.EaseOut},
 			}, ui.KeyframeOptions{Run: *run})
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			err.Translate(shake, 0)
 		} else if o.Help != "" {
-			kit.Muted(c, o.Help).FontSize(t.Rem(0.85))
+			kit.Muted(o.Help).FontSize(t.Rem(0.85))
 		}
 	})
 }

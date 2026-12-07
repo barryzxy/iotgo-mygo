@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type ColumnMapperOptions struct {
 }
 
 // ColumnMapper maps source columns to fields; "" skips one.
-func ColumnMapper(c *ui.Context, label string, sources, fields []string, mapping *[]string, o ColumnMapperOptions) ui.Element {
+func ColumnMapper(label string, sources, fields []string, mapping *[]string, o ColumnMapperOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(sources) == 0 || len(fields) == 0 || mapping == nil || len(*mapping) != len(sources) {
 		panic(fmt.Sprintf("data: ColumnMapper %q needs sources, fields and a mapping per source", label))
 	}
@@ -38,20 +40,25 @@ func ColumnMapper(c *ui.Context, label string, sources, fields []string, mapping
 	}
 	t := c.Theme()
 	options := append([]string{o.Skip}, fields...)
-	root := frame(c, label).Dividers(1, t.Border)
+	root := frame(label).Dividers(s.Rule{Width: 1, Color: s.Palette.Border})
 	return root.Children(func() {
 		for i, src := range sources {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(src)
 			mapped := (*mapping)[i] != ""
-			ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(theme.InsetRow.Pad(c)).Children(func() {
-				ui.Text(c, src).Grow(1).SingleLine()
-				arrow := ui.Icon(c, icon.Must("arrow-right")).Size(theme.IconSizePx, theme.IconSizePx)
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad())).Children(func() {
+				ui.Text(src).Style(s.Grow(1), s.SingleLine(true))
+				arrow := ui.Icon(icon.Must("arrow-right")).Size(theme.IconSizePx, theme.IconSizePx)
+				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				arrow.TextColor(arrow.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(mapped)), ui.Snappy))
 				pick := (*mapping)[i]
 				if pick == "" {
 					pick = o.Skip
 				}
-				if choice.Dropdown(c, fmt.Sprintf(o.Map, src), options, &pick).Width(t.Space(44)).Changed() {
+				if choice.Dropdown(fmt.Sprintf(o.Map, src), options, &pick).Width(t.Space(44)).Changed() {
 					(*mapping)[i] = pick
 					if pick == o.Skip {
 						(*mapping)[i] = ""

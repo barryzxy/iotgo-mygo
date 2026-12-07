@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,8 @@ import (
 type PrevNextOptions struct{ Prev, Next string }
 
 // PrevNext steps to a neighboring page; cue Tap.
-func PrevNext(c *ui.Context, pages []string, current *int, o PrevNextOptions) ui.Element {
+func PrevNext(pages []string, current *int, o PrevNextOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Prev, "Previous")
 	def(&o.Next, "Next")
 	unique("PrevNext", pages)
@@ -20,38 +22,47 @@ func PrevNext(c *ui.Context, pages []string, current *int, o PrevNextOptions) ui
 		panic(fmt.Sprintf("content: PrevNext needs pages and a current one, got %d pages", len(pages)))
 	}
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Wrap().Gap(t.Space(3)).Role(ui.RoleToolbar)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3))).Role(ui.RoleToolbar)
 	root.Children(func() {
 		link := func(key string, to int, label, mark string, end bool) {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(key)
 			if to < 0 || to >= len(pages) {
-				ui.Box(c).Grow(1).Basis(t.Space(40))
+				// TODO(mygo 1.0): .Basis(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Style(s.Grow(1), s.Basis(t.Space(40)))
 				return
 			}
-			b := kit.Press(ui.ButtonBase(c).Label(pages[to]).Grow(1).Basis(t.Space(40)).MinWidth(0).Padding(t.Space(3), t.Space(4)).Radius(t.Radius * 1.5))
+			// TODO(mygo 1.0): .Basis(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := kit.Press(ui.ButtonBase().Label(pages[to]).Style(s.Grow(1), s.Basis(t.Space(40)), s.MinWidth(0), s.Padding(t.Space(3), t.Space(4)), s.Radius(t.Radius*1.5)))
 			hover := unit(b.Hovered())
 			b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, hover), ui.Snappy))
 			b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, hover), ui.Snappy))
 			shift := b.AnimateTo("nudge", hover, ui.Snappy)
 			b.Children(func() {
-				ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 					arrow := func() {
 						dir := float32(1)
 						if !end {
 							dir = -1
 						}
-						glyph(c, mark, 18).TextColor(t.Accent).Translate(dir*t.Space(1)*shift, 0)
+						// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+						glyph(mark, 18).Style(s.TextColor(s.Palette.Accent)).Translate(dir*t.Space(1)*shift, 0)
 					}
 					if !end {
 						arrow()
 					}
-					align := ui.Start
+					align := s.Start
 					if end {
-						align = ui.End
+						align = s.End
 					}
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).AlignItems(align).Children(func() {
-						kit.Muted(c, label).FontSize(t.Rem(0.72)).MaxWidth(t.Space(60)).SingleLine()
-						ui.Text(c, pages[to]).FontSize(t.Rem(0.9)).Bold().TextColor(t.Accent).FillWidth().MinWidth(0).TextAlign(align).SingleLine()
+					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5)), s.Align(align)).Children(func() {
+						kit.Muted(label).FontSize(t.Rem(0.72)).MaxWidth(t.Space(60)).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(pages[to]).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(align), s.SingleLine(true))
 					})
 					if end {
 						arrow()

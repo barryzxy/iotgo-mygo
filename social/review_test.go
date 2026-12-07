@@ -11,8 +11,8 @@ import (
 
 func TestPostCopyOverrides(t *testing.T) {
 	state := PostState{}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Post(c, testPost(), &state, PostOptions{Likes: "%s appreciations"})
+	tt := ui.NewTester(padded(func() {
+		Post(testPost(), &state, PostOptions{Likes: "%s appreciations"})
 	}), 500, 400)
 	settles(t, tt)
 	if !tt.HasText("2 appreciations") {
@@ -22,7 +22,7 @@ func TestPostCopyOverrides(t *testing.T) {
 
 func TestReactionMaximum(t *testing.T) {
 	reactions := []Reaction{{ID: "heart", Name: "Heart", Icon: "heart", Count: math.MaxInt}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { ReactionBar(c, &reactions) }), 500, 180)
+	tt := ui.NewTester(padded(func() { ReactionBar(&reactions) }), 500, 180)
 	settles(t, tt)
 	if err := tt.Click("Heart"); err != nil {
 		t.Fatal(err)
@@ -36,8 +36,8 @@ func TestReactionMaximum(t *testing.T) {
 func TestCommentComposerKeepsFocusOnInsert(t *testing.T) {
 	comments := []Comment{{ID: "social.commentComposerKey:0", Text: "First", Author: testUser()}}
 	draft := "abc"
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		CommentThread(c, comments, &draft, CommentThreadOptions{})
+	tt := ui.NewTester(padded(func() {
+		CommentThread(comments, &draft, CommentThreadOptions{})
 	}), 500, 400)
 	settles(t, tt)
 	if err := tt.Click("Write a reply"); err != nil {
@@ -55,8 +55,8 @@ func TestCommentComposerKeepsFocusOnInsert(t *testing.T) {
 func TestPostComposerKeepsFocusWhenMediaAppears(t *testing.T) {
 	draft, added := "Hello", false
 	var media ui.ImageSource
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		PostComposer(c, &draft, media, &added, PostComposerOptions{})
+	tt := ui.NewTester(padded(func() {
+		PostComposer(&draft, media, &added, PostComposerOptions{})
 	}), 500, 400)
 	settles(t, tt)
 	click(t, tt, "Post")
@@ -75,16 +75,17 @@ func TestPollTotalOverflowRejected(t *testing.T) {
 			t.Error("expected poll total overflow panic")
 		}
 	}()
-	ui.Render(func(c *ui.Context) {
-		PollPost(c, "Ship?", &choices, time.Now().Add(time.Hour), &voted, PollPostOptions{})
+	ui.Render(func() {
+		PollPost("Ship?", &choices, time.Now().Add(time.Hour), &voted, PollPostOptions{})
 	}, 500, 350, 1)
 }
 
 func TestPollLargeTotal(t *testing.T) {
 	choices := []PollChoice{{Text: "Yes", Votes: math.MaxInt - 1}, {Text: "No", Votes: 1}}
 	voted := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		PollPost(c, "Ship?", &choices, c.Now().Add(time.Hour), &voted, PollPostOptions{})
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
+		PollPost("Ship?", &choices, c.Now().Add(time.Hour), &voted, PollPostOptions{})
 	}), 500, 350)
 	settles(t, tt)
 	click(t, tt, "No")

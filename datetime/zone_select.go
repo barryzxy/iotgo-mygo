@@ -3,6 +3,7 @@ package datetime
 import (
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,13 +22,15 @@ type ZoneSelectOptions struct {
 }
 
 // ZoneSelect picks a time zone from a filtered list.
-func ZoneSelect(c *ui.Context, label string, zone *string, o ZoneSelectOptions) ui.Element {
+func ZoneSelect(label string, zone *string, o ZoneSelectOptions) ui.Element {
+	c := ui.Current()
 	if o.Zones == nil {
 		o.Zones = zones
 	}
-	root := kit.Arrive(ui.Column(c).AlignSelf(ui.Start), ui.Pose{Y: c.Theme().Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	root := kit.Arrive(ui.Column().Style(s.AlignSelf(s.Start)), s.Transform{Y: c.Theme().Space(2)}, 0)
 	return root.Children(func() {
-		if choice.SearchDropdown(c, label, o.Zones, zone, o.Search).Changed() {
+		if choice.SearchDropdown(label, o.Zones, zone, o.Search).Changed() {
 			root.SetChanged()
 			kit.Log("ZoneSelect", "picked")
 		}

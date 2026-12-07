@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,8 @@ import (
 type SprintHeaderOptions struct{ Left, One, Today, Ended, Day, DateFormat, Goal string }
 
 // SprintHeader shows sprint name, dates, and days left.
-func SprintHeader(c *ui.Context, name string, start, end time.Time, o SprintHeaderOptions) ui.Element {
+func SprintHeader(name string, start, end time.Time, o SprintHeaderOptions) ui.Element {
+	c := ui.Current()
 	if name == "" || !end.After(start) {
 		panic(fmt.Sprintf("project: SprintHeader %q has invalid dates", name))
 	}
@@ -35,42 +37,53 @@ func SprintHeader(c *ui.Context, name string, start, end time.Time, o SprintHead
 		if end.Before(midnight) {
 			next = end
 		}
+		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 		c.After(next.Sub(now) + time.Millisecond)
 	}
 	day := min(days, max(1, days-left+1))
-	text, ink := fmt.Sprintf(o.Left, left), t.Accent
+	text, ink := fmt.Sprintf(o.Left, left), s.Palette.Accent
 	switch {
 	case secs <= 0:
-		text, ink = o.Ended, t.TextMuted
+		text, ink = o.Ended, s.Palette.TextMuted
 	case left == 0:
-		text, ink = o.Today, t.Danger
+		text, ink = o.Today, s.Palette.Danger
 	case left == 1:
-		text, ink = o.One, t.Warning
+		text, ink = o.One, s.Palette.Warning
 	case left <= 2:
-		ink = t.Warning
+		ink = s.Palette.Warning
 	}
-	root := card(c).Gap(t.Space(3)).Padding(t.Space(3))
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(3)))
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
-			tile(c, "zap", t.Accent)
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				ui.Text(c, name).FontSize(t.Rem(0.95)).Bold().SingleLine().MinWidth(0)
-				ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).TextColor(t.TextMuted).Children(func() {
-					glyph(c, "calendar-range", 12)
-					ui.Text(c, start.Format(o.DateFormat)+" – "+end.Format(o.DateFormat)).FontSize(t.Rem(0.75)).Grow(1).MinWidth(0).SingleLine()
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
+			tile("zap", s.Palette.Accent)
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(name).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.SingleLine(true), s.MinWidth(0))
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
+					glyph("calendar-range", 12)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(start.Format(o.DateFormat)+" – "+end.Format(o.DateFormat)).Style(s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				})
 			})
-			kit.Chip(c, text, ink)
+			kit.Chip(text, ink)
 		})
 		if o.Goal != "" {
-			ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Start).Children(func() {
-				glyph(c, "target", 14).TextColor(t.TextMuted)
-				ui.Text(c, o.Goal).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).Wrap()
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Start)).Children(func() {
+				glyph("target", 14).Style(s.TextColor(s.Palette.TextMuted))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Goal).Style(s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0))
 			})
 		}
-		ui.Column(c).FillWidth().Gap(t.Space(1)).Children(func() {
-			progress(c, float64(day)/float64(days), ink)
-			kit.Muted(c, fmt.Sprintf(o.Day, day, days)).FontSize(t.Rem(0.7))
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Children(func() {
+			progress(float64(day)/float64(days), ink)
+			kit.Muted(fmt.Sprintf(o.Day, day, days)).FontSize(t.Rem(0.7))
 		})
 	})
 	return root

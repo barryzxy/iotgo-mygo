@@ -17,10 +17,10 @@ type LoadingButtonOptions struct {
 }
 
 // LoadingButton shows a spinner and disables while busy.
-func LoadingButton(c *ui.Context, label string, busy bool, o LoadingButtonOptions) ui.Element {
+func LoadingButton(label string, busy bool, o LoadingButtonOptions) ui.Element {
 	variant := o.Variant
 	if variant == 0 {
 		variant = ButtonQuiet
 	}
-	return Button(c, label, ButtonOptions{Variant: variant, Icon: o.Icon, Busy: busy, Full: o.Full, Dense: o.Dense})
+	return Button(label, ButtonOptions{Variant: variant, Icon: o.Icon, Busy: busy, Full: o.Full, Dense: o.Dense})
 }

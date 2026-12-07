@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -27,7 +28,8 @@ type arcPart struct {
 }
 
 // Sunburst rings nested shares; at indexes nodes in order.
-func Sunburst(c *ui.Context, label string, roots []Node, at *int, o SunburstOptions) ui.Element {
+func Sunburst(label string, roots []Node, at *int, o SunburstOptions) ui.Element {
+	c := ui.Current()
 	var parts []arcPart
 	deepest := 0
 	var weigh func(n Node) float64
@@ -73,7 +75,8 @@ func Sunburst(c *ui.Context, label string, roots []Node, at *int, o SunburstOpti
 	hole := size * 0.12
 	width := (size/2 - t.Space(1) - hole) / float32(deepest+1)
 	ring := func(d int) (float32, float32) { return hole + width*float32(d), hole + width*float32(d+1) - 1 }
-	root := ui.Column(c).Gap(t.Space(3)).AlignItems(ui.Center)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Gap(t.Space(3)), style.Align(style.Center))
 	return root.Children(func() {
 		starts, ends := make([]float64, len(parts)), make([]float64, len(parts))
 		for i, pt := range parts {
@@ -108,6 +111,6 @@ func Sunburst(c *ui.Context, label string, roots []Node, at *int, o SunburstOpti
 					p.FillPath(mc.Sector(cx, cy, lo, hi, s), ink)
 				}
 			},
-		}.build(c, root, at, nil)
+		}.build(root, at, nil)
 	})
 }

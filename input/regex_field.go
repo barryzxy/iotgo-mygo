@@ -5,6 +5,7 @@ import (
 	"regexp"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type RegexFieldOptions struct {
 }
 
 // RegexField shows a match count for a pattern and sample.
-func RegexField(c *ui.Context, pattern *string, sample string, o RegexFieldOptions) ui.Element {
+func RegexField(pattern *string, sample string, o RegexFieldOptions) ui.Element {
+	c := ui.Current()
 	if pattern == nil {
 		panic("input: RegexField needs a pattern")
 	}
@@ -29,17 +31,23 @@ func RegexField(c *ui.Context, pattern *string, sample string, o RegexFieldOptio
 		o.Matches = "matches"
 	}
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1))
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	return root.Children(func() {
-		ui.Text(c, o.Label).FontWeight(500)
-		in := ui.TextInput(c, pattern).FillWidth().Placeholder(o.Label).Padding(t.Space(2), t.Space(3)).Radius(t.Radius).
-			Background(t.Background).Border(1, t.Border)
+		ui.Text(o.Label).Style(s.FontWeight(500))
+		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		in := ui.TextInput(pattern).Placeholder(o.Label).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
+			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+			Border))
 		changed(root, in)
 		re, err := regexp.Compile(*pattern)
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if err != nil {
-			kit.Arrive(ui.Text(c, o.Error).TextColor(t.Danger).FontSize(t.Rem(0.85)), ui.Pose{Fade: 1}, 0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(ui.Text(o.Error).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
 			return
 		}
-		kit.Muted(c, fmt.Sprintf("%d %s", len(re.FindAllStringIndex(sample, -1)), o.Matches)).FontSize(t.Rem(0.85)).ContentTransition(ui.ContentTransition{})
+		kit.Muted(fmt.Sprintf("%d %s", len(re.FindAllStringIndex(sample, -1)), o.Matches)).FontSize(t.Rem(0.85)).ContentTransition(ui.ContentTransition{})
 	})
 }

@@ -47,8 +47,8 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 func TestHoldDangerTwoPresses(t *testing.T) {
 	var armed time.Time
 	acted := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if HoldDanger(c, "del", "Write", "Press again", &armed, false, false, "") {
+	tt := ui.NewTester(func() {
+		if HoldDanger("del", "Write", "Press again", &armed, false, false, "") {
 			acted++
 		}
 	}, 260, 120)
@@ -73,9 +73,9 @@ func TestHoldDangerTwoPresses(t *testing.T) {
 // 门面把选择汇报回布尔，值也落在调用方绑定的指针上。
 func TestChooseReportsChange(t *testing.T) {
 	picked, sel := "", "one"
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		words := []string{"one", "two", "three"}
-		if Choose(c, "port", "port", &sel, words, nil) {
+		if Choose("port", "port", &sel, words, nil) {
 			picked = sel
 		}
 	}, 260, 260)
@@ -89,8 +89,8 @@ func TestChooseReportsChange(t *testing.T) {
 // 页签门面把回调事件收进结果结构。
 func TestTabsResult(t *testing.T) {
 	selected, changed, closed, added := 0, false, -1, false
-	tt := ui.NewTester(func(c *ui.Context) {
-		res := Tabs(c, &selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabsOptions{
+	tt := ui.NewTester(func() {
+		res := Tabs(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabsOptions{
 			TabBarOptions: navigation.TabBarOptions{Closable: true, Addable: true},
 		})
 		changed = changed || res.Changed
@@ -116,11 +116,12 @@ func TestTabsResult(t *testing.T) {
 // 单独的 rail 行仍可点，选中态不吞掉点击。
 func TestRailItemClicks(t *testing.T) {
 	hit := false
-	tt := ui.NewTester(func(c *ui.Context) {
-		b := RailItem(c, "rail-1", "Trend", "trending-up", hit)
-		if b.Clicked() {
+	tt := ui.NewTester(func() {
+		b := RailItem("rail-1", "Trend", "trending-up", hit)
+		// TODO(mygo 1.0): this handler changes hit, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		b.OnClick(func() {
 			hit = true
-		}
+		})
 	}, 120, 80)
 	click(t, tt, "Trend")
 	if !hit {
@@ -132,11 +133,11 @@ func TestRailItemClicks(t *testing.T) {
 // 点行就只剩下颜色在动。
 func TestSidebarRowsMakeTheirCue(t *testing.T) {
 	hit := false
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		for _, b := range []ui.Element{
-			NavItem(c, "nav-1", "Trend", "trending-up", hit, 0),
-			NavChildRow(c, "child-1", "10.0.0.7", "", hit),
-			RailItem(c, "rail-1", "Alarms", "bell", false),
+			NavItem("nav-1", "Trend", "trending-up", hit, 0),
+			NavChildRow("child-1", "10.0.0.7", "", hit),
+			RailItem("rail-1", "Alarms", "bell", false),
 		} {
 			if b.Clicked() {
 				hit = true

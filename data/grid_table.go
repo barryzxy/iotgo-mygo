@@ -24,6 +24,7 @@ type GridTableOptions struct {
 	Submitted func(row int)
 }
 
+// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 // GridTable is the data grid: the kernel's ui.Table in the library's frame.
 // Where Table lays every row out by hand, GridTable hands the rows to the
 // kernel, so only the ones in view are built, columns wider than the table
@@ -47,33 +48,41 @@ type GridTableOptions struct {
 // Changed reports a new order, a new choice, and the width or place the user
 // gave a column, so an app that saves a table's shape has one notice to
 // answer rather than three.
-func GridTable(c *ui.Context, label string, state *ui.ListState, cols []ui.TableColumn, n int, cell func(row, col int), o GridTableOptions) ui.Element {
+func GridTable(label string, state *ui.ListState, cols []ui.TableColumn, n int, cell func(row, col int), o GridTableOptions) ui.Element {
+	c := ui.Current()
 	headings("GridTable", label, cols)
 	if n < 0 || cell == nil {
 		panic(fmt.Sprintf("data: GridTable %q needs a row count and cells", label))
 	}
 	def(&o.Empty, "No rows")
 	t := c.Theme()
-	root := frame(c, label)
+	root := frame(label)
 	order, row := weigh(state), chosen(state)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	weighed, lit := ui.Local(root, "weighed", func() string { return order }), ui.Local(root, "lit", func() int { return row })
 	filled := o.Fill && n > 0
 	if filled {
 		// The frame takes its share of the room rather than the height its
 		// rows happen to need, so its border ends where the page does.
+		// TODO(mygo 1.0): .MinHeight is an attribute now: put s.MinHeight(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 		root.Grow(1).MinHeight(0)
 	}
 	root.Children(func() {
-		list := ui.Table(c, state, cols, n, cell)
+		list := ui.Table(state, cols, n, cell)
 		if filled {
+			// TODO(mygo 1.0): .MinHeight is an attribute now: put s.MinHeight(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 			list.Grow(1).MinHeight(0)
 		}
 		if n == 0 {
-			kit.Muted(c, o.Empty).Padding(t.Space(3))
+			kit.Muted(o.Empty).Padding(t.Space(3))
 		}
+		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 		if list.Submitted() && row >= 0 && o.Submitted != nil {
 			o.Submitted(row)
 		}
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if list.Changed() {
 			root.SetChanged()
 		}
@@ -127,6 +136,7 @@ func headings(component, label string, cols []ui.TableColumn) {
 	}
 }
 
+// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 // weigh names the order a table's rows follow, so a change is heard.
 // SortBy is the kernel's when both it and Sort are set, keeping Sort its first.
 func weigh(s *ui.ListState) string {
@@ -157,6 +167,7 @@ func turned(o ui.SortOrder) string {
 	return o.Column + "v"
 }
 
+// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 // chosen is a table's chosen row, or -1 while it has none.
 func chosen(s *ui.ListState) int {
 	if s == nil || s.Selected == nil {

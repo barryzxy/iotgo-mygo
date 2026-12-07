@@ -14,8 +14,9 @@ func TestAgenda(t *testing.T) {
 	events := []Event{{"Standup", day, day.Add(15 * time.Minute)}, {"Review", day.Add(5 * time.Hour), day.Add(6 * time.Hour)},
 		{"Retro", day.AddDate(0, 0, 1), day.AddDate(0, 0, 1).Add(time.Hour)}}
 	picked, changed := -1, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Agenda(c, "Week", events, &picked, AgendaOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Agenda("Week", events, &picked, AgendaOptions{}).Changed() {
 			changed++
 		}
 	}, 500, 400)
@@ -41,15 +42,15 @@ func TestAgenda(t *testing.T) {
 	}
 	twins := []Event{{"Sync", day, day.Add(time.Hour)}, {"Sync", day, day.Add(2 * time.Hour)}, {"Sync", day, day.Add(2 * time.Hour)}}
 	p := -1
-	tw := ui.NewTester(func(c *ui.Context) { Agenda(c, "Twins", twins, &p, AgendaOptions{}) }, 500, 300)
+	tw := ui.NewTester(func() { Agenda("Twins", twins, &p, AgendaOptions{}) }, 500, 300)
 	tw.Advance(time.Second)
 	if n := len(tw.Texts()); n < 7 {
 		t.Errorf("twin events: %d texts %q", n, tw.Texts())
 	}
 	panics(t, "unsorted", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			p := -1
-			Agenda(c, "x", []Event{{"B", day.Add(time.Hour), day.Add(time.Hour)}, {"A", day, day}}, &p, AgendaOptions{})
+			Agenda("x", []Event{{"B", day.Add(time.Hour), day.Add(time.Hour)}, {"A", day, day}}, &p, AgendaOptions{})
 		})
 	})
 }
@@ -57,8 +58,9 @@ func TestAgenda(t *testing.T) {
 func TestBirthdayPickerClamps(t *testing.T) {
 	date := time.Date(2000, 1, 31, 8, 0, 0, 0, time.Local)
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if BirthdayPicker(c, "Birthday", &date, BirthdayPickerOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if BirthdayPicker("Birthday", &date, BirthdayPickerOptions{}).Changed() {
 			changed++
 		}
 	}, 600, 500)
@@ -73,16 +75,16 @@ func TestBirthdayPickerClamps(t *testing.T) {
 		t.Error("February still offers day 31")
 	}
 	panics(t, "year out of range", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			d := time.Date(1800, 1, 1, 0, 0, 0, 0, time.Local)
-			BirthdayPicker(c, "x", &d, BirthdayPickerOptions{})
+			BirthdayPicker("x", &d, BirthdayPickerOptions{})
 		})
 	})
 }
 
 func TestDateWheelClamps(t *testing.T) {
 	date := time.Date(2026, 1, 31, 8, 0, 0, 0, time.Local)
-	tt := ui.NewTester(func(c *ui.Context) { DateWheel(c, "Date", &date, DateWheelOptions{}) }, 600, 400)
+	tt := ui.NewTester(func() { DateWheel("Date", &date, DateWheelOptions{}) }, 600, 400)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	tt.Key(0, ui.KeyTab)
@@ -93,16 +95,16 @@ func TestDateWheelClamps(t *testing.T) {
 	}
 	cues(t, before, sound.Tick)
 	panics(t, "year out of range", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			d := time.Date(2026, 1, 1, 0, 0, 0, 0, time.Local)
-			DateWheel(c, "x", &d, DateWheelOptions{First: 1990, Last: 2000})
+			DateWheel("x", &d, DateWheelOptions{First: 1990, Last: 2000})
 		})
 	})
 }
 
 func TestRecurrence(t *testing.T) {
 	rule := Rule{Every: 1, Unit: UnitDay}
-	tt := ui.NewTester(func(c *ui.Context) { Recurrence(c, "Repeat", &rule, RecurrenceOptions{}) }, 600, 400)
+	tt := ui.NewTester(func() { Recurrence("Repeat", &rule, RecurrenceOptions{}) }, 600, 400)
 	if !tt.HasText("Every day") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
@@ -120,7 +122,7 @@ func TestRecurrence(t *testing.T) {
 	}
 	cues(t, before, sound.Tick, sound.Open, sound.Select, sound.Close, sound.Toggle)
 	panics(t, "zero interval", func() {
-		render(func(c *ui.Context) { Recurrence(c, "x", &Rule{Unit: UnitDay}, RecurrenceOptions{}) })
+		render(func() { Recurrence("x", &Rule{Unit: UnitDay}, RecurrenceOptions{}) })
 	})
 }
 
@@ -128,8 +130,9 @@ func TestBusinessHours(t *testing.T) {
 	var week [7]Hours
 	week[time.Monday] = Hours{true, 9 * time.Hour, 17 * time.Hour}
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if BusinessHours(c, "Hours", &week, BusinessHoursOptions{}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if BusinessHours("Hours", &week, BusinessHoursOptions{}).Changed() {
 			changed++
 		}
 	}, 600, 600)
@@ -146,19 +149,19 @@ func TestBusinessHours(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle, sound.Tick)
 	panics(t, "a day past 24 h", func() {
-		render(func(c *ui.Context) {
+		render(func() {
 			var w [7]Hours
 			w[0].To = 25 * time.Hour
-			BusinessHours(c, "x", &w, BusinessHoursOptions{})
+			BusinessHours("x", &w, BusinessHoursOptions{})
 		})
 	})
 }
 
 func TestHolidayListMarksToday(t *testing.T) {
 	var list []Holiday
-	tt := ui.NewTester(func(c *ui.Context) {
+	tt := ui.NewTester(func() {
 		if list != nil {
-			HolidayList(c, "Holidays", list, HolidayListOptions{})
+			HolidayList("Holidays", list, HolidayListOptions{})
 		}
 	}, 500, 300)
 	next := tomorrow(tt.Now())
@@ -172,14 +175,15 @@ func TestHolidayListMarksToday(t *testing.T) {
 	if !tt.HasText("Today") {
 		t.Error("the mark did not move to the new day")
 	}
-	panics(t, "no holidays", func() { render(func(c *ui.Context) { HolidayList(c, "x", nil, HolidayListOptions{}) }) })
+	panics(t, "no holidays", func() { render(func() { HolidayList("x", nil, HolidayListOptions{}) }) })
 }
 
 func TestWeekStrip(t *testing.T) {
 	day := time.Date(2026, 3, 4, 9, 30, 0, 0, time.Local)
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if WeekStrip(c, "Week", &day).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if WeekStrip("Week", &day).Changed() {
 			changed++
 		}
 	}, 600, 120)
@@ -197,7 +201,7 @@ func TestWeekStrip(t *testing.T) {
 
 func TestCronField(t *testing.T) {
 	fields := [5]string{"30", "9", "*", "*", "1-5"}
-	tt := ui.NewTester(func(c *ui.Context) { CronField(c, "Schedule", &fields, CronFieldOptions{}) }, 600, 200)
+	tt := ui.NewTester(func() { CronField("Schedule", &fields, CronFieldOptions{}) }, 600, 200)
 	if !tt.HasText("Minute 30, Hour 9, Weekday 1-5") {
 		t.Fatalf("summary %q", tt.Texts())
 	}
@@ -225,8 +229,9 @@ func TestCronField(t *testing.T) {
 func TestDateNav(t *testing.T) {
 	day := time.Date(2026, 3, 31, 9, 0, 0, 0, time.Local)
 	changed := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if DateNav(c, &day, DateNavOptions{Unit: UnitMonth}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if DateNav(&day, DateNavOptions{Unit: UnitMonth}).Changed() {
 			changed++
 		}
 	}, 600, 120)
@@ -248,7 +253,7 @@ func TestDateNav(t *testing.T) {
 	}
 	cues(t, before, sound.Tap, sound.Tap)
 	panics(t, "unknown unit", func() {
-		render(func(c *ui.Context) { DateNav(c, &day, DateNavOptions{Unit: 9}) })
+		render(func() { DateNav(&day, DateNavOptions{Unit: 9}) })
 	})
 }
 
@@ -257,9 +262,9 @@ func TestTimeSlots(t *testing.T) {
 	slots := []time.Time{day, day.Add(30 * time.Minute), day.Add(time.Hour)}
 	var selected time.Time
 	var ten string
-	tt := ui.NewTester(func(c *ui.Context) {
-		ten = i18n.FormatDate(locale(c), slots[2], i18n.DateOptions{Skeleton: "jm"})
-		TimeSlots(c, "Slots", slots, slots[1:2], &selected)
+	tt := ui.NewTester(func() {
+		ten = i18n.FormatDate(locale(), slots[2], i18n.DateOptions{Skeleton: "jm"})
+		TimeSlots("Slots", slots, slots[1:2], &selected)
 	}, 500, 120)
 	before := baseline()
 	click(t, tt, ten)
@@ -268,21 +273,21 @@ func TestTimeSlots(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	panics(t, "unlisted selection", func() {
-		render(func(c *ui.Context) { s := day.Add(time.Minute); TimeSlots(c, "x", slots, nil, &s) })
+		render(func() { s := day.Add(time.Minute); TimeSlots("x", slots, nil, &s) })
 	})
 	panics(t, "no slots", func() {
-		render(func(c *ui.Context) { var s time.Time; TimeSlots(c, "x", nil, nil, &s) })
+		render(func() { var s time.Time; TimeSlots("x", nil, nil, &s) })
 	})
 	panics(t, "taken yesterday", func() {
-		render(func(c *ui.Context) { var s time.Time; TimeSlots(c, "x", slots, []time.Time{day.AddDate(0, 0, -1)}, &s) })
+		render(func() { var s time.Time; TimeSlots("x", slots, []time.Time{day.AddDate(0, 0, -1)}, &s) })
 	})
 	panics(t, "repeated slot", func() {
-		render(func(c *ui.Context) { var s time.Time; TimeSlots(c, "x", []time.Time{day, day.In(time.UTC)}, nil, &s) })
+		render(func() { var s time.Time; TimeSlots("x", []time.Time{day, day.In(time.UTC)}, nil, &s) })
 	})
 	early := time.Date(2026, 11, 1, 1, 30, 0, 0, time.FixedZone("EDT", -4*3600))
 	twice := []time.Time{early, early.Add(time.Hour).In(time.FixedZone("EST", -5*3600))}
 	var second time.Time
-	tw := ui.NewTester(func(c *ui.Context) { TimeSlots(c, "Night", twice, nil, &second) }, 500, 120)
+	tw := ui.NewTester(func() { TimeSlots("Night", twice, nil, &second) }, 500, 120)
 	tw.Key(0, ui.KeyTab)
 	tw.Key(0, ui.KeyRight)
 	tw.Frame()
@@ -293,7 +298,7 @@ func TestTimeSlots(t *testing.T) {
 
 func TestDurationPicker(t *testing.T) {
 	d := 90 * time.Minute
-	tt := ui.NewTester(func(c *ui.Context) { DurationPicker(c, "Length", &d, DurationPickerOptions{}) }, 600, 120)
+	tt := ui.NewTester(func() { DurationPicker("Length", &d, DurationPickerOptions{}) }, 600, 120)
 	if !tt.HasText("1 h") || !tt.HasText("30 min") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
@@ -305,6 +310,6 @@ func TestDurationPicker(t *testing.T) {
 	}
 	cues(t, before, sound.Tick, sound.Tick)
 	panics(t, "off the step", func() {
-		render(func(c *ui.Context) { x := 93 * time.Minute; DurationPicker(c, "x", &x, DurationPickerOptions{}) })
+		render(func() { x := 93 * time.Minute; DurationPicker("x", &x, DurationPickerOptions{}) })
 	})
 }

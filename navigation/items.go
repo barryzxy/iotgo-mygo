@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,29 +28,35 @@ func items(component, label string, list []NavItem, active *int) {
 }
 
 // navList lays out items under a sliding highlight.
-func navList(c *ui.Context, component string, id uint64, list []NavItem, active *int, narrow float32) (picked bool) {
+func navList(component string, id uint64, list []NavItem, active *int, narrow float32) (picked bool) {
+	c := ui.Current()
 	t := c.Theme()
 	shown := *active
 	for i, it := range list {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(i)
-		b := kit.Press(ui.ButtonBase(c).Label(it.Label).FillWidth().Radius(t.Radius).Checked(i == shown))
+		b := kit.Press(ui.ButtonBase().Label(it.Label).Style(s.Width(s.Fill), s.Radius(t.Radius)).Checked(i == shown))
 		if narrow > 0.5 {
 			b.Tooltip(it.Label)
 		}
-		bg, fg := t.SurfaceHover.Alpha(0), t.TextMuted
+		bg, fg := s.Palette.SurfaceHover.Alpha(0), s.Palette.TextMuted
 		switch {
 		case i == shown:
-			fg = t.Accent
+			fg = s.Palette.Accent
 		case b.Hovered():
-			bg, fg = t.SurfaceHover, t.Text
+			bg, fg = s.Palette.SurfaceHover, s.Palette.Text
 		}
 		b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
-			stack(c, i == shown, func() ui.Element {
-				return ui.Box(c).Radius(t.Radius).Background(t.Accent.Alpha(0.12)).Transition(glide(id))
+			stack(i == shown, func() ui.Element {
+				// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				return ui.Box().Style(s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12))).Transition(glide(id))
 			}, func() ui.Element {
-				return ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(theme.InsetRow.Pad(c)).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, icon.Must(it.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
-					ui.Text(c, it.Label).SingleLine().Opacity(1 - narrow)
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				return ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetRow.Pad()), s.Align(s.Center)).Children(func() {
+					ui.Icon(icon.Must(it.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
+					ui.Text(it.Label).Style(s.SingleLine(true), s.Opacity(1-narrow))
 				})
 			})
 		})

@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,37 +16,47 @@ type TOCOptions struct {
 }
 
 // TOC lists headings beside their sections; the marker follows scrolling.
-func TOC(c *ui.Context, label string, headings []string, section func(i int), o TOCOptions) ui.Element {
+func TOC(label string, headings []string, section func(i int), o TOCOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(headings) == 0 || section == nil {
 		panic(fmt.Sprintf("navigation: TOC %q needs headings and a section builder", label))
 	}
 	def(&o.Title, "On this page")
 	t := c.Theme()
-	root := ui.Row(c).AlignItems(ui.Stretch).Gap(t.Space(4)).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Align(s.Stretch), s.Gap(t.Space(4))).Label(label)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 	st := ui.Local(root, "scroll", func() ui.ScrollState { return ui.ScrollState{} })
 	var tops func() []float32
 	active := 0
 	root.Children(func() {
-		tops = sectioned(c, st, headings, section)
+		tops = sectioned(st, headings, section)
 		active = reading(tops(), st)
-		nav := ui.Column(c).Width(t.Space(44)).Shrink(0).Gap(t.Space(0.5)).FocusGroup(ui.Vertical)
+		// TODO(mygo 1.0): .Width(t.Space(44)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		nav := ui.Column().Style(s.Width(t.Space(44)), s.NoShrink(true), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical)
 		id := nav.ID()
 		nav.Children(func() {
-			kit.Muted(c, o.Title).FontSize(t.Rem(0.75)).Bold().Padding(t.Space(1), t.Space(2.5))
+			kit.Muted(o.Title).FontSize(t.Rem(0.75)).Bold().Padding(t.Space(1), t.Space(2.5))
 			for i, h := range headings {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				b := kit.Press(ui.ButtonBase(c).Label(h).FillWidth().Checked(i == active))
-				fg := t.TextMuted
+				b := kit.Press(ui.ButtonBase().Label(h).Style(s.Width(s.Fill)).Checked(i == active))
+				fg := s.Palette.TextMuted
 				if i == active || b.Hovered() {
-					fg = t.Text
+					fg = s.Palette.Text
 				}
 				b.TextColor(b.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
-					ui.Row(c).FillWidth().AlignItems(ui.Stretch).Children(func() {
-						bar := ui.Box(c).Width(2).Radius(999)
+					ui.Row().Style(s.Width(s.Fill), s.Align(s.Stretch)).Children(func() {
+						bar := ui.Box().Style(s.Width(2), s.Radius(999))
 						if i == active {
-							bar.Background(t.Accent).Transition(glide(id))
+							// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+							bar.Background(s.Palette.Accent).Transition(glide(id))
 						}
-						ui.Text(c, h).SingleLine().Padding(t.Space(1), t.Space(2.5))
+						// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(h).Style(s.SingleLine(true), s.Padding(t.Space(1), t.Space(2.5)))
 					})
 				})
 				if kit.Clicked(b, sound.Tap) {
@@ -56,10 +67,11 @@ func TOC(c *ui.Context, label string, headings []string, section func(i int), o 
 			}
 		})
 	})
-	kit.Settle(c, root, []float32{float32(active)}, func() []float32 { return []float32{float32(reading(tops(), st))} })
+	kit.Settle(root, []float32{float32(active)}, func() []float32 { return []float32{float32(reading(tops(), st))} })
 	return root
 }
 
+// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // reading is the section the scroll has reached.
 func reading(tops []float32, st *ui.ScrollState) int {
 	if len(tops) > 1 && tops[len(tops)-1] == 0 {

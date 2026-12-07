@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type Setting struct {
 type PrivacyOptions struct{ Title string }
 
 // Privacy toggles privacy settings; cue Toggle.
-func Privacy(c *ui.Context, settings *[]Setting, o PrivacyOptions) ui.Element {
+func Privacy(settings *[]Setting, o PrivacyOptions) ui.Element {
+	c := ui.Current()
 	if settings == nil || len(*settings) == 0 {
 		panic("account: Privacy needs settings")
 	}
@@ -32,30 +34,37 @@ func Privacy(c *ui.Context, settings *[]Setting, o PrivacyOptions) ui.Element {
 	unique("Privacy", ids)
 	def(&o.Title, "Privacy")
 	t := c.Theme()
-	root := card(c).Role(ui.RoleGroup)
+	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
-		kit.CardHead(c, "shield", o.Title, nil)
-		list := ui.Column(c).FillWidth().Padding(t.Space(1.5))
+		kit.CardHead("shield", o.Title, nil)
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(style.Width(style.Fill), style.Padding(t.Space(1.5)))
 		list.Children(func() {
+			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, s := range *settings {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(s.ID)
-				row := kit.Press(ui.ButtonBase(c).Label(s.Title).FillWidth().Padding(t.Space(2.5), t.Space(2)).Radius(t.Radius).
+				// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := kit.Press(ui.ButtonBase().Label(s.Title).Style(style.Width(style.Fill), style.Padding(t.Space(2.5), t.Space(2)), style.Radius(t.Radius)).
 					Role(ui.RoleSwitch).Checked(s.On))
 				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())), ui.Snappy))
-				kit.Stagger(c, list, row, i).Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Children(func() {
+				kit.Stagger(list, row, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center)).Children(func() {
 						mark := s.Icon
 						def(&mark, "eye")
-						ink := t.TextMuted
+						ink := style.Palette.TextMuted
 						if s.On {
-							ink = t.Accent
+							ink = style.Palette.Accent
 						}
-						tile(c, mark, ink, t.Space(9))
-						ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-							ui.Text(c, s.Title).FontSize(t.Rem(0.85)).Bold().Wrap().FillWidth()
-							kit.Muted(c, s.Detail).FontSize(t.Rem(0.75)).Wrap().FillWidth()
+						tile(mark, ink, t.Space(9))
+						// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							ui.Text(s.Title).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.Width(style.Fill))
+							kit.Muted(s.Detail).FontSize(t.Rem(0.75)).Wrap().FillWidth()
 						})
-						track(c, s.On, row.Hovered())
+						track(s.On, row.Hovered())
 					})
 				})
 				if row.Clicked() {

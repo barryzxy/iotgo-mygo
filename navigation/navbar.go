@@ -3,34 +3,46 @@ package navigation
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // Navbar is a brand, links and actions; the underline slides.
-func Navbar(c *ui.Context, brand string, links []string, active *int, actions func()) ui.Element {
+func Navbar(brand string, links []string, active *int, actions func()) ui.Element {
+	c := ui.Current()
 	if brand == "" || len(links) == 0 || active == nil || !valid(*active, len(links)) {
 		panic("navigation: Navbar needs a brand, links and an active index")
 	}
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(t.Space(6)).Padding(t.Space(1), t.Space(4)).
-		Background(t.Background).Border(1, t.Border).Radius(t.Radius)
+	// TODO(mygo 1.0): .Gap(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(6)), s.Padding(t.Space(1), t.Space(4)), s.Background(s.Palette.
+		Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border), s.Radius(t.Radius))
 	id, shown := root.ID(), *active
 	return root.Children(func() {
-		ui.Text(c, brand).Bold().FontSize(t.Rem(1.1)).SingleLine()
-		ui.Row(c).Grow(1).Gap(t.Space(1)).FocusGroup(ui.Horizontal).Label(brand).Children(func() {
+		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Text(brand).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)), s.SingleLine(true))
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Grow(1), s.Gap(t.Space(1))).FocusGroup(ui.Horizontal).Label(brand).Children(func() {
 			for i, l := range links {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				b := kit.Press(ui.ButtonBase(c).Label(l).Checked(i == shown).Padding(t.Space(2), t.Space(2), 0, t.Space(2)))
-				fg := t.TextMuted
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(l).Checked(i == shown).Style(s.Padding(t.Space(2), t.Space(2), 0, t.Space(2))))
+				fg := s.Palette.TextMuted
 				if i == shown || b.Hovered() {
-					fg = t.Text
+					fg = s.Palette.Text
 				}
 				b.TextColor(b.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
-					ui.Column(c).Gap(t.Space(1.5)).AlignItems(ui.Stretch).Children(func() {
-						ui.Text(c, l).SingleLine()
-						line := ui.Box(c).Height(2).Radius(999)
+					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Gap(t.Space(1.5)), s.Align(s.Stretch)).Children(func() {
+						ui.Text(l).Style(s.SingleLine(true))
+						line := ui.Box().Style(s.Height(2), s.Radius(999))
 						if i == shown {
-							line.Background(t.Accent).Transition(glide(id))
+							// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+							line.Background(s.Palette.Accent).Transition(glide(id))
 						}
 					})
 				})
@@ -41,8 +53,10 @@ func Navbar(c *ui.Context, brand string, links []string, active *int, actions fu
 				}
 			}
 		})
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if actions != nil {
-			ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Children(actions)
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(actions)
 		}
 	})
 }

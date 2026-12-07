@@ -5,19 +5,23 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // DateInput is a field opening MyGo's calendar; it rises in.
-func DateInput(c *ui.Context, label string, date *time.Time) ui.Element {
+func DateInput(label string, date *time.Time) ui.Element {
+	c := ui.Current()
 	if label == "" || date == nil {
 		panic("datetime: DateInput needs a label and a date")
 	}
 	t := c.Theme()
-	root := kit.Arrive(ui.Column(c).AlignSelf(ui.Start), ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	root := kit.Arrive(ui.Column().Style(s.AlignSelf(s.Start)), s.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
-		ui.Field(c, label, func() {
-			if kit.Changed(ui.DateInput(c, date), sound.Select) {
+		ui.Field(label, func() {
+			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+			if kit.Changed(ui.DateInput(date), sound.Select) {
 				root.SetChanged()
 				kit.Log("DateInput", "picked")
 			}

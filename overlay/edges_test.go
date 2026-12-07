@@ -4,20 +4,22 @@ import (
 	"fmt"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestTourKeepsFocusInside(t *testing.T) {
 	step, open, hits := 0, true, 0
 	steps := []TourStep{{"Name it", ""}, {"Save it", ""}}
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(40).Gap(200).Children(func() {
-			a := ui.ButtonBase(c).Label("Name field").Size(120, 32)
-			if a.Clicked() {
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(40), s.Gap(200)).Children(func() {
+			a := ui.ButtonBase().Label("Name field").Size(120, 32)
+			// TODO(mygo 1.0): this handler changes hits, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			a.OnClick(func() {
 				hits++
-			}
-			b := ui.ButtonBase(c).Label("Save button").Size(120, 32)
-			Tour(c, "Intro", []ui.Element{a, b}, steps, &step, &open, TourOptions{})
+			})
+			b := ui.ButtonBase().Label("Save button").Size(120, 32)
+			Tour("Intro", []ui.Element{a, b}, steps, &step, &open, TourOptions{})
 		})
 	}, 600, 600)
 	settles(t, tt, "Tour")
@@ -31,8 +33,8 @@ func TestTourKeepsFocusInside(t *testing.T) {
 
 func TestPromptDialogTakesValueOnOpen(t *testing.T) {
 	value, open := "old", false
-	tt := ui.NewTester(func(c *ui.Context) {
-		PromptDialog(c, "Rename", &value, &open, PromptDialogOptions{})
+	tt := ui.NewTester(func() {
+		PromptDialog("Rename", &value, &open, PromptDialogOptions{})
 	}, 600, 400)
 	value, open = "new", true
 	tt.Frame()
@@ -46,9 +48,9 @@ func TestPromptDialogTakesValueOnOpen(t *testing.T) {
 func TestContextMenuStaysInWindow(t *testing.T) {
 	list := []MenuItem{{"Rename", "", "", "", false}, {"Delete", "", "", "", false}}
 	chosen, open := -1, false
-	tt := ui.NewTester(func(c *ui.Context) {
-		target := ui.ButtonBase(c).Label("Canvas").Size(600, 400)
-		ContextMenu(c, "Canvas actions", target, list, &chosen, &open)
+	tt := ui.NewTester(func() {
+		target := ui.ButtonBase().Label("Canvas").Size(600, 400)
+		ContextMenu("Canvas actions", target, list, &chosen, &open)
 	}, 600, 400)
 	tt.RightClickAt(590, 390)
 	settles(t, tt, "corner menu")
@@ -74,8 +76,8 @@ func TestSearchReachesEveryMatch(t *testing.T) {
 	}
 	commands = append(commands, MenuItem{Label: "Open"})
 	chosen, open := -1, false
-	tt := ui.NewTester(func(c *ui.Context) {
-		CommandPalette(c, "Commands", commands, &chosen, &open, CommandPaletteOptions{})
+	tt := ui.NewTester(func() {
+		CommandPalette("Commands", commands, &chosen, &open, CommandPaletteOptions{})
 	}, 600, 500)
 	tt.Key(ui.Cmd, ui.KeyK)
 	tt.Frame()
@@ -104,8 +106,8 @@ func TestSearchRevealsAfterFilter(t *testing.T) {
 		commands = append(commands, MenuItem{Label: fmt.Sprint(name, i)})
 	}
 	chosen, open := -1, false
-	tt := ui.NewTester(func(c *ui.Context) {
-		CommandPalette(c, "Commands", commands, &chosen, &open, CommandPaletteOptions{})
+	tt := ui.NewTester(func() {
+		CommandPalette("Commands", commands, &chosen, &open, CommandPaletteOptions{})
 	}, 600, 500)
 	tt.Key(ui.Cmd, ui.KeyK)
 	tt.Frame()
@@ -127,8 +129,8 @@ func TestSearchRevealsAfterFilter(t *testing.T) {
 func TestPaletteForgetsHighlight(t *testing.T) {
 	commands := []MenuItem{{"Open file", "", "", "", false}, {"Save file", "", "", "", false}}
 	chosen, open := -1, false
-	tt := ui.NewTester(func(c *ui.Context) {
-		CommandPalette(c, "Commands", commands, &chosen, &open, CommandPaletteOptions{})
+	tt := ui.NewTester(func() {
+		CommandPalette("Commands", commands, &chosen, &open, CommandPaletteOptions{})
 	}, 600, 500)
 	tt.Key(ui.Cmd, ui.KeyK)
 	tt.Frame()

@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -12,7 +13,8 @@ import (
 type DocCardOptions struct{ LastEdit, By, Author, Preview, Icon string }
 
 // DocCard shows a document with icon and last edit.
-func DocCard(c *ui.Context, title, lastEdit string, o DocCardOptions) ui.Element {
+func DocCard(title, lastEdit string, o DocCardOptions) ui.Element {
+	c := ui.Current()
 	if title == "" || lastEdit == "" {
 		panic(fmt.Sprintf("project: DocCard %q needs a title and edit time", title))
 	}
@@ -24,25 +26,33 @@ func DocCard(c *ui.Context, title, lastEdit string, o DocCardOptions) ui.Element
 	if o.Author != "" {
 		meta = fmt.Sprintf(o.By, lastEdit, o.Author)
 	}
-	root := kit.Lift(card(c).Gap(t.Space(2.5)).Padding(t.Space(3)))
+	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Lift(card().Style(s.Gap(t.Space(2.5)), s.Padding(t.Space(3))))
 	hint := root.AnimateTo("hint", unit(root.Hovered()), ui.Snappy)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Center).Children(func() {
-			tile(c, o.Icon, t.Accent)
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.75)).Children(func() {
-				ui.Text(c, title).FontSize(t.Rem(0.88)).Bold().FillWidth().MinWidth(0).SingleLine()
-				ui.Row(c).FillWidth().Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
+			tile(o.Icon, s.Palette.Accent)
+			// TODO(mygo 1.0): .Gap(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.75))).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(title).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 					if o.Author != "" {
-						display.Avatar(c, o.Author, nil).Size(t.Space(5), t.Space(5)).FontSize(t.Rem(0.5))
+						display.Avatar(o.Author, nil).Size(t.Space(5), t.Space(5)).FontSize(t.Rem(0.5))
 					}
-					kit.Muted(c, meta).FontSize(t.Rem(0.72)).Grow(1).MinWidth(0).SingleLine()
+					kit.Muted(meta).FontSize(t.Rem(0.72)).Grow(1).MinWidth(0).SingleLine()
 				})
 			})
-			glyph(c, "arrow-up-right", 16).TextColor(t.Accent).Opacity(hint).Translate(t.Space(1)*(1-hint), 0)
+			// TODO(mygo 1.0): .Opacity(hint) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+			glyph("arrow-up-right", 16).Style(s.TextColor(s.Palette.Accent), s.Opacity(hint)).Translate(t.Space(1)*(1-hint), 0)
 		})
 		if o.Preview != "" {
-			kit.Muted(c, o.Preview).FontSize(t.Rem(0.75)).Wrap().FillWidth().Padding(t.Space(2), t.Space(2.5)).Radius(t.Radius).
-				Background(t.SurfaceHover.Alpha(0.6))
+			kit.Muted(o.Preview).FontSize(t.Rem(0.75)).Wrap().FillWidth().Padding(t.Space(2), t.Space(2.5)).Radius(t.Radius).
+				Background(s.Palette.SurfaceHover.Alpha(0.6))
 		}
 	})
 	return root

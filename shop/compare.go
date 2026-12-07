@@ -5,6 +5,7 @@ import (
 	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type CompareSpec struct {
 }
 
 // Compare shows products side by side; differing specs are bold.
-func Compare(c *ui.Context, products []Product, specs []CompareSpec, currency string) ui.Element {
+func Compare(products []Product, specs []CompareSpec, currency string) ui.Element {
+	c := ui.Current()
 	if len(products) < 2 || len(products) > 3 || currency == "" {
 		panic(fmt.Sprintf("shop: Compare needs two or three products and a currency, got %d", len(products)))
 	}
@@ -36,30 +38,39 @@ func Compare(c *ui.Context, products []Product, specs []CompareSpec, currency st
 	}
 	t := c.Theme()
 	lead := t.Space(22)
-	root := kit.Card(c).FillWidth().Padding(0, 0, t.Space(2), 0).Role(ui.RoleGroup)
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	root := kit.Card().FillWidth().Padding(0, 0, t.Space(2), 0).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-			ui.Box(c).Width(lead).Shrink(0)
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(t.Space(3)), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 1, 0)).Children(func() {
+			// TODO(mygo 1.0): .Width(lead) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Style(style.Width(lead), style.NoShrink(true))
 			for i, p := range products {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				ui.Column(c).Grow(1).Basis(0).MinWidth(0).Gap(t.Space(1)).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Gap(t.Space(1))).Children(func() {
 					if p.Image != nil {
-						ui.Image(c, p.Image).FillWidth().AspectRatio(1.3).Fit(ui.Cover).Radius(t.Radius)
+						ui.Image(p.Image).Fit(ui.Cover).Style(style.Width(style.Fill), style.AspectRatio(1.3), style.Radius(t.Radius))
 					}
 					if p.Brand != "" {
-						kit.Muted(c, p.Brand).FontSize(t.Rem(0.7)).FillWidth().SingleLine()
+						kit.Muted(p.Brand).FontSize(t.Rem(0.7)).FillWidth().SingleLine()
 					}
-					ui.Text(c, p.Name).Bold().FontSize(t.Rem(0.9)).FillWidth().Wrap()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(p.Name).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.9)), style.Width(style.Fill))
 					if p.Reviews > 0 {
-						ui.Row(c).Gap(t.Space(1)).AlignItems(ui.Center).Children(func() {
-							stars(c, p.Rating, t.Space(2.5))
-							kit.Numeric(c, fmt.Sprintf("(%d)", p.Reviews)).FontSize(t.Rem(0.7)).TextColor(t.TextMuted).Shrink(0)
+						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Row().Style(style.Gap(t.Space(1)), style.Align(style.Center)).Children(func() {
+							stars(p.Rating, t.Space(2.5))
+							kit.Numeric(fmt.Sprintf("(%d)", p.Reviews)).FontSize(t.Rem(0.7)).TextColor(style.Palette.TextMuted).Shrink(0)
 						})
 					}
-					price := money(c, p.Price, currency).Bold()
+					price := money(p.Price, currency).Style(style.FontWeight(style.Bold))
 					if i == cheapest && ties == 0 {
-						price.TextColor(t.Success)
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						price.TextColor(style.Palette.Success)
 					}
 				})
 			}
@@ -67,15 +78,21 @@ func Compare(c *ui.Context, products []Product, specs []CompareSpec, currency st
 		for i, s := range specs {
 			c.Key(i)
 			same := !slices.ContainsFunc(s.Values, func(v string) bool { return v != s.Values[0] })
-			row := ui.Row(c).FillWidth().Gap(t.Space(3)).Padding(t.Space(2), t.Space(3)).Background(t.Surface.Alpha(0.6 * unit(i%2 == 0)))
-			kit.Stagger(c, root, row, i).Children(func() {
-				kit.Muted(c, s.Name).FontSize(t.Rem(0.8)).Width(lead).Shrink(0).Wrap()
+			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Background(style.Palette.Surface.Alpha(0.6 * unit(i%2 == 0))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(t.Space(2), t.Space(3)), style.Background(style.Palette.Surface.Alpha(0.6*unit(i%2 == 0))))
+			kit.Stagger(root, row, i).Children(func() {
+				kit.Muted(s.Name).FontSize(t.Rem(0.8)).Width(lead).Shrink(0).Wrap()
 				for j, v := range s.Values {
 					c.Key(j)
-					cell := ui.Text(c, v).FontSize(t.Rem(0.85)).Grow(1).Basis(0).MinWidth(0).Wrap()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					cell := ui.Text(v).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.Basis(0), style.MinWidth(0))
 					if same {
-						cell.TextColor(t.TextMuted)
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						cell.TextColor(style.Palette.TextMuted)
 					} else {
+						// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
 						cell.Bold()
 					}
 				}

@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,24 +17,28 @@ type FilterBarOptions struct {
 }
 
 // FilterBar is filter chips with a clear-all.
-func FilterBar(c *ui.Context, label string, options []string, selected *[]string, o FilterBarOptions) ui.Element {
+func FilterBar(label string, options []string, selected *[]string, o FilterBarOptions) ui.Element {
+	c := ui.Current()
 	if selected == nil {
 		panic(fmt.Sprintf("navigation: FilterBar %q needs a selection", label))
 	}
 	def(&o.Clear, "Clear all")
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
 	return root.Children(func() {
-		if choice.FilterChips(c, label, options, selected).Changed() {
+		if choice.FilterChips(label, options, selected).Changed() {
 			root.SetChanged()
 			kit.Log("FilterBar", "filtered", "count", len(*selected))
 		}
 		if len(*selected) == 0 {
 			return
 		}
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("clear")
-		ui.Box(c).Shrink(0).Transition(kit.Enter).Children(func() {
-			if button.Ghost(c, o.Clear).Clicked() {
+		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+		ui.Box().Style(s.NoShrink(true)).Transition(kit.Enter).Children(func() {
+			if button.Ghost(o.Clear).Clicked() {
 				*selected = nil
 				root.SetChanged()
 				kit.Log("FilterBar", "cleared")

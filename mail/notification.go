@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,8 @@ type Notice struct {
 }
 
 // Notification opens a notification row; cue Tap.
-func Notification(c *ui.Context, notice Notice, opened *bool) ui.Element {
+func Notification(notice Notice, opened *bool) ui.Element {
+	c := ui.Current()
 	if notice.ID == "" || notice.Text == "" || notice.Time == "" || opened == nil {
 		panic(fmt.Sprintf("mail: Notification %q needs text, time, and state", notice.ID))
 	}
@@ -22,26 +24,35 @@ func Notification(c *ui.Context, notice Notice, opened *bool) ui.Element {
 		notice.Icon = "bell"
 	}
 	t := c.Theme()
-	root := kit.Press(ui.ButtonBase(c).Label(notice.Text).FillWidth().AlignItems(ui.Stretch).Padding(t.Space(2.5), t.Space(3)).
-		Radius(t.Radius).Border(1, t.Border))
-	root.Background(root.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(root.Hovered())).Mix(t.Accent.Alpha(0.05), unit(!*opened)), ui.Snappy))
-	kit.Arrive(root, ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Press(ui.ButtonBase().Label(notice.Text).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(2.5), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border)))
+	root.Background(root.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(root.Hovered())).Mix(s.Palette.Accent.Alpha(0.05), unit(!*opened)), ui.Snappy))
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
-		ui.Row(c).FillWidth().Gap(t.Space(2.5)).AlignItems(ui.Start).Children(func() {
-			tile(c, notice.Icon, t.Accent)
-			ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
-				text := ui.Text(c, notice.Text).FontSize(t.Rem(0.85)).Wrap().FillWidth()
+		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Start)).Children(func() {
+			tile(notice.Icon, s.Palette.Accent)
+			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				text := ui.Text(notice.Text).Style(s.FontSize(t.Rem(0.85)), s.Width(s.Fill))
 				if !*opened {
+					// TODO(mygo 1.0): .Bold is an attribute now: put s.Bold(…) in the element's Style, given a signal or a function of the state
 					text.Bold()
 				}
 				if notice.Detail != "" {
-					kit.Muted(c, notice.Detail).FontSize(t.Rem(0.75)).Wrap().FillWidth()
+					kit.Muted(notice.Detail).FontSize(t.Rem(0.75)).Wrap().FillWidth()
 				}
-				kit.Muted(c, notice.Time).FontSize(t.Rem(0.7))
+				kit.Muted(notice.Time).FontSize(t.Rem(0.7))
 			})
-			ui.Box(c).Shrink(0).Padding(t.Space(1), 0, 0, 0).Children(func() {
-				dot := ui.Box(c).Size(t.Space(2), t.Space(2)).Radius(999)
-				dot.Background(dot.AnimateColor("dot", t.Accent.Alpha(unit(!*opened)), ui.Snappy))
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Style(s.NoShrink(true), s.Padding(t.Space(1), 0, 0, 0)).Children(func() {
+				dot := ui.Box().Size(t.Space(2), t.Space(2)).Style(s.Radius(999))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				dot.Background(dot.AnimateColor("dot", s.Palette.Accent.Alpha(unit(!*opened)), ui.Snappy))
 			})
 		})
 	})

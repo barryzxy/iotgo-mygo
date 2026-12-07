@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type ResultsOptions struct {
 }
 
 // Results lists results with query words marked.
-func Results(c *ui.Context, label, query string, results []Result, chosen *int, o ResultsOptions) ui.Element {
+func Results(label, query string, results []Result, chosen *int, o ResultsOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || chosen == nil || *chosen < -1 || *chosen >= len(results) {
 		panic(fmt.Sprintf("data: Results %q needs a choice or -1", label))
 	}
@@ -31,10 +33,12 @@ func Results(c *ui.Context, label, query string, results []Result, chosen *int, 
 	}
 	def(&o.Empty, "No results")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(1)).Role(ui.RoleList).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Role(ui.RoleList).Label(label)
 	root.Children(func() {
 		if len(results) == 0 {
-			kit.Muted(c.Key("empty"), o.Empty).Padding(theme.InsetRow.Pad(c)).Transition(kit.Enter)
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
+			kit.Muted(c.Key("empty"), o.Empty).Padding(theme.InsetRow.Pad()).Transition(kit.Enter)
 			return
 		}
 		for i, r := range results {
@@ -42,26 +46,35 @@ func Results(c *ui.Context, label, query string, results []Result, chosen *int, 
 				q string
 				i int
 			}{query, i})
-			b := ui.ButtonBase(c).Label(r.Title).FillWidth().Gap(t.Space(1)).Padding(t.Space(2), t.Space(3)).Radius(t.Radius)
-			bg := t.SurfaceHover.Alpha(unit(b.Hovered()))
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			b := ui.ButtonBase().Label(r.Title).Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius))
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+			bg := s.Palette.SurfaceHover.Alpha(unit(b.Hovered()))
 			if i == *chosen {
-				bg = t.Accent.Alpha(0.1)
+				bg = s.Palette.Accent.Alpha(0.1)
 			}
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			b.Background(b.AnimateColor("bg", bg, ui.Snappy))
-			kit.Arrive(b, ui.Pose{Y: t.Space(2), Fade: 1}, time.Duration(i)*40*time.Millisecond).Children(func() {
-				ui.Column(c).FillWidth().Gap(t.Space(0.5)).Children(func() {
-					ui.RichText(c, marked(t, r.Title, query)...).Bold().TextColor(t.Accent)
+			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			kit.Arrive(b, s.Transform{Y: t.Space(2)}, time.Duration(i)*40*time.Millisecond).Children(func() {
+				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Children(func() {
+					ui.Spans(marked(t, r.Title, query)).Style(s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent))
 					if r.Snippet != "" {
-						ui.RichText(c, marked(t, r.Snippet, query)...).TextColor(t.TextMuted).FontSize(t.Rem(0.9))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Spans(marked(t, r.Snippet, query)).Style(s.TextColor(s.Palette.TextMuted), s.FontSize(t.Rem(0.9)))
 					}
 				})
 			})
-			if b.Clicked() {
+			// TODO(mygo 1.0): this handler changes *chosen, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			b.OnClick(func() {
 				*chosen = i
 				root.SetChanged()
 				sound.Play(sound.Tap)
 				kit.Log("Results", "chose", "index", i)
-			}
+			})
 		}
 	})
 	return root

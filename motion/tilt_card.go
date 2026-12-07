@@ -23,7 +23,8 @@ type TiltCardOptions struct {
 
 // TiltCard tilts toward the pointer, then springs flat. A hover pop and the
 // tilt arc are tunable, and a reduce-motion host keeps the card flat.
-func TiltCard(c *ui.Context, content func(), o TiltCardOptions) ui.Element {
+func TiltCard(content func(), o TiltCardOptions) ui.Element {
+	c := ui.Current()
 	if content == nil {
 		panic("motion: TiltCard needs content")
 	}
@@ -37,14 +38,14 @@ func TiltCard(c *ui.Context, content func(), o TiltCardOptions) ui.Element {
 	if o.HoverScale <= 0 {
 		o.HoverScale = 1
 	}
-	root := kit.Card(c).Padding(t.Space(4))
+	root := kit.Card().Padding(t.Space(4))
 	size := func() []float32 { b := root.LayoutBounds(); return []float32{b.W, b.H} }
 	used := size()
-	kit.Settle(c, root, used, size)
+	kit.Settle(root, used, size)
 
 	x, y, over := root.PointerPosition()
 	var rx, ry, sc float32 = 0, 0, 1
-	if over && !still(c) && used[0] > 0 && used[1] > 0 {
+	if over && !still() && used[0] > 0 && used[1] > 0 {
 		dir := float32(1)
 		if o.IsReverse {
 			dir = -1
@@ -54,7 +55,7 @@ func TiltCard(c *ui.Context, content func(), o TiltCardOptions) ui.Element {
 		sc = o.HoverScale
 	}
 	arx, ary, asc := rx, ry, sc
-	if !still(c) {
+	if !still() {
 		sp := ui.SpringOptions{
 			Stiffness: orFloat(o.Stiffness, 240),
 			Damping:   orFloat(o.Damping, 22),

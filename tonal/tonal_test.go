@@ -4,16 +4,17 @@ import (
 	"math"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
-var seed = ui.Hex("#6750A4")
+var seed = s.Hex("#6750A4")
 
 // lum is a color's WCAG relative luminance.
-func lum(c ui.Color) float64 { return 0.2126*lin(c.R) + 0.7152*lin(c.G) + 0.0722*lin(c.B) }
+func lum(c s.Color) float64 { return 0.2126*lin(c.R) + 0.7152*lin(c.G) + 0.0722*lin(c.B) }
 
 // contrast is the WCAG ratio of a and b.
-func contrast(a, b ui.Color) float64 {
+func contrast(a, b s.Color) float64 {
 	x, y := lum(a), lum(b)
 	return (max(x, y) + 0.05) / (min(x, y) + 0.05)
 }
@@ -53,7 +54,7 @@ func TestHuePreserved(t *testing.T) {
 
 // Fit pulls an out-of-gamut chroma back inside sRGB.
 func TestGamutClamp(t *testing.T) {
-	neon := ui.RGB(255, 0, 200)
+	neon := s.RGB(255, 0, 200)
 	_, wantCh, _ := oklch(neon)
 	got := At(neon, 0.9, 50)
 	if _, ch, _ := oklch(got); ch >= wantCh {

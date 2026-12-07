@@ -42,7 +42,7 @@ type TabsResult struct {
 //
 // 三个布尔/整数字段是在调用方自己的回调之后再置位的：宿主既可能只读结果，
 // 也可能像 ClosableTabs 那样在回调里改页签数组，两条路都得留通。
-func Tabs(c *ui.Context, selected *int, items []TabItem, o TabsOptions) TabsResult {
+func Tabs(selected *int, items []TabItem, o TabsOptions) TabsResult {
 	res := TabsResult{Closed: -1}
 	changed, closed, added := o.TabBarOptions.Changed, o.TabBarOptions.Closed, o.TabBarOptions.Added
 	o.TabBarOptions.Close = orDefaultStr(o.Words.Close, o.TabBarOptions.Close)
@@ -66,6 +66,6 @@ func Tabs(c *ui.Context, selected *int, items []TabItem, o TabsOptions) TabsResu
 		}
 		res.Added = true
 	}
-	res.Root, res.List = navigation.TabBar(c, selected, items, o.TabBarOptions)
+	res.Root, res.List = navigation.TabBar(selected, items, o.TabBarOptions)
 	return res
 }

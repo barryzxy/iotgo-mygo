@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -20,7 +21,8 @@ type Goal struct {
 type GoalProgressOptions struct{ Title, Of, Met string }
 
 // GoalProgress shows goal bars by quarter; met goals turn green.
-func GoalProgress(c *ui.Context, goals []Goal, o GoalProgressOptions) ui.Element {
+func GoalProgress(goals []Goal, o GoalProgressOptions) ui.Element {
+	c := ui.Current()
 	if len(goals) == 0 {
 		panic("dashboard: GoalProgress needs goals")
 	}
@@ -45,29 +47,35 @@ func GoalProgress(c *ui.Context, goals []Goal, o GoalProgressOptions) ui.Element
 		}
 	}
 	t := c.Theme()
-	root := card(c)
+	root := card()
 	root.Children(func() {
-		kit.CardHead(c, "target", o.Title, func() { kit.Chip(c, fmt.Sprintf(o.Met, met, len(goals)), t.Success) })
-		list := ui.Column(c).FillWidth().Gap(t.Space(3.5)).Padding(theme.InsetCard.Pad(c))
+		kit.CardHead("target", o.Title, func() { kit.Chip(fmt.Sprintf(o.Met, met, len(goals)), s.Palette.Success) })
+		// TODO(mygo 1.0): .Gap(t.Space(3.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3.5)), s.Padding(theme.InsetCard.Pad()))
 		list.Children(func() {
 			for i, goal := range goals {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(goal.Quarter)
 				share := goal.Current / goal.Target
 				done := share >= 1
 				ink := t.Accent.Mix(t.Success, unit(done))
-				line := ui.Column(c).FillWidth().Gap(t.Space(1.5))
-				kit.Stagger(c, list, line, i).Children(func() {
-					ui.Row(c).FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).Children(func() {
-						ui.Text(c, goal.Quarter).Bold().FontSize(t.Rem(0.85)).Shrink(0)
-						kit.Muted(c, fmt.Sprintf(o.Of, number(c, goal.Current), number(c, goal.Target))).FontSize(t.Rem(0.75)).
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				line := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)))
+				kit.Stagger(list, line, i).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(goal.Quarter).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.NoShrink(true))
+						kit.Muted(fmt.Sprintf(o.Of, number(goal.Current), number(goal.Target))).FontSize(t.Rem(0.75)).
 							Grow(1).MinWidth(0).SingleLine()
 						if done {
-							ui.Icon(c, icon.Must("circle-check")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Shrink(0).TextColor(t.Success)
+							ui.Icon(icon.Must("circle-check")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true), s.TextColor(s.Palette.Success))
 						}
-						kit.Numeric(c, fmt.Sprintf("%.0f%%", 100*share)).Bold().FontSize(t.Rem(0.85)).TextColor(ink).Shrink(0).
+						kit.Numeric(fmt.Sprintf("%.0f%%", 100*share)).Bold().FontSize(t.Rem(0.85)).TextColor(ink).Shrink(0).
 							ContentTransition(ui.ContentTransition{Numeric: true})
 					})
-					progress(c, min(1, share), ink)
+					progress(min(1, share), ink)
 				})
 			}
 		})

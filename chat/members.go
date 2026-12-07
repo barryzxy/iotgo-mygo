@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,7 +16,8 @@ type MembersOptions struct {
 }
 
 // Members lists online and offline groups; a tap picks one.
-func Members(c *ui.Context, label string, online, offline []string, chosen *int, o MembersOptions) ui.Element {
+func Members(label string, online, offline []string, chosen *int, o MembersOptions) ui.Element {
+	c := ui.Current()
 	total := len(online) + len(offline)
 	if label == "" || total == 0 || chosen == nil || *chosen < -1 || *chosen >= total {
 		panic(fmt.Sprintf("chat: Members %q needs a label, members and a choice or -1", label))
@@ -33,28 +35,30 @@ func Members(c *ui.Context, label string, online, offline []string, chosen *int,
 	def(&o.Online, "Online")
 	def(&o.Offline, "Offline")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(0.5)).FocusGroup(ui.Vertical).Role(ui.RoleGroup).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).FocusGroup(ui.Vertical).Role(ui.RoleGroup).Label(label)
 	head := func(title string, n int) {
-		kit.Muted(c, title+" · "+strconv.Itoa(n)).Bold().FontSize(t.Rem(0.75)).Padding(t.Space(1), t.Space(2))
+		kit.Muted(title+" · "+strconv.Itoa(n)).Bold().FontSize(t.Rem(0.75)).Padding(t.Space(1), t.Space(2))
 	}
 	row := func(i int, name string, live bool) {
 		on := i == *chosen
-		b := kit.Press(ui.ButtonBase(c).Label(name).Row().FillWidth().Gap(t.Space(2)).AlignItems(ui.Center).
-			Padding(t.Space(1.5), t.Space(2)).Radius(t.Radius).Checked(on))
-		bg := t.SurfaceHover.Alpha(unit(b.Hovered()))
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		b := kit.Press(ui.ButtonBase().Label(name).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(on))
+		bg := s.Palette.SurfaceHover.Alpha(unit(b.Hovered()))
 		if on {
-			bg = t.Accent.Alpha(0.1)
+			bg = s.Palette.Accent.Alpha(0.1)
 		}
 		b.Background(b.AnimateColor(fmt.Sprint("bg.", i), bg, ui.Snappy)).Children(func() {
-			dot := t.TextMuted
+			dot := s.Palette.TextMuted
 			if live {
-				dot = t.Success
+				dot = s.Palette.Success
 			}
-			ui.Box(c).Size(t.Space(2), t.Space(2)).Shrink(0).Radius(999).Background(dot)
-			ui.Text(c, name).Grow(1).SingleLine()
+			ui.Box().Size(t.Space(2), t.Space(2)).Style(s.NoShrink(true), s.Radius(999), s.Background(dot))
+			ui.Text(name).Style(s.Grow(1), s.SingleLine(true))
 		})
 		if !live {
-			b.Opacity(0.55)
+			b.Style(ui.LiveOpacity(0.55))
 		}
 		if b.Clicked() && !on {
 			*chosen = i
@@ -68,6 +72,7 @@ func Members(c *ui.Context, label string, online, offline []string, chosen *int,
 		if len(online) > 0 {
 			head(o.Online, len(online))
 			for _, n := range online {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key("on." + n)
 				row(i, n, true)
 				i++

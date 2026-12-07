@@ -25,14 +25,14 @@ func TestDensityFactorOrder(t *testing.T) {
 func TestDensityScalesHeight(t *testing.T) {
 	defer Use(Default())
 	tester := func(fn func(c *ui.Context)) {
-		ui.NewTesterWith(func(c *ui.Context) { fn(c); ui.Box(c) }, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)}).Frame()
+		ui.NewTesterWith(func() { fn(); ui.Box() }, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)}).Frame()
 	}
 	var md, compact float32
-	tester(func(c *ui.Context) { md = Height(c, ShapeButton, SizeMD) })
+	tester(func() { md = Height(ShapeButton, SizeMD) })
 	if err := Use(Language{Metrics: MetricTokens{Density: DensityCompact}}); err != nil {
 		t.Fatal(err)
 	}
-	tester(func(c *ui.Context) { compact = Height(c, ShapeButton, SizeMD) })
+	tester(func() { compact = Height(ShapeButton, SizeMD) })
 	if compact >= md {
 		t.Fatalf("紧凑高度 %v 应小于默认 %v", compact, md)
 	}
@@ -47,31 +47,33 @@ func TestDensitySpacingIdempotent(t *testing.T) {
 	if err := Use(Language{Metrics: MetricTokens{Density: DensityCompact}}); err != nil {
 		t.Fatal(err)
 	}
-	ui.NewTesterWith(func(c *ui.Context) {
+	ui.NewTesterWith(func() {
+		c := ui.Current()
 		base := *c.Theme()
 		base.Spacing = 123
 		c.SetTheme(&base)
-		once := For(c, Options{})
+		once := For(Options{})
 		if once.Spacing == 123 || once.Spacing <= 0 {
 			t.Errorf("启用密度后 Spacing 应从脏值 123 被重算，得到 %v", once.Spacing)
 		}
 		c.SetTheme(once)
-		if again := For(c, Options{}); again.Spacing != once.Spacing {
+		if again := For(Options{}); again.Spacing != once.Spacing {
 			t.Errorf("二次 For 让 Spacing 累加了：%v vs %v", again.Spacing, once.Spacing)
 		}
-		ui.Box(c)
+		ui.Box()
 	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)}).Frame()
 }
 
 // 默认密度不改写 Spacing，保持系统值。
 func TestDensityDefaultLeavesSpacing(t *testing.T) {
 	defer Use(Default())
-	ui.NewTesterWith(func(c *ui.Context) {
+	ui.NewTesterWith(func() {
+		c := ui.Current()
 		before := c.Theme().Spacing
-		got := For(c, Options{})
+		got := For(Options{})
 		if got.Spacing != before {
 			t.Errorf("默认密度动了 Spacing：%v -> %v", before, got.Spacing)
 		}
-		ui.Box(c)
+		ui.Box()
 	}, 40, 40, ui.TesterOptions{Now: time.Unix(0, 0)}).Frame()
 }

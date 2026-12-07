@@ -5,36 +5,44 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // AnchorNav is section links that scroll to their sections below.
-func AnchorNav(c *ui.Context, label string, sections []string, section func(i int)) ui.Element {
+func AnchorNav(label string, sections []string, section func(i int)) ui.Element {
+	c := ui.Current()
 	if label == "" || len(sections) == 0 || section == nil {
 		panic(fmt.Sprintf("navigation: AnchorNav %q needs sections and a section builder", label))
 	}
 	t := c.Theme()
-	root := ui.Column(c).Gap(t.Space(2)).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Gap(t.Space(2))).Label(label)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 	st := ui.Local(root, "scroll", func() ui.ScrollState { return ui.ScrollState{} })
 	jump := -1
 	root.Children(func() {
-		ui.Row(c).Gap(t.Space(1)).FocusGroup(ui.Horizontal).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(style.Gap(t.Space(1))).FocusGroup(ui.Horizontal).Children(func() {
 			for i, s := range sections {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				b := kit.Press(ui.ButtonBase(c).Label(s).Padding(t.Space(1), t.Space(2)).Radius(999))
-				bg, fg := t.Surface.Alpha(0), t.TextMuted
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				b := kit.Press(ui.ButtonBase().Label(s).Style(style.Padding(t.Space(1), t.Space(2)), style.Radius(999)))
+				bg, fg := style.Palette.Surface.Alpha(0), style.Palette.TextMuted
 				if b.Hovered() {
-					bg, fg = t.Surface, t.Accent
+					bg, fg = style.Palette.Surface, style.Palette.Accent
 				}
 				b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
-					ui.Text(c, s).SingleLine()
+					ui.Text(s).Style(style.SingleLine(true))
 				})
 				if kit.Clicked(b, sound.Tap) {
 					jump = i
 				}
 			}
 		})
-		tops := sectioned(c, st, sections, section)
+		tops := sectioned(st, sections, section)
 		if jump >= 0 {
 			st.ScrollTo(0, min(tops()[jump], st.MaxY), ui.Smooth)
 			root.SetChanged()

@@ -9,8 +9,8 @@ import (
 
 func TestTimeInputDelegatesToTimePicker(t *testing.T) {
 	at := time.Date(2026, 3, 2, 9, 30, 0, 0, time.UTC)
-	tt := ui.NewTester(func(c *ui.Context) {
-		TimeInput(c, "Alarm", &at, TimeInputOptions{Step: 15})
+	tt := ui.NewTester(func() {
+		TimeInput("Alarm", &at, TimeInputOptions{Step: 15})
 	}, 400, 300)
 	tt.Key(0, ui.KeyTab)
 	tt.Key(0, ui.KeyDown)

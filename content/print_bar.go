@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,8 @@ import (
 type PrintBarOptions struct{ Print, Share, Copied string }
 
 // PrintBar offers print and copy-link actions; cue Tap.
-func PrintBar(c *ui.Context, link string, o PrintBarOptions) (root, print, share ui.Element) {
+func PrintBar(link string, o PrintBarOptions) (root, print, share ui.Element) {
+	c := ui.Current()
 	def(&o.Print, "Print")
 	def(&o.Share, "Copy link")
 	def(&o.Copied, "Link copied")
@@ -22,20 +24,27 @@ func PrintBar(c *ui.Context, link string, o PrintBarOptions) (root, print, share
 		panic(fmt.Sprintf("content: PrintBar %q needs a link", o.Share))
 	}
 	t := c.Theme()
-	root = ui.Row(c).Wrap().Gap(t.Space(2)).AlignItems(ui.Center).Role(ui.RoleToolbar)
-	kit.Arrive(root, ui.Pose{Y: t.Space(1), Fade: 1}, 0)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = ui.Row().Style(s.Wrap(true), s.Gap(t.Space(2)), s.Align(s.Center)).Role(ui.RoleToolbar)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	pill := func(label string) ui.Element {
-		b := kit.Press(ui.ButtonBase(c).Label(label).Padding(t.Space(1.5), t.Space(3)).Radius(999))
-		b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy)).Border(1, t.Border)
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		b := kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999)))
+		b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy)).Border(1, s.Palette.Border)
 		return b
 	}
 	root.Children(func() {
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("print")
 		print = pill(o.Print)
 		print.Children(func() {
-			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				glyph(c, "printer", 14)
-				ui.Text(c, o.Print).FontSize(t.Rem(0.8)).Bold().Shrink(0).MaxWidth(t.Space(36)).SingleLine()
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+				glyph("printer", 14)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .MaxWidth(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(o.Print).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true))
 			})
 		})
 		if print.Clicked() {
@@ -44,6 +53,7 @@ func PrintBar(c *ui.Context, link string, o PrintBarOptions) (root, print, share
 		}
 		c.Key("share")
 		share = pill(o.Share)
+		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		until := ui.Local(share, "until", func() time.Time { return time.Time{} })
 		held := ui.Local(share, "held", func() string { return "" })
 		if share.Clicked() {
@@ -54,16 +64,21 @@ func PrintBar(c *ui.Context, link string, o PrintBarOptions) (root, print, share
 		}
 		copied := c.Now().Before(*until) && *held == link
 		if copied {
+			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
+			// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md
 			c.After(until.Sub(c.Now()))
 		}
 		share.Children(func() {
-			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				shown, mark, ink := o.Share, "link", t.Text
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+				shown, mark, ink := o.Share, "link", s.Palette.Text
 				if copied {
-					shown, mark, ink = o.Copied, "check", t.Success
+					shown, mark, ink = o.Copied, "check", s.Palette.Success
 				}
-				glyph(c, mark, 14).TextColor(ink).ContentTransition(ui.ContentTransition{})
-				ui.Text(c, shown).FontSize(t.Rem(0.8)).Bold().TextColor(ink).Shrink(0).MaxWidth(t.Space(36)).SingleLine().
+				glyph(mark, 14).Style(s.TextColor(ink)).ContentTransition(ui.ContentTransition{})
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .MaxWidth(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Text(shown).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true), s.MaxWidth(t.Space(36)), s.SingleLine(true)).
 					ContentTransition(ui.ContentTransition{})
 			})
 		})

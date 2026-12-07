@@ -6,6 +6,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -24,7 +25,8 @@ type LoginBoxOptions struct {
 }
 
 // LoginBox takes email, password and remember on a card.
-func LoginBox(c *ui.Context, value *Login, o LoginBoxOptions) (root, submit ui.Element) {
+func LoginBox(value *Login, o LoginBoxOptions) (root, submit ui.Element) {
+	c := ui.Current()
 	if value == nil {
 		panic("form: LoginBox needs a value")
 	}
@@ -33,7 +35,9 @@ func LoginBox(c *ui.Context, value *Login, o LoginBoxOptions) (root, submit ui.E
 	def(&o.Remember, "Remember me")
 	def(&o.Submit, "Sign in")
 	t := c.Theme()
-	root = kit.Arrive(kit.Card(c).FillWidth().Gap(t.Space(4)).Padding(theme.InsetSection.Pad(c)), ui.Pose{Y: t.Space(3), Fade: 1}, 0)
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	root = kit.Arrive(kit.Card().FillWidth().Gap(t.Space(4)).Padding(theme.InsetSection.Pad()), s.Transform{Y: t.Space(3)}, 0)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	shown := ui.Local(root, "error", func() string { return o.Error })
 	if o.Error != *shown {
 		if *shown = o.Error; o.Error != "" {
@@ -42,16 +46,18 @@ func LoginBox(c *ui.Context, value *Login, o LoginBoxOptions) (root, submit ui.E
 		}
 	}
 	root.Children(func() {
-		FieldGroup(c, o.Email, FieldGroupOptions{}, func() {
-			edited(root, ui.TextInput(c, &value.Email).FillWidth())
+		FieldGroup(o.Email, FieldGroupOptions{}, func() {
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep value.Email in a *ui.Signal and pass it
+			edited(root, ui.TextInput(&value.Email).Style(s.Width(s.Fill)))
 		})
-		FieldGroup(c, o.Password, FieldGroupOptions{}, func() {
-			edited(root, ui.TextInput(c, &value.Password).Password().FillWidth())
+		FieldGroup(o.Password, FieldGroupOptions{}, func() {
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep value.Password in a *ui.Signal and pass it
+			edited(root, ui.TextInput(&value.Password).Password(true).Style(s.Width(s.Fill)))
 		})
-		edited(root, choice.Check(c, o.Remember, &value.Remember))
-		feedback.FieldError(c, o.Error)
+		edited(root, choice.Check(o.Remember, &value.Remember))
+		feedback.FieldError(o.Error)
 		ok := emailPattern.MatchString(value.Email) && value.Password != ""
-		submit = primary(c, o.Submit).FillWidth().Disabled(!ok)
+		submit = primary(o.Submit).Style(s.Width(s.Fill)).Disabled(!ok)
 	})
 	if kit.Clicked(submit, sound.Tap) {
 		kit.Log("LoginBox", "submit", "remember", value.Remember)

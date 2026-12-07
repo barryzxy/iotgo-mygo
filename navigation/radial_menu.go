@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -41,7 +42,8 @@ func clampf(v, lo, hi float32) float32 {
 // RadialMenu tucks tools behind one round button. Pressing the button turns
 // the plus into a cross and deals the tools out in a half circle; picking
 // one tool marks it and folds the fan away.
-func RadialMenu(c *ui.Context, items []NavItem, o RadialMenuOptions) ui.Element {
+func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
+	c := ui.Current()
 	if len(items) < 2 || len(items) > 6 {
 		panic(fmt.Sprintf("navigation: RadialMenu wants 2 to 6 tools, got %d", len(items)))
 	}
@@ -59,10 +61,11 @@ func RadialMenu(c *ui.Context, items []NavItem, o RadialMenuOptions) ui.Element 
 		o.Radius = 68
 	}
 	o.Radius = clampf(o.Radius, 44, 104)
-	t := c.Theme()
+
 	still := c.Preferences().ReduceMotion
 	size := 2*o.Radius + radialMenuTool
-	holder := ui.Box(c).Size(size, size).Role(ui.RoleGroup).Label("Tool fan")
+	holder := ui.Box().Size(size, size).Role(ui.RoleGroup).Label("Tool fan")
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	st := ui.Local(holder, "radial_menu", func() radialMenuState { return radialMenuState{selected: -1} })
 	since := c.Now().Sub(st.toggled)
 	cx, cy := size/2, size/2
@@ -85,8 +88,10 @@ func RadialMenu(c *ui.Context, items []NavItem, o RadialMenuOptions) ui.Element 
 			k := float32(target)
 			if !still {
 				if since < wait+o.Stagger {
+					// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
 					c.AnimationFrame()
 				}
+				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.Spring) or animate the element's style with ui.Animate(…)
 				k = holder.Spring(fmt.Sprintf("crychic.radial.out/%d", i), target,
 					ui.SpringOptions{Duration: 420 * time.Millisecond, Bounce: 0.3})
 			}
@@ -97,22 +102,22 @@ func RadialMenu(c *ui.Context, items []NavItem, o RadialMenuOptions) ui.Element 
 			a := math.Pi * (1 - float64(i)/float64(n-1))
 			x := cx + float32(math.Cos(a))*o.Radius*k
 			y := cy - float32(math.Sin(a))*o.Radius*k
-			bg, fg := t.Surface, t.Text
+			bg, fg := style.Palette.Surface, style.Palette.Text
 			if i == st.selected {
-				bg, fg = t.Text, t.Surface
+				bg, fg = style.Palette.Text, style.Palette.Surface
 			}
 			// A tool is a round button so it takes focus and clicks.
-			tool := kit.Press(ui.ButtonBase(c.Key(i)).Label(items[i].Label).Tooltip(items[i].Label))
+			tool := kit.Press(ui.ButtonBase().Key(i).Label(items[i].Label).Tooltip(items[i].Label))
 			hover := unit(tool.Hovered())
 			if !still {
 				hover = tool.Spring("crychic.radial.hover", unit(tool.Hovered()), ui.SpringOptions{Duration: 160 * time.Millisecond, Bounce: 0.3})
 			}
 			s := clampf(k, 0, 1.2) * (1 + 0.08*hover)
 			tool.Absolute().Left(x-radialMenuTool/2).Top(y-radialMenuTool/2).Size(radialMenuTool, radialMenuTool).
-				Radius(radialMenuTool/2).Background(bg).Center().Scale(s, s).Opacity(clampf(k*1.4, 0, 1)).
+				Radius(radialMenuTool/2).Background(bg).Center().Scale(s, s).Style(ui.LiveOpacity(clampf(k*1.4, 0, 1))).
 				Shadow(0, 4, 12, 0, kit.Shade(0.06))
 			tool.Children(func() {
-				ui.Icon(c, icon.Must(items[i].Icon)).Size(18, 18).TextColor(fg)
+				ui.Icon(icon.Must(items[i].Icon)).Size(18, 18).Style(style.TextColor(fg))
 			})
 			if kit.Clicked(tool, sound.Tap) {
 				st.selected, st.open, st.toggled = i, false, c.Now()
@@ -124,9 +129,11 @@ func RadialMenu(c *ui.Context, items []NavItem, o RadialMenuOptions) ui.Element 
 			}
 		}
 
-		btn := kit.Press(ui.ButtonBase(c.Key("button")).Label("Tool fan").Tooltip("Tool fan").
-			Absolute().Left(cx-radialMenuButton/2).Top(cy-radialMenuButton/2).
-			Size(radialMenuButton, radialMenuButton).Radius(radialMenuButton / 2).Background(t.Surface).Center())
+		// TODO(mygo 1.0): .Left(cx - radialMenuButton/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Top(cy - radialMenuButton/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		btn := kit.Press(ui.ButtonBase().Key("button").Label("Tool fan").Tooltip("Tool fan").
+			Style(style.Position(style.Absolute), style.Left(cx-radialMenuButton/2), style.Top(cy-radialMenuButton/2), style.Radius(radialMenuButton/2), style.Background(style.Palette.
+				Surface), style.Align(style.Center), style.Justify(style.Center)).Size(radialMenuButton, radialMenuButton))
 		if kit.Clicked(btn, sound.Toggle) {
 			st.open, st.toggled = !st.open, c.Now()
 			holder.SetChanged()
@@ -138,7 +145,8 @@ func RadialMenu(c *ui.Context, items []NavItem, o RadialMenuOptions) ui.Element 
 			press = btn.Spring("crychic.radial.press", unit(btn.Pressed()), ui.SpringOptions{Duration: 140 * time.Millisecond})
 		}
 		btn.Scale(1-0.06*press, 1-0.06*press).Children(func() {
-			ui.Icon(c, icon.Must("plus")).Size(20, 20).TextColor(t.Text).Rotate(45 * turn)
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+			ui.Icon(icon.Must("plus")).Size(20, 20).Style(style.TextColor(style.Palette.Text)).Rotate(45 * turn)
 		})
 	})
 	return holder

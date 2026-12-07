@@ -3,6 +3,7 @@ package form
 import (
 	"github.com/barryzxy/iotgo-mygo/input"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,7 +15,8 @@ type QuestionBlockOptions struct {
 }
 
 // QuestionBlock asks a prompt with a hint and counted answer.
-func QuestionBlock(c *ui.Context, prompt string, answer *string, o QuestionBlockOptions) ui.Element {
+func QuestionBlock(prompt string, answer *string, o QuestionBlockOptions) ui.Element {
+	c := ui.Current()
 	if prompt == "" || answer == nil || o.Max < 0 {
 		panic("form: QuestionBlock needs a prompt, an answer and a limit of 0 or more")
 	}
@@ -22,11 +24,13 @@ func QuestionBlock(c *ui.Context, prompt string, answer *string, o QuestionBlock
 		o.Max = 280
 	}
 	t := c.Theme()
-	root := kit.Arrive(ui.Column(c).FillWidth().Gap(t.Space(1)), ui.Pose{Y: t.Space(2), Fade: 1}, 0)
+	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	root := kit.Arrive(ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))), s.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
-		edited(root, input.CountedField(c, prompt, answer, input.CountedFieldOptions{Placeholder: o.Placeholder, Max: o.Max}))
+		edited(root, input.CountedField(prompt, answer, input.CountedFieldOptions{Placeholder: o.Placeholder, Max: o.Max}))
 		if o.Hint != "" {
-			kit.Muted(c, o.Hint).FontSize(t.Rem(0.85))
+			kit.Muted(o.Hint).FontSize(t.Rem(0.85))
 		}
 	})
 }

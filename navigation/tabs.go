@@ -3,6 +3,7 @@ package navigation
 import (
 	"fmt"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -88,23 +89,28 @@ func tabItems(names []string) []TabItem {
 }
 
 // underlined styles one tab; extra, if set, follows the name.
-func underlined(c *ui.Context, tab ui.Element, name string, on bool, id uint64, extra func()) ui.Element {
+func underlined(tab ui.Element, name string, on bool, id uint64, extra func()) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	fg := t.TextMuted
+	fg := s.Palette.TextMuted
 	if on || tab.Hovered() {
-		fg = t.Text
+		fg = s.Palette.Text
 	}
 	return tab.Padding(t.Space(2), t.Space(3), 0, t.Space(3)).TextColor(tab.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
-		ui.Column(c).Gap(t.Space(1.5)).AlignItems(ui.Stretch).Children(func() {
-			ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, name).SingleLine()
+		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Gap(t.Space(1.5)), s.Align(s.Stretch)).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+				ui.Text(name).Style(s.SingleLine(true))
 				if extra != nil {
 					extra()
 				}
 			})
-			line := ui.Box(c).Height(2).Radius(999)
+			line := ui.Box().Style(s.Height(2), s.Radius(999))
 			if on {
-				line.Background(t.Accent).Transition(glide(id))
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				line.Background(s.Palette.Accent).Transition(glide(id))
 			}
 		})
 	})

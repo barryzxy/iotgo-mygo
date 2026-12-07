@@ -2,6 +2,7 @@ package motion
 
 import (
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -24,7 +25,8 @@ type MorphingDialogOptions struct {
 // card, the body renders the expanded detail. The open pointer is host-owned;
 // tapping the card sets it and the close glyph clears it. A reduce-motion
 // host shows the modal flat instead of morphing.
-func MorphingDialog(c *ui.Context, open *bool, triggerCard func(), body func(), o MorphingDialogOptions) ui.Element {
+func MorphingDialog(open *bool, triggerCard func(), body func(), o MorphingDialogOptions) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
 	if o.ModalWidth <= 0 {
 		o.ModalWidth = 440
@@ -33,19 +35,25 @@ func MorphingDialog(c *ui.Context, open *bool, triggerCard func(), body func(), 
 		o.Radius = 12
 	}
 
-	trigger := ui.Box(c).Radius(o.Radius).
-		Background(t.Surface).Border(1, t.Border).Clip().Cursor(ui.CursorPointer)
+	// TODO(mygo 1.0): .Radius(o.Radius) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	trigger := ui.Box().Style(s.Radius(o.Radius), s.Background(s.Palette.
+		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border), s.Overflow(s.Clip), s.Cursor(s.CursorPointer))
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if trigger.Hovered() {
-		trigger.Background(t.SurfaceHover)
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		trigger.Background(s.Palette.SurfaceHover)
 	}
 	// DialogBase reads and writes the open pointer, so always hand it a valid
 	// one: a nil host falls back to internal state kept on the trigger.
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	state := ui.Local(trigger, "crychic.mdlg.open", func() bool { return false })
 	if open != nil {
 		*state = *open
 	}
 	if *state {
-		trigger.Opacity(0.35)
+		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
+		trigger.Style(ui.LiveOpacity(0.35))
 	}
 	trigger.Children(func() {
 		if triggerCard != nil {
@@ -53,11 +61,12 @@ func MorphingDialog(c *ui.Context, open *bool, triggerCard func(), body func(), 
 		}
 	})
 	// Only a card that was folded opens: re-tapping an open one does nothing.
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	if trigger.Clicked() && !*state {
 		*state = true
 	}
 
-	ui.DialogBase(c, state, func(backdrop, panel ui.Element) {
+	ui.DialogBase(state, func(backdrop, panel ui.Element) {
 		// Prime at zero so the first open frame scales up rather than popping.
 		st := ui.Local(panel, "crychic.mdlg.init", func() bool { return false })
 		if !*st {
@@ -65,34 +74,35 @@ func MorphingDialog(c *ui.Context, open *bool, triggerCard func(), body func(), 
 			panel.Jump("crychic.mdlg.p", 0)
 		}
 		p := float32(1)
-		if !still(c) {
+		if !still() {
 			p = clamp32(panel.Spring("crychic.mdlg.p", 1, ui.SpringOptions{
 				Stiffness: orFloat(o.Stiffness, 280),
 				Damping:   orFloat(o.Damping, 26),
 				Mass:      orFloat(o.Mass, 0.75),
 			}), 0, 1)
 		}
-		backdrop.Background(ui.RGB(9, 9, 11).Alpha(0.56 * p))
+		backdrop.Background(s.RGB(9, 9, 11).Alpha(0.56 * p))
 		panel.Width(o.ModalWidth).MaxWidthPercent(92).Radius(o.Radius+4).
-			Background(t.Surface).Border(1, t.Border).Clip().
+			Background(s.Palette.Surface).Border(1, s.Palette.Border).Clip().
 			Shadow(0, 24, 60, -12, shadowInk(t)).
-			Opacity(p).Scale(0.84+0.16*p, 0.84+0.16*p).
+			Style(ui.LiveOpacity(p)).Scale(0.84+0.16*p, 0.84+0.16*p).
 			Translate(0, (1-p)*22).
 			Children(func() {
-				ui.Box(c).WidthPercent(100).Children(func() {
+				ui.Box().Style(s.Width(s.Percent(100))).Children(func() {
 					if body != nil {
 						body()
 					}
-					closeBtn := ui.Box(c).Absolute().Top(12).Right(12).
-						Size(28, 28).Radius(999).Background(t.SurfaceHover).
-						Border(1, t.Border).Center().Cursor(ui.CursorPointer).
+					closeBtn := ui.Box().Style(s.Position(s.Absolute), s.Top(12), s.Right(12), s.Radius(999), s.Background(s.Palette.
+						SurfaceHover), s.BorderWidth(1), s.BorderColor(s.Palette.
+						Border), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer)).Size(28, 28).
 						Label("close")
 					closeBtn.Children(func() {
-						ui.Text(c, "×").FontSize(15).FontWeight(600).TextColor(t.Text).SingleLine()
+						ui.Text("×").Style(s.FontSize(15), s.FontWeight(600), s.TextColor(s.Palette.Text), s.SingleLine(true))
 					})
-					if closeBtn.Clicked() {
+					// TODO(mygo 1.0): this handler changes *state, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					closeBtn.OnClick(func() {
 						*state = false
-					}
+					})
 				})
 			})
 	})

@@ -10,7 +10,7 @@ import (
 
 func TestStorage(t *testing.T) {
 	parts := []StoragePart{{Name: "Images", Bytes: 40}, {Name: "Code", Bytes: 10}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { Storage(c, "Storage", parts, 100, StorageOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { Storage("Storage", parts, 100, StorageOptions{}) }), 500, 300)
 	settles(t, tt)
 	if !tt.HasText("50 B") || !tt.HasText("of") || !tt.HasText("Images") || !tt.HasText("Free") || !tt.HasText("50%") {
 		t.Errorf("texts %q", tt.Texts())
@@ -19,19 +19,19 @@ func TestStorage(t *testing.T) {
 
 func TestSyncRow(t *testing.T) {
 	item := sampleFiles()[0]
-	tt := ui.NewTester(padded(func(c *ui.Context) { SyncRow(c, item, Syncing, SyncRowOptions{}) }), 500, 150)
+	tt := ui.NewTester(padded(func() { SyncRow(item, Syncing, SyncRowOptions{}) }), 500, 150)
 	tt.Frame()
 	if !tt.FramePending() || !tt.HasText("Syncing") {
 		t.Errorf("pending %v texts %q", tt.FramePending(), tt.Texts())
 	}
-	done := ui.NewTester(padded(func(c *ui.Context) { SyncRow(c, item, Synced, SyncRowOptions{}) }), 500, 150)
+	done := ui.NewTester(padded(func() { SyncRow(item, Synced, SyncRowOptions{}) }), 500, 150)
 	settles(t, done)
 }
 
 func TestDownloadRow(t *testing.T) {
 	opened := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		DownloadRow(c, sampleFiles()[0], 1, 20, &opened, DownloadRowOptions{})
+	tt := ui.NewTester(padded(func() {
+		DownloadRow(sampleFiles()[0], 1, 20, &opened, DownloadRowOptions{})
 	}), 500, 180)
 	settles(t, tt)
 	before := baseline()
@@ -45,8 +45,8 @@ func TestDownloadRow(t *testing.T) {
 func TestZipList(t *testing.T) {
 	opened := -1
 	entries := []ZipEntry{{Name: "a.txt", Size: 100, Compressed: 40}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		ZipList(c, "Archive", entries, &opened, ZipListOptions{})
+	tt := ui.NewTester(padded(func() {
+		ZipList("Archive", entries, &opened, ZipListOptions{})
 	}), 500, 180)
 	settles(t, tt)
 	before := baseline()
@@ -62,7 +62,7 @@ func TestImageFiles(t *testing.T) {
 	selected := -1
 	bitmap := ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 2, 2)))
 	images := []ImageFile{{Item: sampleFiles()[0], Image: bitmap}, {Item: sampleFiles()[1], Image: bitmap}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { ImageFiles(c, "Images", images, &selected) }), 500, 300)
+	tt := ui.NewTester(padded(func() { ImageFiles("Images", images, &selected) }), 500, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "a.go")
@@ -73,7 +73,7 @@ func TestImageFiles(t *testing.T) {
 }
 
 func TestCompress(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Compress(c, "Compress", 100, 50, CompressOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { Compress("Compress", 100, 50, CompressOptions{}) }), 500, 180)
 	settles(t, tt)
 	if !tt.HasText("50 B smaller") {
 		t.Errorf("texts %q", tt.Texts())
@@ -81,15 +81,15 @@ func TestCompress(t *testing.T) {
 }
 
 func TestCompressGrowth(t *testing.T) {
-	growth := ui.NewTester(padded(func(c *ui.Context) { Compress(c, "Grow", 1, 9, CompressOptions{}) }), 500, 180)
+	growth := ui.NewTester(padded(func() { Compress("Grow", 1, 9, CompressOptions{}) }), 500, 180)
 	settles(t, growth)
-	empty := ui.NewTester(padded(func(c *ui.Context) { Compress(c, "Empty", 0, 0, CompressOptions{}) }), 500, 180)
+	empty := ui.NewTester(padded(func() { Compress("Empty", 0, 0, CompressOptions{}) }), 500, 180)
 	settles(t, empty)
 }
 
 func TestCompressCopy(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Compress(c, "Grow", 1, 9, CompressOptions{Larger: "%s more"})
+	tt := ui.NewTester(padded(func() {
+		Compress("Grow", 1, 9, CompressOptions{Larger: "%s more"})
 	}), 500, 180)
 	if !tt.HasText("8 B more") {
 		t.Errorf("custom copy %q", tt.Texts())
@@ -99,8 +99,8 @@ func TestCompressCopy(t *testing.T) {
 func TestFileSearch(t *testing.T) {
 	query, kind := "", ""
 	selected := -1
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		FileSearch(c, "Search", sampleFiles(), &query, &kind, &selected, FileSearchOptions{})
+	tt := ui.NewTester(padded(func() {
+		FileSearch("Search", sampleFiles(), &query, &kind, &selected, FileSearchOptions{})
 	}), 500, 300)
 	settles(t, tt)
 	before := baseline()
@@ -118,8 +118,9 @@ func TestFileSearch(t *testing.T) {
 func TestFileSearchNoopFilter(t *testing.T) {
 	query, kind := "", ""
 	selected, changed := -1, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if FileSearch(c, "Search", sampleFiles(), &query, &kind, &selected, FileSearchOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if FileSearch("Search", sampleFiles(), &query, &kind, &selected, FileSearchOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -135,7 +136,7 @@ func TestFileSearchNoopFilter(t *testing.T) {
 func TestColumnBrowser(t *testing.T) {
 	selected := []int{0, 0}
 	columns := [][]string{{"home", "docs"}, {"old"}}
-	tt := ui.NewTester(padded(func(c *ui.Context) { ColumnBrowser(c, "Browse", columns, &selected) }), 500, 250)
+	tt := ui.NewTester(padded(func() { ColumnBrowser("Browse", columns, &selected) }), 500, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "docs")
@@ -147,8 +148,8 @@ func TestColumnBrowser(t *testing.T) {
 
 func TestFileCrumbs(t *testing.T) {
 	at := 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		FileCrumbs(c, "Path", []string{"home", "docs"}, &at, FileCrumbsOptions{})
+	tt := ui.NewTester(padded(func() {
+		FileCrumbs("Path", []string{"home", "docs"}, &at, FileCrumbsOptions{})
 	}), 500, 180)
 	settles(t, tt)
 	before := baseline()
@@ -165,8 +166,8 @@ func TestFileCrumbs(t *testing.T) {
 
 func TestQuotaWarning(t *testing.T) {
 	upgraded := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		QuotaWarning(c, 90, 100, &upgraded, QuotaWarningOptions{})
+	tt := ui.NewTester(padded(func() {
+		QuotaWarning(90, 100, &upgraded, QuotaWarningOptions{})
 	}), 500, 200)
 	settles(t, tt)
 	click(t, tt, "Upgrade")
@@ -184,8 +185,8 @@ func TestQuotaWarning(t *testing.T) {
 
 func TestStarred(t *testing.T) {
 	starred := []bool{false, false}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Starred(c, "Starred", sampleFiles(), &starred, StarredOptions{})
+	tt := ui.NewTester(padded(func() {
+		Starred("Starred", sampleFiles(), &starred, StarredOptions{})
 	}), 500, 220)
 	settles(t, tt)
 	before := baseline()
@@ -199,7 +200,7 @@ func TestStarred(t *testing.T) {
 func TestConflict(t *testing.T) {
 	choice := ConflictNone
 	mine, theirs := sampleFiles()[0], sampleFiles()[1]
-	tt := ui.NewTester(padded(func(c *ui.Context) { Conflict(c, "Conflict", mine, theirs, &choice, ConflictOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { Conflict("Conflict", mine, theirs, &choice, ConflictOptions{}) }), 500, 300)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Keep both")
@@ -211,7 +212,7 @@ func TestConflict(t *testing.T) {
 
 func TestSelectBar(t *testing.T) {
 	action := SelectNone
-	tt := ui.NewTester(padded(func(c *ui.Context) { SelectBar(c, 3, &action, SelectBarOptions{}) }), 500, 180)
+	tt := ui.NewTester(padded(func() { SelectBar(3, &action, SelectBarOptions{}) }), 500, 180)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Delete")
@@ -223,8 +224,8 @@ func TestSelectBar(t *testing.T) {
 
 func TestFileTags(t *testing.T) {
 	selected := []bool{false, false}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		FileTags(c, "Tags", []string{"work", "urgent"}, &selected)
+	tt := ui.NewTester(padded(func() {
+		FileTags("Tags", []string{"work", "urgent"}, &selected)
 	}), 500, 180)
 	settles(t, tt)
 	before := baseline()
@@ -237,8 +238,8 @@ func TestFileTags(t *testing.T) {
 
 func TestUploadButtonRow(t *testing.T) {
 	action := UploadNone
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		UploadButtonRow(c, &action, UploadButtonRowOptions{})
+	tt := ui.NewTester(padded(func() {
+		UploadButtonRow(&action, UploadButtonRowOptions{})
 	}), 500, 180)
 	settles(t, tt)
 	before := baseline()
@@ -260,8 +261,8 @@ func TestUploadButtonRow(t *testing.T) {
 func TestFileTypeFilter(t *testing.T) {
 	selected := -1
 	types := []TypeCount{{Kind: "Text", Sample: "a.txt", Count: 2}, {Kind: "Go", Sample: "a.go", Count: 1}}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		FileTypeFilter(c, "Types", types, &selected)
+	tt := ui.NewTester(padded(func() {
+		FileTypeFilter("Types", types, &selected)
 	}), 500, 180)
 	settles(t, tt)
 	before := baseline()
@@ -274,8 +275,8 @@ func TestFileTypeFilter(t *testing.T) {
 
 func TestThumbsCopy(t *testing.T) {
 	zoom, selected := 1.0, -1
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Thumbs(c, "Thumbs", sampleFiles(), &zoom, &selected, ThumbsOptions{Zoom: "Magnification"})
+	tt := ui.NewTester(padded(func() {
+		Thumbs("Thumbs", sampleFiles(), &zoom, &selected, ThumbsOptions{Zoom: "Magnification"})
 	}), 500, 350)
 	if !tt.HasText("Magnification") {
 		t.Errorf("custom zoom %q", tt.Texts())
@@ -284,8 +285,8 @@ func TestThumbsCopy(t *testing.T) {
 
 func TestThumbs(t *testing.T) {
 	zoom, selected := 1.0, -1
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Thumbs(c, "Thumbs", sampleFiles(), &zoom, &selected, ThumbsOptions{})
+	tt := ui.NewTester(padded(func() {
+		Thumbs("Thumbs", sampleFiles(), &zoom, &selected, ThumbsOptions{})
 	}), 500, 350)
 	settles(t, tt)
 	before := baseline()

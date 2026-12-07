@@ -7,6 +7,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type CSVPreviewOptions struct {
 }
 
 // CSVPreview tables CSV text; a switch sets the header.
-func CSVPreview(c *ui.Context, label, text string, header *bool, o CSVPreviewOptions) ui.Element {
+func CSVPreview(label, text string, header *bool, o CSVPreviewOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || header == nil {
 		panic("data: CSVPreview needs a label and a header switch")
 	}
@@ -27,25 +29,29 @@ func CSVPreview(c *ui.Context, label, text string, header *bool, o CSVPreviewOpt
 	def(&o.Column, "Column %d")
 	def(&o.Empty, "No rows")
 	t := c.Theme()
-	root := ui.Column(c).FillWidth().Gap(t.Space(3)).Role(ui.RoleGroup).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Role(ui.RoleGroup).Label(label)
 	recs, err := csv.NewReader(strings.NewReader(text)).ReadAll()
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	last := ui.Local(root, "text", func() string { return "" })
 	if text != *last {
 		*last = text
 		kit.Log("CSVPreview", "parsed", "rows", len(recs), "failed", err != nil)
 	}
+	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 	fade := ui.ElementTransition{Animation: &ui.Snappy, Enter: &ui.Motion{}, Exit: &ui.Motion{}}
 	return root.Children(func() {
-		if choice.Switch(c, o.Header, header).Changed() {
+		if choice.Switch(o.Header, header).Changed() {
 			root.SetChanged()
 			kit.Log("CSVPreview", "header", "on", *header)
 		}
 		switch {
 		case err != nil:
-			ui.Text(c, err.Error()).TextColor(t.Danger)
+			ui.Text(err.Error()).Style(s.TextColor(s.Palette.Danger))
 			return
 		case len(recs) == 0:
-			kit.Muted(c, o.Empty)
+			kit.Muted(o.Empty)
 			return
 		}
 		var cols []Column
@@ -59,13 +65,16 @@ func CSVPreview(c *ui.Context, label, text string, header *bool, o CSVPreviewOpt
 		if *header {
 			rows = recs[1:]
 		}
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(*header)
-		table := frame(c, label).Transition(fade)
+		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+		table := frame(label).Transition(fade)
+		// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
 		list := ui.Local(table, "list", func() ui.ListState { return ui.ListState{} })
 		table.Children(func() {
-			head(c, table, "CSVPreview", cols, nil, nil)
-			body(c, table, list, len(rows), o.Height, func(i int) {
-				line(c, hovered(c, false), cols, nil, func(col int) { ui.Text(c, rows[i][col]).SingleLine() })
+			head(table, "CSVPreview", cols, nil, nil)
+			body(table, list, len(rows), o.Height, func(i int) {
+				line(hovered(false), cols, nil, func(col int) { ui.Text(rows[i][col]).Style(s.SingleLine(true)) })
 			})
 		})
 	})

@@ -5,19 +5,20 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // ShareButton opens share targets with an open cue.
-func ShareButton(c *ui.Context, label string, targets []string, selected *int) ui.Element {
+func ShareButton(label string, targets []string, selected *int) ui.Element {
 	if len(targets) == 0 || selected == nil || *selected < -1 || *selected >= len(targets) {
 		panic("button: ShareButton needs targets and valid selection")
 	}
-	t := c.Theme()
-	root := textBase(c, label).Border(1, t.Border).Background(t.Surface)
+
+	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
 	root.Children(func() {
-		ui.Icon(c, icon.Must("share-2")).Size(theme.IconSizePx, theme.IconSizePx)
-		ui.Text(c, label).SingleLine()
+		ui.Icon(icon.Must("share-2")).Size(theme.IconSizePx, theme.IconSizePx)
+		ui.Text(label).Style(s.SingleLine(true))
 	})
 	root.Menu(func(m *ui.Menu) {
 		chosen := false

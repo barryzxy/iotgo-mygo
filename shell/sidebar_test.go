@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -74,11 +75,11 @@ func TestFrameRailKeepsSidebar(t *testing.T) {
 // content, and where there is no material it takes the theme's surface.
 func TestFrameMaterialKeepsTheSidebarApart(t *testing.T) {
 	for _, dark := range []bool{false, true} {
-		var surface ui.Color
-		var border ui.Color
+		var surface s.Color
+		var border s.Color
 		f, _ := fixture(SidebarOptions{
-			Side:    func(c *ui.Context) { surface = c.Theme().Surface; border = c.Theme().Border; ui.Spacer(c) },
-			Content: func(c *ui.Context) { ui.Spacer(c) },
+			Side:    func() { surface = s.Palette.Surface; border = s.Palette.Border; ui.Spacer() },
+			Content: func() { ui.Spacer() },
 		})
 		tt := ui.NewTester(f.view, 820, 600)
 		tt.SetDark(dark)
@@ -144,7 +145,7 @@ func TestFramePages(t *testing.T) {
 	f, w := fixture(SidebarOptions{})
 	tt := ui.NewTester(f.view, 820, 600)
 	before := w.invalidations
-	f.SetPage(func(c *ui.Context) { ui.Text(c, "Dashboard") })
+	f.SetPage(func() { ui.Text("Dashboard") })
 	tt.Frame()
 	still(tt)
 	if !has(tt, "Dashboard") || has(tt, "Navigation") || has(tt, "Document") {
@@ -168,15 +169,16 @@ func TestFrameThemeRunsEveryFrame(t *testing.T) {
 	installed, seen := 0, 0
 	base := theme.Base(false)
 	f, _ := fixture(SidebarOptions{
-		Theme: func(c *ui.Context) *ui.Theme {
+		Theme: func() *ui.Theme {
 			installed++
 			return base
 		},
-		Content: func(c *ui.Context) {
+		Content: func() {
+			c := ui.Current()
 			if c.Theme() == base {
 				seen++
 			}
-			ui.Text(c, "Document")
+			ui.Text("Document")
 		},
 	})
 	tt := ui.NewTester(f.view, 820, 600)
@@ -227,7 +229,7 @@ func TestFrameCaptionButtons(t *testing.T) {
 }
 
 func TestFramePlainWindowTitle(t *testing.T) {
-	f := WindowOptions{Title: "Settings", Content: func(c *ui.Context) { ui.Text(c, "Document") }}.frame()
+	f := WindowOptions{Title: "Settings", Content: func() { ui.Text("Document") }}.frame()
 	w := &fakeWindow{}
 	f.host = w
 	tt := ui.NewTester(f.view, 600, 400)
@@ -257,7 +259,7 @@ func TestFramePlainWindowTitle(t *testing.T) {
 func TestHeaderTitleSitsOnTheGutter(t *testing.T) {
 	f, _ := fixture(SidebarOptions{
 		ContentGutter: 40,
-		ContentTitle:  func(c *ui.Context) { ui.Text(c, "Greeting") },
+		ContentTitle:  func() { ui.Text("Greeting") },
 	})
 	tt := ui.NewTester(f.view, 1180, 780)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
@@ -273,14 +275,14 @@ func TestHeaderTitleSitsOnTheGutter(t *testing.T) {
 }
 
 func TestHeaderClearsNativeControls(t *testing.T) {
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Header(c) < 48 {
-			t.Errorf("header %v is below the floor", Header(c))
+	tt := ui.NewTester(func() {
+		if Header() < 48 {
+			t.Errorf("header %v is below the floor", Header())
 		}
-		if leadInset(c) < 8 {
-			t.Errorf("leading inset %v is below the floor", leadInset(c))
+		if leadInset() < 8 {
+			t.Errorf("leading inset %v is below the floor", leadInset())
 		}
-		ui.Text(c, "ok")
+		ui.Text("ok")
 	}, 300, 200)
 	if !tt.HasText("ok") {
 		t.Fatalf("texts %q", tt.Texts())

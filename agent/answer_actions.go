@@ -4,6 +4,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -13,7 +14,8 @@ type AnswerActionsOptions struct {
 }
 
 // AnswerActions are copy, retry, like and dislike.
-func AnswerActions(c *ui.Context, text string, vote *int, o AnswerActionsOptions) (root, copy, retry ui.Element) {
+func AnswerActions(text string, vote *int, o AnswerActionsOptions) (root, copy, retry ui.Element) {
+	c := ui.Current()
 	if text == "" || vote == nil || *vote < -1 || *vote > 1 {
 		panic("agent: AnswerActions needs text and a vote from -1 to 1")
 	}
@@ -22,13 +24,14 @@ func AnswerActions(c *ui.Context, text string, vote *int, o AnswerActionsOptions
 	def(&o.Like, "Like")
 	def(&o.Dislike, "Dislike")
 	t := c.Theme()
-	root = ui.Row(c).AlignSelf(ui.Start).Gap(t.Space(0.5)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(0.5))).Role(ui.RoleGroup)
 	var like, dislike ui.Element
 	root.Children(func() {
-		copy = button.CopyButton(c, o.Copy, text)
-		retry = round(c, o.Retry, "rotate-cw")
-		like = round(c, o.Like, "thumbs-up").Checked(*vote == 1)
-		dislike = round(c, o.Dislike, "thumbs-down").Checked(*vote == -1)
+		copy = button.CopyButton(o.Copy, text)
+		retry = round(o.Retry, "rotate-cw")
+		like = round(o.Like, "thumbs-up").Checked(*vote == 1)
+		dislike = round(o.Dislike, "thumbs-down").Checked(*vote == -1)
 	})
 	if retry.Clicked() {
 		root.SetChanged()
@@ -51,12 +54,12 @@ func AnswerActions(c *ui.Context, text string, vote *int, o AnswerActionsOptions
 	if dislike.Clicked() {
 		pick(-1, "dislike")
 	}
-	up, down := t.TextMuted, t.TextMuted
+	up, down := s.Palette.TextMuted, s.Palette.TextMuted
 	if *vote == 1 {
-		up = t.Accent
+		up = s.Palette.Accent
 	}
 	if *vote == -1 {
-		down = t.Accent
+		down = s.Palette.Accent
 	}
 	like.TextColor(like.AnimateColor("ink", up, ui.Snappy))
 	dislike.TextColor(dislike.AnimateColor("ink", down, ui.Snappy))

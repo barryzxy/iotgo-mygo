@@ -5,6 +5,7 @@ import (
 	"math"
 	"strings"
 
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	mc "github.com/egoist/mygo/ui/chart"
 )
@@ -13,7 +14,8 @@ import (
 type RadarOptions = PieOptions
 
 // Radar plots series on spokes; at picks a spoke.
-func Radar(c *ui.Context, label string, spokes []string, series []Series, at *int, o RadarOptions) ui.Element {
+func Radar(label string, spokes []string, series []Series, at *int, o RadarOptions) ui.Element {
+	c := ui.Current()
 	vals, names := table("Radar", label, spokes, series)
 	top := 0.0
 	for _, vs := range vals {
@@ -34,7 +36,8 @@ func Radar(c *ui.Context, label string, spokes []string, series []Series, at *in
 	n := len(spokes)
 	step := 2 * math.Pi / float64(n)
 	outer := size/2 - t.Space(8)
-	root := ui.Column(c).Gap(t.Space(3)).AlignItems(ui.Center)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(style.Gap(t.Space(3)), style.Align(style.Center))
 	return root.Children(func() {
 		shown := make([][]float64, len(vals))
 		for s, vs := range vals {
@@ -69,20 +72,20 @@ func Radar(c *ui.Context, label string, spokes []string, series []Series, at *in
 					return path.Close()
 				}
 				for _, k := range []float32{0.25, 0.5, 0.75, 1} {
-					p.StrokePath(ring(k), 1, t.Border)
+					p.StrokePath(ring(k), 1, style.Palette.Border)
 				}
 				for i := range n {
 					x, y := mc.Polar(cx, cy, outer, float64(i)*step)
 					var spoke ui.Path
-					ink := t.Border
+					ink := style.Palette.Border
 					if i == hot || i == *at {
-						ink = t.TextMuted
+						ink = style.Palette.TextMuted
 					}
 					p.StrokePath(spoke.MoveTo(cx, cy).LineTo(x, y), 1, ink)
 					fs := t.Rem(0.7)
-					w, h := p.MeasureText(0, ui.Span{Text: spokes[i], Size: fs})
+					w, h := p.MeasureText(0, ui.Span{Text: spokes[i], Style: style.FontSize(fs)})
 					lx, ly := mc.Polar(cx, cy, outer+t.Space(1)+w/2, float64(i)*step)
-					p.Text(lx-w/2, ly-h/2, spokes[i], fs, t.TextMuted)
+					p.Text(lx-w/2, ly-h/2, spokes[i], fs, style.Palette.TextMuted)
 				}
 				for s, vs := range shown {
 					var shape ui.Path
@@ -99,7 +102,7 @@ func Radar(c *ui.Context, label string, spokes []string, series []Series, at *in
 					p.StrokePath(&shape, 2, tone(t, s))
 				}
 			},
-		}.build(c, root, at, nil)
-		legend(c, names)
+		}.build(root, at, nil)
+		legend(names)
 	})
 }

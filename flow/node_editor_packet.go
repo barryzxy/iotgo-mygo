@@ -4,6 +4,7 @@ import (
 	"math"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -61,7 +62,7 @@ func pointAt(pts [][2]float32, t float64) (float32, float32) {
 }
 
 // packet draws a travelling dot, and a dim tail behind it, on one edge path.
-func (v view) packet(p *ui.Painter, pts [][2]float32, ink ui.Color, phase float64) {
+func (v view) packet(p *ui.Painter, pts [][2]float32, ink s.Color, phase float64) {
 	r := v.size(edPacketR)
 	if px, py := pointAt(pts, wrapPhase(phase-edPacketTrail)); px != 0 || py != 0 {
 		p.Fill(ui.Rect{X: px - r*0.6, Y: py - r*0.6, W: 1.2 * r, H: 1.2 * r}, ink.Alpha(0.4), 0.6*r)

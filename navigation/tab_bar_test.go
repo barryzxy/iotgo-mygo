@@ -38,8 +38,8 @@ func TestBarItems(t *testing.T) {
 // The bar reports switches, closes and adds.
 func TestTabBarEvents(t *testing.T) {
 	selected, picked, closed, added := 0, -1, -1, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		TabBar(c, &selected, []TabItem{{Label: "One"}, {Label: "Two"}, {Label: "Three"}}, TabBarOptions{
+	tt := ui.NewTester(func() {
+		TabBar(&selected, []TabItem{{Label: "One"}, {Label: "Two"}, {Label: "Three"}}, TabBarOptions{
 			Look: TabLookCard, Overflow: TabOverflowNone, Closable: true, Addable: true,
 			Changed: func(i int) { picked = i }, Closed: func(i int) { closed = i },
 			Added: func() { added++ },
@@ -62,8 +62,8 @@ func TestTabBarEvents(t *testing.T) {
 // A vetoed switch leaves *selected and reports nothing.
 func TestTabBarBeforeLeave(t *testing.T) {
 	selected, picked := 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		TabBar(c, &selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
+	tt := ui.NewTester(func() {
+		TabBar(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
 			Overflow: TabOverflowNone, BeforeLeave: func(from, to int) bool { return from == to },
 			Changed: func(int) { picked++ },
 		})
@@ -79,8 +79,8 @@ func TestTabBarBeforeLeave(t *testing.T) {
 // before it lands stays quiet, so a refusal is not dressed as a success.
 func TestTabBarSwitchCue(t *testing.T) {
 	selected := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		TabBar(c, &selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
+	tt := ui.NewTester(func() {
+		TabBar(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
 			Overflow: TabOverflowNone,
 		})
 	}, 400, 100)
@@ -93,8 +93,8 @@ func TestTabBarSwitchCue(t *testing.T) {
 	cues(t, before, sound.Select)
 
 	vetoed := 0
-	tt = ui.NewTester(func(c *ui.Context) {
-		TabBar(c, &vetoed, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
+	tt = ui.NewTester(func() {
+		TabBar(&vetoed, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
 			Overflow: TabOverflowNone, BeforeLeave: func(from, to int) bool { return from == to },
 		})
 	}, 400, 100)
@@ -111,8 +111,8 @@ func TestTabBarSwitchCue(t *testing.T) {
 // accessible tablist and the same changed root the named facades do.
 func TestTabBarNamesAndMarksItself(t *testing.T) {
 	selected, marks := 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		root, _ := TabBar(c, &selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
+	tt := ui.NewTester(func() {
+		root, _ := TabBar(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
 			Label: "Connection modes", Overflow: TabOverflowNone,
 		})
 		if root.Changed() {
@@ -143,8 +143,8 @@ func TestTabBarJustifyMaps(t *testing.T) {
 	spread := func(t *testing.T, j TabJustify) (left, middle, right float32) {
 		t.Helper()
 		selected := 0
-		tt := ui.NewTester(func(c *ui.Context) {
-			TabBar(c, &selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
+		tt := ui.NewTester(func() {
+			TabBar(&selected, []TabItem{{Label: "One"}, {Label: "Two"}}, TabBarOptions{
 				Justify: j, Overflow: TabOverflowNone,
 			})
 		}, 400, 80)

@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type Topic struct {
 type TrendingOptions struct{ Title, Posts string }
 
 // Trending ranks trending topics.
-func Trending(c *ui.Context, topics []Topic, o TrendingOptions) ui.Element {
+func Trending(topics []Topic, o TrendingOptions) ui.Element {
+	c := ui.Current()
 	if len(topics) == 0 {
 		panic("social: Trending needs topics")
 	}
@@ -32,30 +34,39 @@ func Trending(c *ui.Context, topics []Topic, o TrendingOptions) ui.Element {
 	def(&o.Title, "Trending")
 	def(&o.Posts, "%s posts")
 	t := c.Theme()
-	root := card(c).Role(ui.RoleList)
+	root := card().Role(ui.RoleList)
 	root.Children(func() {
-		kit.CardHead(c, "trending-up", o.Title, nil)
-		list := ui.Column(c).FillWidth().Padding(t.Space(1.5))
+		kit.CardHead("trending-up", o.Title, nil)
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1.5)))
 		list.Children(func() {
 			for i, topic := range topics {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(topic.Tag)
-				row := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(2)).Radius(t.Radius)
+				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())), ui.Snappy))
-				kit.Stagger(c, list, row, i).Children(func() {
-					rank := kit.Numeric(c, fmt.Sprint(i+1)).FontSize(t.Rem(1.05)).Bold().Width(t.Space(5)).Shrink(0)
-					rank.TextColor(t.TextMuted)
+				kit.Stagger(list, row, i).Children(func() {
+					rank := kit.Numeric(fmt.Sprint(i + 1)).FontSize(t.Rem(1.05)).Bold().Width(t.Space(5)).Shrink(0)
+					rank.TextColor(s.Palette.TextMuted)
 					if i < 3 {
-						rank.TextColor(t.Accent)
+						rank.TextColor(s.Palette.Accent)
 					}
-					ui.Column(c).Grow(1).MinWidth(0).Gap(t.Space(0.25)).Children(func() {
+					// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.25))).Children(func() {
 						if topic.Category != "" {
-							kit.Muted(c, topic.Category).FontSize(t.Rem(0.7)).FillWidth().MinWidth(0).SingleLine()
+							kit.Muted(topic.Category).FontSize(t.Rem(0.7)).FillWidth().MinWidth(0).SingleLine()
 						}
-						ui.Text(c, topic.Tag).FontSize(t.Rem(0.88)).Bold().FillWidth().MinWidth(0).SingleLine()
-						kit.Numeric(c, fmt.Sprintf(o.Posts, number(c, topic.Posts))).FontSize(t.Rem(0.72)).TextColor(t.TextMuted)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						ui.Text(topic.Tag).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
+						kit.Numeric(fmt.Sprintf(o.Posts, number(topic.Posts))).FontSize(t.Rem(0.72)).TextColor(s.Palette.TextMuted)
 					})
 					if i == 0 {
-						glyph(c, "flame", 16).TextColor(t.Danger)
+						glyph("flame", 16).Style(s.TextColor(s.Palette.Danger))
 					}
 				})
 			}

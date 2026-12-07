@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,8 @@ type SocialProofOptions struct {
 }
 
 // SocialProof is overlapping avatars and a loved-by count.
-func SocialProof(c *ui.Context, faces []Face, count int, o SocialProofOptions) ui.Element {
+func SocialProof(faces []Face, count int, o SocialProofOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Text, "Loved by %s studios")
 	if len(faces) == 0 || len(faces) > 8 || count < len(faces) || !(o.Rating >= 0 && o.Rating <= 5) || math.IsNaN(o.Rating) {
 		panic(fmt.Sprintf("marketing: SocialProof needs 1 to 8 faces, a count of at least %d and a rating of 0 to 5", len(faces)))
@@ -34,26 +36,34 @@ func SocialProof(c *ui.Context, faces []Face, count int, o SocialProofOptions) u
 	}
 	unique("SocialProof", names)
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Wrap().Gap(t.Space(3)).AlignItems(ui.Center).Justify(ui.Center).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)), s.Align(s.Center), s.Justify(s.Center)).Role(ui.RoleGroup)
 	root.Children(func() {
-		ui.Row(c).Shrink(0).AlignItems(ui.Center).Children(func() {
+		ui.Row().Style(s.NoShrink(true), s.Align(s.Center)).Children(func() {
 			for i, f := range faces {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(strconv.Quote(f.Name))
-				a := avatar(c, f.Name, f.Photo, 9).Border(t.Space(0.5), t.Background)
+				// TODO(mygo 1.0): .Border(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				a := avatar(f.Name, f.Photo, 9).Style(s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.Background))
 				if i > 0 {
+					// TODO(mygo 1.0): .MarginStart is an attribute now: put s.MarginStart(…) in the element's Style, given a signal or a function of the state
 					a.MarginStart(-t.Space(2.5))
 				}
-				kit.Arrive(a, ui.Pose{Scale: 0.5, Fade: 1}, time.Duration(i)*70*time.Millisecond)
+				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+				kit.Arrive(a, s.Transform{Scale: 0.5}, time.Duration(i)*70*time.Millisecond)
 			}
 		})
-		ui.Column(c).MinWidth(0).Gap(t.Space(0.5)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 			if o.Rating > 0 {
-				ui.Row(c).Gap(t.Space(1.5)).AlignItems(ui.Center).Children(func() {
-					rating(c, o.Rating, 14)
-					ui.Text(c, decimal(c, o.Rating, 1)).FontSize(t.Rem(0.8)).Bold().Shrink(0)
+				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
+					rating(o.Rating, 14)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					ui.Text(decimal(o.Rating, 1)).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			}
-			kit.Muted(c, fmt.Sprintf(o.Text, number(c, count))).FontSize(t.Rem(0.84)).Shrink(0).MaxWidth(t.Space(70)).Wrap().
+			kit.Muted(fmt.Sprintf(o.Text, number(count))).FontSize(t.Rem(0.84)).Shrink(0).MaxWidth(t.Space(70)).Wrap().
 				ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 	})
