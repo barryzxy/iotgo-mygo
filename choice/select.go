@@ -3,9 +3,10 @@ package choice
 import (
 	"cmp"
 
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"slices"
 	"strings"
+
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
