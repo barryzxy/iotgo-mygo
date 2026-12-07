@@ -13,35 +13,31 @@ import (
 var shine = []ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseInOut}}
 
 // UnlockToast is an achievement toast with a shine passing once.
-func UnlockToast(title, text string, open *bool) ui.Element {
+func UnlockToast(title, text string, open *ui.Signal[bool]) ui.Element {
 	c := ui.Current()
 	if title == "" || open == nil {
 		panic("feedback: UnlockToast needs a title and open state")
 	}
 	t := c.Theme()
+	announced := ui.NewSignal(false)
 	root := ui.Column().Style(s.Align(s.Start))
 	return root.Children(func() {
-		if !*open {
-			return
-		}
-		card := toastFace(ui.Row()).Style(s.Align(s.Center), s.Overflow(s.Clip)).Role(ui.RoleStatus).Label(title).Key("toast")
-		if once(card) {
-			sound.Play(sound.Success)
-			kit.Log("UnlockToast", "shown")
-		}
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-		// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-		kit.Arrive(card, s.Transform{Scale: 0.9}, 0).Transition(ui.ElementTransition{Exit: &ui.Motion{Scale: 0.95}})
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-		k := card.Keyframes("shine", shine, ui.KeyframeOptions{Delay: 200 * time.Millisecond})
-		card.DrawOver(kit.Inside(t.Radius+2, func(p *ui.Painter, r ui.Rect) {
-			if k <= 0 || k >= 1 {
-				return
+		ui.Show(open, func() {
+			card := toastFace(ui.Row()).Style(s.Align(s.Center), s.Overflow(s.Clip)).Role(ui.RoleStatus).Label(title).Key("toast")
+			if !announced.Get() {
+				announced.Set(true)
+				sound.Play(sound.Success)
+				kit.Log("UnlockToast", "shown")
 			}
-			w := r.W * 0.35
-			x := r.X - w + (r.W+w)*k
+			kit.Arrive(card, s.Transform{Scale: 0.9}, 0).Style(exitScale(0.95))
+			shineAnim := ui.Keyframes(shine, ui.KeyframeOptions{Delay: 200 * time.Millisecond})
+			card.DrawOver(kit.Inside(t.Radius+2, func(p *ui.Painter, r ui.Rect) {
+				k := shineAnim.Get()
+				if k <= 0 || k >= 1 {
+					return
+				}
+				w := r.W * 0.35
+				x := r.X - w + (r.W+w)*k
 			band := ui.LinearGradient{Angle: 90, Stops: []ui.GradientStop{{Color: s.Palette.Warning.Alpha(0), At: 0}, {Color: s.Palette.Warning.Alpha(0.25), At: 0.5}, {Color: s.Palette.Warning.Alpha(0), At: 1}}}
 			p.FillGradient(ui.Rect{X: x, Y: r.Y, W: w, H: r.H}, band, 0)
 		}))
@@ -56,6 +52,7 @@ func UnlockToast(title, text string, open *bool) ui.Element {
 					kit.Muted(text)
 				}
 			})
+		})
 		})
 	})
 }

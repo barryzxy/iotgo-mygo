@@ -31,10 +31,10 @@ func LiveDot(o LiveDotOptions) ui.Element {
 		ui.Box().Style(s.Width(d), s.Height(d)).Children(func() {
 			halo := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Bottom(0), s.Radius(999))
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-			k := halo.Loop("pulse", 1200*time.Millisecond, ui.EaseOut)
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			halo.Style(s.Background(s.Palette.Danger.Alpha(0.5*(1-k)))).Style(s.ScaleX(1+1.2*k), s.ScaleY(1+1.2*k))
+			pulse := ui.Loop(1200*time.Millisecond, ui.EaseOut)
+			halo.Style(s.Background(func() s.Color {
+				return s.Palette.Danger.Alpha(0.5 * (1 - pulse.Get()))
+			}), s.ScaleX(func() float32 { return 1 + 1.2*pulse.Get() }), s.ScaleY(func() float32 { return 1 + 1.2*pulse.Get() }))
 			ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Radius(999), s.Background(s.Palette.Danger))
 		})
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

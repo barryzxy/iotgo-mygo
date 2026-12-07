@@ -31,10 +31,13 @@ func ErrorState(message string, o ErrorStateOptions) (root, retry ui.Element) {
 	if o.Retry == "" {
 		o.Retry = "Retry"
 	}
+	announced := ui.NewSignal(false)
 	root, retry = state(icon.Must("circle-alert"), s.Palette.Danger, o.Title, message, o.Retry, false, func(i ui.Element) {
-		i.Style(s.Translate(i.Keyframes("shake", shake), 0))
+		anim := ui.Keyframes(shake)
+		i.Style(s.X(func() float32 { return anim.Get() }))
 	})
-	if once(root) {
+	if !announced.Get() {
+		announced.Set(true)
 		sound.Play(sound.Error)
 		kit.Log("ErrorState", "shown")
 	}

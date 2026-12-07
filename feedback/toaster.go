@@ -11,8 +11,8 @@ import (
 type ToasterOptions struct {
 	// Close names each close button; "Close" when empty.
 	Close string
-	// Placement is the window edge the stack hugs.
-	Placement ToastPlacement
+	// Placement is the window edge the stack hugs; nil is bottom right.
+	Placement func() ToastPlacement
 	// Inset clears a floating header the stack would sit under.
 	Inset float32
 }
@@ -27,10 +27,6 @@ const (
 	ToastLeft
 	ToastRight
 )
-
-// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-var toastMotion = ui.ElementTransition{Animation: &ui.Snappy, Exit: &ui.Motion{X: 40}}
 
 // toastTone reads a toast's Type as a tone.
 func toastTone(kind string) Tone {
@@ -53,74 +49,72 @@ func Toaster(o ToasterOptions) ui.Element {
 	if o.Close == "" {
 		o.Close = "Close"
 	}
-	if o.Placement == 0 {
-		o.Placement = ToastBottom | ToastRight
-	}
-	side, end := s.End, s.End
-	if o.Placement&ToastLeft != 0 {
-		side = s.Start
-	}
-	if o.Placement&ToastTop != 0 {
-		end = s.Start
+	place := o.Placement
+	if place == nil {
+		place = func() ToastPlacement { return ToastBottom | ToastRight }
 	}
 	t := c.Theme()
 	edge := t.Space(4)
-	pad := [4]float32{edge, edge, edge, edge}
-	if o.Placement&ToastTop != 0 {
-		pad[0] += o.Inset
-	} else {
-		pad[2] += o.Inset
-	}
-	return ui.ToastViewportBase(func(viewport ui.Element, toasts []ui.Toast) {
-		viewport.Style(s.Padding(pad[0], pad[1], pad[2], pad[3])).Style(s.Gap(t.Space(2))).Style(s.Align(side)).Style(s.Justify(end))
-		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		seen := ui.Local(viewport, "seen", func() map[uint64]bool { return map[uint64]bool{} })
-		for _, toast := range toasts {
-			tone := toastTone(toast.Type)
-			parts := ui.ToastBase(toast).Key(toast.ID)
-			if id := parts.Root.ID(); !(*seen)[id] {
-				(*seen)[id] = true
-				sound.Play(sound.Notify)
-				kit.Log("Toaster", "shown", "count", len(toasts))
+	seen := make(map[uint64]bool)
+	ui.ToastViewportBase(func(viewport ui.Element) {
+		ui.DynamicOn(place, func(pl ToastPlacement) {
+			side, end := s.End, s.End
+			if pl&ToastLeft != 0 {
+				side = s.Start
 			}
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-			kit.Arrive(toastFace(parts.Root), s.Transform{Y: t.Space(4)}, 0).Transition(toastMotion).Children(func() {
-				toastBody(tone, toast.Title, toast.Description)
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				keys := ui.Column().Style(s.Gap(t.Space(2)), s.Align(s.End))
-				// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
-				if keys.Shortcut(0, ui.KeyEscape) {
-					c.CloseToast(toast.ID)
-					sound.Play(sound.Close)
-					kit.Log("Toaster", "escaped")
-				}
-				keys.Children(func() {
-					kit.Click(cross(parts.CloseButton().Label(o.Close)), sound.Close, func() {
-						kit.Log("Toaster", "closed")
-					})
-					if toast.Action != "" {
-						// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						// TODO(mygo 1.0): .Radius(t.Radius) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						a := parts.ActionButton().Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-						bg := s.Palette.Surface
-						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						if a.Hovered() {
-							bg = s.Palette.SurfaceHover
-						}
-						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						a.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get))
-						kit.Press(a).Children(func() { ui.Text(toast.Action).Style(s.SingleLine(true)) })
-						kit.Click(a, sound.Tap, func() {
-							kit.Log("Toaster", "action")
-						})
-					}
-				})
-			})
+			if pl&ToastTop != 0 {
+				end = s.Start
+			}
+			pad := [4]float32{edge, edge, edge, edge}
+			if pl&ToastTop != 0 {
+				pad[0] += o.Inset
+			} else {
+				pad[2] += o.Inset
+			}
+			viewport.Style(s.Padding(pad[0], pad[1], pad[2], pad[3]), s.Gap(t.Space(2)), s.Align(side), s.Justify(end))
+		})
+	}, func(parts ui.ToastParts) {
+		tone := toastTone(parts.Type)
+		if id := parts.Root.ID(); !seen[id] {
+			seen[id] = true
+			sound.Play(sound.Notify)
+			kit.Log("Toaster", "shown")
 		}
+		parts.Root.OnKey(func(k ui.KeyEvent) bool {
+			if k.Key == ui.KeyEscape && k.Mods == 0 {
+				c.CloseToast(parts.ID)
+				sound.Play(sound.Close)
+				kit.Log("Toaster", "escaped")
+				return true
+			}
+			return false
+		})
+		kit.Arrive(toastFace(parts.Root), s.Transform{Y: t.Space(4)}, 0).Style(toastMotion).Children(func() {
+			toastBody(tone, parts.Title, parts.Description)
+			ui.Column().Style(s.Gap(t.Space(2)), s.Align(s.End)).Children(func() {
+				close := parts.CloseButton().Label(o.Close)
+				kit.Click(close, sound.Close, func() {
+					parts.Dismiss()
+					kit.Log("Toaster", "closed")
+				})
+				if parts.Action != "" {
+					a := ui.ButtonBase().Label(parts.Action).Style(
+						s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius),
+						s.BorderWidth(1), s.BorderColor(s.Palette.Border),
+						s.Background(s.Palette.Surface),
+						s.Hover(s.Background(s.Palette.SurfaceHover)),
+					)
+					kit.Press(a).Children(func() { ui.Text(parts.Action).Style(s.SingleLine(true)) })
+					kit.Click(a, sound.Tap, func() {
+						parts.Dismiss()
+						if parts.OnAction != nil {
+							parts.OnAction()
+						}
+						kit.Log("Toaster", "action")
+					})
+				}
+			})
+		})
 	})
+	return ui.Box()
 }

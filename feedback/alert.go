@@ -54,6 +54,5 @@ func alertBox(tone Tone, title, body string, end func()) ui.Element {
 
 // Alert is a tinted message box that slides in.
 func Alert(tone Tone, title, body string) ui.Element {
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(alertBox(tone, title, body, nil), s.Transform{Y: -6}, 0)
 }

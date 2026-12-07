@@ -9,9 +9,9 @@ import (
 )
 
 func TestUnlockToastShineStaysInside(t *testing.T) {
-	open := true
 	tt := ui.NewTester(func() {
-		ui.Column().Style(s.Padding(40)).Children(func() { UnlockToast("First streak", "Seven days.", &open) })
+		open := ui.NewSignal(true)
+		ui.Column().Style(s.Padding(40)).Children(func() { UnlockToast("First streak", "Seven days.", open) })
 	}, 500, 220)
 	var frames [][]uint8
 	for range 12 {

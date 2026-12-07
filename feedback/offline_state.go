@@ -27,8 +27,8 @@ func OfflineState(o OfflineStateOptions) (root, retry ui.Element) {
 		o.Retry = "Retry"
 	}
 	root, retry = state(icon.Must("wifi-off"), s.Palette.TextMuted, o.Title, o.Text, o.Retry, true, func(i ui.Element) {
-		k := i.Loop("pulse", 1600*time.Millisecond, ui.Bounce(ui.EaseInOut))
-		i.Style(ui.LiveOpacity(0.45 + 0.55*k))
+		pulse := ui.Loop(1600*time.Millisecond, ui.Bounce(ui.EaseInOut))
+		i.Style(ui.LiveOpacity(func() float32 { return 0.45 + 0.55*pulse.Get() }))
 	})
 	kit.Click(retry, sound.Tap, func() {
 		kit.Log("OfflineState", "retry")

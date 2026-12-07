@@ -14,6 +14,53 @@ import (
 
 var quick = ui.Animation{Duration: 120 * time.Millisecond}
 
+var (
+	collapse = s.Of(
+		s.Exit(s.Collapse(true)),
+		ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Size: true}),
+	)
+	fadeExit = s.Of(
+		ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Opacity: true}),
+	)
+	toastMotion = s.Of(
+		ui.Animate(&ui.Transition{Animation: ui.Snappy, Pose: true}),
+		s.Exit(s.Translate(40, 0)),
+	)
+	rowMotion = s.Of(
+		ui.Animate(&ui.Transition{Animation: ui.Snappy, Pose: true, Size: true}),
+		s.Exit(s.Collapse(true)),
+	)
+)
+
+func slideMotion(y float32) s.Attr {
+	return s.Of(
+		s.Enter(s.Translate(0, y)),
+		s.Exit(s.Translate(0, -y)),
+		ui.Animate(&ui.Transition{Animation: ui.Snappy, Pose: true}),
+	)
+}
+
+func exitY(y float32) s.Attr {
+	return s.Of(
+		ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Pose: true}),
+		s.Exit(s.Translate(0, y)),
+	)
+}
+
+func exitX(x float32) s.Attr {
+	return s.Of(
+		ui.Animate(&ui.Transition{Animation: ui.Snappy, Pose: true}),
+		s.Exit(s.Translate(x, 0)),
+	)
+}
+
+func exitScale(scale float32) s.Attr {
+	return s.Of(
+		ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Pose: true}),
+		s.Exit(s.Scale(scale)),
+	)
+}
+
 // look is a tone's color and Lucide icon.
 func look(t *ui.Theme, tone Tone) (s.Color, string) {
 	switch tone {
@@ -51,28 +98,19 @@ func button(label string, primary bool) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := ui.ButtonBase().Label(label).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))
-	bg, fg := s.Palette.Surface, s.Palette.Text
-	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	switch {
-	case primary && b.Pressed():
-		bg, fg = s.Palette.AccentPressed, s.Palette.AccentText
-	case primary && b.Hovered():
-		bg, fg = s.Palette.AccentHover, s.Palette.AccentText
-	case primary:
-		bg, fg = s.Palette.Accent, s.Palette.AccentText
-	case b.Pressed():
-		bg = s.Palette.SurfacePressed
-	case b.Hovered():
-		bg = s.Palette.SurfaceHover
-	}
-	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get)).Style(s.TextColor(fg))
-	if !primary {
-		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-		b.Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+	if primary {
+		b.Style(
+			s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText),
+			s.Hover(s.Background(s.Palette.AccentHover), s.TextColor(s.Palette.AccentText)),
+			s.Pressed(s.Background(s.Palette.AccentPressed), s.TextColor(s.Palette.AccentText)),
+		)
+	} else {
+		b.Style(
+			s.Background(s.Palette.Surface), s.TextColor(s.Palette.Text),
+			s.Hover(s.Background(s.Palette.SurfaceHover)),
+			s.Pressed(s.Background(s.Palette.SurfacePressed)),
+			s.BorderWidth(1), s.BorderColor(s.Palette.Border),
+		)
 	}
 	return kit.Press(b).Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 }
@@ -84,22 +122,9 @@ func closer(label string) ui.Element { return cross(ui.ButtonBase().Label(label)
 func cross(b ui.Element) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	b.Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.Radius(t.Radius)).Style(s.TextColor(s.Palette.TextMuted))
-	bg := s.Color{}
-	if b.Hovered() {
-		bg = s.Palette.Text.Alpha(0.08)
-	}
-	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get))
+	b.Style(s.Width(t.Space(7)), s.Height(t.Space(7)), s.Radius(t.Radius), s.TextColor(s.Palette.TextMuted),
+		s.Hover(s.Background(s.Palette.Text.Alpha(0.08))))
 	return kit.Press(b).Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
-}
-
-// once reports true on e's first build only.
-func once(e ui.Element) bool {
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	seen := ui.NewSignal[bool](false)
-	first := !seen.Peek()
-	seen.Set(true)
-	return first
 }
 
 // sheen paints a skeleton block with a band sweeping by.

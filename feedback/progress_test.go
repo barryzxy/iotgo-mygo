@@ -10,11 +10,11 @@ import (
 )
 
 func TestProgressBar(t *testing.T) {
-	v := 0.25
+	v := ui.NewSignal(0.25)
 	tt := ui.NewTester(func() {
-		ui.Column().Style(style.Width(400)).Children(func() { Progress("Upload", v) })
+		ui.Column().Style(style.Width(400)).Children(func() { Progress("Upload", v.Get) })
 	}, 400, 100)
-	v = 0.75
+	v.Set(0.75)
 	tt.Frame()
 	settles(t, tt, "Progress fill")
 	th := ui.LightTheme()
@@ -27,7 +27,7 @@ func TestProgressBar(t *testing.T) {
 		t.Errorf("fill does not end at 75%%: 290=%v 310=%v", at(290), at(310))
 	}
 	for _, bad := range []float64{-0.1, 1.5, math.NaN()} {
-		panics(t, "bad value", func() { render(func() { Progress("x", bad) }) })
+		panics(t, "bad value", func() { render(func() { Progress("x", func() float64 { return bad }) }) })
 	}
 }
 
@@ -35,22 +35,23 @@ func TestStripedAndSegments(t *testing.T) {
 	done := 1
 	tt := ui.NewTester(func() {
 		ui.Column().Style(style.Gap(8)).Children(func() {
-			StripedProgress("Sync", 0.5)
-			SegmentProgress("Steps", 4, done)
+			StripedProgress("Sync", func() float64 { return 0.5 })
+			SegmentProgress("Steps", 4, func() int { return done })
 		})
 	}, 400, 100)
 	loops(t, tt, "stripes")
-	panics(t, "done past n", func() { render(func() { SegmentProgress("x", 3, 4) }) })
+	panics(t, "done past n", func() { render(func() { SegmentProgress("x", 3, func() int { return 4 }) }) })
 }
 
 func TestSegmentProgressStaggers(t *testing.T) {
-	done := 0
+	done := ui.NewSignal(0)
 	tt := ui.NewTester(func() {
-		ui.Column().Style(style.Width(400)).Children(func() { SegmentProgress("Steps", 4, done) })
+		ui.Column().Style(style.Width(400)).Children(func() { SegmentProgress("Steps", 4, done.Get) })
 	}, 400, 40)
-	done = 4
+	done.Set(4)
 	tt.Frame()
 	settles(t, tt, "segments")
+	tt.Advance(time.Second)
 	th := ui.LightTheme()
 	p := tt.Image().RGBAAt(390, 3)
 	if p.R != th.Accent.R || p.B != th.Accent.B {
@@ -59,7 +60,7 @@ func TestSegmentProgressStaggers(t *testing.T) {
 }
 
 func TestGaugeNeedleAngles(t *testing.T) {
-	tt := ui.NewTester(func() { Gauge("Speed", 25, 0, 100, GaugeOptions{}) }, 300, 200)
+	tt := ui.NewTester(func() { Gauge("Speed", func() float64 { return 25 }, 0, 100, GaugeOptions{}) }, 300, 200)
 	tt.Advance(2 * time.Second)
 	r, th := find(t, tt, "Speed"), ui.LightTheme()
 	cx, cy := r.X+r.W/2, r.Y+th.Space(19)-th.Space(1.5)
@@ -70,24 +71,24 @@ func TestGaugeNeedleAngles(t *testing.T) {
 }
 
 func TestRingAndGauge(t *testing.T) {
-	v := 0.4
+	v := ui.NewSignal(0.4)
 	tt := ui.NewTester(func() {
 		ui.Row().Style(style.Gap(8)).Children(func() {
-			ProgressRing("Done", v, ProgressRingOptions{})
-			Gauge("Speed", v*100, 0, 100, GaugeOptions{Format: "%.0f km/h"})
+			ProgressRing("Done", v.Get, ProgressRingOptions{})
+			Gauge("Speed", func() float64 { return v.Get() * 100 }, 0, 100, GaugeOptions{Format: "%.0f km/h"})
 		})
 	}, 400, 200)
 	find(t, tt, "40%")
 	find(t, tt, "40 km/h")
-	v = 0.9
+	v.Set(0.9)
 	tt.Frame()
 	settles(t, tt, "ring and needle")
 	find(t, tt, "90%")
 	panics(t, "gauge out of range", func() {
-		render(func() { Gauge("x", 120, 0, 100, GaugeOptions{}) })
+		render(func() { Gauge("x", func() float64 { return 120 }, 0, 100, GaugeOptions{}) })
 	})
 	panics(t, "gauge infinite", func() {
-		render(func() { Gauge("x", 0, math.Inf(-1), 1, GaugeOptions{}) })
+		render(func() { Gauge("x", func() float64 { return 0 }, math.Inf(-1), 1, GaugeOptions{}) })
 	})
 }
 

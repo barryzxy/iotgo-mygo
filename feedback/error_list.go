@@ -9,11 +9,10 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
-// FormError is a message and its field's handle.
+// FormError is a message and its field.
 type FormError struct {
 	Message string
-	Field   *ui.Handle
+	Field   ui.Element
 }
 
 // ErrorListOptions tune an ErrorList.
@@ -29,7 +28,7 @@ func ErrorList(errors []FormError, o ErrorListOptions) ui.Element {
 		panic("feedback: ErrorList needs errors")
 	}
 	for _, e := range errors {
-		if e.Message == "" || e.Field == nil {
+		if e.Message == "" {
 			panic("feedback: ErrorList errors need a message and a field")
 		}
 	}
@@ -44,7 +43,6 @@ func ErrorList(errors []FormError, o ErrorListOptions) ui.Element {
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(theme.InsetCard.Pad()), s.Radius(t.Radius), s.Background(s.Palette.
 		Danger.Alpha(0.06)), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Danger.Alpha(0.3))).Role(ui.RoleStatus).Label(o.Title)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: -t.Space(1.5)}, 0)
 	return root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -55,14 +53,10 @@ func ErrorList(errors []FormError, o ErrorListOptions) ui.Element {
 		})
 		for i, e := range errors {
 			b := ui.ButtonBase().Label(e.Message).Style(s.Justify(s.Start), s.Gap(t.Space(2)), s.Padding(t.Space(1), t.Space(2)), s.Radius(t.Radius)).Key(i)
-			fg := t.Text.Mix(t.Danger, 0.4)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			if b.Hovered() {
-				fg = s.Palette.Danger
-			}
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, quick).Get)).Children(func() {
+			b.Style(
+				s.TextColor(t.Text.Mix(t.Danger, 0.4)),
+				s.Hover(s.TextColor(s.Palette.Danger)),
+			).Children(func() {
 				ui.Icon(icon.Must("arrow-right")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				ui.Text(e.Message).Style(s.Underline(true))
 			})

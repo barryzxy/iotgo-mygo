@@ -53,17 +53,12 @@ func StorageBar(label string, parts []StoragePart, total float64, o StorageBarOp
 			Role(ui.RoleMeter).Label(label).Range(0, total, sum)
 		bar.Children(func() {
 			for i, p := range parts {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(p.Name)
 				a := ui.Smooth
 				a.Delay = time.Duration(i) * 80 * time.Millisecond
-				// TODO(mygo 1.0): .Background(p.Color) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				seg := ui.Box().Style(s.Height(s.Fill), s.Background(p.Color))
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-				g := seg.Keyframes("grow", grow, ui.KeyframeOptions{Delay: a.Delay})
-				// TODO(mygo 1.0): .WidthPercent is an attribute now: put s.WidthPercent(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				seg.Style(s.Width(s.Percent(seg.AnimateTo("w", float32(p.Size/total)*100, a) * g)))
+				growAnim := ui.Keyframes(grow, ui.KeyframeOptions{Delay: a.Delay})
+				widthPct := ui.AnimateTo(func() float32 { return float32(p.Size / total) }, a)
+				ui.Box().Key(p.Name).Style(s.Height(s.Fill), s.Background(p.Color),
+					s.Width(func() s.Length { return s.Percent(widthPct.Get() * growAnim.Get() * 100) }))
 			}
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

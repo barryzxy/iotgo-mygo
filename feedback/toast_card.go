@@ -52,7 +52,6 @@ func ToastCard(tone Tone, title, body string, o ToastCardOptions) (root, act, di
 	}
 	t := c.Theme()
 	root = toastFace(ui.Row()).Role(ui.RoleStatus).Label(title)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{X: t.Space(6)}, 0)
 	root.Children(func() {
 		toastBody(tone, title, body)

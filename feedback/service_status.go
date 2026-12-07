@@ -61,7 +61,6 @@ func ServiceStatus(services []Service, o ServiceStatusOptions) ui.Element {
 	return root.Children(func() {
 		for i, s := range services {
 			row := ui.Row().Style(style.Gap(t.Space(3)), style.Padding(t.Space(2.5), t.Space(3))).Role(ui.RoleStatus).Label(s.Name).Key(s.Name)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(row, style.Transform{Y: t.Space(2)}, time.Duration(i)*40*time.Millisecond).Children(func() {
 				dot := ui.Box().Style(style.Width(t.Space(2)), style.Height(t.Space(2))).Style(style.Radius(999))
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state

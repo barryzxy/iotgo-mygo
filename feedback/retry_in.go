@@ -27,29 +27,41 @@ func RetryIn(at time.Time, o RetryInOptions) ui.Element {
 	if o.Retry == "" {
 		o.Retry = "Retry"
 	}
-	left := at.Sub(c.Now())
-	text, waiting := o.Retry, left > 0
-	if waiting {
+	label := ui.NewSignal(o.Retry)
+	waiting := ui.NewSignal(at.After(c.Now()))
+	var cancel func()
+	var tick func()
+	tick = func() {
+		left := at.Sub(c.Now())
+		if left <= 0 {
+			waiting.Set(false)
+			label.Set(o.Retry)
+			return
+		}
 		secs := left / time.Second
 		if left%time.Second != 0 {
 			secs++
 		}
-		text = fmt.Sprintf(o.Wait, secs)
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(left - (secs-1)*time.Second)
+		waiting.Set(true)
+		label.Set(fmt.Sprintf(o.Wait, secs))
+		wait := time.Second - time.Duration(c.Now().UnixNano())%time.Second
+		if wait <= 0 {
+			wait = time.Second
+		}
+		cancel = c.After(wait, tick)
 	}
+	tick()
+	ui.OnCleanup(func() {
+		if cancel != nil {
+			cancel()
+		}
+	})
 	t := c.Theme()
-	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	b := ui.ButtonBase().Label(text).Disabled(waiting).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-	bg := s.Palette.Surface
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	if b.Hovered() {
-		bg = s.Palette.SurfaceHover
-	}
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get))
-	kit.Press(b).Children(func() { kit.Numeric(text).ContentTransition(ui.ContentTransition{Numeric: true, Down: true}) })
+	b := ui.ButtonBase().Label(func() string { return label.Get() }).Disabled(func() bool { return waiting.Get() }).Style(
+		s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border),
+		s.Background(s.Palette.Surface), s.Hover(s.Background(s.Palette.SurfaceHover)),
+	)
+	kit.Press(b).Children(func() { kit.Numeric(label).ContentTransition(ui.ContentTransition{Numeric: true}) })
 	kit.Click(b, sound.Tap, func() {
 		kit.Log("RetryIn", "retry")
 	})

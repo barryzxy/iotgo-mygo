@@ -15,21 +15,19 @@ type StepCountOptions struct {
 }
 
 // StepCount is "Step 2 of 5" over a filling bar.
-func StepCount(step, total int, o StepCountOptions) ui.Element {
+func StepCount(step func() int, total int, o StepCountOptions) ui.Element {
 	c := ui.Current()
-	if total < 1 || step < 0 || step > total {
+	s0 := step()
+	if total < 1 || s0 < 0 || s0 > total {
 		panic("feedback: StepCount needs 0 <= step <= total, total >= 1")
 	}
 	if o.Format == "" {
 		o.Format = "Step %d of %d"
 	}
-	text := fmt.Sprintf(o.Format, step, total)
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)))
 	return root.Children(func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		kit.Numeric(text).Style(s.TextColor(s.Palette.TextMuted), s.FontSize(t.Rem(0.85)))
-		Progress(text, float64(step)/float64(total))
+		kit.Numeric(func() string { return fmt.Sprintf(o.Format, step(), total) }).Style(s.TextColor(s.Palette.TextMuted), s.FontSize(t.Rem(0.85)))
+		Progress("Step", func() float64 { return float64(step()) / float64(total) })
 	})
 }

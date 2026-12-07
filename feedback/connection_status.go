@@ -22,8 +22,21 @@ type ConnectionStatusOptions struct {
 	Online, Reconnecting, Offline string
 }
 
+func connectionLook(st Connection, o ConnectionStatusOptions) (text string, tint s.Color) {
+	switch st {
+	case Online:
+		return o.Online, s.Palette.Success
+	case Reconnecting:
+		return o.Reconnecting, s.Palette.Warning
+	case Offline:
+		return o.Offline, s.Palette.TextMuted
+	default:
+		panic("feedback: unknown Connection")
+	}
+}
+
 // ConnectionStatus is a colored dot and text; reconnecting pulses.
-func ConnectionStatus(state Connection, o ConnectionStatusOptions) ui.Element {
+func ConnectionStatus(state func() Connection, o ConnectionStatusOptions) ui.Element {
 	c := ui.Current()
 	if o.Online == "" {
 		o.Online = "Online"
@@ -35,32 +48,19 @@ func ConnectionStatus(state Connection, o ConnectionStatusOptions) ui.Element {
 		o.Offline = "Offline"
 	}
 	t := c.Theme()
-	var text string
-	var tint s.Color
-	switch state {
-	case Online:
-		text, tint = o.Online, s.Palette.Success
-	case Reconnecting:
-		text, tint = o.Reconnecting, s.Palette.Warning
-	case Offline:
-		text, tint = o.Offline, s.Palette.TextMuted
-	default:
-		panic("feedback: unknown Connection")
-	}
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.Row().Style(s.Gap(t.Space(2)), s.AlignSelf(s.Start)).Role(ui.RoleStatus).Label(text)
+	root := ui.Row().Style(s.Gap(t.Space(2)), s.AlignSelf(s.Start)).Role(ui.RoleStatus).
+		Label(func() string { text, _ := connectionLook(state(), o); return text })
 	return root.Children(func() {
-		d := t.Space(2)
-		dot := ui.Box().Style(s.Width(d), s.Height(d)).Style(s.Radius(999))
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		dot.Style(s.Background(ui.AnimateColorTo(func() s.Color { return tint }, quick).Get))
-		if state == Reconnecting {
-			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-			dot.Style(ui.LiveOpacity(0.35 + 0.65*dot.Loop("pulse", time.Second, ui.Bounce(ui.EaseInOut))))
-		}
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Text(text).Style(s.FontSize(t.Rem(0.85))).ContentTransition(ui.ContentTransition{})
+		ui.DynamicOn(state, func(st Connection) {
+			text, tint := connectionLook(st, o)
+			d := t.Space(2)
+			dot := ui.Box().Style(s.Width(d), s.Height(d)).Style(s.Radius(999))
+			dot.Style(s.Background(ui.AnimateColorTo(func() s.Color { return tint }, quick).Get))
+			if st == Reconnecting {
+				pulse := ui.Loop(time.Second, ui.Bounce(ui.EaseInOut))
+				dot.Style(ui.LiveOpacity(func() float32 { return 0.35 + 0.65*pulse.Get() }))
+			}
+			ui.Text(text).Style(s.FontSize(t.Rem(0.85))).ContentTransition(ui.ContentTransition{})
+		})
 	})
 }

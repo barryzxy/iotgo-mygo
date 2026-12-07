@@ -18,7 +18,7 @@ type BannerOptions struct {
 }
 
 // Banner is a full-width bar that slides down.
-func Banner(message, action string, open *bool, o BannerOptions) (root, act ui.Element) {
+func Banner(message, action string, open *ui.Signal[bool], o BannerOptions) (root, act ui.Element) {
 	c := ui.Current()
 	if message == "" || open == nil {
 		panic("feedback: Banner needs a message and open state")
@@ -30,25 +30,21 @@ func Banner(message, action string, open *bool, o BannerOptions) (root, act ui.E
 	col, glyph := look(t, o.Tone)
 	root = ui.Column().Style(s.Width(s.Fill), s.Overflow(s.ClipY))
 	root.Children(func() {
-		if !*open {
-			return
-		}
-		bar := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetRow.Pad()), s.Background(col.Alpha(0.12)), s.BorderColor(col.Alpha(0.3)), s.BorderWidth(0, 0, 1, 0)).Role(ui.RoleStatus).Label(message).Key("bar")
-		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-		kit.Arrive(bar, s.Transform{Y: -t.Space(12)}, 0).Transition(collapse).Children(func() {
-			// TODO(mygo 1.0): .TextColor(col) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(col))
-			ui.Text(message).Style(s.Grow(1))
-			if action != "" {
-				act = button(action, true)
-				kit.Click(act, sound.Tap, func() {
-					kit.Log("Banner", "action")
+		ui.Show(open, func() {
+			bar := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetRow.Pad()), s.Background(col.Alpha(0.12)), s.BorderColor(col.Alpha(0.3)), s.BorderWidth(0, 0, 1, 0)).Role(ui.RoleStatus).Label(message).Key("bar")
+			kit.Arrive(bar, s.Transform{Y: -t.Space(12)}, 0).Style(collapse).Children(func() {
+				ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(col))
+				ui.Text(message).Style(s.Grow(1))
+				if action != "" {
+					act = button(action, true)
+					kit.Click(act, sound.Tap, func() {
+						kit.Log("Banner", "action")
+					})
+				}
+				kit.Click(closer(o.Close), sound.Close, func() {
+					open.Set(false)
+					kit.Log("Banner", "closed")
 				})
-			}
-			kit.Click(closer(o.Close), sound.Close, func() {
-				*open = false
-				root.SetChanged()
-				kit.Log("Banner", "closed")
 			})
 		})
 	})

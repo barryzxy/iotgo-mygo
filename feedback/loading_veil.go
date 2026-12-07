@@ -16,12 +16,8 @@ type LoadingVeilOptions struct {
 	Avatar bool
 }
 
-// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-var fade = ui.ElementTransition{Exit: &ui.Motion{}}
-
 // LoadingVeil dims its content under a spinner while loading.
-func LoadingVeil(loading bool, o LoadingVeilOptions, content func()) ui.Element {
+func LoadingVeil(loading func() bool, o LoadingVeilOptions, content func()) ui.Element {
 	c := ui.Current()
 	if content == nil {
 		panic("feedback: LoadingVeil needs content")
@@ -33,30 +29,26 @@ func LoadingVeil(loading bool, o LoadingVeilOptions, content func()) ui.Element 
 	root := ui.Box().Style(s.Radius(t.Radius), s.Overflow(s.Clip))
 	if o.Lines > 0 || o.Avatar {
 		return root.Children(func() {
-			if loading {
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key("skeleton")
-				if o.Avatar {
-					SkeletonList(max(o.Lines, 1))
-				} else {
-					SkeletonText(o.Lines)
-				}
-				return
-			}
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(ui.Box().Children(content), s.Transform{}, 0)
+			ui.Show(loading, func() {
+				ui.Box().Key("skeleton").Children(func() {
+					if o.Avatar {
+						SkeletonList(max(o.Lines, 1))
+					} else {
+						SkeletonText(o.Lines)
+					}
+				})
+			}, func() {
+				kit.Arrive(ui.Box().Children(content), s.Transform{}, 0)
+			})
 		})
 	}
 	return root.Children(func() {
 		content()
-		if !loading {
-			return
-		}
-		veil := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Bottom(0), s.Align(s.Center), s.Justify(s.Center), s.Background(s.Palette.Background.Alpha(0.7))).Key("veil")
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-		kit.Arrive(veil, s.Transform{}, 0).Transition(fade).Children(func() {
-			Spinner(o.Label, SpinnerOptions{})
+		ui.Show(loading, func() {
+			veil := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Bottom(0), s.Align(s.Center), s.Justify(s.Center), s.Background(s.Palette.Background.Alpha(0.7))).Key("veil")
+			kit.Arrive(veil, s.Transform{}, 0).Style(fadeExit).Children(func() {
+				Spinner(o.Label, SpinnerOptions{})
+			})
 		})
 	})
 }

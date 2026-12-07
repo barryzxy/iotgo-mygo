@@ -20,7 +20,7 @@ type UndoToastOptions struct {
 }
 
 // UndoToast is a toast with Undo and a countdown ring.
-func UndoToast(message string, open *bool, o UndoToastOptions) (root, undo ui.Element) {
+func UndoToast(message string, open *ui.Signal[bool], o UndoToastOptions) (root, undo ui.Element) {
 	c := ui.Current()
 	if message == "" || open == nil || o.For < 0 {
 		panic("feedback: UndoToast needs a message, open state and a positive For")
@@ -37,49 +37,55 @@ func UndoToast(message string, open *bool, o UndoToastOptions) (root, undo ui.El
 	t := c.Theme()
 	root = ui.Column().Style(s.Align(s.Start))
 	root.Children(func() {
-		if !*open {
-			return
-		}
-		card := toastFace(ui.Row()).Style(s.Align(s.Center)).Role(ui.RoleStatus).Label(message).Key("toast")
-		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		ends := ui.Local(card, "ends", func() time.Time { return c.Now().Add(o.For) })
-		if !c.Now().Before(*ends) {
-			*open = false
-			root.SetChanged()
-			kit.Log("UndoToast", "expired")
-			return
-		}
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md
-		c.After(ends.Sub(c.Now()))
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-		// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-		kit.Arrive(card, s.Transform{Y: t.Space(4)}, 0).Transition(ui.ElementTransition{Exit: &ui.Motion{X: t.Space(10)}})
-		card.Children(func() {
-			d, w := t.Space(5), t.Space(0.5)
-			ui.Box().Style(s.Width(d), s.Height(d)).Style(s.NoShrink(true)).Draw(func(p *ui.Painter, r ui.Rect) {
-				left := float32(max(ends.Sub(p.Now()), 0)) / float32(o.For)
-				if left > 0 {
-					p.AnimationFrame()
+		ui.Show(open, func() {
+			ends := ui.NewSignal(c.Now().Add(o.For))
+			var cancel func()
+			var tick func()
+			tick = func() {
+				if !c.Now().Before(ends.Get()) {
+					open.Set(false)
+					kit.Log("UndoToast", "expired")
+					return
 				}
-				cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/2-w
-				var ring, arc ui.Path
-				p.StrokePath(ring.Circle(cx, cy, rad), w, s.Palette.Border)
-				p.Transform(ui.Rotation(-90).Around(cx, cy), func() { p.StrokePath(arc.Circle(cx, cy, rad).Trim(0, left), w, s.Palette.Accent) })
+				wait := ends.Get().Sub(c.Now())
+				if wait > time.Second {
+					wait = time.Second
+				}
+				if wait <= 0 {
+					wait = time.Millisecond
+				}
+				cancel = c.After(wait, tick)
+			}
+			cancel = c.After(time.Second, tick)
+			ui.OnCleanup(func() {
+				if cancel != nil {
+					cancel()
+				}
 			})
-			ui.Text(message).Style(s.Grow(1))
-			undo = button(o.Undo, false)
-			kit.Click(undo, sound.Tap, func() {
-				*open = false
-				root.SetChanged()
-				kit.Log("UndoToast", "undone")
-			})
-			kit.Click(closer(o.Close), sound.Close, func() {
-				*open = false
-				root.SetChanged()
-				kit.Log("UndoToast", "closed")
+			card := toastFace(ui.Row()).Style(s.Align(s.Center)).Role(ui.RoleStatus).Label(message).Key("toast")
+			kit.Arrive(card, s.Transform{Y: t.Space(4)}, 0).Style(exitX(t.Space(10)))
+			card.Children(func() {
+				d, w := t.Space(5), t.Space(0.5)
+				ui.Box().Style(s.Width(d), s.Height(d), s.NoShrink(true)).Draw(func(p *ui.Painter, r ui.Rect) {
+					left := float32(max(ends.Get().Sub(p.Now()), 0)) / float32(o.For)
+					if left > 0 {
+						p.AnimationFrame()
+					}
+					cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/2-w
+					var ring, arc ui.Path
+					p.StrokePath(ring.Circle(cx, cy, rad), w, s.Palette.Border)
+					p.Transform(ui.Rotation(-90).Around(cx, cy), func() { p.StrokePath(arc.Circle(cx, cy, rad).Trim(0, left), w, s.Palette.Accent) })
+				})
+				ui.Text(message).Style(s.Grow(1))
+				undo = button(o.Undo, false)
+				kit.Click(undo, sound.Tap, func() {
+					open.Set(false)
+					kit.Log("UndoToast", "undone")
+				})
+				kit.Click(closer(o.Close), sound.Close, func() {
+					open.Set(false)
+					kit.Log("UndoToast", "closed")
+				})
 			})
 		})
 	})

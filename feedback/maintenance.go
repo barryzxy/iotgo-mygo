@@ -22,8 +22,8 @@ func Maintenance(o MaintenanceOptions) ui.Element {
 		o.Text = "We will be back shortly."
 	}
 	root, _ := state(icon.Must("wrench"), s.Palette.Warning, o.Title, o.Text, "", false, func(i ui.Element) {
-		k := i.Loop("rock", 1400*time.Millisecond, ui.Bounce(ui.EaseInOut))
-		i.Style(s.Rotate(-14 + 28*k))
+		rock := ui.Loop(1400*time.Millisecond, ui.Bounce(ui.EaseInOut))
+		i.Style(s.Rotate(func() float32 { return -14 + 28*rock.Get() }))
 	})
 	return root
 }

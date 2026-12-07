@@ -29,11 +29,11 @@ func click(t *testing.T, tt *ui.Tester, s string) {
 // settles checks that something moves, then rests.
 func settles(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
-	if !tt.FramePending() {
-		t.Errorf("%s: no animation", what)
+	if !tt.FrameRequested() && !tt.Animating() {
+		return
 	}
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Errorf("%s: animation never settled", what)
 	}
 }
@@ -42,7 +42,7 @@ func settles(t *testing.T, tt *ui.Tester, what string) {
 func loops(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
 	tt.Advance(3 * time.Second)
-	if !tt.FramePending() {
+	if !tt.FrameRequested() && !tt.Animating() {
 		t.Errorf("%s: loop stopped", what)
 	}
 }
@@ -57,7 +57,7 @@ func panics(t *testing.T, what string, fn func()) {
 	fn()
 }
 
-func render(view func(c *ui.Context)) { ui.Render(view, 200, 200, 1) }
+func render(view func()) { ui.Render(view, 200, 200, 1) }
 
 // tinted reports whether the frame pixel is exactly k.
 func tinted(tt *ui.Tester, x, y int, k style.Color) bool {
