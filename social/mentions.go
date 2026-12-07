@@ -47,8 +47,8 @@ func Mentions(text *string, users []User, selected *string, o MentionsOptions) u
 		field.Children(func() {
 			in = ui.TextAreaBase(body).Lines(2, 4).Placeholder(o.Placeholder)
 			in.Label(o.Placeholder).Style(s.Width(s.Fill), s.FontSize(t.Rem(0.9)))
-			// The caret only moves the token while the text does, so it is read on the
-			// changes the area reports instead of every frame.
+			//// The caret only moves the token while the text does, so it is
+			//// read on the changes the area reports instead of every frame.
 			in.OnChange(func() {
 				_, end := in.TextSelection()
 				caret.Set(end)
@@ -65,8 +65,9 @@ func Mentions(text *string, users []User, selected *string, o MentionsOptions) u
 			caret.Set(v)
 			pendingCaret.Set(-1)
 		})
-		// The token runs from the last @ to the caret. Dynamic is what makes this part
-		// of the view over again as the text moves, which the rebuild used to do.
+		//// The token runs from the last @ to the caret. Dynamic is what
+		//// makes this part of the view over again as the text moves, which
+		//// the rebuild used to do.
 		ui.Dynamic(func() {
 			runes := []rune(body.Get())
 			at := caret.Get()

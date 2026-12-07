@@ -60,7 +60,7 @@ func LogView(lines []LogLine, query *string, follow *bool, o LogViewOptions) ui.
 	root := card().Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-	state := ui.Local(root, "list", func() ui.ListState { return ui.ListState{FollowAnimation: &ui.Smooth} })
+	state := ui.NewSignal(ui.ListState{FollowAnimation: &ui.Smooth})
 	state.FollowEnd = *follow
 	state.Key = func(row int) any { return shown[row].ID }
 	root.Children(func() {

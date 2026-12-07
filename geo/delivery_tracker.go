@@ -18,13 +18,16 @@ type DeliveryTrackerOptions struct {
 	Minutes                     int
 }
 
-// DeliveryTracker moves a courier along a route by progress.
-func DeliveryTracker(route []Point, progress float64, o DeliveryTrackerOptions) ui.Element {
+// DeliveryTracker moves a courier along a route by progress. Progress is any
+// ui.FloatValue, so an app tracking a live order can hand over a signal and the
+// courier keeps walking.
+func DeliveryTracker[V ui.FloatValue](route []Point, progress V, o DeliveryTrackerOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Role, "Your courier")
 	def(&o.ETA, "Arriving in %d min")
 	def(&o.Arrived, "Delivered")
-	if len(route) < 2 || strings.TrimSpace(o.Courier) == "" || !(progress >= 0 && progress <= 1) || o.Minutes < 0 {
+	read := kit.ReadNum(progress)
+	if len(route) < 2 || strings.TrimSpace(o.Courier) == "" || !(read() >= 0 && read() <= 1) || o.Minutes < 0 {
 		panic(fmt.Sprintf("geo: DeliveryTracker %q needs a courier, two route points, progress 0 to 1 and minutes >= 0", o.Courier))
 	}
 	for _, q := range route {
@@ -34,8 +37,15 @@ func DeliveryTracker(route []Point, progress float64, o DeliveryTrackerOptions) 
 	root := card().Style(s.Overflow(s.Clip)).Role(ui.RoleGroup)
 	return root.Children(func() {
 		m := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(44))).Key("map")
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		done := m.AnimateTo("done", float32(progress), ui.Smooth)
+		// The walked share eases to whatever progress holds, so the courier glides
+		// between fixes rather than teleporting to each one.
+		done := ui.AnimateTo(func() float32 { return float32(read()) }, ui.Smooth)
+		// Whether the order is home is a second signal: it changes the words and the
+		// color, and the bar wants it at paint without a binding of its own.
+		atEnd := ui.NewSignal(read() >= 1)
+		ui.Watch(read, func(v, _ float64) { atEnd.Set(v >= 1) })
+		// A Draw does not track signals, so the moving courier asks for its frames.
+		ui.Watch(done.Get, func(_, _ float32) { m.Repaint() })
 		m.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			center, zoom := fit(route, r)
 			terrain(p, r, t, center, zoom)
@@ -52,9 +62,9 @@ func DeliveryTracker(route []Point, progress float64, o DeliveryTrackerOptions) 
 				}
 			}
 			p.StrokePath(&line, t.Space(1.5), s.Palette.Text.Alpha(0.22))
-			p.StrokePath(line.Trim(0, done), t.Space(1.5), s.Palette.Accent)
+			p.StrokePath(line.Trim(0, done.Peek()), t.Space(1.5), s.Palette.Accent)
 			// The courier sits done of the way along.
-			x, y, left := xs[0], ys[0], done*total
+			x, y, left := xs[0], ys[0], done.Peek()*total
 			for i := 1; i < len(route); i++ {
 				seg := float32(math.Hypot(float64(xs[i]-xs[i-1]), float64(ys[i]-ys[i-1])))
 				if left <= seg || i == len(route)-1 {
@@ -84,19 +94,28 @@ func DeliveryTracker(route []Point, progress float64, o DeliveryTrackerOptions) 
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(o.Role).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				})
-				eta, ink := fmt.Sprintf(o.ETA, o.Minutes), s.Palette.Accent
-				if progress == 1 {
-					eta, ink = o.Arrived, s.Palette.Success
+				ink := s.Palette.Accent
+				if read() == 1 {
+					ink = s.Palette.Success
 				}
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .MaxWidth(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				kit.Numeric(eta).Style(s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true), s.MaxWidth(t.Space(40)), s.SingleLine(true))
+				kit.Numeric(func() string {
+					if atEnd.Get() {
+						return o.Arrived
+					}
+					return fmt.Sprintf(o.ETA, o.Minutes)
+				}).Style(s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.TextColor(func() s.Color {
+					if atEnd.Get() {
+						return s.Palette.Success
+					}
+					return ink
+				}), s.NoShrink(true), s.MaxWidth(t.Space(40)), s.SingleLine(true))
 			})
-			// TODO(mygo 1.0): .Height(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(1.25)), s.Radius(999), s.Background(s.Palette.SurfaceHover))
+			ui.Watch(done.Get, func(_, _ float32) { bar.Repaint() })
+			ui.Watch(atEnd.Get, func(_, _ bool) { bar.Repaint() })
 			bar.Draw(func(p *ui.Painter, r ui.Rect) {
-				if done > 0 {
-					p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * done, H: r.H}, t.Accent.Mix(t.Success, unit(progress == 1)), r.H/2)
+				if w := done.Peek(); w > 0 {
+					p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w, H: r.H}, t.Accent.Mix(t.Success, unit(atEnd.Peek())), r.H/2)
 				}
 			})
 		}).Key("courier")

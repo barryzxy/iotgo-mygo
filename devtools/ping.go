@@ -127,7 +127,6 @@ func pingRow(h PingHost, o PingOptions) {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				d.Style(style.Background(rttInk(t, s.RTT)))
 			}
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(d, style.Transform{Scale: 0.2}, 0)
 		}
 	})

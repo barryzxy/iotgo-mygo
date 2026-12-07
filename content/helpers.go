@@ -27,6 +27,23 @@ func unit(v bool) float32 {
 	return 0
 }
 
+// wireHover tracks pointer hover for animated styles.
+func wireHover(e ui.Element) *ui.Signal[bool] {
+	h := ui.NewSignal(false)
+	e.OnHover(h.Set)
+	return h
+}
+
+// bindString mirrors host *string in a signal for text inputs.
+func bindString(ptr *string) *ui.Signal[string] {
+	if ptr == nil {
+		panic("content: nil string state")
+	}
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
+	return sig
+}
+
 // glyph is a Lucide icon size DIP square.
 func glyph(name string, size float32) ui.Element {
 	return ui.Icon(icon.Must(name)).Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
@@ -35,7 +52,6 @@ func glyph(name string, size float32) ui.Element {
 // card is the shared arriving card surface.
 func card() ui.Element {
 	c := ui.Current()
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(surface(), style.Transform{Y: c.Theme().Space(2)}, 0)
 }
 

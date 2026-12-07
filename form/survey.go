@@ -40,13 +40,12 @@ func Survey(questions []Question, answers *[]int, o SurveyOptions) (root, back u
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	at := ui.Local(root, "at", func() int { return 0 })
-	dir := ui.Local(root, "dir", func() float32 { return 1 })
+	at := ui.NewSignal(0)
+	dir := ui.NewSignal(1)
 	root.Children(func() {
 		i, shift := *at, *dir*t.Space(8)
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if i == len(questions) {
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(ui.Text(o.Done).Style(s.FontWeight(600)), s.Transform{Y: t.Space(2)}, 0)
 			return
 		}

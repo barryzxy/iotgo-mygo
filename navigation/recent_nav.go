@@ -33,7 +33,7 @@ func RecentNav(label string, r *ui.Router, open *bool, o RecentNavOptions) ui.El
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(style.AlignSelf(style.Start), style.Gap(t.Space(1)), style.Align(style.Center)).FocusGroup(ui.Horizontal).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	recent := ui.Local(root, "recent", func() []seen { return nil })
+	recent := ui.NewSignal(nil)
 	now := seen{r.Location(), r.Title()}
 	if now.title == "" {
 		now.title = r.Path()

@@ -43,7 +43,7 @@ func Scoreboard(teams *[2]Team, o ScoreboardOptions) ui.Element {
 	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(style.Direction(style.Horizontal), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(5), t.Space(4))).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	bumps := ui.Local(root, "bumps", func() [2]time.Time { return [2]time.Time{} })
+	bumps := ui.NewSignal([2]time.Time{})
 	now := c.Now()
 	root.Children(func() {
 		side := func(i int) {

@@ -65,7 +65,6 @@ func Newsletter(email *string, sent *bool, o NewsletterOptions) (root, send ui.E
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if *sent {
 				note := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.TextColor(s.Palette.Success)).Key("sent")
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(note, s.Transform{Y: t.Space(1.5)}, 0).Children(func() {
 					glyph("circle-check", 16)
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

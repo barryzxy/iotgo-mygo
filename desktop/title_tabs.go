@@ -27,7 +27,6 @@ func TitleTabs(tabs []string, picked *int, o TitleTabsOptions) (root, add ui.Ele
 	root = ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Align(s.End), s.Padding(t.Space(1.5), t.Space(2), 0, t.Space(2)), s.Background(s.Palette.
 		SurfaceHover), s.BorderColor(s.Palette.
 		Border), s.BorderWidth(0, 0, 1, 0)).Role(ui.RoleTabList)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: -t.Space(1)}, 0)
 	root.Children(func() {
 		lights(true)
@@ -44,11 +43,14 @@ func TitleTabs(tabs []string, picked *int, o TitleTabsOptions) (root, add ui.Ele
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.SurfaceHover.Mix(t.Border, 0.4*unit(b.Hovered())).Mix(t.Background, unit(on)) }, ui.Snappy).Get))
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+					return t.SurfaceHover.Mix(t.Border, 0.4*unit(b.Hovered())).Mix(t.Background, unit(on))
+				}, ui.Snappy).Get))
 				b.Children(func() {
 					ink := t.TextMuted.Mix(t.Text, unit(on))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): .TextColor(b.AnimateColor("ink", ink, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(name).Style(s.FontSize(t.Rem(0.78)), s.TextColor(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 				})
 				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })

@@ -1,0 +1,185 @@
+navigation\helpers.go:18:26: undefined: ui.ElementTransition
+navigation\helpers.go:19:12: undefined: ui.ElementTransition
+navigation\helpers.go:28:6: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\helpers.go:29:16: indicator().ColumnStart undefined (type ui.Element has no field or method ColumnStart)
+navigation\helpers.go:31:5: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\helpers.go:32:10: face().ColumnStart undefined (type ui.Element has no field or method ColumnStart)
+navigation\helpers.go:44:7: b.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\helpers.go:71:9: e.AnimateTo undefined (type ui.Element has no field or method AnimateTo)
+navigation\helpers.go:90:101: b.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\helpers.go:93:13: undefined: kit.Clicked
+navigation\skip_link.go:14:40: undefined: ui.Handle
+navigation\skip_link.go:35:12: link.AnimateTo undefined (type ui.Element has no field or method AnimateTo)
+navigation\accordion_nav.go:26:7: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\accordion_nav.go:29:41: cannot use &open (value of type *bool) as *ui.Signal[bool] value in argument to ui.AccordionItem
+navigation\accordion_nav.go:32:62: ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Transition undefined (type ui.Element has no field or method Transition)
+navigation\accordion_nav.go:34:10: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\account_nav.go:28:123: trigger.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\account_nav.go:40:8: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\anchor_nav.go:23:11: undefined: ui.Local
+navigation\anchor_nav.go:32:10: b.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\anchor_nav.go:41:12: undefined: kit.Clicked
+navigation\app_switcher.go:34:123: trigger.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\app_switcher.go:43:51: tile.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\back_link.go:28:11: b.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\back_link.go:33:49: arrow.AnimateTo undefined (type ui.Element has no field or method AnimateTo)
+navigation\back_link.go:36:6: undefined: kit.Clicked
+navigation\bottom_tabs.go:35:14: ic.AnimateTo undefined (type ui.Element has no field or method AnimateTo)
+navigation\breadcrumbs.go:51:6: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\breadcrumbs.go:61:110: more.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\breadcrumbs.go:66:26: m.Item(path[j]).Chosen undefined (type *ui.MenuItem has no field or method Chosen)
+navigation\breadcrumbs.go:81:9: b.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\collapsible_nav.go:33:12: root.AnimateTo undefined (type ui.Element has no field or method AnimateTo)
+navigation\collapsible_nav.go:45:102: b.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\commander.go:34:14: undefined: ui.Local
+navigation\commander.go:35:11: undefined: ui.Local
+navigation\commander.go:61:14: field.Shortcut undefined (type ui.Element has no field or method Shortcut)
+navigation\commander.go:63:14: field.Shortcut undefined (type ui.Element has no field or method Shortcut)
+navigation\commander.go:65:14: field.Submitted undefined (type ui.Element has no field or method Submitted)
+navigation\commander.go:72:16: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\commander.go:72:30: too many arguments in call to kit.Muted
+navigation\commander.go:72:68: kit.Muted(c.Key("empty"), o.Empty).Style(s.Padding(t.Space(2))).Transition undefined (type ui.Element has no field or method Transition)
+navigation\commander.go:80:15: rows[n].Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\commander.go:93:92: ui.Box().Style(s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12))).Transition undefined (type ui.Element has no field or method Transition)
+navigation\drilldown.go:57:107: up.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\filter_bar.go:39:36: ui.Box().Style(s.NoShrink(true)).Transition undefined (type ui.Element has no field or method Transition)
+navigation\floating_nav.go:33:23: invalid operation: st.Y > o.After (mismatched types func() float32 and float32)
+navigation\floating_nav.go:42:4: ui.Row().Style(s.Gap(t.Space(0.5)), s.Padding(t.Space(1)), s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{…})).FocusGroup(ui.Horizontal).Label(label).Transition undefined (type ui.Element has no field or method Transition)
+navigation\floating_nav.go:42:18: undefined: ui.ElementTransition
+navigation\floating_nav.go:42:47: undefined: ui.Motion
+navigation\floating_nav.go:50:88: ui.Box().Style(s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.12))).Transition undefined (type ui.Element has no field or method Transition)
+navigation\floating_nav.go:66:91: invalid operation: st.Y > o.After (mismatched types func() float32 and float32)
+navigation\footer_nav.go:30:99: b.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\icon_toolbar.go:47:104: b.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\infinite_list.go:29:11: undefined: ui.Local
+navigation\infinite_list.go:41:40: ui.Column().Style(s.Width(s.Fill)).Transition undefined (type ui.Element has no field or method Transition)
+navigation\infinite_list.go:44:98: ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(2)), s.Align(s.Center)).Transition undefined (type ui.Element has no field or method Transition)
+navigation\infinite_list.go:56:6: c.Invalidate undefined (type *ui.Context has no field or method Invalidate)
+navigation\infinite_list.go:64:5: c.Invalidate undefined (type *ui.Context has no field or method Invalidate)
+navigation\items.go:45:10: b.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\items.go:55:91: ui.Box().Style(s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12))).Transition undefined (type ui.Element has no field or method Transition)
+navigation\key_hints.go:42:24: cannot use false (untyped bool constant) as *ui.Signal[bool] value in argument to typography.Kbd
+navigation\language_menu.go:30:123: trigger.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\language_menu.go:40:8: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\load_more.go:35:14: undefined: ui.Local
+navigation\load_more.go:43:56: button.Outline(o.More).Style(s.AlignSelf(s.Center)).Transition undefined (type ui.Element has no field or method Transition)
+navigation\mega_menu.go:46:23: cannot use open (variable of type *bool) as *ui.Signal[bool] value in argument to ui.Popover
+navigation\mega_menu.go:46:29: cannot use func() {…} (value of type func()) as func(panel ui.Element) value in argument to ui.Popover
+navigation\mega_menu.go:57:10: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\menu_strip.go:28:6: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\menu_strip.go:33:24: cannot use &open (value of type *bool) as *ui.Signal[bool] value in argument to ui.Popover
+navigation\menu_strip.go:33:31: cannot use func() {…} (value of type func()) as func(panel ui.Element) value in argument to ui.Popover
+navigation\menu_strip.go:38:9: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\nav_dropdown.go:24:23: cannot use open (variable of type *bool) as *ui.Signal[bool] value in argument to ui.Popover
+navigation\nav_dropdown.go:24:29: cannot use func() {…} (value of type func()) as func(panel ui.Element) value in argument to ui.Popover
+navigation\nav_dropdown.go:30:8: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\nav_rail.go:28:23: b.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\nav_rail.go:39:88: ui.Box().Style(s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.16))).Transition undefined (type ui.Element has no field or method Transition)
+navigation\navbar.go:32:24: b.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\navbar.go:45:51: line.Style(s.Background(s.Palette.Accent)).Transition undefined (type ui.Element has no field or method Transition)
+navigation\page_indicator.go:44:25: cannot use int64(shown + 1) (value of type int64) as func() int64 value in argument to motion.RollingDigits
+navigation\pager.go:31:13: undefined: ui.Local
+navigation\pager.go:43:106: unknown field Down in struct literal of type ui.ContentTransition
+navigation\pager_dots.go:27:23: cannot use page (variable of type *int) as *ui.Signal[int] value in argument to ui.TabsBase
+navigation\pagination.go:78:9: b.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\pagination.go:123:12: undefined: ui.Local
+navigation\pagination.go:132:9: e.Keyframes undefined (type ui.Element has no field or method Keyframes)
+navigation\pagination.go:133:81: unknown field Run in struct literal of type ui.KeyframeOptions
+navigation\quick_links.go:34:14: tile.AnimateTo undefined (type ui.Element has no field or method AnimateTo)
+navigation\quick_links.go:34:42: tile.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\radial_menu.go:69:11: undefined: ui.Local
+navigation\radial_menu.go:92:8: c.AnimationFrame undefined (type *ui.Context has no field or method AnimationFrame)
+navigation\radial_menu.go:95:16: holder.Spring undefined (type ui.Element has no field or method Spring)
+navigation\radial_menu.go:112:23: tool.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\radial_menu.go:115:18: tool.Spring undefined (type ui.Element has no field or method Spring)
+navigation\radial_menu.go:115:59: tool.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\radial_menu.go:152:15: btn.Spring undefined (type ui.Element has no field or method Spring)
+navigation\radial_menu.go:154:16: btn.Spring undefined (type ui.Element has no field or method Spring)
+navigation\radial_menu.go:154:56: btn.Pressed undefined (type ui.Element has no field or method Pressed)
+navigation\recent_nav.go:36:15: undefined: ui.Local
+navigation\recent_nav.go:70:135: trigger.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\recent_nav.go:75:39: chev.AnimateTo undefined (type ui.Element has no field or method AnimateTo)
+navigation\recent_nav.go:83:8: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\related_nav.go:36:11: b.AnimateTo undefined (type ui.Element has no field or method AnimateTo)
+navigation\related_nav.go:36:37: b.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\router_tabs.go:26:12: undefined: ui.Local
+navigation\router_tabs.go:39:24: cannot use &active (value of type *int) as *ui.Signal[int] value in argument to ui.TabsBase
+navigation\router_tabs.go:57:14: body.Keyframes undefined (type ui.Element has no field or method Keyframes)
+navigation\router_tabs.go:58:83: unknown field Run in struct literal of type ui.KeyframeOptions
+navigation\scroll_tabs.go:29:11: undefined: ui.Local
+navigation\scroll_tabs.go:37:109: b.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\sections.go:54:17: b.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\sections.go:65:38: chev.AnimateTo undefined (type ui.Element has no field or method AnimateTo)
+navigation\sections.go:91:22: cannot use open (variable of type *bool) as *ui.Signal[bool] value in argument to ui.Popover
+navigation\sections.go:91:28: cannot use func() {…} (value of type func()) as func(panel ui.Element) value in argument to ui.Popover
+navigation\sort_menu.go:42:123: trigger.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\sort_menu.go:47:37: arrow.AnimateTo undefined (type ui.Element has no field or method AnimateTo)
+navigation\sort_menu.go:55:8: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\sort_menu.go:63:8: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\stepper_nav.go:36:6: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\stepper_nav.go:70:18: line.AnimateTo undefined (type ui.Element has no field or method AnimateTo)
+navigation\steps.go:27:6: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\steps.go:32:15: line.AnimateTo undefined (type ui.Element has no field or method AnimateTo)
+navigation\tab_bar_badges.go:28:13: cannot use func(i int, _ float32) {…} (value of type func(i int, _ float32)) as func(c *ui.Context, i int, size float32) value in struct literal
+navigation\tab_bar_badges.go:42:27: cannot use int64(counts[i]) (value of type int64) as func() int64 value in argument to motion.RollingDigits
+navigation\tabs.go:96:15: tab.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\tabs.go:113:48: line.Style(s.Background(s.Palette.Accent)).Transition undefined (type ui.Element has no field or method Transition)
+navigation\tabs_engine.go:151:10: undefined: ui.Local
+navigation\tabs_engine.go:161:36: ui.TabsBase(&s.shadow).Key undefined (type *ui.TabsParts has no field or method Key)
+navigation\tabs_engine.go:208:23: button.Clicked undefined (type ui.Element has no field or method Clicked)
+navigation\tabs_engine.go:239:5: c.Invalidate undefined (type *ui.Context has no field or method Invalidate)
+navigation\tabs_engine.go:284:128: not enough arguments in call to build
+navigation\tabs_engine.go:330:8: list.Wrap undefined (type ui.Element has no field or method Wrap)
+navigation\tabs_engine.go:357:88: not enough arguments in call to cfg.leading
+navigation\tabs_engine.go:372:90: not enough arguments in call to cfg.trailing
+navigation\tabs_engine.go:386:19: cannot use &s.menuOpen (value of type *bool) as *ui.Signal[bool] value in argument to ui.MenuBase
+navigation\tabs_engine.go:386:32: ui.MenuBase(&s.menuOpen).Key undefined (type *ui.MenuParts has no field or method Key)
+navigation\tabs_engine_look.go:35:9: tab.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\tabs_engine_look.go:38:9: tab.Pressed undefined (type ui.Element has no field or method Pressed)
+navigation\tabs_engine_look.go:76:12: list.Animate undefined (type ui.Element has no field or method Animate)
+navigation\tabs_engine_look.go:77:12: list.Animate undefined (type ui.Element has no field or method Animate)
+navigation\tabs_engine_look.go:78:12: list.Animate undefined (type ui.Element has no field or method Animate)
+navigation\tabs_engine_look.go:79:12: list.Animate undefined (type ui.Element has no field or method Animate)
+navigation\tabs_engine_look.go:133:5: c.Invalidate undefined (type *ui.Context has no field or method Invalidate)
+navigation\tabs_engine_look.go:158:12: button.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\tabs_engine_look.go:161:12: button.Pressed undefined (type ui.Element has no field or method Pressed)
+navigation\tabs_engine_overflow.go:76:9: view.HandleInput undefined (type ui.Element has no field or method HandleInput)
+navigation\tabs_engine_overflow.go:78:22: undefined: ui.InputScroll
+navigation\tabs_engine_overflow.go:78:40: ev.DX undefined (type ui.InputEvent has no field or method DX)
+navigation\tabs_engine_overflow.go:78:54: ev.DY undefined (type ui.InputEvent has no field or method DY)
+navigation\tabs_engine_overflow.go:78:79: invalid operation: track.MaxX <= 0 (mismatched types func() float32 and untyped int)
+navigation\tabs_engine_overflow.go:81:31: ev.DY undefined (type ui.InputEvent has no field or method DY)
+navigation\tabs_engine_overflow.go:118:23: invalid operation: track.MaxY > .5 (mismatched types func() float32 and untyped float)
+navigation\tabs_engine_overflow.go:120:22: invalid operation: track.MaxX > .5 (mismatched types func() float32 and untyped float)
+navigation\tabs_engine_overflow.go:160:19: assignment mismatch: 2 variables but c.Size returns 1 value
+navigation\tabs_engine_overflow.go:171:46: cannot use offset (variable of type func() float32) as float32 value in argument to tabRevealOffset
+navigation\tabs_engine_overflow.go:171:75: cannot use limit (variable of type func() float32) as float32 value in argument to tabRevealOffset
+navigation\tabs_engine_overflow.go:174:6: cannot assign to track.Y (neither addressable nor a map index expression)
+navigation\tabs_engine_overflow.go:176:6: cannot assign to track.X (neither addressable nor a map index expression)
+navigation\tabs_engine_overflow.go:182:5: c.Invalidate undefined (type *ui.Context has no field or method Invalidate)
+navigation\tabs_engine_overflow.go:194:25: invalid operation: offset > .5 (mismatched types func() float32 and untyped float)
+navigation\tabs_engine_overflow.go:194:38: invalid operation: limit - .5 (mismatched types func() float32 and untyped float)
+navigation\to_top.go:33:18: invalid operation: st.Y > o.After (mismatched types func() float32 and float32)
+navigation\to_top.go:41:4: kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Transition undefined (type ui.Element has no field or method Transition)
+navigation\to_top.go:41:18: undefined: ui.ElementTransition
+navigation\to_top.go:41:47: undefined: ui.Motion
+navigation\to_top.go:46:16: cannot use st.X (value of type func() float32) as float32 value in argument to st.ScrollTo
+navigation\to_top.go:50:91: invalid operation: st.Y > o.After (mismatched types func() float32 and float32)
+navigation\toc.go:30:11: undefined: ui.Local
+navigation\toc.go:48:25: b.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\toc.go:59:50: bar.Style(s.Background(s.Palette.Accent)).Transition undefined (type ui.Element has no field or method Transition)
+navigation\toc.go:83:15: invalid operation: st.MaxY > 0 (mismatched types func() float32 and untyped int)
+navigation\toc.go:83:28: invalid operation: st.MaxY - 1 (mismatched types func() float32 and untyped int)
+navigation\toc.go:88:13: invalid operation: st.Y + 8 (mismatched types func() float32 and untyped int)
+navigation\tree.go:58:5: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\tree.go:61:93: kit.Press(ui.ButtonBase().Label(n.Label).Style(s.Width(s.Fill), s.Radius(t.Radius))).Transition undefined (type ui.Element has no field or method Transition)
+navigation\tree.go:101:41: arrow.AnimateTo undefined (type ui.Element has no field or method AnimateTo)
+navigation\wizard_nav.go:32:26: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\wizard_nav.go:32:39: too many arguments in call to button.Ghost
+navigation\wizard_nav.go:45:28: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\wizard_nav.go:45:43: too many arguments in call to button.Solid
+navigation\wizard_nav.go:52:18: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\wizard_nav.go:52:31: too many arguments in call to button.Solid
+navigation\workspace_switcher.go:32:123: trigger.Hovered undefined (type ui.Element has no field or method Hovered)
+navigation\workspace_switcher.go:43:8: c.Key undefined (type *ui.Context has no field or method Key)
+navigation\zoom_control.go:66:25: cannot use int64(math.Round(z * 100)) (value of type int64) as func() int64 value in argument to motion.RollingDigits

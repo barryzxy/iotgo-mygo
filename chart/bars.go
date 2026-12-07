@@ -16,6 +16,7 @@ func Bars(label string, labels []string, vs []float64, at *int, o BarsOptions) u
 	c := ui.Current()
 	values("Bars", label, labels, vs)
 	chosen("Bars", label, at, len(labels))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	t := c.Theme()
 	x := mc.NewBand(labels...).Padding(0.3, 0.15)
@@ -24,10 +25,10 @@ func Bars(label string, labels []string, vs []float64, at *int, o BarsOptions) u
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := float64(grow(area))
+			g := float64(grow())
 			area.Draw(grid(t, ticks))
 			for i, v := range vs {
-				mark(root, at, i, x.Band(i), y.Span(0, v*g), s.Palette.Accent, labels[i]+": "+fmt.Sprintf(o.Format, v), "Bars").Key(i)
+				mark(root, picked, i, x.Band(i), y.Span(0, v*g), s.Palette.Accent, labels[i]+": "+fmt.Sprintf(o.Format, v), "Bars").Key(i)
 			}
 		})
 	})

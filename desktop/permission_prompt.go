@@ -40,7 +40,6 @@ func PermissionPrompt(app, resource string, access *Access, o PermissionPromptOp
 	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(5)), s.Align(s.Center)).Role(ui.RoleAlertDialog).Label(fmt.Sprintf(o.Title, app, resource))
 	return root.Children(func() {
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(tile(o.Icon, s.Palette.Accent, t.Space(12)).Style(s.Radius(999)), s.Transform{Scale: 0.6}, 0)
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.92)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Textf(o.Title, app, resource).Style(s.FontSize(t.Rem(0.92)), s.FontWeight(s.Bold), s.Width(s.Fill), s.TextAlign(s.Center))

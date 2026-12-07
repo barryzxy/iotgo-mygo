@@ -18,6 +18,7 @@ func DotPlot(label string, labels []string, vs []float64, at *int, o DotPlotOpti
 	c := ui.Current()
 	values("DotPlot", label, labels, vs)
 	chosen("DotPlot", label, at, len(labels))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	t := c.Theme()
 	up := slices.Clone(labels)
@@ -32,7 +33,7 @@ func DotPlot(label string, labels []string, vs []float64, at *int, o DotPlotOpti
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: y.Ticks(), Bottom: ticks}, o.Height, func(area ui.Element) {
-			g := float64(grow(area))
+			g := float64(grow())
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for _, tick := range ticks {
 					p.Line(mc.X(r, tick.At), r.Y, mc.X(r, tick.At), r.Y+r.H, 1, s.Palette.Border)
@@ -44,9 +45,8 @@ func DotPlot(label string, labels []string, vs []float64, at *int, o DotPlotOpti
 			}))
 			for i, v := range vs {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
 				tip := labels[i] + ": " + fmt.Sprintf(o.Format, v)
-				dot(root, at, i, x.At(x.Lo+(v-x.Lo)*g), y.At(len(vs)-1-i), t.Space(3.5), tone(t, 0), tip, "DotPlot")
+				dot(root, picked, i, x.At(x.Lo+(v-x.Lo)*g), y.At(len(vs)-1-i), t.Space(3.5), tone(t, 0), tip, "DotPlot")
 			}
 		})
 	})

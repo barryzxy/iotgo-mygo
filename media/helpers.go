@@ -115,7 +115,7 @@ func ends() (back, forth string, prev, next ui.Key) {
 // released plays Tick after a drag or key move.
 func released(s ui.Element, component string, value float64) {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	moved := ui.Local(s, "moved", func() bool { return false })
+	moved := ui.NewSignal(false)
 	*moved = *moved || s.Changed()
 	if _, _, held := s.Dragged(); *moved && !held {
 		*moved = false
@@ -184,7 +184,7 @@ func look(image *ui.Bitmap, f Filter) ui.Element {
 // advance runs pos while *playing; true when play restarts.
 func advance(root ui.Element, now time.Time, pos *time.Duration, total time.Duration, playing *bool, component string) bool {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	last := ui.Local(root, "last", func() time.Time { return time.Time{} })
+	last := ui.NewSignal(time.Time{})
 	// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md
 	switch {
 	case !*playing:
@@ -212,8 +212,8 @@ func spin(e ui.Element, playing bool, rps float32) float32 {
 	c := ui.Current()
 	now := c.Now()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	turn := ui.Local(e, "turn", func() float64 { return 0 })
-	last := ui.Local(e, "spun", func() time.Time { return now })
+	turn := ui.NewSignal(0)
+	last := ui.NewSignal(now)
 	speed := e.AnimateTo("speed", rps*unit(playing && !c.Preferences().ReduceMotion), ui.Smooth)
 	*turn = math.Mod(*turn+float64(speed)*now.Sub(*last).Seconds(), 1)
 	*last = now

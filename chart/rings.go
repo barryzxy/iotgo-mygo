@@ -22,6 +22,7 @@ func Rings(label string, names []string, vs []float64, at *int, o RingsOptions) 
 		}
 	}
 	chosen("Rings", label, at, len(names))
+	picked := sel(at)
 	def(&o.Format, "%.0f%%")
 	t := c.Theme()
 	size := side("Rings", label, o.Size, t.Space(56))
@@ -34,7 +35,7 @@ func Rings(label string, names []string, vs []float64, at *int, o RingsOptions) 
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Gap(t.Space(3)), s.Align(s.Center))
 	return root.Children(func() {
-		shown := springs(root, "v", vs)
+		shown := springs("v", vs)
 		arc := func(i int, g float32) float64 { return 2 * math.Pi * shown[i] * float64(g) }
 		wheel{label: label, comp: "Rings", n: len(vs), size: size,
 			hit: func(x, y, g float32) int {
@@ -53,7 +54,7 @@ func Rings(label string, names []string, vs []float64, at *int, o RingsOptions) 
 					lo, hi := ring(i)
 					ink := tone(t, i)
 					p.FillPath(mc.Sector(cx, cy, lo, hi, mc.Slice{End: 2 * math.Pi}), ink.Alpha(0.15))
-					if *at >= 0 && *at != i {
+					if picked.Get() >= 0 && picked.Get() != i {
 						ink = ink.Alpha(0.4)
 					}
 					if i == hot {
@@ -62,7 +63,7 @@ func Rings(label string, names []string, vs []float64, at *int, o RingsOptions) 
 					p.FillPath(mc.Sector(cx, cy, lo, hi, mc.Slice{End: arc(i, g)}), ink)
 				}
 			},
-		}.build(root, at, nil)
+		}.build(root, picked, nil)
 		legend(names)
 	})
 }

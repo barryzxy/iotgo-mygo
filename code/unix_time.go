@@ -43,9 +43,9 @@ func UnixTime(label string, epoch *int64, o UnixTimeOptions) (root, now ui.Eleme
 	t := c.Theme()
 	root = kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	last := ui.Local(root, "last", func() int64 { return *epoch })
-	epochText := ui.Local(root, "epochText", func() string { return strconv.FormatInt(*epoch, 10) })
-	dateText := ui.Local(root, "dateText", func() string { return timeUnix(*epoch, layout) })
+	last := ui.NewSignal(*epoch)
+	epochText := ui.NewSignal(strconv.FormatInt(*epoch, 10))
+	dateText := ui.NewSignal(timeUnix(*epoch, layout))
 	bad := ui.NewSignal[string]("")
 	if *epoch != *last {
 		*last = *epoch

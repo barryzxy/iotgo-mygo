@@ -50,7 +50,10 @@ func Leaderboard(players []Player, o LeaderboardOptions) ui.Element {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(row.Hovered())) }, ui.Snappy).Get))
+				row.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+					return t.Background.Mix(t.SurfaceHover, unit(row.Hovered()))
+				}, ui.Snappy).Get))
 				kit.Stagger(list, row, i).Children(func() {
 					badge := ui.Box().Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))
 					if i < 3 {
@@ -88,15 +91,12 @@ func move(prev, rank int, fresh string) {
 		c.Key(prev - rank)
 		switch {
 		case prev == 0:
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(kit.Chip(fresh, s.Palette.Accent), s.Transform{Scale: 0.7}, 0)
 		case prev > rank:
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(glyph("arrow-up", 14).Style(s.TextColor(s.Palette.Success), s.NoShrink(true)), s.Transform{Y: t.Space(2)}, 0)
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(fmt.Sprint(prev-rank)).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Success), s.MinWidth(0), s.SingleLine(true))
 		case prev < rank:
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(glyph("arrow-down", 14).Style(s.TextColor(s.Palette.Danger), s.NoShrink(true)), s.Transform{Y: -t.Space(2)}, 0)
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(fmt.Sprint(rank-prev)).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Danger), s.MinWidth(0), s.SingleLine(true))

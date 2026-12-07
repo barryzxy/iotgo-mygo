@@ -40,6 +40,7 @@ func Sankey(label string, nodes []string, flows []Flow, at *int, o SankeyOptions
 		deg[f.To]++
 	}
 	chosen("Sankey", label, at, n)
+	picked := sel(at)
 	def(&o.Format, "%g")
 	layer := make([]int, n)
 	var queue []int
@@ -92,7 +93,7 @@ func Sankey(label string, nodes []string, flows []Flow, at *int, o SankeyOptions
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{}, o.Height, func(area ui.Element) {
-			g := grow(area)
+			g := grow()
 			his, ws := make([]float64, n), make([]float64, len(flows))
 			for i := range n {
 				his[i] = float64(ys[i].Hi)
@@ -100,7 +101,7 @@ func Sankey(label string, nodes []string, flows []Flow, at *int, o SankeyOptions
 			for j, f := range flows {
 				ws[j] = f.Value * k
 			}
-			his, ws = springs(area, "hi", his), springs(area, "w", ws)
+			his, ws = springs("hi", his), springs("w", ws)
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				sOff, tOff := make([]float64, n), make([]float64, n)
 				for j, f := range flows {
@@ -123,10 +124,9 @@ func Sankey(label string, nodes []string, flows []Flow, at *int, o SankeyOptions
 			}))
 			for i, name := range nodes {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(name)
 				tip := fmt.Sprintf("%s: "+o.Format, name, max(in[i], out[i]))
 				m, half := ys[i].Mid(), (ys[i].Hi-ys[i].Lo)/2*g
-				mark(root, at, i, xs[i], mc.Span{Lo: m - half, Hi: m + half}, tone(t, i), tip, "Sankey")
+				mark(root, picked, i, xs[i], mc.Span{Lo: m - half, Hi: m + half}, tone(t, i), tip, "Sankey")
 				h, x := s.Start, xs[i].Hi+0.01
 				if layer[i] == cols-1 {
 					h, x = s.End, xs[i].Lo-0.01

@@ -40,7 +40,6 @@ func Article(title string, body []string, o ArticleOptions) ui.Element {
 		if o.Cover != nil {
 			cover := ui.Box().Style(s.Width(s.Fill), s.AspectRatio(16.0/5), s.Overflow(s.Clip))
 			cover.Children(func() {
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(ui.Image(o.Cover).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)), s.Transform{Scale: 1.06}, 0)
 			})
 		}
@@ -54,7 +53,6 @@ func Article(title string, body []string, o ArticleOptions) ui.Element {
 					ui.Text(o.Tag).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				}
 				// TODO(mygo 1.0): .FontSize(t.Rem(1.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(ui.Text(title).Style(s.FontSize(t.Rem(1.4)), s.FontWeight(s.Bold), s.Width(s.Fill)), s.Transform{Y: t.Space(2)}, 0)
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -79,15 +77,13 @@ func Article(title string, body []string, o ArticleOptions) ui.Element {
 			list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)))
 			list.Children(func() {
 				for i, p := range body {
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(i)
 					size, ink := t.Rem(0.9), s.Palette.Text.Alpha(0.86)
 					if i == 0 {
 						size, ink = t.Rem(1.02), s.Palette.Text
 					}
 					// TODO(mygo 1.0): .FontSize(size) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					kit.Stagger(list, ui.Text(p).Style(s.FontSize(size), s.TextColor(ink), s.LineHeight(1.65), s.Width(s.Fill)), i)
+					kit.Stagger(list, ui.Text(p).Key(i).Style(s.FontSize(size), s.TextColor(ink), s.LineHeight(1.65), s.Width(s.Fill)), i)
 				}
 			})
 		})

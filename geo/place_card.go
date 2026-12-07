@@ -44,7 +44,6 @@ func PlaceCard(p Place, o PlaceCardOptions) ui.Element {
 	return root.Children(func() {
 		if p.Photo != nil {
 			ui.Box().Style(s.Width(s.Fill), s.AspectRatio(2.4), s.Overflow(s.Clip)).Children(func() {
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(ui.Image(p.Photo).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)), s.Transform{Scale: 1.08}, 0)
 			}).Key("photo")
 		}

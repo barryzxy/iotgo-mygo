@@ -38,7 +38,6 @@ func NewsletterForm(email *string, o NewsletterFormOptions) (root, subscribe ui.
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			row := ui.Row().Key("done").Style(s.Gap(t.Space(2)), s.Align(s.Center), s.TextColor(s.Palette.Success)).Transition(swap)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(row, s.Transform{Y: t.Space(2)}, 0).Children(func() {
 				ui.Icon(icon.Must("circle-check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 				ui.Text(o.Done).Style(s.FontWeight(500))

@@ -45,10 +45,9 @@ func MenuBar(app string, menus []Menu, chosen *string) ui.Element {
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Align(s.Center), s.Padding(t.Space(0.5), t.Space(2)), s.Background(s.Palette.
 		SurfaceHover), s.BorderColor(s.Palette.
 		Border), s.BorderWidth(0, 0, 1, 0)).Role(ui.RoleMenuBar)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: -t.Space(1)}, 0)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	opens := ui.Local(root, "opens", func() map[string]*bool { return map[string]*bool{} })
+	opens := ui.NewSignal(map[string]*bool{})
 	root.Children(func() {
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -67,7 +66,10 @@ func MenuBar(app string, menus []Menu, chosen *string) ui.Element {
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			trigger.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Border.Alpha(0.6 * max(unit(trigger.Hovered()), unit(*open))) }, ui.Snappy).Get))
+			trigger.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+				return s.Palette.Border.Alpha(0.6 * max(unit(trigger.Hovered()), unit(*open)))
+			}, ui.Snappy).Get))
 			trigger.Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -84,7 +86,6 @@ func MenuBar(app string, menus []Menu, chosen *string) ui.Element {
 			})
 			ui.PopoverBase(trigger, open, func(panel ui.Element) {
 				panel.Style(s.Margin(t.Space(1), 0, 0, 0)).Style(s.MinWidth(t.Space(52))).Style(s.Padding(t.Space(1))).Style(s.Gap(t.Space(0.5))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(s.Origin(0, 0))
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
 				// TODO(mygo 1.0): .MaxHeight(t.Space(72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -93,7 +94,10 @@ func MenuBar(app string, menus []Menu, chosen *string) ui.Element {
 						item := ui.ButtonBase().Label(it.Label).Role(ui.RoleMenuItem).Style(s.Width(s.Fill), s.Padding(t.Space(1.25), t.Space(2)), s.Radius(t.Radius)).Key(strconv.Quote(it.Label))
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-						item.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(unit(item.Hovered())) }, ui.Snappy).Get))
+						item.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+							// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+							return s.Palette.Accent.Alpha(unit(item.Hovered()))
+						}, ui.Snappy).Get))
 						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						fg := t.Text.Mix(t.AccentText, unit(item.Hovered()))
 						item.Children(func() {

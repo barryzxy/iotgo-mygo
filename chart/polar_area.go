@@ -24,6 +24,7 @@ func PolarArea(label string, names []string, vs []float64, at *int, o PolarAreaO
 		top = max(top, v)
 	}
 	chosen("PolarArea", label, at, len(names))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	t := c.Theme()
 	size := side("PolarArea", label, o.Size, t.Space(56))
@@ -33,7 +34,7 @@ func PolarArea(label string, names []string, vs []float64, at *int, o PolarAreaO
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Gap(t.Space(3)), style.Align(style.Center))
 	return root.Children(func() {
-		shown := springs(root, "v", vs)
+		shown := springs("v", vs)
 		reach := func(i int) float32 {
 			if top == 0 {
 				return 0
@@ -53,7 +54,7 @@ func PolarArea(label string, names []string, vs []float64, at *int, o PolarAreaO
 				cx, cy := r.X+r.W/2, r.Y+r.H/2
 				for i := range vs {
 					ink := tone(t, i).Alpha(0.85)
-					if *at >= 0 && *at != i {
+					if picked.Get() >= 0 && picked.Get() != i {
 						ink = ink.Alpha(0.4)
 					}
 					if i == hot {
@@ -63,7 +64,7 @@ func PolarArea(label string, names []string, vs []float64, at *int, o PolarAreaO
 					p.FillPath(mc.Sector(cx, cy, 0, reach(i)*g, s), ink)
 				}
 			},
-		}.build(root, at, nil)
+		}.build(root, picked, nil)
 		legend(names)
 	})
 }

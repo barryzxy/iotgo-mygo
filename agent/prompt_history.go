@@ -85,33 +85,33 @@ func PromptHistory(entries []string, at *int, o PromptHistoryOptions) ui.Element
 				ui.Text(o.Label).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.Grow(1), s.SingleLine(true))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Numeric(fmt.Sprintf(o.Format, *at+1, len(entries))).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted))
-			older := round(o.Older, "arrow-up").Disabled(*at == len(entries)-1)
-			newer := round(o.Newer, "arrow-down").Disabled(*at == 0)
-			step := func(d int) {
-				if d > 0 && *at < len(entries)-1 {
-					move(d)
-					return
+				older := round(o.Older, "arrow-up").Disabled(*at == len(entries)-1)
+				newer := round(o.Newer, "arrow-down").Disabled(*at == 0)
+				step := func(d int) {
+					if d > 0 && *at < len(entries)-1 {
+						move(d)
+						return
+					}
+					if d < 0 && *at > 0 {
+						move(d)
+					}
 				}
-				if d < 0 && *at > 0 {
-					move(d)
-				}
-			}
-			older.OnClick(func() { step(1) })
-			newer.OnClick(func() { step(-1) })
-			older.OnKey(func(ev ui.KeyEvent) bool {
-				if ev.Key == ui.KeyUp {
-					step(1)
-					return true
-				}
-				return false
-			})
-			newer.OnKey(func(ev ui.KeyEvent) bool {
-				if ev.Key == ui.KeyDown {
-					step(-1)
-					return true
-				}
-				return false
-			})
+				older.OnClick(func() { step(1) })
+				newer.OnClick(func() { step(-1) })
+				older.OnKey(func(ev ui.KeyEvent) bool {
+					if ev.Key == ui.KeyUp {
+						step(1)
+						return true
+					}
+					return false
+				})
+				newer.OnKey(func(ev ui.KeyEvent) bool {
+					if ev.Key == ui.KeyDown {
+						step(-1)
+						return true
+					}
+					return false
+				})
 			})
 			for i, e := range entries {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For

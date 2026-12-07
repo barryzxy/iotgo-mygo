@@ -65,7 +65,6 @@ func Gallery(label string, images []*ui.Bitmap, open *int, o GalleryOptions) ui.
 						// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 						ui.Image(images[i]).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)).AnimatePose(pose, ui.Snappy)
 					})
-					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 					kit.Arrive(tile, s.Transform{Y: t.Space(2)}, time.Duration(i)*40*time.Millisecond)
 					tile.OnClick(func() {
 						set(i, sound.Open, "opened")
@@ -88,7 +87,10 @@ func Gallery(label string, images []*ui.Bitmap, open *int, o GalleryOptions) ui.
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.12 + 0.12*unit(b.Hovered())) }, ui.Snappy).Get).TextColor(ink)
+		b.Background(ui.AnimateColorTo(func() s.Color {
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+			return ink.Alpha(0.12 + 0.12*unit(b.Hovered()))
+		}, ui.Snappy).Get).TextColor(ink)
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		return b.Clicked()
 	}
@@ -96,7 +98,6 @@ func Gallery(label string, images []*ui.Bitmap, open *int, o GalleryOptions) ui.
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		scrim := ui.Column().Style(s.Position(s.Absolute), s.Left(0), s.Top(0), s.Right(0), s.Bottom(0), s.Justify(s.Center), s.Align(s.Center), s.Gap(t.Space(3)), s.Padding(t.Space(4))).Modal().Role(ui.RoleDialog).Label(label)
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		kit.Arrive(scrim.Style(s.Background(kit.Shade(0.88))), s.Transform{}, 0).Children(func() {
 			ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(func() {

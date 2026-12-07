@@ -38,7 +38,6 @@ func JumpToLatest(count int, o JumpToLatestOptions) ui.Element {
 	root := kit.Press(ui.ButtonBase().Label(label).Style(s.Direction(s.Horizontal), s.AlignSelf(s.Start), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999), s.Background(s.Palette.
 		Accent), s.TextColor(s.Palette.
 		AccentText)))
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Scale: 0.8}, 0)
 	root.Children(func() {
 		ui.Icon(icon.Must("arrow-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))

@@ -31,7 +31,6 @@ func ImageMessage(label string, image *ui.Bitmap, open *bool, o ImageMessageOpti
 	w, h := image.Size()
 	// TODO(mygo 1.0): .Width(o.Width) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := kit.Press(ui.ButtonBase().Label(label).Style(s.AlignSelf(s.Start), s.Width(o.Width), s.Radius(t.Radius*2), s.Overflow(s.Clip), s.BorderWidth(1), s.BorderColor(s.Palette.Border)))
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	var large ui.Element
 	root.Children(func() {

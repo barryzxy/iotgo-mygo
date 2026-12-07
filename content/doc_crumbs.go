@@ -25,11 +25,9 @@ func DocCrumbs(path []string) ui.Element {
 	return root.Children(func() {
 		glyph("book-open", 14).Style(s.TextColor(s.Palette.TextMuted))
 		for i, p := range path {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
 			last := i == len(path)-1
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			part := ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.MinWidth(0))
+			part := ui.Row().Key(i).Style(s.Gap(t.Space(1)), s.Align(s.Center), s.MinWidth(0))
 			kit.Stagger(root, part, i).Children(func() {
 				// TODO(mygo 1.0): .TextColor(s.Palette.TextMuted.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				glyph("chevron-right", 12).Style(s.TextColor(s.Palette.TextMuted.Alpha(0.6)))

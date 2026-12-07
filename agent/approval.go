@@ -88,17 +88,17 @@ func Approval(tool, action, reason string, decision *Decision, o ApprovalOptions
 					allow = kit.Press(ui.ButtonBase().Label(o.Allow).Style(s.Padding(t.Space(1.5), t.Space(4)), s.Radius(t.Radius)))
 					allowHot := wireHover(allow)
 					allow.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(allowHot.Get())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).Children(func() { ui.Text(o.Allow).Style(s.FontWeight(s.Bold), s.NoShrink(true)) })
-				allow.OnClick(func() {
-					*decision = Allowed
-					bumpList(dgen)
-					root.SetChanged()
+					allow.OnClick(func() {
+						*decision = Allowed
+						bumpList(dgen)
+						root.SetChanged()
 						sound.Play(sound.Success)
 						kit.Log("Approval", "allowed")
 					})
-				deny.OnClick(func() {
-					*decision = Denied
-					bumpList(dgen)
-					root.SetChanged()
+					deny.OnClick(func() {
+						*decision = Denied
+						bumpList(dgen)
+						root.SetChanged()
 						sound.Play(sound.Close)
 						kit.Log("Approval", "denied")
 					})

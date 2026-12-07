@@ -24,8 +24,8 @@ func HexField(label string, value *s.Color, o HexFieldOptions) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.End))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	text := ui.Local(root, "text", func() string { return hexOf(*value) })
-	synced := ui.Local(root, "synced", func() s.Color { return *value })
+	text := ui.NewSignal(hexOf(*value))
+	synced := ui.NewSignal(*value)
 	if *value != *synced {
 		*text, *synced = hexOf(*value), *value
 	}

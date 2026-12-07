@@ -62,7 +62,6 @@ func DailyReward(rewards []Reward, claimed *int, o DailyRewardOptions) ui.Elemen
 						ui.Box().Style(s.Width(22), s.Height(22)).Style(s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 							c.Key(got)
 							if got {
-								// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 								kit.Arrive(glyph("circle-check", 22).Style(s.TextColor(s.Palette.Success)), s.Transform{Scale: 0.4}, 0)
 							} else {
 								// TODO(mygo 1.0): .TextColor(t.Warning.Mix(t.TextMuted, unit(!today))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

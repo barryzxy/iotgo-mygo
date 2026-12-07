@@ -49,10 +49,11 @@ func PollPost(question string, choices *[]PollChoice, ends time.Time, voted *int
 	unique("PollPost", texts)
 	t := c.Theme()
 	locale := localeNow()
-	// A poll answers while it is up, so what it shows cannot be read once: each
-	// choice's votes and the caller's voted are signals mirroring them back, and the
-	// time is a signal a timer moves. The rows themselves are made once over the
-	// choices the poll opened with - a choice appended after that shows no row.
+	//// A poll answers while it is up, so what it shows cannot be
+	//// read once: each choice's votes and the caller's voted are signals mirroring them
+	//// back, and the time is a signal a timer moves. The rows themselves
+	//// are made once over the choices the poll opened with - a choice
+	//// appended after that shows no row.
 	count := make([]*ui.Signal[int], len(*choices))
 	for i := range *choices {
 		count[i] = ptrInt(&(*choices)[i].Votes)

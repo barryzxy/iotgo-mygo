@@ -46,7 +46,7 @@ func Vocabulary(words []Word, open *int, o VocabularyOptions) ui.Element {
 	t := c.Theme()
 	root := card().Role(ui.RoleList)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	played := ui.Local(root, "played", func() map[string]time.Time { return map[string]time.Time{} })
+	played := ui.NewSignal(map[string]time.Time{})
 	root.Children(func() {
 		kit.CardHead("languages", o.Title, func() { kit.Chip(fmt.Sprintf(o.Count, len(words)), style.Palette.Accent) })
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -121,6 +121,7 @@ func Vocabulary(words []Word, open *int, o VocabularyOptions) ui.Element {
 						s.TextColor(style.Palette.Accent)
 						s.Children(func() {
 							g := glyph("volume-2", 16)
+							// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 							k := g.AnimateTo("bump", 1+0.25*unit(fresh), ui.Bouncy)
 							g.Scale(k, k)
 						})

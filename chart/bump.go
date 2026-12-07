@@ -23,6 +23,7 @@ func Bump(label string, labels []string, series []Series, at *int, o BumpOptions
 	c := ui.Current()
 	vals, names := table("Bump", label, labels, series)
 	chosen("Bump", label, at, len(series))
+	picked := sel(at)
 	def(&o.Tip, "%s: #%d in %s")
 	t := c.Theme()
 	n := len(series)
@@ -58,13 +59,13 @@ func Bump(label string, labels []string, series []Series, at *int, o BumpOptions
 	root := ui.Column().Style(style.Width(style.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: left, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := grow(area)
+			g := grow()
 			aims, ys := make([][]float32, n), make([][]float32, n)
 			for s := range ranks {
 				for _, r := range ranks[s] {
 					aims[s] = append(aims[s], place(r))
 				}
-				ys[s] = eased(area, fmt.Sprint("r", s), aims[s])
+				ys[s] = eased(fmt.Sprint("r", s), aims[s])
 			}
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for s := range ys {
@@ -79,9 +80,8 @@ func Bump(label string, labels []string, series []Series, at *int, o BumpOptions
 			for s := range series {
 				for i := range labels {
 					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(fmt.Sprint(s, ".", i))
 					tip := fmt.Sprintf(o.Tip, names[s], int(ranks[s][i]), labels[i])
-					dot(root, at, s, xs[i], aims[s][i], t.Space(3)*g, tone(t, s), tip, "Bump")
+					dot(root, picked, s, xs[i], aims[s][i], t.Space(3)*g, tone(t, s), tip, "Bump")
 				}
 			}
 		})

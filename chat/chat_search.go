@@ -42,7 +42,6 @@ func ChatSearch(label string, list []Message, query *string, jump *int, o ChatSe
 			}
 		}
 		if len(hits) == 0 {
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Arrive(kit.Muted(o.Empty).Style(s.Padding(t.Space(2))), s.Transform{}, 0)
 			return
@@ -57,7 +56,6 @@ func ChatSearch(label string, list []Message, query *string, jump *int, o ChatSe
 				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				b := kit.Press(ui.ButtonBase().Label(m.Text).Style(s.Direction(s.Vertical), s.Width(s.Fill), s.Gap(t.Space(0.5)), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)))
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(b, s.Transform{Y: t.Space(1)}, time.Duration(n)*20*time.Millisecond)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)

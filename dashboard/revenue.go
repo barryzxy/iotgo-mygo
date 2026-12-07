@@ -47,7 +47,7 @@ func Revenue(points []Point, currency string, period *string, periods []string, 
 			// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			seg := ui.Row().Style(s.Width(s.Fill), s.Padding(t.Space(0.5)), s.Radius(999), s.Background(s.Palette.Surface))
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			x := seg.AnimateTo("thumb", float32(at), ui.Snappy)
+			x := ui.AnimateTo(func() float32 { return float32(at) }, ui.Snappy).Get()
 			seg.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 				w := (r.W - t.Space(1)) / float32(len(periods))
 				p.Fill(ui.Rect{X: r.X + t.Space(0.5) + x*w, Y: r.Y + t.Space(0.5), W: w, H: r.H - t.Space(1)}, s.Palette.Background, 999)

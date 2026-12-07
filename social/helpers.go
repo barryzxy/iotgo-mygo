@@ -159,8 +159,9 @@ func ptrString(ptr *string) *ui.Signal[string] {
 	return sig
 }
 
-// ptrMap mirrors one key of a host map in a signal: a map is not comparable, so
-// it cannot be a signal's value, while a key of it can.
+// // ptrMap mirrors one key of a host map in a signal: a map
+// // is not comparable, so it cannot be a signal's value, while a key
+// // of it can.
 func ptrMap(m map[string]bool, id string) *ui.Signal[bool] {
 	if m == nil {
 		panic("social: nil map state")

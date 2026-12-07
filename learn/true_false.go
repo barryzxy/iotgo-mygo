@@ -106,7 +106,6 @@ func TrueFalse(statement string, truth bool, said *Said, o TrueFalseOptions) ui.
 				ink, mark, word = style.Palette.Success, "circle-check", o.Right
 			}
 			note := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Padding(t.Space(2.5), t.Space(3)), style.Radius(t.Radius), style.Background(ink.Alpha(0.1))).Key("verdict")
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(note, style.Transform{Y: t.Space(1.5)}, 0).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center), style.TextColor(ink)).Children(func() {

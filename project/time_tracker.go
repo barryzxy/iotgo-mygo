@@ -29,7 +29,7 @@ func TimeTracker(running *bool, total *time.Duration, o TimeTrackerOptions) ui.E
 	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	started := ui.Local(root, "started", func() time.Time { return time.Time{} })
+	started := ui.NewSignal(time.Time{})
 	wasRunning := ui.NewSignal[bool](*running)
 	if *running != wasRunning.Peek() {
 		if *running {

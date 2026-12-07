@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -26,7 +27,7 @@ func stacked(h int) *ui.Bitmap {
 // lower checks the image fills its frame.
 func lower(t *testing.T, view func(c *ui.Context)) {
 	t.Helper()
-	tt := ui.NewTester(func(c *ui.Context) { ui.Column(c).Width(480).Children(func() { view(c) }) }, 520, 720)
+	tt := ui.NewTester(func() { ui.Column().Style(s.Width(480)).Children(func() { view() }) }, 520, 720)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true, TextScale: 1})
 	tt.Advance(2 * time.Second)
 	r := find(t, tt, "View")
@@ -37,11 +38,11 @@ func lower(t *testing.T, view func(c *ui.Context)) {
 
 func TestImageViewFillsRatio(t *testing.T) {
 	img := stacked(48)
-	lower(t, func(c *ui.Context) { ImageView(c, "View", img, ImageViewOptions{Ratio: 16.0 / 9, Fit: ui.FillBox}) })
+	lower(t, func() { ImageView("View", img, ImageViewOptions{Ratio: 16.0 / 9, Fit: ui.FillBox}) })
 }
 
 func TestMediaGridFillsTile(t *testing.T) {
 	items := []MediaItem{{Name: "Portrait", Image: stacked(96)}}
 	picked := 0
-	lower(t, func(c *ui.Context) { MediaGrid(c, "View", items, &picked, MediaGridOptions{Columns: 1}) })
+	lower(t, func() { MediaGrid("View", items, &picked, MediaGridOptions{Columns: 1}) })
 }

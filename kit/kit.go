@@ -29,7 +29,8 @@ func Lift(e ui.Element) ui.Element {
 	return e.Style(style.Hover(style.Y(-2)), ui.Animate(poseAnim))
 }
 
-// Arrive eases from a pose to rest as the element appears, fading in on the way.
+// // Arrive eases from a pose to rest as the element appears, fading in
+// // on the way.
 //
 // 旧实现每帧读一条关键帧动画的当前值再算位移与透明度；1.0 的 s.Enter 就是「它从
 // 哪儿来」，由 ui.Animate 补间到元素本来的样子，所以一段关键帧被一个 Enter 属性替掉。
@@ -219,8 +220,8 @@ func Ramp(d time.Duration, ease ui.Easing) func(p *ui.Painter) float32 {
 	}
 }
 
-// Cycle returns a looping phase for a Draw callback: 0 to 1 every period, 0 under
-// reduced motion.
+// // Cycle returns a looping phase for a Draw callback: 0 to 1 every
+// // period, 0 under reduced motion.
 //
 // 与 Ramp 同一个理由，只是不停。减少动效时停在 0 而不是当前相位，画面就此静止；调用方
 // 若要「停在某个好看的位置」，自己拿 0 去算即可。

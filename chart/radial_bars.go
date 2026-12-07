@@ -24,6 +24,7 @@ func RadialBars(label string, names []string, vs []float64, at *int, o RadialBar
 		top = max(top, v)
 	}
 	chosen("RadialBars", label, at, len(names))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	t := c.Theme()
 	size := side("RadialBars", label, o.Size, t.Space(56))
@@ -38,7 +39,7 @@ func RadialBars(label string, names []string, vs []float64, at *int, o RadialBar
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Gap(t.Space(3)), s.Align(s.Center))
 	return root.Children(func() {
-		shown := springs(root, "v", vs)
+		shown := springs("v", vs)
 		arc := func(i int) float64 {
 			if top == 0 {
 				return 0
@@ -62,7 +63,7 @@ func RadialBars(label string, names []string, vs []float64, at *int, o RadialBar
 					lo, hi := ring(i)
 					p.FillPath(mc.Sector(cx, cy, lo, hi, mc.Slice{End: sweep}), s.Palette.Border.Alpha(0.6))
 					ink := tone(t, i)
-					if *at >= 0 && *at != i {
+					if picked.Get() >= 0 && picked.Get() != i {
 						ink = ink.Alpha(0.4)
 					}
 					if i == hot {
@@ -71,7 +72,7 @@ func RadialBars(label string, names []string, vs []float64, at *int, o RadialBar
 					p.FillPath(mc.Sector(cx, cy, lo, hi, mc.Slice{End: arc(i) * float64(g)}), ink)
 				}
 			},
-		}.build(root, at, nil)
+		}.build(root, picked, nil)
 		legend(names)
 	})
 }

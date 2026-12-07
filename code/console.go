@@ -99,6 +99,7 @@ func Console(label string, entries []LogEntry, filter *int, o ConsoleOptions) ui
 				if *filter&(1<<e.Level) == 0 {
 					continue
 				}
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(3)), s.Background(inks[e.Level].Alpha(0.07*unit(e.Level != LevelLog)))).Transition(rowExit).Key(i)
 				kit.Stagger(root, row, shown).Children(func() {
 					// TODO(mygo 1.0): .TextColor(inks[e.Level]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

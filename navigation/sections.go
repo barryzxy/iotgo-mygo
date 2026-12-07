@@ -91,7 +91,6 @@ func popup(trigger ui.Element, open *bool, body func()) {
 	ui.Popover(trigger, open, func() {
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(ui.Column().Style(style.Gap(t.Space(0.5)), style.Padding(t.Space(1))), style.Transform{Scale: 0.96}, 0).Children(body)
 	})
 }
@@ -110,7 +109,6 @@ func checked(label string, on bool, lead func()) ui.Element {
 			mark := ui.Box().Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.NoShrink(true))
 			if on {
 				mark.Children(func() {
-					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 					kit.Arrive(ui.Icon(icon.Must("check")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.TextColor(style.Palette.Accent)), style.Transform{Scale: 0.5}, 0)
 				})
 			}

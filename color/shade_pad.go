@@ -18,7 +18,7 @@ func ShadePad(label string, value *style.Color) ui.Element {
 	root := ui.Box().Style(style.Width(w), style.Height(h)).Style(style.NoShrink(true), style.Radius(t.Radius), style.Cursor(style.CursorPointer)).Focusable().Role(ui.RoleSlider).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	vals := ui.Local(root, "hsv", func() [3]float64 { h, s, v := hsv(*value); return [3]float64{h, s, v} })
-	made := ui.Local(root, "made", func() style.Color { return *value })
+	made := ui.NewSignal(*value)
 	if *value != *made {
 		h, s, v := hsv(*value)
 		if s == 0 || v == 0 {
@@ -26,7 +26,7 @@ func ShadePad(label string, value *style.Color) ui.Element {
 		}
 		*vals, *made = [3]float64{h, s, v}, *value
 	}
-	bucket := ui.Local(root, "bucket", func() [2]int { return [2]int{int(vals[1] * 10), int(vals[2] * 10)} })
+	bucket := ui.NewSignal([2]int{int(vals[1] * 10), int(vals[2] * 10)})
 	set := func(ns, nv float64, keyed bool) {
 		ns, nv = max(0, min(ns, 1)), max(0, min(nv, 1))
 		if ns == vals[1] && nv == vals[2] {
@@ -64,7 +64,6 @@ func ShadePad(label string, value *style.Color) ui.Element {
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	grip := root.AnimateTo("grip", unit(held), ui.Snappy)
 	full, white, black := fromHSV(vals[0], 1, 1, 255), fromHSV(0, 0, 1, 255), fromHSV(0, 0, 0, 255)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(root, style.Transform{Scale: 0.96}, 0).Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 		p.FillGradient(r, ui.LinearGradient{From: white, To: full, Angle: 90}, 0)
 		p.FillGradient(r, ui.LinearGradient{From: black.Alpha(0), To: black, Angle: 180}, 0)

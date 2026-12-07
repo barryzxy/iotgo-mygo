@@ -27,8 +27,9 @@ func StoryRing(stories []Story, opened *string) ui.Element {
 	}
 	unique("StoryRing", ids)
 	t := c.Theme()
-	// The opened story is owned by the caller as a plain string; mirror it into a
-	// signal so the checked state and the hover ink recompute, and write it back.
+	//// The opened story is owned by the caller as a plain string; mirror
+	//// it into a signal so the checked state and the hover ink recompute,
+	//// and write it back.
 	on := ptrString(opened)
 	root := ui.ScrollView().Style(s.Direction(s.Horizontal), s.Overflow(s.ScrollX), s.Width(s.Fill)).FocusGroup(ui.Horizontal).Role(ui.RoleGroup)
 	root.Children(func() {

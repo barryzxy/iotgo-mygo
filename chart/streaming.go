@@ -20,13 +20,10 @@ type StreamingOptions struct {
 	Format string
 }
 
-// arrival is when Streaming last took new values.
-type arrival struct {
-	n, k int
-	at   time.Time
-}
-
-// Streaming scrolls its line left as values arrive.
+// Streaming scrolls its line left as values arrive. vs is taken as a
+// snapshot; a host that writes new values into the same backing array (the
+// way a fixed ring of samples refills itself) is followed, because the poll
+// below re-reads the last value each tick.
 func Streaming(label string, vs []float64, o StreamingOptions) ui.Element {
 	c := ui.Current()
 	if label == "" || len(vs) == 0 {
@@ -43,49 +40,66 @@ func Streaming(label string, vs []float64, o StreamingOptions) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	st := ui.Local(root, "arrival", func() arrival { return arrival{n: len(vs)} })
-	if len(vs) != st.n {
-		st.k = max(0, min(len(vs)-st.n, o.Window))
-		st.n, st.at = len(vs), c.Now()
-		kit.Log("Streaming", "arrived", "count", st.k)
+	// An arrival moves k one step left along the window and wakes the readouts;
+	// shift is set to k and eases back to nought, which is what slides the
+	// line in those frames. Less motion sends it to nought at once.
+	k := ui.NewSignal(0)
+	last := ui.NewSignal(vs[len(vs)-1])
+	shift := ui.NewAnimated(0, ui.Animation{Duration: 300 * time.Millisecond, Ease: ui.EaseOut})
+	var poll func()
+	poll = func() {
+		if v := vs[len(vs)-1]; v != last.Peek() {
+			last.Set(v)
+			k.Set(min(k.Peek()+1, o.Window-1))
+			shift.Set(float32(k.Peek()))
+			kit.Log("Streaming", "arrived", "count", 1)
+		}
+		c.After(16*time.Millisecond, poll)
 	}
-	const dur = 300 * time.Millisecond
-	shift := float32(0)
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if u := float32(c.Now().Sub(st.at)) / float32(dur); st.k > 0 && u < 1 && !c.Preferences().ReduceMotion {
-		shift = float32(st.k) * (1 - ui.EaseOut(u))
-		// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
-		c.AnimationFrame()
+	c.After(16*time.Millisecond, poll)
+	// The window's values ride on k; the extent springs with them, and the
+	// axes below re-tick as those animated bounds move.
+	seen := func() []float64 {
+		return vs[max(0, len(vs)-o.Window-k.Get()):]
 	}
-	seen := vs[max(0, len(vs)-o.Window-st.k):]
-	lo, hi := mc.Extent(seen...)
-	if hi == lo {
-		hi = lo + 1
-	}
-	y := mc.NewLinear(lo, hi).Nice(4)
-	ticks := y.Ticks(4)
+	lo := ui.AnimateTo(func() float32 {
+		l, _ := mc.Extent(seen()...)
+		return float32(l)
+	}, ui.Snappy)
+	hi := ui.AnimateTo(func() float32 {
+		l, h := mc.Extent(seen()...)
+		if h == l {
+			h = l + 1
+		}
+		return float32(h)
+	}, ui.Snappy)
 	return root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.End)).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(label).Style(s.FontSize(t.Rem(0.8)))
-			kit.Numeric(fmt.Sprintf(o.Format, vs[len(vs)-1])).Style(s.FontWeight(s.Bold)).ContentTransition(ui.ContentTransition{Numeric: true})
+			kit.Numeric(func() string { return fmt.Sprintf(o.Format, last.Get()) }).Style(s.FontWeight(s.Bold)).ContentTransition(ui.ContentTransition{Numeric: true})
 		})
-		plot(label, mc.Axes{Left: ticks}, o.Height, func(area ui.Element) {
-			g := grow(area)
-			bot, top := area.AnimateTo("lo", float32(y.Lo), ui.Snappy), area.AnimateTo("hi", float32(y.Hi), ui.Snappy)
-			xs, ys := make([]float32, len(seen)), make([]float32, len(seen))
-			for j, v := range seen {
-				xs[j] = (float32(j-(len(seen)-1)+o.Window-1) + shift) / float32(o.Window-1)
-				ys[j] = (float32(v) - bot) / max(top-bot, 1e-6)
-			}
+		plot(label, mc.Axes{Ticks: func(mc.Side) []mc.Tick {
+			// The axis springs between ranges: the ticks follow the animated
+			// bounds, so a jump in values walks the scale over rather than
+			// redrawing it in place.
+			lin := mc.NewLinear(float64(lo.Get()), float64(hi.Get())).Nice(4)
+			return lin.Ticks(4)
+		}}, o.Height, func(area ui.Element) {
+			g := grow()
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
-				grid(t, ticks)(p, r)
+				grid(t, mc.NewLinear(float64(lo.Get()), float64(hi.Get())).Nice(4).Ticks(4))(p, r)
+				vals := seen()
+				xs, ys := make([]float32, len(vals)), make([]float32, len(vals))
+				for j, v := range vals {
+					xs[j] = (float32(j-len(vals)) + float32(o.Window-1) + shift.Get()) / float32(o.Window-1)
+					ys[j] = (float32(v) - lo.Get()) / max(hi.Get()-lo.Get(), 1e-6)
+				}
 				// TODO(mygo 1.0): .Trim is not in 1.0: see docs/ui/migration.md
 				p.StrokePath(mc.Line(r, xs, ys, mc.CurveMonotone).Trim(0, g), 2, s.Palette.Accent)
-				last := len(xs) - 1
-				p.FillPath(new(ui.Path).Circle(mc.X(r, xs[last]), mc.Y(r, ys[last]), t.Space(1.25)), s.Palette.Accent)
+				tail := len(xs) - 1
+				p.FillPath(new(ui.Path).Circle(mc.X(r, xs[tail]), mc.Y(r, ys[tail]), t.Space(1.25)), s.Palette.Accent)
 			}))
 		})
 	})

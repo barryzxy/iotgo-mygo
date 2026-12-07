@@ -45,9 +45,9 @@ func Recorder(label string, state *Take, level float64, o RecorderOptions) ui.El
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(4)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Label(label)
 	now := c.Now()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	banked := ui.Local(root, "banked", func() time.Duration { return 0 })
-	since := ui.Local(root, "since", func() time.Time { return now })
-	seen := ui.Local(root, "seen", func() Take { return Idle })
+	banked := ui.NewSignal(0)
+	since := ui.NewSignal(now)
+	seen := ui.NewSignal(Idle)
 	var dot, meter, main, stop ui.Element
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

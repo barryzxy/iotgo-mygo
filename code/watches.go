@@ -49,7 +49,7 @@ func Watches(label string, watches *[]Watch, o WatchesOptions) ui.Element {
 	t := c.Theme()
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	draft := ui.Local(root, "draft", func() string { return "" })
+	draft := ui.NewSignal("")
 	pending := ui.NewSignal[string]("")
 	delAt := -1
 	var add ui.Element
@@ -74,6 +74,7 @@ func Watches(label string, watches *[]Watch, o WatchesOptions) ui.Element {
 			}
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, w := range *watches {
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(3))).
 					Transition(watchExit).Role(ui.RoleListItem).Label(w.Expr).Key(w.Expr)
 				kit.Stagger(root, row, i)

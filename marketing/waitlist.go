@@ -52,7 +52,6 @@ func Waitlist(email *string, place *int, o WaitlistOptions) (root, join ui.Eleme
 				// TODO(mygo 1.0): .Background(s.Palette.Success.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				box := ui.Column().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(3), t.Space(6)), s.Radius(t.Radius*1.5), s.Background(s.Palette.
 					Success.Alpha(0.1)))
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(box, s.Transform{Scale: 0.9}, 0).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(s.Palette.Success)).Children(func() {

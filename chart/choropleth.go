@@ -61,6 +61,7 @@ func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions)
 	}
 	def(&o.Format, "%g")
 	chosen("Choropleth", label, at, len(regions))
+	picked := sel(at)
 
 	ids := make([]string, len(regions))
 	vals := make([]float64, len(regions))
@@ -124,9 +125,13 @@ func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions)
 	spanY := max(yHi-yLo, 1e-9)
 	root.Children(func() {
 		plot(label, mc.Axes{}, o.Height, func(area ui.Element) {
-			g := grow(area)
+			g := grow()
 			// A uniform scale with a margin, centred: the map keeps its aspect.
+			// hot is the hovered region, which the pointer moves below; the
+			// draw reads it alongside the pick, so both wake a repaint.
+			hot := ui.NewSignal(-1)
 			area.Draw(kit.Inside(t.Space(1), func(p *ui.Painter, r ui.Rect) {
+				at := picked.Get()
 				scale := min(float64(r.W)/spanX, float64(r.H)/spanY)
 				offX := r.X + float32((float64(r.W)-spanX*scale)/2)
 				offY := r.Y + float32((float64(r.H)-spanY*scale)/2)
@@ -145,7 +150,7 @@ func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions)
 					k := (vals[ri] - lo) / (hi - lo)
 					ink := t.Accent.Mix(t.Surface, float32(0.85*(1-k)))
 					alpha := float32(0.35 + 0.65*k)
-					if *at >= 0 && *at != ri {
+					if at >= 0 && at != ri {
 						alpha *= 0.45
 					}
 					var path ui.Path
@@ -164,22 +169,42 @@ func Choropleth(label string, regions []GeoRegion, at *int, o ChoroplethOptions)
 					p.FillPath(&path, ink.Alpha(alpha*g))
 					// Hairline seams, brightest on the chosen region.
 					stroke := s.Palette.Background.Alpha(0.5 * g)
-					if *at == ri {
+					if at == ri || hot.Peek() == ri {
 						stroke = s.Palette.Text.Alpha(0.8 * g)
 					}
 					p.StrokePath(&path, 1, stroke)
 				}
 			}))
-			// Hit-test in mercator space, independent of the scale above.
-			if x, y, over := area.PointerPosition(); over {
-				if ri := hitRegion(regs, x, y, lonLo, yLo, spanX, spanY, area); ri >= 0 {
-					tip := fmt.Sprintf("%s: ", regions[ri].Label) + fmt.Sprintf(o.Format, regions[ri].Value)
-					area.Tooltip(tip)
-					area.OnClick(func() {
-						pick(root, at, ri, "Choropleth")
-					})
-				}
+			// Hit-test in mercator space, independent of the scale above: the
+			// pointer moves hot, the click picks it, and the tip binds to the
+			// hovered region.
+			hit := func(x, y float32) int {
+				return hitRegion(regs, x, y, lonLo, yLo, spanX, spanY, area)
 			}
+			area.OnPointerMove(func(x, y float32) {
+				if ri := hit(x, y); ri != hot.Peek() {
+					hot.Set(ri)
+				}
+			})
+			area.OnHover(func(in bool) {
+				if !in {
+					hot.Set(-1)
+				}
+			})
+			area.OnClick(func() {
+				if ri := hot.Peek(); ri >= 0 {
+					choose(root, picked, ri, "Choropleth")
+				}
+			})
+			area.Tooltip(func() string {
+				if ri := hot.Get(); ri >= 0 {
+					return fmt.Sprintf("%s: ", regions[ri].Label) + fmt.Sprintf(o.Format, regions[ri].Value)
+				}
+				return label
+			})
+			// A paint-time read wakes no signal, so an effect carries the hover
+			// into the map's repaints.
+			ui.Effect(func() { hot.Get(); area.Repaint() })
 		})
 		legendScale(lo, hi, o.Format)
 	})

@@ -81,7 +81,6 @@ func Risks(risks []Risk, o RisksOptions) ui.Element {
 							for _, risk := range here[:min(len(here), 2)] {
 								chip := ui.Text(risk.Title).Style(s.FontSize(t.Rem(0.6)), s.FontWeight(s.Bold), s.MinWidth(0), s.SingleLine(true), s.Padding(t.Space(0.25), t.Space(1)), s.Radius(999), s.Background(s.Palette.
 									Background), s.TextColor(ink), s.BorderWidth(1), s.BorderColor(ink.Alpha(0.4))).Key(risk.Title)
-								// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 								kit.Arrive(chip, s.Transform{Scale: 0.7}, 0)
 							}
 							if len(here) > 2 {

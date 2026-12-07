@@ -39,6 +39,7 @@ func SwatchGrid(label string, colors []s.Color, value *s.Color, o SwatchGridOpti
 			if o.Names != nil {
 				name = o.Names[i]
 			}
+			// TODO(mygo 1.0): ui.RadioBase takes a signal in 1.0, not a pointer: keep pick in a *ui.Signal and pass it
 			b := kit.Press(ui.RadioBase(&pick, i).Label(name).Tooltip(name).Style(s.Width(size), s.Height(size)).Style(s.Padding(t.Space(0.5)), s.Radius(t.Radius))).Key(i)
 			ring := s.Palette.Accent.Alpha(0)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })

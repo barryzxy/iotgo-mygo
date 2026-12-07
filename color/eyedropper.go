@@ -25,7 +25,7 @@ func Eyedropper(label string, colors []s.Color, value *s.Color) ui.Element {
 	return root.Children(func() {
 		strip := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(w), s.Height(h)).Style(s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Cursor(s.CursorCrosshair)))
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		at := ui.Local(strip, "at", func() int { return 0 })
+		at := ui.NewSignal(0)
 		*at = min(*at, len(colors)-1)
 		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 		switch {

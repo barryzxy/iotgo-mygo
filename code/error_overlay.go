@@ -47,7 +47,6 @@ func ErrorOverlay(title, detail string, open *bool, o ErrorOverlayOptions, conte
 		// TODO(mygo 1.0): .Background(s.Palette.Background.Alpha(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 		scrim := ui.Box().Key("scrim").Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Bottom(0), s.Background(s.Palette.Background.Alpha(0.7))).Transition(overlayFade)
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(scrim, s.Transform{}, 0)
 		// TODO(mygo 1.0): .Top(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Left(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -59,7 +58,6 @@ func ErrorOverlay(title, detail string, open *bool, o ErrorOverlayOptions, conte
 			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 			Danger.Alpha(0.5)), s.Radius(t.Radius), s.Overflow(s.Clip), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).
 			Role(ui.RoleDialog).Label(title).Transition(ui.ElementTransition{Duration: 180 * time.Millisecond, Exit: &ui.Motion{Y: -t.Space(6)}})
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(panel, s.Transform{Y: -t.Space(6)}, 0)
 		panel.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

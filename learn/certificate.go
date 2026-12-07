@@ -48,7 +48,6 @@ func Certificate(a Award, o CertificateOptions) ui.Element {
 			seal := ui.Box().Style(s.Width(t.Space(14)), s.Height(t.Space(14))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Warning.Alpha(0.16)), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.
 				Warning.Alpha(0.6)), s.TextColor(s.Palette.
 				Warning))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(seal, s.Transform{Scale: 0.4, Rotate: -45}, 200*time.Millisecond).Children(func() { glyph("award", 28) })
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .TextColor(t.Warning.Mix(t.Text, 0.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -57,7 +56,6 @@ func Certificate(a Award, o CertificateOptions) ui.Element {
 			kit.Muted(o.Awarded).Style(s.FontSize(t.Rem(0.76)), s.Width(s.Fill), s.TextAlign(s.Center), s.Wrap(true))
 			// TODO(mygo 1.0): .FontSize(t.Rem(1.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			name := ui.Text(a.Name).Style(s.Font("serif"), s.FontSize(t.Rem(1.6)), s.FontWeight(s.Bold), s.Width(s.Fill), s.TextAlign(s.Center))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(name, s.Transform{Y: t.Space(1.5)}, 350*time.Millisecond)
 			// TODO(mygo 1.0): .Width(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Background(s.Palette.Warning.Alpha(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

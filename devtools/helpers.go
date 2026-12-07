@@ -42,7 +42,6 @@ func card() ui.Element {
 	// TODO(mygo 1.0): .Shadow(style.Palette.Text.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.
 		Text.Alpha(0.06)}))
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 }
 
@@ -62,7 +61,6 @@ func empty(mark, text string) {
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	col := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(6), t.Space(3)))
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(col, style.Transform{Scale: 0.9}, 0).Children(func() {
 		tile(mark, style.Palette.TextMuted, t.Space(10))
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -76,12 +74,10 @@ func meter(share float32, ink style.Color) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Background(style.Palette.SurfaceHover))
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-	grow := bar.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	w := grow * bar.AnimateTo("share", max(0, min(1, share)), ui.Smooth)
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	col := bar.AnimateColor("ink", ink, ui.Snappy)
+	grow := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+	frac := max(0, min(1, share))
+	w := grow.Get() * ui.AnimateTo(func() float32 { return frac }, ui.Smooth).Get()
+	col := ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get()
 	return bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 		p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w, H: r.H}, col, 999)
 	}))
@@ -95,8 +91,7 @@ func track(on, hover bool) {
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.SurfaceHover.Mix(t.Border, 0.6*unit(hover)).Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	x := b.AnimateTo("knob", unit(on), ui.Snappy)
+	x := ui.AnimateTo(func() float32 { return unit(on) }, ui.Snappy).Get()
 	pad := t.Space(0.5)
 	b.Draw(func(p *ui.Painter, r ui.Rect) {
 		d := r.H - 2*pad
@@ -110,14 +105,9 @@ func outline(label, text, mark string, ink style.Color) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1.5), t.Space(2.5)), style.Radius(t.Radius), style.NoShrink(true)))
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Background.Mix(ink.Alpha(0.1), unit(b.Hovered())) }, ui.Snappy).Get))
-	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	b.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(ink, unit(b.Hovered())*0.6) }, ui.Snappy).Get)).Style(style.TextColor(ink))
+	hot := wireHover(b)
+	b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Background.Mix(ink.Alpha(0.1), unit(hot.Get())) }, ui.Snappy).Get))
+	b.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(ink, unit(hot.Get())*0.6) }, ui.Snappy).Get)).Style(style.TextColor(ink))
 	return b.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
@@ -148,6 +138,13 @@ func validStage(component string, s Stage) {
 	}
 }
 
+// wireHover tracks pointer hover for animated styles.
+func wireHover(e ui.Element) *ui.Signal[bool] {
+	h := ui.NewSignal(false)
+	e.OnHover(h.Set)
+	return h
+}
+
 // StepState is where a pipeline step stands.
 type StepState int
 
@@ -159,24 +156,17 @@ const (
 )
 
 // stepMark is a step's icon; running spins.
-func stepMark(s StepState) {
-	c := ui.Current()
-	// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-	c.Key(s)
-	switch s {
+func stepMark(st StepState) {
+	switch st {
 	case StepRunning:
-		g := glyph("loader-circle", 16).Style(style.TextColor(style.Palette.Accent))
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-		g.Rotate(360 * float32(g.Loop("spin", time.Second, ui.Linear)))
+		spin := glyph("loader-circle", 16).Key(st).Style(style.TextColor(style.Palette.Accent))
+		spin.Style(style.Rotate(func() float32 { return 360 * ui.Loop(time.Second, ui.Linear).Get() }))
 	case StepDone:
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-		kit.Arrive(glyph("circle-check", 16).Style(style.TextColor(style.Palette.Success)), style.Transform{Scale: 0.4}, 0)
+		kit.Arrive(glyph("circle-check", 16).Key(st).Style(style.TextColor(style.Palette.Success)), style.Transform{Scale: 0.4}, 0)
 	case StepFailed:
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-		kit.Arrive(glyph("circle-x", 16).Style(style.TextColor(style.Palette.Danger)), style.Transform{Scale: 0.4}, 0)
+		kit.Arrive(glyph("circle-x", 16).Key(st).Style(style.TextColor(style.Palette.Danger)), style.Transform{Scale: 0.4}, 0)
 	default:
-		glyph("circle-dashed", 16).Style(style.TextColor(style.Palette.TextMuted))
+		glyph("circle-dashed", 16).Key(st).Style(style.TextColor(style.Palette.TextMuted))
 	}
 }
 

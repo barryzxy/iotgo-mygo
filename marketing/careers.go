@@ -50,7 +50,7 @@ func Careers(roles []Opening, opened *string, o CareersOptions) ui.Element {
 	team := o.Team
 	if team == nil {
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		team = ui.Local(root, "team", func() string { return "" })
+		team = ui.NewSignal("")
 	}
 	if *team != "" && !slices.Contains(teams, *team) {
 		*team = ""

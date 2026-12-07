@@ -24,6 +24,7 @@ func Waterfall(label string, labels []string, deltas []float64, at *int, o Water
 	all := append(append([]string(nil), labels...), o.Total)
 	named("Waterfall", label, all)
 	chosen("Waterfall", label, at, len(all))
+	picked := sel(at)
 	t := c.Theme()
 	ends := []float64{0}
 	run := 0.0
@@ -37,20 +38,19 @@ func Waterfall(label string, labels []string, deltas []float64, at *int, o Water
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := float64(grow(area))
+			g := float64(grow())
 			area.Draw(grid(t, ticks))
 			for i, d := range deltas {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
 				ink := s.Palette.Success
 				if d < 0 {
 					ink = s.Palette.Danger
 				}
 				from := ends[i]
 				tip := labels[i] + ": " + fmt.Sprintf(o.Format, d)
-				mark(root, at, i, x.Band(i), y.Span(from, from+d*g), ink, tip, "Waterfall")
+				mark(root, picked, i, x.Band(i), y.Span(from, from+d*g), ink, tip, "Waterfall")
 			}
-			mark(root, at, len(deltas), x.Band(len(deltas)), y.Span(0, run*g), s.Palette.Accent, fmt.Sprintf("%s: "+o.Format, o.Total, run), "Waterfall").Key("total")
+			mark(root, picked, len(deltas), x.Band(len(deltas)), y.Span(0, run*g), s.Palette.Accent, fmt.Sprintf("%s: "+o.Format, o.Total, run), "Waterfall").Key("total")
 		})
 	})
 }

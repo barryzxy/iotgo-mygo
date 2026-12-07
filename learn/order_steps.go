@@ -37,14 +37,13 @@ func OrderSteps(steps *[]string, correct []string, o OrderStepsOptions) ui.Eleme
 	all := placed == len(correct)
 	root := card().Role(ui.RoleList)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	id := ui.Local(root, "id", func() *int { return new(int) })
+	id := ui.NewSignal(new(int))
 	from, to := -1, -1
 	root.Children(func() {
 		kit.CardHead("list-ordered", o.Title, func() {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(all)
 			if all {
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(kit.Chip(o.Done, style.Palette.Success), style.Transform{Scale: 0.7}, 0)
 			} else {
 				kit.Chip(fmt.Sprintf(o.Count, placed, len(correct)), style.Palette.Accent)
@@ -69,6 +68,7 @@ func OrderSteps(steps *[]string, correct []string, o OrderStepsOptions) ui.Eleme
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				row.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					return t.Background.Mix(t.SurfaceHover, unit(row.Hovered())).Mix(style.Palette.Accent.Alpha(0.12), unit(over))
 				}, ui.Snappy).Get))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state

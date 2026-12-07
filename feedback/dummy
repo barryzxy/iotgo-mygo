@@ -1,0 +1,1151 @@
+package feedback
+
+import (
+	"testing"
+	"time"
+
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
+
+func TestUnlockToastShineStaysInside(t *testing.T) {
+	open := true
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(40)).Children(func() { UnlockToast("First streak", "Seven days.", &open) })
+	}, 500, 220)
+	var frames [][]uint8
+	for range 12 {
+		tt.Advance(50 * time.Millisecond)
+		frames = append(frames, append([]uint8(nil), tt.Image().Pix...))
+	}
+	tt.Advance(2 * time.Second)
+	img, w := tt.Image(), float32(40)+ui.LightTheme().Space(90)
+	for i, f := range frames[5:] {
+		for y := range 220 {
+			for x := range 500 {
+				if x > 36 && float32(x) < w+4 {
+					continue
+				}
+				o := img.PixOffset(x, y)
+				if f[o] != img.Pix[o] || f[o+1] != img.Pix[o+1] || f[o+2] != img.Pix[o+2] {
+					t.Fatalf("frame %d: shine changes %d,%d beside the toast", i+5, x, y)
+				}
+			}
+		}
+	}
+}
+
+package feedback
+
+import (
+	"slices"
+	"testing"
+	"time"
+
+	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
+
+func find(t *testing.T, tt *ui.Tester, s string) ui.Rect {
+	t.Helper()
+	r, ok := tt.Find(s)
+	if !ok {
+		t.Fatalf("%q not shown in %q", s, tt.Texts())
+	}
+	return r
+}
+
+func click(t *testing.T, tt *ui.Tester, s string) {
+	t.Helper()
+	if err := tt.Click(s); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// settles checks that something moves, then rests.
+func settles(t *testing.T, tt *ui.Tester, what string) {
+	t.Helper()
+	if !tt.FrameRequested() && !tt.Animating() {
+		return
+	}
+	tt.Advance(2 * time.Second)
+	if tt.FrameRequested() {
+		t.Errorf("%s: animation never settled", what)
+	}
+}
+
+// loops checks that frames keep coming.
+func loops(t *testing.T, tt *ui.Tester, what string) {
+	t.Helper()
+	tt.Advance(3 * time.Second)
+	if !tt.FrameRequested() && !tt.Animating() {
+		t.Errorf("%s: loop stopped", what)
+	}
+}
+
+func panics(t *testing.T, what string, fn func()) {
+	t.Helper()
+	defer func() {
+		if recover() == nil {
+			t.Errorf("%s did not panic", what)
+		}
+	}()
+	fn()
+}
+
+func render(view func()) { ui.Render(view, 200, 200, 1) }
+
+// tinted reports whether the frame pixel is exactly k.
+func tinted(tt *ui.Tester, x, y int, k style.Color) bool {
+	p := tt.Image().RGBAAt(x, y)
+	return p.R == k.R && p.G == k.G && p.B == k.B
+}
+
+// baseline fills Recent with Swipe so later cues show.
+func baseline() []sound.Cue {
+	for range 32 {
+		sound.Play(sound.Swipe)
+	}
+	return sound.Recent()
+}
+
+func played(before []sound.Cue) []sound.Cue {
+	after := sound.Recent()
+	if len(before) != 32 || slices.Equal(before, after) {
+		return nil
+	}
+	i := 0
+	for i < len(after) && after[i] == sound.Swipe {
+		i++
+	}
+	return after[i:]
+}
+
+func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
+	t.Helper()
+	if got := played(before); !slices.Equal(got, want) {
+		t.Errorf("cues %v, want %v", got, want)
+	}
+}
+
+package feedback
+
+import (
+	"testing"
+	"time"
+
+	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
+
+func TestPixelAndBlocksLoaders(t *testing.T) {
+	tt := ui.NewTester(func() {
+		ui.Row().Style(style.Gap(12)).Children(func() {
+			PixelLoader("Pixel")
+			BlocksLoader("Blocks")
+			MorphLoader("Morph")
+		})
+	}, 200, 80)
+	for _, s := range []string{"Pixel", "Blocks", "Morph"} {
+		find(t, tt, s)
+	}
+	// A loader that never repaints is a frozen box, so compare two frames.
+	before := append(tt.Image().Pix[:0:0], tt.Image().Pix...)
+	tt.Advance(170 * time.Millisecond)
+	if string(before) == string(tt.Image().Pix) {
+		t.Error("pixel/blocks loaders did not animate")
+	}
+	panics(t, "empty labels", func() {
+		render(func() { PixelLoader("") })
+	})
+	panics(t, "empty blocks", func() {
+		render(func() { BlocksLoader("") })
+	})
+	panics(t, "empty morph", func() {
+		render(func() { MorphLoader("") })
+	})
+}
+
+package feedback
+
+import (
+	"testing"
+	"time"
+
+	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
+
+func TestAlertAndFriends(t *testing.T) {
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Gap(8)).Children(func() {
+			Alert(ToneWarning, "Disk almost full", "Free some space.")
+			InlineMessage(ToneSuccess, "Saved")
+			Notice("inbox", "All caught up", "No new mail.")
+			Callout(ToneInfo, "Tip", func() { ui.Text("Press K to search.") })
+		})
+	}, 500, 500)
+	for _, s := range []string{"Disk almost full", "Free some space.", "Saved", "All caught up", "Tip", "Press K to search."} {
+		find(t, tt, s)
+	}
+	settles(t, tt, "arrivals")
+	panics(t, "unknown tone", func() { render(func() { Alert(Tone(9), "x", "") }) })
+	panics(t, "empty alert", func() { render(func() { Alert(ToneInfo, "", "") }) })
+	panics(t, "nil callout", func() { render(func() { Callout(ToneInfo, "x", nil) }) })
+}
+
+func TestDismissibleAlert(t *testing.T) {
+	open := true
+	tt := ui.NewTester(func() {
+		DismissibleAlert(ToneDanger, "Payment failed", "Card declined.", &open, DismissibleAlertOptions{})
+	}, 400, 200)
+	tt.Advance(time.Second)
+	before := baseline()
+	click(t, tt, "Dismiss")
+	if open {
+		t.Fatalf("open %v", open)
+	}
+	cues(t, before, sound.Close)
+	settles(t, tt, "collapse")
+	if tt.HasText("Payment failed") {
+		t.Error("alert still shown")
+	}
+}
+
+func TestBanner(t *testing.T) {
+	open, acts := true, 0
+	tt := ui.NewTester(func() {
+		_, act := Banner("A new version is out.", "Update", &open, BannerOptions{Close: "Hide"})
+		act.OnClick(func() { acts++ })
+	}, 500, 200)
+	tt.Advance(time.Second)
+	before := baseline()
+	click(t, tt, "Update")
+	click(t, tt, "Hide")
+	if open || acts != 1 {
+		t.Fatalf("open %v acts %d", open, acts)
+	}
+	cues(t, before, sound.Tap, sound.Close)
+	settles(t, tt, "banner collapse")
+}
+
+func TestToaster(t *testing.T) {
+	acted := 0
+	tt := ui.NewTester(func() {
+		c := ui.Current()
+		ui.Button("Add").OnClick(func() {
+			c.AddToast(ui.Toast{ID: "up", Title: "Uploaded", Description: "report.pdf", Type: "success", Timeout: -1,
+				Action: "Open", OnAction: func() { acted++ }})
+		})
+		Toaster(ToasterOptions{})
+	}, 600, 400)
+	before := baseline()
+	click(t, tt, "Add")
+	find(t, tt, "report.pdf")
+	tt.Frame()
+	cues(t, before, sound.Notify)
+	settles(t, tt, "toast entry")
+	click(t, tt, "Open")
+	if acted != 1 {
+		t.Fatalf("action ran %d times", acted)
+	}
+	click(t, tt, "Add")
+	click(t, tt, "Close")
+	tt.Advance(2 * time.Second)
+	if tt.HasText("report.pdf") {
+		t.Error("toast not closed")
+	}
+	cues(t, before, sound.Notify, sound.Tap, sound.Notify, sound.Close)
+	panics(t, "unknown type", func() {
+		added := false
+		ui.NewTester(func() {
+			c := ui.Current()
+			if !added {
+				added = true
+				c.AddToast(ui.Toast{Title: "x", Type: "odd"})
+			}
+			Toaster(ToasterOptions{})
+		}, 200, 200).Frame()
+	})
+}
+
+func TestToasterEscapeAndFirstBuild(t *testing.T) {
+	added := false
+	tt := ui.NewTester(func() {
+		c := ui.Current()
+		if !added {
+			added = true
+			c.AddToast(ui.Toast{ID: "a", Title: "Hello", Timeout: -1, Action: "Go"})
+		}
+		Toaster(ToasterOptions{})
+	}, 500, 300)
+	tt.Frame()
+	if !tt.FrameRequested() && !tt.Animating() {
+		t.Error("first toast did not slide in")
+	}
+	tt.Advance(time.Second)
+	before := baseline()
+	tt.Key(0, ui.KeyTab)
+	tt.Key(0, ui.KeyEscape)
+	tt.Advance(time.Second)
+	if tt.HasText("Hello") {
+		t.Fatal("Escape left the toast")
+	}
+	cues(t, before, sound.Close)
+}
+
+func TestToasterHiddenToasts(t *testing.T) {
+	var add []string
+	closeID := ""
+	tt := ui.NewTester(func() {
+		c := ui.Current()
+		for _, id := range add {
+			c.AddToast(ui.Toast{ID: id, Title: "Toast " + id, Timeout: -1})
+		}
+		add = nil
+		if closeID != "" {
+			c.CloseToast(closeID)
+			closeID = ""
+		}
+		Toaster(ToasterOptions{})
+	}, 600, 500)
+	before := baseline()
+	add = []string{"A", "B", "C"}
+	tt.Frame()
+	add = []string{"D"}
+	tt.Frame()
+	if tt.HasText("Toast A") {
+		t.Fatal("oldest toast not hidden")
+	}
+	closeID = "D"
+	tt.Frame()
+	tt.Advance(time.Second)
+	if !tt.HasText("Toast A") {
+		t.Fatal("hidden toast did not come back")
+	}
+	cues(t, before, sound.Notify, sound.Notify, sound.Notify, sound.Notify)
+	closeID = "A"
+	tt.Frame()
+	add = []string{"A"}
+	tt.Frame()
+	cues(t, before, sound.Notify, sound.Notify, sound.Notify, sound.Notify, sound.Notify)
+}
+
+func TestToastCard(t *testing.T) {
+	acts, closes := 0, 0
+	tt := ui.NewTester(func() {
+		_, act, dismiss := ToastCard(ToneInfo, "Invite sent", "To ada@example.com", ToastCardOptions{Action: "Copy link"})
+		if act.Clicked() {
+			acts++
+		}
+		if dismiss.Clicked() {
+			closes++
+		}
+	}, 500, 200)
+	before := baseline()
+	click(t, tt, "Copy link")
+	click(t, tt, "Close")
+	if acts != 1 || closes != 1 {
+		t.Fatalf("acts %d closes %d", acts, closes)
+	}
+	cues(t, before, sound.Tap, sound.Close)
+	settles(t, tt, "toast card")
+}
+
+func TestSnackbarInk(t *testing.T) {
+	open := true
+	var th ui.Theme
+	tt := ui.NewTester(func() {
+		c := ui.Current()
+		th = *c.Theme()
+		th.Inverse = th.Accent
+		c.SetTheme(&th)
+		Snackbar("MMMM", "", &open)
+	}, 400, 200)
+	tt.Advance(time.Second)
+	r := find(t, tt, "MMMM")
+	img, inked := tt.Image(), false
+	for y := int(r.Y); y < int(r.Y+r.H); y++ {
+		for x := int(r.X); x < int(r.X+r.W); x++ {
+			p := img.RGBAAt(x, y)
+			inked = inked || p.R > 240 && p.G > 240 && p.B > 240
+		}
+	}
+	if !inked {
+		t.Error("message not drawn in Background over Inverse")
+	}
+}
+
+func TestSnackbar(t *testing.T) {
+	open := false
+	tt := ui.NewTester(func() { Snackbar("Message archived", "Undo", &open) }, 500, 200)
+	before := baseline()
+	open = true
+	tt.Frame()
+	tt.Frame()
+	cues(t, before, sound.Notify)
+	settles(t, tt, "snackbar rise")
+	click(t, tt, "Undo")
+	if open {
+		t.Fatal("action did not close the bar")
+	}
+	cues(t, before, sound.Notify, sound.Tap)
+}
+
+package feedback
+
+import (
+	"testing"
+	"time"
+
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
+
+func TestMeterColorsByThreshold(t *testing.T) {
+	th := ui.LightTheme()
+	sample := func(value float64, want s.Color) {
+		t.Helper()
+		tt := ui.NewTester(func() {
+			ui.Column().Style(s.Width(400)).Children(func() {
+				Meter("Load", value, 0, 100, MeterOptions{Warning: 70, Critical: 90})
+			})
+		}, 400, 80)
+		tt.Advance(2 * time.Second)
+		r := find(t, tt, "Load")
+		p := tt.Image().RGBAAt(int(r.X)+4, int(r.Y+r.H/2))
+		if p.R != want.R || p.G != want.G || p.B != want.B {
+			t.Errorf("value %v: got %v, want %v", value,
+				[3]uint8{p.R, p.G, p.B}, [3]uint8{want.R, want.G, want.B})
+		}
+	}
+	sample(30, th.Success)
+	sample(80, th.Warning)
+	sample(95, th.Danger)
+}
+
+func TestMeterPanics(t *testing.T) {
+	panics(t, "Meter empty label", func() {
+		tt := ui.NewTester(func() { Meter("", 1, 0, 2, MeterOptions{}) }, 200, 40)
+		tt.Frame()
+	})
+	panics(t, "Meter lo >= hi", func() {
+		tt := ui.NewTester(func() { Meter("x", 1, 2, 1, MeterOptions{}) }, 200, 40)
+		tt.Frame()
+	})
+}
+
+package feedback
+
+import (
+	"math"
+	"testing"
+	"time"
+
+	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
+
+func TestProgressBar(t *testing.T) {
+	v := 0.25
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Width(400)).Children(func() { Progress("Upload", v) })
+	}, 400, 100)
+	v = 0.75
+	tt.Frame()
+	settles(t, tt, "Progress fill")
+	th := ui.LightTheme()
+	img := tt.Image()
+	at := func(x int) bool {
+		p := img.RGBAAt(x, 3)
+		return p.R == th.Accent.R && p.G == th.Accent.G && p.B == th.Accent.B
+	}
+	if !at(290) || at(310) {
+		t.Errorf("fill does not end at 75%%: 290=%v 310=%v", at(290), at(310))
+	}
+	for _, bad := range []float64{-0.1, 1.5, math.NaN()} {
+		panics(t, "bad value", func() { render(func() { Progress("x", bad) }) })
+	}
+}
+
+func TestStripedAndSegments(t *testing.T) {
+	done := 1
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Gap(8)).Children(func() {
+			StripedProgress("Sync", 0.5)
+			SegmentProgress("Steps", 4, done)
+		})
+	}, 400, 100)
+	loops(t, tt, "stripes")
+	panics(t, "done past n", func() { render(func() { SegmentProgress("x", 3, 4) }) })
+}
+
+func TestSegmentProgressStaggers(t *testing.T) {
+	done := 0
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Width(400)).Children(func() { SegmentProgress("Steps", 4, done) })
+	}, 400, 40)
+	done = 4
+	tt.Frame()
+	settles(t, tt, "segments")
+	th := ui.LightTheme()
+	p := tt.Image().RGBAAt(390, 3)
+	if p.R != th.Accent.R || p.B != th.Accent.B {
+		t.Errorf("last segment not filled: %v", p)
+	}
+}
+
+func TestGaugeNeedleAngles(t *testing.T) {
+	tt := ui.NewTester(func() { Gauge("Speed", 25, 0, 100, GaugeOptions{}) }, 300, 200)
+	tt.Advance(2 * time.Second)
+	r, th := find(t, tt, "Speed"), ui.LightTheme()
+	cx, cy := r.X+r.W/2, r.Y+th.Space(19)-th.Space(1.5)
+	p := tt.Image().RGBAAt(int(cx-23), int(cy-23))
+	if int(p.R)+int(p.G)+int(p.B) > 3*128 {
+		t.Errorf("no needle up-left of the center at 25%%: %v", p)
+	}
+}
+
+func TestRingAndGauge(t *testing.T) {
+	v := 0.4
+	tt := ui.NewTester(func() {
+		ui.Row().Style(style.Gap(8)).Children(func() {
+			ProgressRing("Done", v, ProgressRingOptions{})
+			Gauge("Speed", v*100, 0, 100, GaugeOptions{Format: "%.0f km/h"})
+		})
+	}, 400, 200)
+	find(t, tt, "40%")
+	find(t, tt, "40 km/h")
+	v = 0.9
+	tt.Frame()
+	settles(t, tt, "ring and needle")
+	find(t, tt, "90%")
+	panics(t, "gauge out of range", func() {
+		render(func() { Gauge("x", 120, 0, 100, GaugeOptions{}) })
+	})
+	panics(t, "gauge infinite", func() {
+		render(func() { Gauge("x", 0, math.Inf(-1), 1, GaugeOptions{}) })
+	})
+}
+
+func TestLoaders(t *testing.T) {
+	tt := ui.NewTester(func() {
+		ui.Row().Style(style.Gap(8)).Children(func() {
+			IndeterminateBar("Connecting").Style(style.Width(80))
+			Spinner("Small", SpinnerOptions{Size: SpinSmall})
+			Spinner("Large", SpinnerOptions{Size: SpinLarge})
+			DotsLoader("Dots")
+			PulseLoader("Pulse")
+			BarsLoader("Bars")
+			OrbitLoader("Orbit")
+		})
+	}, 600, 100)
+	for _, s := range []string{"Connecting", "Small", "Large", "Dots", "Pulse", "Bars", "Orbit"} {
+		find(t, tt, s)
+	}
+	a := tt.Image()
+	before := append(a.Pix[:0:0], a.Pix...)
+	tt.Advance(170 * time.Millisecond)
+	if string(before) == string(tt.Image().Pix) {
+		t.Error("loaders drew the same frame twice")
+	}
+	loops(t, tt, "loaders")
+	if s, ok := tt.Find("Large"); !ok || s.W != ui.LightTheme().Space(10) {
+		t.Errorf("large spin %v", s)
+	}
+	panics(t, "unknown size", func() { render(func() { Spinner("x", SpinnerOptions{Size: 7}) }) })
+	panics(t, "no label", func() { render(func() { DotsLoader("") }) })
+}
+
+func TestSkeletons(t *testing.T) {
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Gap(8), style.Width(320)).Children(func() {
+			Skeleton()
+			SkeletonText(3)
+			SkeletonCard()
+			SkeletonList(2)
+		})
+	}, 400, 700)
+	moved := false
+	for range 20 {
+		a := tt.Image()
+		before := append(a.Pix[:0:0], a.Pix...)
+		tt.Advance(100 * time.Millisecond)
+		moved = moved || string(before) != string(tt.Image().Pix)
+	}
+	if !moved {
+		t.Error("sheen did not move over two seconds")
+	}
+	loops(t, tt, "skeletons")
+	panics(t, "no lines", func() { render(func() { SkeletonText(0) }) })
+	panics(t, "no rows", func() { render(func() { SkeletonList(0) }) })
+}
+
+package feedback
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
+
+func TestOfflineAndMaintenance(t *testing.T) {
+	retries := 0
+	tt := ui.NewTester(func() {
+		ui.Column().Children(func() {
+			if _, r := OfflineState(OfflineStateOptions{}); r.Clicked() {
+				retries++
+			}
+			Maintenance(MaintenanceOptions{Title: "Back soon"})
+		})
+	}, 400, 600)
+	find(t, tt, "You are offline")
+	find(t, tt, "Back soon")
+	loops(t, tt, "pulse and rock")
+	before := baseline()
+	click(t, tt, "Retry")
+	if retries != 1 {
+		t.Fatalf("retries %d", retries)
+	}
+	cues(t, before, sound.Tap)
+}
+
+func TestLoadingVeilAndBusy(t *testing.T) {
+	loading := false
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Gap(8)).Children(func() {
+			LoadingVeil(loading, LoadingVeilOptions{}, func() { ui.Text("Report").Style(s.Padding(40)) })
+			Busy(loading, "Saving draft", "Draft saved")
+		})
+	}, 400, 300)
+	find(t, tt, "Draft saved")
+	tt.Advance(time.Second)
+	if tt.FrameRequested() || tt.HasText("Loading") {
+		t.Fatal("idle veil animates or shows")
+	}
+	loading = true
+	tt.Frame()
+	find(t, tt, "Loading")
+	find(t, tt, "Saving draft")
+	loops(t, tt, "veil spinner")
+	loading = false
+	tt.Frame()
+	settles(t, tt, "veil fade out")
+	if tt.HasText("Loading") {
+		t.Error("veil stayed")
+	}
+}
+
+func TestUploadProgress(t *testing.T) {
+	ups := []Upload{{"a.png", 0.2}, {"b.pdf", 1}}
+	tt := ui.NewTester(func() { UploadProgress(ups) }, 400, 300)
+	find(t, tt, "20%")
+	find(t, tt, "100%")
+	ups = ups[1:]
+	tt.Frame()
+	settles(t, tt, "row exit")
+	if tt.HasText("a.png") {
+		t.Error("removed row stayed")
+	}
+	panics(t, "repeated name", func() { render(func() { UploadProgress([]Upload{{"a", 0}, {"a", 0}}) }) })
+}
+
+func TestStepCount(t *testing.T) {
+	step := 2
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Width(300)).Children(func() { StepCount(step, 5, StepCountOptions{}) })
+	}, 300, 120)
+	find(t, tt, "Step 2 of 5")
+	step = 3
+	tt.Frame()
+	find(t, tt, "Step 3 of 5")
+	settles(t, tt, "step fill")
+	panics(t, "step past total", func() { render(func() { StepCount(6, 5, StepCountOptions{}) }) })
+}
+
+func TestTimeLeftBar(t *testing.T) {
+	var ends time.Time
+	tt := ui.NewTester(func() {
+		c := ui.Current()
+		if ends.IsZero() {
+			ends = c.Now().Add(2 * time.Second)
+		}
+		ui.Column().Style(s.Width(400)).Children(func() { TimeLeftBar("Session", ends, 2*time.Second) })
+	}, 400, 40)
+	th := ui.LightTheme()
+	r := find(t, tt, "Session")
+	at := func(f float32, k s.Color) bool { return tinted(tt, int(r.X+r.W*f), int(r.Y+r.H/2), k) }
+	if !at(0.9, th.Accent) {
+		t.Error("fresh bar not full")
+	}
+	tt.Advance(time.Second)
+	if !at(0.25, th.Accent) || at(0.75, th.Accent) {
+		t.Errorf("half drained: 25%%=%v 75%%=%v", at(0.25, th.Accent), at(0.75, th.Accent))
+	}
+	if !tt.FrameRequested() {
+		t.Error("bar stopped draining")
+	}
+	tt.Advance(2 * time.Second)
+	if tt.FrameRequested() || !at(0.05, th.Border) {
+		t.Errorf("drained bar: pending %v, empty %v", tt.FrameRequested(), at(0.05, th.Border))
+	}
+	panics(t, "zero total", func() { render(func() { TimeLeftBar("x", time.Time{}, 0) }) })
+}
+
+func TestRetryIn(t *testing.T) {
+	var at time.Time
+	clicks := 0
+	tt := ui.NewTester(func() {
+		c := ui.Current()
+		if at.IsZero() {
+			at = c.Now().Add(2500 * time.Millisecond)
+		}
+		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		RetryIn(at, RetryInOptions{}).OnClick(func() {
+			clicks++
+		})
+	}, 300, 100)
+	find(t, tt, "Retry in 3 s")
+	tt.Advance(600 * time.Millisecond)
+	find(t, tt, "Retry in 2 s")
+	if err := tt.Click("Retry in 2 s"); err == nil && clicks > 0 {
+		t.Error("disabled button clicked")
+	}
+	tt.Advance(2 * time.Second)
+	before := baseline()
+	click(t, tt, "Retry")
+	if clicks != 1 {
+		t.Fatalf("clicks %d", clicks)
+	}
+	cues(t, before, sound.Tap)
+	far := ui.NewTester(func() { c := ui.Current(); RetryIn(c.Now().AddDate(300, 0, 0), RetryInOptions{}) }, 300, 100)
+	if _, ok := far.Find("Retry in 9223372037 s"); !ok {
+		t.Errorf("far deadline shows %q", far.Texts())
+	}
+}
+
+func TestAttentionKeepsContent(t *testing.T) {
+	on, v := false, ""
+	tt := ui.NewTester(func() {
+		Attention(on, func() {
+			// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep v in a *ui.Signal and pass it
+			ui.TextInput(&v).Label("Name")
+		})
+	}, 300, 100)
+	click(t, tt, "Name")
+	for _, now := range []bool{false, true, false} {
+		on = now
+		tt.Frame()
+		if !tt.Focused("Name") {
+			t.Fatalf("on=%v: content lost focus", now)
+		}
+	}
+}
+
+func TestErrorListAndFieldError(t *testing.T) {
+	var nameEl, emailEl ui.Element
+	a, b := ui.NewSignal(""), ui.NewSignal("")
+	msg := ui.NewSignal("")
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Gap(8)).Children(func() {
+			ui.TextInput(a).Key("name").Label("Name").Ref(&nameEl)
+			ui.TextInput(b).Key("email").Label("Email").Ref(&emailEl)
+			ErrorList([]FormError{{"Name is required", nameEl}, {"Email is invalid", emailEl}}, ErrorListOptions{})
+			FieldError(msg.Get())
+		})
+	}, 400, 400)
+	before := baseline()
+	click(t, tt, "Email is invalid")
+	tt.Frame()
+	if !tt.Focused("Email") {
+		t.Error("click did not focus the field")
+	}
+	cues(t, before, sound.Tap)
+	msg.Set("Too short")
+	tt.Frame()
+	r, moved := find(t, tt, "Too short"), false
+	for range 8 {
+		tt.Advance(50 * time.Millisecond)
+		moved = moved || find(t, tt, "Too short").X != r.X
+	}
+	if !moved {
+		t.Error("field error did not shake")
+	}
+	tt.Advance(time.Second)
+	if tt.FrameRequested() {
+		t.Error("shake never settled")
+	}
+	panics(t, "empty error", func() {
+		render(func() { ErrorList([]FormError{{"", nameEl}}, ErrorListOptions{}) })
+	})
+}
+
+func TestHintAttentionBeacon(t *testing.T) {
+	on := true
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Gap(12), s.Padding(20)).Children(func() {
+			Hint("Use 8 characters or more.")
+			Attention(on, func() { ui.Button("New") })
+			Beacon("What is new", "Charts now export to PNG.")
+		})
+	}, 400, 400)
+	find(t, tt, "Use 8 characters or more.")
+	loops(t, tt, "attention and beacon")
+	before := baseline()
+	click(t, tt, "What is new")
+	find(t, tt, "Charts now export to PNG.")
+	cues(t, before, sound.Open)
+	if !strings.Contains(strings.Join(tt.Texts(), " "), "New") {
+		t.Error("attention lost its content")
+	}
+}
+
+package feedback
+
+import (
+	"testing"
+
+	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/ui"
+)
+
+func TestEmptyState(t *testing.T) {
+	n := 0
+	tt := ui.NewTester(func() {
+		if _, act := EmptyState("inbox", "No messages", "Mail you get shows here.", "Compose"); act.Clicked() {
+			n++
+		}
+	}, 400, 400)
+	settles(t, tt, "EmptyState rise")
+	before := baseline()
+	click(t, tt, "Compose")
+	if n != 1 {
+		t.Fatalf("clicks %d", n)
+	}
+	cues(t, before, sound.Tap)
+	ui.NewTester(func() {
+		if _, act := EmptyState("inbox", "Nothing", "", ""); act.Valid() {
+			t.Error("no action, yet an action element")
+		}
+	}, 200, 200)
+}
+
+func TestErrorState(t *testing.T) {
+	before := baseline()
+	retries := 0
+	tt := ui.NewTester(func() {
+		if _, retry := ErrorState("The server did not answer.", ErrorStateOptions{Retry: "Again"}); retry.Clicked() {
+			retries++
+		}
+	}, 400, 400)
+	find(t, tt, "Something went wrong")
+	settles(t, tt, "shake")
+	click(t, tt, "Again")
+	if retries != 1 {
+		t.Fatalf("retries %d", retries)
+	}
+	cues(t, before, sound.Error, sound.Tap)
+}
+
+func TestSuccessState(t *testing.T) {
+	before := baseline()
+	tt := ui.NewTester(func() { SuccessState("Payment done", "A receipt is on its way.", "View order") }, 400, 400)
+	settles(t, tt, "check")
+	click(t, tt, "View order")
+	cues(t, before, sound.Success, sound.Tap)
+}
+
+func TestNotFound(t *testing.T) {
+	homes := 0
+	tt := ui.NewTester(func() {
+		if _, home := NotFound(NotFoundOptions{Home: "Back"}); home.Clicked() {
+			homes++
+		}
+	}, 400, 400)
+	find(t, tt, "404")
+	find(t, tt, "Page not found")
+	settles(t, tt, "NotFound rise")
+	before := baseline()
+	click(t, tt, "Back")
+	if homes != 1 {
+		t.Fatalf("homes %d", homes)
+	}
+	cues(t, before, sound.Tap)
+}
+
+package feedback
+
+import (
+	"math"
+	"testing"
+	"time"
+
+	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
+
+func TestStatusLines(t *testing.T) {
+	saving, sync, conn := true, Syncing, Reconnecting
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Gap(8)).Children(func() {
+			SaveStatus(saving, SaveStatusOptions{})
+			SyncStatus(sync, SyncStatusOptions{})
+			ConnectionStatus(conn, ConnectionStatusOptions{})
+			LiveDot(LiveDotOptions{})
+		})
+	}, 300, 200)
+	for _, s := range []string{"Saving…", "Syncing", "Reconnecting", "LIVE"} {
+		find(t, tt, s)
+	}
+	saving, sync, conn = false, SyncFailed, Online
+	tt.Frame()
+	for _, s := range []string{"Saved", "Sync failed", "Online"} {
+		find(t, tt, s)
+	}
+	panics(t, "bad sync", func() { render(func() { SyncStatus(9, SyncStatusOptions{}) }) })
+	panics(t, "bad connection", func() { render(func() { ConnectionStatus(9, ConnectionStatusOptions{}) }) })
+}
+
+func TestQuotaAndStorage(t *testing.T) {
+	used := 50.0
+	var th ui.Theme
+	tt := ui.NewTester(func() {
+		c := ui.Current()
+		th = *c.Theme()
+		ui.Column().Style(style.Gap(8), style.Width(300)).Children(func() {
+			QuotaBar("Seats", used, 100, QuotaBarOptions{})
+			StorageBar("Disk", []StoragePart{{"Photos", 40, th.Accent}, {"Apps", 20, th.Success}}, 128, StorageBarOptions{})
+		})
+	}, 300, 200)
+	find(t, tt, "50 of 100")
+	find(t, tt, "40 GB")
+	settles(t, tt, "bars grow")
+	used = 90
+	tt.Frame()
+	tt.Advance(2 * time.Second)
+	r := find(t, tt, "Seats")
+	p := tt.Image().RGBAAt(5, int(r.Y+r.H)+8)
+	if p.R != th.Warning.R || p.G != th.Warning.G {
+		t.Errorf("quota at 90%% is %v, want warning %v", p, th.Warning)
+	}
+	panics(t, "parts over total", func() {
+		render(func() { StorageBar("x", []StoragePart{{"A", 10, th.Accent}}, 5, StorageBarOptions{}) })
+	})
+}
+
+func TestMeters(t *testing.T) {
+	score := 1
+	tt := ui.NewTester(func() {
+		ui.Column().Style(style.Gap(8), style.Width(300)).Children(func() {
+			Strength("Password", score, StrengthOptions{})
+			Battery("Battery", 0.15, false)
+		})
+	}, 300, 300)
+	find(t, tt, "Weak")
+	score = 4
+	tt.Frame()
+	find(t, tt, "Strong")
+	settles(t, tt, "meters")
+	panics(t, "score 5", func() { render(func() { Strength("x", 5, StrengthOptions{}) }) })
+	tt2 := ui.NewTester(func() { Battery("Battery", 0.5, true) }, 200, 100)
+	loops(t, tt2, "charging bolt")
+}
+
+func TestLevelMeter(t *testing.T) {
+	level := 0.9
+	tt := ui.NewTester(func() { LevelMeter("Mic", level) }, 200, 60)
+	th := ui.LightTheme()
+	r := find(t, tt, "Mic")
+	lit := func(i int, k style.Color) bool { return tinted(tt, int(r.X)+i*8+3, int(r.Y+r.H)-2, k) }
+	tt.Advance(time.Second)
+	if !lit(9, th.Warning) || lit(10, th.Danger) {
+		t.Errorf("level 0.9: bar 9 %v, bar 10 %v", lit(9, th.Warning), lit(10, th.Danger))
+	}
+	level = 0.1
+	tt.Frame()
+	tt.Advance(100 * time.Millisecond)
+	if !lit(0, th.Success) || lit(5, th.Success) || !lit(9, th.Warning) {
+		t.Errorf("drop: bar 0 %v, bar 5 %v, peak %v", lit(0, th.Success), lit(5, th.Success), lit(9, th.Warning))
+	}
+	tt.Advance(2 * time.Second)
+	if tt.FrameRequested() || lit(9, th.Warning) {
+		t.Errorf("peak rest: pending %v, held %v", tt.FrameRequested(), lit(9, th.Warning))
+	}
+	panics(t, "NaN level", func() { render(func() { LevelMeter("x", math.NaN()) }) })
+}
+
+func TestSignal(t *testing.T) {
+	strength := 2
+	tt := ui.NewTester(func() { Signal("Wi-Fi", strength) }, 200, 60)
+	th := ui.LightTheme()
+	r := find(t, tt, "Wi-Fi")
+	lit := func(i int) bool { return tinted(tt, int(r.X)+i*6+2, int(r.Y+r.H)-2, th.Text) }
+	settles(t, tt, "bars rise")
+	if !lit(0) || !lit(1) || lit(2) || lit(3) {
+		t.Errorf("strength 2: %v %v %v %v", lit(0), lit(1), lit(2), lit(3))
+	}
+	strength = 4
+	tt.Frame()
+	settles(t, tt, "bars fill")
+	if !lit(3) {
+		t.Error("strength 4: top bar dark")
+	}
+	panics(t, "signal 5", func() { render(func() { Signal("x", 5) }) })
+}
+
+func TestServiceStatus(t *testing.T) {
+	tt := ui.NewTester(func() {
+		ServiceStatus([]Service{{"API", Operational, 0.9998}, {"Search", Degraded, 0.97}}, ServiceStatusOptions{})
+	}, 400, 200)
+	find(t, tt, "99.98%")
+	find(t, tt, "Degraded")
+	settles(t, tt, "rows arrive")
+	panics(t, "bad state", func() {
+		render(func() { ServiceStatus([]Service{{"A", 7, 1}}, ServiceStatusOptions{}) })
+	})
+}
+
+func TestAnnouncementBar(t *testing.T) {
+	turns := 0
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if AnnouncementBar([]string{"Free shipping", "New colors"}, AnnouncementBarOptions{Every: time.Second}).Changed() {
+			turns++
+		}
+	}, 400, 80)
+	find(t, tt, "Free shipping")
+	tt.Advance(1100 * time.Millisecond)
+	find(t, tt, "New colors")
+	tt.Advance(time.Second)
+	find(t, tt, "Free shipping")
+	if turns != 2 {
+		t.Errorf("rotations reported %d, want 2", turns)
+	}
+	if !tt.FrameRequested() {
+		t.Error("rotation stopped")
+	}
+}
+
+func TestUndoToast(t *testing.T) {
+	open, undos := true, 0
+	tt := ui.NewTester(func() {
+		if _, undo := UndoToast("Message deleted", &open, UndoToastOptions{For: 2 * time.Second}); undo.Clicked() {
+			undos++
+		}
+	}, 500, 200)
+	before := baseline()
+	click(t, tt, "Undo")
+	if open || undos != 1 {
+		t.Fatalf("open %v undos %d", open, undos)
+	}
+	open = true
+	tt.Frame()
+	tt.Advance(2500 * time.Millisecond)
+	if open {
+		t.Error("toast did not expire")
+	}
+	open = true
+	tt.Frame()
+	click(t, tt, "Close")
+	cues(t, before, sound.Tap, sound.Close)
+}
+
+func TestUnlockToast(t *testing.T) {
+	open := true
+	before := baseline()
+	tt := ui.NewTester(func() { UnlockToast("First streak", "Seven days in a row.", &open) }, 500, 200)
+	find(t, tt, "First streak")
+	settles(t, tt, "shine")
+	tt.Frame()
+	cues(t, before, sound.Success)
+}
+
+func TestBatteryBoltOverFill(t *testing.T) {
+	tt := ui.NewTester(func() { Battery("Battery", 1, true) }, 200, 100)
+	tt.Advance(2 * time.Second)
+	r, ok := tt.Find("Battery")
+	if !ok {
+		t.Fatal("battery not found")
+	}
+	img, dark := tt.Image(), 0
+	for y := int(r.Y); y < int(r.Y+r.H); y++ {
+		for x := int(r.X); x < int(r.X+r.W); x++ {
+			if p := img.RGBAAt(x, y); int(p.R)+int(p.G)+int(p.B) < 200 {
+				dark++
+			}
+		}
+	}
+	if dark < 30 {
+		t.Errorf("the bolt is hidden under a full fill: %d dark pixels", dark)
+	}
+	accent, spill := ui.LightTheme().Accent, 0
+	for y := 0; y < img.Bounds().Dy(); y++ {
+		if y >= int(r.Y) && y < int(r.Y+r.H) {
+			continue
+		}
+		for x := int(r.X); x < int(r.X+r.W); x++ {
+			if tinted(tt, x, y, accent) {
+				spill++
+			}
+		}
+	}
+	if spill > 0 {
+		t.Errorf("the fill spills past the battery: %d pixels", spill)
+	}
+}
+
+package feedback
+
+import (
+	"testing"
+	"time"
+
+	s "github.com/egoist/mygo/style"
+	"github.com/egoist/mygo/ui"
+)
+
+func TestLoadingVeilSkeleton(t *testing.T) {
+	loading := true
+	tt := ui.NewTester(func() {
+		LoadingVeil(loading, LoadingVeilOptions{Lines: 3, Avatar: true}, func() { ui.Text("Report").Style(s.Padding(40)) })
+	}, 400, 300)
+	if tt.HasText("Report") || tt.HasText("Loading") {
+		t.Fatalf("skeleton veil shows %q", tt.Texts())
+	}
+	loops(t, tt, "skeleton sheen")
+	loading = false
+	tt.Frame()
+	settles(t, tt, "skeleton to content")
+	if !tt.HasText("Report") {
+		t.Errorf("content stayed hidden: %q", tt.Texts())
+	}
+}
+
+func TestToasterPlacement(t *testing.T) {
+	added, place := false, ToastPlacement(0)
+	tt := ui.NewTester(func() {
+		c := ui.Current()
+		if !added {
+			added = true
+			c.AddToast(ui.Toast{ID: "a", Title: "Hello", Timeout: -1})
+		}
+		Toaster(ToasterOptions{Placement: place})
+	}, 500, 300)
+	tt.Advance(time.Second)
+	low := find(t, tt, "Hello")
+	place = ToastTop | ToastLeft
+	tt.Frame()
+	tt.Advance(time.Second)
+	high := find(t, tt, "Hello")
+	if high.Y >= low.Y || high.X >= low.X {
+		t.Errorf("top left %v stayed from bottom right %v", high, low)
+	}
+}
+

@@ -68,7 +68,6 @@ func variableRows(root ui.Element, vars []Variable, depth int) {
 			// TODO(mygo 1.0): .Padding(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(0.75), t.Space(2)), s.Radius(t.Radius)).
 				Role(ui.RoleTreeItem).Label(v.Name)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(row, s.Transform{X: -t.Space(1)}, time.Duration(i)*30*time.Millisecond).Children(func() {
 				ui.Box().Style(s.Width(14), s.Height(14)).Style(s.NoShrink(true))
 				variableText(v)
@@ -77,7 +76,7 @@ func variableRows(root ui.Element, vars []Variable, depth int) {
 		}
 		col := ui.Column().Style(s.Width(s.Fill))
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		open := ui.Local(col, "open", func() bool { return depth == 0 })
+		open := ui.NewSignal(depth == 0)
 		var btn ui.Element
 		col.Children(func() {
 			// TODO(mygo 1.0): .Padding(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

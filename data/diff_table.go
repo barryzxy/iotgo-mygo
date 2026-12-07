@@ -66,7 +66,6 @@ func DiffTable(label string, cols []Column, rows []DiffRow, o DiffTableOptions) 
 			l := look[r.Change]
 			// TODO(mygo 1.0): .Background(l.ink.Alpha(0.1 * unit(r.Change != ChangeSame))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			row := ui.Row().Style(s.Background(l.ink.Alpha(0.1 * unit(r.Change != ChangeSame))))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(row, s.Transform{Y: t.Space(2)}, time.Duration(i)*30*time.Millisecond)
 			line(row, cols, func() {
 				// TODO(mygo 1.0): .TextColor(l.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -85,7 +84,7 @@ func DiffTable(label string, cols []Column, rows []DiffRow, o DiffTableOptions) 
 				if r.Change == ChangeRemoved {
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
-					cell.Strikethrough().Style(s.TextColor(s.Palette.TextMuted))
+					cell.Style(style.Strikethrough(true)).Style(s.TextColor(s.Palette.TextMuted))
 				}
 			})
 		}

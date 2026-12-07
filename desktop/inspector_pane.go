@@ -41,10 +41,9 @@ func InspectorPane(sections []InspectorSection) ui.Element {
 	}
 	t := c.Theme()
 	root := ui.Column().Style(style.Width(style.Fill), style.Background(style.Palette.SurfaceHover), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 0, 1)).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, style.Transform{X: t.Space(3)}, 0)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	closed := ui.Local(root, "closed", func() map[string]bool { return map[string]bool{} })
+	closed := ui.NewSignal(map[string]bool{})
 	root.Children(func() {
 		for _, s := range sections {
 			ui.Column().Style(style.Width(style.Fill), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 0, 1, 0)).Children(func() {
@@ -54,9 +53,12 @@ func InspectorPane(sections []InspectorSection) ui.Element {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				h.Style(style.Background(ui.AnimateColorTo(func() style.Color { return style.Palette.Border.Alpha(0.4 * unit(h.Hovered())) }, ui.Snappy).Get))
+				h.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+					return style.Palette.Border.Alpha(0.4 * unit(h.Hovered()))
+				}, ui.Snappy).Get))
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				turn := h.AnimateTo("turn", unit(shown), ui.Snappy)
+				turn := ui.AnimateTo(func() float32 { return unit(shown) }, ui.Snappy).Get()
 				h.Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {

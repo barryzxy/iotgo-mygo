@@ -15,7 +15,7 @@ import (
 
 func TestPhotoGrid(t *testing.T) {
 	imgs := []*ui.Bitmap{red, green, green, green, green, green, green}
-	tt := ui.NewTester(padded(func(c *ui.Context) { PhotoGrid(c, "Wall", imgs, PhotoGridOptions{}) }), 480, 700)
+	tt := ui.NewTester(padded(func() { PhotoGrid("Wall", imgs, PhotoGridOptions{}) }), 480, 700)
 	tt.Frame()
 	if !tt.FramePending() {
 		t.Error("tiles do not arrive")
@@ -33,13 +33,14 @@ func TestPhotoGrid(t *testing.T) {
 	if !tt.FramePending() {
 		t.Error("tile does not lift on hover")
 	}
-	panics(t, "negative columns", func() { render(func(c *ui.Context) { PhotoGrid(c, "x", imgs, PhotoGridOptions{Columns: -1}) }) })
+	panics(t, "negative columns", func() { render(func() { PhotoGrid("x", imgs, PhotoGridOptions{Columns: -1}) }) })
 }
 
 func TestAlbumCard(t *testing.T) {
 	playing, changed := false, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if AlbumCard(c, "Blue", "Joni", red, &playing, AlbumCardOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if AlbumCard("Blue", "Joni", red, &playing, AlbumCardOptions{}).Changed() {
 			changed++
 		}
 	}), 400, 400)
@@ -62,14 +63,15 @@ func TestAlbumCard(t *testing.T) {
 	cues(t, before, sound.Toggle)
 	panics(t, "no title", func() {
 		on := false
-		render(func(c *ui.Context) { AlbumCard(c, "", "", nil, &on, AlbumCardOptions{}) })
+		render(func() { AlbumCard("", "", nil, &on, AlbumCardOptions{}) })
 	})
 }
 
 func TestCoverFlow(t *testing.T) {
 	at0, changed := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if CoverFlow(c, "Shelf", []*ui.Bitmap{red, green, blue}, &at0, CoverFlowOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if CoverFlow("Shelf", []*ui.Bitmap{red, green, blue}, &at0, CoverFlowOptions{}).Changed() {
 			changed++
 		}
 	}), 600, 400)
@@ -115,12 +117,12 @@ func TestCoverFlow(t *testing.T) {
 	}
 	panics(t, "at past covers", func() {
 		a := 3
-		render(func(c *ui.Context) { CoverFlow(c, "x", []*ui.Bitmap{red}, &a, CoverFlowOptions{}) })
+		render(func() { CoverFlow("x", []*ui.Bitmap{red}, &a, CoverFlowOptions{}) })
 	})
 }
 
 func TestCollage(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) { Collage(c, "Mood", []*ui.Bitmap{red, green, blue}, CollageOptions{}) }), 500, 400)
+	tt := ui.NewTester(padded(func() { Collage("Mood", []*ui.Bitmap{red, green, blue}, CollageOptions{}) }), 500, 400)
 	tt.Frame()
 	if !tt.FramePending() {
 		t.Error("images do not arrive")
@@ -131,12 +133,12 @@ func TestCollage(t *testing.T) {
 		!at(tt, r.X+r.W*0.85, r.Y+r.H*3/4, blueInk) {
 		t.Error("collage is not one large image beside a column")
 	}
-	panics(t, "nil image", func() { render(func(c *ui.Context) { Collage(c, "x", []*ui.Bitmap{nil}, CollageOptions{}) }) })
+	panics(t, "nil image", func() { render(func() { Collage("x", []*ui.Bitmap{nil}, CollageOptions{}) }) })
 }
 
 func TestPolaroids(t *testing.T) {
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		Polaroids(c, "Prints", []*ui.Bitmap{red, green}, []string{"Beach", "Hills"}, PolaroidsOptions{})
+	tt := ui.NewTester(padded(func() {
+		Polaroids("Prints", []*ui.Bitmap{red, green}, []string{"Beach", "Hills"}, PolaroidsOptions{})
 	}), 500, 500)
 	tt.Frame()
 	settles(t, tt, "prints")
@@ -152,15 +154,16 @@ func TestPolaroids(t *testing.T) {
 		t.Error("top print does not lift on hover")
 	}
 	panics(t, "a caption short", func() {
-		render(func(c *ui.Context) { Polaroids(c, "x", []*ui.Bitmap{red, green}, []string{"a"}, PolaroidsOptions{}) })
+		render(func() { Polaroids("x", []*ui.Bitmap{red, green}, []string{"a"}, PolaroidsOptions{}) })
 	})
 }
 
 func TestMediaGrid(t *testing.T) {
 	items := []MediaItem{{"Dunes", red, 0}, {"Trailer", blue, 42 * time.Second}}
 	picked, changed := -1, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if MediaGrid(c, "Library", items, &picked, MediaGridOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if MediaGrid("Library", items, &picked, MediaGridOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 400)
@@ -177,16 +180,17 @@ func TestMediaGrid(t *testing.T) {
 	cues(t, before, sound.Tap)
 	panics(t, "same name twice", func() {
 		p := -1
-		render(func(c *ui.Context) {
-			MediaGrid(c, "x", []MediaItem{{"a", red, 0}, {"a", blue, 0}}, &p, MediaGridOptions{})
+		render(func() {
+			MediaGrid("x", []MediaItem{{"a", red, 0}, {"a", blue, 0}}, &p, MediaGridOptions{})
 		})
 	})
 }
 
 func TestImageStack(t *testing.T) {
 	top, changed := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if ImageStack(c, "Stack", []*ui.Bitmap{red, green, blue}, &top, ImageStackOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if ImageStack("Stack", []*ui.Bitmap{red, green, blue}, &top, ImageStackOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 400)
@@ -209,14 +213,14 @@ func TestImageStack(t *testing.T) {
 	cues(t, before, sound.Swipe)
 	panics(t, "top past images", func() {
 		k := 3
-		render(func(c *ui.Context) { ImageStack(c, "x", []*ui.Bitmap{red}, &k, ImageStackOptions{}) })
+		render(func() { ImageStack("x", []*ui.Bitmap{red}, &k, ImageStackOptions{}) })
 	})
 }
 
 func TestAvatarUpload(t *testing.T) {
 	f, saved, changed := Framing{Zoom: 2, X: 1}, 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		root, save := AvatarUpload(c, "Avatar", halves(), &f, AvatarUploadOptions{})
+	tt := ui.NewTester(padded(func() {
+		root, save := AvatarUpload("Avatar", halves(), &f, AvatarUploadOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -264,11 +268,11 @@ func TestAvatarUpload(t *testing.T) {
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick, sound.Success)
 	panics(t, "max at 1", func() {
 		g := Framing{Zoom: 1}
-		render(func(c *ui.Context) { AvatarUpload(c, "x", red, &g, AvatarUploadOptions{Max: 1}) })
+		render(func() { AvatarUpload("x", red, &g, AvatarUploadOptions{Max: 1}) })
 	})
 	panics(t, "zoom past max", func() {
 		g := Framing{Zoom: 5}
-		render(func(c *ui.Context) { AvatarUpload(c, "x", red, &g, AvatarUploadOptions{}) })
+		render(func() { AvatarUpload("x", red, &g, AvatarUploadOptions{}) })
 	})
 }
 
@@ -285,7 +289,7 @@ func thirds() *ui.Bitmap {
 func TestAvatarUploadWide(t *testing.T) {
 	f := Framing{Zoom: 2, X: 1}
 	pic := thirds()
-	tt := ui.NewTester(padded(func(c *ui.Context) { AvatarUpload(c, "Avatar", pic, &f, AvatarUploadOptions{}) }), 500, 500)
+	tt := ui.NewTester(padded(func() { AvatarUpload("Avatar", pic, &f, AvatarUploadOptions{}) }), 500, 500)
 	tt.Frame()
 	settles(t, tt, "avatar")
 	v := find(t, tt, "Position")
@@ -306,8 +310,9 @@ func TestAvatarUploadWide(t *testing.T) {
 
 func TestCoverFlowSkipsHidden(t *testing.T) {
 	at0, changed := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if CoverFlow(c, "Shelf", []*ui.Bitmap{red, green, blue, red, green}, &at0, CoverFlowOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if CoverFlow("Shelf", []*ui.Bitmap{red, green, blue, red, green}, &at0, CoverFlowOptions{}).Changed() {
 			changed++
 		}
 	}), 600, 400)

@@ -52,7 +52,6 @@ func ReadyCheck(others []Seat, ready *bool, o ReadyCheckOptions) ui.Element {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(count == total)
 			if count == total {
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(kit.Chip(o.All, s.Palette.Success), s.Transform{Scale: 0.7}, 0)
 			} else {
 				kit.Chip(fmt.Sprintf(o.Count, count, total), s.Palette.Warning)
@@ -79,7 +78,6 @@ func ReadyCheck(others []Seat, ready *bool, o ReadyCheckOptions) ui.Element {
 					if p.Ready {
 						mark, ink = "circle-check", s.Palette.Success
 					}
-					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 					kit.Arrive(glyph(mark, 14).Style(s.TextColor(ink)), s.Transform{Scale: 0.5}, 0)
 				})
 			}
@@ -105,7 +103,6 @@ func ReadyCheck(others []Seat, ready *bool, o ReadyCheckOptions) ui.Element {
 				if *ready {
 					mark = "x"
 				}
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(glyph(mark, 16), s.Transform{Scale: 0.5}, 0)
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(label).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.NoShrink(true))

@@ -33,8 +33,8 @@ func WeekPicker(week *time.Time, o WeekPickerOptions) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Gap(t.Space(2)), s.AlignSelf(s.Start))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	cursor := ui.Local(root, "cursor", func() time.Time { return *week })
-	hover := ui.Local(root, "hover", func() time.Time { return time.Time{} })
+	cursor := ui.NewSignal(*week)
+	hover := ui.NewSignal(time.Time{})
 	return root.Children(func() {
 		m := monthOf(*cursor)
 		back, ahead := head(i18n.FormatDate(locale(), m, i18n.DateOptions{Skeleton: "yMMMM"}), o.Previous, o.Next)

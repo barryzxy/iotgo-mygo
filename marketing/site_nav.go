@@ -29,7 +29,6 @@ func SiteNav(brand string, links []string, active *string, act string, o SiteNav
 	root = ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(2.5), t.Space(4)), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.
 		Border), style.Background(style.Palette.
 		Background)).Role(ui.RoleToolbar)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, style.Transform{Y: -t.Space(2)}, 0)
 	w := root.LayoutBounds().W
 	kit.Settle(root, []float32{w}, func() []float32 { return []float32{root.LayoutBounds().W} })
@@ -58,7 +57,7 @@ func SiteNav(brand string, links []string, active *string, act string, o SiteNav
 		}
 	}
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	open := ui.Local(root, "open", func() bool { return false })
+	open := ui.NewSignal(false)
 	if !compact {
 		*open = false
 	}
@@ -90,7 +89,10 @@ func SiteNav(brand string, links []string, active *string, act string, o SiteNav
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())) }, ui.Snappy).Get))
+				b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+					return t.Background.Mix(t.SurfaceHover, unit(b.Hovered()))
+				}, ui.Snappy).Get))
 				b.Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .TextColor(t.TextMuted.Mix(t.Text, unit(on || b.Hovered()))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -126,7 +128,6 @@ func SiteNav(brand string, links []string, active *string, act string, o SiteNav
 		})
 		ui.PopoverBase(menu, open, func(panel ui.Element) {
 			panel.Style(style.Margin(t.Space(1), 0, 0, 0)).Style(style.MinWidth(t.Space(48))).Style(style.Padding(t.Space(1))).Style(style.Gap(t.Space(0.5))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Background)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Style(style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)})).Style(style.Origin(1, 0))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(panel, style.Transform{Scale: 0.95}, 0)
 			// TODO(mygo 1.0): .MaxHeight(t.Space(72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

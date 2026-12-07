@@ -42,7 +42,7 @@ func Cropper(label string, image *ui.Bitmap, crop *Crop, o CropperOptions) ui.El
 	b := root.LayoutBounds()
 	kit.Settle(root, []float32{b.W, b.H}, func() []float32 { r := root.LayoutBounds(); return []float32{r.W, r.H} })
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	moved := ui.Local(root, "moved", func() bool { return false })
+	moved := ui.NewSignal(false)
 	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
 	glide := ui.ElementTransition{Animation: &ui.Snappy}
 	g := t.Space(3.5)
@@ -51,6 +51,7 @@ func Cropper(label string, image *ui.Bitmap, crop *Crop, o CropperOptions) ui.El
 	root.Children(func() {
 		ui.Image(image).Style(s.Width(s.Fill), s.Height(s.Fill))
 		for i := range shades {
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			shades[i] = ui.Box().Style(s.Position(s.Absolute), s.Background(kit.Shade(0.5))).Transition(glide).Key(i)
 		}
 		// TODO(mygo 1.0): .Border(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

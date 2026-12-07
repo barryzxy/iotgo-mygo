@@ -53,7 +53,7 @@ func Carousel(label string, n int, at *int, slide func(i int), o CarouselOptions
 		w := view.LayoutBounds().W
 		kit.Settle(view, []float32{w}, func() []float32 { return []float32{view.LayoutBounds().W} })
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		drag := ui.Local(view, "drag", func() float32 { return 0 })
+		drag := ui.NewSignal(0)
 		was := ui.NewSignal[bool](false)
 		// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 		dx, _, held := view.Dragged()
@@ -87,11 +87,15 @@ func Carousel(label string, n int, at *int, slide func(i int), o CarouselOptions
 				}
 			})
 			for k, a := range [2][2]string{{o.Back, back}, {o.Forth, forth}} {
+				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 				b := round(a[0], a[1], t.Space(9)).Style(s.Position(s.Absolute), s.Top(s.Percent(50))).Translate(0, -t.Space(4.5)).Key(k)
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Background.Alpha(0.75 + 0.25*unit(b.Hovered())) }, ui.Snappy).Get))
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+					return s.Palette.Background.Alpha(0.75 + 0.25*unit(b.Hovered()))
+				}, ui.Snappy).Get))
 				arrows[k] = b
 			}
 			arrows[0].Start(t.Space(2))

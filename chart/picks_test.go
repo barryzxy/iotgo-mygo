@@ -63,7 +63,7 @@ func TestMarksPick(t *testing.T) {
 					changed++
 				}
 			}, 600, 400)
-			if !tt.FramePending() {
+			if !tt.FrameRequested() {
 				t.Error("nothing grows in")
 			}
 			settles(t, tt, "chart")

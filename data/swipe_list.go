@@ -42,9 +42,10 @@ func SwipeList(label string, items, archived *[]string) ui.Element {
 	root.Children(func() {
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for _, it := range slices.Clone(*items) {
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			row := ui.Box().Style(style.Columns(style.Repeat(1, style.Fr(1))), style.Width(style.Fill), style.Overflow(style.Clip), style.Radius(t.Radius)).Transition(gone).Key(it)
 			// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-			drag := ui.Local(row, "drag", func() ui.Point { return ui.Point{} })
+			drag := ui.NewSignal(ui.Point{})
 			row.Children(func() {
 				ui.Row().Style(style.ColumnStart(1), style.RowStart(1), style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
 					// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -22,8 +22,8 @@ func hud(label, mark string, level float32) ui.Element {
 		Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: s.Palette.
 		Text.Alpha(0.12)})).Role(ui.RoleStatus).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	seen := ui.Local(root, "seen", func() float32 { return -1 })
-	at := ui.Local(root, "at", func() time.Time { return time.Time{} })
+	seen := ui.NewSignal(-1)
+	at := ui.NewSignal(time.Time{})
 	if level != *seen {
 		*seen, *at = level, c.Now()
 	}
@@ -34,7 +34,7 @@ func hud(label, mark string, level float32) ui.Element {
 	}
 	// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	root.Style(ui.LiveOpacity(root.AnimateTo("shown", unit(left > 0), ui.Smooth)))
+	root.Style(ui.LiveOpacity(ui.AnimateTo(func() float32 { return unit(left > 0) }, ui.Smooth).Get()))
 	n := int(math.Round(float64(level) * 16))
 	return root.Children(func() {
 		glyph(mark, 32).Style(s.TextColor(s.Palette.Text)).ContentTransition(ui.ContentTransition{})

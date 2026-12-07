@@ -12,9 +12,10 @@ type InviteOptions struct{ Title, Copy, Copied, Invite, Invited, Label string }
 
 // Invite copies a link and invites contacts; cue Pop.
 //
-// link is read as the card is made: a caller who swaps it afterwards gets a card
-// that keeps quoting the first link, and the copied flag has no new link to fall
-// out of, so the button stays "Copied" until the card is made again.
+// // link is read as the card is made: a caller who swaps it
+// // afterwards gets a card that keeps quoting the first link, and the copied
+// // flag has no new link to fall out of, so the button stays
+// // "Copied" until the card is made again.
 func Invite(link string, contacts []User, invited *map[string]bool, o InviteOptions) (root, copy ui.Element) {
 	c := ui.Current()
 	if link == "" || len(contacts) == 0 || invited == nil || *invited == nil {

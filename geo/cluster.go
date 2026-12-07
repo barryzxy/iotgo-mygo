@@ -32,7 +32,6 @@ func Cluster(count int, o ClusterOptions) ui.Element {
 		text = o.More
 	}
 	root := ui.Box().Style(s.Width(t.Space(size+6)), s.Height(t.Space(size+6))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center)).Role(ui.RoleGroup).Label(fmt.Sprintf(o.Label, count))
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Scale: 0.4}, 0)
 	root.Draw(func(p *ui.Painter, r ui.Rect) {
 		var ring ui.Path

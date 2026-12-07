@@ -30,8 +30,10 @@ func dms(v float64, pos, neg string) string {
 	return fmt.Sprintf("%d°%02d′%02d″%s", secs/3600, secs/60%60, secs%60, side)
 }
 
-// Coordinates edits a point as numbers; Copy cues Pop.
-func Coordinates(at *Point, o CoordinatesOptions) (root, copy ui.Element) {
+// Coordinates edits a point as numbers; Copy cues Pop. at is a signal, since both
+// directions matter: typing writes it, and a point set elsewhere has to be noticed
+// without the view asking for a frame to look.
+func Coordinates(at *ui.Signal[Point], o CoordinatesOptions) (root, copy ui.Element) {
 	c := ui.Current()
 	def(&o.Lat, "Latitude")
 	def(&o.Lng, "Longitude")
@@ -44,94 +46,105 @@ func Coordinates(at *Point, o CoordinatesOptions) (root, copy ui.Element) {
 	if at == nil {
 		panic("geo: Coordinates needs a point")
 	}
-	valid("Coordinates", o.Lat, *at)
+	start := at.Get()
+	valid("Coordinates", o.Lat, start)
 	t := c.Theme()
 	text := func(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) }
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	texts := ui.Local(root, "texts", func() [2]string { return [2]string{text(at.Lat), text(at.Lng)} })
-	bad := ui.Local(root, "bad", func() [2]bool { return [2]bool{} })
-	// A point set from outside rewrites both fields.
-	last := ui.Local(root, "last", func() Point { return *at })
-	if *at != *last {
-		*texts, *bad, *last = [2]string{text(at.Lat), text(at.Lng)}, [2]bool{}, *at
-	}
+	texts := [2]*ui.Signal[string]{ui.NewSignal(text(start.Lat)), ui.NewSignal(text(start.Lng))}
+	bad := [2]*ui.Signal[bool]{ui.NewSignal(false), ui.NewSignal(false)}
+	// last is the point our own typing produced: a Watch that also rewrote the field
+	// after every keystroke would fight the caret, so the edit that came from the
+	// text is skipped and only a point set elsewhere rewrites both fields.
+	last := start
+	ui.Watch(at.Get, func(p, _ Point) {
+		if p == last {
+			return
+		}
+		last = p
+		texts[0].Set(text(p.Lat))
+		texts[1].Set(text(p.Lng))
+		bad[0].Set(false)
+		bad[1].Set(false)
+	})
 	root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3))).Children(func() {
 			for i, label := range [2]string{o.Lat, o.Lng} {
 				limit := [2]float64{85, 180}[i]
 				ui.Column().Style(s.Grow(1), s.Basis(t.Space(40)), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(label).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
-					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					frame := ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background))
-					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					frame.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(frame.FocusWithin())).Mix(t.Danger, unit(bad[i])) }, ui.Snappy).Get))
+					frame.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color {
+						return t.Border.Mix(t.Accent, unit(frame.FocusWithin())).Mix(t.Danger, unit(bad[i].Get()))
+					}, ui.Snappy).Get))
 					frame.Children(func() {
-						// TODO(mygo 1.0): ui.TextInputBase takes a signal in 1.0, not a pointer: keep texts[i] in a *ui.Signal and pass it
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						in := ui.TextInputBase(&texts[i]).Label(label).Style(s.Font("monospace"), s.FontSize(t.Rem(0.84)), s.Grow(1), s.MinWidth(0))
-						// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+						in := ui.TextInputBase(texts[i]).Label(label)
 						in.OnChange(func() {
-							v, err := strconv.ParseFloat(strings.TrimSpace(texts[i]), 64)
-							bad[i] = err != nil || !(v >= -limit && v <= limit)
-							if !bad[i] {
+							v, err := strconv.ParseFloat(strings.TrimSpace(texts[i].Get()), 64)
+							ok := err == nil && v >= -limit && v <= limit
+							bad[i].Set(!ok)
+							if ok {
+								p := at.Get()
 								if i == 0 {
-									at.Lat = v
+									p.Lat = v
 								} else {
-									at.Lng = v
+									p.Lng = v
 								}
-								*last = *at
+								last = p
+								at.Set(p)
 							}
 							root.SetChanged()
-							kit.Log("Coordinates", "edited", "field", i, "runes", utf8.RuneCountInString(texts[i]), "valid", !bad[i])
+							kit.Log("Coordinates", "edited", "field", i, "runes", utf8.RuneCountInString(texts[i].Get()), "valid", ok)
 						})
+						in.Style(s.Font("monospace"), s.FontSize(t.Rem(0.84)), s.Grow(1), s.MinWidth(0))
 					})
-					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-					if bad[i] {
+					ui.Show(bad[i], func() {
 						ui.Textf(o.Invalid, text(-limit), text(limit)).Style(s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.Danger), s.Width(s.Fill)).Key("bad")
-					}
+					})
 				}).Key(i)
 			}
 		}).Key("fields")
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			glyph("map-pin", 14).Style(s.TextColor(s.Palette.Accent))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Text(dms(at.Lat, o.Sides[0], o.Sides[1])).Style(s.Font("monospace"), s.FontSize(t.Rem(0.76)), s.NoShrink(true), s.SingleLine(true))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Text(dms(at.Lng, o.Sides[2], o.Sides[3])).Style(s.Font("monospace"), s.FontSize(t.Rem(0.76)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-			value := text(at.Lat) + "," + text(at.Lng)
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(func() string { return dms(at.Get().Lat, o.Sides[0], o.Sides[1]) }).Style(s.Font("monospace"), s.FontSize(t.Rem(0.76)), s.NoShrink(true), s.SingleLine(true))
+			ui.Text(func() string { return dms(at.Get().Lng, o.Sides[2], o.Sides[3]) }).Style(s.Font("monospace"), s.FontSize(t.Rem(0.76)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+			held := ui.NewSignal("")
+			copied := ui.NewSignal(false)
 			copy = kit.Press(ui.ButtonBase().Label(o.Copy).Style(s.Direction(s.Horizontal), s.NoShrink(true), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.
 				Border)))
-			copy.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(copy.Hovered())) }, ui.Snappy).Get))
-			done := ui.Local(copy, "until", func() time.Time { return time.Time{} })
-			held := ui.Local(copy, "held", func() string { return "" })
+			copyHot := hover(copy)
+			copy.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(copyHot.Get())) }, ui.Snappy).Get))
 			copy.OnClick(func() {
+				p := at.Get()
+				value := text(p.Lat) + "," + text(p.Lng)
 				c.WriteClipboard(value)
-				*done, *held = c.Now().Add(2*time.Second), value
+				held.Set(value)
+				copied.Set(true)
 				sound.Play(sound.Pop)
 				kit.Log("Coordinates", "copied")
+				// The word goes back on a timer rather than on a frame the view polls,
+				// and it is cancelled if the point moves first.
+				c.After(2*time.Second, func() {
+					if copied.Get() && held.Get() == value {
+						copied.Set(false)
+					}
+				})
 			})
-			copied := c.Now().Before(*done) && *held == value
-			if copied {
-				// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-				// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md
-				c.After(done.Sub(c.Now()))
-			}
-			copy.Children(func() {
-				shown, mark := o.Copy, "copy"
-				if copied {
-					shown, mark = o.Copied, "check"
+			// A point set elsewhere is no longer the one that was copied.
+			ui.Watch(at.Get, func(p, _ Point) {
+				if p != last {
+					return
 				}
-				glyph(mark, 12).ContentTransition(ui.ContentTransition{})
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .MaxWidth(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Text(shown).Style(s.FontSize(t.Rem(0.74)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(24)), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
+				copied.Set(false)
+			})
+			copy.Children(func() {
+				ui.Show(func() bool { return copied.Get() }, func() {
+					glyph("check", 12).ContentTransition(ui.ContentTransition{})
+					ui.Text(o.Copied).Style(s.FontSize(t.Rem(0.74)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(24)), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
+				}, func() {
+					glyph("copy", 12).ContentTransition(ui.ContentTransition{})
+					ui.Text(o.Copy).Style(s.FontSize(t.Rem(0.74)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(24)), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
+				})
 			})
 		}).Key("foot")
 	})

@@ -30,6 +30,7 @@ func BoxPlot(label string, groups []Group, at *int, o BoxPlotOptions) ui.Element
 	c := ui.Current()
 	names, all := sample("BoxPlot", label, groups)
 	chosen("BoxPlot", label, at, len(groups))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	def(&o.Tip, "%s: median %s, %s–%s")
 	f := func(v float64) string { return fmt.Sprintf(o.Format, v) }
@@ -44,14 +45,14 @@ func BoxPlot(label string, groups []Group, at *int, o BoxPlotOptions) ui.Element
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := grow(area)
+			g := grow()
 			shown := make([][]float32, len(qs))
 			for i, q := range qs {
 				aim := make([]float32, len(q))
 				for k, v := range q {
 					aim[k] = y.At(v)
 				}
-				shown[i] = eased(area, fmt.Sprint("q", i), aim)
+				shown[i] = eased(fmt.Sprint("q", i), aim)
 			}
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
@@ -67,10 +68,9 @@ func BoxPlot(label string, groups []Group, at *int, o BoxPlotOptions) ui.Element
 			}))
 			for i, q := range qs {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
 				span := y.Span(q[2]-(q[2]-q[1])*float64(g), q[2]+(q[3]-q[2])*float64(g))
 				tip := fmt.Sprintf(o.Tip, names[i], f(q[2]), f(q[1]), f(q[3]))
-				mark(root, at, i, x.Band(i), span, tone(t, i), tip, "BoxPlot").
+				mark(root, picked, i, x.Band(i), span, tone(t, i), tip, "BoxPlot").
 					DrawOver(func(p *ui.Painter, r ui.Rect) {
 						m := r.Y + r.H*float32((q[3]-q[2])/max(q[3]-q[1], 1e-9))
 						p.Line(r.X, m, r.X+r.W, m, 2, s.Palette.Background)

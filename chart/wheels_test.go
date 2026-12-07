@@ -32,7 +32,7 @@ func TestWheelsPick(t *testing.T) {
 		t.Run(k.name, func(t *testing.T) {
 			at := -1
 			tt := ui.NewTester(func() { k.view(&at) }, 500, 500)
-			if !tt.FramePending() {
+			if !tt.FrameRequested() {
 				t.Error("nothing grows in")
 			}
 			settles(t, tt, "wheel")
@@ -47,9 +47,9 @@ func TestWheelsPick(t *testing.T) {
 			}
 			r := find(t, tt, map[bool]string{true: "Skills", false: "Users"}[k.name == "Radar"])
 			cx, cy := r.X+r.W/2, r.Y+r.W/2
-			tt.Move(cx+k.x, cy+k.y)
+			tt.MoveTo(ui.Point{X: cx + k.x, Y: cy + k.y})
 			tt.Frame()
-			tt.ClickAt(cx+k.x, cy+k.y)
+			tt.ClickAt(ui.Point{X: cx + k.x, Y: cy + k.y})
 			tt.Frame()
 			if at != 0 {
 				t.Fatalf("click picked %d, want 0", at)
@@ -81,13 +81,13 @@ func TestDrawnPick(t *testing.T) {
 			tt := ui.NewTester(func() { k.view(&at) }, 500, 300)
 			settles(t, tt, "chart")
 			feb := find(t, tt, "Feb")
-			tt.Move(feb.X+feb.W/2, 120)
+			tt.MoveTo(ui.Point{X: feb.X + feb.W/2, Y: 120})
 			tt.Frame()
 			if !tt.HasText(k.tip) {
 				t.Fatalf("no tip %q in %q", k.tip, tt.Texts())
 			}
 			before := baseline()
-			tt.ClickAt(feb.X+feb.W/2, 120)
+			tt.ClickAt(ui.Point{X: feb.X + feb.W/2, Y: 120})
 			tt.Frame()
 			if at != 1 {
 				t.Errorf("at %d", at)
@@ -105,7 +105,7 @@ func TestSingleValueCharts(t *testing.T) {
 		Sparkline("Trend", []float64{1, 4, 2, v}, SparklineOptions{})
 		SparkBars("Daily", []float64{1, 4, 2, v}, SparkBarsOptions{})
 	}, 600, 600)
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("nothing grows in")
 	}
 	settles(t, tt, "charts")
@@ -116,7 +116,7 @@ func TestSingleValueCharts(t *testing.T) {
 	v = 70
 	tt.Frame()
 	tt.Advance(50 * 1e6)
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("needle did not spring")
 	}
 	settles(t, tt, "spring")

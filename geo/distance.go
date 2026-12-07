@@ -33,7 +33,6 @@ func Distance(m float64, o DistanceOptions) ui.Element {
 	// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.NoShrink(true), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999), s.Background(s.Palette.
 		Accent.Alpha(0.1))).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Scale: 0.9}, 0)
 	return root.Children(func() {
 		glyph(o.Icon, 14).Style(s.TextColor(s.Palette.Accent))

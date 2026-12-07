@@ -1,9 +1,10 @@
 package input
 
 import (
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"strings"
 	"unicode"
+
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"

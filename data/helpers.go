@@ -99,8 +99,8 @@ func head(root ui.Element, component string, cols []Column, sort *ui.SortOrder, 
 			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			arrow.Style(style.Rotate(180 * arrow.AnimateTo("turn", unit(on && sort.Descending), ui.Snappy))).
-				Style(ui.LiveOpacity(arrow.AnimateTo("show", 0.25+0.75*unit(on), ui.Snappy)))
+			arrow.Style(style.Rotate(180 * ui.AnimateTo(func() float32 { return unit(on && sort.Descending) }, ui.Snappy).Get())).
+				Style(ui.LiveOpacity(ui.AnimateTo(func() float32 { return 0.25 + 0.75*unit(on) }, ui.Snappy).Get()))
 		})
 		// TODO(mygo 1.0): this handler changes *sort, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		b.OnClick(func() {
@@ -173,7 +173,7 @@ func chevron(open bool) {
 	}
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	ch.Style(style.Rotate(turn * ch.AnimateTo("turn", unit(open), ui.Snappy)))
+	ch.Style(style.Rotate(turn * ui.AnimateTo(func() float32 { return unit(open) }, ui.Snappy).Get()))
 }
 
 // TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
@@ -201,7 +201,7 @@ func checkbox(label string, on *bool, mixed bool) ui.Element {
 				glyph = "minus"
 			}
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			k := mark.AnimateTo("pop", unit(lit), ui.Bouncy)
+			k := ui.AnimateTo(func() float32 { return unit(lit) }, ui.Bouncy).Get()
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			ui.Icon(icon.Must(glyph)).Style(style.Width(12), style.Height(12)).Style(style.TextColor(style.Palette.AccentText)).Style(style.ScaleX(k), style.ScaleY(k)).ContentTransition(ui.ContentTransition{})
 		})
@@ -422,9 +422,9 @@ func actionsValid(component string, actions []Action) {
 func slides(row ui.Element, i int) ui.Element {
 	c := ui.Current()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	slot := ui.Local(row, "slot", func() int { return i })
-	from := ui.Local(row, "from", func() float32 { return 0 })
-	start := ui.Local(row, "start", func() time.Time { return time.Time{} })
+	slot := ui.NewSignal(i)
+	from := ui.NewSignal(0)
+	start := ui.NewSignal(time.Time{})
 	h := row.LayoutBounds().H
 	kit.Settle(row, []float32{h}, func() []float32 { return []float32{row.LayoutBounds().H} })
 	off := float32(0)
@@ -459,7 +459,6 @@ func menu(root, b ui.Element, component, label string, actions []Action, open *b
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if ui.PopoverBase(b, open, func(panel ui.Element) {
 		panel.Style(style.Margin(t.Space(1), 0, 0, 0)).Style(style.Width(t.Space(48))).Style(style.Padding(t.Space(1))).Style(style.Radius(t.Radius)).Style(style.Background(style.Palette.Background)).Style(style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Style(style.Shadow(style.BoxShadow{X: 0, Y: t.Space(2), Blur: t.Space(6), Spread: 0, Color: kit.Shade(0.16)})).Style(style.Origin(1, 0)).Role(ui.RoleMenu).Label(label)
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(panel, style.Transform{Scale: 0.95}, 0)
 		ui.Column().Style(style.Width(style.Fill)).FocusGroup(ui.Vertical).Children(func() {
 			for i, a := range actions {
@@ -503,7 +502,7 @@ func bar(label string, frac float32, ink style.Color) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		fill.Style(style.Background(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get)).Style(style.Width(style.Percent(100 * grow * fill.AnimateTo("w", frac, ui.Smooth))))
+		fill.Style(style.Background(ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get)).Style(style.Width(style.Percent(100 * grow * ui.AnimateTo(func() float32 { return frac }, ui.Smooth).Get())))
 	})
 }
 

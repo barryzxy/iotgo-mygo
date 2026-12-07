@@ -24,6 +24,7 @@ func Violin(label string, groups []Group, at *int, o ViolinOptions) ui.Element {
 	c := ui.Current()
 	names, all := sample("Violin", label, groups)
 	chosen("Violin", label, at, len(groups))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	def(&o.Tip, "%s: median %s, %d values")
 	t := c.Theme()
@@ -62,16 +63,16 @@ func Violin(label string, groups []Group, at *int, o ViolinOptions) ui.Element {
 		return fmt.Sprintf(o.Tip, names[i], fmt.Sprintf(o.Format, meds[i]), len(groups[i].Values))
 	}
 	root := ui.Column().Style(s.Width(s.Fill))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	hover := ui.Local(root, "hover", func() int { return -1 })
+	// The hover is the component's own signal, which mc.Select moves.
+	hover := ui.NewSignal(-1)
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := grow(area)
+			g := grow()
 			shown := make([][]float64, len(dens))
 			for i, ds := range dens {
-				shown[i] = springs(area, fmt.Sprint("d", i), ds)
+				shown[i] = springs(fmt.Sprint("d", i), ds)
 			}
-			mids := springs(area, "m", meds)
+			mids := springs("m", meds)
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
 				for i, ds := range shown {
@@ -91,7 +92,7 @@ func Violin(label string, groups []Group, at *int, o ViolinOptions) ui.Element {
 					}
 					path.Close()
 					ink := tone(t, i)
-					if *at >= 0 && *at != i {
+					if at := picked.Get(); at >= 0 && at != i {
 						ink = ink.Alpha(0.4)
 					}
 					p.FillPath(&path, ink.Alpha(0.7))
@@ -99,7 +100,13 @@ func Violin(label string, groups []Group, at *int, o ViolinOptions) ui.Element {
 					p.Line(mid-half/3, med, mid+half/3, med, 2, s.Palette.Background)
 				}
 			}))
-			follow(root, area, at, hover, xs, 1, describe, "Violin")
+			// The body dims by the choice, which lands in the self-drawing:
+			// an effect turns a picked change into a repaint.
+			ui.Effect(func() {
+				picked.Get()
+				area.Repaint()
+			})
+			follow(root, area, picked, hover, xs, 1, describe, "Violin")
 		})
 	})
 }

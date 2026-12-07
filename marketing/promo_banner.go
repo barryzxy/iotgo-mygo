@@ -28,7 +28,6 @@ func PromoBanner(text, code string, o PromoBannerOptions) (root, copy ui.Element
 	root = ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2.5), t.Space(4)), s.Radius(t.Radius*1.5), s.Background(s.Palette.
 		Accent), s.TextColor(s.Palette.
 		AccentText)).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: -t.Space(2)}, 0).Children(func() {
 		// TODO(mygo 1.0): .Basis(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -41,8 +40,8 @@ func PromoBanner(text, code string, o PromoBannerOptions) (root, copy ui.Element
 		hover := copy.AnimateTo("hover", unit(copy.Hovered()), ui.Snappy)
 		copy.Style(s.Background(s.Palette.AccentText.Alpha(0.12+0.12*hover))).Style(s.BorderWidth(1), s.BorderColor(s.Palette.AccentText.Alpha(0.7)))
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		done := ui.Local(copy, "until", func() time.Time { return time.Time{} })
-		held := ui.Local(copy, "held", func() string { return "" })
+		done := ui.NewSignal(time.Time{})
+		held := ui.NewSignal("")
 		copy.OnClick(func() {
 			c.WriteClipboard(code)
 			*done, *held = c.Now().Add(2*time.Second), code

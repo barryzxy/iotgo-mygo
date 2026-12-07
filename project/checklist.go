@@ -54,7 +54,7 @@ func Checklist(items *[]ChecklistItem, o ChecklistOptions) ui.Element {
 	}
 	root := card()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	made := ui.Local(root, "made", func() int { return 0 })
+	made := ui.NewSignal(0)
 	root.Children(func() {
 		kit.CardHead("list-checks", o.Title, func() {
 			kit.Chip(fmt.Sprintf(o.Count, done, len(*items)), ink)
@@ -89,7 +89,6 @@ func Checklist(items *[]ChecklistItem, o ChecklistOptions) ui.Element {
 						box.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Success, unit(item.Done)) }, ui.Snappy).Get))
 						box.Children(func() {
 							if item.Done {
-								// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 								kit.Arrive(glyph("check", 14).Style(s.TextColor(s.Palette.AccentText)), s.Transform{Scale: 0.4}, 0)
 							}
 						})

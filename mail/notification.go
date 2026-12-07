@@ -33,7 +33,6 @@ func Notification(notice Notice, opened *bool) ui.Element {
 	root.Style(s.Background(ui.AnimateColorTo(func() s.Color {
 		return t.Background.Mix(t.SurfaceHover, unit(root.Hovered())).Mix(s.Palette.Accent.Alpha(0.05), unit(!*opened))
 	}, ui.Snappy).Get))
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

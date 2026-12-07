@@ -44,7 +44,8 @@ func Minimap(label, lang, code string, visible int, at *int, o MinimapOptions) u
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	height := ui.NewSignal[float32](o.Height)
 	pressY := ui.NewSignal[float32](-1)
-	dragOffset := ui.Local(root, "dragOffset", func() float32 { return 0 })
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	dragOffset := ui.NewSignal(0)
 	kit.Settle(root, []float32{height.Peek()}, func() []float32 { return []float32{root.LayoutBounds().H} })
 	if got := root.LayoutBounds().H; got > 0 {
 		height.Set(got)

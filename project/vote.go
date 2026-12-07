@@ -66,7 +66,6 @@ func Vote(cards []string, votes *[]int, o VoteOptions) ui.Element {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(text).Style(s.FontSize(t.Rem(0.82)), s.Grow(1), s.MinWidth(0))
 							if lead {
-								// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 								kit.Arrive(kit.Chip(o.Top, s.Palette.Accent), s.Transform{Scale: 0.7}, 0)
 							}
 						})

@@ -15,6 +15,7 @@ func OHLC(label string, candles []Candle, at *int, o OHLCOptions) ui.Element {
 	c := ui.Current()
 	labels, lo, hi := ohlc("OHLC", label, candles)
 	chosen("OHLC", label, at, len(candles))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	def(&o.Tip, "%s: open %s, high %s, low %s, close %s")
 	t := c.Theme()
@@ -27,11 +28,11 @@ func OHLC(label string, candles []Candle, at *int, o OHLCOptions) ui.Element {
 	}
 	describe := func(i int) string { return worded(o, candles[i]) }
 	root := ui.Column().Style(s.Width(s.Fill))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	hover := ui.Local(root, "hover", func() int { return -1 })
+	// The hover is the component's own signal, which mc.Select moves.
+	hover := ui.NewSignal(-1)
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := float32(grow(area))
+			g := float32(grow())
 			shown := sprung(area, y, candles)
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
@@ -40,7 +41,7 @@ func OHLC(label string, candles []Candle, at *int, o OHLCOptions) ui.Element {
 					if candles[i].Close < candles[i].Open {
 						ink = s.Palette.Danger
 					}
-					if *at >= 0 && *at != i {
+					if at := picked.Get(); at >= 0 && at != i {
 						ink = ink.Alpha(0.4)
 					}
 					mid, m := mc.X(r, x.At(i)), (k[0]+k[3])/2
@@ -51,7 +52,13 @@ func OHLC(label string, candles []Candle, at *int, o OHLCOptions) ui.Element {
 					p.Line(mid, shut, mid+w, shut, 2, ink)
 				}
 			}))
-			follow(root, area, at, hover, xs, 1, describe, "OHLC")
+			// The candles dim by the choice, which lands in the self-drawing:
+			// an effect turns a picked change into a repaint.
+			ui.Effect(func() {
+				picked.Get()
+				area.Repaint()
+			})
+			follow(root, area, picked, hover, xs, 1, describe, "OHLC")
 		})
 	})
 }

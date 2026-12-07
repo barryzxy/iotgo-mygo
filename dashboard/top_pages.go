@@ -52,10 +52,13 @@ func TopPages(pages []PageView, o TopPagesOptions) ui.Element {
 			for i, page := range pages {
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius)).Key(page.Path)
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				w := row.AnimateTo("w", float32(page.Views)/float32(peak), ui.Smooth)
+				w := ui.AnimateTo(func() float32 { return float32(page.Views) / float32(peak) }, ui.Smooth).Get()
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				ink := row.AnimateColor("ink", s.Palette.Accent.Alpha(0.08+0.06*unit(row.Hovered())), ui.Snappy)
+				ink := ui.AnimateColorTo(func() style.Color {
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+					return s.Palette.Accent.Alpha(0.08 + 0.06*unit(row.Hovered()))
+				}, ui.Snappy).Get()
 				row.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 					p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w, H: r.H}, ink, t.Radius)
 				}))

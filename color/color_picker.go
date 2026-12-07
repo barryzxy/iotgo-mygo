@@ -21,8 +21,8 @@ func ColorPicker(label string, value *s.Color) ui.Element {
 	b := kit.Press(ui.ButtonBase().Label(label).Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius), s.Background(s.Palette.
 		Background)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	open := ui.Local(b, "open", func() bool { return false })
-	from := ui.Local(b, "from", func() s.Color { return *value })
+	open := ui.NewSignal(false)
+	from := ui.NewSignal(*value)
 	opened := *open
 	edge := s.Palette.Border
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })

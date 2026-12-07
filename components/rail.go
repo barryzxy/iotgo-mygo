@@ -69,10 +69,9 @@ func NavExternal(key, label, iconName string) ui.Element {
 // navMark 让滑动胶囊在行间被识别为同一元素。
 type navMark struct{ id uint64 }
 
-// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
 // navGlide 返回带 Snappy 动画的位置过渡，与 navigation.glide 同构。
-func navGlide(id uint64) ui.ElementTransition {
-	return ui.ElementTransition{Animation: &ui.Snappy, Match: navMark{id}}
+func navGlide(id uint64) s.Attr {
+	return ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true, Size: true, Colors: true, Shadow: true, Match: navMark{id}})
 }
 
 // navRow 画一行的骨架，cue 是点它时发的那一声，trailing 是可选的末尾插槽。
@@ -124,7 +123,8 @@ func navRow(key, label, iconName string, selected bool, groupID uint64, cue soun
 		// 有滑动胶囊：Grid 叠两层，选中底色是独立 Box，靠 Transition 滑位置。
 		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill)).Children(func() {
 			if selected {
-				ui.Box().Style(s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12)), s.ColumnStart(1), s.RowStart(1)).Transition(navGlide(groupID)).Key("mark")
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				ui.Box().Key("mark").Style(s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.12)), s.ColumnStart(1), s.RowStart(1), navGlide(groupID))
 			}
 			ui.Box().Style(s.ColumnStart(1), s.RowStart(1)).Children(face).Key("face")
 		})

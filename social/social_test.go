@@ -43,8 +43,8 @@ func TestPostComposer(t *testing.T) {
 	if !tt.HasText("5/280") {
 		t.Errorf("texts %q", tt.Texts())
 	}
-	// There is no Changed() to poll on the send button, so the cue is what shows the
-	// click reached its handler.
+	//// There is no Changed() to poll on the send button, so the cue
+	//// is what shows the click reached its handler.
 	cues(t, before, sound.Send)
 }
 

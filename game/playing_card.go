@@ -36,8 +36,8 @@ func PlayingCard(k Card, up *bool, o PlayingCardOptions) ui.Element {
 	}
 	b := ui.ButtonBase().Label(label).Style(s.Width(w), s.Height(h)).Style(s.Radius(t.Radius * 1.2)).Checked(*up)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	flips := ui.Local(b, "flips", func() int { return 0 })
-	flipAt := ui.Local(b, "at", func() time.Time { return time.Time{} })
+	flips := ui.NewSignal(0)
+	flipAt := ui.NewSignal(time.Time{})
 	// Starting and ending full width, a replay cannot jump.
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	width := b.Keyframes("flip", []ui.Keyframe{{Value: 1}, {At: 210 * time.Millisecond, Value: 0, Ease: ui.EaseIn},

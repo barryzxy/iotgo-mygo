@@ -23,9 +23,10 @@ func Hashtag(tag string, count int, opened *bool, o HashtagOptions) ui.Element {
 	on := ptrBool(opened)
 	hovered := ui.NewSignal(false)
 	root := ui.Row().Style(s.Width(s.Fill))
-	// The row's width is only known once it has been laid out, so the two shares
-	// are read in the binding each frame; Settle asks for the frame that follows a
-	// width change, which is what lets the bounds catch up with the room.
+	//// The row's width is only known once it has been laid out, so
+	//// the two shares are read in the binding each frame; Settle asks for
+	//// the frame that follows a width change, which is what lets the bounds
+	//// catch up with the room.
 	room := func() float32 { return root.LayoutBounds().W }
 	kit.Settle(root, []float32{room()}, func() []float32 { return []float32{root.LayoutBounds().W} })
 	// The count takes two fifths at most.

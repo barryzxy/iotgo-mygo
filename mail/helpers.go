@@ -68,7 +68,6 @@ func unique(component string, names []string) {
 func card() ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleGroup), style.Transform{Y: t.Space(2)}, 0)
 }
 
@@ -167,7 +166,6 @@ func timeChoice(label, mark, when string, on, off bool) ui.Element {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(on)
 			if on {
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(glyph("check", 14).Style(style.TextColor(style.Palette.Accent)), style.Transform{Scale: 0.5}, 0)
 			}
 		})

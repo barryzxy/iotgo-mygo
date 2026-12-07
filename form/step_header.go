@@ -21,7 +21,8 @@ func StepHeader(steps []string, current int) ui.Element {
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	last := ui.NewSignal[int](current)
-	run := ui.Local(root, "run", func() uint64 { return 0 })
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	run := ui.NewSignal(0)
 	if current != last.Peek() {
 		last.Set(current)
 		(*run)++

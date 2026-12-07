@@ -24,8 +24,8 @@ func ColumnPicker(label string, order *[]string, hidden *ui.Selection[string]) u
 	root := ui.Column().Style(s.Width(t.Space(64)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-	list := ui.Local(root, "list", func() ui.ListState { return ui.ListState{} })
-	sel := ui.Local(root, "chosen", func() int { return -1 })
+	list := ui.NewSignal(ui.ListState{})
+	sel := ui.NewSignal(-1)
 	if *sel >= len(*order) {
 		*sel = -1
 	}

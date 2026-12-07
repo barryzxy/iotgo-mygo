@@ -63,22 +63,22 @@ func RateAnswer(rating *int, reasons []string, reason *int, sent *bool, o RateAn
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				up.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Accent, unit(*rating == 1)) }, ui.Snappy).Get))
 				down.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Accent, unit(*rating == -1)) }, ui.Snappy).Get))
-			up.OnClick(func() {
-				vote(rating, 1)
-				*reason = -1
-				refresh()
-				root.SetChanged()
-				sound.Play(sound.Toggle)
-				kit.Log("RateAnswer", "rating", *rating)
-			})
-			down.OnClick(func() {
-				vote(rating, -1)
-				*reason = -1
-				refresh()
-				root.SetChanged()
-				sound.Play(sound.Toggle)
-				kit.Log("RateAnswer", "rating", *rating)
-			})
+				up.OnClick(func() {
+					vote(rating, 1)
+					*reason = -1
+					refresh()
+					root.SetChanged()
+					sound.Play(sound.Toggle)
+					kit.Log("RateAnswer", "rating", *rating)
+				})
+				down.OnClick(func() {
+					vote(rating, -1)
+					*reason = -1
+					refresh()
+					root.SetChanged()
+					sound.Play(sound.Toggle)
+					kit.Log("RateAnswer", "rating", *rating)
+				})
 			})
 			if *rating == 0 {
 				return
@@ -106,15 +106,15 @@ func RateAnswer(rating *int, reasons []string, reason *int, sent *bool, o RateAn
 							ui.Text(r).Style(s.FontSize(t.Rem(0.85)), s.NoShrink(true), s.MaxWidth(t.Space(60)))
 						})
 						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-					b.OnClick(func() {
-						if !on {
-							*reason = i
-							refresh()
-							root.SetChanged()
-							sound.Play(sound.Select)
-							kit.Log("RateAnswer", "reason", "index", i)
-						}
-					})
+						b.OnClick(func() {
+							if !on {
+								*reason = i
+								refresh()
+								root.SetChanged()
+								sound.Play(sound.Select)
+								kit.Log("RateAnswer", "reason", "index", i)
+							}
+						})
 					}
 				})
 			}
@@ -132,9 +132,9 @@ func RateAnswer(rating *int, reasons []string, reason *int, sent *bool, o RateAn
 			kit.Arrive(send, s.Transform{Y: t.Space(1)}, 0)
 			send.OnClick(func() {
 				if !*sent && *rating != 0 && (len(reasons) == 0 || *reason >= 0) {
-				*sent = true
-				refresh()
-				root.SetChanged()
+					*sent = true
+					refresh()
+					root.SetChanged()
 					sound.Play(sound.Send)
 					kit.Log("RateAnswer", "sent", "rating", *rating)
 				}

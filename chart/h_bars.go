@@ -17,6 +17,7 @@ type HBarsOptions = LineOptions
 func HBars(label string, labels []string, vs []float64, at *int, o HBarsOptions) ui.Element {
 	values("HBars", label, labels, vs)
 	chosen("HBars", label, at, len(labels))
+	picked := sel(at)
 	def(&o.Format, "%g")
 
 	up := slices.Clone(labels)
@@ -27,14 +28,14 @@ func HBars(label string, labels []string, vs []float64, at *int, o HBarsOptions)
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: y.Ticks(), Bottom: ticks}, o.Height, func(area ui.Element) {
-			g := float64(grow(area))
+			g := float64(grow())
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for _, tick := range ticks {
 					p.Line(mc.X(r, tick.At), r.Y, mc.X(r, tick.At), r.Y+r.H, 1, s.Palette.Border)
 				}
 			}))
 			for i, v := range vs {
-				mark(root, at, i, x.Span(0, v*g), y.Band(len(vs)-1-i), s.Palette.Accent, labels[i]+": "+fmt.Sprintf(o.Format, v), "HBars").Key(i)
+				mark(root, picked, i, x.Span(0, v*g), y.Band(len(vs)-1-i), s.Palette.Accent, labels[i]+": "+fmt.Sprintf(o.Format, v), "HBars").Key(i)
 			}
 		})
 	})

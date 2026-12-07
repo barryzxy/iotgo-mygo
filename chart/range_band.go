@@ -34,6 +34,7 @@ func RangeBand(label string, labels []string, mid, lo, hi []float64, at *int, o 
 		}
 	}
 	chosen("RangeBand", label, at, len(labels))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	def(&o.Tip, "%s: %s (%s–%s)")
 	t := c.Theme()
@@ -58,24 +59,27 @@ func RangeBand(label string, labels []string, mid, lo, hi []float64, at *int, o 
 	}
 	describe := func(i int) string { return fmt.Sprintf(o.Tip, labels[i], f(mid[i]), f(lo[i]), f(hi[i])) }
 	root := ui.Column().Style(s.Width(s.Fill))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	hover := ui.Local(root, "hover", func() int { return -1 })
+	// The hover is the component's own signal, which mc.Select moves.
+	hover := ui.NewSignal(-1)
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := grow(area)
+			g := grow()
 			aim := at32(mid)
-			ym, yl, yh := eased(area, "m", aim), eased(area, "l", at32(lo)), eased(area, "h", at32(hi))
+			ym, yl, yh := eased("m", aim), eased("l", at32(lo)), eased("h", at32(hi))
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
 				p.FillPath(mc.Area(r, xs, yl, yh, mc.CurveMonotone), s.Palette.Accent.Alpha(0.18*g))
 				// TODO(mygo 1.0): .Trim is not in 1.0: see docs/ui/migration.md
 				p.StrokePath(mc.Line(r, xs, ym, mc.CurveMonotone).Trim(0, g), 2, s.Palette.Accent)
 			}))
-			if i := *at; i >= 0 {
-				mc.Point(xs[i], aim[i], t.Space(3), t.Space(3)).Radius(999).Background(s.Palette.Background).
-					Border(2, s.Palette.Accent).Transition(spring)
-			}
-			follow(root, area, at, hover, xs, 1, describe, "RangeBand")
+			// The chosen marker follows the choice through a dynamic, as the
+			// view runs once.
+			ui.Dynamic(func() {
+				if i := picked.Get(); i >= 0 {
+					mc.Point(xs[i], aim[i], t.Space(3), t.Space(3)).Style(s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(2), s.BorderColor(s.Palette.Accent)).Key("aim")
+				}
+			})
+			follow(root, area, picked, hover, xs, 1, describe, "RangeBand")
 		})
 	})
 }

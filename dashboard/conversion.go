@@ -74,7 +74,7 @@ func Conversion(stages []FunnelStage, o ConversionOptions) ui.Element {
 					// TODO(mygo 1.0): .Height(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(6)))
 					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-					w := bar.AnimateTo("w", float32(float64(stage.Count)/first), ui.Smooth)
+					w := ui.AnimateTo(func() float32 { return float32(float64(stage.Count) / first) }, ui.Smooth).Get()
 					ink := s.Palette.Accent.Alpha(1 - 0.5*float32(i)/float32(len(stages)-1))
 					bar.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 						bw := max(t.Space(1), r.W*w)

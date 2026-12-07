@@ -42,12 +42,10 @@ func HeroSplit(title, text, act string, media *ui.Bitmap, o HeroSplitOptions) (r
 			col.Children(func() {
 				if o.Eyebrow != "" {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 					kit.Arrive(ui.Text(o.Eyebrow).Style(s.FontSize(t.Rem(0.74)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true)),
 						s.Transform{Y: t.Space(2)}, 0)
 				}
 				// TODO(mygo 1.0): .FontSize(t.Rem(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(ui.Text(title).Style(s.FontSize(t.Rem(1.5)), s.FontWeight(s.Bold), s.Width(s.Fill)), s.Transform{Y: t.Space(3)}, 60*time.Millisecond)
 				if text != "" {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -73,7 +71,6 @@ func HeroSplit(title, text, act string, media *ui.Bitmap, o HeroSplitOptions) (r
 			// TODO(mygo 1.0): .Basis(t.Space(48)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			frame := ui.Box().Style(s.Grow(1), s.Basis(t.Space(48)), s.MinWidth(0), s.AspectRatio(4.0/3), s.Radius(t.Radius*1.5), s.Overflow(s.Clip), s.Background(s.Palette.
 				SurfaceHover))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(frame, s.Transform{X: t.Space(4), Scale: 0.96}, 120*time.Millisecond).Children(func() {
 				ui.Image(media).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 			})

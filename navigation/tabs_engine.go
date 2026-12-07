@@ -148,7 +148,7 @@ func drawTabs(selected *int, items []tabItem, cfg tabsConfig) tabsResult {
 		cfg.layout(root)
 	}
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	s := ui.Local(root, "tabs-state", func() tabsState { return tabsState{lastSelected: -1, lastCount: -1} })
+	s := ui.NewSignal(tabsState{lastSelected: -1, lastCount: -1})
 	s.shadow = before
 	res := tabsResult{root: root, closed: -1}
 	var view ui.Element

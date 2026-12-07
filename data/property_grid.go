@@ -41,7 +41,6 @@ func PropertyGrid(label string, props []Property) ui.Element {
 	root.Children(func() {
 		for i, p := range props {
 			row := hovered(false).Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad())).Key(i)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(row, s.Transform{Y: t.Space(2)}, time.Duration(i)*30*time.Millisecond).Children(func() {
 				// TODO(mygo 1.0): .Width(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(p.Name).Style(s.Width(t.Space(36)), s.NoShrink(true), s.SingleLine(true))

@@ -72,13 +72,13 @@ func TestMarkPicks(t *testing.T) {
 					changed++
 				}
 			}, 600, 400)
-			if !tt.FramePending() {
+			if !tt.FrameRequested() {
 				t.Error("nothing grows in")
 			}
 			settles(t, tt, "chart")
 			before := baseline()
 			r := find(t, tt, k.tip) // a dot can cover its bar
-			tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+			tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 			tt.Frame()
 			if at != k.want || changed != 1 {
 				t.Errorf("at %d, want %d; changed %d", at, k.want, changed)

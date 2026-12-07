@@ -9,8 +9,9 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// mark is where the pointer was, and when. It is a tap under another name — the trail keeps
-// the same shape the click effects do — so it is an alias, and fading can trim either list.
+// // mark is where the pointer was, and when. It is a tap under
+// // another name — the trail keeps the same shape the click effects do
+// // — so it is an alias, and fading can trim either list.
 type mark = tap
 
 // Trail leaves dots fading behind the pointer over content.

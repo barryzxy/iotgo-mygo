@@ -75,7 +75,6 @@ func MindMap(center string, branches []string, added *int, o MindMapOptions) ui.
 				// TODO(mygo 1.0): .Border(ink.Alpha(0.45)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				node := ui.Box().Style(s.Position(s.Absolute), s.Left(x-nodeW/2), s.Top(y-nodeH/2), s.Align(s.Center), s.Justify(s.Center), s.Padding(0, t.Space(2)), s.Radius(999), s.Background(t.Background.Mix(ink, 0.14)), s.BorderWidth(1), s.BorderColor(ink.Alpha(0.45))).Style(s.Width(nodeW), s.Height(nodeH)).Label(branch)
 
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(node, s.Transform{Scale: 0.5}, time.Duration(k)*50*time.Millisecond).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -41,7 +41,9 @@ func TestPrice(t *testing.T) {
 	tt.Frame()
 	settles(t, tt, "Price")
 	find(t, tt, "USD 11.00")
-	panics(t, "Price order", func() { ui.Render(func() { Price(func() float64 { return 20 }, func() float64 { return 10 }, "USD") }, 10, 10, 1) })
+	panics(t, "Price order", func() {
+		ui.Render(func() { Price(func() float64 { return 20 }, func() float64 { return 10 }, "USD") }, 10, 10, 1)
+	})
 }
 
 func TestVersion(t *testing.T) {

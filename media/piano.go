@@ -79,7 +79,7 @@ func Piano(label string, note *int, o PianoOptions) ui.Element {
 	for i, e := range keys {
 		m := notes[i]
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		run := ui.Local(e, "run", func() int { return 0 })
+		run := ui.NewSignal(0)
 		if strike(e) {
 			*run++
 			*note = m

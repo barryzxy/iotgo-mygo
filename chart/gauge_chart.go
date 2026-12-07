@@ -3,6 +3,7 @@ package chart
 import (
 	"fmt"
 	"math"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/style"
@@ -43,8 +44,10 @@ func GaugeChart(label string, value, lo, hi float64, o GaugeChartOptions) ui.Ele
 	root := ui.Column().Style(style.Align(style.Center), style.Gap(t.Space(1)))
 	return root.Children(func() {
 		box := ui.Box().Style(style.Width(size), style.Height(size/2+t.Space(2))).Role(ui.RoleMeter).Label(label).Range(lo, hi, value).Tooltip(tip)
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		frac := box.AnimateTo("needle", float32((value-lo)/(hi-lo)), ui.Bouncy) * grow(box)
+		// The needle and the grow both move at paint: handles read per frame,
+		// not values snapshotted once, as the view runs once.
+		swing := ui.AnimateTo(func() float32 { return float32((value - lo) / (hi - lo)) }, ui.Bouncy)
+		g := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 		box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			cx, cy := r.X+r.W/2, r.Y+size/2
 			outer := size/2 - t.Space(1)
@@ -62,7 +65,7 @@ func GaugeChart(label string, value, lo, hi float64, o GaugeChartOptions) ui.Ele
 				rest = inks[min(len(o.Bands), 2)].Alpha(0.75)
 			}
 			arc(from, hi, rest)
-			a := -math.Pi/2 + math.Pi*float64(frac)
+			a := -math.Pi/2 + math.Pi*float64(swing.Get()*g.Get())
 			tx, ty := mc.Polar(cx, cy, outer*0.9, a)
 			var needle ui.Path
 			needle.MoveTo(cx, cy).LineTo(tx, ty)

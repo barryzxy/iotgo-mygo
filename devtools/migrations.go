@@ -63,7 +63,6 @@ func Migrations(migrations []Migration, o MigrationsOptions) ui.Element {
 					ui.Column().Style(s.Width(t.Space(5)), s.NoShrink(true), s.Align(s.Center)).Children(func() {
 						c.Key(m.Applied)
 						if m.Applied {
-							// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 							kit.Arrive(glyph("circle-check", 18).Style(s.TextColor(s.Palette.Success)), s.Transform{Scale: 0.5},
 								time.Duration(i)*60*time.Millisecond)
 						} else {

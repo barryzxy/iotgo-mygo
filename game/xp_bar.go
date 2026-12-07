@@ -29,7 +29,8 @@ func XPBar(level int, xp, need int64, o XPBarOptions) ui.Element {
 		Label(fmt.Sprintf(o.Level, level))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	last := ui.NewSignal[int](level)
-	upAt := ui.Local(root, "up", func() time.Time { return time.Time{} })
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	upAt := ui.NewSignal(time.Time{})
 	now := c.Now()
 	if level > last.Peek() {
 		*upAt = now
@@ -46,7 +47,6 @@ func XPBar(level int, xp, need int64, o XPBarOptions) ui.Element {
 	root.Children(func() {
 		badge := ui.Box().Style(s.Width(t.Space(11)), s.Height(t.Space(11))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Warning.Alpha(0.15)), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.
 			Warning), s.TextColor(t.Warning.Mix(t.Text, 0.3))).Key(level)
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(badge, s.Transform{Scale: 0.5, Rotate: -30}, 0).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .MaxWidth(t.Space(9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

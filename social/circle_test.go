@@ -21,9 +21,10 @@ func TestCircleListsKeepIdentity(t *testing.T) {
 		t.Errorf("Invite: the row that slid in was invited: %v", invited)
 	}
 
-	// Gift is left out: its tiles are made for the positions the tray opened with, so
-	// a reorder of the caller's slice never reaches the view and the press cannot be
-	// shown to miss the gift that slid in. See TestGiftKeepsIdentity.
+	//// Gift is left out: its tiles are made for the positions the tray
+	//// opened with, so a reorder of the caller's slice never reaches the view
+	//// and the press cannot be shown to miss the gift that slid in.
+	//// See TestGiftKeepsIdentity.
 	links := []SocialLink{{ID: "site", Name: "Website", Icon: "globe", URL: "https://kiln.co"}, {ID: "mail", Name: "Email", Icon: "mail", URL: "mailto:a@kiln.co"}}
 	opened := ""
 	tt = ui.NewTester(padded(func() { SocialLinks(links, &opened) }), 500, 200)
@@ -174,8 +175,9 @@ func TestProfileCompleteDone(t *testing.T) {
 		t.Fatalf("partial: %q", tt.Texts())
 	}
 	steps[2].Done = true
-	// The steps are read as the card is made, so finishing the last one means making
-	// the card again rather than moving a value under a live view.
+	//// The steps are read as the card is made, so finishing the last
+	//// one means making the card again rather than moving a value under a
+	//// live view.
 	tt = ui.NewTester(padded(func() { ProfileComplete(steps, ProfileCompleteOptions{}) }), 500, 500)
 	settles(t, tt)
 	if !exact(tt, "100%") || !exact(tt, "All set") {

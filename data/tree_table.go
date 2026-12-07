@@ -66,7 +66,7 @@ func TreeTable(label string, cols []Column, rows []TreeRow, open *ui.Selection[s
 	root := frame(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-	list := ui.Local(root, "list", func() ui.ListState { return ui.ListState{} })
+	list := ui.NewSignal(ui.ListState{})
 	list.Key = func(i int) any { return shown[i].path }
 	root.Children(func() {
 		head(root, "TreeTable", cols, nil, nil)

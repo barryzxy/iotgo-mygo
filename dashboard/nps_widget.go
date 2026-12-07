@@ -54,7 +54,7 @@ func NPSWidget(promoters, passives, detractors int, o NPSWidgetOptions) ui.Eleme
 			// TODO(mygo 1.0): .Height(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			scale := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(4)))
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			at := scale.AnimateTo("score", float32(score+100)/200, ui.Smooth)
+			at := ui.AnimateTo(func() float32 { return float32(score+100) / 200 }, ui.Smooth).Get()
 			scale.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				y := r.Y + r.H/2
 				seg := []s.Color{s.Palette.Danger, s.Palette.Warning, s.Palette.Success}

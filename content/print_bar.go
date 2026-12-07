@@ -26,7 +26,6 @@ func PrintBar(link string, o PrintBarOptions) (root, print, share ui.Element) {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Row().Style(s.Wrap(true), s.Gap(t.Space(2)), s.Align(s.Center)).Role(ui.RoleToolbar)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	pill := func(label string) ui.Element {
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -58,8 +57,8 @@ func PrintBar(link string, o PrintBarOptions) (root, print, share ui.Element) {
 		c.Key("share")
 		share = pill(o.Share)
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		until := ui.Local(share, "until", func() time.Time { return time.Time{} })
-		held := ui.Local(share, "held", func() string { return "" })
+		until := ui.NewSignal(time.Time{})
+		held := ui.NewSignal("")
 		share.OnClick(func() {
 			c.WriteClipboard(link)
 			*until, *held = c.Now().Add(2*time.Second), link

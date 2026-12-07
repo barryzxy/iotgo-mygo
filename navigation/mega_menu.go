@@ -47,7 +47,6 @@ func MegaMenu(label string, gs []LinkGroup, picked *[2]int, open *bool) ui.Eleme
 			// TODO(mygo 1.0): .Gap(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			panel := ui.Row().Style(s.Gap(t.Space(8)), s.Padding(t.Space(2)))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(panel, s.Transform{Scale: 0.96}, 0).Children(func() {
 				for g, grp := range gs {
 					ui.Column().Style(s.Width(t.Space(40)), s.Gap(t.Space(0.5))).Children(func() {

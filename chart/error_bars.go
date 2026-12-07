@@ -35,6 +35,7 @@ func ErrorBars(label string, labels []string, vs, errs []float64, at *int, o Err
 		ends = append(ends, vs[i]-e, vs[i]+e)
 	}
 	chosen("ErrorBars", label, at, len(labels))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	def(&o.Tip, "%s: %s ± %s")
 	t := c.Theme()
@@ -48,12 +49,12 @@ func ErrorBars(label string, labels []string, vs, errs []float64, at *int, o Err
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := grow(area)
+			g := grow()
 			var at0, hi0, lo0 []float32
 			for i, v := range vs {
 				at0, hi0, lo0 = append(at0, y.At(v)), append(hi0, y.At(v+errs[i])), append(lo0, y.At(v-errs[i]))
 			}
-			mids, his, los := eased(area, "v", at0), eased(area, "hi", hi0), eased(area, "lo", lo0)
+			mids, his, los := eased("v", at0), eased("hi", hi0), eased("lo", lo0)
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
 				for i, m := range mids {
@@ -66,9 +67,8 @@ func ErrorBars(label string, labels []string, vs, errs []float64, at *int, o Err
 			}))
 			for i, v := range vs {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
 				tip := fmt.Sprintf(o.Tip, labels[i], fmt.Sprintf(o.Format, v), fmt.Sprintf(o.Format, errs[i]))
-				dot(root, at, i, x.At(i), at0[i], t.Space(3)*g, tone(t, 0), tip, "ErrorBars")
+				dot(root, picked, i, x.At(i), at0[i], t.Space(3)*g, tone(t, 0), tip, "ErrorBars")
 			}
 		})
 	})

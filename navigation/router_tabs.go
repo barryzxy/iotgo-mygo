@@ -22,7 +22,8 @@ func RouterTabs(label string, r *ui.Router, pages []Page, page func(rt *ui.Route
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	last := ui.NewSignal[int](at)
-	run := ui.Local(root, "run", func() uint64 { return 0 })
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	run := ui.NewSignal(0)
 	dir := ui.NewSignal[float32](0)
 	if at != last.Peek() {
 		dir.Set(1)

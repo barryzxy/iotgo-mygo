@@ -28,8 +28,8 @@ func MultiMonth(date *time.Time, o MultiMonthOptions) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Gap(t.Space(2)), s.AlignSelf(s.Start))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	cursor := ui.Local(root, "cursor", func() time.Time { return *date })
-	first := ui.Local(root, "first", func() time.Time { return monthOf(*date) })
+	cursor := ui.NewSignal(*date)
+	first := ui.NewSignal(monthOf(*date))
 	return root.Children(func() {
 		loc := locale()
 		title := i18n.FormatDate(loc, *first, i18n.DateOptions{Skeleton: "yMMMM"}) + " – " +

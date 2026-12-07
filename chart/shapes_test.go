@@ -37,7 +37,7 @@ func TestShapePicks(t *testing.T) {
 		t.Run(k.name, func(t *testing.T) {
 			at := -1
 			tt := ui.NewTester(func() { k.view(&at) }, 500, 500)
-			if !tt.FramePending() {
+			if !tt.FrameRequested() {
 				t.Error("nothing grows in")
 			}
 			settles(t, tt, "chart")
@@ -52,8 +52,8 @@ func TestShapePicks(t *testing.T) {
 			}
 			r := find(t, tt, "x")
 			x, y := r.X+r.W*k.x, r.Y+r.H*k.y
-			tt.Move(x, y)
-			tt.ClickAt(x, y)
+			tt.MoveTo(ui.Point{X: x, Y: y})
+			tt.ClickAt(ui.Point{X: x, Y: y})
 			tt.Frame()
 			if at != k.picked {
 				t.Errorf("click picked %d, want %d", at, k.picked)

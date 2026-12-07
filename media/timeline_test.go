@@ -1,13 +1,13 @@
 package media
 
 import (
-	"fmt"
 	"image/color"
 	"slices"
 	"testing"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -24,7 +24,7 @@ func inkNear(tt *ui.Tester, x, y float32, c color.RGBA) bool {
 func TestCaptions(t *testing.T) {
 	lines := []Caption{{0, time.Second, "Hello"}, {2 * time.Second, 3 * time.Second, "World"}}
 	pos := 500 * time.Millisecond
-	tt := ui.NewTester(padded(func(c *ui.Context) { Captions(c, "Subs", lines, pos, CaptionsOptions{}) }), 400, 200)
+	tt := ui.NewTester(padded(func() { Captions("Subs", lines, pos, CaptionsOptions{}) }), 400, 200)
 	tt.Frame()
 	if !slices.Contains(tt.Texts(), "Hello") {
 		t.Fatalf("texts %q, want Hello", tt.Texts())
@@ -49,15 +49,16 @@ func TestCaptions(t *testing.T) {
 		"empty":   {{0, time.Second, ""}},
 		"reverse": {{time.Second, time.Second, "a"}},
 	} {
-		panics(t, name, func() { render(func(c *ui.Context) { Captions(c, "x", bad, 0, CaptionsOptions{}) }) })
+		panics(t, name, func() { render(func() { Captions("x", bad, 0, CaptionsOptions{}) }) })
 	}
 }
 
 func TestChapters(t *testing.T) {
 	chs := []Chapter{{"Intro", 0}, {"Verse", 30 * time.Second}, {"Chorus", time.Minute}}
 	pos, changed := 45*time.Second, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Chapters(c, "Parts", chs, &pos, ChaptersOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Chapters("Parts", chs, &pos, ChaptersOptions{}).Changed() {
 			changed++
 		}
 	}), 400, 300)
@@ -74,14 +75,16 @@ func TestChapters(t *testing.T) {
 	cues(t, before, sound.Select)
 	panics(t, "falling starts", func() {
 		p := time.Duration(0)
-		render(func(c *ui.Context) { Chapters(c, "x", []Chapter{{"a", time.Second}, {"b", 0}}, &p, ChaptersOptions{}) })
+		render(func() { Chapters("x", []Chapter{{"a", time.Second}, {"b", 0}}, &p, ChaptersOptions{}) })
 	})
 }
 
 func TestStories(t *testing.T) {
 	idx, changed := 0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Stories(c, "Story", 3, &idx, func(i int) { ui.Text(c, fmt.Sprintf("Slide %d", i+1)) }, StoriesOptions{Every: time.Second}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if Stories("Story", 3, &idx, func(i int) { ui.Textf("Slide %d", i+1) }, StoriesOptions{Every: time.Second}).Changed() {
 			changed++
 		}
 	}), 400, 420)
@@ -116,8 +119,8 @@ func TestStories(t *testing.T) {
 	}
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick)
 	full := 0
-	tf := ui.NewTester(padded(func(c *ui.Context) {
-		Stories(c, "Photos", 2, &full, func(int) { ui.Image(c, red).Fill().Fit(ui.Cover) }, StoriesOptions{})
+	tf := ui.NewTester(padded(func() {
+		Stories("Photos", 2, &full, func(int) { ui.Image(red).Fit(ui.Cover).Style(style.Width(style.Fill), style.Height(style.Fill)) }, StoriesOptions{})
 	}), 400, 420)
 	tf.Advance(500 * time.Millisecond)
 	if f := find(t, tf, "Photos"); !at(tf, f.X+f.W/2, f.Y+f.H*0.9, redInk) {
@@ -125,7 +128,7 @@ func TestStories(t *testing.T) {
 	}
 	panics(t, "no slides", func() {
 		a := 0
-		render(func(c *ui.Context) { Stories(c, "x", 0, &a, func(int) {}, StoriesOptions{}) })
+		render(func() { Stories("x", 0, &a, func(int) {}, StoriesOptions{}) })
 	})
 }
 
@@ -133,9 +136,9 @@ func TestFilmstrip(t *testing.T) {
 	var acc color.RGBA
 	pos := 5 * time.Second
 	frames := []*ui.Bitmap{red, red, red, red}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		acc = rgba(c.Theme().Accent)
-		Filmstrip(c, "Reel", frames, pos, 10*time.Second, FilmstripOptions{})
+	tt := ui.NewTester(padded(func() {
+		acc = rgba(style.Palette.Accent)
+		Filmstrip("Reel", frames, pos, 10*time.Second, FilmstripOptions{})
 	}), 500, 200)
 	tt.Frame()
 	settles(t, tt, "film")
@@ -151,15 +154,16 @@ func TestFilmstrip(t *testing.T) {
 		t.Error("playhead did not move to 80%")
 	}
 	panics(t, "pos past total", func() {
-		render(func(c *ui.Context) { Filmstrip(c, "x", frames, 11*time.Second, 10*time.Second, FilmstripOptions{}) })
+		render(func() { Filmstrip("x", frames, 11*time.Second, 10*time.Second, FilmstripOptions{}) })
 	})
 }
 
 func TestScrubber(t *testing.T) {
 	pos, changed := time.Duration(0), 0
 	frames := []*ui.Bitmap{red, green, blue}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Scrubber(c, "Scrub", frames, &pos, 30*time.Second, ScrubberOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Scrubber("Scrub", frames, &pos, 30*time.Second, ScrubberOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -197,14 +201,15 @@ func TestScrubber(t *testing.T) {
 	cues(t, before, sound.Tick)
 	panics(t, "pos past total", func() {
 		p := 31 * time.Second
-		render(func(c *ui.Context) { Scrubber(c, "x", frames, &p, 30*time.Second, ScrubberOptions{}) })
+		render(func() { Scrubber("x", frames, &p, 30*time.Second, ScrubberOptions{}) })
 	})
 }
 
 func TestSpeedMenu(t *testing.T) {
 	speed, open, changed := 1.0, false, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if SpeedMenu(c, "Speed", []float64{0.5, 1, 1.5, 2}, &speed, &open, SpeedMenuOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if SpeedMenu("Speed", []float64{0.5, 1, 1.5, 2}, &speed, &open, SpeedMenuOptions{}).Changed() {
 			changed++
 		}
 	}), 400, 400)
@@ -234,19 +239,19 @@ func TestSpeedMenu(t *testing.T) {
 	for name, s := range map[string][]float64{"zero": {0, 1}, "twice": {1, 1}} {
 		panics(t, name, func() {
 			v, o := 1.0, false
-			render(func(c *ui.Context) { SpeedMenu(c, "x", s, &v, &o, SpeedMenuOptions{}) })
+			render(func() { SpeedMenu("x", s, &v, &o, SpeedMenuOptions{}) })
 		})
 	}
 	panics(t, "speed not listed", func() {
 		v, o := 3.0, false
-		render(func(c *ui.Context) { SpeedMenu(c, "x", []float64{1, 2}, &v, &o, SpeedMenuOptions{}) })
+		render(func() { SpeedMenu("x", []float64{1, 2}, &v, &o, SpeedMenuOptions{}) })
 	})
 }
 
 func TestQualityMenu(t *testing.T) {
 	at, open := 0, false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		QualityMenu(c, "Quality", []string{"Auto", "1080p", "720p"}, &at, &open, QualityMenuOptions{})
+	tt := ui.NewTester(padded(func() {
+		QualityMenu("Quality", []string{"Auto", "1080p", "720p"}, &at, &open, QualityMenuOptions{})
 	}), 400, 400)
 	tt.Frame()
 	before := baseline()
@@ -264,14 +269,14 @@ func TestQualityMenu(t *testing.T) {
 	cues(t, before, sound.Open, sound.Select, sound.Open, sound.Close)
 	panics(t, "twice", func() {
 		a, o := 0, false
-		render(func(c *ui.Context) { QualityMenu(c, "x", []string{"a", "a"}, &a, &o, QualityMenuOptions{}) })
+		render(func() { QualityMenu("x", []string{"a", "a"}, &a, &o, QualityMenuOptions{}) })
 	})
 }
 
 func TestVideoFrame(t *testing.T) {
 	pos, playing := time.Duration(0), false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		VideoFrame(c, "Clip", red, &pos, 10*time.Second, &playing, VideoFrameOptions{})
+	tt := ui.NewTester(padded(func() {
+		VideoFrame("Clip", red, &pos, 10*time.Second, &playing, VideoFrameOptions{})
 	}), 500, 400)
 	tt.Frame()
 	settles(t, tt, "frame")
@@ -302,6 +307,6 @@ func TestVideoFrame(t *testing.T) {
 	cues(t, before, sound.Toggle)
 	panics(t, "no poster", func() {
 		p, on := time.Duration(0), false
-		render(func(c *ui.Context) { VideoFrame(c, "x", nil, &p, time.Second, &on, VideoFrameOptions{}) })
+		render(func() { VideoFrame("x", nil, &p, time.Second, &on, VideoFrameOptions{}) })
 	})
 }

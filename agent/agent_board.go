@@ -102,4 +102,3 @@ func AgentBoard(label string, agents []BoardAgent, o AgentBoardOptions) ui.Eleme
 		}
 	})
 }
-

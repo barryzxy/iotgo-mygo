@@ -43,6 +43,7 @@ func TimeSlots(label string, slots, taken []time.Time, selected *time.Time) ui.E
 	root := ui.RadioGroup(func() {
 		for i, s := range slots {
 			name := i18n.FormatDate(loc, s, i18n.DateOptions{Skeleton: "jm"})
+			// TODO(mygo 1.0): ui.RadioBase takes a signal in 1.0, not a pointer: keep pick in a *ui.Signal and pass it
 			b := ui.RadioBase(&pick, i).Label(name).Disabled(busy[i]).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius)).Key(i)
 			bg, edge, fg := style.Palette.Background, style.Palette.Border, style.Palette.Text
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
@@ -61,7 +62,7 @@ func TimeSlots(label string, slots, taken []time.Time, selected *time.Time) ui.E
 				text := kit.Numeric(name)
 				if busy[i] {
 					// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
-					text.Strikethrough()
+					text.Style(style.Strikethrough(true))
 				}
 			})
 			changed = kit.Changed(b, sound.Select) || changed

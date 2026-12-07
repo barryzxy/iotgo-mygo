@@ -28,6 +28,7 @@ func Population(label string, groups []string, left, right Series, at *int, o Po
 		}
 	}
 	chosen("Population", label, at, len(groups))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	t := c.Theme()
 	x := mc.NewLinear(-max(top, 1), max(top, 1)).Nice(4)
@@ -43,7 +44,7 @@ func Population(label string, groups []string, left, right Series, at *int, o Po
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: y.Ticks(), Bottom: ticks}, o.Height, func(area ui.Element) {
-			g := float64(grow(area))
+			g := float64(grow())
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for _, tick := range ticks {
 					p.Line(mc.X(r, tick.At), r.Y, mc.X(r, tick.At), r.Y+r.H, 1, s.Palette.Border)
@@ -52,8 +53,8 @@ func Population(label string, groups []string, left, right Series, at *int, o Po
 			for i, gr := range groups {
 				tip := fmt.Sprintf("%s: %s %s, %s %s", gr, names[0], f(vals[0][i]), names[1], f(vals[1][i]))
 				band := y.Band(len(groups) - 1 - i)
-				mark(root, at, i, x.Span(-vals[0][i]*g, 0), band, tone(t, 0), tip, "Population").Key(fmt.Sprint("l.", i))
-				mark(root, at, i, x.Span(0, vals[1][i]*g), band, tone(t, 1), tip, "Population").Key(fmt.Sprint("r.", i))
+				mark(root, picked, i, x.Span(-vals[0][i]*g, 0), band, tone(t, 0), tip, "Population").Key(fmt.Sprint("l.", i))
+				mark(root, picked, i, x.Span(0, vals[1][i]*g), band, tone(t, 1), tip, "Population").Key(fmt.Sprint("r.", i))
 			}
 		})
 		legend(names)

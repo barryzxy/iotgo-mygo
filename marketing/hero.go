@@ -26,7 +26,6 @@ func Hero(title, text, primary, secondary string, o HeroOptions) (root, first, s
 	// TODO(mygo 1.0): .Background(t.Background.Mix(t.Accent, 0.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(10), t.Space(6)), s.Align(s.Center), s.Background(t.Background.Mix(t.Accent, 0.05)))
 	rise := func(e ui.Element, i int) ui.Element {
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		return kit.Arrive(e, s.Transform{Y: t.Space(4)}, time.Duration(i)*90*time.Millisecond)
 	}
 	root.Children(func() {

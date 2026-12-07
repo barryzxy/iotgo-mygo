@@ -81,14 +81,20 @@ func Elevation(samples []float64, length float64, o ElevationOptions) ui.Element
 		})
 		span0 := max(hi-lo, 1)
 		chart := ui.Row().Style(s.Width(s.Fill), s.Height(t.Space(36)), s.Align(s.Stretch)).Key("chart")
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-		grow := chart.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
-		hover := -1
+		//// The profile grows in once, as it did when the keyframes hung on
+		//// the chart; a sequence made here is played by its own clock, and
+		//// Draw asks for the frames.
+		grow := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+		// Which sample the pointer is over, -1 for none. The readout row is remade when
+		// it moves, since which numbers show is a branch and not a value.
+		shown := ui.NewSignal(-1)
+		ui.Watch(grow.Get, func(_, _ float32) { chart.Repaint() })
+		ui.Watch(shown.Get, func(_, _ int) { chart.Repaint() })
 		chart.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 			n := len(samples)
 			at := func(i int) (float32, float32) {
 				x := r.X + r.W*float32(i)/float32(n-1)
-				y := r.Y + r.H - r.H*0.85*float32((samples[i]-lo)/span0)*grow - r.H*0.08
+				y := r.Y + r.H - r.H*0.85*float32((samples[i]-lo)/span0)*grow.Peek() - r.H*0.08
 				return x, y
 			}
 			var area, line ui.Path
@@ -105,7 +111,7 @@ func Elevation(samples []float64, length float64, o ElevationOptions) ui.Element
 			area.LineTo(r.X+r.W, r.Y+r.H).Close()
 			p.FillPath(&area, s.Palette.Success.Alpha(0.16))
 			p.StrokePath(&line, t.Space(0.5), s.Palette.Success)
-			if hover >= 0 {
+			if hover := shown.Peek(); hover >= 0 {
 				x, y := at(hover)
 				p.Fill(ui.Rect{X: x - 0.5, Y: r.Y, W: 1, H: r.H}, s.Palette.Text.Alpha(0.35), 0)
 				var dot ui.Path
@@ -113,32 +119,30 @@ func Elevation(samples []float64, length float64, o ElevationOptions) ui.Element
 			}
 		}))
 		chart.Children(func() {
+			// One invisible strip per sample catches the pointer; the index it is over is
+			// the chart's own state, so the hover crosshair and the readout move together.
 			for i := range samples {
-				c.Key(i)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-				if ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(s.Fill)).Hovered() {
-					hover = i
-				}
+				at := i
+				ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Height(s.Fill)).Key(at).
+					OnHover(func(in bool) {
+						if in {
+							shown.Set(at)
+						}
+					})
 			}
 		})
-		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
-			if i := hover; i >= 0 {
-				where := span(length*float64(i)/float64(len(samples)-1), o.Imperial, o.Units)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				kit.Numeric(fmt.Sprintf(o.At, height(samples[i]), where)).Style(s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-				return
-			}
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .MaxWidth(t.Space(56)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Muted(fmt.Sprintf(o.High, height(hi))).Style(s.FontSize(t.Rem(0.76)), s.NoShrink(true), s.MaxWidth(t.Space(56)), s.SingleLine(true))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .MaxWidth(t.Space(56)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Muted(fmt.Sprintf(o.Low, height(lo))).Style(s.FontSize(t.Rem(0.76)), s.NoShrink(true), s.MaxWidth(t.Space(56)), s.SingleLine(true))
-			ui.Box().Style(s.Grow(1))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .MaxWidth(t.Space(56)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Muted(span(length, o.Imperial, o.Units)).Style(s.FontSize(t.Rem(0.76)), s.NoShrink(true), s.MaxWidth(t.Space(56)), s.SingleLine(true))
-		}).Key("readout")
+		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)), s.Align(s.Center)).Key("readout").Children(func() {
+			ui.DynamicOn(shown.Get, func(i int) {
+				if i >= 0 {
+					where := span(length*float64(i)/float64(len(samples)-1), o.Imperial, o.Units)
+					kit.Numeric(fmt.Sprintf(o.At, height(samples[i]), where)).Style(s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+					return
+				}
+				kit.Muted(fmt.Sprintf(o.High, height(hi))).Style(s.FontSize(t.Rem(0.76)), s.NoShrink(true), s.MaxWidth(t.Space(56)), s.SingleLine(true))
+				kit.Muted(fmt.Sprintf(o.Low, height(lo))).Style(s.FontSize(t.Rem(0.76)), s.NoShrink(true), s.MaxWidth(t.Space(56)), s.SingleLine(true))
+				ui.Box().Style(s.Grow(1))
+				kit.Muted(span(length, o.Imperial, o.Units)).Style(s.FontSize(t.Rem(0.76)), s.NoShrink(true), s.MaxWidth(t.Space(56)), s.SingleLine(true))
+			})
+		})
 	})
 }

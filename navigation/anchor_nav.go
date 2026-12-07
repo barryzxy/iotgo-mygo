@@ -20,7 +20,7 @@ func AnchorNav(label string, sections []string, section func(i int)) ui.Element 
 	root := ui.Column().Style(style.Gap(t.Space(2))).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	st := ui.Local(root, "scroll", func() ui.ScrollState { return ui.ScrollState{} })
+	st := ui.NewSignal(ui.ScrollState{})
 	jump := -1
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

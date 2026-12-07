@@ -42,6 +42,7 @@ func Dendrogram(label string, leaves []string, joins []Join, at *int, o Dendrogr
 		heights[n+k] = j.Height
 	}
 	chosen("Dendrogram", label, at, n)
+	picked := sel(at)
 	t := c.Theme()
 	xs := make([]float32, 2*n-1)
 	slot := 0
@@ -71,8 +72,8 @@ func Dendrogram(label string, leaves []string, joins []Join, at *int, o Dendrogr
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: bottom}, o.Height, func(area ui.Element) {
-			g := grow(area)
-			hs := springs(area, "h", heights)
+			g := grow()
+			hs := springs("h", heights)
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
 				for k, j := range joins {
@@ -84,7 +85,7 @@ func Dendrogram(label string, leaves []string, joins []Join, at *int, o Dendrogr
 				}
 			}))
 			for i, name := range leaves {
-				dot(root, at, i, xs[i], 0, t.Space(3)*g, tone(t, 0), name, "Dendrogram").Key(i)
+				dot(root, picked, i, xs[i], 0, t.Space(3)*g, tone(t, 0), name, "Dendrogram").Key(i)
 			}
 		})
 	})

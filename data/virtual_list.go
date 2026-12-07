@@ -52,7 +52,7 @@ func VirtualList(label string, n int, chosen *int, row func(i int), o VirtualLis
 	if list == nil {
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-		list = ui.Local(root, "list", func() ui.ListState { return ui.ListState{} })
+		list = ui.NewSignal(ui.ListState{})
 	}
 	list.Selected, list.RoundRows = chosen, true
 	// The knob belongs to the list, not to whatever wraps it:
@@ -73,7 +73,6 @@ func VirtualList(label string, n int, chosen *int, row func(i int), o VirtualLis
 			}
 			// TODO(mygo 1.0): .Padding(pad.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			r := ui.Row().Style(s.Width(s.Fill), s.Padding(pad.Pad()))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(r, s.Transform{Y: t.Space(2)}, 0).Children(func() { row(i) })
 		}).Label(label).Style(s.Grow(1))
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too

@@ -34,8 +34,8 @@ func Stories(label string, n int, at *int, slide func(i int), o StoriesOptions) 
 	root := ui.ButtonBase().Label(label).Style(s.Width(s.Fill), s.Height(o.Height), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface))
 	now := c.Now()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	since := ui.Local(root, "since", func() time.Time { return now })
-	last := ui.Local(root, "at", func() int { return *at })
+	since := ui.NewSignal(now)
+	last := ui.NewSignal(*at)
 	if *last != *at {
 		*since, *last = now, *at
 	}

@@ -46,8 +46,9 @@ func ProfileComplete(steps []ProfileStep, o ProfileCompleteOptions) ui.Element {
 		// TODO(mygo 1.0): .Padding(t.Space(3.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3.5))).Children(func() {
 			meter := ui.Box().Style(s.Width(t.Space(14)), s.Height(t.Space(14))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
-			// The arc eases to the share the steps add up to; the watch is what makes the
-			// Draw run again while it moves, since a Draw follows nothing on its own.
+			//// The arc eases to the share the steps add up to; the watch
+			//// is what makes the Draw run again while it moves, since a Draw
+			//// follows nothing on its own.
 			fill := ui.AnimateTo(func() float32 { return share }, ui.Smooth)
 			ui.Watch(fill.Get, func(_, _ float32) { meter.Repaint() })
 			meter.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {

@@ -16,8 +16,9 @@ func TestRankingBarsFollowScores(t *testing.T) {
 		return []RankedUser{{User: u[0], Score: 100}, {User: u[1], Score: second}}
 	}
 	// The table is read while the card is made, so a score that falls afterwards
-	// leaves the bar where it was; what the mapping still owes is that the share of
-	// the top score sets the width, which two assemblies can show.
+	//// leaves the bar where it was; what the mapping still owes is that
+	//// the share of the top score sets the width, which two assemblies can
+	//// show.
 	half := ui.NewTester(padded(func() { Ranking(rows(50), RankingOptions{}) }), 500, 400)
 	settles(t, half)
 	quarter := ui.NewTester(padded(func() { Ranking(rows(25), RankingOptions{}) }), 500, 400)
@@ -47,9 +48,10 @@ func TestCommunityJoinKeepsFocus(t *testing.T) {
 	tt := ui.NewTester(padded(func() { Community(community, &joined, CommunityOptions{}) }), 500, 500)
 	settles(t, tt)
 	click(t, tt, "Join")
-	// The card reads its data as it is made, so faces cannot appear under a live
-	// view and steal focus the way the keyed rebuild once risked; what is still owed
-	// is that the button keeps focus, so Space takes the join back.
+	//// The card reads its data as it is made, so faces cannot appear
+	//// under a live view and steal focus the way the keyed rebuild once
+	//// risked; what is still owed is that the button keeps focus, so Space
+	//// takes the join back.
 	tt.Key(0, ui.KeySpace)
 	tt.Frame()
 	if joined {

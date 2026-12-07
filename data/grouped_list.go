@@ -57,7 +57,7 @@ func GroupedList(label string, groups []Group, chosen *[2]int, o GroupedListOpti
 	root := ui.Column().Style(s.Width(s.Fill), s.Height(height(o.Height)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-	list := ui.Local(root, "list", func() ui.ListState { return ui.ListState{} })
+	list := ui.NewSignal(ui.ListState{})
 	list.Selected, list.RoundRows = &sel, true
 	list.Key = func(r int) any { return flat[r] }
 	list.Header = func(r int) bool { return flat[r][1] < 0 }

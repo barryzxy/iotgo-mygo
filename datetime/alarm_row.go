@@ -33,7 +33,7 @@ func AlarmRow(label string, at time.Time, days *[7]bool, on *bool, o AlarmRowOpt
 		info := ui.Column().Style(s.Grow(1), s.Gap(t.Space(2)))
 		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		info.Style(ui.LiveOpacity(info.AnimateTo("lit", 0.45+0.55*unit(*on), ui.Smooth))).Children(func() {
+		info.Style(ui.LiveOpacity(ui.AnimateTo(func() float32 { return 0.45 + 0.55*unit(*on) }, ui.Smooth).Get())).Children(func() {
 			ui.Column().Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(1.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(i18n.FormatDate(locale(), at, i18n.DateOptions{Skeleton: "jm"})).Style(s.FontSize(t.Rem(1.75)), s.FontWeight(600))

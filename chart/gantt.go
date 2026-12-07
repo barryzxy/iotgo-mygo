@@ -41,6 +41,7 @@ func Gantt(label string, tasks []Task, at *int, o GanttOptions) ui.Element {
 	}
 	named("Gantt", label, names)
 	chosen("Gantt", label, at, len(tasks))
+	picked := sel(at)
 	def(&o.Date, "Jan 2")
 	t := c.Theme()
 	x := mc.NewTime(lo, hi)
@@ -51,7 +52,7 @@ func Gantt(label string, tasks []Task, at *int, o GanttOptions) ui.Element {
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: y.Ticks(), Bottom: ticks}, o.Height, func(area ui.Element) {
-			g := grow(area)
+			g := grow()
 			area.Draw(func(p *ui.Painter, r ui.Rect) {
 				for _, tick := range ticks {
 					p.Line(mc.X(r, tick.At), r.Y, mc.X(r, tick.At), r.Y+r.H, 1, s.Palette.Border)
@@ -59,11 +60,10 @@ func Gantt(label string, tasks []Task, at *int, o GanttOptions) ui.Element {
 			})
 			for i, k := range tasks {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(k.Name)
 				span := x.Span(k.Start, k.End)
 				span.Hi = span.Lo + (span.Hi-span.Lo)*g
 				tip := fmt.Sprintf("%s: %s – %s", k.Name, k.Start.Format(o.Date), k.End.Format(o.Date))
-				mark(root, at, i, span, y.Band(len(tasks)-1-i), tone(t, i), tip, "Gantt")
+				mark(root, picked, i, span, y.Band(len(tasks)-1-i), tone(t, i), tip, "Gantt")
 			}
 		})
 	})

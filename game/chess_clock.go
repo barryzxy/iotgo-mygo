@@ -33,8 +33,8 @@ func ChessClock(left *[2]time.Duration, turn *int, o ChessClockOptions) ui.Eleme
 	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(3))).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	since := ui.Local(root, "since", func() time.Time { return c.Now() })
-	last := ui.Local(root, "turn", func() int { return *turn })
+	since := ui.NewSignal(c.Now())
+	last := ui.NewSignal(*turn)
 	now := c.Now()
 	// A caller's turn change keeps the last side's used time.
 	if *turn != *last {

@@ -26,7 +26,7 @@ func Joystick(x, y *float32, o JoystickOptions) ui.Element {
 	reach := (size - thumb) / 2
 	root := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	off := ui.Local(root, "off", func() [2]float32 { return [2]float32{*x * reach, *y * reach} })
+	off := ui.NewSignal([2]float32{*x * reach, *y * reach})
 	root.Children(func() {
 		k := ui.ButtonBase().Label(o.Label).Style(s.Position(s.Absolute), s.Radius(999), s.Cursor(s.CursorGrab)).Style(s.Width(thumb), s.Height(thumb))
 		// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
@@ -63,7 +63,10 @@ func Joystick(x, y *float32, o JoystickOptions) ui.Element {
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		k.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, max(lift, unit(k.Hovered()))) }, ui.Snappy).Get)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1 + 3*lift, Blur: 3 + 6*lift, Spread: 0, Color: s.Palette.Text.Alpha(0.12 + 0.08*lift)}))
+		k.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+			return t.Accent.Mix(t.AccentHover, max(lift, unit(k.Hovered())))
+		}, ui.Snappy).Get)).Style(s.Shadow(s.BoxShadow{X: 0, Y: 1 + 3*lift, Blur: 3 + 6*lift, Spread: 0, Color: s.Palette.Text.Alpha(0.12 + 0.08*lift)}))
 		root.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			cx, cy := r.X+r.W/2, r.Y+r.H/2
 			p.FillPath(ring(cx, cy, r.W/2), s.Palette.SurfaceHover)

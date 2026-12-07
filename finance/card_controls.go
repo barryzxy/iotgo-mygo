@@ -25,12 +25,10 @@ func CardControls(frozen, online *bool, limit *float64, currency string, o CardC
 	def(&o.Frozen, "Frozen")
 	t := c.Theme()
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
 		kit.CardHead("credit-card", o.Title, func() {
 			if *frozen {
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(kit.Chip(o.Frozen, s.Palette.Accent), s.Transform{Scale: 0.8}, 0)
 			}
 		})

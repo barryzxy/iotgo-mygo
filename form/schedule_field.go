@@ -24,7 +24,6 @@ func ScheduleField(label string, at *time.Time, o ScheduleFieldOptions) ui.Eleme
 	def(&o.Date, "Date")
 	def(&o.Time, "Time")
 	t := c.Theme()
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	root := kit.Arrive(ui.Column().Style(s.Width(s.Fill)), s.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
 		FieldGroup(label, FieldGroupOptions{}, func() {

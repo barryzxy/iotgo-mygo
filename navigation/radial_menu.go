@@ -66,7 +66,7 @@ func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 	size := 2*o.Radius + radialMenuTool
 	holder := ui.Box().Style(style.Width(size), style.Height(size)).Role(ui.RoleGroup).Label("Tool fan")
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	st := ui.Local(holder, "radial_menu", func() radialMenuState { return radialMenuState{selected: -1} })
+	st := ui.NewSignal(radialMenuState{selected: -1})
 	since := c.Now().Sub(st.toggled)
 	cx, cy := size/2, size/2
 	n := len(items)

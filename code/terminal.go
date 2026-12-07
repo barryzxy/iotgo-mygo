@@ -32,7 +32,7 @@ func Terminal(label string, lines []string, o TerminalOptions) ui.Element {
 	root := ui.Column().Style(s.Width(s.Fill), s.Height(o.Height), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(bg), s.TextColor(fg), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)})).Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-	state := ui.Local(root, "list", func() ui.ListState { return ui.ListState{FollowEnd: true, FollowAnimation: &ui.Smooth} })
+	state := ui.NewSignal(ui.ListState{FollowEnd: true, FollowAnimation: &ui.Smooth})
 	seen := ui.NewSignal[int](len(lines))
 	from := seen.Peek()
 	seen.Set(len(lines))
@@ -44,8 +44,7 @@ func Terminal(label string, lines []string, o TerminalOptions) ui.Element {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			row := ui.Row().Style(s.Width(s.Fill), s.Padding(0, t.Space(3)), s.Gap(t.Space(1.5)))
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if *ui.Local(row, "fresh", func() bool { return i >= from }) {
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			if *ui.NewSignal(i >= from) {
 				kit.Arrive(row, s.Transform{Y: t.Space(1)}, 0)
 			}
 			row.Children(func() {

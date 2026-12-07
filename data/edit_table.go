@@ -34,9 +34,9 @@ func EditTable(label string, cols []Column, rows [][]string, at *[2]int, o EditT
 	root := frame(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-	list := ui.Local(root, "list", func() ui.ListState { return ui.ListState{} })
-	draft := ui.Local(root, "draft", func() string { return "" })
-	drafted := ui.Local(root, "drafted", func() [2]int { return [2]int{-1, -1} })
+	list := ui.NewSignal(ui.ListState{})
+	draft := ui.NewSignal("")
+	drafted := ui.NewSignal([2]int{-1, -1})
 	if *at != *drafted {
 		*drafted = *at
 		if at[0] >= 0 {
@@ -76,7 +76,10 @@ func EditTable(label string, cols []Column, rows [][]string, at *[2]int, o EditT
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(b.Hovered())) }, ui.Snappy).Get)).Children(func() {
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+					return s.Palette.SurfaceHover.Alpha(unit(b.Hovered()))
+				}, ui.Snappy).Get)).Children(func() {
 					ui.Text(rows[i][col]).Style(s.SingleLine(true))
 				})
 				kit.Click(b, sound.Open, func() {

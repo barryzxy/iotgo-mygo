@@ -58,6 +58,7 @@ func Treemap(label string, roots []Node, at *int, o TreemapOptions) ui.Element {
 	}
 	tops := add(roots, 0, 0)
 	chosen("Treemap", label, at, len(cells))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	t := c.Theme()
 	vs := make([]float64, len(cells))
@@ -67,9 +68,9 @@ func Treemap(label string, roots []Node, at *int, o TreemapOptions) ui.Element {
 	pad, head := t.Space(1), t.Rem(0.8)*1.4+t.Space(2)
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
-		shown := springs(root, "v", vs)
+		shown := springs("v", vs)
 		plot(label, mc.Axes{}, o.Height, func(area ui.Element) {
-			g := grow(area)
+			g := grow()
 			b := area.LayoutBounds()
 			kit.Settle(area, []float32{b.W, b.H}, func() []float32 {
 				r := area.LayoutBounds()
@@ -104,7 +105,6 @@ func Treemap(label string, roots []Node, at *int, o TreemapOptions) ui.Element {
 			lay(tops, mc.Span{Hi: 1}, mc.Span{Hi: 1})
 			for i, cl := range cells {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
 				x, y := boxes[i][0], boxes[i][1]
 				x = mc.Span{Lo: x.Lo * g, Hi: x.Hi * g}
 				tip := fmt.Sprintf("%s: "+o.Format, cl.name, cl.value)
@@ -113,7 +113,7 @@ func Treemap(label string, roots []Node, at *int, o TreemapOptions) ui.Element {
 					ink, text = tone(t, cl.top).Mix(t.Background, 0.75), s.Palette.Text
 				}
 				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				m := mark(root, at, i, x, y, ink, tip, "Treemap").Style(s.Radius(t.Radius/2), s.Padding(t.Space(1)), s.Overflow(s.Clip))
+				m := mark(root, picked, i, x, y, ink, tip, "Treemap").Style(s.Radius(t.Radius/2), s.Padding(t.Space(1)), s.Overflow(s.Clip))
 				m.Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(cl.name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(text), s.NoWrap(true))

@@ -96,7 +96,7 @@ func SettingsPage(category *string, cats []SettingsCategory, o SettingsPageOptio
 	// that wandered to the left edge.
 	root = ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill), s.MinWidth(0))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	query := ui.Local(root, "query", func() string { return "" })
+	query := ui.NewSignal("")
 	root.Children(func() {
 		// TODO(mygo 1.0): .Width(t.Space(54)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

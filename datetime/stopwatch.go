@@ -28,10 +28,10 @@ func Stopwatch(o StopwatchOptions) ui.Element {
 	// TODO(mygo 1.0): .MinWidth(t.Space(64)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(3)), s.MinWidth(t.Space(64)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	running := ui.Local(root, "running", func() bool { return false })
-	from := ui.Local(root, "from", func() time.Time { return time.Time{} })
-	banked := ui.Local(root, "banked", func() time.Duration { return 0 })
-	laps := ui.Local(root, "laps", func() []time.Duration { return nil })
+	running := ui.NewSignal(false)
+	from := ui.NewSignal(time.Time{})
+	banked := ui.NewSignal(0)
+	laps := ui.NewSignal(nil)
 	now := c.Now()
 	elapsed := *banked
 	if *running {

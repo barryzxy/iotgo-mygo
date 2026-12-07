@@ -31,8 +31,8 @@ func Commander(label string, commands []string, chosen *int, o CommanderOptions)
 	root := ui.Column().Style(s.Width(t.Space(80)), s.Gap(t.Space(1)), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border), s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 8, Spread: 0, Color: kit.Shade(0.12)}))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	query := ui.Local(root, "query", func() string { return "" })
-	hi := ui.Local(root, "hi", func() int { return 0 })
+	query := ui.NewSignal("")
+	hi := ui.NewSignal(0)
 	pointed := ui.NewSignal[int](-1)
 	id := root.ID()
 	choose := func(i int) {

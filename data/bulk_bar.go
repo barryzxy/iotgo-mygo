@@ -50,7 +50,6 @@ func BulkBar(count int, actions []Action, chosen *int, o BulkBarOptions) (root, 
 		// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 		bar := ui.Row().Key("bar").Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius*1.5), s.Background(fill), s.TextColor(ink), s.Shadow(s.BoxShadow{X: 0, Y: t.Space(2), Blur: t.Space(6), Spread: 0, Color: kit.Shade(0.2)})).
 			Transition(ui.ElementTransition{Animation: &ui.Snappy, Exit: &ui.Motion{Y: t.Space(6)}})
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(bar, s.Transform{Y: t.Space(6)}, 0).Children(func() {
 			kit.Numeric(fmt.Sprintf(o.Selected, count)).Style(s.FontWeight(s.Bold), s.Grow(1))
 			for i, a := range actions {

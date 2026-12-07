@@ -16,12 +16,11 @@ func MailRow(m Mail, archived *bool) ui.Element {
 	validMail("MailRow", m)
 	t := c.Theme()
 	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill), s.Overflow(s.Clip), s.Radius(t.Radius))
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	w := root.LayoutBounds().W
 	kit.Settle(root, []float32{w}, func() []float32 { return []float32{root.LayoutBounds().W} })
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	drag := ui.Local(root, "drag", func() ui.Point { return ui.Point{} })
+	drag := ui.NewSignal(ui.Point{})
 	reach := float32(0)
 	if w > 0 {
 		reach = min(1, max(0, drag.X/(w/2)))

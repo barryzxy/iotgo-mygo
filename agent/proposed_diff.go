@@ -104,17 +104,17 @@ func ProposedDiff(path, diff string, decision *Decision, o ProposedDiffOptions) 
 				apply = kit.Press(ui.ButtonBase().Label(o.Apply).Style(s.Padding(t.Space(1), t.Space(3)), s.Radius(t.Radius)))
 				applyHot := wireHover(apply)
 				apply.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(applyHot.Get())) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).Children(func() { ui.Text(o.Apply).Style(s.FontWeight(s.Bold), s.NoShrink(true)) })
-			apply.OnClick(func() {
-				*decision = Allowed
-				bumpList(dgen)
-				root.SetChanged()
+				apply.OnClick(func() {
+					*decision = Allowed
+					bumpList(dgen)
+					root.SetChanged()
 					sound.Play(sound.Success)
 					kit.Log("ProposedDiff", "applied", "added", added, "removed", removed)
 				})
-			reject.OnClick(func() {
-				*decision = Denied
-				bumpList(dgen)
-				root.SetChanged()
+				reject.OnClick(func() {
+					*decision = Denied
+					bumpList(dgen)
+					root.SetChanged()
 					sound.Play(sound.Close)
 					kit.Log("ProposedDiff", "rejected")
 				})

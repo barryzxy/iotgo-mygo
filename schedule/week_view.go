@@ -32,7 +32,7 @@ func WeekView(days []time.Time, events []Event, selected *string, o WeekViewOpti
 	root := card()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	scroll := ui.Local(root, "scroll", func() *ui.ScrollState { return &ui.ScrollState{Y: firstHour(days, events) * hourH} })
+	scroll := ui.NewSignal(&ui.ScrollState{Y: firstHour(days, events) * hourH})
 	root.Children(func() {
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Padding(t.Space(2), 0), s.BorderColor(s.Palette.Border), s.BorderWidth(0, 0, 1, 0)).Children(func() {

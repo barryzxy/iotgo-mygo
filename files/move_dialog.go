@@ -37,7 +37,6 @@ func MoveDialog(label string, folders []string, target *int, o MoveDialogOptions
 	def(&o.To, "Move to %s")
 	t := c.Theme()
 	root = kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleDialog).Label(label)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2), Scale: 0.98}, 0)
 	root.Children(func() {
 		kit.CardHead("folder-input", o.Title, nil)

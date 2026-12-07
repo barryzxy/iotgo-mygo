@@ -72,7 +72,7 @@ func round(name, glyph string) ui.Element {
 // released plays Tick after a drag or key move.
 func released(s ui.Element, component string, value float64) {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	moved := ui.Local(s, "moved", func() bool { return false })
+	moved := ui.NewSignal(false)
 	*moved = *moved || s.Changed()
 	if _, _, held := s.Dragged(); *moved && !held {
 		*moved = false
@@ -452,7 +452,7 @@ func compact(n int) string {
 // watchEditor reports buffer changes of an editor state.
 func watchEditor(root ui.Element, st *editor.State, component string) {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	w := ui.Local(root, "watch", func() *editorWatch { return &editorWatch{} })
+	w := ui.NewSignal(&editorWatch{})
 	if (*w).state != st {
 		(*w).state = st
 		(*w).version = st.Buffer.Version()

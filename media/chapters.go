@@ -37,7 +37,6 @@ func Chapters(label string, chapters []Chapter, pos *time.Duration, o ChaptersOp
 	root.Children(func() {
 		for i, ch := range chapters {
 			rows[i] = kit.Press(ui.ButtonBase().Label(ch.Title).Style(s.Width(s.Fill), s.Direction(s.Horizontal), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius))).Key(i)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(rows[i], s.Transform{Y: t.Space(1.5)}, time.Duration(i)*30*time.Millisecond)
 		}
 	})

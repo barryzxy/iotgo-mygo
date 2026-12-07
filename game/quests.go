@@ -119,7 +119,6 @@ func Quests(quests []Quest, tracked *string, o QuestsOptions) ui.Element {
 							ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 								c.Key(s.Done)
 								if s.Done {
-									// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 									kit.Arrive(glyph("circle-check", 14).Style(style.TextColor(style.Palette.Success)), style.Transform{Scale: 0.5}, 0)
 								} else {
 									glyph("circle", 14).Style(style.TextColor(style.Palette.TextMuted))

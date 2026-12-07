@@ -62,6 +62,7 @@ func MasterDetail(label string, items []string, chosen *int, detail func(i int),
 		})
 		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(s.Grow(1), s.Padding(theme.InsetCard.Pad())).Children(func() {
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Transition(fade).Children(func() {
 				if shown < 0 {
 					kit.Muted(o.Empty)

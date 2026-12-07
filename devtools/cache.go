@@ -76,9 +76,9 @@ func Cache(s CacheStats, o CacheOptions) ui.Element {
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 				sweep := gauge.Keyframes("sweep", []ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				share := gauge.AnimateTo("rate", float32(rate), ui.Smooth)
+				share := ui.AnimateTo(func() float32 { return float32(rate) }, ui.Smooth).Get()
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				col := gauge.AnimateColor("ink", ink, ui.Snappy)
+				col := ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get()
 				gauge.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 					w := t.Space(2)
 					cx, cy, rr := r.X+r.W/2, r.Y+r.H/2, min(r.W, r.H)/2-w/2

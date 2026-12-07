@@ -27,7 +27,7 @@ func TOC(label string, headings []string, section func(i int), o TOCOptions) ui.
 	root := ui.Row().Style(s.Align(s.Stretch), s.Gap(t.Space(4))).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	st := ui.Local(root, "scroll", func() ui.ScrollState { return ui.ScrollState{} })
+	st := ui.NewSignal(ui.ScrollState{})
 	var tops func() []float32
 	active := 0
 	root.Children(func() {

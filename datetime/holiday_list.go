@@ -58,7 +58,6 @@ func HolidayList(label string, holidays []Holiday, o HolidayListOptions) ui.Elem
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(row, s.Transform{Y: 4}, time.Duration(min(i, 10))*30*time.Millisecond).Children(func() {
 				// TODO(mygo 1.0): .MinWidth(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Numeric(i18n.FormatDate(loc, h.Date, i18n.DateOptions{Skeleton: "MMMd"})).Style(s.FontWeight(s.Bold), s.MinWidth(t.Space(16)))

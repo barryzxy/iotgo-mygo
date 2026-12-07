@@ -28,7 +28,6 @@ func CodeMessage(lang, code string, o CodeMessageOptions) (root, copy ui.Element
 	root = ui.Column().Style(s.AlignSelf(s.Start), s.MaxWidth(t.Space(100)), s.Gap(t.Space(1)), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius*2), s.Background(s.Palette.
 		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border)).Role(ui.RoleGroup).Label(lang)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {

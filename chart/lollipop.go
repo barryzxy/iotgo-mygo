@@ -17,6 +17,7 @@ func Lollipop(label string, labels []string, vs []float64, at *int, o LollipopOp
 	c := ui.Current()
 	values("Lollipop", label, labels, vs)
 	chosen("Lollipop", label, at, len(labels))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	t := c.Theme()
 	x := mc.NewBand(labels...)
@@ -25,13 +26,13 @@ func Lollipop(label string, labels []string, vs []float64, at *int, o LollipopOp
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := float64(grow(area))
+			g := float64(grow())
 			base := y.At(0)
 			aims := make([]float32, len(vs))
 			for i, v := range vs {
 				aims[i] = y.At(v)
 			}
-			shown := eased(area, "v", aims)
+			shown := eased("v", aims)
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
 				for i, f := range shown {
@@ -41,9 +42,8 @@ func Lollipop(label string, labels []string, vs []float64, at *int, o LollipopOp
 			}))
 			for i, v := range vs {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
 				tip := labels[i] + ": " + fmt.Sprintf(o.Format, v)
-				dot(root, at, i, x.At(i), y.At(v*g), t.Space(3.5), tone(t, 0), tip, "Lollipop")
+				dot(root, picked, i, x.At(i), y.At(v*g), t.Space(3.5), tone(t, 0), tip, "Lollipop")
 			}
 		})
 	})

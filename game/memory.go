@@ -52,9 +52,9 @@ func Memory(faces []string, matched *[]bool, o MemoryOptions) ui.Element {
 	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	open := ui.Local(root, "open", func() []int { return nil })
-	moves := ui.Local(root, "moves", func() int { return 0 })
-	shut := ui.Local(root, "shut", func() time.Time { return time.Time{} })
+	open := ui.NewSignal(nil)
+	moves := ui.NewSignal(0)
+	shut := ui.NewSignal(time.Time{})
 	now := c.Now()
 	if len(*open) == 2 && !now.Before(*shut) {
 		*open = nil
@@ -75,7 +75,6 @@ func Memory(faces []string, matched *[]bool, o MemoryOptions) ui.Element {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(done)
 			if done {
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(kit.Chip(fmt.Sprintf(o.Done, *moves), s.Palette.Success), s.Transform{Scale: 0.7}, 0)
 			} else {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

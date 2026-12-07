@@ -84,7 +84,7 @@ func TaskManager(procs []Process, o TaskManagerOptions) ui.Element {
 						// TODO(mygo 1.0): .Height(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(0.75)), s.Radius(999), s.Background(s.Palette.SurfaceHover))
 						// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-						fill := bar.AnimateTo("fill", float32(p.CPU/100), ui.Smooth)
+						fill := ui.AnimateTo(func() float32 { return float32(p.CPU / 100) }, ui.Smooth).Get()
 						bar.Draw(func(pt *ui.Painter, r ui.Rect) {
 							if fill > 0 {
 								pt.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * fill, H: r.H}, ink, r.H/2)

@@ -37,7 +37,6 @@ func Dividends(payments []Dividend, currency string, o DividendsOptions) ui.Elem
 	def(&o.Title, "Dividends")
 	t := c.Theme()
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
 		kit.CardHead("coins", o.Title, func() {

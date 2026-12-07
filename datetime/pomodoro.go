@@ -39,9 +39,9 @@ func Pomodoro(o PomodoroOptions) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Align(s.Center), s.Gap(t.Space(3)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	resting := ui.Local(root, "resting", func() bool { return false })
-	running := ui.Local(root, "running", func() bool { return false })
-	ends := ui.Local(root, "ends", func() time.Time { return time.Time{} })
+	resting := ui.NewSignal(false)
+	running := ui.NewSignal(false)
+	ends := ui.NewSignal(time.Time{})
 	left := ui.NewSignal[time.Duration](o.Work)
 	now := c.Now()
 	if *running {

@@ -156,7 +156,9 @@ func TestWeather(t *testing.T) {
 	settles(t, tt, "Weather")
 	find(t, tt, "18°C")
 	panics(t, "Weather condition", func() {
-		ui.Render(func() { Weather(func() WeatherCondition { return WeatherCondition(9) }, func() float64 { return 20 }, "°C") }, 10, 10, 1)
+		ui.Render(func() {
+			Weather(func() WeatherCondition { return WeatherCondition(9) }, func() float64 { return 20 }, "°C")
+		}, 10, 10, 1)
 	})
 }
 

@@ -60,7 +60,7 @@ func GridTable(label string, state *ui.ListState, cols []ui.TableColumn, n int, 
 	root := frame(label)
 	order, row := weigh(state), chosen(state)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	weighed, lit := ui.Local(root, "weighed", func() string { return order }), ui.Local(root, "lit", func() int { return row })
+	weighed, lit := ui.NewSignal(order), ui.NewSignal(row)
 	filled := o.Fill && n > 0
 	if filled {
 		// The frame takes its share of the room rather than the height its

@@ -25,6 +25,7 @@ func Waffle(label string, names []string, vs []float64, at *int, o WaffleOptions
 		panic(fmt.Sprintf("chart: Waffle %q needs a value above zero", label))
 	}
 	chosen("Waffle", label, at, len(names))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	t := c.Theme()
 	size := side("Waffle", label, o.Size, t.Space(56))
@@ -35,7 +36,7 @@ func Waffle(label string, names []string, vs []float64, at *int, o WaffleOptions
 	root := ui.Column().Style(s.Gap(t.Space(3)), s.Align(s.Center))
 	return root.Children(func() {
 		var owner []int
-		for i, k := range shares(springs(root, "v", vs), 100) {
+		for i, k := range shares(springs("v", vs), 100) {
 			for range k {
 				owner = append(owner, i)
 			}
@@ -58,7 +59,7 @@ func Waffle(label string, names []string, vs []float64, at *int, o WaffleOptions
 					ink := s.Palette.Border.Alpha(0.5)
 					if filled(k, g) {
 						ink = tone(t, i)
-						if *at >= 0 && *at != i {
+						if picked.Get() >= 0 && picked.Get() != i {
 							ink = ink.Alpha(0.35)
 						}
 						if i == hot {
@@ -68,7 +69,7 @@ func Waffle(label string, names []string, vs []float64, at *int, o WaffleOptions
 					p.Fill(box, ink, cell/4)
 				}
 			},
-		}.build(root, at, nil)
+		}.build(root, picked, nil)
 		legend(names)
 	})
 }

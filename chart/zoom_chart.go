@@ -3,6 +3,7 @@ package chart
 import (
 	"fmt"
 	"math"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -33,66 +34,108 @@ func ZoomChart(label string, labels []string, series []Series, from, to *int, o 
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	at := ui.Local(root, "at", func() int { return -1 })
+	// The range rides one signal, mirrored on the host's pointers by the poll
+	// below in both directions: the brush and the keys write the pointers and
+	// wake the signal, and a host that edits them between mounts is picked up
+	// within a tick.
+	range_ := ui.NewSignal([2]int{*from, *to})
+	anchor := ui.NewSignal(-1)
+	seenFrom, seenTo := *from, *to
+	var poll func()
+	poll = func() {
+		if *from != seenFrom || *to != seenTo {
+			seenFrom, seenTo = *from, *to
+			anchor.Set(-1)
+			range_.Set([2]int{*from, *to})
+		}
+		c.After(16*time.Millisecond, poll)
+	}
+	c.After(16*time.Millisecond, poll)
 	set := func(a, b int) {
 		if a == *from && b == *to {
 			return
 		}
-		*from, *to, *at = a, b, -1
+		*from, *to = a, b
+		seenFrom, seenTo = a, b
+		range_.Set([2]int{a, b})
+		// The brush and the keys are the user's, so the root reports a change;
+		// a host editing its pointers is not, and the poll above keeps quiet.
 		root.SetChanged()
 		sound.Play(sound.Tick)
 		kit.Log("ZoomChart", "zoomed", "from", a, "to", b)
 	}
-	last := ui.Local(root, "range", func() [2]int { return [2]int{*from, *to} })
-	if *last != [2]int{*from, *to} {
-		*last, *at = [2]int{*from, *to}, -1
-	}
-	return root.Children(func() {
-		a, b := *from, *to
-		sub := make([]Series, len(series))
-		for s, sr := range series {
-			sub[s] = Series{Name: sr.Name, Values: sr.Values[a : b+1]}
+	// snap widens a one-index drag into the smallest legal window.
+	snap := func(lo, hi int) (int, int) {
+		if lo == hi {
+			hi = min(n-1, lo+1)
+			lo = hi - 1
 		}
-		lines(label, labels[a:b+1], sub, at, look{curve: mc.CurveMonotone, h: o.Height, format: o.Format, comp: "ZoomChart"})
+		return lo, hi
+	}
+	at := -1 // the lines' own transient pick, as it was before
+	return root.Children(func() {
+		// The zoomed lines rebuild as the range moves, the way the old
+		// SetChanged remount did: their scales and labels are for the window.
+		ui.Dynamic(func() {
+			r := range_.Get()
+			sub := make([]Series, len(series))
+			for s, sr := range series {
+				sub[s] = Series{Name: sr.Name, Values: sr.Values[r[0] : r[1]+1]}
+			}
+			lines(label, labels[r[0]:r[1]+1], sub, &at, look{curve: mc.CurveMonotone, h: o.Height, format: o.Format, comp: "ZoomChart"})
+		})
 		// TODO(mygo 1.0): .Height(t.Space(14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		box := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(14)), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Focusable().
-			Role(ui.RoleSlider).Label(o.Brush).Value(labels[a] + "–" + labels[b])
+			Role(ui.RoleSlider).Label(o.Brush)
+		box.Value(func() string {
+			r := range_.Get()
+			return labels[r[0]] + "–" + labels[r[1]]
+		})
 		w := box.LayoutBounds().W
 		kit.Settle(box, []float32{w}, func() []float32 { return []float32{box.LayoutBounds().W} })
-		brush := ui.NewSignal[int](-1)
-		// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
-		x, _, _ := box.PointerPosition()
-		// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
-		if _, _, held := box.Dragged(); held && w > 0 {
-			i := max(0, min(n-1, int(math.Round(float64(x/w*float32(n-1))))))
-			if brush.Peek() < 0 {
-				brush.Set(i)
+		// A press drops the anchor, its moves drag the window out from under
+		// it, and the release lets go of both.
+		box.OnPointer(func(ev ui.PointerEvent) {
+			b := box.LayoutBounds()
+			if b.W <= 0 {
+				return
 			}
-			lo, hi := min(brush.Peek(), i), max(brush.Peek(), i)
-			if lo == hi {
-				hi = min(n-1, lo+1)
-				lo = hi - 1
+			i := max(0, min(n-1, int(math.Round(float64(ev.X/b.W*float32(n-1))))))
+			switch ev.Kind {
+			case ui.PointerPress:
+				anchor.Set(i)
+			case ui.PointerMove:
+				if h := anchor.Peek(); h >= 0 {
+					lo, hi := snap(min(h, i), max(h, i))
+					set(lo, hi)
+				}
+			case ui.PointerRelease:
+				anchor.Set(-1)
 			}
-			set(lo, hi)
-		} else {
-			brush.Set(-1)
-		}
-		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
-		switch {
-		case box.Shortcut(0, ui.KeyLeft) && a > 0:
-			set(a-1, b-1)
-		case box.Shortcut(0, ui.KeyRight) && b < n-1:
-			set(a+1, b+1)
-		case box.Shortcut(0, ui.KeyUp) && b-a > 1:
-			set(a, b-1)
-		case box.Shortcut(0, ui.KeyDown):
-			if b < n-1 {
-				set(a, b+1)
-			} else if a > 0 {
-				set(a-1, b)
+		})
+		box.OnShortcut(0, ui.KeyLeft, func() {
+			if r := range_.Peek(); r[0] > 0 {
+				set(r[0]-1, r[1]-1)
 			}
-		}
+		})
+		box.OnShortcut(0, ui.KeyRight, func() {
+			if r := range_.Peek(); r[1] < n-1 {
+				set(r[0]+1, r[1]+1)
+			}
+		})
+		box.OnShortcut(0, ui.KeyUp, func() {
+			if r := range_.Peek(); r[1]-r[0] > 1 {
+				set(r[0], r[1]-1)
+			}
+		})
+		box.OnShortcut(0, ui.KeyDown, func() {
+			r := range_.Peek()
+			if r[1] < n-1 {
+				set(r[0], r[1]+1)
+			} else if r[0] > 0 {
+				set(r[0]-1, r[1])
+			}
+		})
 		lo, hi := mc.Extent(vals[0]...)
 		for _, vs := range vals[1:] {
 			l, h := mc.Extent(vs...)
@@ -101,9 +144,10 @@ func ZoomChart(label string, labels []string, series []Series, from, to *int, o 
 		if hi == lo {
 			hi = lo + 1
 		}
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		x0 := box.AnimateTo("from", float32(*from)/float32(n-1), ui.Snappy)
-		x1 := box.AnimateTo("to", float32(*to)/float32(n-1), ui.Snappy)
+		// The window edges glide to their new places as fractions, read at
+		// paint, so a zoom walks the mask over the strip.
+		x0 := ui.AnimateTo(func() float32 { return float32(range_.Get()[0]) / float32(n-1) }, ui.Snappy)
+		x1 := ui.AnimateTo(func() float32 { return float32(range_.Get()[1]) / float32(n-1) }, ui.Snappy)
 		box.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 			xs := make([]float32, n)
 			for i := range xs {
@@ -116,8 +160,9 @@ func ZoomChart(label string, labels []string, series []Series, from, to *int, o 
 				}
 				p.StrokePath(mc.Line(r, xs, ys, mc.CurveMonotone), 1, tone(t, s).Alpha(0.6))
 			}
-			p.Fill(ui.Rect{X: mc.X(r, x0), Y: r.Y, W: (x1 - x0) * r.W, H: r.H}, style.Palette.Accent.Alpha(0.15), 0)
-			for _, e := range []float32{x0, x1} {
+			f0, f1 := x0.Get(), x1.Get()
+			p.Fill(ui.Rect{X: mc.X(r, f0), Y: r.Y, W: (f1 - f0) * r.W, H: r.H}, style.Palette.Accent.Alpha(0.15), 0)
+			for _, e := range []float32{f0, f1} {
 				p.Line(mc.X(r, e), r.Y, mc.X(r, e), r.Y+r.H, 2, style.Palette.Accent)
 			}
 		}))

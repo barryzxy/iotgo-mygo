@@ -77,7 +77,6 @@ func CodeTabs(files []CodeFile, current *int) ui.Element {
 		})
 		f := files[*current]
 		body := ui.Column().Key("body." + f.Name).Style(s.Width(s.Fill))
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(body, s.Transform{Y: t.Space(1)}, 0).Children(func() { codeBody(f.Lang, f.Code, true, nil, nil) })
 	})
 	return root

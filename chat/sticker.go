@@ -23,7 +23,6 @@ func Sticker(label string, image *ui.Bitmap, o StickerOptions) ui.Element {
 	t := c.Theme()
 	size("Sticker", &o.Size, t.Space(32))
 	root := ui.Box().Style(s.AlignSelf(s.Start)).Label(label).Role(ui.RoleImage)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Scale: 0.5}, 0)
 	p := s.Transform{}
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })

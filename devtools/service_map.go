@@ -93,7 +93,7 @@ func ServiceMap(services []Service, calls []Call, selected *string, o ServiceMap
 			// TODO(mygo 1.0): .Height(2*pad + float32(most)*nodeH + float32(most-1)*rowGap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			canvas := ui.Box().Style(style.Width(w), style.Height(2*pad+float32(most)*nodeH+float32(most-1)*rowGap))
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-			draw := canvas.Keyframes("draw", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+			draw := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 			canvas.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for _, k := range calls {
 					x0, y0 := at(index[k.From])
@@ -143,7 +143,6 @@ func serviceNode(root ui.Element, s Service, x, y, w, h float32, i int, selected
 	}, ui.Snappy).Get))
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	b.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(t.Accent, unit(on)) }, ui.Snappy).Get))
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(b, style.Transform{Scale: 0.9}, time.Duration(i)*50*time.Millisecond).Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Height(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {

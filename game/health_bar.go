@@ -33,8 +33,9 @@ func HealthBar(hp, most int, o HealthBarOptions) ui.Element {
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1.5))).Role(ui.RoleMeter).Label(o.Label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	prev := ui.NewSignal[float32](share)
-	held := ui.Local(root, "held", func() float32 { return share })
-	hit := ui.Local(root, "hit", func() time.Time { return time.Time{} })
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	held := ui.NewSignal(share)
+	hit := ui.NewSignal(time.Time{})
 	now := c.Now()
 	if share < prev.Peek() {
 		// The trail holds where the bar was, then drains.
@@ -75,6 +76,7 @@ func HealthBar(hp, most int, o HealthBarOptions) ui.Element {
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		fill := bar.AnimateTo("fill", share, ui.Snappy)
 		lag := bar.AnimateTo("trail", trail, ui.Smooth)
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		col := bar.AnimateColor("ink", ink, ui.Snappy)
 		bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 			if lag > fill {

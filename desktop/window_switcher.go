@@ -43,7 +43,6 @@ func WindowSwitcher(windows []SwitchWindow, current *int, o WindowSwitcherOption
 	// TODO(mygo 1.0): .Background(s.Palette.SurfaceHover.Alpha(0.96)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.Gap(t.Space(3)), s.Padding(t.Space(3)), s.Radius(t.Radius*2), s.Background(s.Palette.SurfaceHover.Alpha(0.96)), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.16)}), s.Align(s.Center)).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Scale: 0.95}, 0)
 	root.Children(func() {
 		// TODO(mygo 1.0): .MaxWidth(t.Space(120)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -61,6 +60,7 @@ func WindowSwitcher(windows []SwitchWindow, current *int, o WindowSwitcherOption
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						return s.Palette.Border.Alpha(0.5*unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on))
 					}, ui.Snappy).Get))
 					b.Children(func() {

@@ -33,7 +33,7 @@ func SunArc(sunrise, sunset time.Time) ui.Element {
 	return root.Children(func() {
 		arc := ui.Box().Style(s.Width(t.Space(42)), s.Height(t.Space(24)))
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		shown := arc.AnimateTo("f", f, ui.Smooth)
+		shown := ui.AnimateTo(func() float32 { return f }, ui.Smooth).Get()
 		up := f > 0 && f < 1
 		arc.Draw(func(p *ui.Painter, r ui.Rect) {
 			pad := t.Space(3)

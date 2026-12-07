@@ -54,7 +54,6 @@ func HueRing(label string, hue *float64) ui.Element {
 	for i := range stops {
 		stops[i] = ui.GradientStop{Color: fromHSV(float64(i)*60, 1, 1, 255), At: float32(i) / 6}
 	}
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(root, style.Transform{Scale: 0.9}, 0).Draw(kit.Inside(size/2, func(p *ui.Painter, r ui.Rect) {
 		cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/2-w/2
 		var band ui.Path

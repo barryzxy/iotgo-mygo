@@ -11,8 +11,9 @@ import (
 
 func TestPiano(t *testing.T) {
 	note, changed := -1, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Piano(c, "Keys", &note, PianoOptions{Keys: 7}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Piano("Keys", &note, PianoOptions{Keys: 7}).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -50,15 +51,15 @@ func TestPiano(t *testing.T) {
 	}
 	panics(t, "black lowest key", func() {
 		n := -1
-		render(func(c *ui.Context) { Piano(c, "x", &n, PianoOptions{From: 61}) })
+		render(func() { Piano("x", &n, PianoOptions{From: 61}) })
 	})
 	panics(t, "one key", func() {
 		n := -1
-		render(func(c *ui.Context) { Piano(c, "x", &n, PianoOptions{Keys: 1}) })
+		render(func() { Piano("x", &n, PianoOptions{Keys: 1}) })
 	})
 	panics(t, "note below the keys", func() {
 		n := 30
-		render(func(c *ui.Context) { Piano(c, "x", &n, PianoOptions{}) })
+		render(func() { Piano("x", &n, PianoOptions{}) })
 	})
 }
 
@@ -79,8 +80,8 @@ func TestPitchAndNames(t *testing.T) {
 func TestDrumPad(t *testing.T) {
 	hit := -1
 	pads := []sound.Piece{sound.Kick, sound.Snare, sound.Hat}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		DrumPad(c, "Pads", pads, &hit, DrumPadOptions{Names: []string{"Boom", "Tss", "Tick"}})
+	tt := ui.NewTester(padded(func() {
+		DrumPad("Pads", pads, &hit, DrumPadOptions{Names: []string{"Boom", "Tss", "Tick"}})
 	}), 500, 300)
 	settles(t, tt, "drum pad")
 	r := find(t, tt, "Tss")
@@ -107,17 +108,17 @@ func TestDrumPad(t *testing.T) {
 		t.Errorf("hit %d after Tab and Space, want 2", hit)
 	}
 	cues(t, before, sound.Drum, sound.Drum)
-	tt2 := ui.NewTester(padded(func(c *ui.Context) { DrumPad(c, "Pads", pads, &hit, DrumPadOptions{}) }), 500, 300)
+	tt2 := ui.NewTester(padded(func() { DrumPad("Pads", pads, &hit, DrumPadOptions{}) }), 500, 300)
 	tt2.Frame()
 	if !slices.Contains(tt2.Texts(), "Snare") {
 		t.Errorf("default names missing: %q", tt2.Texts())
 	}
 	panics(t, "unknown piece", func() {
 		h := -1
-		render(func(c *ui.Context) { DrumPad(c, "x", []sound.Piece{9}, &h, DrumPadOptions{}) })
+		render(func() { DrumPad("x", []sound.Piece{9}, &h, DrumPadOptions{}) })
 	})
 	panics(t, "one name for three", func() {
 		h := -1
-		render(func(c *ui.Context) { DrumPad(c, "x", pads, &h, DrumPadOptions{Names: []string{"a"}}) })
+		render(func() { DrumPad("x", pads, &h, DrumPadOptions{Names: []string{"a"}}) })
 	})
 }

@@ -49,7 +49,6 @@ func StoryTimeline(beats []Beat, o StoryTimelineOptions) ui.Element {
 					if last {
 						ink = s.Palette.Accent
 					}
-					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 					kit.Arrive(tile(b.Icon, ink, t.Space(8)).Style(s.Radius(999)), s.Transform{Scale: 0.6}, 0)
 					if !last {
 						// TODO(mygo 1.0): .MinHeight(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -18,6 +18,7 @@ func Dumbbell(label string, labels []string, from, to Series, at *int, o Dumbbel
 	c := ui.Current()
 	vals, names := table("Dumbbell", label, labels, []Series{from, to})
 	chosen("Dumbbell", label, at, len(labels))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	t := c.Theme()
 	up := slices.Clone(labels)
@@ -34,14 +35,14 @@ func Dumbbell(label string, labels []string, from, to Series, at *int, o Dumbbel
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: y.Ticks(), Bottom: ticks}, o.Height, func(area ui.Element) {
-			g := grow(area)
+			g := grow()
 			aims := [2][]float32{}
 			for s := range aims {
 				for _, v := range vals[s] {
 					aims[s] = append(aims[s], x.At(v))
 				}
 			}
-			a, b := eased(area, "a", aims[0]), eased(area, "b", aims[1])
+			a, b := eased("a", aims[0]), eased("b", aims[1])
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for _, tick := range ticks {
 					p.Line(mc.X(r, tick.At), r.Y, mc.X(r, tick.At), r.Y+r.H, 1, style.Palette.Border)
@@ -56,7 +57,7 @@ func Dumbbell(label string, labels []string, from, to Series, at *int, o Dumbbel
 				tip := fmt.Sprintf("%s: %s %s, %s %s", labels[i], names[0], f(vals[0][i]), names[1], f(vals[1][i]))
 				row := y.At(len(labels) - 1 - i)
 				for s := range 2 {
-					dot(root, at, i, aims[s][i], row, t.Space(3.5)*g, tone(t, s), tip, "Dumbbell").Key(fmt.Sprint(s, ".", i))
+					dot(root, picked, i, aims[s][i], row, t.Space(3.5)*g, tone(t, s), tip, "Dumbbell").Key(fmt.Sprint(s, ".", i))
 				}
 			}
 		})

@@ -30,6 +30,7 @@ func Radar(label string, spokes []string, series []Series, at *int, o RadarOptio
 		panic(fmt.Sprintf("chart: Radar %q needs three spokes and a value above zero", label))
 	}
 	chosen("Radar", label, at, len(spokes))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	t := c.Theme()
 	size := side("Radar", label, o.Size, t.Space(56))
@@ -41,7 +42,7 @@ func Radar(label string, spokes []string, series []Series, at *int, o RadarOptio
 	return root.Children(func() {
 		shown := make([][]float64, len(vals))
 		for s, vs := range vals {
-			shown[s] = springs(root, fmt.Sprint("s", s), vs)
+			shown[s] = springs(fmt.Sprint("s", s), vs)
 		}
 		wheel{label: label, comp: "Radar", n: n, size: size,
 			hit: func(x, y, _ float32) int {
@@ -78,14 +79,17 @@ func Radar(label string, spokes []string, series []Series, at *int, o RadarOptio
 					x, y := mc.Polar(cx, cy, outer, float64(i)*step)
 					var spoke ui.Path
 					ink := style.Palette.Border
-					if i == hot || i == *at {
+					if i == hot || i == picked.Get() {
 						ink = style.Palette.TextMuted
 					}
 					p.StrokePath(spoke.MoveTo(cx, cy).LineTo(x, y), 1, ink)
 					fs := t.Rem(0.7)
-					w, h := p.MeasureText(0, ui.Span{Text: spokes[i], Style: style.FontSize(fs)})
-					lx, ly := mc.Polar(cx, cy, outer+t.Space(1)+w/2, float64(i)*step)
-					p.Text(lx-w/2, ly-h/2, spokes[i], fs, style.Palette.TextMuted)
+					// Shape once for its size, then paint at the centered spot:
+					// the layout reports Width and Height, and Text takes the
+					// muted color the one-attribute Span could not carry.
+					l := p.ShapeText(spokes[i], style.FontSize(fs), 0)
+					lx, ly := mc.Polar(cx, cy, outer+t.Space(1)+l.Width/2, float64(i)*step)
+					p.Text(l, lx-l.Width/2, ly-l.Height/2, style.Palette.TextMuted)
 				}
 				for s, vs := range shown {
 					var shape ui.Path
@@ -102,7 +106,7 @@ func Radar(label string, spokes []string, series []Series, at *int, o RadarOptio
 					p.StrokePath(&shape, 2, tone(t, s))
 				}
 			},
-		}.build(root, at, nil)
+		}.build(root, picked, nil)
 		legend(names)
 	})
 }

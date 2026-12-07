@@ -71,7 +71,8 @@ func CSVPreview(label, text string, header *bool, o CSVPreviewOptions) ui.Elemen
 		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 		table := frame(label).Transition(fade)
 		// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-		list := ui.Local(table, "list", func() ui.ListState { return ui.ListState{} })
+		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+		list := ui.NewSignal(ui.ListState{})
 		table.Children(func() {
 			head(table, "CSVPreview", cols, nil, nil)
 			body(table, list, len(rows), o.Height, func(i int) {

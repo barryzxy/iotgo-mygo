@@ -58,7 +58,7 @@ func Queue(waiting, running int, o QueueOptions) ui.Element {
 				share = float32(float64(running) / float64(total))
 			}
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			w := bar.AnimateTo("running", share, ui.Smooth)
+			w := ui.AnimateTo(func() float32 { return share }, ui.Smooth).Get()
 			rest := s.Palette.SurfaceHover
 			if total > 0 {
 				rest = s.Palette.Warning.Alpha(0.35)

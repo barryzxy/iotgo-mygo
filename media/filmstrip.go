@@ -47,7 +47,6 @@ func Filmstrip(label string, frames []*ui.Bitmap, pos, total time.Duration, o Fi
 			fr := ui.Box().Style(s.Grow(1), s.Basis(0), s.Height(o.Height), s.Radius(t.Space(0.5)), s.Overflow(s.Clip)).Children(func() {
 				ui.Image(img).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 			}).Key(i)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(fr, s.Transform{X: t.Space(2)}, time.Duration(i)*30*time.Millisecond)
 		}
 		c.Key("head")

@@ -103,7 +103,6 @@ func Booking(days []time.Time, slots []string, day *int, slot *string, confirmed
 				banner := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
 					Success.Alpha(0.12)), s.TextColor(s.Palette.
 					Success)).Key("done")
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(banner, s.Transform{Y: t.Space(1), Scale: 0.97}, 0).Children(func() {
 					glyph("circle-check", 16)
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

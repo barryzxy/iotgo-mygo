@@ -38,7 +38,7 @@ func AdvancedSearch(fields []string, rules *[]Rule, o AdvancedSearchOptions) (ro
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	ids := ui.Local(root, "rows", func() *rows { return &rows{} })
+	ids := ui.NewSignal(&rows{})
 	keys := (*ids).keys(len(*rules))
 	root.Children(func() {
 		gone := -1

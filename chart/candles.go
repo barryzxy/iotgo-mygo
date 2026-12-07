@@ -28,6 +28,7 @@ func Candles(label string, candles []Candle, at *int, o CandlesOptions) ui.Eleme
 	c := ui.Current()
 	labels, lo, hi := ohlc("Candles", label, candles)
 	chosen("Candles", label, at, len(candles))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	def(&o.Tip, "%s: open %s, high %s, low %s, close %s")
 	t := c.Theme()
@@ -37,7 +38,7 @@ func Candles(label string, candles []Candle, at *int, o CandlesOptions) ui.Eleme
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := float64(grow(area))
+			g := float64(grow())
 			shown := sprung(area, y, candles)
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
@@ -48,7 +49,6 @@ func Candles(label string, candles []Candle, at *int, o CandlesOptions) ui.Eleme
 			}))
 			for i, k := range candles {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
 				ink := s.Palette.Success
 				if k.Close < k.Open {
 					ink = s.Palette.Danger
@@ -56,7 +56,7 @@ func Candles(label string, candles []Candle, at *int, o CandlesOptions) ui.Eleme
 				m := (k.Open + k.Close) / 2
 				span := y.Span(m+(min(k.Open, k.Close)-m)*g, m+(max(k.Open, k.Close)-m)*g)
 				span.Hi = max(span.Hi, span.Lo+0.004)
-				mark(root, at, i, x.Band(i), span, ink, worded(o, k), "Candles")
+				mark(root, picked, i, x.Band(i), span, ink, worded(o, k), "Candles")
 			}
 		})
 	})

@@ -31,7 +31,7 @@ func QuarterPicker(date *time.Time, o QuarterPickerOptions) ui.Element {
 	// TODO(mygo 1.0): .Width(t.Space(72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Gap(t.Space(2)), s.Width(t.Space(72)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	year := ui.Local(root, "year", func() int { return date.Year() })
+	year := ui.NewSignal(date.Year())
 	return root.Children(func() {
 		shown := time.Date(*year, 1, 1, 0, 0, 0, 0, time.UTC)
 		back, ahead := head(i18n.FormatDate(locale(), shown, i18n.DateOptions{Skeleton: "y"}), o.Previous, o.Next)

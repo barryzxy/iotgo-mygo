@@ -49,7 +49,7 @@ func Table(label string, cols []Column, n int, sort *ui.SortOrder, cell func(row
 	if list == nil {
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-		list = ui.Local(root, "list", func() ui.ListState { return ui.ListState{} })
+		list = ui.NewSignal(ui.ListState{})
 	}
 	row := func(i int) {
 		line(hovered(false), cols, nil, func(col int) { cell(i, col) })

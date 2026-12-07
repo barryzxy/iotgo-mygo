@@ -31,8 +31,8 @@ func Flashcard(front, back string, flipped *bool, o FlashcardOptions) ui.Element
 	// TODO(mygo 1.0): .MinHeight(t.Space(48)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := ui.ButtonBase().Label(text).Style(s.Width(s.Fill), s.MinHeight(t.Space(48)), s.Radius(t.Radius*1.5)).Checked(*flipped)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	flips := ui.Local(b, "flips", func() int { return 0 })
-	flipAt := ui.Local(b, "at", func() time.Time { return time.Time{} })
+	flips := ui.NewSignal(0)
+	flipAt := ui.NewSignal(time.Time{})
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	width := b.Keyframes("flip", []ui.Keyframe{{Value: 1}, {At: 180 * time.Millisecond, Value: 0, Ease: ui.EaseIn},
 		{At: 360 * time.Millisecond, Value: 1, Ease: ui.EaseOut}}, ui.KeyframeOptions{Run: uint64(*flips)})

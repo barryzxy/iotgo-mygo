@@ -38,7 +38,6 @@ func ProgressWindow(title string, done, total int, o ProgressWindowOptions) (roo
 				mark = "check"
 			}
 			ink := t.Accent.Mix(t.Success, unit(finished))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(tile(mark, ink, t.Space(10)), s.Transform{Scale: 0.7}, 0)
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(2))).Children(func() {
@@ -50,9 +49,9 @@ func ProgressWindow(title string, done, total int, o ProgressWindowOptions) (roo
 				}
 				bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(1.5)), s.Radius(999), s.Background(s.Palette.SurfaceHover)).Key("bar")
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				fill := bar.AnimateTo("fill", float32(done)/float32(total), ui.Smooth)
+				fill := ui.AnimateTo(func() float32 { return float32(done) / float32(total) }, ui.Smooth).Get()
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				paint := bar.AnimateColor("ink", t.Accent.Mix(t.Success, unit(finished)), ui.Snappy)
+				paint := ui.AnimateColorTo(func() style.Color { return t.Accent.Mix(t.Success, unit(finished)) }, ui.Snappy).Get()
 				bar.Draw(func(p *ui.Painter, r ui.Rect) {
 					if fill > 0 {
 						p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * fill, H: r.H}, paint, r.H/2)

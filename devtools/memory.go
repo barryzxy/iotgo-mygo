@@ -65,7 +65,7 @@ func Memory(samples []float64, limit float64, o MemoryOptions) ui.Element {
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 		draw := chart.Keyframes("draw", []ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		col := chart.AnimateColor("ink", ink, ui.Snappy)
+		col := ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get()
 		chart.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			ly := r.Y + r.H - r.H*float32(limit/peak/1.1)
 			for x := r.X; x < r.X+r.W; x += t.Space(3) {

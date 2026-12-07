@@ -90,7 +90,7 @@ func markdownCard(src string, o MarkdownOptions, stream bool) ui.Element {
 	t := c.Theme()
 	root := card().Style(s.Overflow(s.Clip)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	opts := ui.Local(root, "md", func() *markdown.Options { return &markdown.Options{} })
+	opts := ui.NewSignal(&markdown.Options{})
 	styleMarkdown(*opts, o)
 	return root.Children(func() {
 		if o.Title != "" {

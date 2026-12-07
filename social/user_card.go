@@ -16,8 +16,9 @@ func UserCard(user User, open *bool) ui.Element {
 	}
 	t := c.Theme()
 	shown := ptrBool(open)
-	// The card follows the pointer as much as the click, so hover needs a signal of
-	// its own for the branch below to read it each frame.
+	//// The card follows the pointer as much as the click, so hover needs
+	//// a signal of its own for the branch below to read it each
+	//// frame.
 	hovered := ui.NewSignal(false)
 	root := ui.Column().Style(s.Gap(t.Space(2)), s.Align(s.Start)).Role(ui.RoleGroup)
 	root.OnHover(hovered.Set)

@@ -50,16 +50,16 @@ func SpinWheel(slices []string, picked *int, o SpinWheelOptions) ui.Element {
 	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(style.Gap(t.Space(4)), style.Padding(t.Space(5), t.Space(4)), style.Align(style.Center)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	spins := ui.Local(root, "spins", func() int { return 0 })
+	spins := ui.NewSignal(0)
 	angle := ui.Local(root, "angle", func() float64 {
 		if *picked >= 0 {
 			return land(*picked)
 		}
 		return 0
 	})
-	from := ui.Local(root, "from", func() float64 { return *angle })
-	last := ui.Local(root, "last", func() int { return under(*angle) })
-	seen := ui.Local(root, "seen", func() [2]int { return [2]int{*picked, n} })
+	from := ui.NewSignal(*angle)
+	last := ui.NewSignal(under(*angle))
+	seen := ui.NewSignal([2]int{*picked, n})
 	// A new pick or count turns the wheel there.
 	if *seen != [2]int{*picked, n} {
 		if *picked >= 0 {

@@ -39,9 +39,9 @@ func ZoomImage(label string, image *ui.Bitmap, zoom *float64, o ZoomImageOptions
 	b := view.LayoutBounds()
 	kit.Settle(view, []float32{b.W, b.H}, func() []float32 { r := view.LayoutBounds(); return []float32{r.W, r.H} })
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pan := ui.Local(view, "pan", func() [2]float32 { return [2]float32{} })
-	spin := ui.Local(view, "spin", func() float32 { return 0 })
-	moved := ui.Local(view, "moved", func() bool { return false })
+	pan := ui.NewSignal([2]float32{})
+	spin := ui.NewSignal(0)
+	moved := ui.NewSignal(false)
 	// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
 	view.HandleInput(func(ev ui.InputEvent) bool {
 		// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
@@ -127,7 +127,10 @@ func ZoomImage(label string, image *ui.Bitmap, zoom *float64, o ZoomImageOptions
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				a.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Background.Alpha(0.75 + 0.25*unit(a.Hovered())) }, ui.Snappy).Get)
+				a.Background(ui.AnimateColorTo(func() s.Color {
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+					return s.Palette.Background.Alpha(0.75 + 0.25*unit(a.Hovered()))
+				}, ui.Snappy).Get)
 				a.OnClick(func() {
 					set(*zoom + k.by)
 				})

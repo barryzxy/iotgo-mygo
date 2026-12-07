@@ -44,9 +44,9 @@ func Metronome(label string, bpm *float64, playing *bool, o MetronomeOptions) ui
 	root := ui.Row().Style(s.Gap(t.Space(4)), s.Align(s.Center)).Label(label)
 	now := c.Now()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	start := ui.Local(root, "start", func() time.Time { return time.Time{} })
-	beat := ui.Local(root, "beat", func() int { return 0 })
-	tempo := ui.Local(root, "tempo", func() float64 { return *bpm })
+	start := ui.NewSignal(time.Time{})
+	beat := ui.NewSignal(0)
+	tempo := ui.NewSignal(*bpm)
 	period := func(b float64) float64 { return float64(time.Minute) / b }
 	count := func() {
 		// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md

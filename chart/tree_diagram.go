@@ -56,18 +56,19 @@ func TreeDiagram(label string, roots []Node, at *int, o TreeDiagramOptions) ui.E
 	}
 	lay(roots, 0, 0, -1)
 	chosen("TreeDiagram", label, at, len(nodes))
+	picked := sel(at)
 	t := c.Theme()
 	y := func(depth int) float32 { return 1 - (float32(depth)+0.5)/float32(deepest+1) }
 	bw, bh := t.Space(22), t.Space(7)
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{}, o.Height, func(area ui.Element) {
-			g := grow(area)
+			g := grow()
 			fx, fy := make([]float32, len(nodes)), make([]float32, len(nodes))
 			for i, b := range nodes {
 				fx[i], fy[i] = b.x/float32(leaves), y(b.depth)
 			}
-			ex, ey := eased(area, "x", fx), eased(area, "y", fy)
+			ex, ey := eased("x", fx), eased("y", fy)
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for i, b := range nodes {
 					if b.parent < 0 {
@@ -81,17 +82,22 @@ func TreeDiagram(label string, roots []Node, at *int, o TreeDiagramOptions) ui.E
 				}
 			}))
 			for i, b := range nodes {
-				box := mc.Point(fx[i], fy[i], bw, bh).Radius(t.Radius).Center().Clip().
-					Padding(0, t.Space(1.5)).Focusable().Label(b.name).Tooltip(b.name).Transition(spring).Key(i)
+				box := mc.Point(fx[i], fy[i], bw, bh).Style(s.Radius(t.Radius), s.Align(s.Center), s.Justify(s.Center), s.Overflow(s.Clip), s.Padding(0, t.Space(1.5))).Focusable().Label(b.name).Tooltip(b.name).Key(i)
 				ink := tone(t, b.top)
-				fill := ink.Mix(t.Background, 0.8)
-				if *at >= 0 && *at != i {
-					fill = fill.Alpha(0.5)
-				}
-				if box.Hovered() || *at == i {
-					fill = ink.Mix(t.Background, 0.55)
-				}
-				box.Style(s.Background(ui.AnimateColorTo(func() s.Color { return fill }, ui.Snappy).Get)).Style(s.BorderWidth(1), s.BorderColor(ink))
+				hover := ui.NewSignal(false)
+				box.OnHover(hover.Set)
+				// The node's fill follows the choice and the pointer through a
+				// binding, the way a mark's ink does.
+				box.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					fill := ink.Mix(t.Background, 0.8)
+					if at := picked.Get(); at >= 0 && at != i {
+						fill = fill.Alpha(0.5)
+					}
+					if hover.Get() || picked.Get() == i {
+						fill = ink.Mix(t.Background, 0.55)
+					}
+					return fill
+				}, ui.Snappy).Get), s.BorderWidth(1), s.BorderColor(ink))
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(box, s.Transform{Y: t.Space(2)}, time.Duration(b.depth)*90*time.Millisecond)
 				box.Children(func() {
@@ -99,7 +105,7 @@ func TreeDiagram(label string, roots []Node, at *int, o TreeDiagramOptions) ui.E
 					ui.Text(b.name).Style(s.NoWrap(true), s.FontSize(t.Rem(0.75)))
 				})
 				box.OnClick(func() {
-					pick(root, at, i, "TreeDiagram")
+					choose(root, picked, i, "TreeDiagram")
 				})
 			}
 		})

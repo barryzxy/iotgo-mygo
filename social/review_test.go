@@ -43,9 +43,10 @@ func TestCommentComposerKeepsFocusOnInsert(t *testing.T) {
 	if err := tt.Click("Write a reply"); err != nil {
 		t.Fatal(err)
 	}
-	// The thread reads its comments as it is made, so the append cannot land on the
-	// live view; what is still owed is that the field keeps focus and the mirror keeps
-	// writing the caller's draft while the reply is typed.
+	//// The thread reads its comments as it is made, so the append cannot
+	//// land on the live view; what is still owed is that the field
+	//// keeps focus and the mirror keeps writing the caller's draft while the reply
+	//// is typed.
 	comments = append(comments, Comment{ID: "social.commentComposerKey:1", Text: "Second", Author: testUser()})
 	tt.Frame()
 	tt.Type("!")
@@ -56,9 +57,10 @@ func TestCommentComposerKeepsFocusOnInsert(t *testing.T) {
 }
 
 // TestPostComposerKeepsDraftWhenMediaAppears checks that the preview lands in its own
-// slot: the field keeps the draft and the count next to it. In 1.0 media can only
-// arrive through the add button, so focus moves with that click and cannot be what is
-// under test; the keyed rebuild it replaces used to risk the field instead.
+// // slot: the field keeps the draft and the count next to it. In
+// // 1.0 media can only arrive through the add button, so focus moves with
+// // that click and cannot be what is under test; the keyed rebuild it
+// // replaces used to risk the field instead.
 func TestPostComposerKeepsDraftWhenMediaAppears(t *testing.T) {
 	draft, added := "Hello", false
 	media := ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 2, 2)))

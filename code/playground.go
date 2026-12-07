@@ -32,7 +32,6 @@ func Playground(label string, st *editor.State, output *string, onRun func(code 
 	t := c.Theme()
 	bg, fg := inversePair(t)
 	root = ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(label)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	root.Children(func() {
 		codeHeader(label, "", func() { run = action(o.Run, "play", true) })
@@ -61,7 +60,6 @@ func Playground(label string, st *editor.State, output *string, onRun func(code 
 			ui.ScrollView().Style(s.Width(s.Fill), s.Grow(1), s.Padding(t.Space(2), t.Space(3))).Children(func() {
 				// Keyed by output: a new run fades in.
 				out := ui.Text(*output).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.TextColor(fg)).Key(*output)
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(out, s.Transform{Y: t.Space(1)}, 0)
 			})
 		}).Key("output")

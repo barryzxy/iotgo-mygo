@@ -39,7 +39,6 @@ func Dock(apps []DockApp, opened *string) ui.Element {
 	root := ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.End), s.Padding(t.Space(1.5)), s.Radius(t.Space(4)), s.Background(s.Palette.
 		SurfaceHover), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border), s.Shadow(s.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.12)})).Role(ui.RoleToolbar)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(4)}, 0)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	hover := ui.NewSignal[int](-1)
@@ -61,14 +60,15 @@ func Dock(apps []DockApp, opened *string) ui.Element {
 				}
 			}
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			scale := b.AnimateTo("scale", target, ui.Snappy)
-			bounced := ui.Local(b, "bounced", func() time.Time { return time.Time{} })
+			scale := ui.AnimateTo(func() float32 { return target }, ui.Snappy).Get()
+			// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+			bounced := ui.NewSignal(time.Time{})
 			up := c.Now().Sub(*bounced) < 180*time.Millisecond
 			if up {
 				// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 				c.After(180*time.Millisecond - c.Now().Sub(*bounced))
 			}
-			lift := b.AnimateTo("lift", -t.Space(3)*unit(up), ui.Bouncy)
+			lift := ui.AnimateTo(func() float32 { return -t.Space(3) * unit(up) }, ui.Bouncy).Get()
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			b.Style(s.ScaleX(scale), s.ScaleY(scale)).Style(s.Translate(0, lift))
 			b.Children(func() {

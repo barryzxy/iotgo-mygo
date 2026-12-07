@@ -36,6 +36,7 @@ func Venn(label string, sets []string, counts []float64, at *int, o VennOptions)
 		}
 	}
 	chosen("Venn", label, at, len(masks))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	def(&o.Join, " & ")
 	t := c.Theme()
@@ -108,8 +109,8 @@ func Venn(label string, sets []string, counts []float64, at *int, o VennOptions)
 					p.StrokePath(circle, width, ink)
 				}
 			},
-		}.build(root, at, func() {
-			g := grow(root)
+		}.build(root, picked, func() {
+			g := grow()
 			for i, m := range masks {
 				x, y := spot(m)
 				ui.Row().Style(style.Position(style.Absolute), style.Left(size/2+x), style.Top(size/2+y), style.Align(style.Center)).Style(style.Width(0), style.Height(0)).Children(func() {

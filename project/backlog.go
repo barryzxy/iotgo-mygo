@@ -37,7 +37,7 @@ func Backlog(issues *[]Issue, o BacklogOptions) ui.Element {
 	t := c.Theme()
 	root := card()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	gridID := ui.Local(root, "gridID", func() *int { return new(int) })
+	gridID := ui.NewSignal(new(int))
 	moveKey, moveTo := "", -1
 	root.Children(func() {
 		kit.CardHead("list-ordered", o.Title, func() {
@@ -59,6 +59,7 @@ func Backlog(issues *[]Issue, o BacklogOptions) ui.Element {
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				row.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					return s.Palette.SurfaceHover.Alpha(0.7*unit(row.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(over))
 				}, ui.Snappy).Get))
 				kit.Stagger(list, row, i).Children(func() {

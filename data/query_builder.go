@@ -63,7 +63,6 @@ func QueryBuilder(label string, fields, ops []string, q *Query, o QueryBuilderOp
 		// TODO(mygo 1.0): .Background(style.Palette.Surface.Alpha(0.5 * unit(depth > 0))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		box := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Padding(theme.InsetCard.Pad()), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.
 			Surface.Alpha(0.5*unit(depth > 0))))
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(box, style.Transform{Y: t.Space(2)}, 0).Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {

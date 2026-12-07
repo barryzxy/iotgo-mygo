@@ -52,7 +52,6 @@ func TagCloud(label string, tags []Tag, chosen *int) ui.Element {
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.Accent, unit(on || b.Hovered())) }, ui.Snappy).Get)).Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Accent.Alpha(0.12 * unit(on)) }, ui.Snappy).Get))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(b, s.Transform{Scale: 0.8}, time.Duration(i)*20*time.Millisecond).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8 + k)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(tg.Text).Style(s.FontSize(t.Rem(0.8+k)), s.FontWeight(s.Bold))

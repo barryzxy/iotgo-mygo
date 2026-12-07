@@ -39,18 +39,18 @@ func TestLineVariantsPick(t *testing.T) {
 		t.Run(k.name, func(t *testing.T) {
 			at := -1
 			tt := ui.NewTester(func() { k.view(&at) }, 500, 340)
-			if !tt.FramePending() {
+			if !tt.FrameRequested() {
 				t.Error("nothing grows in")
 			}
 			settles(t, tt, "chart")
 			feb := find(t, tt, "Feb")
-			tt.Move(feb.X+feb.W/2, 120)
+			tt.MoveTo(ui.Point{X: feb.X + feb.W/2, Y: 120})
 			tt.Frame()
 			if !tt.HasText(k.tip) {
 				t.Fatalf("no tip %q in %q", k.tip, tt.Texts())
 			}
 			before := baseline()
-			tt.ClickAt(feb.X+feb.W/2, 120)
+			tt.ClickAt(ui.Point{X: feb.X + feb.W/2, Y: 120})
 			tt.Frame()
 			if at != 1 {
 				t.Errorf("at %d", at)
@@ -67,7 +67,7 @@ func TestCrosshairReads(t *testing.T) {
 		t.Fatal("readout shows before hover")
 	}
 	feb := find(t, tt, "Feb")
-	tt.Move(feb.X+feb.W/2, 120)
+	tt.MoveTo(ui.Point{X: feb.X + feb.W/2, Y: 120})
 	tt.Frame()
 	if !slices.Contains(tt.Texts(), "5.5") || !slices.Contains(tt.Texts(), "2.5") {
 		t.Errorf("no readouts in %q", tt.Texts())
@@ -79,7 +79,7 @@ func TestAnnotatedNote(t *testing.T) {
 		Annotated("x", months, []Series{web}, []Note{{At: 1, Text: "Launch"}}, new(-1), AnnotatedOptions{})
 	}, 500, 340)
 	tt.Frame()
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("note did not arrive")
 	}
 	settles(t, tt, "note")
@@ -129,7 +129,7 @@ func TestToggleLegendHides(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle)
 	tt.Advance(50 * time.Millisecond)
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("series did not fade")
 	}
 	settles(t, tt, "fade")
@@ -145,7 +145,7 @@ func TestStreamingScrolls(t *testing.T) {
 	vs = append(vs, 7)
 	tt.Frame()
 	tt.Advance(50 * time.Millisecond)
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("line did not scroll")
 	}
 	settles(t, tt, "scroll")
@@ -157,7 +157,7 @@ func TestStreamingScrolls(t *testing.T) {
 	vs = append(vs, 7)
 	tt.Frame()
 	tt.Advance(50 * time.Millisecond)
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("scrolled under Reduce Motion")
 	}
 }
@@ -189,12 +189,12 @@ func TestZoomChart(t *testing.T) {
 	cues(t, before, sound.Tick, sound.Tick)
 	settles(t, tt, "keys")
 	r := find(t, tt, "Zoom range")
-	tt.Press(r.X+2, r.Y+r.H/2)
+	tt.Press(ui.Point{X: r.X + 2, Y: r.Y + r.H/2}, 0)
 	for i := 1; i <= 8; i++ {
 		tt.Advance(16 * time.Millisecond)
-		tt.Move(r.X+2+(r.W-4)*float32(i)/8, r.Y+r.H/2)
+		tt.MoveTo(ui.Point{X: r.X + 2 + (r.W-4)*float32(i)/8, Y: r.Y + r.H/2})
 	}
-	tt.Release(r.X+r.W-2, r.Y+r.H/2)
+	tt.Release(ui.Point{X: r.X + r.W - 2, Y: r.Y + r.H/2})
 	tt.Frame()
 	if from != 0 || to != 4 || changed < 3 {
 		t.Errorf("drag gave %d–%d, changed %d", from, to, changed)
@@ -216,12 +216,12 @@ func TestNetworkGraphDrags(t *testing.T) {
 	r := find(t, tt, "Bo")
 	before := baseline()
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
 	for i := 1; i <= 8; i++ {
 		tt.Advance(16 * time.Millisecond)
-		tt.Move(x+float32(i)*5, y)
+		tt.MoveTo(ui.Point{X: x + float32(i)*5, Y: y})
 	}
-	tt.Release(x+40, y)
+	tt.Release(ui.Point{X: x + 40, Y: y})
 	tt.Frame()
 	if moved := find(t, tt, "Bo"); moved.X-r.X < 30 {
 		t.Errorf("node at %v after drag from %v", moved, r)
@@ -246,7 +246,7 @@ func TestChartCard(t *testing.T) {
 			Sparkline("Trend", []float64{1, 3, 2}, SparklineOptions{})
 		})
 	}, 400, 300)
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("card did not arrive")
 	}
 	settles(t, tt, "card")
@@ -270,7 +270,7 @@ func TestComboLinePicks(t *testing.T) {
 	before := baseline()
 	hit := float32(-1)
 	for y := plot.Y; y < feb.Y && at < 0; y += 2 {
-		tt.ClickAt(feb.X+feb.W/2, y)
+		tt.ClickAt(ui.Point{X: feb.X + feb.W/2, Y: y})
 		tt.Frame()
 		hit = y
 	}
@@ -338,7 +338,7 @@ func TestC31Springs(t *testing.T) {
 			flip = true
 			tt.Frame()
 			tt.Advance(30 * time.Millisecond)
-			if !tt.FramePending() {
+			if !tt.FrameRequested() {
 				t.Error("new values snapped")
 			}
 			settles(t, tt, "spring")

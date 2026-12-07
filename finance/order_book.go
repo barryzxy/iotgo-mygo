@@ -57,14 +57,13 @@ func OrderBook(bids, asks []BookLevel, currency string, o OrderBookOptions) ui.E
 	}
 	t := c.Theme()
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	level := func(list ui.Element, i int, key string, l BookLevel, ink s.Color) {
 		row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(1), t.Space(3))).Key(key)
 		kit.Stagger(list, row, i)
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		was := ui.Local(row, "level", func() BookLevel { return l })
-		until := ui.Local(row, "until", func() time.Time { return time.Time{} })
+		was := ui.NewSignal(l)
+		until := ui.NewSignal(time.Time{})
 		if *was != l {
 			*was = l
 			*until = c.Now().Add(400 * time.Millisecond)

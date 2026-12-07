@@ -49,7 +49,8 @@ func CommandLine(label string, history []Command, draft *string, onRun func(cmd 
 	root = ui.Column().Style(s.Width(s.Fill), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(bg), s.TextColor(fg), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)})).Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	pending := ui.NewSignal[string]("")
-	recall := ui.Local(root, "recall", func() int { return -1 })
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	recall := ui.NewSignal(-1)
 	if *recall >= len(history) {
 		*recall = len(history) - 1
 	}

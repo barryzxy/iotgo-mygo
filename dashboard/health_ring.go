@@ -36,9 +36,9 @@ func HealthRing(score int, o HealthRingOptions) ui.Element {
 	root.Children(func() {
 		ring := ui.Box().Style(s.Width(t.Space(28)), s.Height(t.Space(28))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		fill := ring.AnimateTo("health", float32(score)/100, ui.Smooth)
+		fill := ui.AnimateTo(func() float32 { return float32(score) / 100 }, ui.Smooth).Get()
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		tint := ring.AnimateColor("ink", ink, ui.Snappy)
+		tint := ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get()
 		ring.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			var path ui.Path
 			path.Circle(r.X+r.W/2, r.Y+r.H/2, r.W/2-t.Space(2))

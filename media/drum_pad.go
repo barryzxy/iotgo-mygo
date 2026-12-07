@@ -61,7 +61,7 @@ func DrumPad(label string, pads []sound.Piece, hit *int, o DrumPadOptions) ui.El
 	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for i, b := range padEls {
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		run := ui.Local(b, "run", func() int { return 0 })
+		run := ui.NewSignal(0)
 		if strike(b) {
 			*run++
 			*hit = i

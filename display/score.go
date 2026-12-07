@@ -43,5 +43,7 @@ func Score(value func() float64, o ScoreOptions) ui.Element {
 			p.StrokePath(ring.Trim(0, v), t.Space(0.5), s.Palette.Accent)
 		}
 	})
-	return root.Children(func() { kit.Numeric(func() string { return formatNumberLocale(locale, value()) }).Style(s.FontWeight(s.Bold)) })
+	return root.Children(func() {
+		kit.Numeric(func() string { return formatNumberLocale(locale, value()) }).Style(s.FontWeight(s.Bold))
+	})
 }

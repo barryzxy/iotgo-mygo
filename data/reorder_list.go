@@ -29,8 +29,8 @@ func ReorderList(label string, items *[]string, o ReorderListOptions) ui.Element
 	root := ui.Column().Style(s.Width(s.Fill), s.Height(height(o.Height)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-	list := ui.Local(root, "list", func() ui.ListState { return ui.ListState{} })
-	sel := ui.Local(root, "chosen", func() int { return -1 })
+	list := ui.NewSignal(ui.ListState{})
+	sel := ui.NewSignal(-1)
 	if *sel >= len(*items) {
 		*sel = -1
 	}

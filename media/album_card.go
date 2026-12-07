@@ -42,7 +42,6 @@ func AlbumCard(title, artist string, art *ui.Bitmap, playing *bool, o AlbumCardO
 				})
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				up := unit(root.Hovered() || play.Focused() || *playing)
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 - up was left out)
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 				wrap.AnimatePose(s.Transform{Y: t.Space(3) * (1 - up)}, ui.Snappy)
 			})

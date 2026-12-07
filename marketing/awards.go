@@ -40,7 +40,6 @@ func Awards(awards []Award, o AwardsOptions) ui.Element {
 					mark = "award"
 				}
 				badge := ui.Column().Style(s.Width(t.Space(32)), s.Gap(t.Space(1.5)), s.Align(s.Center)).Key(strconv.Quote(a.Title))
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(badge, s.Transform{Scale: 0.6, Rotate: -12}, time.Duration(i)*80*time.Millisecond).Children(func() {
 					// TODO(mygo 1.0): .Background(s.Palette.Warning.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Border(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

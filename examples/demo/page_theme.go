@@ -147,6 +147,7 @@ func (a *App) controlPanel() {
 				ui.Column().Style(style.Gap(0), style.Grow(1), style.MinWidth(0)).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(fmt.Sprintf("音量 %.0f%%", a.volume*100)).Style(style.FontSize(t.Rem(0.8)))
+					// TODO(mygo 1.0): ui.Slider takes a signal in 1.0, not a pointer: keep a.volume in a *ui.Signal and pass it
 					ui.Slider(&a.volume, 0, 1).Style(style.Grow(1)).Key("theme/volume")
 				})
 			})

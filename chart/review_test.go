@@ -35,7 +35,7 @@ func TestRestingPointerKeepsKeys(t *testing.T) {
 	tt := ui.NewTester(func() { Pie("Users", []string{"a", "b", "c"}, []float64{1, 1, 1}, &at, PieOptions{}) }, 500, 500)
 	settles(t, tt, "pie")
 	r := find(t, tt, "Users")
-	tt.Move(r.X+r.W/2+30, r.Y+r.W/2-40)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2 + 30, Y: r.Y + r.W/2 - 40})
 	tt.Frame()
 	tt.Key(0, ui.KeyTab)
 	tt.Key(0, ui.KeyRight)
@@ -56,14 +56,14 @@ func TestWheelClickHitsPointer(t *testing.T) {
 		settles(t, tt, "pie")
 		r := find(t, tt, "Users")
 		x, y := r.X+r.W/2+30, r.Y+r.W/2-40
-		tt.Move(x, y)
+		tt.MoveTo(ui.Point{X: x, Y: y})
 		tt.Frame()
 		tt.Key(0, ui.KeyTab)
 		tt.Key(0, key)
 		tt.Frame()
 		before := baseline()
 		for range 2 {
-			tt.ClickAt(x, y)
+			tt.ClickAt(ui.Point{X: x, Y: y})
 			tt.Frame()
 		}
 		if at != 0 {
@@ -84,7 +84,7 @@ func TestSunburstHitsShownAngles(t *testing.T) {
 	vs = []float64{1, 9}
 	tt.Frame()
 	tt.Advance(16 * time.Millisecond)
-	tt.ClickAt(r.X+r.W/2, r.Y+r.W/2+60)
+	tt.ClickAt(ui.Point{X: r.X + r.W/2, Y: r.Y + r.W/2 + 60})
 	tt.Frame()
 	if at != 0 {
 		t.Errorf("click on the shown a picked %d", at)
@@ -123,8 +123,8 @@ func TestWheelHitsWhileGrowing(t *testing.T) {
 			d := k.reach(r.W)
 			x := r.X + r.W/2 + d*float32(math.Sin(k.turn))
 			y := r.Y + r.W/2 - d*float32(math.Cos(k.turn))
-			tt.Move(x, y)
-			tt.ClickAt(x, y)
+			tt.MoveTo(ui.Point{X: x, Y: y})
+			tt.ClickAt(ui.Point{X: x, Y: y})
 			tt.Frame()
 			if at != k.picked {
 				t.Errorf("click on the drawn shape picked %d, want %d", at, k.picked)
@@ -157,7 +157,7 @@ func TestLiftedSliceHits(t *testing.T) {
 		before := baseline()
 		mid := mc.Pie([]float64{1, 1}, 0.02)[0].Mid()
 		x, y := mc.Polar(r.X+r.W/2, r.Y+r.W/2, outer+lift/2, mid)
-		tt.ClickAt(x, y)
+		tt.ClickAt(ui.Point{X: x, Y: y})
 		tt.Frame()
 		if at != 0 {
 			t.Errorf("donut %v: click on the lifted strip picked %d", donut, at)
@@ -196,7 +196,7 @@ func TestValuesSpring(t *testing.T) {
 			flip = true
 			tt.Frame()
 			tt.Advance(30 * time.Millisecond)
-			if !tt.FramePending() {
+			if !tt.FrameRequested() {
 				t.Error("new values snapped")
 			}
 			settles(t, tt, "spring")
@@ -285,7 +285,7 @@ func TestTipsTakeWords(t *testing.T) {
 	}, 500, 300)
 	settles(t, tt, "violin")
 	feb := find(t, tt, "Feb")
-	tt.Move(feb.X+feb.W/2, 120)
+	tt.MoveTo(ui.Point{X: feb.X + feb.W/2, Y: 120})
 	tt.Frame()
 	if !tt.HasText("Feb: mediana 4, 3 valores") {
 		t.Errorf("no tip in %q", tt.Texts())

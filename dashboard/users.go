@@ -52,9 +52,9 @@ func Users(points []Point, o UsersOptions) ui.Element {
 						hover = i
 					}
 					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-					h := col.AnimateTo("h", float32(point.Value/peak), ui.Smooth)
+					h := ui.AnimateTo(func() float32 { return float32(point.Value / peak) }, ui.Smooth).Get()
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-					ink := col.AnimateColor("ink", s.Palette.Accent.Alpha(0.35+0.65*unit(on || i == len(points)-1)), ui.Snappy)
+					ink := ui.AnimateColorTo(func() style.Color { return s.Palette.Accent.Alpha(0.35 + 0.65*unit(on || i == len(points)-1)) }, ui.Snappy).Get()
 					col.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 						bh := max(t.Space(0.5), r.H*h*grow)
 						p.Fill(ui.Rect{X: r.X, Y: r.Y + r.H - bh, W: r.W, H: bh}, ink, t.Space(0.75))

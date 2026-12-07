@@ -43,7 +43,6 @@ func StackTrace(message string, list []StackFrame, open *bool, o StackTraceOptio
 	t := c.Theme()
 	root := ui.Column().Style(s.Width(s.Fill), s.Overflow(s.Clip), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
 		Role(ui.RoleGroup).Label(message)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	var toggle ui.Element
 	root.Children(func() {
@@ -62,6 +61,7 @@ func StackTrace(message string, list []StackFrame, open *bool, o StackTraceOptio
 				if !*open && !closed(i) {
 					continue
 				}
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(3))).Transition(frameFold).Key(i)
 				kit.Stagger(root, row, i).Children(func() { frameRow(f) })
 			}

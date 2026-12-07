@@ -16,6 +16,7 @@ func StackedBars(label string, labels []string, series []Series, at *int, o Stac
 	c := ui.Current()
 	vals, names := table("StackedBars", label, labels, series)
 	chosen("StackedBars", label, at, len(labels))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	t := c.Theme()
 	segs := mc.Stack(vals, mc.StackStandard)
@@ -32,14 +33,13 @@ func StackedBars(label string, labels []string, series []Series, at *int, o Stac
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := float64(grow(area))
+			g := float64(grow())
 			area.Draw(grid(t, ticks))
 			for i := range labels {
 				for s, ss := range segs {
 					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(fmt.Sprint(i, "/", s))
 					tip := fmt.Sprintf("%s, %s: "+o.Format, labels[i], names[s], vals[s][i])
-					mark(root, at, i, x.Band(i), y.Span(ss[i].Lo*g, ss[i].Hi*g), tone(t, s), tip, "StackedBars")
+					mark(root, picked, i, x.Band(i), y.Span(ss[i].Lo*g, ss[i].Hi*g), tone(t, s), tip, "StackedBars")
 				}
 			}
 		})

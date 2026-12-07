@@ -26,7 +26,7 @@ func InfiniteList(label string, count int, loading bool, item func(i int), more 
 	root := ui.ScrollView().Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	st := ui.Local(root, "scroll", func() ui.ScrollState { return ui.ScrollState{} })
+	st := ui.NewSignal(ui.ScrollState{})
 	asked := ui.NewSignal[int](-1)
 	laid := ui.NewSignal[int](-1)
 	root.TrackScroll(st)
@@ -37,6 +37,7 @@ func InfiniteList(label string, count int, loading bool, item func(i int), more 
 		body = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(t.Space(2)))
 		body.Children(func() {
 			for i := range count {
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				ui.Column().Style(s.Width(s.Fill)).Transition(kit.Enter).Children(func() { item(i) }).Key(i)
 			}
 			if loading {

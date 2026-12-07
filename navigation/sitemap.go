@@ -33,7 +33,6 @@ func Sitemap(label string, list []Node, picked *string) ui.Element {
 			if path == shown {
 				fg = s.Palette.Accent
 			}
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(b, s.Transform{X: -t.Space(2)}, time.Duration(n)*40*time.Millisecond)
 			n++
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state

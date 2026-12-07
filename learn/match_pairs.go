@@ -59,8 +59,8 @@ func MatchPairs(pairs []Pair, order []int, matched *[]bool, o MatchPairsOptions)
 	root := card().Role(ui.RoleGroup)
 	// Picks are held by text, so a reorder keeps them.
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	held := ui.Local(root, "sel", func() [2]string { return [2]string{} })
-	missed := ui.Local(root, "miss", func() [2]string { return [2]string{} })
+	held := ui.NewSignal([2]string{})
+	missed := ui.NewSignal([2]string{})
 	find := func(k int, text string) int {
 		for i, p := range pairs {
 			if text != "" && [2]string{p.Left, p.Right}[k] == text {
@@ -71,7 +71,7 @@ func MatchPairs(pairs []Pair, order []int, matched *[]bool, o MatchPairsOptions)
 	}
 	sel := [2]int{find(0, held[0]), find(1, held[1])}
 	miss := [2]int{find(0, missed[0]), find(1, missed[1])}
-	missAt := ui.Local(root, "at", func() time.Time { return time.Time{} })
+	missAt := ui.NewSignal(time.Time{})
 	now := c.Now()
 	flash := now.Sub(*missAt) < 450*time.Millisecond
 	if flash {
@@ -116,7 +116,6 @@ func MatchPairs(pairs []Pair, order []int, matched *[]bool, o MatchPairsOptions)
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(done == n)
 			if done == n {
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(kit.Chip(o.Done, s.Palette.Success), s.Transform{Scale: 0.7}, 0)
 			} else {
 				kit.Chip(fmt.Sprintf(o.Count, done, n), s.Palette.Accent)
@@ -144,7 +143,6 @@ func MatchPairs(pairs []Pair, order []int, matched *[]bool, o MatchPairsOptions)
 				}, ui.Snappy).Get))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(ink, unit(lit)) }, ui.Snappy).Get))
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				return kit.Arrive(b, s.Transform{Y: t.Space(1.5)}, time.Duration(k)*50*time.Millisecond).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .TextColor(t.Text.Mix(ink, 0.5*unit(lit))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

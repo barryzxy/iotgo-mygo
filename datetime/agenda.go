@@ -48,7 +48,6 @@ func Agenda(label string, events []Event, picked *int, o AgendaOptions) ui.Eleme
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Label(label)
 	shown := *picked
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(root, s.Transform{Y: 4}, 0).Children(func() {
 		if len(events) == 0 {
 			kit.Muted(o.Empty)
@@ -57,6 +56,7 @@ func Agenda(label string, events []Event, picked *int, o AgendaOptions) ui.Eleme
 		for i, e := range events {
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			if i == 0 || !sameDay(e.Start, events[i-1].Start) {
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				ui.Text(i18n.FormatDate(loc, e.Start, i18n.DateOptions{Skeleton: "yMMMEd"})).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.TextColor(s.Palette.
 					TextMuted)).Transition(kit.Enter).Key(fmt.Sprint("day", e.Start.Format(time.DateOnly)))
 			}

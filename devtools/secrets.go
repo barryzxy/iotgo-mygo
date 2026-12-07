@@ -38,7 +38,7 @@ func Secrets(secrets []Secret, o SecretsOptions) ui.Element {
 	t := c.Theme()
 	root := card().Role(ui.RoleList)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	shown := ui.Local(root, "shown", func() map[string]bool { return map[string]bool{} })
+	shown := ui.NewSignal(map[string]bool{})
 	root.Children(func() {
 		kit.CardHead("lock", o.Title, func() { kit.Chip(fmt.Sprint(len(secrets)), style.Palette.Accent) })
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -54,7 +54,10 @@ func Secrets(secrets []Secret, o SecretsOptions) ui.Element {
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Style(style.Background(ui.AnimateColorTo(func() style.Color { return t.Background.Mix(t.SurfaceHover, unit(row.Hovered())) }, ui.Snappy).Get))
+				row.Style(style.Background(ui.AnimateColorTo(func() style.Color {
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+					return t.Background.Mix(t.SurfaceHover, unit(row.Hovered()))
+				}, ui.Snappy).Get))
 				kit.Stagger(list, row, i).Children(func() {
 					ink, mark := style.Palette.TextMuted, "lock"
 					if open {
@@ -79,7 +82,6 @@ func Secrets(secrets []Secret, o SecretsOptions) ui.Element {
 							value = s.Value
 						}
 						v := ui.Text(value).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true)).Key(open)
-						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 						kit.Arrive(v, style.Transform{X: -t.Space(1)}, 0)
 						if !open {
 							// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state

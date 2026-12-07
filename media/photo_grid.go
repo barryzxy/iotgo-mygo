@@ -42,7 +42,6 @@ func PhotoGrid(label string, images []*ui.Bitmap, o PhotoGridOptions) ui.Element
 			if tile.Hovered() {
 				pose = s.Transform{Y: -t.Space(1), Scale: 1.02}
 			}
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			kit.Arrive(tile.AnimatePose(pose, ui.Snappy), s.Transform{Scale: 0.96}, time.Duration(i)*40*time.Millisecond).
 				Children(func() { ui.Image(img).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)) })

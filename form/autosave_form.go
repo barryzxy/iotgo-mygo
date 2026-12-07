@@ -31,9 +31,9 @@ func AutosaveForm(edits *uint64, o AutosaveFormOptions, content func()) ui.Eleme
 	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(4)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	seen := ui.Local(root, "seen", func() uint64 { return *edits })
-	last := ui.Local(root, "last", func() time.Time { return time.Time{} })
-	saving := ui.Local(root, "saving", func() bool { return false })
+	seen := ui.NewSignal(*edits)
+	last := ui.NewSignal(time.Time{})
+	saving := ui.NewSignal(false)
 	return root.Children(func() {
 		content()
 		now := c.Now()

@@ -52,11 +52,11 @@ func StreamCode(lang, code string, done func() bool, o StreamCodeOptions) (root,
 	dgen := extGen(done)
 	root.Children(func() {
 		ui.DynamicOn(func() int { _ = dgen.Get(); return tick.Get() }, func(int) {
-		streaming := !done() && !c.Preferences().ReduceMotion
-		shown := code
-		if streaming {
-			shown = prefixLines(code, tick.Get())
-		}
+			streaming := !done() && !c.Preferences().ReduceMotion
+			shown := code
+			if streaming {
+				shown = prefixLines(code, tick.Get())
+			}
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(3)), s.Background(s.Palette.

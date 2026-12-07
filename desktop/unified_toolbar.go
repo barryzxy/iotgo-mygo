@@ -29,7 +29,6 @@ func UnifiedToolbar(title string, query *string, o UnifiedToolbarOptions) (root,
 	root = ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2.5), t.Space(3)), s.Background(s.Palette.
 		SurfaceHover), s.BorderColor(s.Palette.
 		Border), s.BorderWidth(0, 0, 1, 0)).Role(ui.RoleToolbar)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: -t.Space(1)}, 0)
 	root.Children(func() {
 		lights(true)

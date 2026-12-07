@@ -30,7 +30,7 @@ func ExpandTable(label string, cols []Column, n int, open *ui.Selection[int], ce
 	root := frame(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-	list := ui.Local(root, "list", func() ui.ListState { return ui.ListState{} })
+	list := ui.NewSignal(ui.ListState{})
 	root.Children(func() {
 		head(root, "ExpandTable", cols, nil, func() {
 			// TODO(mygo 1.0): .Width(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

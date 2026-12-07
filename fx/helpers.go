@@ -23,18 +23,20 @@ func scene(content func()) ui.Element {
 	return ui.Box().Style(style.Width(style.Fill), style.MinHeight(t.Space(40)), style.Radius(t.Radius), style.Overflow(style.Clip))
 }
 
-// mounted marks the frame the component was built in. A component body runs once in 1.0,
-// so this is the mount rather than a reading taken each frame, which is what 0.11.1's
-// keyed loop meant: a drawing counts from the frame it appeared, so a recorded clip opens
-// where the loop began instead of wherever the wall clock happened to be.
+// // mounted marks the frame the component was built in. A component body runs
+// // once in 1.0, so this is the mount rather than a reading taken
+// // each frame, which is what 0.11.1's keyed loop meant: a drawing counts from
+// // the frame it appeared, so a recorded clip opens where the loop began
+// // instead of wherever the wall clock happened to be.
 func mounted() time.Time { return ui.Current().Now() }
 
-// phase is a loop's place from 0 to 1 in the frame being painted, for a drawing that
-// moves with time. 0.11.1 kept the loop on the element and returned this frame's value, so
-// effects read it where they stood; 1.0 has the Draw pace itself with p.Now and
-// p.AnimationFrame (docs/ui/motion.md), which also parks a backdrop scrolled out of view
-// instead of asking for frames. Reduced motion rests at 0: callers compare the phase, so
-// resting at 1 as an animated loop does would flip them.
+// // phase is a loop's place from 0 to 1 in the frame being
+// // painted, for a drawing that moves with time. 0.11.1 kept the loop on
+// // the element and returned this frame's value, so effects read it where they
+// // stood; 1.0 has the Draw pace itself with p.Now and p.AnimationFrame (docs/ui/motion.md), which
+// // also parks a backdrop scrolled out of view instead of asking for frames.
+// // Reduced motion rests at 0: callers compare the phase, so resting at 1
+// // as an animated loop does would flip them.
 func phase(p *ui.Painter, start time.Time, period time.Duration) float32 {
 	if p.ReduceMotion() {
 		return 0
@@ -43,11 +45,12 @@ func phase(p *ui.Painter, start time.Time, period time.Duration) float32 {
 	return float32(p.Now().Sub(start)%period) / float32(period)
 }
 
-// spin cycles 0 to 1 every period for as long as the component lasts, for the cases a
-// Draw cannot pace: a value a style needs, such as a gradient's angle. Read it with Get
-// inside s.Dynamic or an attribute given a function, so the binding runs each frame and
-// not the component. ui.Loop rests at 1 while the desktop asks for less motion, which for
-// a turning gradient lands on the same stop as 0.
+// // spin cycles 0 to 1 every period for as long as the component
+// // lasts, for the cases a Draw cannot pace: a value a style needs,
+// // such as a gradient's angle. Read it with Get inside s.Dynamic or an
+// // attribute given a function, so the binding runs each frame and not the
+// // component. ui.Loop rests at 1 while the desktop asks for less motion, which
+// // for a turning gradient lands on the same stop as 0.
 func spin(period time.Duration) *ui.Animated { return ui.Loop(period, ui.Linear) }
 
 // rnd is a fixed pseudo-random fraction for i and salt.
@@ -92,8 +95,8 @@ func glow(p *ui.Painter, x, y, radius float32, col style.Color, alpha float32) {
 	}
 }
 
-// pointer is what follow keeps: where the pointer is in the box, eased, and how far the
-// hover has faded in.
+// // pointer is what follow keeps: where the pointer is in the box, eased,
+// // and how far the hover has faded in.
 type pointer struct {
 	x, y, a *ui.Animated
 	over    *ui.Signal[bool]
@@ -101,9 +104,10 @@ type pointer struct {
 
 // follow eases toward the pointer and fades with hover. 1.0 has no PointerPosition to ask
 // each frame: OnPointerMove reports where in the element's box the pointer is and OnHover
-// when it left, so each writes a signal and the animated values follow it. A Draw reads them
-// with move, which peeks — a tracked read there has no binding to subscribe — and asks for the
-// next frame while the light still moves.
+// // when it left, so each writes a signal and the animated values follow
+// // it. A Draw reads them with move, which peeks — a tracked read
+// // there has no binding to subscribe — and asks for the next frame
+// // while the light still moves.
 func follow(root ui.Element) pointer {
 	pos := ui.NewSignal(ui.Point{})
 	over := ui.NewSignal(false)
@@ -135,9 +139,10 @@ func follow(root ui.Element) pointer {
 	return p
 }
 
-// move is where the light is in the frame being painted. It asks for the next frame while the
-// pointer is still over the element or a value has yet to settle, because nothing here binds:
-// the drawing is what makes the frames happen (docs/ui/motion.md).
+// // move is where the light is in the frame being painted. It asks
+// // for the next frame while the pointer is still over the element or
+// // a value has yet to settle, because nothing here binds: the drawing is
+// // what makes the frames happen (docs/ui/motion.md).
 func (p pointer) move(pt *ui.Painter) (x, y, a float32) {
 	x, y, a = p.x.Peek(), p.y.Peek(), p.a.Peek()
 	if p.over.Peek() || !p.x.Settled() || !p.y.Settled() || !p.a.Settled() {
@@ -146,17 +151,21 @@ func (p pointer) move(pt *ui.Painter) (x, y, a float32) {
 	return
 }
 
-// burst returns a reading of 0 to 1 that starts over each time run moves on, and calls fire
-// then. It rests at 1 before the first change, which is how 0.11.1 read as well: a burst is
-// something the caller asked for by bumping run, not something that greets the first frame,
-// and 1 is what every caller already reads as "nothing left to draw".
+// // burst returns a reading of 0 to 1 that starts over each time
+// // run moves on, and calls fire then. It rests at 1 before the
+// // first change, which is how 0.11.1 read as well: a burst is something
+// // the caller asked for by bumping run, not something that greets the first
+// // frame, and 1 is what every caller already reads as "nothing left to
+// // draw".
 //
-// A burst needs no animated value: it is the time since one moment, so the moment goes in a
-// signal and the reading subtracts it from the frame's own time, asking for the next frame
-// while it is still in the air (docs/ui/motion.md). Once it is over it stops asking. fire
-// carries the sound and the log that belong to the same beat, so they need no watch of their
-// own and no skip of Watch's first apply — that one runs now, with prev as the zero value,
-// whether or not run ever moved.
+// // A burst needs no animated value: it is the time since one moment,
+// // so the moment goes in a signal and the reading subtracts it from
+// // the frame's own time, asking for the next frame while it is still
+// // in the air (docs/ui/motion.md). Once it is over it stops asking. fire carries
+// // the sound and the log that belong to the same beat, so they
+// // need no watch of their own and no skip of Watch's first apply
+// // — that one runs now, with prev as the zero value, whether or
+// // not run ever moved.
 func burst(run *ui.Signal[uint64], d time.Duration, fire func(v uint64)) func(p *ui.Painter) float32 {
 	c := ui.Current()
 	at := ui.NewSignal[time.Time](time.Time{})
@@ -189,13 +198,15 @@ type tap struct {
 	at   time.Time
 }
 
-// taps cues each press on root, kept for life. 1.0 gives no position to poll beside a
-// click, so the press comes through OnPointer with where in the box it landed: a click the
-// keyboard makes paints no burst, which is the honest reading for an effect that follows a
-// pointer. The list is a signal of a slice, so NewSignalFunc; handlers write it and repaint.
-// What comes back is a reading taken in the frame being painted, as with burst: it drops what
-// has aged out and asks for the next frame while anything is left to fade, so the drawing
-// paces itself and rests once the last tap has gone.
+// // taps cues each press on root, kept for life. 1.0 gives no position
+// // to poll beside a click, so the press comes through OnPointer with where
+// // in the box it landed: a click the keyboard makes paints no burst,
+// // which is the honest reading for an effect that follows a pointer. The
+// // list is a signal of a slice, so NewSignalFunc; handlers write it and
+// // repaint. What comes back is a reading taken in the frame being painted,
+// // as with burst: it drops what has aged out and asks for the
+// // next frame while anything is left to fade, so the drawing paces itself
+// // and rests once the last tap has gone.
 func taps(root ui.Element, name string, cue sound.Cue, life time.Duration) func(p *ui.Painter) []tap {
 	c := ui.Current()
 	list := ui.NewSignalFunc[[]tap](nil, nil)
@@ -234,9 +245,10 @@ func taps(root ui.Element, name string, cue sound.Cue, life time.Duration) func(
 	}
 }
 
-// fading drops the entries older than life from a list kept in time order, as of now. The
-// lists are appended as things happen, so what is still alive is a suffix: this takes no
-// allocation in a frame. Trail's marks are the same shape, so they share the type.
+// // fading drops the entries older than life from a list kept in time
+// // order, as of now. The lists are appended as things happen, so what
+// // is still alive is a suffix: this takes no allocation in a frame.
+// // Trail's marks are the same shape, so they share the type.
 func fading(list []tap, now time.Time, life time.Duration) []tap {
 	i := slices.IndexFunc(list, func(v tap) bool { return now.Sub(v.at) < life })
 	if i < 0 {

@@ -44,7 +44,6 @@ func FlameGraph(root Frame, selected *string, o FlameGraphOptions) ui.Element {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(*selected)
 			share := float64(total) / float64(root.Value) * 100
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Arrive(kit.Muted(fmt.Sprintf(o.Share, *selected, share)).Style(s.FontSize(t.Rem(0.78)), s.Padding(0, t.Space(3), t.Space(3), t.Space(3))), s.Transform{}, 0)
@@ -79,7 +78,6 @@ func flame(f Frame, depth int, selected string, pick *string) {
 		b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
 			return ink.Alpha(0.3).Mix(ink.Alpha(0.5), unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.45), unit(on))
 		}, ui.Snappy).Get))
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(b, s.Transform{Y: t.Space(2)}, time.Duration(depth)*60*time.Millisecond)
 		b.Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

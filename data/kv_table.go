@@ -36,8 +36,8 @@ func KVTable(label string, pairs []Pair, o KVTableOptions) ui.Element {
 	t := c.Theme()
 	root := frame(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	copied := ui.Local(root, "copied", func() int { return -1 })
-	at := ui.Local(root, "at", func() time.Time { return time.Time{} })
+	copied := ui.NewSignal(-1)
+	at := ui.NewSignal(time.Time{})
 	now := c.Now()
 	if *copied >= 0 {
 		// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md

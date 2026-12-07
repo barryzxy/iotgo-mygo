@@ -42,8 +42,8 @@ func Loot(items []Item, opened *bool, o LootOptions) ui.Element {
 		ink := rarityInk(t, best)
 		chest := ui.Box().Style(s.Width(t.Space(20)), s.Height(t.Space(20))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*1.5), s.Background(ink.Alpha(0.12)), s.TextColor(ink)).Key(*opened)
 		if *opened {
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 0.3 was left out)
-			kit.Arrive(chest, s.Transform{Scale: 1.25, Rotate: -8}, 0)
+			// 只淡入三成（起手还有七成不透明）：旧代码传的就是 Fade 0.3，满淡入会让开盒瞬间整块空掉。
+			kit.ArriveFade(chest, s.Transform{Scale: 1.25, Rotate: -8}, 0.3, 0)
 		}
 		chest.Children(func() {
 			mark := "package"
@@ -83,7 +83,6 @@ func Loot(items []Item, opened *bool, o LootOptions) ui.Element {
 			for i, it := range items {
 				tone := rarityInk(t, it.Rarity)
 				cell := ui.Column().Style(s.Width(t.Space(20)), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(tone.Alpha(0.6)), s.Background(tone.Alpha(0.08))).Key(it.Name)
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(cell, s.Transform{Y: -t.Space(10), Scale: 0.4}, 150*time.Millisecond+time.Duration(i)*110*time.Millisecond).
 					Children(func() {
 						// TODO(mygo 1.0): .TextColor(tone) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

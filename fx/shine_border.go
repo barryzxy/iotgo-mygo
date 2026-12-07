@@ -15,8 +15,9 @@ func ShineBorder(content func()) ui.Element {
 	}
 	t := c.Theme()
 	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.AlignSelf(s.Start), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-	// The sheen slides across the border, so its stops are the part that moves; they are
-	// rebuilt in a binding that follows the loop instead of in the body, which runs once.
+	//// The sheen slides across the border, so its stops are the part that
+	//// moves; they are rebuilt in a binding that follows the loop instead of
+	//// in the body, which runs once.
 	mid := spin(3 * time.Second)
 	none, w := s.Palette.Accent.Alpha(0), float32(0.15)
 	inside := func(v float32) float32 { return min(max(v, 0), 1) }

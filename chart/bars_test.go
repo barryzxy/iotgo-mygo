@@ -38,7 +38,7 @@ func TestBars(t *testing.T) {
 	vs = []float64{4, 8, 6}
 	tt.Frame()
 	tt.Advance(40 * time.Millisecond)
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("bar did not spring to its new value")
 	}
 	settles(t, tt, "spring")
@@ -57,13 +57,13 @@ func TestLineHoverAndPick(t *testing.T) {
 	}, 500, 300)
 	settles(t, tt, "line")
 	feb := find(t, tt, "Feb")
-	tt.Move(feb.X+feb.W/2, 150)
+	tt.MoveTo(ui.Point{X: feb.X + feb.W/2, Y: 150})
 	tt.Frame()
 	if !tt.HasText("Feb: Web 5") {
 		t.Fatalf("no tip: %q", tt.Texts())
 	}
 	before := baseline()
-	tt.ClickAt(feb.X+feb.W/2, 150)
+	tt.ClickAt(ui.Point{X: feb.X + feb.W/2, Y: 150})
 	tt.Frame()
 	if at != 1 {
 		t.Fatalf("at %d", at)

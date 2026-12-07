@@ -69,7 +69,6 @@ func QuickEvent(title *string, created *bool, o QuickEventOptions) (root, create
 			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			line.Style(s.TextColor(s.Palette.Success))
 		}
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(line, s.Transform{Y: t.Space(1)}, 0).Children(func() {
 			name, text := "corner-down-left", o.Hint
 			if *created {

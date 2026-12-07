@@ -33,8 +33,10 @@ type MapCanvasOptions struct {
 	Units                  Units
 }
 
-// MapCanvas is a drawn map; drag pans; cue Tick.
-func MapCanvas(view *View, pins []MapPin, o MapCanvasOptions) ui.Element {
+// // MapCanvas is a drawn map; drag pans; cue Tick. view is a signal
+// // because the map writes it as it pans and zooms, and 1.0 only
+// // follows what it can watch.
+func MapCanvas(view *ui.Signal[View], pins []MapPin, o MapCanvasOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Label, "Map")
 	def(&o.ZoomIn, "Zoom in")
@@ -49,10 +51,14 @@ func MapCanvas(view *View, pins []MapPin, o MapCanvasOptions) ui.Element {
 		o.MaxZoom = 18
 	}
 	o.Units.fill()
-	if view == nil || !(o.MinZoom >= 3 && o.MinZoom < o.MaxZoom && o.MaxZoom <= 20) || !(view.Zoom >= o.MinZoom && view.Zoom <= o.MaxZoom) {
+	start := View{}
+	if view != nil {
+		start = view.Get()
+	}
+	if view == nil || !(o.MinZoom >= 3 && o.MinZoom < o.MaxZoom && o.MaxZoom <= 20) || !(start.Zoom >= o.MinZoom && start.Zoom <= o.MaxZoom) {
 		panic(fmt.Sprintf("geo: MapCanvas %q needs a view zoomed within 3 <= MinZoom < MaxZoom <= 20", o.Label))
 	}
-	valid("MapCanvas", o.Label, view.Center)
+	valid("MapCanvas", o.Label, start.Center)
 	names := make([]string, len(pins))
 	for i, m := range pins {
 		valid("MapCanvas", m.Name, m.At)
@@ -60,75 +66,91 @@ func MapCanvas(view *View, pins []MapPin, o MapCanvasOptions) ui.Element {
 	}
 	unique("MapCanvas", names)
 	t := c.Theme()
-	// TODO(mygo 1.0): .Height(t.Space(o.Height)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(o.Height)), s.Radius(t.Radius*1.5), s.Overflow(s.Clip), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Cursor(s.CursorGrab)).Role(ui.RoleGroup).Label(o.Label)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Scale: 0.98}, 0)
-	// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
-	if dx, dy, held := root.Dragged(); held && (dx != 0 || dy != 0) {
-		k := scale(view.Zoom)
-		lat := min(85, max(-85, view.Center.Lat+float64(dy)/k))
-		lng := wrap(view.Center.Lng - float64(dx)/(k*math.Cos(view.Center.Lat*math.Pi/180)))
-		if moved := (Point{lat, lng}); moved != view.Center {
-			view.Center = moved
-			root.SetChanged()
-			kit.Log("MapCanvas", "panned")
+	// Panning reads the moves a press makes on the map, so where the pointer last
+	// stood is kept here and each step is taken from it; 1.0 hands no delta.
+	var aim ui.Point
+	held := false
+	root.OnPointer(func(e ui.PointerEvent) {
+		switch e.Kind {
+		case ui.PointerPress:
+			held, aim = true, ui.Point{X: e.X, Y: e.Y}
+		case ui.PointerMove:
+			if !held {
+				return
+			}
+			dx, dy := e.X-aim.X, e.Y-aim.Y
+			aim = ui.Point{X: e.X, Y: e.Y}
+			v := view.Get()
+			k := scale(v.Zoom)
+			lat := min(85, max(-85, v.Center.Lat+float64(dy)/k))
+			lng := wrap(v.Center.Lng - float64(dx)/(k*math.Cos(v.Center.Lat*math.Pi/180)))
+			if moved := (Point{lat, lng}); moved != v.Center {
+				view.Set(View{Center: moved, Zoom: v.Zoom})
+				root.SetChanged()
+				kit.Log("MapCanvas", "panned")
+			}
+		default:
+			held = false
 		}
-	}
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	zoom := root.AnimateTo("zoom", float32(view.Zoom), ui.Smooth)
-	center := view.Center
+	})
+	// The zoom eases toward the view's, whoever wrote it; the terrain follows.
+	zoom := ui.AnimateTo(func() float32 { return float32(view.Get().Zoom) }, ui.Smooth)
+	//// A Draw tracks nothing, so both a settling zoom and a pan ask
+	//// for their frames.
+	ui.Watch(zoom.Get, func(_, _ float32) { root.Repaint() })
+	ui.Watch(view.Get, func(_, _ View) { root.Repaint() })
 	root.Draw(kit.Inside(t.Radius*1.5, func(p *ui.Painter, r ui.Rect) {
-		terrain(p, r, t, center, float64(zoom))
+		center := view.Get().Center
+		terrain(p, r, t, center, float64(zoom.Peek()))
 		for _, m := range pins {
-			x, y := project(center, m.At, float64(zoom), r)
+			x, y := project(center, m.At, float64(zoom.Peek()), r)
 			pin(p, x, y, t.Space(3), s.Palette.Danger, s.Palette.Background)
 		}
 	}))
-	root.Children(func() {
-		ui.Column().Style(s.Position(s.Absolute), s.Top(t.Space(2)), s.Right(t.Space(2)), s.Gap(t.Space(1))).Children(func() {
-			for i, step := range [2]float64{1, -1} {
-				label, mark := o.ZoomIn, "plus"
-				if i == 1 {
-					label, mark = o.ZoomOut, "minus"
-				}
-				next := min(o.MaxZoom, max(o.MinZoom, view.Zoom+step))
-				b := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
-					Border)).Disabled(next == view.Zoom))
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())) }, ui.Snappy).Get))
-				// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
-				b.Style(s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.1)})).Children(func() { glyph(mark, 16) })
-				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
-				b.OnClick(func() {
-					if next != view.Zoom {
-						view.Zoom = next
-						root.SetChanged()
-						sound.Play(sound.Tick)
-						kit.Log("MapCanvas", "zoomed", "zoom", next)
-					}
-				})
-			}
-		}).Key("zoom")
-		// The scale bar spans a round distance under 96 DIP.
-		mpp := metersPerDegree / scale(view.Zoom)
-		long := 10.0
+	// The scale bar spans a round distance under 96 DIP, measured at the zoom shown.
+	step := func(z float32) (long, dip float64) {
+		mpp := metersPerDegree / scale(float64(z))
+		long = 10.0
 		for _, n := range []float64{20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000} {
 			if n/mpp <= float64(t.Space(24)) {
 				long = n
 			}
 		}
+		return long, long / mpp
+	}
+	root.Children(func() {
+		ui.Column().Style(s.Position(s.Absolute), s.Top(t.Space(2)), s.Right(t.Space(2)), s.Gap(t.Space(1))).Children(func() {
+			for i, delta := range [2]float64{1, -1} {
+				label, mark := o.ZoomIn, "plus"
+				if i == 1 {
+					label, mark = o.ZoomOut, "minus"
+				}
+				next := func() float64 {
+					return min(o.MaxZoom, max(o.MinZoom, view.Get().Zoom+delta))
+				}
+				b := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
+					Border)).Disabled(func() bool { return next() == view.Get().Zoom }))
+				hot := hover(b)
+				b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(hot.Get())) }, ui.Snappy).Get), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.1)})).
+					Children(func() { glyph(mark, 16) })
+				b.OnClick(func() {
+					v := view.Get()
+					if next() != v.Zoom {
+						view.Set(View{Center: v.Center, Zoom: next()})
+						root.SetChanged()
+						sound.Play(sound.Tick)
+						kit.Log("MapCanvas", "zoomed", "zoom", next())
+					}
+				})
+			}
+		}).Key("zoom")
 		ui.Column().Style(s.Position(s.Absolute), s.Left(t.Space(2)), s.Bottom(t.Space(2)), s.Gap(t.Space(0.5)), s.Padding(t.Space(1), t.Space(1.5)), s.Radius(t.Radius), s.Background(s.Palette.
 			Background.Alpha(0.85))).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.66)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Text(span(long, false, o.Units)).Style(s.FontSize(t.Rem(0.66)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(30)), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
-			// TODO(mygo 1.0): .Height(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			bar := ui.Box().Style(s.Height(t.Space(0.75)), s.Radius(999), s.Background(s.Palette.Text))
-			// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
-			bar.Style(s.Width(ui.AnimateTo(func() float32 { return float32(long / mpp) }, ui.Smooth).Get))
+			kit.Numeric(func() string { long, _ := step(zoom.Get()); return span(long, false, o.Units) }).
+				Style(s.FontSize(t.Rem(0.66)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(30)), s.SingleLine(true))
+			ui.Box().Style(s.Height(t.Space(0.75)), s.Radius(999), s.Background(s.Palette.Text), s.Width(func() float32 { _, dip := step(zoom.Get()); return float32(dip) }))
 		}).Key("scale")
 	})
 	return root

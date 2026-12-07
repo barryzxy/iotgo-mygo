@@ -30,7 +30,6 @@ func Compress(label string, before, after int64, o CompressOptions) ui.Element {
 	}
 	biggest := max(before, after, 1)
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup).Label(label)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	root.Children(func() {
 		kit.CardHead("minimize-2", label, func() {

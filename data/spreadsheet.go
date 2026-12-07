@@ -25,10 +25,10 @@ func Spreadsheet(label string, cells [][]string, at *[2]int) ui.Element {
 	root := ui.Column().Style(style.AlignSelf(style.Start), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Overflow(style.Clip)).Focusable().Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
-	sheet := ui.Local(root, "sheet", func() ui.Handle { return ui.Handle{} })
-	field := ui.Local(root, "field", func() ui.Handle { return ui.Handle{} })
-	editing := ui.Local(root, "editing", func() bool { return false })
-	draft := ui.Local(root, "draft", func() string { return "" })
+	sheet := ui.NewSignal(ui.Handle{})
+	field := ui.NewSignal(ui.Handle{})
+	editing := ui.NewSignal(false)
+	draft := ui.NewSignal("")
 	// TODO(mygo 1.0): Bind is gone: keep the element with .Ref(&el)
 	root.Bind(sheet)
 	pick := func(r, col int) {

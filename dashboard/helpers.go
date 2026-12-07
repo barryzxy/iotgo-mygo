@@ -44,10 +44,9 @@ func progress(value float64, color style.Color) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	bar := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(1.5)), style.Radius(999), style.Overflow(style.Clip), style.Background(style.Palette.SurfaceHover))
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	w := bar.AnimateTo("progress", float32(value), ui.Smooth)
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	tint := bar.AnimateColor("ink", color, ui.Snappy)
+	share := float32(value)
+	w := ui.AnimateTo(func() float32 { return share }, ui.Smooth).Get()
+	tint := ui.AnimateColorTo(func() style.Color { return color }, ui.Snappy).Get()
 	bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 		if w > 0 {
 			p.Fill(ui.Rect{X: r.X, Y: r.Y, W: max(r.H, r.W*w), H: r.H}, tint, 999)
@@ -76,19 +75,17 @@ func series(who string, points []Point, ink style.Color) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Height(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	box := ui.Box().Style(style.Width(style.Fill), style.Height(t.Space(16)))
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-	draw := box.Keyframes("crychic.draw", []ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+	draw := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
 	ys := make([]float32, len(points))
 	for i, point := range points {
 		y := float32(0.5)
 		if span > 0 {
 			y = float32((point.Value - lo) / span)
 		}
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		ys[i] = box.AnimateTo(fmt.Sprint("y", i), y, ui.Smooth)
+		target := y
+		ys[i] = ui.AnimateTo(func() float32 { return target }, ui.Smooth).Get()
 	}
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	tint := box.AnimateColor("ink", ink, ui.Snappy)
+	tint := ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get()
 	box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 		pad := t.Space(1)
 		at := func(i int) (float32, float32) {
@@ -108,9 +105,10 @@ func series(who string, points []Point, ink style.Color) ui.Element {
 			area.LineTo(x, y)
 		}
 		area.LineTo(xn, r.Y+r.H).Close()
-		p.FillPath(&area, tint.Alpha(0.12*draw))
-		p.StrokePath(line.Trim(0, draw), t.Space(0.5), tint)
-		if draw >= 1 {
+		d := draw.Get()
+		p.FillPath(&area, tint.Alpha(0.12*d))
+		p.StrokePath(line.Trim(0, d), t.Space(0.5), tint)
+		if d >= 1 {
 			d := t.Space(2)
 			p.Fill(ui.Rect{X: xn - d/2, Y: yn - d/2, W: d, H: d}, tint, 999)
 		}
@@ -202,6 +200,5 @@ func unique(component string, names []string) {
 func card() ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleGroup), style.Transform{Y: t.Space(2)}, 0)
 }

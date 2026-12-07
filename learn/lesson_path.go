@@ -111,7 +111,6 @@ func LessonPath(lessons []Lesson, picked *int, o LessonPathOptions) ui.Element {
 				b.Style(s.BorderWidth(t.Space(0.75)), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.Text, unit(*picked == i)) }, ui.Snappy).Get))
 				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				b.Style(s.TextColor(t.TextMuted.Mix(t.AccentText, unit(fill))))
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(b, s.Transform{Scale: 0.5}, time.Duration(i)*90*time.Millisecond).Children(func() {
 					mark := l.Icon
 					switch {

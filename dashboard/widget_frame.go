@@ -26,7 +26,7 @@ func WidgetFrame(title string, o WidgetFrameOptions, content func()) ui.Element 
 	t := c.Theme()
 	root := card()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	loads := ui.Local(root, "loads", func() int { return 0 })
+	loads := ui.NewSignal(0)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -55,7 +55,6 @@ func WidgetFrame(title string, o WidgetFrameOptions, content func()) ui.Element 
 			})
 		})
 		body := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad())).Key(*loads)
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(body, s.Transform{Y: t.Space(1)}, 0).Children(content)
 	})
 	return root

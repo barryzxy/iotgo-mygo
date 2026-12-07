@@ -24,8 +24,8 @@ func EventBlock(event *Event) ui.Element {
 	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Width(s.Fill), s.Height(height), s.Gap(t.Space(2)), s.Padding(t.Space(1.5), t.Space(2), t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.Overflow(s.Clip), s.Cursor(s.CursorGrab)).Role(ui.RoleGroup).Label(event.Title)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	dragY := ui.Local(root, "dragY", func() float32 { return 0 })
-	visualY := ui.Local(root, "visualY", func() float32 { return 0 })
+	dragY := ui.NewSignal(0)
+	visualY := ui.NewSignal(0)
 	moved := ui.NewSignal[bool](false)
 	held := ui.NewSignal[bool](false)
 	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
@@ -33,7 +33,10 @@ func EventBlock(event *Event) ui.Element {
 	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	root.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.14).Mix(ink.Alpha(0.24), unit(held.Peek() || root.Hovered())) }, ui.Snappy).Get))
+	root.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+		return ink.Alpha(0.14).Mix(ink.Alpha(0.24), unit(held.Peek() || root.Hovered()))
+	}, ui.Snappy).Get))
 	if held.Peek() {
 		// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
 		root.Style(s.Shadow(s.BoxShadow{X: 0, Y: 6, Blur: 16, Spread: 0, Color: kit.Shade(0.14)}))

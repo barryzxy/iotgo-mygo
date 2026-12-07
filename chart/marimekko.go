@@ -32,6 +32,7 @@ func Marimekko(label string, cols []string, series []Series, at *int, o Marimekk
 		}
 	}
 	chosen("Marimekko", label, at, len(cols))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	t := c.Theme()
 	y := mc.NewLinear(0, 100)
@@ -54,15 +55,14 @@ func Marimekko(label string, cols []string, series []Series, at *int, o Marimekk
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: left, Bottom: bottom}, o.Height, func(area ui.Element) {
-			g := float64(grow(area))
+			g := float64(grow())
 			for i, tot := range totals {
 				base := 0.0
 				for s, vs := range vals {
 					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(fmt.Sprint(i, ".", s))
 					share := 100 * vs[i] / tot
 					tip := fmt.Sprintf("%s, %s: "+o.Format+" (%.0f%%)", cols[i], names[s], vs[i], share)
-					mark(root, at, i, spans[i], y.Span(base*g, (base+share)*g), tone(t, s), tip, "Marimekko")
+					mark(root, picked, i, spans[i], y.Span(base*g, (base+share)*g), tone(t, s), tip, "Marimekko")
 					base += share
 				}
 			}

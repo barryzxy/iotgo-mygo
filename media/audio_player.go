@@ -62,7 +62,6 @@ func AudioPlayer(label string, clip Clip, pos *time.Duration, playing *bool, o A
 		}
 	}
 	track()
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(root, s.Transform{}, 0).Children(func() {
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).OnChange(func() {

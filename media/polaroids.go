@@ -38,7 +38,6 @@ func Polaroids(label string, images []*ui.Bitmap, captions []string, o Polaroids
 			if i == top && card.Hovered() {
 				pose = s.Transform{Y: -t.Space(3), Scale: 1.04}
 			}
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			kit.Arrive(card.AnimatePose(pose, ui.Bouncy), s.Transform{Y: t.Space(4)}, time.Duration(i)*60*time.Millisecond).
 				Children(func() {

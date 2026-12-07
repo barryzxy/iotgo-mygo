@@ -44,7 +44,6 @@ func HowItWorks(steps []HowStep, o HowItWorksOptions) ui.Element {
 				kit.Stagger(grid, cell, i).Children(func() {
 					ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Justify(style.SpaceBetween)).Children(func() {
 						n := ui.Box().Style(style.Width(t.Space(8)), style.Height(t.Space(8))).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.Background(style.Palette.Accent), style.TextColor(style.Palette.AccentText))
-						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 						kit.Arrive(n, style.Transform{Scale: 0.4}, time.Duration(i)*90*time.Millisecond+150*time.Millisecond).Children(func() {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(strconv.Itoa(i+1)).Style(style.FontSize(t.Rem(0.86)), style.FontWeight(style.Bold))

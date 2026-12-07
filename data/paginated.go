@@ -44,6 +44,7 @@ func Paginated(label string, cols []Column, n int, cell func(row, col int), page
 	fade := ui.ElementTransition{Animation: &ui.Snappy, Enter: &ui.Motion{}, Exit: &ui.Motion{}}
 	return root.Children(func() {
 		head(root, "Paginated", cols, nil, nil)
+		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 		ui.Column().Style(s.Width(s.Fill)).Transition(fade).Children(func() {
 			for i := shown * o.Size; i < min(n, (shown+1)*o.Size); i++ {
 				line(hovered(false), cols, nil, func(col int) { cell(i, col) }).Key(i)

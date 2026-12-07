@@ -2,6 +2,8 @@
 package navigation
 
 import (
+	"slices"
+
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -13,40 +15,35 @@ import (
 // mark matches one component's sliding indicator across items.
 type mark struct{ id uint64 }
 
-// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-// glide flies the indicator of component id between items.
-func glide(id uint64) ui.ElementTransition {
-	return ui.ElementTransition{Animation: &ui.Snappy, Match: mark{id}}
+// glide flies the indicator of component id between items. In 1.0 a transition
+// is a style attribute, so this returns one to chain with .Style, naming Position
+// and Size (the marker slides and resizes between cells) plus the shared Match id.
+func glide(id uint64) s.Attr {
+	return ui.Animate(&ui.Transition{Position: true, Size: true, Animation: ui.Snappy, Match: mark{id}})
 }
 
-// stack puts the indicator under face, one cell.
+// stack puts the indicator under face, one cell. Keys ride the elements now that
+// c.Key is gone, and grid placement is a style attribute rather than a method.
 func stack(on bool, indicator func() ui.Element, face func() ui.Element) {
-	c := ui.Current()
 	ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill)).Children(func() {
 		if on {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("mark")
-			indicator().ColumnStart(1).RowStart(1)
+			indicator().Style(s.ColumnStart(1), s.RowStart(1)).Key("mark")
 		}
-		c.Key("face")
-		face().ColumnStart(1).RowStart(1)
+		face().Style(s.ColumnStart(1), s.RowStart(1)).Key("face")
 	})
 }
 
-// rowBase is a full-width button tinted while hovered.
+// rowBase is a full-width button tinted while hovered. Hover is a style attribute
+// now (s.Hover), animated by a color transition, instead of polling Hovered() each
+// frame — the view only runs once.
 func rowBase(label string) ui.Element {
-	c := ui.Current()
-	t := c.Theme()
-	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius)))
-	bg := s.Palette.SurfaceHover.Alpha(0)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	if b.Hovered() {
-		bg = s.Palette.SurfaceHover
-	}
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	return b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get))
+	t := ui.Current().Theme()
+	return kit.Press(ui.ButtonBase().Label(label).Style(
+		s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius),
+		s.Background(s.Palette.SurfaceHover.Alpha(0)),
+		s.Hover(s.Background(s.Palette.SurfaceHover)),
+		ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}),
+	))
 }
 
 // row is a rowBase showing label.
@@ -64,12 +61,17 @@ func def(field *string, english string) {
 	}
 }
 
-// pip is a page dot that widens while on.
-func pip(e ui.Element, on bool) ui.Element {
-	c := ui.Current()
-	t := c.Theme()
-	k := e.AnimateTo("on", unit(on), ui.Snappy)
-	return e.Style(s.Width(t.Space(2)+k*t.Space(4)), s.Height(t.Space(2))).Style(s.Radius(999)).Style(s.Background(t.Border.Mix(t.Accent, k)))
+// pip is a page dot that widens while on. on is a binding so the dot follows the
+// current page after the view runs its single pass; the width and color animate
+// off one spring (ui.AnimateTo), read through func bindings.
+func pip(e ui.Element, on func() bool) ui.Element {
+	t := ui.Current().Theme()
+	k := ui.AnimateTo(func() float32 { return unit(on()) }, ui.Snappy)
+	return e.Style(
+		s.Width(func() float32 { return t.Space(2) + k.Get()*t.Space(4) }),
+		s.Height(t.Space(2)), s.Radius(999),
+		s.Background(func() s.Color { return t.Border.Mix(t.Accent, k.Get()) }),
+	)
 }
 
 func unit(on bool) float32 {
@@ -79,16 +81,70 @@ func unit(on bool) float32 {
 	return 0
 }
 
-// arrowButton is a small icon button playing cue.
-func arrowButton(name, glyph string, off bool, cue sound.Cue) bool {
-	c := ui.Current()
-	t := c.Theme()
-	b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).Disabled(off)
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.SurfaceHover.Alpha(unit(b.Hovered())) }, ui.Snappy).Get)).Children(func() {
+// arrowButton is a small icon button playing cue; onClick runs when it is pressed.
+// It no longer returns whether it was clicked (immediate mode ran per frame): the
+// action moves into onClick, and off is a binding so the disabled look follows the
+// page. Hover darkens via s.Hover instead of polling Hovered().
+func arrowButton(name, glyph string, off func() bool, cue sound.Cue, onClick func()) {
+	t := ui.Current().Theme()
+	b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius),
+		s.Hover(s.Background(s.Palette.SurfaceHover)),
+		ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy})))
+	if off != nil {
+		b = b.Disabled(off)
+	}
+	kit.Click(b, cue, onClick)
+	b.Children(func() {
 		ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 	})
-	return kit.Clicked(b, cue)
+}
+
+// ptrBool mirrors host *bool in a signal so bound widgets stay reactive; changes
+// flow signal -> pointer (ui.Watch). The navigation views run once, so state that
+// a widget mutates must live in a signal, not a bare pointer.
+func ptrBool(ptr *bool) *ui.Signal[bool] {
+	if ptr == nil {
+		panic("navigation: nil bool state")
+	}
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
+	return sig
+}
+
+// ptrInt mirrors host *int in a signal.
+func ptrInt(ptr *int) *ui.Signal[int] {
+	if ptr == nil {
+		panic("navigation: nil int state")
+	}
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ int) { *ptr = v })
+	return sig
+}
+
+// ptrString mirrors host *string in a signal.
+func ptrString(ptr *string) *ui.Signal[string] {
+	if ptr == nil {
+		panic("navigation: nil string state")
+	}
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
+	return sig
+}
+
+// ptrBoolSlice mirrors host *[]bool in a signal. Callers clone before flipping a
+// flag so Set sees a distinct value, per the 1.0 signal rules.
+func ptrBoolSlice(ptr *[]bool) *ui.Signal[[]bool] {
+	if ptr == nil {
+		panic("navigation: nil []bool state")
+	}
+	sig := ui.NewSignalFunc(slices.Clone(*ptr), slices.Equal[[]bool])
+	ui.WatchFunc(sig.Get, func(v, _ []bool) { *ptr = v }, slices.Equal[[]bool])
+	return sig
+}
+
+// wireHover tracks pointer hover for animated styles that go beyond a color.
+func wireHover(e ui.Element) *ui.Signal[bool] {
+	h := ui.NewSignal(false)
+	e.OnHover(h.Set)
+	return h
 }

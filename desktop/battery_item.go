@@ -38,7 +38,6 @@ func BatteryItem(level float32, o BatteryItemOptions) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(2)), s.Radius(t.Radius)).Role(ui.RoleMeter)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: -t.Space(1)}, 0)
 	return root.Children(func() {
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -46,9 +45,9 @@ func BatteryItem(level float32, o BatteryItemOptions) ui.Element {
 		ui.Textf(o.Percent, p).Style(s.FontSize(t.Rem(0.76)), s.NoShrink(true), s.MaxWidth(t.Space(20)), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 		cell := ui.Box().Style(s.Width(t.Space(7)), s.Height(t.Space(3.5))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		fill := cell.AnimateTo("fill", level, ui.Smooth)
+		fill := ui.AnimateTo(func() float32 { return level }, ui.Smooth).Get()
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		paint := cell.AnimateColor("ink", ink, ui.Snappy)
+		paint := ui.AnimateColorTo(func() style.Color { return ink }, ui.Snappy).Get()
 		cell.Draw(func(pt *ui.Painter, r ui.Rect) {
 			body := ui.Rect{X: r.X, Y: r.Y, W: r.W - t.Space(0.75), H: r.H}
 			pt.Fill(body, s.Palette.TextMuted.Alpha(0.5), t.Space(0.75))
@@ -58,7 +57,6 @@ func BatteryItem(level float32, o BatteryItemOptions) ui.Element {
 		})
 		cell.Children(func() {
 			if o.Charging {
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(glyph("zap", t.Space(2.5)).Style(s.TextColor(s.Palette.Text)), s.Transform{Scale: 0.5}, 0)
 			}
 		})

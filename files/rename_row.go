@@ -29,7 +29,8 @@ func RenameRow(name *string) ui.Element {
 		Border))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	last := ui.NewSignal[string](*name)
-	saved := ui.Local(root, "saved", func() time.Time { return time.Time{} })
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	saved := ui.NewSignal(time.Time{})
 	glow := c.Now().Sub(*saved) < flash
 	if glow {
 		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn

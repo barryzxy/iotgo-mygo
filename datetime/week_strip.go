@@ -32,6 +32,7 @@ func WeekStrip(label string, day *time.Time) ui.Element {
 		ui.RadioGroup(func() {
 			for i := range 7 {
 				d := start.AddDate(0, 0, i)
+				// TODO(mygo 1.0): ui.RadioBase takes a signal in 1.0, not a pointer: keep sel in a *ui.Signal and pass it
 				b := kit.Press(ui.RadioBase(&sel, i).Label(i18n.FormatDate(loc, d, i18n.DateOptions{Skeleton: "yMMMEd"})).
 					Style(s.Radius(t.Radius))).Key(i)
 				bg, fg := s.Palette.Accent.Alpha(0), s.Palette.Text

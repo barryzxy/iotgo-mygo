@@ -38,8 +38,8 @@ func FilterBuilder(label string, fields, ops []string, rs *[]Rule, o FilterBuild
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	ids := ui.Local(root, "ids", func() []int { return nil })
-	next := ui.Local(root, "next", func() int { return 0 })
+	ids := ui.NewSignal(nil)
+	next := ui.NewSignal(0)
 	if len(*ids) != len(*rs) {
 		*ids = nil
 		for range *rs {
@@ -55,6 +55,7 @@ func FilterBuilder(label string, fields, ops []string, rs *[]Rule, o FilterBuild
 		drop := -1
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i := range *rs {
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			ui.Column().Style(s.Width(s.Fill)).Transition(moves).Children(func() {
 				edited, remove := ruleRow(fields, ops, &(*rs)[i], i+1, say)
 				if edited {

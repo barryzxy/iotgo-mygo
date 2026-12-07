@@ -32,7 +32,6 @@ func CaptionedImage(img *ui.Bitmap, caption string, o CaptionedImageOptions) ui.
 		// TODO(mygo 1.0): .AspectRatio(o.Ratio) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.AspectRatio(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		frame := ui.Box().Style(s.Width(s.Fill), s.AspectRatio(o.Ratio), s.Overflow(s.Clip), s.Radius(t.Radius*1.5), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		frame.Children(func() {
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(ui.Image(img).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)), s.Transform{Scale: 1.06}, 0)
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -42,7 +41,6 @@ func CaptionedImage(img *ui.Bitmap, caption string, o CaptionedImageOptions) ui.
 			ui.Box().Style(s.Width(t.Space(0.5)), s.Height(t.Space(4)), s.NoShrink(true), s.Radius(999), s.Background(s.Palette.Accent))
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Arrive(kit.Muted(caption).Style(s.FontSize(t.Rem(0.8)), s.LineHeight(1.5), s.Width(s.Fill), s.Wrap(true)), s.Transform{Y: t.Space(1)}, 150)
 				if o.Credit != "" {

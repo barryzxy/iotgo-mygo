@@ -18,6 +18,7 @@ func Slope(label string, names []string, from, to Series, at *int, o SlopeOption
 	c := ui.Current()
 	vals, cols := table("Slope", label, names, []Series{from, to})
 	chosen("Slope", label, at, len(names))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	t := c.Theme()
 	lo, hi := mc.Extent(append(slices.Clone(vals[0]), vals[1]...)...)
@@ -32,14 +33,14 @@ func Slope(label string, names []string, from, to Series, at *int, o SlopeOption
 	root := ui.Column().Style(style.Width(style.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: bottom}, o.Height, func(area ui.Element) {
-			g := grow(area)
+			g := grow()
 			aims := [2][]float32{}
 			for s := range aims {
 				for _, v := range vals[s] {
 					aims[s] = append(aims[s], y.At(v))
 				}
 			}
-			a, b := eased(area, "a", aims[0]), eased(area, "b", aims[1])
+			a, b := eased("a", aims[0]), eased("b", aims[1])
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
 				for _, x := range xs {
@@ -64,14 +65,13 @@ func Slope(label string, names []string, from, to Series, at *int, o SlopeOption
 			for i, n := range names {
 				tip := fmt.Sprintf("%s: %s %s, %s %s", n, cols[0], f(vals[0][i]), cols[1], f(vals[1][i]))
 				for s := range 2 {
-					dot(root, at, i, xs[s], aims[s][i], t.Space(3), tone(t, 0), tip, "Slope").Key(fmt.Sprint(s, ".", i))
+					dot(root, picked, i, xs[s], aims[s][i], t.Space(3), tone(t, 0), tip, "Slope").Key(fmt.Sprint(s, ".", i))
 				}
-				c.Key(fmt.Sprint("name.", i))
 				mc.Anchor(xs[1], aims[1][i], style.Start, style.Center, func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Margin(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(n).Style(style.NoWrap(true), style.FontSize(t.Rem(0.75)), style.Margin(0, 0, 0, t.Space(2.5))).Style(ui.LiveOpacity(g))
-				}).Transition(spring)
+				})
 			}
 		})
 	})

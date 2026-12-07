@@ -53,7 +53,6 @@ func Waitlist(position int, o WaitlistOptions) ui.Element {
 			shown := min(ahead, 9)
 			for i := range shown {
 				dot := ui.Box().Style(s.Width(t.Space(5)), s.Height(t.Space(5))).Style(s.Radius(999), s.Background(s.Palette.TextMuted.Alpha(0.25))).Key(i)
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(dot, s.Transform{Scale: 0.4}, time.Duration(i)*30*time.Millisecond)
 			}
 			ui.Box().Style(s.Width(t.Space(7)), s.Height(t.Space(7))).Style(s.Radius(999), s.Background(s.Palette.Accent), s.BorderWidth(t.Space(0.75)), s.BorderColor(s.Palette.Accent.Alpha(0.3))).Key("you")

@@ -23,7 +23,6 @@ func DeletedMessage(o DeletedMessageOptions) ui.Element {
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius*2), s.TextColor(s.Palette.
 		TextMuted)).Role(ui.RoleStatus).Label(o.Text)
 	root.Draw(kit.Inside(t.Radius*2, func(p *ui.Painter, r ui.Rect) { p.StrokeDashed(r, s.Palette.Border, t.Radius*2, 1) }))
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{}, 0)
 	return root.Children(func() {
 		ui.Icon(icon.Must("ban")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))

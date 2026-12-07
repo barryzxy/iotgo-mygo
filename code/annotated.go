@@ -34,7 +34,6 @@ func Annotated(lang, code string, notes []Note) ui.Element {
 	}
 	t := c.Theme()
 	root := ui.Column().Style(s.Width(s.Fill), s.Overflow(s.Clip), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Role(ui.RoleGroup).Label(lang)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{}, 0)
 	return root.Children(func() {
 		codeBody(lang, code, true, func(i int, row ui.Element) {
@@ -51,7 +50,6 @@ func Annotated(lang, code string, notes []Note) ui.Element {
 			if m == 0 {
 				return
 			}
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(margin, s.Transform{X: t.Space(2)}, time.Duration(m)*80*time.Millisecond).Role(ui.RoleGroup).Label(notes[m-1].Text)
 			margin.Children(func() {
 				ui.Box().Style(s.Width(t.Space(5)), s.Height(t.Space(5))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText)).Children(func() {

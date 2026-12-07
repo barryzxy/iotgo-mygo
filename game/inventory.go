@@ -49,7 +49,7 @@ func Inventory(slots *[]Item, o InventoryOptions) ui.Element {
 	t := c.Theme()
 	root := card().Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	id := ui.Local(root, "id", func() *int { return new(int) })
+	id := ui.NewSignal(new(int))
 	from, to := -1, -1
 	root.Children(func() {
 		kit.CardHead("backpack", o.Title, func() { kit.Chip(fmt.Sprintf(o.Used, used, len(*slots)), s.Palette.Accent) })

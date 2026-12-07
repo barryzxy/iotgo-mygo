@@ -28,7 +28,6 @@ func Collage(label string, images []*ui.Bitmap, o CollageOptions) ui.Element {
 	root := ui.Row().Style(s.Width(s.Fill), s.Height(o.Height), s.Gap(o.Gap)).Label(label)
 	tile := func(i int) ui.Element {
 		e := ui.Box().Style(s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface)).Children(func() { ui.Image(images[i]).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)) })
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		return kit.Arrive(e, s.Transform{Scale: 0.96}, time.Duration(i)*50*time.Millisecond)
 	}
 	return root.Children(func() {

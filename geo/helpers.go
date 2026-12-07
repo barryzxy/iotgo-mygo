@@ -30,6 +30,20 @@ func unit(v bool) float32 {
 	return 0
 }
 
+// hover wires an element's pointer to a signal. 1.0 leaves no Hovered() to ask
+// each frame, and where the wash eases in rather than snapping (a color animated
+// with ui.AnimateColorTo) the state has to be a value the animation can read.
+func hover(e ui.Element) *ui.Signal[bool] {
+	h := ui.NewSignal(false)
+	e.OnHover(h.Set)
+	return h
+}
+
+// listState is what a filter list depends on: the query and the pick. Keeping the
+// two in one comparable key means the rows are remade when either moves and left
+// alone when something else in the view reads them.
+type listState struct{ q, ch string }
+
 // glyph is a Lucide icon size DIP square.
 func glyph(name string, size float32) ui.Element {
 	return ui.Icon(icon.Must(name)).Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true))
@@ -40,7 +54,6 @@ func card() ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	// TODO(mygo 1.0): .Shadow(style.Palette.Text.Alpha(0.06)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Shadow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius*1.5), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Shadow(style.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: style.Palette.
 		Text.Alpha(0.06)})), style.Transform{Y: t.Space(2)}, 0)
 }
@@ -240,7 +253,9 @@ func fit(pts []Point, r ui.Rect) (Point, float64) {
 // number groups n's digits for the locale.
 func number(n any) string {
 	c := ui.Current()
-	return i18n.FormatNumber(c.Region().FormatLocale(c.Locale()), n, i18n.NumberOptions{Integer: true})
+	// Region is a Reader in 1.0: the locale is read once here rather than followed,
+	// which is what a formatted number wants.
+	return i18n.FormatNumber(c.Region().Peek().FormatLocale(c.Locale()), n, i18n.NumberOptions{Integer: true})
 }
 
 // star is a filled five-point star inside r.

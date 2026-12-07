@@ -43,7 +43,7 @@ func TurnTimer(player string, deadline time.Time, total time.Duration, o TurnTim
 	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(style.Direction(style.Horizontal), style.Gap(t.Space(4)), style.Align(style.Center), style.Padding(t.Space(4))).Role(ui.RoleStatus).Label(fmt.Sprintf(o.Turn, player))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	warned := ui.Local(root, "warned", func() time.Time { return time.Time{} })
+	warned := ui.NewSignal(time.Time{})
 	// TODO(mygo 1.0): .Equal is not in 1.0: see docs/ui/migration.md
 	if warn && !warned.Equal(deadline) {
 		*warned = deadline
@@ -85,7 +85,6 @@ func TurnTimer(player string, deadline time.Time, total time.Duration, o TurnTim
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(left == 0)
 			if left == 0 {
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(kit.Chip(o.Over, style.Palette.Danger), style.Transform{Scale: 0.7}, 0)
 			} else {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -38,7 +38,7 @@ func GridView(label string, tiles []Tile, chosen *int, o GridViewOptions) ui.Ele
 	root := ui.Column().Style(s.Width(s.Fill), s.Height(height(o.Height)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): ui.GridState is gone: GridView takes items, a key and a cell function; a grid of elements is a Box with s.Columns(…)
-	grid := ui.Local(root, "grid", func() ui.GridState { return ui.GridState{} })
+	grid := ui.NewSignal(ui.GridState{})
 	grid.Selected = chosen
 	grid.Label = func(i int) string { return tiles[i].Label }
 	root.Children(func() {
@@ -49,7 +49,7 @@ func GridView(label string, tiles []Tile, chosen *int, o GridViewOptions) ui.Ele
 				// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				badge := ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.12)))
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				k := 1 + 0.12*badge.AnimateTo("pop", unit(i == *chosen), ui.Bouncy)
+				k := 1 + 0.12*ui.AnimateTo(func() float32 { return unit(i == *chosen) }, ui.Bouncy).Get()
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 				badge.Style(s.ScaleX(k), s.ScaleY(k)).Children(func() {
 					ui.Icon(icon.Must(tiles[i].Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.Accent))

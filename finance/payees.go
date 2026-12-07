@@ -38,7 +38,6 @@ func Payees(payees []Payee, query *string, selected *int, o PayeesOptions) ui.El
 	def(&o.Empty, "No payees match")
 	t := c.Theme()
 	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
 		kit.CardHead("users", o.Title, func() { kit.Chip(strconv.Itoa(len(payees)), s.Palette.TextMuted) })

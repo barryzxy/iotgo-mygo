@@ -29,6 +29,7 @@ func HoldToRecord(label string, recording *bool, onCancel func(), o HoldToRecord
 	root := ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center)).Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	held := ui.NewSignal[bool](false)
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	slid := ui.Local(root, "slid", func() float32 { return 0 })
 	cancelled := ui.NewSignal[bool](false)
 	var btn ui.Element
@@ -44,7 +45,6 @@ func HoldToRecord(label string, recording *bool, onCancel func(), o HoldToRecord
 		if *recording {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			hint := kit.Muted(o.CancelHint).Style(s.FontSize(t.Rem(0.8)))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(hint, s.Transform{}, 0)
 		}
 	})

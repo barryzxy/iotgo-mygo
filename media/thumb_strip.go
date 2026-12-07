@@ -76,6 +76,7 @@ func ThumbStrip(label string, images []*ui.Bitmap, at *int, o ThumbStripOptions)
 				Style(ui.LiveOpacity(b.AnimateTo("lit", min(1, 0.55+0.3*unit(b.Hovered())+0.45*unit(i == shown)), ui.Snappy)))
 		}
 		main.Children(func() {
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			ui.Image(images[shown]).Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.Height(s.Fill)).Label(fmt.Sprintf(o.Item, shown+1)).
 				Transition(fade).Key(shown)
 		})

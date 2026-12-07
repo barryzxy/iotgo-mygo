@@ -35,9 +35,10 @@ func Combo(count int, o ComboOptions) ui.Element {
 	root := card().Style(style.Direction(style.Horizontal), style.Gap(t.Space(4)), style.Align(style.Center), style.Padding(t.Space(4))).Role(ui.RoleStatus).Label(o.Label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	last := ui.NewSignal[int](count)
-	best := ui.Local(root, "best", func() int { return count })
-	bump := ui.Local(root, "bump", func() time.Time { return time.Time{} })
-	lost := ui.Local(root, "lost", func() time.Time { return time.Time{} })
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	best := ui.NewSignal(count)
+	bump := ui.NewSignal(time.Time{})
+	lost := ui.NewSignal(time.Time{})
 	now := c.Now()
 	if count > last.Peek() {
 		*bump = now

@@ -45,7 +45,6 @@ func ColumnBrowser(label string, columns [][]string, selected *[]int) ui.Element
 				}
 				col := ui.ScrollView().Style(style.Width(t.Space(42)), style.Height(style.Fill), style.NoShrink(true), style.Padding(t.Space(1)), style.BorderColor(style.Palette.Border), style.BorderWidth(0, 1, 0, 0)).
 					FocusGroup(ui.Vertical).Role(ui.RoleList).Key(fmt.Sprintf("%q", path))
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(col, style.Transform{X: t.Space(4)}, 0).Children(func() {
 					for j, name := range column {
 						c.Key(name)

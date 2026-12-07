@@ -16,12 +16,13 @@ type look struct {
 	smooth, fill, stack, center bool
 	h                           float32
 	format, comp                string
-	// off hides series by index; hidden ones fade out.
-	off []bool
+	// off hides series by index; hidden ones fade out. It rides a bools
+	// bridge so a toggle wakes the fade bindings without a rebuild.
+	off *ui.Signal[[]bool]
 	// also are values the axis must hold.
 	also []float64
 	// over adds marks over the plot.
-	over func(area ui.Element, y mc.Linear, xs []float32, aims [][]float32, hover int)
+	over func(area ui.Element, y mc.Linear, xs []float32, aims [][]float32, hover *ui.Signal[int])
 }
 
 // lines draws series over labels as lines or areas.
@@ -35,11 +36,12 @@ func lines(label string, labels []string, series []Series, at *int, l look) ui.E
 			}
 		}
 	}
-	if l.off != nil && len(l.off) != len(series) {
+	if l.off != nil && len(l.off.Peek()) != len(series) {
 		panic(fmt.Sprintf("chart: %s %q needs a shown flag per series", l.comp, label))
 	}
 	finite(l.comp, label, l.also...)
 	chosen(l.comp, label, at, len(labels))
+	picked := sel(at)
 	def(&l.format, "%g")
 	t := c.Theme()
 	how := mc.StackStandard
@@ -79,15 +81,16 @@ func lines(label string, labels []string, series []Series, at *int, l look) ui.E
 	}
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	hover := ui.Local(root, "hover", func() int { return -1 })
+	// The hover is the component's own signal: mc.Select moves it, follow
+	// reads it, and the view builds once around them.
+	hover := ui.NewSignal(-1)
 	root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks()}, l.h, func(area ui.Element) {
-			g := grow(area)
+			g := grow()
 			aims := make([][]float32, len(vals))
 			tops := make([][]float32, len(vals))
 			bots := make([][]float32, len(vals))
-			shown := make([]float32, len(vals))
+			shown := make([]*ui.Animated, len(vals))
 			for s := range vals {
 				top, bot := vals[s], make([]float64, len(labels))
 				if l.stack {
@@ -101,16 +104,25 @@ func lines(label string, labels []string, series []Series, at *int, l look) ui.E
 					aims[s] = append(aims[s], y.At(top[i]))
 					floor = append(floor, y.At(bot[i]))
 				}
-				tops[s], bots[s] = eased(area, fmt.Sprint("hi", s), aims[s]), eased(area, fmt.Sprint("lo", s), floor)
-				shown[s] = 1
+				tops[s], bots[s] = eased(fmt.Sprint("hi", s), aims[s]), eased(fmt.Sprint("lo", s), floor)
+				// A hidden series fades by the animated handle, read at paint;
+				// the bools signal wakes it when the legend toggles.
+				off := s
 				if l.off != nil {
-					shown[s] = area.AnimateTo(fmt.Sprintf("off.%d", s), 1-unit(l.off[s]), ui.Snappy)
+					shown[off] = ui.AnimateTo(func() float32 {
+						if l.off.Get()[off] {
+							return 0
+						}
+						return 1
+					}, ui.Snappy)
+				} else {
+					shown[off] = ui.NewAnimated(1, ui.Snappy)
 				}
 			}
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				grid(t, ticks)(p, r)
 				for s := len(vals) - 1; s >= 0; s-- {
-					ink := tone(t, s).Alpha(shown[s])
+					ink := tone(t, s).Alpha(shown[s].Get())
 					if l.fill {
 						p.FillPath(mc.Area(r, xs, bots[s], tops[s], l.curve), ink.Alpha(0.2*g))
 					}
@@ -122,20 +134,21 @@ func lines(label string, labels []string, series []Series, at *int, l look) ui.E
 					p.StrokePath(path.Trim(0, g), 2, ink)
 				}
 			}))
-			if i := *at; i >= 0 {
-				for s := range vals {
-					if l.off != nil && l.off[s] {
-						continue
+			// The chosen point follows the choice: as the view runs once, it is
+			// drawn by a dynamic that reads picked and the hides.
+			ui.Dynamic(func() {
+				if i := picked.Get(); i >= 0 {
+					for s := range vals {
+						if l.off != nil && l.off.Get()[s] {
+							continue
+						}
+						mc.Point(xs[i], aims[s][i], t.Space(3), t.Space(3)).Style(style.Radius(999), style.Background(style.Palette.Background), style.BorderWidth(2), style.BorderColor(tone(t, s))).Key(s)
 					}
-					// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-					c.Key(s)
-					mc.Point(xs[i], aims[s][i], t.Space(3), t.Space(3)).Radius(999).Background(style.Palette.Background).
-						Border(2, tone(t, s)).Transition(spring)
 				}
-			}
-			follow(root, area, at, hover, xs, 1, describe, l.comp)
+			})
+			follow(root, area, picked, hover, xs, 1, describe, l.comp)
 			if l.over != nil {
-				l.over(area, y, xs, aims, *hover)
+				l.over(area, y, xs, aims, hover)
 			}
 		})
 		if len(series) > 1 && l.off == nil {

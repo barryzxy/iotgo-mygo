@@ -25,7 +25,6 @@ func DateTimePicker(label string, at *time.Time, o DateTimePickerOptions) ui.Ele
 	def(&o.Time, "Time")
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	root := kit.Arrive(ui.Column().Style(s.AlignSelf(s.Start), s.Gap(t.Space(1))), s.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))

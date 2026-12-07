@@ -29,12 +29,11 @@ func Ticker(symbol string, price, change float64, currency string, o TickerOptio
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3))).Role(ui.RoleGroup).Label(symbol)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	previous := ui.Local(root, "price", func() float64 { return price })
-	until := ui.Local(root, "until", func() time.Time { return time.Time{} })
-	up := ui.Local(root, "up", func() bool { return true })
+	previous := ui.NewSignal(price)
+	until := ui.NewSignal(time.Time{})
+	up := ui.NewSignal(true)
 	if price != *previous {
 		*up = price > *previous
 		*previous = price

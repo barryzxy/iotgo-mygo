@@ -44,7 +44,6 @@ func DiffList(label string, items []DiffItem, o DiffListOptions) ui.Element {
 	return root.Children(func() {
 		for i, it := range items {
 			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(theme.InsetRow.Pad()), s.Background(ink[it.Change].Alpha(0.1*unit(it.Change != ChangeSame)))).Key(i)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(row, s.Transform{X: t.Space(-2)}, time.Duration(i)*30*time.Millisecond).Children(func() {
 				// TODO(mygo 1.0): .TextColor(ink[it.Change]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Width(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -53,7 +52,7 @@ func DiffList(label string, items []DiffItem, o DiffListOptions) ui.Element {
 				if it.Change == ChangeRemoved {
 					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
-					text.Strikethrough().Style(s.TextColor(s.Palette.TextMuted))
+					text.Style(style.Strikethrough(true)).Style(s.TextColor(s.Palette.TextMuted))
 				}
 			})
 		}

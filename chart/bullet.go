@@ -40,19 +40,17 @@ func Bullet(label string, value, target float64, o BulletOptions) ui.Element {
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Bottom: x.Ticks(4)}, t.Space(14), func(area ui.Element) {
-			g := float64(grow(area))
+			g := float64(grow())
 			lo := 0.0
 			for i, b := range o.Bands {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(fmt.Sprint("band", i))
-				mc.Rect(x.Span(lo, b), mc.Span{Lo: 0, Hi: 1}).Background(s.Palette.TextMuted.Alpha(0.08 + 0.08*float32(len(o.Bands)-i)))
+				mc.Rect(x.Span(lo, b), mc.Span{Lo: 0, Hi: 1}).Style(s.Background(s.Palette.TextMuted.Alpha(0.08 + 0.08*float32(len(o.Bands)-i))))
 				lo = b
 			}
 			tip := fmt.Sprintf("%s: "+o.Format+", %s "+o.Format, label, value, o.Target, target)
-			mc.Rect(x.Span(0, value*g), mc.Span{Lo: 0.3, Hi: 0.7}).Radius(t.Radius / 2).Background(s.Palette.Accent).
-				Label(tip).Tooltip(tip).Transition(spring).Key("bar")
-			c.Key("target")
-			mc.Rect(x.Span(target, target), mc.Span{Lo: 0.15, Hi: 0.85}).MinWidth(3).Background(s.Palette.Text).Transition(spring)
+			mc.Rect(x.Span(0, value*g), mc.Span{Lo: 0.3, Hi: 0.7}).Style(s.Radius(t.Radius/2), s.Background(s.Palette.Accent), spring).
+				Label(tip).Tooltip(tip).Key("bar")
+			mc.Rect(x.Span(target, target), mc.Span{Lo: 0.15, Hi: 0.85}).Style(s.MinWidth(3), s.Background(s.Palette.Text), spring)
 		})
 	})
 }

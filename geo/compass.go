@@ -15,38 +15,49 @@ type CompassOptions struct {
 	Points         [8]string
 }
 
-// Compass is a dial; its needle turns the short way.
-func Compass(heading float64, o CompassOptions) ui.Element {
+// Compass is a dial; its needle turns the short way. The heading is any
+// ui.FloatValue, so a literal, a getter, a signal or an async all drive it and
+// the needle follows a changing one.
+func Compass[V ui.FloatValue](heading V, o CompassOptions) ui.Element {
 	c := ui.Current()
 	def(&o.Label, "Heading")
 	def(&o.Degrees, "%d°")
 	for i, d := range [8]string{"N", "NE", "E", "SE", "S", "SW", "W", "NW"} {
 		def(&o.Points[i], d)
 	}
-	if math.IsNaN(heading) || math.IsInf(heading, 0) {
-		panic(fmt.Sprintf("geo: Compass %q needs a finite heading, got %v", o.Label, heading))
+	read := kit.ReadNum(heading)
+	if h := read(); math.IsNaN(h) || math.IsInf(h, 0) {
+		panic(fmt.Sprintf("geo: Compass %q needs a finite heading, got %v", o.Label, h))
 	}
-	h := math.Mod(math.Mod(heading, 360)+360, 360)
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.NoShrink(true), s.Gap(t.Space(2)), s.Align(s.Center)).Role(ui.RoleGroup).Label(o.Label)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Scale: 0.92}, 0)
-	// shown is unwrapped, so 350 to 10 turns 20 degrees.
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	shown := ui.Local(root, "shown", func() float64 { return h })
-	d := math.Mod(h-*shown, 360)
-	if d > 180 {
-		d -= 360
-	} else if d < -180 {
-		d += 360
-	}
-	*shown += d
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	angle := root.AnimateTo("needle", float32(*shown), ui.Smooth)
+	//// shown is unwrapped, so 350 to 10 turns 20 degrees: it has to
+	//// outlive a single run of the view, which in 1.0 happens once, so
+	//// it rides on Watch's closure rather than on a Local store.
+	var shown float64
+	needle := ui.NewAnimated(0, ui.Smooth)
+	ui.Watch(read, func(h, _ float64) {
+		// A heading that goes bad after the mount holds the last needle instead of
+		// poisoning the frame: a panic here would take the window down mid-motion.
+		if math.IsNaN(h) || math.IsInf(h, 0) {
+			return
+		}
+		d := math.Mod(norm(h)-shown, 360)
+		if d > 180 {
+			d -= 360
+		} else if d < -180 {
+			d += 360
+		}
+		shown += d
+		needle.Set(float32(shown))
+	})
 	size := t.Space(40)
 	return root.Children(func() {
 		dial := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true), s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.08)}))
+		// A Draw does not track signals, so the turning needle asks for its own
+		// frames until it rests and paints whatever angle it has reached.
+		ui.Watch(needle.Get, func(_, _ float32) { dial.Repaint() })
 		dial.Draw(func(p *ui.Painter, r ui.Rect) {
 			cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/2
 			for i := range 36 {
@@ -60,12 +71,12 @@ func Compass(heading float64, o CompassOptions) ui.Element {
 					LineTo(cx+(rad-t.Space(0.5))*float32(math.Sin(a)), cy-(rad-t.Space(0.5))*float32(math.Cos(a)))
 				p.StrokePath(&tick, 1, s.Palette.TextMuted.Alpha(0.5))
 			}
-			a := float64(angle) * math.Pi / 180
+			a := float64(needle.Peek()) * math.Pi / 180
 			sin, cos := float32(math.Sin(a)), float32(math.Cos(a))
 			at := func(along, across float32) (float32, float32) {
 				return cx + along*sin + across*cos, cy - along*cos + across*sin
 			}
-			needle := func(tip float32, ink s.Color) {
+			blade := func(tip float32, ink s.Color) {
 				var half ui.Path
 				x0, y0 := at(tip, 0)
 				x1, y1 := at(0, t.Space(2))
@@ -73,8 +84,8 @@ func Compass(heading float64, o CompassOptions) ui.Element {
 				half.MoveTo(x0, y0).LineTo(x1, y1).LineTo(x2, y2).Close()
 				p.FillPath(&half, ink)
 			}
-			needle(rad*0.62, s.Palette.Danger)
-			needle(-rad*0.62, s.Palette.TextMuted.Alpha(0.6))
+			blade(rad*0.62, s.Palette.Danger)
+			blade(-rad*0.62, s.Palette.TextMuted.Alpha(0.6))
 			var hub ui.Path
 			p.FillPath(hub.Circle(cx, cy, t.Space(1.5)), s.Palette.Text)
 		})
@@ -85,23 +96,24 @@ func Compass(heading float64, o CompassOptions) ui.Element {
 				if i == 0 {
 					ink = s.Palette.Danger
 				}
-				// TODO(mygo 1.0): .Left(size*xy[0] - w/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Top(size*xy[1] - w/2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Position(s.Absolute), s.Left(size*xy[0]-w/2), s.Top(size*xy[1]-w/2), s.Align(s.Center), s.Justify(s.Center)).Style(s.Width(w), s.Height(w)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Points[i*2]).Style(s.FontSize(t.Rem(0.74)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true), s.SingleLine(true))
 				})
 			}
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(1.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Numeric(fmt.Sprintf(o.Degrees, int(math.Round(h))%360)).Style(s.FontSize(t.Rem(1.3)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(30)), s.SingleLine(true))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .MaxWidth(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Text(o.Points[int(math.Round(h/45))%8]).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Danger), s.NoShrink(true), s.MaxWidth(t.Space(16)), s.SingleLine(true)).
+			// Both readings follow the heading: the digits roll, the letter swaps.
+			kit.Numeric(func() string {
+				return fmt.Sprintf(o.Degrees, int(math.Round(norm(read())))%360)
+			}).Style(s.FontSize(t.Rem(1.3)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(30)), s.SingleLine(true))
+			ui.Text(func() string { return o.Points[int(math.Round(norm(read())/45))%8] }).
+				Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Danger), s.NoShrink(true), s.MaxWidth(t.Space(16)), s.SingleLine(true)).
 				ContentTransition(ui.ContentTransition{})
 		})
 	})
+}
+
+// norm folds a heading into [0, 360) so the readout and the points agree.
+func norm(h float64) float64 {
+	return math.Mod(math.Mod(h, 360)+360, 360)
 }

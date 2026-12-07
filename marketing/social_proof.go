@@ -46,7 +46,6 @@ func SocialProof(faces []Face, count int, o SocialProofOptions) ui.Element {
 					// TODO(mygo 1.0): .MarginStart is an attribute now: put s.MarginStart(…) in the element's Style, given a signal or a function of the state
 					a.Style(s.MarginStart(-t.Space(2.5)))
 				}
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(a, s.Transform{Scale: 0.5}, time.Duration(i)*70*time.Millisecond)
 			}
 		})

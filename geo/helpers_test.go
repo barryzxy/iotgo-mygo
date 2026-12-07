@@ -12,8 +12,16 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func padded(view func(c *ui.Context)) func(c *ui.Context) {
-	return func() { ui.Column().Style(style.Padding(10), style.Gap(8)).Children(func() { view() }) }
+func pt(x, y float32) ui.Point { return ui.Point{X: x, Y: y} }
+
+func pressXY(tt *ui.Tester, x, y float32) { tt.Press(pt(x, y), 0) }
+
+func moveXY(tt *ui.Tester, x, y float32) { tt.MoveTo(pt(x, y)) }
+
+func releaseXY(tt *ui.Tester, x, y float32) { tt.Release(pt(x, y)) }
+
+func padded(view func()) func() {
+	return func() { ui.Column().Style(style.Padding(10), style.Gap(8)).Children(view) }
 }
 
 func settles(t *testing.T, tt *ui.Tester) {
@@ -59,7 +67,7 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 
 func exact(tt *ui.Tester, s string) bool { return slices.Contains(tt.Texts(), s) }
 
-func panics(t *testing.T, want string, view func(c *ui.Context)) {
+func panics(t *testing.T, want string, view func()) {
 	t.Helper()
 	defer func() {
 		if r := recover(); r == nil || !strings.Contains(fmt.Sprint(r), want) {
@@ -83,15 +91,15 @@ func swapUnderPress(t *testing.T, tt *ui.Tester, name string, reorder func()) {
 	t.Helper()
 	r := rectOf(t, tt, name)
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	pressXY(tt, x, y)
 	reorder()
 	tt.Frame()
-	tt.Release(x, y)
+	releaseXY(tt, x, y)
 	tt.Frame()
 }
 
-func within(w float32, view func(c *ui.Context)) func(c *ui.Context) {
-	return func() { ui.Column().Style(style.Width(w)).Children(func() { view() }) }
+func within(w float32, view func()) func() {
+	return func() { ui.Column().Style(style.Width(w)).Children(view) }
 }
 
 // inside fails when r leaves left..right.

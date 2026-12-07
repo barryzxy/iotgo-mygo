@@ -47,7 +47,7 @@ func DigitalClock(o DigitalClockOptions) ui.Element {
 		colon := ui.Text(":")
 		// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		colon.Style(ui.LiveOpacity(colon.AnimateTo("blink", lit, ui.Smooth)))
+		colon.Style(ui.LiveOpacity(ui.AnimateTo(func() float32 { return lit }, ui.Smooth).Get()))
 		kit.Numeric(fmt.Sprintf("%02d", now.Minute()))
 		if o.Seconds {
 			ui.Text(":")

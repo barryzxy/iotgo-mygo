@@ -93,6 +93,7 @@ func ImageFilters(label string, image *ui.Bitmap, filter *Filter, o ImageFilters
 			b.Checked(Filter(f) == shown).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get))
 		}
 		main.Children(func() {
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			look(image, shown).Style(s.ColumnStart(1), s.RowStart(1)).Transition(fade).Key(int(shown))
 		})
 	})

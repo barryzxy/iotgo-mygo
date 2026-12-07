@@ -24,7 +24,7 @@ func Hearts(lives, most int, o HeartsOptions) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Wrap(true), s.Gap(t.Space(1)), s.Align(s.Center)).Role(ui.RoleMeter).Label(fmt.Sprintf(o.Label, lives, most))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	born := ui.Local(root, "born", func() time.Time { return c.Now() })
+	born := ui.NewSignal(c.Now())
 	// Hearts built in the first instant appear still.
 	settled := c.Now().Sub(*born) > 50*time.Millisecond
 	if !settled {
@@ -37,7 +37,6 @@ func Hearts(lives, most int, o HeartsOptions) ui.Element {
 			h := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true)).Key([2]int{i, int(unit(alive))})
 			if alive {
 				if settled {
-					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 					kit.Arrive(h, s.Transform{Scale: 0.3}, 0)
 				}
 				h.Draw(func(p *ui.Painter, r ui.Rect) {

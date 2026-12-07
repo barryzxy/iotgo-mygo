@@ -58,7 +58,6 @@ func RateLimit(used, limit int64, reset time.Time, o RateLimitOptions) ui.Elemen
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(used >= limit)
 			if used >= limit {
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(kit.Chip(o.Limited, s.Palette.Danger), s.Transform{Scale: 0.8}, 0)
 			} else {
 				kit.Chip(fmt.Sprintf(o.Left, number(limit-used)), ink)

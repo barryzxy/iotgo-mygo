@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -28,8 +29,8 @@ func halves() *ui.Bitmap {
 
 func TestImageView(t *testing.T) {
 	var img *ui.Bitmap
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(10).Children(func() { ImageView(c, "Shot", img, ImageViewOptions{}) })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(10)).Children(func() { ImageView("Shot", img, ImageViewOptions{}) })
 	}, 400, 400)
 	tt.Frame()
 	r := find(t, tt, "Shot")
@@ -46,15 +47,15 @@ func TestImageView(t *testing.T) {
 	if !at(tt, r.X+r.W/2, r.Y+r.H/2, redInk) {
 		t.Error("image not shown")
 	}
-	panics(t, "no label", func() { render(func(c *ui.Context) { ImageView(c, "", red, ImageViewOptions{}) }) })
-	panics(t, "negative ratio", func() { render(func(c *ui.Context) { ImageView(c, "x", red, ImageViewOptions{Ratio: -1}) }) })
-	panics(t, "bad fit", func() { render(func(c *ui.Context) { ImageView(c, "x", red, ImageViewOptions{Fit: 9}) }) })
+	panics(t, "no label", func() { render(func() { ImageView("", red, ImageViewOptions{}) }) })
+	panics(t, "negative ratio", func() { render(func() { ImageView("x", red, ImageViewOptions{Ratio: -1}) }) })
+	panics(t, "bad fit", func() { render(func() { ImageView("x", red, ImageViewOptions{Fit: 9}) }) })
 }
 
 func TestGallery(t *testing.T) {
 	open := -1
 	imgs := []*ui.Bitmap{red, green, blue}
-	tt := ui.NewTester(func(c *ui.Context) { Gallery(c, "Trip", imgs, &open, GalleryOptions{}) }, 600, 500)
+	tt := ui.NewTester(func() { Gallery("Trip", imgs, &open, GalleryOptions{}) }, 600, 500)
 	tt.Frame()
 	before := baseline()
 	click(t, tt, "Photo 2")
@@ -80,18 +81,18 @@ func TestGallery(t *testing.T) {
 	cues(t, before, sound.Open, sound.Swipe, sound.Close)
 	panics(t, "open out of range", func() {
 		n := 3
-		render(func(c *ui.Context) { Gallery(c, "x", imgs, &n, GalleryOptions{}) })
+		render(func() { Gallery("x", imgs, &n, GalleryOptions{}) })
 	})
 	panics(t, "nil image", func() {
 		n := -1
-		render(func(c *ui.Context) { Gallery(c, "x", []*ui.Bitmap{nil}, &n, GalleryOptions{}) })
+		render(func() { Gallery("x", []*ui.Bitmap{nil}, &n, GalleryOptions{}) })
 	})
 }
 
 func TestCarousel(t *testing.T) {
 	shown := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		Carousel(c, "Tour", 3, &shown, func(i int) { ui.Text(c, fmt.Sprint("Body ", i)) }, CarouselOptions{})
+	tt := ui.NewTester(func() {
+		Carousel("Tour", 3, &shown, func(i int) { ui.Text(fmt.Sprint("Body ", i)) }, CarouselOptions{})
 	}, 500, 400)
 	settles(t, tt, "carousel")
 	view := find(t, tt, "Tour")
@@ -133,8 +134,8 @@ func TestCarousel(t *testing.T) {
 
 func TestCarouselKeys(t *testing.T) {
 	shown := 1
-	tt := ui.NewTester(func(c *ui.Context) {
-		Carousel(c, "Tour", 3, &shown, func(i int) { ui.Text(c, fmt.Sprint("Body ", i)) }, CarouselOptions{})
+	tt := ui.NewTester(func() {
+		Carousel("Tour", 3, &shown, func(i int) { ui.Text(fmt.Sprint("Body ", i)) }, CarouselOptions{})
 	}, 500, 400)
 	tt.Frame()
 	tt.Key(0, ui.KeyTab)
@@ -147,8 +148,10 @@ func TestCarouselKeys(t *testing.T) {
 
 func TestSlideshow(t *testing.T) {
 	shown, changed := 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		if Slideshow(c, "Show", 3, &shown, func(i int) { ui.Text(c, fmt.Sprint("Frame ", i)) }, SlideshowOptions{Every: time.Second}).Changed() {
+	tt := ui.NewTester(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+		if Slideshow("Show", 3, &shown, func(i int) { ui.Text(fmt.Sprint("Frame ", i)) }, SlideshowOptions{Every: time.Second}).Changed() {
 			changed++
 		}
 	}, 500, 400)
@@ -175,8 +178,8 @@ func TestSlideshow(t *testing.T) {
 
 func TestThumbStrip(t *testing.T) {
 	shown := 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		ThumbStrip(c, "Strip", []*ui.Bitmap{red, green, blue}, &shown, ThumbStripOptions{})
+	tt := ui.NewTester(func() {
+		ThumbStrip("Strip", []*ui.Bitmap{red, green, blue}, &shown, ThumbStripOptions{})
 	}, 500, 400)
 	tt.Frame()
 	root := find(t, tt, "Strip")
@@ -201,7 +204,7 @@ func TestThumbStrip(t *testing.T) {
 func TestZoomImage(t *testing.T) {
 	z := 1.0
 	img := halves()
-	tt := ui.NewTester(func(c *ui.Context) { ZoomImage(c, "Map", img, &z, ZoomImageOptions{}) }, 500, 400)
+	tt := ui.NewTester(func() { ZoomImage("Map", img, &z, ZoomImageOptions{}) }, 500, 400)
 	tt.Frame()
 	r := find(t, tt, "Map")
 	cx, cy := r.X+r.W/2, r.Y+r.H/2
@@ -245,17 +248,17 @@ func TestZoomImage(t *testing.T) {
 		t.Error("a drag right did not pan the red half under center")
 	}
 	cues(t, before, sound.Tick)
-	panics(t, "max 1", func() { render(func(c *ui.Context) { ZoomImage(c, "x", red, &z, ZoomImageOptions{Max: 1}) }) })
+	panics(t, "max 1", func() { render(func() { ZoomImage("x", red, &z, ZoomImageOptions{Max: 1}) }) })
 	panics(t, "zoom past max", func() {
 		v := 9.0
-		render(func(c *ui.Context) { ZoomImage(c, "x", red, &v, ZoomImageOptions{}) })
+		render(func() { ZoomImage("x", red, &v, ZoomImageOptions{}) })
 	})
 }
 
 func TestCompare(t *testing.T) {
 	split := 0.5
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(10).Children(func() { Compare(c, "Edit", red, blue, &split, CompareOptions{}) })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(10)).Children(func() { Compare("Edit", red, blue, &split, CompareOptions{}) })
 	}, 420, 400)
 	settles(t, tt, "compare")
 	r := find(t, tt, "Edit")
@@ -283,15 +286,15 @@ func TestCompare(t *testing.T) {
 	cues(t, before, sound.Tick, sound.Tick)
 	panics(t, "split above 1", func() {
 		v := 2.0
-		render(func(c *ui.Context) { Compare(c, "x", red, blue, &v, CompareOptions{}) })
+		render(func() { Compare("x", red, blue, &v, CompareOptions{}) })
 	})
 }
 
 func TestCropper(t *testing.T) {
 	crop := Crop{0.2, 0.2, 0.4, 0.4}
 	sq := photo(220, 40, 40, 100, 100)
-	tt := ui.NewTester(func(c *ui.Context) {
-		ui.Column(c).Padding(10).Children(func() { Cropper(c, "Avatar", sq, &crop, CropperOptions{}) })
+	tt := ui.NewTester(func() {
+		ui.Column().Style(s.Padding(10)).Children(func() { Cropper("Avatar", sq, &crop, CropperOptions{}) })
 	}, 320, 340)
 	settles(t, tt, "cropper")
 	r := find(t, tt, "Avatar")
@@ -331,17 +334,17 @@ func TestCropper(t *testing.T) {
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick, sound.Tick)
 	panics(t, "crop below min", func() {
 		k := Crop{0, 0, 0.05, 0.5}
-		render(func(c *ui.Context) { Cropper(c, "x", sq, &k, CropperOptions{}) })
+		render(func() { Cropper("x", sq, &k, CropperOptions{}) })
 	})
 	panics(t, "crop past edge", func() {
 		k := Crop{0.8, 0, 0.5, 0.5}
-		render(func(c *ui.Context) { Cropper(c, "x", sq, &k, CropperOptions{}) })
+		render(func() { Cropper("x", sq, &k, CropperOptions{}) })
 	})
 }
 
 func TestImageFilters(t *testing.T) {
 	f := Original
-	tt := ui.NewTester(func(c *ui.Context) { ImageFilters(c, "Looks", red, &f, ImageFiltersOptions{}) }, 520, 420)
+	tt := ui.NewTester(func() { ImageFilters("Looks", red, &f, ImageFiltersOptions{}) }, 520, 420)
 	settles(t, tt, "filters")
 	r := find(t, tt, "Looks")
 	plain := tt.Image().RGBAAt(int(r.X+r.W/2), int(r.Y+60))
@@ -363,10 +366,10 @@ func TestImageFilters(t *testing.T) {
 	}
 	cues(t, before, sound.Select, sound.Select)
 	panics(t, "two names", func() {
-		render(func(c *ui.Context) { ImageFilters(c, "x", red, &f, ImageFiltersOptions{Names: []string{"a", "b"}}) })
+		render(func() { ImageFilters("x", red, &f, ImageFiltersOptions{Names: []string{"a", "b"}}) })
 	})
 	panics(t, "unknown filter", func() {
 		g := Filter(9)
-		render(func(c *ui.Context) { ImageFilters(c, "x", red, &g, ImageFiltersOptions{}) })
+		render(func() { ImageFilters("x", red, &g, ImageFiltersOptions{}) })
 	})
 }

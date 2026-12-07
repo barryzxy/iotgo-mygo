@@ -15,15 +15,15 @@ import (
 func rgba(c s.Color) color.RGBA { return color.RGBA{c.R, c.G, c.B, 255} }
 
 func padded(view func(c *ui.Context)) func(c *ui.Context) {
-	return func(c *ui.Context) { ui.Column(c).Padding(10).Children(func() { view(c) }) }
+	return func() { ui.Column().Style(s.Padding(10)).Children(func() { view() }) }
 }
 
 func TestSeekBar(t *testing.T) {
 	pos := 30 * time.Second
 	var acc s.Color
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		acc = c.Theme().Accent
-		SeekBar(c, "Seek", &pos, time.Minute, 2*time.Minute, SeekBarOptions{})
+	tt := ui.NewTester(padded(func() {
+		acc = s.Palette.Accent
+		SeekBar("Seek", &pos, time.Minute, 2*time.Minute, SeekBarOptions{})
 	}), 420, 200)
 	settles(t, tt, "seek bar")
 	r := find(t, tt, "Seek")
@@ -50,19 +50,20 @@ func TestSeekBar(t *testing.T) {
 	cues(t, before, sound.Tick, sound.Tick)
 	panics(t, "pos past total", func() {
 		p := 3 * time.Minute
-		render(func(c *ui.Context) { SeekBar(c, "x", &p, 0, time.Minute, SeekBarOptions{}) })
+		render(func() { SeekBar("x", &p, 0, time.Minute, SeekBarOptions{}) })
 	})
 	panics(t, "no total", func() {
 		p := time.Duration(0)
-		render(func(c *ui.Context) { SeekBar(c, "x", &p, 0, 0, SeekBarOptions{}) })
+		render(func() { SeekBar("x", &p, 0, 0, SeekBarOptions{}) })
 	})
 }
 
 func TestAudioPlayer(t *testing.T) {
 	clip := Clip{Notes: []float64{440, 0, 523.25}, Beat: 500 * time.Millisecond}
 	pos, playing, changed := time.Duration(0), false, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if AudioPlayer(c, "Tune", clip, &pos, &playing, AudioPlayerOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if AudioPlayer("Tune", clip, &pos, &playing, AudioPlayerOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 200)
@@ -90,21 +91,21 @@ func TestAudioPlayer(t *testing.T) {
 	cues(t, before, sound.Toggle, sound.Note, sound.Note)
 	panics(t, "bad note", func() {
 		p, on := time.Duration(0), false
-		render(func(c *ui.Context) {
-			AudioPlayer(c, "x", Clip{Notes: []float64{5}, Beat: time.Second}, &p, &on, AudioPlayerOptions{})
+		render(func() {
+			AudioPlayer("x", Clip{Notes: []float64{5}, Beat: time.Second}, &p, &on, AudioPlayerOptions{})
 		})
 	})
 	panics(t, "no beat", func() {
 		p, on := time.Duration(0), false
-		render(func(c *ui.Context) { AudioPlayer(c, "x", Clip{Notes: []float64{440}}, &p, &on, AudioPlayerOptions{}) })
+		render(func() { AudioPlayer("x", Clip{Notes: []float64{440}}, &p, &on, AudioPlayerOptions{}) })
 	})
 }
 
 func TestAudioPlayerOutsidePause(t *testing.T) {
 	clip := Clip{Notes: []float64{440, 0, 523.25, 0, 440, 0}, Beat: 500 * time.Millisecond}
 	pos, playing := time.Duration(0), false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		AudioPlayer(c, "Tune", clip, &pos, &playing, AudioPlayerOptions{})
+	tt := ui.NewTester(padded(func() {
+		AudioPlayer("Tune", clip, &pos, &playing, AudioPlayerOptions{})
 	}), 500, 200)
 	tt.Frame()
 	click(t, tt, "Play")
@@ -127,9 +128,9 @@ func TestAudioPlayerOutsidePause(t *testing.T) {
 func TestWaveform(t *testing.T) {
 	var acc s.Color
 	levels := []float64{1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		acc = c.Theme().Accent
-		Waveform(c, "Clip", levels, 0.5, WaveformOptions{})
+	tt := ui.NewTester(padded(func() {
+		acc = s.Palette.Accent
+		Waveform("Clip", levels, 0.5, WaveformOptions{})
 	}), 420, 200)
 	tt.Frame()
 	if !tt.FramePending() {
@@ -140,13 +141,13 @@ func TestWaveform(t *testing.T) {
 	if !at(tt, r.X+r.W*0.25, r.Y+r.H/2, rgba(acc)) || at(tt, r.X+r.W*0.85, r.Y+r.H/2, rgba(acc)) {
 		t.Error("played half should be accent, the rest not")
 	}
-	panics(t, "level above 1", func() { render(func(c *ui.Context) { Waveform(c, "x", []float64{2}, 0, WaveformOptions{}) }) })
-	panics(t, "played below 0", func() { render(func(c *ui.Context) { Waveform(c, "x", levels, -0.1, WaveformOptions{}) }) })
+	panics(t, "level above 1", func() { render(func() { Waveform("x", []float64{2}, 0, WaveformOptions{}) }) })
+	panics(t, "played below 0", func() { render(func() { Waveform("x", levels, -0.1, WaveformOptions{}) }) })
 }
 
 func TestSpectrum(t *testing.T) {
 	playing := true
-	tt := ui.NewTester(padded(func(c *ui.Context) { Spectrum(c, "Spec", playing, SpectrumOptions{}) }), 420, 200)
+	tt := ui.NewTester(padded(func() { Spectrum("Spec", playing, SpectrumOptions{}) }), 420, 200)
 	tt.Advance(200 * time.Millisecond)
 	a := bytes.Clone(tt.Image().Pix)
 	tt.Advance(300 * time.Millisecond)
@@ -165,8 +166,8 @@ func TestSpectrum(t *testing.T) {
 func TestPlayerControls(t *testing.T) {
 	playing, shuffle, rep := false, false, RepeatOff
 	changed, prevs, nexts := 0, 0, 0
-	tt := ui.NewTester(func(c *ui.Context) {
-		root, prev, next := PlayerControls(c, "Player", &playing, &shuffle, &rep, PlayerControlsOptions{})
+	tt := ui.NewTester(func() {
+		root, prev, next := PlayerControls("Player", &playing, &shuffle, &rep, PlayerControlsOptions{})
 		if root.Changed() {
 			changed++
 		}
@@ -198,13 +199,13 @@ func TestPlayerControls(t *testing.T) {
 	cues(t, before, sound.Toggle, sound.Toggle, sound.Toggle, sound.Toggle, sound.Toggle, sound.Toggle, sound.Toggle)
 	panics(t, "unknown repeat", func() {
 		r := Repeat(7)
-		render(func(c *ui.Context) { PlayerControls(c, "x", &playing, &shuffle, &r, PlayerControlsOptions{}) })
+		render(func() { PlayerControls("x", &playing, &shuffle, &r, PlayerControlsOptions{}) })
 	})
 }
 
 func TestVolume(t *testing.T) {
 	level := 60.0
-	tt := ui.NewTester(padded(func(c *ui.Context) { Volume(c, "Volume", &level, VolumeOptions{}) }), 420, 200)
+	tt := ui.NewTester(padded(func() { Volume("Volume", &level, VolumeOptions{}) }), 420, 200)
 	tt.Frame()
 	before := baseline()
 	click(t, tt, "Mute")
@@ -228,7 +229,7 @@ func TestVolume(t *testing.T) {
 func TestPlaylist(t *testing.T) {
 	tracks := []Track{{Title: "First", Artist: "A", Length: 200 * time.Second}, {Title: "Second", Artist: "B", Length: 3 * time.Minute}}
 	playing := -1
-	tt := ui.NewTester(func(c *ui.Context) { Playlist(c, "Queue", tracks, &playing, PlaylistOptions{}) }, 500, 300)
+	tt := ui.NewTester(func() { Playlist("Queue", tracks, &playing, PlaylistOptions{}) }, 500, 300)
 	settles(t, tt, "playlist")
 	before := baseline()
 	click(t, tt, "Second")
@@ -243,13 +244,13 @@ func TestPlaylist(t *testing.T) {
 	}
 	panics(t, "no length", func() {
 		p := -1
-		render(func(c *ui.Context) { Playlist(c, "x", []Track{{Title: "a"}}, &p, PlaylistOptions{}) })
+		render(func() { Playlist("x", []Track{{Title: "a"}}, &p, PlaylistOptions{}) })
 	})
 }
 
 func TestNowPlaying(t *testing.T) {
 	track := Track{Title: "Blue Hour", Artist: "Kai", Length: 3 * time.Minute}
-	tt := ui.NewTester(padded(func(c *ui.Context) { NowPlaying(c, track, time.Minute, NowPlayingOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { NowPlaying(track, time.Minute, NowPlayingOptions{}) }), 500, 300)
 	tt.Frame()
 	if !tt.FramePending() {
 		t.Error("NowPlaying does not arrive")
@@ -261,7 +262,7 @@ func TestNowPlaying(t *testing.T) {
 		}
 	}
 	panics(t, "pos past length", func() {
-		render(func(c *ui.Context) { NowPlaying(c, track, 4*time.Minute, NowPlayingOptions{}) })
+		render(func() { NowPlaying(track, 4*time.Minute, NowPlayingOptions{}) })
 	})
 }
 
@@ -269,9 +270,10 @@ func TestMiniBar(t *testing.T) {
 	track := Track{Title: "Blue Hour", Artist: "Kai", Length: 4 * time.Minute}
 	playing, changed := false, 0
 	var acc s.Color
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		acc = c.Theme().Accent
-		if MiniBar(c, track, &playing, 2*time.Minute, MiniBarOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		acc = s.Palette.Accent
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if MiniBar(track, &playing, 2*time.Minute, MiniBarOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 200)
@@ -295,7 +297,7 @@ func TestLyrics(t *testing.T) {
 		lines = append(lines, Line{At: time.Duration(i) * 2 * time.Second, Text: "Line " + string(rune('A'+i))})
 	}
 	pos := time.Duration(0)
-	tt := ui.NewTester(padded(func(c *ui.Context) { Lyrics(c, "Song", lines, pos, LyricsOptions{}) }), 420, 300)
+	tt := ui.NewTester(padded(func() { Lyrics("Song", lines, pos, LyricsOptions{}) }), 420, 300)
 	settles(t, tt, "lyrics")
 	view := find(t, tt, "Song")
 	if r, ok := tt.Find("Line L"); ok && r.Y+r.H > view.Y && r.Y < view.Y+view.H && r.H > 1 {
@@ -308,8 +310,8 @@ func TestLyrics(t *testing.T) {
 		t.Errorf("lit line %v not scrolled into %v", r, view)
 	}
 	panics(t, "falling times", func() {
-		render(func(c *ui.Context) {
-			Lyrics(c, "x", []Line{{At: time.Second, Text: "a"}, {At: 0, Text: "b"}}, 0, LyricsOptions{})
+		render(func() {
+			Lyrics("x", []Line{{At: time.Second, Text: "a"}, {At: 0, Text: "b"}}, 0, LyricsOptions{})
 		})
 	})
 }
@@ -317,8 +319,8 @@ func TestLyrics(t *testing.T) {
 func TestPodcastCard(t *testing.T) {
 	ep := Track{Title: "Episode 9", Artist: "Night Talk", Length: 41*time.Minute + 40*time.Second}
 	playing := false
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		PodcastCard(c, ep, &playing, PodcastCardOptions{Minutes: "%d Min."})
+	tt := ui.NewTester(padded(func() {
+		PodcastCard(ep, &playing, PodcastCardOptions{Minutes: "%d Min."})
 	}), 500, 300)
 	settles(t, tt, "podcast card")
 	if !slices.Contains(tt.Texts(), "42 Min.") {
@@ -334,8 +336,8 @@ func TestPodcastCard(t *testing.T) {
 
 func TestRecorder(t *testing.T) {
 	state, changed := Idle, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Recorder(c, "Memo", &state, 0.6, RecorderOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		if Recorder("Memo", &state, 0.6, RecorderOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -366,6 +368,6 @@ func TestRecorder(t *testing.T) {
 	cues(t, before, sound.Toggle, sound.Toggle, sound.Toggle, sound.Toggle)
 	panics(t, "level above 1", func() {
 		s := Idle
-		render(func(c *ui.Context) { Recorder(c, "x", &s, 2, RecorderOptions{}) })
+		render(func() { Recorder("x", &s, 2, RecorderOptions{}) })
 	})
 }

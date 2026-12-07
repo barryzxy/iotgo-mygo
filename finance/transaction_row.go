@@ -11,7 +11,6 @@ import (
 // TransactionRow shows one transaction; it fades in.
 func TransactionRow(row Transaction, currency string) ui.Element {
 	c := ui.Current()
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(txRow(row, currency), s.Transform{Y: c.Theme().Space(1)}, 0)
 }
 

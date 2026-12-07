@@ -37,7 +37,6 @@ func KeyHints(label string, hints []KeyHint) ui.Element {
 	return root.Children(func() {
 		for i, h := range hints {
 			hint := ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Key(i)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(hint, s.Transform{Y: t.Space(1)}, time.Duration(i)*50*time.Millisecond).Children(func() {
 				for j, k := range h.Keys {
 					typography.Kbd(k, false).Key(j)

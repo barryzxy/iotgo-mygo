@@ -17,6 +17,7 @@ func Parallel(label string, axes []string, rows []Series, at *int, o ParallelOpt
 	c := ui.Current()
 	vals, names := table("Parallel", label, axes, rows)
 	chosen("Parallel", label, at, len(rows))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	t := c.Theme()
 	scales := make([]mc.Linear, len(axes))
@@ -43,13 +44,13 @@ func Parallel(label string, axes []string, rows []Series, at *int, o ParallelOpt
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(2)))
 	return root.Children(func() {
 		plot(label, mc.Axes{Bottom: x.Ticks()}, o.Height, func(area ui.Element) {
-			g := grow(area)
+			g := grow()
 			aims, ys := make([][]float32, len(rows)), make([][]float32, len(rows))
 			for s := range rows {
 				for a, v := range vals[s] {
 					aims[s] = append(aims[s], place(a, v))
 				}
-				ys[s] = eased(area, fmt.Sprint("v", s), aims[s])
+				ys[s] = eased(fmt.Sprint("v", s), aims[s])
 			}
 			area.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 				for _, xx := range xs {
@@ -66,7 +67,6 @@ func Parallel(label string, axes []string, rows []Series, at *int, o ParallelOpt
 			}))
 			for a := range axes {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(fmt.Sprint("max.", a))
 				mc.Anchor(xs[a], 1, style.Center, style.Start, func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(f(scales[a].Hi)).Style(style.NoWrap(true), style.FontSize(t.Rem(0.65)))
@@ -74,9 +74,8 @@ func Parallel(label string, axes []string, rows []Series, at *int, o ParallelOpt
 			}
 			for s := range rows {
 				for a := range axes {
-					c.Key(fmt.Sprint(s, ".", a))
 					tip := fmt.Sprintf("%s, %s: %s", names[s], axes[a], f(vals[s][a]))
-					dot(root, at, s, xs[a], aims[s][a], t.Space(2.5)*g, tone(t, s), tip, "Parallel")
+					dot(root, picked, s, xs[a], aims[s][a], t.Space(2.5)*g, tone(t, s), tip, "Parallel")
 				}
 			}
 		})

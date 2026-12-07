@@ -30,7 +30,6 @@ func StatusBar(left, right []StatusItem) ui.Element {
 	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(3)), s.Background(s.Palette.
 		SurfaceHover), s.BorderColor(s.Palette.
 		Border), s.BorderWidth(1, 0, 0, 0)).Role(ui.RoleStatus)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	// Facts never shrink; a full line wraps.
 	fact := func(side, i int, it StatusItem) {

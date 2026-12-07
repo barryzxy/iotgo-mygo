@@ -27,7 +27,6 @@ func CodeBlock(lang, code string, o CodeBlockOptions) (root, copy ui.Element) {
 	t := c.Theme()
 	root = ui.Column().Style(s.Width(s.Fill), s.Overflow(s.Clip), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
 		Role(ui.RoleGroup).Label(o.Title)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	root.Children(func() {
 		codeHeader(o.Title, lang, func() { copy = button.CopyButton(o.Copy, code) })

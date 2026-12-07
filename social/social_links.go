@@ -30,7 +30,8 @@ func SocialLinks(links []SocialLink, opened *string) ui.Element {
 	unique("SocialLinks", ids)
 	t := c.Theme()
 	// One signal mirrors the host's opened URL for the whole row; each button is lit
-	// while it holds that link's URL, so the row needs no rebuild to move the glow.
+	//// while it holds that link's URL, so the row needs no rebuild to
+	//// move the glow.
 	on := ptrString(opened)
 	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(2))).Role(ui.RoleGroup)
 	root.Children(func() {

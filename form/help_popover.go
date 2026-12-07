@@ -18,7 +18,7 @@ func HelpPopover(label, help string) ui.Element {
 	t := c.Theme()
 	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(t.Space(6)), s.Height(t.Space(6))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	open := ui.Local(b, "open", func() bool { return false })
+	open := ui.NewSignal(false)
 	ink := s.Palette.TextMuted
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if *open || b.Hovered() {

@@ -37,11 +37,10 @@ func LockScreen(user string, password *string, check func(string) bool, unlocked
 	// TODO(mygo 1.0): .Padding(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Background(t.Accent.Mix(t.Background, 0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(8), t.Space(5)), s.Radius(t.Radius*2), s.Overflow(s.Clip), s.Background(t.Accent.Mix(t.Background, 0.82))).Role(ui.RoleGroup).Label(user)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{}, 0)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	wrong := ui.Local(root, "wrong", func() bool { return false })
-	shook := ui.Local(root, "shook", func() time.Time { return time.Time{} })
+	wrong := ui.NewSignal(false)
+	shook := ui.NewSignal(time.Time{})
 	kick := c.Now().Sub(*shook) < 60*time.Millisecond
 	if kick {
 		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
@@ -91,7 +90,7 @@ func LockScreen(user string, password *string, check func(string) bool, unlocked
 		field.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(field.FocusWithin())).Mix(t.Danger, unit(*wrong)) }, ui.Snappy).Get))
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		field.Style(s.Translate(field.AnimateTo("shake", t.Space(3)*unit(kick), ui.Bouncy), 0)).Children(func() {
+		field.Style(s.Translate(ui.AnimateTo(func() float32 { return t.Space(3) * unit(kick) }, ui.Bouncy).Get(), 0)).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			in = ui.TextInputBase(password).Placeholder(o.Password).Password(true).Label(o.Password).Style(s.FontSize(t.Rem(0.86)), s.Grow(1), s.MinWidth(0))
 			in.OnChange(func() {

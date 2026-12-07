@@ -120,7 +120,7 @@ func slots(page, pages int) []int {
 // pop springs e from small whenever on turns true.
 func pop(e ui.Element, on bool) {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	run := ui.Local(e, "run", func() uint64 { return 0 })
+	run := ui.NewSignal(0)
 	was := ui.NewSignal[bool](on)
 	if on && !was.Peek() {
 		*run++

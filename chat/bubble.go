@@ -18,7 +18,6 @@ func Bubble(m Message, o BubbleOptions) ui.Element {
 	messages("Bubble", []Message{m})
 	t := c.Theme()
 	root := shell(m.Mine)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
 		ui.Text(m.Text)

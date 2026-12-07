@@ -4,6 +4,7 @@ package chart
 import (
 	"fmt"
 	"math"
+	"slices"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -20,28 +21,29 @@ func tone(t *ui.Theme, i int) s.Color {
 }
 
 // grow rises 0 to 1 once, as marks first show.
-func grow(e ui.Element) float32 {
-	return e.Keyframes("crychic.grow", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+func grow() float32 {
+	return ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}}).Get()
 }
 
-// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
 // spring moves marks to new values.
-var spring = ui.ElementTransition{Animation: &ui.Snappy}
+var spring = ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true, Size: true, Colors: true, Shadow: true})
 
-// springs eases each value to its target on e.
-func springs(e ui.Element, key string, vs []float64) []float64 {
+// springs eases each value to its target.
+func springs(_ string, vs []float64) []float64 {
 	out := make([]float64, len(vs))
-	for i, v := range vs {
-		out[i] = float64(e.AnimateTo(fmt.Sprintf("%s.%d", key, i), float32(v), ui.Snappy))
+	for i := range vs {
+		idx := i
+		out[i] = float64(ui.AnimateTo(func() float32 { return float32(vs[idx]) }, ui.Snappy).Get())
 	}
 	return out
 }
 
 // eased springs plotted fractions as marks' layout springs.
-func eased(e ui.Element, key string, fs []float32) []float32 {
+func eased(_ string, fs []float32) []float32 {
 	out := make([]float32, len(fs))
-	for i, f := range fs {
-		out[i] = e.AnimateTo(fmt.Sprintf("%s.%d", key, i), f, ui.Snappy)
+	for i := range fs {
+		idx := i
+		out[i] = ui.AnimateTo(func() float32 { return fs[idx] }, ui.Snappy).Get()
 	}
 	return out
 }
@@ -62,12 +64,55 @@ func chosen(component, label string, at *int, n int) {
 	}
 }
 
-// pick selects i on a click.
-func pick(root ui.Element, at *int, i int, component string) {
-	*at = i
+// sel bridges the host's *int choice into a signal: the view runs once, so a
+// pick must move a signal for every mark's ink binding to re-evaluate, and the
+// Watch mirrors writes back onto the pointer the host reads. The poll lets the
+// host change the choice from outside without a remount.
+func sel(at *int) *ui.Signal[int] {
+	c := ui.Current()
+	sig := ui.NewSignal(*at)
+	ui.Watch(sig.Get, func(v, _ int) { *at = v })
+	var poll func()
+	poll = func() {
+		if v := *at; v != sig.Peek() {
+			sig.Set(v)
+		}
+		c.After(16*time.Millisecond, poll)
+	}
+	c.After(16*time.Millisecond, poll)
+	return sig
+}
+
+// choose picks i on a click; sel carries it to every mark's bindings, and the
+// root's SetChanged tells the host that it was the user who moved the choice,
+// which is what its OnChange waits for (the app writing its pointer is not).
+func choose(root ui.Element, picked *ui.Signal[int], i int, component string) {
+	picked.Set(i)
 	root.SetChanged()
 	sound.Play(sound.Select)
 	kit.Log(component, "chose", "index", i)
+}
+
+// bools bridges the host's *[]bool toggles into a signal, the way sel does an
+// *int: the view runs once, so hiding a series must wake the bindings that
+// read it. The equal func lets a signal hold a slice; the poll catches flags
+// the host flips without telling the component. Writes from the component land
+// on the host at the same step, so no Watch mirrors back.
+func bools(p *[]bool) *ui.Signal[[]bool] {
+	c := ui.Current()
+	// The signal holds a copy: the host's flags live in the array it handed
+	// over, so without a copy an in-place flip would compare equal to the
+	// value the signal already carries and wake nothing.
+	sig := ui.NewSignalFunc(append([]bool(nil), *p...), func(a, b []bool) bool { return slices.Equal(a, b) })
+	var poll func()
+	poll = func() {
+		if !slices.Equal(*p, sig.Peek()) {
+			sig.Set(append([]bool(nil), *p...))
+		}
+		c.After(16*time.Millisecond, poll)
+	}
+	c.After(16*time.Millisecond, poll)
+	return sig
 }
 
 // def fills an empty copy field.
@@ -105,7 +150,6 @@ func plot(label string, axes mc.Axes, h float32, build func(area ui.Element)) ui
 	c := ui.Current()
 	t := c.Theme()
 	axes.Label = func(_ mc.Side, tick mc.Tick) {
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(tick.Label).Style(s.NoWrap(true), s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.TextMuted))
 	}
 	return mc.Plot(axes, build).Label(label).Style(s.Width(s.Fill)).Style(s.Height(height(h))).Style(s.Gap(t.Space(1.5)))
@@ -121,43 +165,45 @@ func grid(t *ui.Theme, ticks []mc.Tick) func(p *ui.Painter, r ui.Rect) {
 	}
 }
 
-// follow tips the hovered point; a click picks it.
-func follow(root, area ui.Element, at, hover *int, xs []float32, top float32, describe func(i int) string, component string) {
+// follow tips the hovered point; a click picks it. picked is the component's
+// sel bridge, so a choose lands on the host pointer through its Watch; hover
+// is the component's own signal, which mc.Select moves as the pointer runs.
+// root is the element the component returns, so the choose reports itself to
+// the host's OnChange.
+func follow(root ui.Element, area ui.Element, picked *ui.Signal[int], hover *ui.Signal[int], xs []float32, top float32, describe func(i int) string, component string) {
 	c := ui.Current()
 	t := c.Theme()
-	mc.Select(area, hover, xs, describe)
+	mc.Select(area, mc.Selection{
+		Index:    hover,
+		Xs:       func() []float32 { return xs },
+		Describe: describe,
+	})
 	area.OnClick(func() {
-		if *hover >= 0 {
-			pick(root, at, *hover, component)
+		if i := hover.Peek(); i >= 0 {
+			choose(root, picked, i, component)
 		}
 	})
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if i := *hover; i >= 0 {
-		mc.RuleX(xs[i], 1).Background(s.Palette.TextMuted.Alpha(0.5))
-		mc.Anchor(xs[i], top, s.Center, s.End, func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Margin(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			tip := ui.Text(describe(i)).Style(s.NoWrap(true), s.FontSize(t.Rem(0.75)), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
-				Background), s.BorderWidth(1), s.BorderColor(s.Palette.
-				Border), s.Margin(0, 0, t.Space(1), 0))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(tip, s.Transform{Y: t.Space(1)}, 0)
-		})
-	}
+	ui.Dynamic(func() {
+		if i := hover.Get(); i >= 0 {
+			mc.RuleX(xs[i], 1).Style(s.Background(s.Palette.TextMuted.Alpha(0.5)))
+			mc.Anchor(xs[i], top, s.Center, s.End, func() {
+				tip := ui.Text(describe(i)).Style(s.NoWrap(true), s.FontSize(t.Rem(0.75)), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
+					Background), s.BorderWidth(1), s.BorderColor(s.Palette.
+					Border), s.Margin(0, 0, t.Space(1), 0))
+				kit.Arrive(tip, s.Transform{Y: t.Space(1)}, 0)
+			})
+		}
+	})
 }
 
 // legend lists series names by their colors.
 func legend(names []string) {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(s.Wrap(true), s.Gap(t.Space(3))).Children(func() {
 		for i, n := range names {
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-				// TODO(mygo 1.0): .Background(tone(t, i)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5))).Style(s.Radius(999), s.Background(tone(t, i)))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(n).Style(s.NoWrap(true), s.FontSize(t.Rem(0.8)))
 			}).Key(i)
 		}

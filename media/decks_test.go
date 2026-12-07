@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,7 @@ func moves(tt *ui.Tester, d time.Duration) bool {
 
 func TestMetronome(t *testing.T) {
 	bpm, playing := 120.0, false
-	tt := ui.NewTester(padded(func(c *ui.Context) { Metronome(c, "Click", &bpm, &playing, MetronomeOptions{}) }), 500, 300)
+	tt := ui.NewTester(padded(func() { Metronome("Click", &bpm, &playing, MetronomeOptions{}) }), 500, 300)
 	tt.Frame()
 	before := baseline()
 	click(t, tt, "Play")
@@ -45,11 +46,11 @@ func TestMetronome(t *testing.T) {
 	cues(t, still, sound.Tick, sound.Tick)
 	panics(t, "tempo out of range", func() {
 		b, on := 10.0, false
-		render(func(c *ui.Context) { Metronome(c, "x", &b, &on, MetronomeOptions{}) })
+		render(func() { Metronome("x", &b, &on, MetronomeOptions{}) })
 	})
 	panics(t, "min above max", func() {
 		b, on := 60.0, false
-		render(func(c *ui.Context) { Metronome(c, "x", &b, &on, MetronomeOptions{Min: 90, Max: 50}) })
+		render(func() { Metronome("x", &b, &on, MetronomeOptions{Min: 90, Max: 50}) })
 	})
 }
 
@@ -57,9 +58,11 @@ func TestEqualizer(t *testing.T) {
 	var acc color.RGBA
 	var curve float32
 	gains, changed := []float64{0, 0, 0}, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		acc, curve = rgba(c.Theme().Accent), c.Theme().Space(16)
-		if Equalizer(c, "EQ", []string{"60 Hz", "1 kHz", "8 kHz"}, gains, EqualizerOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		c := ui.Current()
+		acc, curve = rgba(s.Palette.Accent), c.Theme().Space(16)
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Equalizer("EQ", []string{"60 Hz", "1 kHz", "8 kHz"}, gains, EqualizerOptions{}).Changed() {
 			changed++
 		}
 	}), 420, 400)
@@ -88,17 +91,18 @@ func TestEqualizer(t *testing.T) {
 		t.Error("curve did not rise at the first band")
 	}
 	panics(t, "one gain short", func() {
-		render(func(c *ui.Context) { Equalizer(c, "x", []string{"a", "b"}, []float64{0}, EqualizerOptions{}) })
+		render(func() { Equalizer("x", []string{"a", "b"}, []float64{0}, EqualizerOptions{}) })
 	})
 	panics(t, "gain past range", func() {
-		render(func(c *ui.Context) { Equalizer(c, "x", []string{"a"}, []float64{20}, EqualizerOptions{}) })
+		render(func() { Equalizer("x", []string{"a"}, []float64{20}, EqualizerOptions{}) })
 	})
 }
 
 func TestTuner(t *testing.T) {
 	f, changed := 98.0, 0
-	tt := ui.NewTester(padded(func(c *ui.Context) {
-		if Tuner(c, "Radio", &f, 87.5, 108, TunerOptions{}).Changed() {
+	tt := ui.NewTester(padded(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if Tuner("Radio", &f, 87.5, 108, TunerOptions{}).Changed() {
 			changed++
 		}
 	}), 500, 300)
@@ -120,7 +124,7 @@ func TestTuner(t *testing.T) {
 	settles(t, tt, "band")
 	panics(t, "freq past band", func() {
 		v := 120.0
-		render(func(c *ui.Context) { Tuner(c, "x", &v, 87.5, 108, TunerOptions{}) })
+		render(func() { Tuner("x", &v, 87.5, 108, TunerOptions{}) })
 	})
 }
 
@@ -128,7 +132,7 @@ func TestTuner(t *testing.T) {
 func spins(t *testing.T, name string, deck func(c *ui.Context, playing bool)) {
 	t.Helper()
 	playing := false
-	tt := ui.NewTester(padded(func(c *ui.Context) { deck(c, playing) }), 500, 420)
+	tt := ui.NewTester(padded(func() { deck(playing) }), 500, 420)
 	tt.Frame()
 	settles(t, tt, name)
 	playing = true
@@ -150,20 +154,20 @@ func spins(t *testing.T, name string, deck func(c *ui.Context, playing bool)) {
 }
 
 func TestTurntable(t *testing.T) {
-	spins(t, "turntable", func(c *ui.Context, on bool) { Turntable(c, "Deck", red, on, TurntableOptions{}) })
-	panics(t, "no label", func() { render(func(c *ui.Context) { Turntable(c, "", nil, false, TurntableOptions{}) }) })
+	spins(t, "turntable", func(on bool) { Turntable("Deck", red, on, TurntableOptions{}) })
+	panics(t, "no label", func() { render(func() { Turntable("", nil, false, TurntableOptions{}) }) })
 }
 
 func TestCassette(t *testing.T) {
-	spins(t, "cassette", func(c *ui.Context, on bool) { Cassette(c, "Tape", "Side A", on, CassetteOptions{}) })
+	spins(t, "cassette", func(on bool) { Cassette("Tape", "Side A", on, CassetteOptions{}) })
 	panics(t, "negative width", func() {
-		render(func(c *ui.Context) { Cassette(c, "x", "", false, CassetteOptions{Width: -1}) })
+		render(func() { Cassette("x", "", false, CassetteOptions{Width: -1}) })
 	})
 }
 
 func TestVisualizer(t *testing.T) {
-	spins(t, "visualizer", func(c *ui.Context, on bool) { Visualizer(c, "Bars", blue, on, VisualizerOptions{}) })
+	spins(t, "visualizer", func(on bool) { Visualizer("Bars", blue, on, VisualizerOptions{}) })
 	panics(t, "negative bars", func() {
-		render(func(c *ui.Context) { Visualizer(c, "x", nil, false, VisualizerOptions{Bars: -1}) })
+		render(func() { Visualizer("x", nil, false, VisualizerOptions{Bars: -1}) })
 	})
 }

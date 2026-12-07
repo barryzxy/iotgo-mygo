@@ -20,14 +20,14 @@ func (failTransport) RoundTrip(*http.Request) (*http.Response, error) {
 func TestNetImagePlaceholder(t *testing.T) {
 	defer netimage.SetClient(http.DefaultClient)
 	netimage.SetClient(&http.Client{Transport: failTransport{}})
-	tt := ui.NewTester(func(c *ui.Context) {
-		NetImage(c, "Remote", "https://example.test/a.png", NetImageOptions{Ratio: 16.0 / 9})
+	tt := ui.NewTester(func() {
+		NetImage("Remote", "https://example.test/a.png", NetImageOptions{Ratio: 16.0 / 9})
 	}, 320, 200)
 	tt.Frame()
 	if r, ok := tt.Find("Remote"); !ok || r.W < 1 {
 		t.Errorf("image box missing: %+v", r)
 	}
 	panics(t, "no url", func() {
-		render(func(c *ui.Context) { NetImage(c, "x", "", NetImageOptions{}) })
+		render(func() { NetImage("x", "", NetImageOptions{}) })
 	})
 }

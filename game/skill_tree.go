@@ -143,7 +143,6 @@ func SkillTree(skills []Skill, learned *[]string, points *int, o SkillTreeOption
 					}, ui.Snappy).Get))
 					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 					b.Style(style.BorderWidth(t.Space(0.5)), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Border.Mix(ink, unit(learnedNow || can)) }, ui.Snappy).Get))
-					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 					kit.Arrive(b, style.Transform{Scale: 0.6}, time.Duration(depth[i])*80*time.Millisecond).Children(func() {
 						g := glyph(s.Icon, 20)
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state

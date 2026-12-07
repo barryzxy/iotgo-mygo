@@ -53,7 +53,7 @@ func BuildLog(steps []BuildStep, o BuildLogOptions) ui.Element {
 	t := c.Theme()
 	root := card().Role(ui.RoleList)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	open := ui.Local(root, "open", func() map[string]bool { return map[string]bool{} })
+	open := ui.NewSignal(map[string]bool{})
 	root.Children(func() {
 		kit.CardHead("hammer", o.Title, func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -85,7 +85,7 @@ func BuildLog(steps []BuildStep, o BuildLogOptions) ui.Element {
 							chev := glyph("chevron-right", 14).Style(style.TextColor(style.Palette.TextMuted), style.Opacity(unit(len(s.Lines) > 0)))
 							// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 							// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-							chev.Rotate(90 * chev.AnimateTo("turn", unit(shown), ui.Snappy))
+							chev.Rotate(90 * ui.AnimateTo(func() float32 { return unit(shown) }, ui.Snappy).Get())
 							stepMark(s.State)
 							ink := style.Palette.Text
 							if s.State == StepFailed {

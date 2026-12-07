@@ -28,6 +28,7 @@ func Histogram(label string, vs []float64, at *int, o HistogramOptions) ui.Eleme
 		o.Bins = 10
 	}
 	chosen("Histogram", label, at, o.Bins)
+	picked := sel(at)
 	def(&o.Format, "%g")
 	t := c.Theme()
 	lo, hi := mc.Extent(vs...)
@@ -45,16 +46,15 @@ func Histogram(label string, vs []float64, at *int, o HistogramOptions) ui.Eleme
 	root := ui.Column().Style(s.Width(s.Fill))
 	return root.Children(func() {
 		plot(label, mc.Axes{Left: ticks, Bottom: x.Ticks(5)}, o.Height, func(area ui.Element) {
-			g := float64(grow(area))
+			g := float64(grow())
 			area.Draw(grid(t, ticks))
 			for i, n := range counts {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(i)
 				a, b := lo+step*float64(i), lo+step*float64(i+1)
 				span := x.Span(a, b)
 				span.Lo, span.Hi = span.Lo+0.002, span.Hi-0.002
 				tip := fmt.Sprintf(o.Format+"–"+o.Format+": %d", a, b, int(n))
-				mark(root, at, i, span, y.Span(0, n*g), s.Palette.Accent, tip, "Histogram")
+				mark(root, picked, i, span, y.Span(0, n*g), s.Palette.Accent, tip, "Histogram")
 			}
 		})
 	})

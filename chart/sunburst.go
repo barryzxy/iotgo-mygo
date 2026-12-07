@@ -69,6 +69,7 @@ func Sunburst(label string, roots []Node, at *int, o SunburstOptions) ui.Element
 	}
 	lay(roots, 0, 0, 0)
 	chosen("Sunburst", label, at, len(parts))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	t := c.Theme()
 	size := side("Sunburst", label, o.Size, t.Space(56))
@@ -82,7 +83,7 @@ func Sunburst(label string, roots []Node, at *int, o SunburstOptions) ui.Element
 		for i, pt := range parts {
 			starts[i], ends[i] = pt.start, pt.end
 		}
-		starts, ends = springs(root, "start", starts), springs(root, "end", ends)
+		starts, ends = springs("start", starts), springs("end", ends)
 		wheel{label: label, comp: "Sunburst", n: len(parts), size: size,
 			hit: func(x, y, g float32) int {
 				d, a := radius(x, y), turn(x, y)
@@ -101,7 +102,7 @@ func Sunburst(label string, roots []Node, at *int, o SunburstOptions) ui.Element
 				for i, pt := range parts {
 					lo, hi := ring(pt.depth)
 					ink := tone(t, pt.top).Mix(t.Background, 0.25*float32(pt.depth))
-					if *at >= 0 && *at != i {
+					if picked.Get() >= 0 && picked.Get() != i {
 						ink = ink.Alpha(0.45)
 					}
 					if i == hot {
@@ -111,6 +112,6 @@ func Sunburst(label string, roots []Node, at *int, o SunburstOptions) ui.Element
 					p.FillPath(mc.Sector(cx, cy, lo, hi, s), ink)
 				}
 			},
-		}.build(root, at, nil)
+		}.build(root, picked, nil)
 	})
 }

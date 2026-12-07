@@ -63,9 +63,9 @@ func CPU(cores []float64, o CPUOptions) ui.Element {
 						// TODO(mygo 1.0): .Height(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(24)), s.Radius(t.Radius*0.6), s.Background(s.Palette.SurfaceHover))
 						// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-						h := bar.AnimateTo("load", float32(v), ui.Smooth)
+						h := ui.AnimateTo(func() float32 { return float32(v) }, ui.Smooth).Get()
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						tone := bar.AnimateColor("ink", ink(v), ui.Snappy)
+						tone := ui.AnimateColorTo(func() style.Color { return ink(v) }, ui.Snappy).Get()
 						bar.Draw(kit.Inside(t.Radius*0.6, func(p *ui.Painter, r ui.Rect) {
 							p.Fill(ui.Rect{X: r.X, Y: r.Y + r.H*(1-h), W: r.W, H: r.H * h}, tone, t.Radius*0.6)
 						}))

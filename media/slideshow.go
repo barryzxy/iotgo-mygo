@@ -33,8 +33,8 @@ func Slideshow(label string, n int, at *int, slide func(i int), o SlideshowOptio
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Label(label)
 	now := c.Now()
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	since := ui.Local(root, "since", func() time.Time { return now })
-	last := ui.Local(root, "at", func() int { return *at })
+	since := ui.NewSignal(now)
+	last := ui.NewSignal(*at)
 	if *last != *at {
 		*since, *last = now, *at
 	}

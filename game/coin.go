@@ -35,8 +35,8 @@ func Coin(heads *bool, o CoinOptions) ui.Element {
 	// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := card().Style(s.Gap(t.Space(4)), s.Padding(t.Space(5), t.Space(4)), s.Align(s.Center)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	flips := ui.Local(root, "flips", func() int { return 0 })
-	tally := ui.Local(root, "tally", func() [2]int { return [2]int{} })
+	flips := ui.NewSignal(0)
+	tally := ui.NewSignal([2]int{})
 	root.Children(func() {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(*flips)

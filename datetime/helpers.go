@@ -266,7 +266,7 @@ func ring(frac float32, col s.Color, content func()) ui.Element {
 	size, w := t.Space(36), t.Space(2)
 	box := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center))
 	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	shown := box.AnimateTo("frac", frac, ui.Smooth)
+	shown := ui.AnimateTo(func() float32 { return frac }, ui.Smooth).Get()
 	return box.Draw(func(p *ui.Painter, r ui.Rect) {
 		cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/2-w/2
 		var track ui.Path

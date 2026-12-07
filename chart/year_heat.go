@@ -33,6 +33,7 @@ func YearHeat(label string, start time.Time, counts []float64, at *int, o YearHe
 		top = max(top, v)
 	}
 	chosen("YearHeat", label, at, len(counts))
+	picked := sel(at)
 	def(&o.Format, "%g")
 	def(&o.Date, "Jan 2")
 	t := c.Theme()
@@ -45,7 +46,7 @@ func YearHeat(label string, start time.Time, counts []float64, at *int, o YearHe
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Gap(t.Space(2)))
 	return root.Children(func() {
-		shown := springs(root, "v", counts)
+		shown := springs("v", counts)
 		wheel{label: label, comp: "YearHeat", n: len(counts), size: w, high: h,
 			hit: func(x, y, g float32) int {
 				col, row := int((x+w/2)/step), int((y+h/2)/step)
@@ -74,6 +75,6 @@ func YearHeat(label string, start time.Time, counts []float64, at *int, o YearHe
 					p.Fill(ui.Rect{X: r.X + float32(k/7)*step, Y: r.Y + float32(k%7)*step, W: o.Cell, H: o.Cell}, ink, o.Cell/4)
 				}
 			},
-		}.build(root, at, nil)
+		}.build(root, picked, nil)
 	})
 }

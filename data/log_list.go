@@ -53,7 +53,7 @@ func LogList(label string, lines []LogLine, o LogListOptions) ui.Element {
 	root := frame(label).Style(s.Height(height(o.Height)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	// TODO(mygo 1.0): ui.ListState is gone: List takes items, a key and a row function; selection is a *ui.Signal[K] or a *ui.Set[K]
-	list := ui.Local(root, "list", func() ui.ListState { return ui.ListState{FollowEnd: true, FollowAnimation: &ui.Smooth} })
+	list := ui.NewSignal(ui.ListState{FollowEnd: true, FollowAnimation: &ui.Smooth})
 	seen := ui.NewSignal[int](0)
 	from := seen.Peek()
 	seen.Set(len(lines))
@@ -64,8 +64,7 @@ func LogList(label string, lines []LogLine, o LogListOptions) ui.Element {
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(1), t.Space(3)), s.FontFeatures("tnum"))
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if *ui.Local(row, "fresh", func() bool { return i >= from }) {
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			if *ui.NewSignal(i >= from) {
 				kit.Arrive(row, s.Transform{}, 0)
 			}
 			row.Children(func() {

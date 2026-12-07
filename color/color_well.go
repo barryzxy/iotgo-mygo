@@ -18,7 +18,7 @@ func ColorWell(label string, value *s.Color) ui.Element {
 	b := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Padding(t.Space(1)), s.Radius(t.Radius), s.Background(s.Palette.
 		Background)))
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	open := ui.Local(b, "open", func() bool { return false })
+	open := ui.NewSignal(false)
 	edge := s.Palette.Border
 	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if *open || b.Hovered() {

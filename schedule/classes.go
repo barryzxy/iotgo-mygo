@@ -61,7 +61,10 @@ func Classes(classes []ClassSession, o ClassesOptions) ui.Element {
 					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-					cell.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink.Alpha(0.12).Mix(ink.Alpha(0.22), unit(cell.Hovered())) }, ui.Snappy).Get))
+					cell.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+						return ink.Alpha(0.12).Mix(ink.Alpha(0.22), unit(cell.Hovered()))
+					}, ui.Snappy).Get))
 					cell.Draw(func(p *ui.Painter, r ui.Rect) { p.Fill(ui.Rect{X: r.X, Y: r.Y, W: t.Space(0.75), H: r.H}, ink, 0) })
 					// TODO(mygo 1.0): .TextColor(ink.Mix(t.Text, 0.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Stagger(root, cell, n).Style(s.Overflow(s.Clip), s.TextColor(ink.Mix(t.Text, 0.4))).Children(func() {

@@ -23,7 +23,8 @@ func FieldGroup(label string, o FieldGroupOptions, control func()) ui.Element {
 	f := ui.Field(label, control).Style(s.Width(s.Fill)).Description(o.Help).Error(o.Error)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	last := ui.NewSignal[string]("")
-	run := ui.Local(f, "run", func() uint64 { return 0 })
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	run := ui.NewSignal(0)
 	if o.Error != last.Peek() {
 		if last.Set(o.Error); o.Error != "" {
 			(*run)++
