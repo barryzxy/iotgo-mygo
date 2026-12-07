@@ -25,7 +25,9 @@ func MediaPost(images []ui.ImageSource) ui.Element {
 	root := ui.Row().Style(s.Width(s.Fill), s.AspectRatio(16.0/10), s.Gap(gap), s.Align(s.Stretch), s.Radius(t.Radius), s.Overflow(s.Clip)).Role(ui.RoleGroup)
 	cell := func(i int) {
 		box := ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.MinHeight(0), s.Background(s.Palette.SurfaceHover), s.Overflow(s.Clip)).Key(i)
-		kit.Stagger(root, box, i).Children(func() { ui.Image(images[i]).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)) })
+		kit.Stagger(root, box, i).Children(func() {
+			ui.Image(func() ui.ImageSource { return images[i] }).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
+		})
 	}
 	// group lays cells from..to in a row or a column.
 	group := func(e ui.Element, from, to int) {
@@ -36,6 +38,8 @@ func MediaPost(images []ui.ImageSource) ui.Element {
 		})
 	}
 	root.Children(func() {
+		// The grid is picked by how many images came in, which cannot change after
+		// the view is made; the keys only name the branches for automation now.
 		switch len(images) {
 		case 1:
 			cell(0)
@@ -44,16 +48,11 @@ func MediaPost(images []ui.ImageSource) ui.Element {
 			cell(1)
 		case 3:
 			cell(0)
-			c.Key("side")
-			group(ui.Column(), 1, 3)
+			group(ui.Column().Key("side"), 1, 3)
 		case 4:
-			c.Key("grid")
-			// TODO(mygo 1.0): .Gap(gap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(gap), s.Align(s.Stretch)).Children(func() {
-				c.Key("top")
-				group(ui.Row(), 0, 2)
-				c.Key("bottom")
-				group(ui.Row(), 2, 4)
+			ui.Column().Key("grid").Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(gap), s.Align(s.Stretch)).Children(func() {
+				group(ui.Row().Key("top"), 0, 2)
+				group(ui.Row().Key("bottom"), 2, 4)
 			})
 		}
 	})

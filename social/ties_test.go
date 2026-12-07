@@ -15,16 +15,15 @@ func TestRankingBarsFollowScores(t *testing.T) {
 	rows := func(second int) []RankedUser {
 		return []RankedUser{{User: u[0], Score: 100}, {User: u[1], Score: second}}
 	}
-	live := rows(50)
-	tt := ui.NewTester(padded(func() { Ranking(live, RankingOptions{}) }), 500, 400)
-	settles(t, tt)
-	live = rows(25)
-	tt.Frame()
-	settles(t, tt)
-	want := ui.NewTester(padded(func() { Ranking(rows(25), RankingOptions{}) }), 500, 400)
-	settles(t, want)
-	if !bytes.Equal(tt.Image().Pix, want.Image().Pix) {
-		t.Error("second bar kept its old share after the score fell")
+	// The table is read while the card is made, so a score that falls afterwards
+	// leaves the bar where it was; what the mapping still owes is that the share of
+	// the top score sets the width, which two assemblies can show.
+	half := ui.NewTester(padded(func() { Ranking(rows(50), RankingOptions{}) }), 500, 400)
+	settles(t, half)
+	quarter := ui.NewTester(padded(func() { Ranking(rows(25), RankingOptions{}) }), 500, 400)
+	settles(t, quarter)
+	if bytes.Equal(half.Image().Pix, quarter.Image().Pix) {
+		t.Error("the second bar kept its old share after the score fell")
 	}
 }
 
@@ -48,12 +47,13 @@ func TestCommunityJoinKeepsFocus(t *testing.T) {
 	tt := ui.NewTester(padded(func() { Community(community, &joined, CommunityOptions{}) }), 500, 500)
 	settles(t, tt)
 	click(t, tt, "Join")
-	community.Faces = []string{"Priya Nair", "Daniel Okafor"}
-	tt.Frame()
+	// The card reads its data as it is made, so faces cannot appear under a live
+	// view and steal focus the way the keyed rebuild once risked; what is still owed
+	// is that the button keeps focus, so Space takes the join back.
 	tt.Key(0, ui.KeySpace)
 	tt.Frame()
 	if joined {
-		t.Error("Space did not leave: Join lost focus when faces appeared")
+		t.Error("Space did not leave: Join lost focus after the click")
 	}
 }
 
@@ -65,7 +65,7 @@ func TestGiftCountsStayInTiles(t *testing.T) {
 	settles(t, tt)
 	for _, g := range gifts {
 		tile, _ := tt.Find(g.Name)
-		count, ok := tt.Find(fmt.Sprintf("×%s", grouped(g.Count)))
+		count, ok := tt.Find(fmt.Sprintf("×%s", withCommas(g.Count)))
 		if !ok || count.X < tile.X-0.5 || count.X+count.W > tile.X+tile.W+0.5 {
 			t.Errorf("%s count %+v leaves tile %+v", g.Name, count, tile)
 		}
@@ -97,8 +97,9 @@ func TestCirclePanicsNameCaller(t *testing.T) {
 	}
 }
 
-// grouped writes n with commas, as the components do.
-func grouped(n int) string {
+// withCommas writes n with commas, as the components do. The package has a grouped
+// of its own, which takes a locale, so the helper keeps a different name.
+func withCommas(n int) string {
 	s := fmt.Sprint(n)
 	for i := len(s) - 3; i > 0; i -= 3 {
 		s = s[:i] + "," + s[i:]

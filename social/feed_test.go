@@ -24,7 +24,7 @@ func people() []User {
 
 func exact(tt *ui.Tester, s string) bool { return slices.Contains(tt.Texts(), s) }
 
-func panics(t *testing.T, want string, view func(c *ui.Context)) {
+func panics(t *testing.T, want string, view func()) {
 	t.Helper()
 	defer func() {
 		if r := recover(); r == nil || !strings.Contains(fmt.Sprint(r), want) {
@@ -42,17 +42,17 @@ func swapUnderPress(t *testing.T, tt *ui.Tester, name string, reorder func()) {
 		t.Fatalf("%q missing: %q", name, tt.Texts())
 	}
 	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	tt.Press(ui.Point{X: x, Y: y}, 0)
 	reorder()
 	tt.Frame()
-	tt.Release(x, y)
+	tt.Release(ui.Point{X: x, Y: y})
 	tt.Frame()
 }
 
 func TestFollowListsKeepIdentity(t *testing.T) {
 	for _, tc := range []struct {
 		name, press string
-		view        func(c *ui.Context, users []User, m *map[string]bool)
+		view        func(users []User, m *map[string]bool)
 	}{
 		{"WhoToFollow", "Follow Daniel Okafor", func(users []User, m *map[string]bool) {
 			WhoToFollow(users, m, WhoToFollowOptions{})
@@ -98,7 +98,7 @@ func TestStoryRingKeepsIdentity(t *testing.T) {
 func TestRepeatsPanic(t *testing.T) {
 	u := people()
 	post := PostData{ID: "p1", Text: "Kiln day", Author: u[0]}
-	cases := map[string]func(c *ui.Context){
+	cases := map[string]func(){
 		"Feed": func() { Feed([]PostData{post, post}, new(bool), FeedOptions{}) },
 		"WhoToFollow": func() {
 			m := map[string]bool{}
@@ -233,7 +233,7 @@ func TestUserCardOnHover(t *testing.T) {
 		t.Fatal("card shown before hover")
 	}
 	r, _ := tt.Find("Maya Chen")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	settles(t, tt)
 	if !exact(tt, "Product designer") {
 		t.Errorf("hover: %q", tt.Texts())

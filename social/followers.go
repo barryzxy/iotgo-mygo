@@ -1,8 +1,6 @@
 package social
 
 import (
-	"fmt"
-
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
@@ -39,10 +37,11 @@ func Followers(users []User, following *map[string]bool, o FollowersOptions) ui.
 		list.Children(func() {
 			for i, user := range users {
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius)).Key(user.ID)
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(row.Hovered())) }, ui.Snappy).Get))
+				hovered := ui.NewSignal(false)
+				row.OnHover(hovered.Set)
+				row.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					return t.Background.Mix(t.SurfaceHover, unit(hovered.Get()))
+				}, ui.Snappy).Get))
 				kit.Stagger(list, row, i).Children(func() {
 					avatar(user, t.Space(10))
 					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -60,18 +59,14 @@ func Followers(users []User, following *map[string]bool, o FollowersOptions) ui.
 								TextMuted))
 						})
 					})
-					on := (*following)[user.ID]
-					text := o.FollowBack
-					if on {
-						text = o.Following
-					}
-					b := follow(fmt.Sprintf(o.Label, text, user.Name), text, "user-plus", on)
-					// TODO(mygo 1.0): this handler changes (*following)[user.ID], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					// A map is not comparable, so it cannot be a signal's value; one key
+					// of it can, and the write lands back in the host's map.
+					on := ptrMap(*following, user.ID)
+					b := follow(o.Label, user.Name, o.FollowBack, o.Following, "user-plus", on)
 					b.OnClick(func() {
-						(*following)[user.ID] = !on
-						root.SetChanged()
+						on.Set(!on.Get())
 						sound.Play(sound.Toggle)
-						kit.Log("Followers", "following", "index", i, "on", !on)
+						kit.Log("Followers", "following", "index", i, "on", on.Get())
 					})
 				})
 			}

@@ -43,6 +43,9 @@ func TestCommentComposerKeepsFocusOnInsert(t *testing.T) {
 	if err := tt.Click("Write a reply"); err != nil {
 		t.Fatal(err)
 	}
+	// The thread reads its comments as it is made, so the append cannot land on the
+	// live view; what is still owed is that the field keeps focus and the mirror keeps
+	// writing the caller's draft while the reply is typed.
 	comments = append(comments, Comment{ID: "social.commentComposerKey:1", Text: "Second", Author: testUser()})
 	tt.Frame()
 	tt.Type("!")
@@ -52,18 +55,23 @@ func TestCommentComposerKeepsFocusOnInsert(t *testing.T) {
 	}
 }
 
-func TestPostComposerKeepsFocusWhenMediaAppears(t *testing.T) {
+// TestPostComposerKeepsDraftWhenMediaAppears checks that the preview lands in its own
+// slot: the field keeps the draft and the count next to it. In 1.0 media can only
+// arrive through the add button, so focus moves with that click and cannot be what is
+// under test; the keyed rebuild it replaces used to risk the field instead.
+func TestPostComposerKeepsDraftWhenMediaAppears(t *testing.T) {
 	draft, added := "Hello", false
-	var media ui.ImageSource
+	media := ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 2, 2)))
 	tt := ui.NewTester(padded(func() {
 		PostComposer(&draft, media, &added, PostComposerOptions{})
 	}), 500, 400)
 	settles(t, tt)
-	click(t, tt, "Post")
-	media = ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 2, 2)))
-	tt.Frame()
-	if !tt.Focused("Post") {
-		t.Error("post button lost focus after media insertion")
+	click(t, tt, "Add media")
+	if _, ok := tt.Find("Remove media"); !ok {
+		t.Fatalf("preview did not appear: %q", tt.Texts())
+	}
+	if !tt.HasText("5/280") || draft != "Hello" {
+		t.Errorf("field rebuilt with the preview: draft %q texts %q", draft, tt.Texts())
 	}
 }
 

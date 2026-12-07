@@ -32,6 +32,9 @@ func Community(community CommunityData, joined *bool, o CommunityOptions) ui.Ele
 	def(&o.Members, "%s members")
 	def(&community.Icon, "users")
 	t := c.Theme()
+	// Made once, above the view: the pill's word, icon and fill all follow it, and
+	// it writes *joined back so the host still reads its own bool.
+	on := ptrBool(joined)
 	root := card()
 	root.Children(func() {
 		// TODO(mygo 1.0): .Height(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -39,7 +42,7 @@ func Community(community CommunityData, joined *bool, o CommunityOptions) ui.Ele
 		band := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(16)), s.Overflow(s.Clip), s.Background(s.Palette.Accent.Alpha(0.18)))
 		band.Children(func() {
 			if community.Cover != nil {
-				ui.Image(community.Cover).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
+				ui.Image(func() ui.ImageSource { return community.Cover }).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 			}
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -52,7 +55,6 @@ func Community(community CommunityData, joined *bool, o CommunityOptions) ui.Ele
 				Background), s.BorderWidth(t.Space(0.75)), s.BorderColor(s.Palette.
 				Background), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: s.Palette.
 				Text.Alpha(0.12)}))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(tile, s.Transform{Scale: 0.6}, 0).Children(func() {
 				// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Accent.Alpha(0.14)), s.TextColor(s.Palette.Accent)).Children(func() {
@@ -71,17 +73,12 @@ func Community(community CommunityData, joined *bool, o CommunityOptions) ui.Ele
 				}
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Numeric(fmt.Sprintf(o.Members, number(community.Members))).Style(s.FontSize(t.Rem(0.78)), s.TextColor(s.Palette.TextMuted), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-				text := o.Join
-				if *joined {
-					text = o.Joined
-				}
-				b := follow(text, text, "plus", *joined).Key("join")
-				// TODO(mygo 1.0): this handler changes *joined, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				// No name to word the label with, so the pill's own word is the label.
+				b := follow("", "", o.Join, o.Joined, "plus", on).Key("join")
 				b.OnClick(func() {
-					*joined = !*joined
-					root.SetChanged()
+					on.Set(!on.Get())
 					sound.Play(sound.Toggle)
-					kit.Log("Community", "joined", *joined)
+					kit.Log("Community", "joined", on.Get())
 				})
 			})
 		})

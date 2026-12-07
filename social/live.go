@@ -32,7 +32,7 @@ func Live(live LiveData, o LiveOptions) ui.Element {
 	kit.Lift(root)
 	root.Children(func() {
 		ui.Box().Style(s.Width(s.Fill), s.AspectRatio(16.0/9), s.Overflow(s.Clip), s.Background(s.Palette.SurfaceHover)).Children(func() {
-			ui.Image(live.Cover).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
+			ui.Image(func() ui.ImageSource { return live.Cover }).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 			// TODO(mygo 1.0): .Left(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Top(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -41,10 +41,10 @@ func Live(live LiveData, o LiveOptions) ui.Element {
 				Danger), s.TextColor(s.Palette.
 				AccentText)).Children(func() {
 				dot := ui.Box().Style(s.Width(t.Space(1.5)), s.Height(t.Space(1.5))).Style(s.NoShrink(true), s.Radius(999), s.Background(s.Palette.AccentText))
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-				beat := dot.Loop("beat", 1200*time.Millisecond, ui.EaseInOut)
-				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-				dot.Style(ui.LiveOpacity(0.35 + 0.65*(1-beat)))
+				// Loop is made once for as long as the component lasts; LiveOpacity takes the
+				// function and fades the dot at paint, so no binding builds a style per frame.
+				beat := ui.Loop(1200*time.Millisecond, ui.EaseInOut)
+				dot.Style(ui.LiveOpacity(func() float32 { return 0.35 + 0.65*(1-beat.Get()) }))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Live).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})

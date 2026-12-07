@@ -9,7 +9,7 @@ import (
 )
 
 // narrow puts a view in a 320-DIP column.
-func narrow(view func(c *ui.Context)) func(c *ui.Context) {
+func narrow(view func()) func() {
 	return padded(func() { ui.Column().Style(s.Width(320)).Children(func() { view() }) })
 }
 

@@ -29,27 +29,27 @@ func SocialLinks(links []SocialLink, opened *string) ui.Element {
 	}
 	unique("SocialLinks", ids)
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// One signal mirrors the host's opened URL for the whole row; each button is lit
+	// while it holds that link's URL, so the row needs no rebuild to move the glow.
+	on := ptrString(opened)
 	root := ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(2))).Role(ui.RoleGroup)
 	root.Children(func() {
 		for i, link := range links {
+			hovered := ui.NewSignal(false)
+			lit := func() bool { return on.Get() == link.URL }
 			b := kit.Press(ui.ButtonBase().Label(link.Name).Role(ui.RoleLink).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Radius(999)).
-				Tooltip(link.Name).Checked(*opened == link.URL)).Key(link.ID)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			hover := unit(b.Hovered() || *opened == link.URL)
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(s.Palette.Accent.Alpha(0.12), hover) }, ui.Snappy).Get))
-			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-			b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(s.Palette.Accent.Alpha(0.6), hover) }, ui.Snappy).Get))
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Accent, hover) }, ui.Snappy).Get))
+				Tooltip(link.Name).Checked(lit)).Key(link.ID)
+			b.OnHover(hovered.Set)
+			// Hover and the opened link both light the ring, so one animated color
+			// reads the two instead of mixing values frozen at build time.
+			hover := func() float32 { return max(unit(hovered.Get()), unit(lit())) }
+			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(s.Palette.Accent.Alpha(0.12), hover()) }, ui.Snappy).Get))
+			b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(s.Palette.Accent.Alpha(0.6), hover()) }, ui.Snappy).Get))
+			b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Accent, hover()) }, ui.Snappy).Get))
 			kit.Stagger(root, b, i).Children(func() { glyph(link.Icon, 18) })
-			// TODO(mygo 1.0): this handler changes *opened, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			b.OnClick(func() {
 				c.OpenURL(link.URL)
-				*opened = link.URL
-				root.SetChanged()
+				on.Set(link.URL)
 				sound.Play(sound.Tap)
 				kit.Log("SocialLinks", "opened", "index", i)
 			})

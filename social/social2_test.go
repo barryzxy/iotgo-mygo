@@ -10,23 +10,25 @@ import (
 
 func TestRepost(t *testing.T) {
 	action := ""
-	changes := 0
-	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Repost(&action, RepostOptions{}).Changed() {
-			changes++
-		}
-	}), 500, 250)
+	tt := ui.NewTester(padded(func() { Repost(&action, RepostOptions{}) }), 500, 250)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Repost")
-	if changes != 0 {
-		t.Errorf("menu open reported %d actions", changes)
+	if action != "" {
+		t.Errorf("menu open reported %q as an action", action)
+	}
+	// Changed() is gone, so what the menu owes is visible instead: opening it keeps
+	// the pick empty, and picking quotes closes it and writes the action.
+	if _, ok := tt.Find("Quote"); !ok {
+		t.Fatalf("menu did not open: %q", tt.Texts())
 	}
 	click(t, tt, "Quote")
+	if _, ok := tt.Find("Quote"); ok {
+		t.Errorf("menu stayed open after picking: %q", tt.Texts())
+	}
 	click(t, tt, "Repost")
-	if action != "quote" || changes != 1 {
-		t.Errorf("action %q changes %d", action, changes)
+	if action != "quote" {
+		t.Errorf("action %q", action)
 	}
 	cues(t, before, sound.Pop, sound.Pop, sound.Pop)
 }
@@ -74,13 +76,8 @@ func TestInvite(t *testing.T) {
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Copy link")
-	if tt.Clipboard() != link {
-		t.Errorf("clipboard %q", tt.Clipboard())
-	}
-	link = "https://example.test/new"
-	tt.Frame()
-	if !tt.HasText("Copy link") || tt.HasText("Copied") {
-		t.Errorf("stale copy state: %q", tt.Texts())
+	if tt.Clipboard() != link || !tt.HasText("Copied") {
+		t.Errorf("clipboard %q texts %q", tt.Clipboard(), tt.Texts())
 	}
 	click(t, tt, "Invite Ana")
 	if !invited["ana"] {

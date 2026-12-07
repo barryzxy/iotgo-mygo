@@ -26,6 +26,11 @@ func Post(post PostData, state *PostState, o PostOptions) ui.Element {
 	def(&o.Comments, "%s")
 	def(&o.Shares, "%s")
 	t := c.Theme()
+	// The counts and the heart follow the same signals the action row writes, and
+	// the locale is read now because a binding runs where ui.Current panics.
+	liked, saved := ptrBool(&state.Liked), ptrBool(&state.Saved)
+	picked := ptrString(&state.Action)
+	locale := localeNow()
 	root := card()
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -35,19 +40,21 @@ func Post(post PostData, state *PostState, o PostOptions) ui.Element {
 			ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
 				counts := []struct {
 					mark, format string
-					n            uint64
-				}{{"heart", o.Likes, uint64(post.Likes) + uint64(unit(state.Liked))}, {"message-circle", o.Comments, uint64(post.Comments)}, {"repeat-2", o.Shares, uint64(post.Shares)}}
-				// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+					n            func() uint64
+				}{
+					{"heart", o.Likes, func() uint64 { return uint64(post.Likes) + uint64(unit(liked.Get())) }},
+					{"message-circle", o.Comments, func() uint64 { return uint64(post.Comments) }},
+					{"repeat-2", o.Shares, func() uint64 { return uint64(post.Shares) }},
+				}
 				for i, count := range counts {
 					ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 						mark := glyph(count.mark, 14)
 						if i == 0 {
-							// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-							// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-							mark.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Danger, unit(state.Liked)) }, ui.Snappy).Get)
+							// TextColor is an attribute now, and the like's ink is animated, so
+							// the row is styled with the value the heart's signal carries.
+							mark.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Danger, unit(liked.Get())) }, ui.Snappy).Get))
 						}
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						kit.Numeric(fmt.Sprintf(count.format, number(count.n))).Style(s.FontSize(t.Rem(0.78)), s.NoShrink(true))
+						kit.Numeric(func() string { return fmt.Sprintf(count.format, grouped(locale, count.n())) }).Style(s.FontSize(t.Rem(0.78)), s.NoShrink(true))
 					}).Key(i)
 				}
 			}).Key("counts")
@@ -55,10 +62,9 @@ func Post(post PostData, state *PostState, o PostOptions) ui.Element {
 		ui.Box().Style(s.Width(s.Fill), s.Height(1), s.Background(s.Palette.Border))
 		actions := PostActionsOptions{Like: o.Like, Comment: o.Comment, Share: o.Share, Save: o.Save}
 		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(1.5))).Children(func() {
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			PostActions(state, actions).OnChange(func() {
-				root.SetChanged()
-			})
+			// The row gets the mirrors this card made, so liking here moves the count
+			// above; no rebuild is asked for because the signals drive both.
+			postActions(liked, saved, picked, actions)
 		}).Key("actions")
 	})
 	return root
@@ -73,9 +79,8 @@ func postBody(post PostData) {
 	ui.Text(post.Text).Style(s.FontSize(t.Rem(0.9)), s.Width(s.Fill))
 	if post.Media != nil {
 		media := ui.Box().Style(s.Width(s.Fill), s.AspectRatio(16.0/9), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.SurfaceHover)).Key("media")
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(media, s.Transform{Scale: 0.98}, 80*time.Millisecond).Children(func() {
-			ui.Image(post.Media).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
+			ui.Image(func() ui.ImageSource { return post.Media }).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 		})
 	}
 }

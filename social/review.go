@@ -54,7 +54,7 @@ func Review(review ReviewData) ui.Element {
 			for i, photo := range review.Photos[:shown] {
 				thumb := ui.Box().Style(s.Width(t.Space(18)), s.Height(t.Space(18))).Style(s.NoShrink(true), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.SurfaceHover)).Key(i)
 				kit.Stagger(strip, thumb, i).Children(func() {
-					ui.Image(photo).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
+					ui.Image(func() ui.ImageSource { return photo }).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 					if i == shown-1 && len(review.Photos) > shown {
 						// TODO(mygo 1.0): .Background(s.Palette.Text.Alpha(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center), s.Background(s.Palette.Text.Alpha(0.5)), s.TextColor(s.Palette.Background)).Children(func() {

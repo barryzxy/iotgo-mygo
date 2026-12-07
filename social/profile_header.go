@@ -20,13 +20,16 @@ func ProfileHeader(user User, following *bool, o ProfileHeaderOptions) ui.Elemen
 	def(&o.Follow, "Follow")
 	def(&o.Following, "Following")
 	t := c.Theme()
+	// Made once: the pill's word, icon, fill and label all follow it, and it writes
+	// *following back so the caller keeps its own bool.
+	on := ptrBool(following)
 	root := card()
 	root.Children(func() {
 		// TODO(mygo 1.0): .Height(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		cover := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(24)), s.Overflow(s.Clip))
 		cover.Children(func() {
 			if user.Cover != nil {
-				ui.Image(user.Cover).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
+				ui.Image(func() ui.ImageSource { return user.Cover }).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill))
 			}
 		})
 		if user.Cover == nil {
@@ -42,17 +45,12 @@ func ProfileHeader(user User, following *bool, o ProfileHeaderOptions) ui.Elemen
 				face := ui.Box().Style(s.NoShrink(true), s.Margin(-t.Space(9), 0, 0, 0), s.Radius(999), s.Background(s.Palette.Background), s.Padding(t.Space(1)))
 				face.Children(func() { avatar(user, t.Space(18)) })
 				ui.Box().Style(s.Grow(1))
-				text := o.Follow
-				if *following {
-					text = o.Following
-				}
-				b := follow(text, text, "user-plus", *following)
-				// TODO(mygo 1.0): this handler changes *following, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				// No name to word the label with, so the pill's own word is the label.
+				b := follow("", "", o.Follow, o.Following, "user-plus", on)
 				b.OnClick(func() {
-					*following = !*following
-					root.SetChanged()
+					on.Set(!on.Get())
 					sound.Play(sound.Toggle)
-					kit.Log("ProfileHeader", "following", *following)
+					kit.Log("ProfileHeader", "following", on.Get())
 				})
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

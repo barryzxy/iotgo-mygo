@@ -14,6 +14,9 @@ import (
 // 旧实现用 ui.Local 记住列表「出生」的时刻，只在这一秒内排队进场；1.0 删了 ui.Local，
 // 而列表元素的装配时刻本来就只有第一次会跑到，于是排队退化成按下标算延迟：前八行依次
 // 晚 40ms，第九行起不再等，追加的行因此也不会突然排队进场。
+//
+// 另有一条 1.0 的脾气值得知道：进场过渡只发给「这一轮新进来的那根分支」，嵌在分支里的
+// 孙节点不会各自再走一遍。整块内容随父节点一起出现时，被 Stagger 的行其实不动。
 func Stagger(list, row ui.Element, i int) ui.Element {
 	c := ui.Current()
 	delay := time.Duration(min(i, 8)) * 40 * time.Millisecond

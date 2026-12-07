@@ -12,62 +12,65 @@ type PostActionsOptions struct{ Like, Comment, Share, Save string }
 
 // PostActions toggles like and save, comment and share; cue Pop.
 func PostActions(state *PostState, o PostActionsOptions) ui.Element {
-	c := ui.Current()
 	if state == nil {
 		panic("social: PostActions needs state")
 	}
+	return postActions(ptrBool(&state.Liked), ptrBool(&state.Saved), ptrString(&state.Action), o)
+}
+
+// postActions draws the row from the signals that stand for the state. Post makes
+// its own mirrors and passes them here, so the like count above and the heart
+// below follow one value instead of two that drift apart.
+func postActions(liked *ui.Signal[bool], saved *ui.Signal[bool], picked *ui.Signal[string], o PostActionsOptions) ui.Element {
+	c := ui.Current()
 	def(&o.Like, "Like")
 	def(&o.Comment, "Comment")
 	def(&o.Share, "Share")
 	def(&o.Save, "Save")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Justify(s.SpaceBetween)).Role(ui.RoleGroup)
 	root.Children(func() {
 		actions := []struct {
 			id, label, mark string
-			on              bool
+			on              func() bool
 			ink             s.Color
 		}{
-			{"like", o.Like, "heart", state.Liked, s.Palette.Danger},
-			{"comment", o.Comment, "message-circle", false, s.Palette.Accent},
-			{"share", o.Share, "repeat-2", false, s.Palette.Success},
-			{"save", o.Save, "bookmark", state.Saved, s.Palette.Accent},
+			{"like", o.Like, "heart", liked.Get, s.Palette.Danger},
+			{"comment", o.Comment, "message-circle", func() bool { return false }, s.Palette.Accent},
+			{"share", o.Share, "repeat-2", func() bool { return false }, s.Palette.Success},
+			{"save", o.Save, "bookmark", saved.Get, s.Palette.Accent},
 		}
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for _, action := range actions {
 			b := kit.Press(ui.ButtonBase().Label(action.label).Style(s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(999), s.NoShrink(true)).Checked(action.on)).Key(action.id)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			hover := unit(b.Hovered())
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(action.ink.Alpha(0.1), max(hover, unit(action.on))) }, ui.Snappy).Get))
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(action.ink, max(hover*0.7, unit(action.on))) }, ui.Snappy).Get))
+			// Hover is a signal because the element no longer answers Hovered() from
+			// inside a binding; the ink reads it the way the old code read the element.
+			hovered := ui.NewSignal(false)
+			b.OnHover(hovered.Set)
+			b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+				return t.Background.Mix(action.ink.Alpha(0.1), max(unit(hovered.Get()), unit(action.on())))
+			}, ui.Snappy).Get))
+			b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(action.ink, max(unit(hovered.Get())*0.7, unit(action.on()))) }, ui.Snappy).Get))
 			b.Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-					c.Key(action.on)
-					mark := glyph(action.mark, 16)
-					if action.on {
-						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 0.5 was left out)
-						kit.Arrive(mark, s.Transform{Scale: 1.5}, 0)
-					}
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// Show remounts the branch when the state flips, which is what the old
+					// c.Key(action.on) did to replay the arrival; the mark pops in half-faded.
+					ui.Show(action.on, func() {
+						kit.ArriveFade(glyph(action.mark, 16), s.Transform{Scale: 1.5}, 0.5, 0)
+					}, func() {
+						glyph(action.mark, 16)
+					})
 					ui.Text(action.label).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
-			// TODO(mygo 1.0): this handler changes state.Liked, state.Saved, state.Action, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 			b.OnClick(func() {
 				switch action.id {
 				case "like":
-					state.Liked = !state.Liked
+					liked.Set(!liked.Get())
 				case "save":
-					state.Saved = !state.Saved
+					saved.Set(!saved.Get())
 				default:
-					state.Action = action.id
+					picked.Set(action.id)
 				}
-				root.SetChanged()
 				sound.Play(sound.Pop)
 				kit.Log("PostActions", "action", "id", action.id)
 			})

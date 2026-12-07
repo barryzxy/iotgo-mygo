@@ -72,16 +72,19 @@ func Ranking(users []RankedUser, o RankingOptions) ui.Element {
 						ui.Text(row.User.Name).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 						// TODO(mygo 1.0): .Height(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(1)), s.Radius(999), s.Background(s.Palette.SurfaceHover))
-						// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-						grow := bar.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
-						// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-						fill := grow * bar.AnimateTo("share", float32(row.Score)/top, ui.Smooth)
+						// Both halves are made once: the grow runs the sequence on mount, and
+						// the share eases to the row's place in the table. A Draw follows
+						// nothing, so each is watched to ask for the frames it moves through.
+						grow := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 600 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
+						share := ui.AnimateTo(func() float32 { return float32(row.Score) / top }, ui.Smooth)
+						ui.Watch(grow.Get, func(_, _ float32) { bar.Repaint() })
+						ui.Watch(share.Get, func(_, _ float32) { bar.Repaint() })
 						ink := s.Palette.Accent
 						if i == 0 {
 							ink = s.Palette.Warning
 						}
 						bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
-							p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * fill, H: r.H}, ink, 999)
+							p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * grow.Get() * share.Get(), H: r.H}, ink, 999)
 						}))
 					})
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

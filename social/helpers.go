@@ -77,8 +77,10 @@ func avatar(u User, size float32) ui.Element {
 		return display.Avatar(u.Name, nil).Style(style.Width(size), style.Height(size)).Style(style.FontSize(size*0.36), style.NoShrink(true), style.AlignSelf(style.Center))
 	}
 	box := ui.Box().Style(style.Width(size), style.Height(size)).Style(style.NoShrink(true), style.Radius(999), style.Overflow(style.Clip), style.Background(style.Palette.SurfaceHover), style.AlignSelf(style.Center))
-	box.Children(func() { ui.Image(u.Avatar).Fit(ui.Cover).Style(style.Width(style.Fill), style.Height(style.Fill)) })
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	// Image follows a function of its source in 1.0, not an ImageSource value.
+	box.Children(func() {
+		ui.Image(func() ui.ImageSource { return u.Avatar }).Fit(ui.Cover).Style(style.Width(style.Fill), style.Height(style.Fill))
+	})
 	return kit.Arrive(box, style.Transform{}, 0)
 }
 
@@ -87,7 +89,6 @@ func card() ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	root := ui.Column().Style(style.Width(style.Fill), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border), style.Background(style.Palette.Background), style.Overflow(style.Clip))
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 }
 
@@ -108,41 +109,108 @@ func ring(cx, cy, r float32) *ui.Path {
 	return p.Close()
 }
 
-// number groups an integer for the current locale.
-func number(n any) string {
+// localeNow is the format numbers use. Read it while the view is made, and once:
+// a binding runs outside that pass, where ui.Current panics, so components capture
+// the locale here and hand it to grouped (display.Metric does the same).
+func localeNow() string {
 	c := ui.Current()
-	return i18n.FormatNumber(c.Region().FormatLocale(c.Locale()), n, i18n.NumberOptions{Integer: true})
+	// Region is a Reader in 1.0; Peek reads it without subscribing the build pass.
+	return c.Region().Peek().FormatLocale(c.Locale())
+}
+
+// number groups an integer for the current locale.
+func number(n any) string { return grouped(localeNow(), n) }
+
+// grouped formats an integer for a locale captured during render, so it is safe to
+// call from a binding.
+func grouped(locale string, n any) string {
+	return i18n.FormatNumber(locale, n, i18n.NumberOptions{Integer: true})
+}
+
+// ptrBool mirrors *ptr in a signal for reactive UI: the view is assembled once,
+// so the face follows the signal while the signal writes the host pointer back,
+// leaving callers' *bool API untouched.
+func ptrBool(ptr *bool) *ui.Signal[bool] {
+	if ptr == nil {
+		panic("social: nil bool state")
+	}
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
+	return sig
+}
+
+// ptrInt mirrors *ptr in a signal, as ptrBool does for bools.
+func ptrInt(ptr *int) *ui.Signal[int] {
+	if ptr == nil {
+		panic("social: nil int state")
+	}
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ int) { *ptr = v })
+	return sig
+}
+
+// ptrString mirrors *ptr in a signal, as ptrBool does for bools.
+func ptrString(ptr *string) *ui.Signal[string] {
+	if ptr == nil {
+		panic("social: nil string state")
+	}
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
+	return sig
+}
+
+// ptrMap mirrors one key of a host map in a signal: a map is not comparable, so
+// it cannot be a signal's value, while a key of it can.
+func ptrMap(m map[string]bool, id string) *ui.Signal[bool] {
+	if m == nil {
+		panic("social: nil map state")
+	}
+	sig := ui.NewSignal(m[id])
+	ui.Watch(sig.Get, func(v, _ bool) { m[id] = v })
+	return sig
 }
 
 // follow is a filled pill, outlined and checked once on.
-func follow(label, text, mark string, on bool) ui.Element {
+//
+// off and onText are the two faces' words; labelFmt words the accessibility name
+// from the shown text and the person's name ("%s %s" gives "Follow Ana"), and an
+// empty name leaves the text alone as the label. on is the caller's mirrored
+// state: the view is assembled once, so text, icon and fill all follow the signal
+// rather than a bool read at build time.
+func follow(labelFmt, name, off, onText, mark string, on *ui.Signal[bool]) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	hovered := ui.NewSignal(false)
+	// The shown word is a binding, so the same pill reads Follow then Following.
+	text := func() string {
+		if on.Get() {
+			return onText
+		}
+		return off
+	}
+	label := text
+	if name != "" {
+		label = func() string { return fmt.Sprintf(labelFmt, text(), name) }
+	}
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1), t.Space(3)), style.Radius(999), style.NoShrink(true)).Checked(on))
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	hover := unit(b.Hovered())
-	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+	b.OnHover(hovered.Set)
+	// Hover and the filled state both move the face, so one animated color reads
+	// the two signals each frame instead of mixing values frozen at build time.
 	b.Style(style.Background(ui.AnimateColorTo(func() style.Color {
-		return t.Accent.Mix(t.AccentHover, hover).Mix(t.Background.Mix(t.SurfaceHover, hover), unit(on))
+		hover := unit(hovered.Get())
+		return t.Accent.Mix(t.AccentHover, hover).Mix(t.Background.Mix(t.SurfaceHover, hover), unit(on.Get()))
 	}, ui.Snappy).Get))
-	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-	b.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.AccentText.Mix(t.Text, unit(on)) }, ui.Snappy).Get))
-	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-	b.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Accent.Mix(t.Border, unit(on)) }, ui.Snappy).Get))
+	b.Style(style.TextColor(ui.AnimateColorTo(func() style.Color { return t.AccentText.Mix(t.Text, unit(on.Get())) }, ui.Snappy).Get))
+	b.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return t.Accent.Mix(t.Border, unit(on.Get())) }, ui.Snappy).Get))
 	return b.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Gap(t.Space(1)), style.Align(style.Center)).Children(func() {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(on)
-			if on {
-				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			// Show swaps the branch as the signal turns, which is what remounted
+			// the keyed glyph before: the check arrives instead of appearing.
+			ui.Show(on, func() {
 				kit.Arrive(glyph("check", 14), style.Transform{Scale: 0.4}, 0)
-			} else {
+			}, func() {
 				glyph(mark, 14)
-			}
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			})
 			ui.Text(text).Style(style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold), style.NoShrink(true))
 		})
 	})
@@ -207,7 +275,6 @@ func stars(rating int, size float32) ui.Element {
 				ink = style.Palette.Warning
 			}
 			box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) { p.FillPath(star(r), ink) }))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(box, style.Transform{Scale: 0.4}, time.Duration(i)*50*time.Millisecond)
 		}
 	})

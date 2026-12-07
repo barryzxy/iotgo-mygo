@@ -31,6 +31,10 @@ func CommentThread(comments []Comment, draft *string, o CommentThreadOptions) (r
 	def(&o.Placeholder, "Write a reply")
 	def(&o.Reply, "Reply")
 	t := c.Theme()
+	// Signals belong to the component, not to the pass that lays the field out, so
+	// both are made here: the draft mirrored into the caller's string, and the hover.
+	text := ptrString(draft)
+	sendHovered := ui.NewSignal(false)
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Role(ui.RoleGroup)
 	root.Children(func() {
@@ -50,22 +54,18 @@ func CommentThread(comments []Comment, draft *string, o CommentThreadOptions) (r
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			field.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(field.FocusWithin())) }, ui.Snappy).Get))
 			field.Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				in := ui.TextAreaBase(draft).Placeholder(o.Placeholder).Lines(1, 5).Label(o.Placeholder).Style(s.Grow(1), s.MinWidth(0), s.FontSize(t.Rem(0.85)))
-				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-				in.OnChange(func() {
-					root.SetChanged()
-				})
+				// The area binds a signal; ptrString mirrors it into the caller's draft,
+				// so typing moves the send button without a rebuild.
+				ui.TextAreaBase(text).Placeholder(o.Placeholder).Lines(1, 5).Label(o.Placeholder).Style(s.Grow(1), s.MinWidth(0), s.FontSize(t.Rem(0.85)))
 				send = kit.Press(ui.ButtonBase().Label(o.Reply).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Radius(999), s.TextColor(s.Palette.AccentText)).
-					Disabled(strings.TrimSpace(*draft) == ""))
-				send.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(send.Hovered())) }, ui.Snappy).Get))
+					Disabled(func() bool { return strings.TrimSpace(text.Get()) == "" }))
+				send.OnHover(sendHovered.Set)
+				send.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(sendHovered.Get())) }, ui.Snappy).Get))
 				send.Children(func() { glyph("send", 16) })
 			})
 		})
 	})
 	send.OnClick(func() {
-		send.SetChanged()
-		root.SetChanged()
 		sound.Play(sound.Send)
 		kit.Log("CommentThread", "replied", "runes", utf8.RuneCountInString(*draft))
 	})

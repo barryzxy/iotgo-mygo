@@ -1,8 +1,6 @@
 package social
 
 import (
-	"fmt"
-
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
@@ -13,6 +11,10 @@ import (
 type InviteOptions struct{ Title, Copy, Copied, Invite, Invited, Label string }
 
 // Invite copies a link and invites contacts; cue Pop.
+//
+// link is read as the card is made: a caller who swaps it afterwards gets a card
+// that keeps quoting the first link, and the copied flag has no new link to fall
+// out of, so the button stays "Copied" until the card is made again.
 func Invite(link string, contacts []User, invited *map[string]bool, o InviteOptions) (root, copy ui.Element) {
 	c := ui.Current()
 	if link == "" || len(contacts) == 0 || invited == nil || *invited == nil {
@@ -32,8 +34,17 @@ func Invite(link string, contacts []User, invited *map[string]bool, o InviteOpti
 	def(&o.Label, "%s %s")
 	t := c.Theme()
 	root = card().Role(ui.RoleGroup)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	copied := ui.NewSignal[string]("")
+	// done follows the signal instead of a bool read once, so the button turns from
+	// "Copy link" into "Copied" when the link lands in the clipboard.
+	done := func() bool { return copied.Get() == link }
+	word := func() string {
+		if done() {
+			return o.Copied
+		}
+		return o.Copy
+	}
+	copyHovered := ui.NewSignal(false)
 	root.Children(func() {
 		kit.CardHead("user-plus", o.Title, nil)
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -45,28 +56,27 @@ func Invite(link string, contacts []User, invited *map[string]bool, o InviteOpti
 				Surface), s.TextColor(s.Palette.
 				TextMuted)).Children(func() {
 				glyph("link", 14)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(link).Style(s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.Text), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			})
-			done := copied.Peek() == link
-			label, mark := o.Copy, "copy"
-			if done {
-				label, mark = o.Copied, "check"
-			}
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			copy = kit.Press(ui.ButtonBase().Label(label).Style(s.Direction(s.Horizontal), s.Gap(t.Space(1.5)), s.Align(s.Center), s.NoShrink(true), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius)))
-			copy.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(copy.Hovered())).Mix(t.Success, unit(done)) }, ui.Snappy).Get))
+			copy = kit.Press(ui.ButtonBase().Label(word).Style(s.Direction(s.Horizontal), s.Gap(t.Space(1.5)), s.Align(s.Center), s.NoShrink(true), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius)))
+			copy.OnHover(copyHovered.Set)
+			copy.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+				return t.Accent.Mix(t.AccentHover, unit(copyHovered.Get())).Mix(t.Success, unit(done()))
+			}, ui.Snappy).Get))
 			copy.Style(s.TextColor(s.Palette.AccentText))
 			copy.Children(func() {
-				kit.Arrive(glyph(mark, 14), s.Transform{Scale: 0.5}, 0).Key(done)
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Text(label).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
+				// Show remounts the glyph as the link is copied, which is what keyed it
+				// before: the check arrives instead of replacing in place.
+				ui.Show(done, func() {
+					kit.Arrive(glyph("check", 14), s.Transform{Scale: 0.5}, 0)
+				}, func() {
+					glyph("copy", 14)
+				})
+				ui.Text(word).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
 			})
 			copy.OnClick(func() {
 				c.WriteClipboard(link)
 				copied.Set(link)
-				copy.SetChanged()
 				sound.Play(sound.Pop)
 				kit.Log("Invite", "copied")
 			})
@@ -77,10 +87,11 @@ func Invite(link string, contacts []User, invited *map[string]bool, o InviteOpti
 		list.Children(func() {
 			for i, user := range contacts {
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(1.5)), s.Radius(t.Radius)).Key(user.ID)
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				row.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Background.Mix(t.SurfaceHover, unit(row.Hovered())) }, ui.Snappy).Get))
+				hovered := ui.NewSignal(false)
+				row.OnHover(hovered.Set)
+				row.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+					return t.Background.Mix(t.SurfaceHover, unit(hovered.Get()))
+				}, ui.Snappy).Get))
 				kit.Stagger(list, row, i).Children(func() {
 					avatar(user, t.Space(9))
 					ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
@@ -89,18 +100,14 @@ func Invite(link string, contacts []User, invited *map[string]bool, o InviteOpti
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						kit.Muted(user.Handle).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 					})
-					on := (*invited)[user.ID]
-					text := o.Invite
-					if on {
-						text = o.Invited
-					}
-					b := follow(fmt.Sprintf(o.Label, text, user.Name), text, "send", on)
-					// TODO(mygo 1.0): this handler changes (*invited)[user.ID], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					// One signal per row mirrors that key of the host's map, so the pill
+					// can follow it while the map stays the caller's.
+					on := ptrMap(*invited, user.ID)
+					b := follow(o.Label, user.Name, o.Invite, o.Invited, "send", on)
 					b.OnClick(func() {
-						(*invited)[user.ID] = !on
-						root.SetChanged()
+						on.Set(!on.Get())
 						sound.Play(sound.Pop)
-						kit.Log("Invite", "invited", "index", i, "on", !on)
+						kit.Log("Invite", "invited", "index", i, "on", on.Get())
 					})
 				})
 			}
