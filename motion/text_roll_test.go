@@ -21,6 +21,8 @@ func TestTextRollRenders(t *testing.T) {
 		tt.Advance(120 * time.Millisecond)
 		tt.Frame()
 	}
+	quiet(t, tt)
+
 }
 
 // TestTextRollTriggerHover checks a Trigger bump, hover restart and empty text.
@@ -33,8 +35,10 @@ func TestTextRollTriggerHover(t *testing.T) {
 	tt.Frame()
 	trig++
 	tt.Frame()
-	tt.Move(20, 20)
+	tt.MoveTo(ui.Point{X: 20, Y: 20})
 	tt.Frame()
+	quiet(t, tt)
+
 }
 
 // TestEaseRollBounds checks the easing clamps below zero and above one.

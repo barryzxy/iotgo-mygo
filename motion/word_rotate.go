@@ -10,14 +10,10 @@ import (
 
 // WordRotateOptions tune a WordRotate.
 type WordRotateOptions struct {
-	// Every is how long each word shows; 2 s.
-	Every time.Duration
-	// FontSize is the word size; the theme root size when zero.
-	FontSize float32
-	// FontWeight is the word weight; 500 when zero.
+	Every      time.Duration
+	FontSize   float32
 	FontWeight int
-	// Color is the word tone; the theme text token when zero.
-	Color s.Color
+	Color      s.Color
 }
 
 // WordRotate cycles words, each sliding up; Changed marks rotations.
@@ -34,48 +30,36 @@ func WordRotate(words []string, o WordRotateOptions) ui.Element {
 	if o.Every == 0 {
 		o.Every = 2 * time.Second
 	}
-	t := c.Theme()
-	size, weight := float32(0), 0
-	if o.FontSize > 0 {
-		size = o.FontSize
-	}
-	if o.FontWeight > 0 {
-		weight = o.FontWeight
-	}
 	col := pickColor(o.Color, s.Palette.Text)
-	h := t.Rem(1.25)
+	h := c.Theme().Rem(1.25)
 	if o.FontSize > 0 {
 		h = o.FontSize * 1.25
 	}
+	tick := ui.NewSignal(0)
+	var schedule func()
+	schedule = func() {
+		c.After(o.Every, func() {
+			tick.Set(tick.Get() + 1)
+			kit.Log("WordRotate", "rotated", "index", tick.Get()%len(words))
+			schedule()
+		})
+	}
+	if len(words) > 1 && !still() {
+		schedule()
+	}
 	root := ui.Box().Style(s.Overflow(s.ClipY))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	start := ui.Local(root, "start", func() time.Time { return c.Now() })
-	n := int(c.Now().Sub(*start) / o.Every)
-	if len(words) > 1 {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md
-		// TODO(mygo 1.0): .Add is not in 1.0: see docs/ui/migration.md
-		c.After(start.Add(time.Duration(n+1) * o.Every).Sub(c.Now()))
-	}
-	i := n % len(words)
-	last := ui.NewSignal[int](n)
-	if n != last.Peek() {
-		last.Set(n)
-		kit.Log("WordRotate", "rotated", "index", i)
-		root.SetChanged()
-	}
-	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-	slide := ui.ElementTransition{Animation: &ui.Snappy, Enter: &ui.Motion{Y: h}, Exit: &ui.Motion{Y: -h}}
+	slide := slideSwap(h)
 	return root.Children(func() {
-		txt := ui.Text(words[i]).Style(s.TextColor(col), s.SingleLine(true)).Transition(slide).Key(n)
-		if size > 0 {
-			// TODO(mygo 1.0): .FontSize is an attribute now: put s.FontSize(…) in the element's Style, given a signal or a function of the state
-			txt = txt.Style(s.FontSize(size))
-		}
-		if weight > 0 {
-			// TODO(mygo 1.0): .FontWeight is an attribute now: put s.FontWeight(…) in the element's Style, given a signal or a function of the state
-			txt = txt.Style(s.FontWeight(weight))
-		}
+		ui.DynamicOn(tick.Get, func(n int) {
+			word := words[n%len(words)]
+			st := s.Of(s.TextColor(col), s.SingleLine(true), slide)
+			if o.FontSize > 0 {
+				st = s.Of(st, s.FontSize(o.FontSize))
+			}
+			if o.FontWeight > 0 {
+				st = s.Of(st, s.FontWeight(o.FontWeight))
+			}
+			ui.Text(word).Style(st).Key(n)
+		})
 	})
 }

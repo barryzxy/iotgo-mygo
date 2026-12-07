@@ -11,64 +11,82 @@ import (
 
 // ThrowableOptions tune a Throwable.
 type ThrowableOptions struct {
-	// Slots is how many places the tile can land; 3.
 	Slots int
 }
 
 // Throwable is a tile thrown along slots, landing in one.
-func Throwable(label string, slot *int, o ThrowableOptions) ui.Element {
+func Throwable(label string, slot *ui.Signal[int], o ThrowableOptions) ui.Element {
 	c := ui.Current()
 	if o.Slots == 0 {
 		o.Slots = 3
 	}
-	if label == "" || slot == nil || o.Slots < 2 || *slot < 0 || *slot >= o.Slots {
-		panic("motion: Throwable needs a label, two or more Slots and a slot among them")
+	if label == "" || slot == nil || o.Slots < 2 {
+		panic("motion: Throwable needs a label, two or more Slots and a slot signal")
 	}
-	t := c.Theme()
-	size := t.Space(16)
-	step := size + t.Space(2)
-	dir := float32(1)
-	if c.Direction() == ui.RightToLeft {
-		dir = -1
+	if v := slot.Peek(); v < 0 || v >= o.Slots {
+		panic("motion: Throwable needs a slot among its slots")
 	}
-	points := make([]ui.Point, o.Slots)
-	for i := range points {
-		points[i] = ui.Point{X: dir * step * float32(i)}
+	root := ui.Box()
+	drag := ui.NewSignal(ui.Point{})
+	// 一格多大、隔多远都跟着主题走：算成函数，改间距才重排得动。
+	cell := func() float32 { return c.Theme().Space(16) }
+	step := func() float32 { return cell() + c.Theme().Space(2) }
+	span := func() float32 { return step() * float32(o.Slots-1) }
+	dir := func() float32 {
+		if c.Direction() == ui.RightToLeft {
+			return -1
+		}
+		return 1
 	}
-	span := step * float32(o.Slots-1)
-	// TODO(mygo 1.0): .Width(span + size) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Height(size) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.Box().Style(s.Width(span+size), s.Height(size))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	drag := ui.Local(root, "drag", func() ui.Point { return points[*slot] })
-	synced := ui.Local(root, "synced", func() int { return *slot })
-	pitch := ui.Local(root, "pitch", func() float32 { return dir * step })
-	if *slot != *synced || dir*step != *pitch {
-		*synced, *pitch, *drag = *slot, dir*step, points[*slot]
+	points := func() []ui.Point {
+		out := make([]ui.Point, o.Slots)
+		for i := range out {
+			out[i] = ui.Point{X: dir() * step() * float32(i)}
+		}
+		return out
 	}
+	root.Style(s.Width(func() float32 { return span() + cell() }), s.Height(func() float32 { return cell() }))
 	return root.Children(func() {
-		for i := range o.Slots {
-			ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.InsetStart(step*float32(i)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Width(size), s.Height(size)).Key(i)
-		}
-		tile := ui.ButtonBase().Label(label).Style(s.Position(s.Absolute), s.Top(0), s.InsetStart(0), s.Radius(t.Radius), s.Align(s.Center), s.Justify(s.Center), s.Background(s.Palette.
-			Accent), s.TextColor(s.Palette.
-			AccentText)).Style(s.Width(size), s.Height(size)).
-			Draggable(drag, ui.DraggableOptions{Axis: ui.Horizontal,
-				Bounds: &ui.Rect{X: min(0, dir*span), W: span}, Snap: ui.Nearest(points...), Animation: ui.Snappy})
-		at := int(math.Round(float64(abs(drag.X) / step)))
-		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
-		switch {
-		case tile.Shortcut(0, ui.KeyRight):
-			*drag = points[min(max(at+int(dir), 0), o.Slots-1)]
-		case tile.Shortcut(0, ui.KeyLeft):
-			*drag = points[min(max(at-int(dir), 0), o.Slots-1)]
-		}
-		kit.Press(tile).Children(func() { ui.Text(label).Style(s.FontWeight(s.Bold)) })
-		if at != *slot && kit.Resting(tile) {
-			*slot, *synced = at, at
-			root.SetChanged()
-			sound.Play(sound.Drop)
-			kit.Log("Throwable", "landed", "slot", at)
-		}
+		ui.DynamicOn(func() float32 { return c.Theme().Spacing }, func(_ float32) {
+			// 每一格在哪、snap 到哪儿，都按当下的间距算一遍。
+			ps := points()
+			// 把手停在哪一格：槽位或间距一变就写过去，写在 apply 里。
+			ui.Watch(func() ui.Point {
+				return ps[min(max(slot.Get(), 0), o.Slots-1)]
+			}, func(at, _ ui.Point) {
+				drag.Set(at)
+			})
+			for i := range o.Slots {
+				ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.InsetStart(step()*float32(i)), s.Radius(c.Theme().Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Style(s.Width(cell()), s.Height(cell())).Key(i)
+			}
+			t := c.Theme()
+			tile := ui.ButtonBase().Label(label).Style(s.Position(s.Absolute), s.Top(0), s.InsetStart(0), s.Radius(t.Radius), s.Align(s.Center), s.Justify(s.Center), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText)).Style(s.Width(cell()), s.Height(cell())).
+				Focusable()
+			at := func() int { return int(math.Round(float64(abs(drag.Peek().X) / step()))) }
+			tile.Draggable(drag, ui.DraggableOptions{
+				Axis:      s.Horizontal,
+				Bounds:    &ui.Rect{X: min(0, dir()*span()), W: span()},
+				Snap:      ui.Nearest(ps...),
+				Animation: ui.Snappy,
+				OnSettle: func(p ui.Point) {
+					land := int(math.Round(float64(abs(p.X) / step())))
+					if land != slot.Peek() {
+						slot.Set(land)
+						sound.Play(sound.Drop)
+						kit.Log("Throwable", "landed", "slot", land)
+					}
+				},
+			})
+			landAt := func(i int) {
+				i = min(max(i, 0), o.Slots-1)
+				if i != slot.Peek() {
+					slot.Set(i)
+					sound.Play(sound.Drop)
+				}
+			}
+			tile.OnShortcut(0, ui.KeyRight, func() { landAt(at() + int(dir())) })
+			tile.OnShortcut(0, ui.KeyLeft, func() { landAt(at() - int(dir())) })
+			kit.Press(tile).Children(func() { ui.Text(label).Style(s.FontWeight(s.Bold)) })
+		})
 	})
 }

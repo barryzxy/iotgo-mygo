@@ -10,7 +10,7 @@ import (
 )
 
 func TestFadeIn(t *testing.T) {
-	var run uint64
+	run := ui.NewSignal(uint64(0))
 	tt := ui.NewTester(func() { FadeIn(run, func() { dot() }) }, 200, 100)
 	th := ui.LightTheme()
 	r := find(t, tt, "dot")
@@ -22,37 +22,42 @@ func TestFadeIn(t *testing.T) {
 	if !tinted(tt, cx, cy, th.Accent) {
 		t.Error("never opaque")
 	}
-	run = 1
+	run.Set(1)
 	tt.Frame()
 	tt.Advance(20 * time.Millisecond)
 	if tinted(tt, cx, cy, th.Accent) {
 		t.Error("run change did not replay")
 	}
 	settles(t, tt, "replay")
+	quiet(t, tt)
+
 }
 
 func TestSlideIn(t *testing.T) {
-	side := Bottom
+	side := ui.NewSignal(int(Bottom))
 	tt := ui.NewTester(func() {
 		ui.Column().Style(s.Padding(40)).Children(func() {
-			// TODO(mygo 1.0): SlideIn no longer takes a context: give the key to the element it makes with .Key
-			SlideIn(SlideInOptions{From: side}, func() { dot() })
+			ui.DynamicOn(side.Get, func(v int) {
+				slideFrom(func() Side { return Side(v) }, func() { dot() })
+			})
 		})
 	}, 200, 200)
 	y0 := find(t, tt, "dot").Y
 	settles(t, tt, "slide")
-	if y1 := find(t, tt, "dot").Y; y0-y1 < 20 {
+	if y1 := find(t, tt, "dot").Y; y0-y1 < ui.LightTheme().Space(5) {
 		t.Errorf("from bottom: %v to %v", y0, y1)
 	}
-	side = Start
+	side.Set(int(Start))
 	tt.SetDirection(ui.RightToLeft)
 	tt.Frame()
 	x0 := find(t, tt, "dot").X
 	settles(t, tt, "slide start")
-	if x1 := find(t, tt, "dot").X; x0-x1 < 20 {
+	if x1 := find(t, tt, "dot").X; x0-x1 < ui.LightTheme().Space(5) {
 		t.Errorf("rtl start should come from the right: %v to %v", x0, x1)
 	}
 	panics(t, "bad side", func() { render(func() { SlideIn(SlideInOptions{From: 9}, func() {}) }) })
+	quiet(t, tt)
+
 }
 
 func TestScaleIn(t *testing.T) {
@@ -64,6 +69,8 @@ func TestScaleIn(t *testing.T) {
 	if w := find(t, tt, "dot").W; w != 40 {
 		t.Errorf("rests at %v wide", w)
 	}
+	quiet(t, tt)
+
 }
 
 func TestBlurIn(t *testing.T) {
@@ -80,6 +87,8 @@ func TestBlurIn(t *testing.T) {
 	if !tinted(tt, x, y, bg) {
 		t.Error("edge never sharpens")
 	}
+	quiet(t, tt)
+
 }
 
 func TestFlipIn(t *testing.T) {
@@ -93,6 +102,8 @@ func TestFlipIn(t *testing.T) {
 	if h := find(t, tt, "dot").H; h != 40 {
 		t.Errorf("rests %v tall", h)
 	}
+	quiet(t, tt)
+
 }
 
 func TestStagger(t *testing.T) {
@@ -112,8 +123,12 @@ func TestStagger(t *testing.T) {
 	n = 4
 	tt.Frame()
 	tt.Advance(250 * time.Millisecond)
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("an item added later waited for its index")
 	}
 	panics(t, "negative n", func() { render(func() { Stagger(-1, func(int) {}, StaggerOptions{}) }) })
+	quiet(t, tt)
+
+	quiet(t, tt2)
+
 }

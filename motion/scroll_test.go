@@ -13,108 +13,134 @@ import (
 )
 
 func TestScrollProgress(t *testing.T) {
-	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	st := ui.ScrollState{MaxY: 100}
-	tt := ui.NewTester(func() { ScrollProgress("Read", &st, ScrollProgressOptions{}).Style(style.Width(200)) }, 200, 40)
+	st := ui.NewScrollState()
+	tt := ui.NewTester(func() {
+		ScrollProgress("Read", st, ScrollProgressOptions{}).Style(style.Width(200))
+		ui.ScrollView().TrackScroll(st).Style(style.Height(1)).Children(func() {
+			ui.Box().Style(style.Height(100))
+		})
+	}, 200, 40)
 	th := ui.LightTheme()
-	st.Y = 50
+	tt.Frame()
+	tt.Advance(time.Second)
+	st.ScrollTo(0, 50)
 	tt.Frame()
 	settles(t, tt, "bar")
 	if !tinted(tt, 90, 1, th.Accent) || tinted(tt, 110, 1, th.Accent) {
 		t.Error("bar does not end at half")
 	}
-	st.Y = math.MaxFloat32
+	st.ScrollTo(0, math.MaxFloat32)
 	tt.Frame()
 	tt.Advance(time.Second)
 	if !tinted(tt, 198, 1, th.Accent) {
 		t.Error("bar not full at the end")
 	}
+	quiet(t, tt)
+
 }
 
 // TestScrollProgressOptions checks a custom fill color paints the bar and that
 // a reduced-motion host settles without a running spring.
 func TestScrollProgressOptions(t *testing.T) {
-	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	st := ui.ScrollState{MaxY: 100}
+	st := ui.NewScrollState()
 	red := style.RGB(220, 40, 40)
 	tt := ui.NewTester(func() {
-		ScrollProgress("Read", &st, ScrollProgressOptions{Color: red}).Style(style.Width(200))
+		ScrollProgress("Read", st, ScrollProgressOptions{Color: red}).Style(style.Width(200))
+		ui.ScrollView().TrackScroll(st).Style(style.Height(1)).Children(func() {
+			ui.Box().Style(style.Height(200))
+		})
 	}, 200, 40)
 	tt.Frame()
-	st.Y = 80
+	tt.Advance(time.Second)
+	st.ScrollTo(0, 80)
 	tt.Frame()
 	settles(t, tt, "colored bar")
 	if !tinted(tt, 60, 1, red) {
 		t.Errorf("custom fill color not painted: %q", tt.Texts())
 	}
 	stillUnderReduceMotion(t, tt, "scroll progress")
+	quiet(t, tt)
+
 }
 
 func TestScrollProgressFollowsTheWheel(t *testing.T) {
-	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	st := ui.ScrollState{}
+	st := ui.NewScrollState()
 	tt := ui.NewTester(func() {
-		ScrollProgress("Read", &st, ScrollProgressOptions{}).Style(style.Width(200))
-		ui.ScrollView().TrackScroll(&st).Style(style.Height(100)).Children(func() {
+		ScrollProgress("Read", st, ScrollProgressOptions{}).Style(style.Width(200))
+		ui.ScrollView().TrackScroll(st).Style(style.Height(100)).Children(func() {
 			for i := range 20 {
 				ui.Text(fmt.Sprint("Line ", i))
 			}
 		})
 	}, 200, 140)
-	tt.Scroll(100, 60, 0, 150)
+	tt.Scroll(ui.Point{X: 100, Y: 60}, 0, 150)
 	tt.Advance(time.Second)
-	if st.Y <= 0 || !tinted(tt, 5, 1, ui.LightTheme().Accent) {
-		t.Errorf("wheel scroll: Y %v, bar empty", st.Y)
+	if st.Y() <= 0 || !tinted(tt, 5, 1, ui.LightTheme().Accent) {
+		t.Errorf("wheel scroll: Y %v, bar empty", st.Y())
 	}
+	quiet(t, tt)
+
 }
 
 func TestScrollProgressFollowsContent(t *testing.T) {
-	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	st, n := ui.ScrollState{}, 20
+	st := ui.NewScrollState()
+	n := ui.NewSignal(20)
 	tt := ui.NewTester(func() {
-		ScrollProgress("Read", &st, ScrollProgressOptions{}).Style(style.Width(200))
-		ui.ScrollView().TrackScroll(&st).Style(style.Height(100)).Children(func() {
-			for i := range n {
-				ui.Text(fmt.Sprint("Line ", i))
-			}
+		ScrollProgress("Read", st, ScrollProgressOptions{}).Style(style.Width(200))
+		ui.ScrollView().TrackScroll(st).Style(style.Height(100)).Children(func() {
+			ui.DynamicOn(n.Get, func(rows int) {
+				for i := range rows {
+					ui.Text(fmt.Sprint("Line ", i))
+				}
+			})
 		})
 	}, 200, 140)
-	tt.Scroll(100, 60, 0, 100)
+	tt.Scroll(ui.Point{X: 100, Y: 60}, 0, 100)
 	tt.Advance(time.Second)
-	half := st.Y / st.MaxY
-	n = 80
+	half := st.Y() / st.MaxY()
+	n.Set(80)
 	tt.Frame()
 	tt.Advance(time.Second)
-	want := st.Y / st.MaxY
+	want := st.Y() / st.MaxY()
 	x := int(200 * (half + want) / 2)
 	if want >= half || tinted(tt, x, 1, ui.LightTheme().Accent) {
 		t.Errorf("bar kept %v of the old content; want %v", half, want)
 	}
+	quiet(t, tt)
+
 }
 
 func TestScrollFade(t *testing.T) {
-	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	st := ui.ScrollState{MaxY: 500}
-	tt := ui.NewTester(padded(func() { ScrollFade(&st, ScrollFadeOptions{}, func() { dot() }) }), 200, 200)
+	st := ui.NewScrollState()
+	tt := ui.NewTester(padded(func() {
+		ui.ScrollView().TrackScroll(st).Style(style.Height(200)).Children(func() {
+			ScrollFade(st, ScrollFadeOptions{}, func() { dot() })
+			ui.Box().Style(style.Height(400))
+		})
+	}), 200, 200)
 	th := ui.LightTheme()
+	tt.Frame()
+	tt.Advance(time.Second)
 	r := find(t, tt, "dot")
 	if !tinted(tt, int(r.X+20), int(r.Y+20), th.Accent) {
 		t.Error("not opaque at the top")
 	}
-	st.Y = 80
+	st.ScrollTo(0, 80)
 	tt.Frame()
+	tt.Advance(time.Second)
 	if !tinted(tt, int(r.X+20), int(r.Y+10), th.Background) {
 		t.Error("not gone after the distance")
 	}
+	quiet(t, tt)
+
 }
 
 func TestScrollReveal(t *testing.T) {
-	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	st := ui.ScrollState{}
+	st := ui.NewScrollState()
 	tt := ui.NewTester(func() {
-		ui.ScrollView().TrackScroll(&st).Style(style.Height(120)).Children(func() {
+		ui.ScrollView().TrackScroll(st).Style(style.Height(120)).Children(func() {
 			ScrollReveal(10, func(i int) {
-				ui.Box().Size(100, 30).Style(style.Background(style.Palette.Accent)).Label(fmt.Sprint("Row ", i))
+				ui.Box().Style(style.Width(100), style.Height(30), style.Background(style.Palette.Accent)).Label(fmt.Sprint("Row ", i))
 			})
 		})
 	}, 200, 120)
@@ -123,7 +149,7 @@ func TestScrollReveal(t *testing.T) {
 	if r := find(t, tt, "Row 0"); !tinted(tt, int(r.X+50), int(r.Y+15), th.Accent) {
 		t.Error("row in view not revealed")
 	}
-	st.Y = math.MaxFloat32
+	st.ScrollTo(0, math.MaxFloat32)
 	tt.Frame()
 	tt.Frame()
 	r := find(t, tt, "Row 9")
@@ -134,15 +160,14 @@ func TestScrollReveal(t *testing.T) {
 	if r := find(t, tt, "Row 9"); !tinted(tt, int(r.X+50), int(r.Y+r.H/2), th.Accent) {
 		t.Error("row 9 never revealed")
 	}
+	quiet(t, tt)
+
 }
 
 func TestSequence(t *testing.T) {
-	var run uint64
-	clicked := 0
+	run := ui.NewSignal(uint64(0))
 	tt := ui.NewTester(padded(func() {
-		if _, action := Sequence(run, "Welcome", "Three steps to start.", SequenceOptions{}); action.Clicked() {
-			clicked++
-		}
+		Sequence(run, "Welcome", "Three steps to start.", SequenceOptions{})
 	}), 400, 300)
 	title, act := find(t, tt, "Welcome").Y, find(t, tt, "Continue").Y
 	tt.Advance(200 * time.Millisecond)
@@ -151,7 +176,7 @@ func TestSequence(t *testing.T) {
 	}
 	settles(t, tt, "sequence")
 	rest := find(t, tt, "Welcome").Y
-	run = 1
+	run.Set(1)
 	tt.Frame()
 	tt.Advance(20 * time.Millisecond)
 	if find(t, tt, "Welcome").Y <= rest {
@@ -160,10 +185,9 @@ func TestSequence(t *testing.T) {
 	tt.Advance(2 * time.Second)
 	before := baseline()
 	click(t, tt, "Continue")
-	if clicked != 1 {
-		t.Errorf("clicked %d", clicked)
-	}
 	cues(t, before, sound.Tap)
+	quiet(t, tt)
+
 }
 
 func TestKeyPath(t *testing.T) {
@@ -171,6 +195,8 @@ func TestKeyPath(t *testing.T) {
 	th := ui.LightTheme()
 	moves(t, tt, "key path", func() float32 { x, y := spot(tt, th.Accent); return x + 1000*y })
 	stillUnderReduceMotion(t, tt, "key path")
+	quiet(t, tt)
+
 }
 
 func TestArcCounter(t *testing.T) {
@@ -198,6 +224,8 @@ func TestArcCounter(t *testing.T) {
 		t.Errorf("arc %d then %d, number %v then %v", mid, arc(), n, number())
 	}
 	panics(t, "over total", func() { render(func() { ArcCounter("x", 2, 1, ArcCounterOptions{}) }) })
+	quiet(t, tt)
+
 }
 
 // pixels counts the pixels in r that are exactly k.

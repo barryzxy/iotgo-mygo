@@ -23,6 +23,8 @@ func TestBorderTrailRenders(t *testing.T) {
 		tt.Advance(300 * time.Millisecond)
 		tt.Frame()
 	}
+	quiet(t, tt)
+
 }
 
 // TestBorderTrailReverseDefaults checks the non-default knobs render too.
@@ -38,6 +40,8 @@ func TestBorderTrailReverseDefaults(t *testing.T) {
 	if !tt.HasText("rev") {
 		t.Errorf("reverse variant lost content: %q", tt.Texts())
 	}
+	quiet(t, tt)
+
 }
 
 // TestBorderTrailNeedsContent checks a nil body fails loudly.

@@ -51,6 +51,8 @@ func TestMorphingDialogOpenClose(t *testing.T) {
 		t.Error("close tap did not clear the open flag")
 	}
 	cues(t, before, sound.Close)
+	quiet(t, tt)
+
 }
 
 // TestMorphingDialogDismissed checks the ways out that never touch the glyph
@@ -82,7 +84,7 @@ func TestMorphingDialogDismissed(t *testing.T) {
 	tt.Frame()
 	cues(t, before, sound.Open)
 	before = baseline()
-	tt.ClickAt(5, 5)
+	tt.ClickAt(ui.Point{X: 5, Y: 5})
 	tt.Frame()
 	if open {
 		t.Error("a press on the backdrop left the modal up")
@@ -92,6 +94,8 @@ func TestMorphingDialogDismissed(t *testing.T) {
 	before = baseline()
 	tt.Frame()
 	cues(t, before)
+	quiet(t, tt)
+
 }
 
 // TestMorphingDialogNilOpen checks a nil host still renders the card trigger.
@@ -107,4 +111,6 @@ func TestMorphingDialogNilOpen(t *testing.T) {
 	if !tt.HasText("Card") {
 		t.Errorf("card trigger missing: %q", tt.Texts())
 	}
+	quiet(t, tt)
+
 }

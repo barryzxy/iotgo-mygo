@@ -25,9 +25,6 @@ type SpinningTextOptions struct {
 }
 
 // SpinningText lays characters around a circle and rotates them together.
-//
-// Space glyphs are skipped so words keep their gaps along the ring; a
-// reduce-motion host freezes the ring at its starting angle instead of spinning.
 func SpinningText(text string, o SpinningTextOptions) ui.Element {
 	if o.Duration <= 0 {
 		o.Duration = 10 * time.Second
@@ -49,39 +46,35 @@ func SpinningText(text string, o SpinningTextOptions) ui.Element {
 	diameter := o.Radius*2 + cell*2
 	center := diameter / 2
 
-	// TODO(mygo 1.0): .Width(diameter) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Height(diameter) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	stage := ui.Box().Style(s.Width(diameter), s.Height(diameter))
-	base := float32(0)
-	if !still() && n > 0 {
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-		base = stage.Loop("crychic.spinningtext", o.Duration, ui.Linear) * 360
-		if o.Reverse {
-			base = -base
+	spin := ui.Loop(o.Duration, ui.Linear)
+	return stage.Children(func() {
+		// 转角是循环进度：写成绑定，环才一格一格转，而不是建件那刻定死。
+		base := func() float32 {
+			if still() || n == 0 {
+				return 0
+			}
+			b := spin.Get() * 360
+			if o.Reverse {
+				return -b
+			}
+			return b
 		}
-	}
-	stage.Children(func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, r := range runes {
 			if r == ' ' {
 				continue
 			}
-			deg := base + (float32(i)/float32(max(n, 1)))*360
-			rad := (deg - 90) * float32(math.Pi) / 180
-			x := center + o.Radius*float32(math.Cos(float64(rad))) - cell/2
-			y := center + o.Radius*float32(math.Sin(float64(rad))) - cell/2
-			// TODO(mygo 1.0): .Left(x) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Top(y) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Width(cell) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Height(cell) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			ui.Box().Key(i).Style(s.Position(s.Absolute), s.Left(x), s.Top(y), s.Width(cell), s.Height(cell), s.Align(s.Center), s.Justify(s.Center)).Style(s.Rotate(deg)).Children(func() {
-				// TODO(mygo 1.0): .FontSize(o.FontSize) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .FontWeight(o.FontWeight) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontWeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .TextColor(col) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			deg := func() float32 { return base() + (float32(i)/float32(max(n, 1)))*360 }
+			place := func() ui.Point {
+				rad := (deg() - 90) * float32(math.Pi) / 180
+				return ui.Point{
+					X: center + o.Radius*float32(math.Cos(float64(rad))) - cell/2,
+					Y: center + o.Radius*float32(math.Sin(float64(rad))) - cell/2,
+				}
+			}
+			ui.Box().Key(i).Style(s.Position(s.Absolute), s.Left(func() float32 { return place().X }), s.Top(func() float32 { return place().Y }), s.Width(cell), s.Height(cell), s.Align(s.Center), s.Justify(s.Center), s.Rotate(deg)).Children(func() {
 				ui.Text(string(r)).Style(s.FontSize(o.FontSize), s.FontWeight(s.Weight(o.FontWeight)), s.TextColor(col), s.SingleLine(true))
 			})
 		}
 	})
-	return stage
 }

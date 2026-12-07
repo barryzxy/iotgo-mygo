@@ -13,18 +13,14 @@ import (
 func nan() float64 { return math.NaN() }
 
 func TestFlipCard(t *testing.T) {
-	flipped, changes := false, 0
+	flipped := ui.NewSignal(false)
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if FlipCard("Card", &flipped, func() { ui.Text("Front") }, func() { ui.Text("Back") }).Changed() {
-			changes++
-		}
+		FlipCard("Card", flipped, func() { ui.Text("Front") }, func() { ui.Text("Back") })
 	}), 300, 200)
 	before := baseline()
 	click(t, tt, "Card")
-	if !flipped || changes != 1 {
-		t.Fatalf("flipped %v, changes %d", flipped, changes)
+	if !flipped.Get() {
+		t.Fatal("card did not flip")
 	}
 	cues(t, before, sound.Swipe)
 	w0 := find(t, tt, "Front").W
@@ -33,12 +29,12 @@ func TestFlipCard(t *testing.T) {
 		t.Error("card did not turn")
 	}
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() || tt.HasText("Front") || !tt.HasText("Back") {
-		t.Errorf("after the turn: pending %v, texts %q", tt.FramePending(), tt.Texts())
+	if tt.FrameRequested() || tt.HasText("Front") || !tt.HasText("Back") {
+		t.Errorf("after the turn: pending %v, texts %q", tt.FrameRequested(), tt.Texts())
 	}
-	tall := false
+	tall := ui.NewSignal(false)
 	tt2 := ui.NewTester(padded(func() {
-		FlipCard("Tall", &tall, func() { ui.Text("One") }, func() {
+		FlipCard("Tall", tall, func() { ui.Text("One") }, func() {
 			ui.Text("A")
 			ui.Text("B")
 			ui.Text("C")
@@ -48,8 +44,8 @@ func TestFlipCard(t *testing.T) {
 	if card.H < 3*line {
 		t.Errorf("card %v tall cannot hold a three-line back", card.H)
 	}
-	tt2.ClickAt(card.X+5, card.Y+card.H-3)
-	if !tall {
+	tt2.ClickAt(ui.Point{X: card.X + 5, Y: card.Y + card.H - 3})
+	if !tall.Get() {
 		t.Fatal("a click near the bottom did not flip")
 	}
 	tt2.Advance(2 * time.Second)
@@ -57,34 +53,40 @@ func TestFlipCard(t *testing.T) {
 		t.Errorf("back face spills: card %v, last line %v", card, last)
 	}
 	panics(t, "nil flipped", func() { render(func() { FlipCard("x", nil, func() {}, func() {}) }) })
+	quiet(t, tt)
+
+	quiet(t, tt2)
+
 }
 
 func TestTiltCard(t *testing.T) {
 	tt := ui.NewTester(padded(func() {
-		TiltCard(func() { ui.Box().Size(120, 80).Label("face") }, TiltCardOptions{})
+		TiltCard(func() { ui.Box().Style(s.Width(120), s.Height(80)).Label("face") }, TiltCardOptions{})
 	}), 300, 220)
 	flat := find(t, tt, "face")
-	tt.Move(flat.X+5, flat.Y+5)
+	tt.MoveTo(ui.Point{X: flat.X + 5, Y: flat.Y + 5})
 	tt.Advance(time.Second)
 	if find(t, tt, "face") == flat {
 		t.Error("card did not tilt toward the pointer")
 	}
-	tt.Move(2, 2)
+	tt.MoveTo(ui.Point{X: 2, Y: 2})
 	tt.Frame()
 	settles(t, tt, "spring flat")
 	if r := find(t, tt, "face"); math.Abs(float64(r.W-flat.W)) > 0.5 || math.Abs(float64(r.H-flat.H)) > 0.5 {
 		t.Errorf("rests at %v, flat was %v", r, flat)
 	}
+	quiet(t, tt)
+
 }
 
 // TestTiltCardHoverScale checks a hover pop widens the face, and a reduced
 // motion host keeps it at its resting size.
 func TestTiltCardHoverScale(t *testing.T) {
 	tt := ui.NewTester(padded(func() {
-		TiltCard(func() { ui.Box().Size(100, 60).Label("face") }, TiltCardOptions{HoverScale: 1.2})
+		TiltCard(func() { ui.Box().Style(s.Width(100), s.Height(60)).Label("face") }, TiltCardOptions{HoverScale: 1.2})
 	}), 300, 220)
 	flat := find(t, tt, "face")
-	tt.Move(flat.X+flat.W/2, flat.Y+flat.H/2)
+	tt.MoveTo(ui.Point{X: flat.X + flat.W/2, Y: flat.Y + flat.H/2})
 	tt.Frame()
 	settles(t, tt, "hover pop")
 	if w := find(t, tt, "face").W; w <= flat.W+0.5 {
@@ -94,40 +96,44 @@ func TestTiltCardHoverScale(t *testing.T) {
 	if r := find(t, tt, "face"); math.Abs(float64(r.W-flat.W)) > 0.6 {
 		t.Errorf("reduce-motion kept the pop: %v vs flat %v", r.W, flat.W)
 	}
+	quiet(t, tt)
+
 }
 
 func TestHoverZoom(t *testing.T) {
 	tt := ui.NewTester(padded(func() {
 		HoverZoom(func() {
-			ui.Box().Size(100, 60).Style(s.Align(s.Center), s.Justify(s.Center)).Children(func() { ui.Box().Size(50, 30).Label("pic") })
+			ui.Box().Style(s.Width(100), s.Height(60)).Style(s.Align(s.Center), s.Justify(s.Center)).Children(func() { ui.Box().Style(s.Width(50), s.Height(30)).Label("pic") })
 		})
 	}), 300, 200)
 	r := find(t, tt, "pic")
-	tt.Move(r.X+25, r.Y+15)
+	tt.MoveTo(ui.Point{X: r.X + 25, Y: r.Y + 15})
 	tt.Frame()
 	settles(t, tt, "zoom in")
 	if w := find(t, tt, "pic").W; w < 52.9 {
 		t.Errorf("hovered width %v, want 53", w)
 	}
-	tt.Move(2, 2)
+	tt.MoveTo(ui.Point{X: 2, Y: 2})
 	tt.Frame()
 	settles(t, tt, "zoom out")
 	if w := find(t, tt, "pic").W; w != 50 {
 		t.Errorf("rest width %v", w)
 	}
+	quiet(t, tt)
+
 }
 
 func TestParallax(t *testing.T) {
 	tt := ui.NewTester(func() {
 		Parallax([]float32{0, 1}, func(i int) {
-			ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() { ui.Box().Size(20, 20).Label([]string{"far", "near"}[i]) })
+			ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.Center), s.Justify(s.Center)).Children(func() { ui.Box().Style(s.Width(20), s.Height(20)).Label([]string{"far", "near"}[i]) })
 		}, ParallaxOptions{})
 	}, 300, 200)
 	x0 := find(t, tt, "near").X
-	tt.Move(5, 80)
+	tt.MoveTo(ui.Point{X: 5, Y: 80})
 	tt.Advance(time.Second)
 	left := find(t, tt, "near").X
-	tt.Move(295, 80)
+	tt.MoveTo(ui.Point{X: 295, Y: 80})
 	tt.Advance(time.Second)
 	right := find(t, tt, "near").X
 	if left <= x0 || right >= x0 || find(t, tt, "far").X != x0 {
@@ -136,28 +142,30 @@ func TestParallax(t *testing.T) {
 	panics(t, "NaN depth", func() {
 		render(func() { Parallax([]float32{float32(nan())}, func(int) {}, ParallaxOptions{}) })
 	})
+	quiet(t, tt)
+
 }
 
 func TestMarquee(t *testing.T) {
 	tt := ui.NewTester(func() {
 		Marquee(MarqueeOptions{}, func() { ui.Text("News") }).Style(s.Width(200))
 	}, 300, 80)
-	// The clip cuts the first copy as it leaves.
-	shown := func() float32 { return find(t, tt, "News").W }
+	// Find gives the posed box, which no clip cuts: scrolling shows in x.
+	shown := func() float32 { return find(t, tt, "News").X }
 	tt.Advance(50 * time.Millisecond)
-	w0 := shown()
+	x0 := shown()
 	tt.Advance(200 * time.Millisecond)
-	if w1 := shown(); w1 >= w0 {
-		t.Fatalf("did not scroll: %v to %v", w0, w1)
+	if x1 := shown(); x1 >= x0 {
+		t.Fatalf("did not scroll: %v to %v", x0, x1)
 	}
-	tt.Move(100, 10)
+	tt.MoveTo(ui.Point{X: 100, Y: 10})
 	tt.Frame()
 	paused := shown()
 	tt.Advance(500 * time.Millisecond)
-	if w := shown(); w != paused || tt.FramePending() {
-		t.Errorf("hover did not pause: %v to %v, pending %v", paused, w, tt.FramePending())
+	if x := shown(); x != paused || tt.FrameRequested() {
+		t.Errorf("hover did not pause: %v to %v, pending %v", paused, x, tt.FrameRequested())
 	}
-	tt.Move(290, 70)
+	tt.MoveTo(ui.Point{X: 290, Y: 70})
 	tt.Frame()
 	tt.Advance(100 * time.Millisecond)
 	if shown() == paused {
@@ -174,17 +182,20 @@ func TestMarquee(t *testing.T) {
 	}
 	for _, rm := range []bool{false, true} {
 		odd := ui.NewTester(func() {
-			Marquee(MarqueeOptions{}, func() { ui.Box().Size(24.4, 24.4).Style(s.Background(s.Palette.Accent)) }).Style(s.Width(112.8))
+			Marquee(MarqueeOptions{}, func() { ui.Box().Style(s.Width(24.4), s.Height(24.4)).Style(s.Background(s.Palette.Accent)) }).Style(s.Width(112.8))
 		}, 200, 60)
 		odd.SetPreferences(ui.Preferences{ReduceMotion: rm})
-		odd.Move(10, 10)
+		odd.MoveTo(ui.Point{X: 10, Y: 10})
 		odd.Frame()
 		odd.Advance(time.Second)
-		if odd.FramePending() {
+		if odd.FrameRequested() {
 			t.Errorf("fractional sizes, paused, reduce motion %v: keeps rebuilding", rm)
 		}
+		quiet(t, odd)
 	}
 	panics(t, "negative speed", func() { render(func() { Marquee(MarqueeOptions{Speed: -1}, func() {}) }) })
+	quiet(t, tt)
+	quiet(t, wide)
 }
 
 func TestVerticalMarquee(t *testing.T) {
@@ -192,13 +203,15 @@ func TestVerticalMarquee(t *testing.T) {
 		VerticalMarquee(VerticalMarqueeOptions{Height: 60}, func() { ui.Text("Line") })
 	}, 300, 120)
 	tt.Advance(50 * time.Millisecond)
-	h0 := find(t, tt, "Line").H
+	y0 := find(t, tt, "Line").Y
 	tt.Advance(500 * time.Millisecond)
-	if h1 := find(t, tt, "Line").H; h1 >= h0 {
-		t.Errorf("did not scroll up: visible height %v to %v", h0, h1)
+	if y1 := find(t, tt, "Line").Y; y1 >= y0 {
+		t.Errorf("did not scroll up: %v to %v", y0, y1)
 	}
 	loops(t, tt, "vertical marquee")
 	panics(t, "NaN height", func() {
 		render(func() { VerticalMarquee(VerticalMarqueeOptions{Height: float32(nan())}, func() {}) })
 	})
+	quiet(t, tt)
+
 }

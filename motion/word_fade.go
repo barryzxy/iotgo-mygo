@@ -10,23 +10,18 @@ import (
 
 // WordFade fades the words of text in one after another.
 func WordFade(text string) ui.Element {
-	c := ui.Current()
 	words := strings.Fields(text)
 	if len(words) == 0 {
 		panic("motion: WordFade needs words")
 	}
-	t := c.Theme()
-	root := ui.Box()
-	return root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Rem(0.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Current().Theme()
+	return ui.Box().Children(func() {
 		ui.Row().Key(text).Style(s.Wrap(true), s.Gap(t.Rem(0.3))).Children(func() {
 			for i, w := range words {
-				e := ui.Text(w).Key(i)
-				// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-				k := e.Keyframes("crychic.in", arrive, ui.KeyframeOptions{Delay: time.Duration(i) * 90 * time.Millisecond})
-				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-				e.Style(ui.LiveOpacity(k)).Style(s.Translate(0, (1-k)*t.Space(1.5)))
+				word := w
+				idx := i
+				k := ui.Keyframes(arrive, ui.KeyframeOptions{Delay: time.Duration(idx) * 90 * time.Millisecond})
+				ui.Text(word).Key(idx).Style(ui.LiveOpacity(k.Get), s.Y(func() float32 { return (1 - k.Get()) * t.Space(1.5) }))
 			}
 		})
 	})

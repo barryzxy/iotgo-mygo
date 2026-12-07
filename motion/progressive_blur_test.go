@@ -22,6 +22,8 @@ func TestProgressiveBlur(t *testing.T) {
 	if _, ok := tt.Find("Caption"); !ok {
 		t.Error("overlay caption did not render")
 	}
+	quiet(t, tt)
+
 }
 
 func TestProgressiveBlurDirections(t *testing.T) {
@@ -34,5 +36,6 @@ func TestProgressiveBlurDirections(t *testing.T) {
 			}, nil, ProgressiveBlurOptions{Direction: dir, Layers: 3})
 		}, 220, 120)
 		tt.Frame()
+		quiet(t, tt)
 	}
 }

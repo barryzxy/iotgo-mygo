@@ -11,7 +11,7 @@ import (
 // a test can locate it with Find while moving the pointer.
 func badgeStage(o CursorFollowerOptions) {
 	CursorFollower(nil, func() {
-		ui.Box().Size(16, 16).Style(s.Background(s.Palette.Accent)).Label("badge")
+		ui.Box().Style(s.Width(16), s.Height(16), s.Background(s.Palette.Accent)).Label("badge")
 	}, o)
 }
 
@@ -24,7 +24,7 @@ func TestCursorFollower(t *testing.T) {
 		t.Error("badge drawn before any hover")
 	}
 	// Enter the stage: the badge should fade in and trail the pointer.
-	tt.Move(150, 40)
+	tt.MoveTo(ui.Point{X: 150, Y: 40})
 	tt.Frame()
 	settles(t, tt, "badge in")
 	r, ok := tt.Find("badge")
@@ -35,27 +35,31 @@ func TestCursorFollower(t *testing.T) {
 		t.Errorf("badge at %v,%v, want it trailing the 150,40 pointer", r.X, r.Y)
 	}
 	// Leave the stage: the badge fades out and is dropped entirely.
-	tt.Move(150, 160)
+	tt.MoveTo(ui.Point{X: 150, Y: 160})
 	tt.Frame()
 	settles(t, tt, "badge out")
 	if _, ok := tt.Find("badge"); ok {
 		t.Error("badge outstayed the hover")
 	}
+	quiet(t, tt)
+
 }
 
 func TestCursorFollowerReduceMotion(t *testing.T) {
 	tt := ui.NewTester(func() { badgeStage(CursorFollowerOptions{}) }, 300, 200)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
-	tt.Move(120, 24)
+	tt.MoveTo(ui.Point{X: 120, Y: 24})
 	tt.Frame()
 	// With less motion the badge shows at once, no trailing settle needed.
 	if _, ok := tt.Find("badge"); !ok {
 		t.Error("still mode hid the badge on hover")
 	}
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("still mode kept animating the follow")
 	}
 	panics(t, "no badge", func() {
 		render(func() { CursorFollower(nil, nil, CursorFollowerOptions{}) })
 	})
+	quiet(t, tt)
+
 }

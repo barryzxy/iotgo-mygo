@@ -27,6 +27,10 @@ func TestTextShimmerWave(t *testing.T) {
 	if string(p0) == string(band.Image().Pix) {
 		t.Error("band default stopped animating after the variant merge")
 	}
+	quiet(t, tt)
+
+	quiet(t, band)
+
 }
 
 func TestTextShimmerWaveReduceMotion(t *testing.T) {
@@ -40,7 +44,9 @@ func TestTextShimmerWaveReduceMotion(t *testing.T) {
 	if string(first) != string(tt.Image().Pix) {
 		t.Error("wave variant animated under reduce motion")
 	}
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("wave variant kept a frame pending under reduce motion")
 	}
+	quiet(t, tt)
+
 }

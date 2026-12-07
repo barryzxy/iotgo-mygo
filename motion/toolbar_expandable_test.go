@@ -52,6 +52,8 @@ func TestToolbarExpandableToggle(t *testing.T) {
 	if active != -1 {
 		t.Errorf("second tap left active = %d, want -1", active)
 	}
+	quiet(t, tt)
+
 }
 
 // TestToolbarExpandableNilActive checks a nil selection still renders the bar.
@@ -63,4 +65,6 @@ func TestToolbarExpandableNilActive(t *testing.T) {
 	if !tt.HasText("1") || !tt.HasText("2") {
 		t.Errorf("glyph buttons missing: %q", tt.Texts())
 	}
+	quiet(t, tt)
+
 }

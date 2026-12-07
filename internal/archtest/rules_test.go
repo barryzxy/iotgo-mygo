@@ -65,6 +65,8 @@ var migrated1_0 = map[string]bool{
 	"theme": true, "kit": true, "fx": true, "typography": true, "display": true,
 	"button": true, "layout": true, "health": true, "input": true, "flow": true,
 	"feedback": true, "choice": true, "diagram": true, "smithchart": true,
+	"motion": true,
+	"social": true,
 }
 
 // checkImports enforces downward imports between module packages.

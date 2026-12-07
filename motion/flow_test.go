@@ -15,22 +15,20 @@ func TestRings(t *testing.T) {
 	r := find(t, tt, "rings")
 	moves(t, tt, "rings", func() float32 { return float32(inked(tt, r)) })
 	panics(t, "negative count", func() { render(func() { Rings(RingsOptions{Count: -1}) }) })
+	quiet(t, tt)
+
 }
 
 func TestMorph(t *testing.T) {
-	open, changes := false, 0
+	open := false
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if Morph("Panel", &open, func() { ui.Text("Inside") }).Changed() {
-			changes++
-		}
+		Morph("Panel", &open, func() { ui.Text("Inside") })
 	}), 400, 300)
 	w0 := find(t, tt, "Panel").W
 	before := baseline()
 	click(t, tt, "Panel")
-	if !open || changes != 1 {
-		t.Fatalf("open %v, changes %d", open, changes)
+	if !open {
+		t.Fatal("panel did not open")
 	}
 	cues(t, before, sound.Swipe)
 	settles(t, tt, "grow")
@@ -42,18 +40,20 @@ func TestMorph(t *testing.T) {
 	if w := find(t, tt, "Panel").W; w != w0 || tt.HasText("Inside") {
 		t.Errorf("closed: width %v, texts %q", w, tt.Texts())
 	}
+	quiet(t, tt)
+
 }
 
 func TestSharedMove(t *testing.T) {
-	open := -1
+	open := ui.NewSignal(-1)
 	tt := ui.NewTester(func() {
-		SharedMove([]string{"Alpha", "Beta"}, &open, func(i int) { ui.Text(fmt.Sprint("Details ", i)) }, SharedMoveOptions{})
+		SharedMove([]string{"Alpha", "Beta"}, open, func(i int) { ui.Text(fmt.Sprint("Details ", i)) }, SharedMoveOptions{})
 	}, 400, 300)
 	row := find(t, tt, "Beta")
 	before := baseline()
 	click(t, tt, "Beta")
-	if open != 1 {
-		t.Fatalf("open %d", open)
+	if open.Get() != 1 {
+		t.Fatalf("open %d", open.Get())
 	}
 	tt.Advance(16 * time.Millisecond)
 	flying := find(t, tt, "Beta").Y
@@ -62,13 +62,15 @@ func TestSharedMove(t *testing.T) {
 		t.Errorf("did not fly from the row at %v: %v then %v", row.Y, flying, rest)
 	}
 	click(t, tt, "Back")
-	if open != -1 {
-		t.Fatalf("back left open %d", open)
+	if open.Get() != -1 {
+		t.Fatalf("back left open %d", open.Get())
 	}
 	cues(t, before, sound.Open, sound.Close)
 	panics(t, "open out of range", func() {
-		render(func() { o := 2; SharedMove([]string{"a"}, &o, func(int) {}, SharedMoveOptions{}) })
+		render(func() { o := ui.NewSignal(2); SharedMove([]string{"a"}, o, func(int) {}, SharedMoveOptions{}) })
 	})
+	quiet(t, tt)
+
 }
 
 func TestShuffle(t *testing.T) {
@@ -90,15 +92,19 @@ func TestShuffle(t *testing.T) {
 		t.Error("order did not change")
 	}
 	panics(t, "duplicate", func() { render(func() { Shuffle([]string{"a", "a"}, ShuffleOptions{}) }) })
+	quiet(t, tt)
+
 }
 
 func TestArriveList(t *testing.T) {
 	items := []string{"b", "c"}
+	tick := ui.NewSignal(uint64(0))
 	before := baseline()
-	tt := ui.NewTester(func() { ArriveList(items) }, 300, 300)
+	tt := ui.NewTester(func() { ArriveList(func() []string { tick.Get(); return items }) }, 300, 300)
 	cues(t, before)
 	y0 := find(t, tt, "b").Y
 	items = []string{"a", "b", "c"}
+	tick.Set(tick.Get() + 1)
 	tt.Frame()
 	cues(t, before, sound.Notify)
 	settles(t, tt, "arrival")
@@ -107,35 +113,44 @@ func TestArriveList(t *testing.T) {
 	}
 	tt.Frame()
 	cues(t, before, sound.Notify)
+	quiet(t, tt)
+
 }
 
 func TestPresence(t *testing.T) {
-	shown := true
+	shown := ui.NewSignal(true)
 	tt := ui.NewTester(padded(func() { Presence(shown, func() { ui.Text("Hi") }) }), 200, 200)
 	find(t, tt, "Hi")
-	shown = false
+	shown.Set(false)
 	tt.Frame()
 	settles(t, tt, "exit")
 	if tt.HasText("Hi") {
 		t.Error("still shown")
 	}
-	shown = true
+	shown.Set(true)
 	tt.Frame()
 	settles(t, tt, "enter")
 	find(t, tt, "Hi")
+	quiet(t, tt)
+
 }
 
 func TestExpand(t *testing.T) {
 	n := 1
+	lines := ui.NewSignal(n)
 	tt := ui.NewTester(func() {
-		Expand(func() {
-			for i := range n {
-				ui.Text(fmt.Sprint("Line ", i))
-			}
-		}).Label("box")
+		ui.Box().Label("box").Children(func() {
+			Expand(func() {
+				ui.DynamicOn(lines.Get, func(n int) {
+					for i := range n {
+						ui.Text(fmt.Sprint("Line ", i))
+					}
+				})
+			})
+		})
 	}, 300, 300)
 	h1 := find(t, tt, "box").H
-	n = 4
+	lines.Set(4)
 	tt.Frame()
 	tt.Advance(60 * time.Millisecond)
 	mid := find(t, tt, "box").H
@@ -143,16 +158,18 @@ func TestExpand(t *testing.T) {
 	if h := find(t, tt, "box").H; !(h1 < mid && mid < h) {
 		t.Errorf("heights %v, %v, %v", h1, mid, h)
 	}
+	quiet(t, tt)
+
 }
 
 func TestCrossFade(t *testing.T) {
-	b := false
+	b := ui.NewSignal(false)
 	tt := ui.NewTester(padded(func() {
 		CrossFade(b, func() { dot() }, func() { ui.Text("Second") })
 	}), 200, 200)
 	th := ui.LightTheme()
 	r := find(t, tt, "dot")
-	b = true
+	b.Set(true)
 	tt.Frame()
 	tt.Advance(60 * time.Millisecond)
 	p := tt.Image().RGBAAt(int(r.X+20), int(r.Y+20))
@@ -163,4 +180,6 @@ func TestCrossFade(t *testing.T) {
 	if tt.HasText("dot") || !tt.HasText("Second") {
 		t.Errorf("after fade %q", tt.Texts())
 	}
+	quiet(t, tt)
+
 }

@@ -12,7 +12,7 @@ import (
 var redraw = replay(450*time.Millisecond, ui.EaseOut)
 
 // DrawCheck draws a check stroke each time run changes.
-func DrawCheck(label string, run uint64) ui.Element {
+func DrawCheck(label string, run *ui.Signal[uint64]) ui.Element {
 	c := ui.Current()
 	if label == "" {
 		panic("motion: DrawCheck needs a label")
@@ -20,15 +20,25 @@ func DrawCheck(label string, run uint64) ui.Element {
 	t := c.Theme()
 	d, w := t.Space(12), t.Space(1)
 	root := ui.Box().Style(s.Width(d), s.Height(d)).Style(s.NoShrink(true)).Role(ui.RoleImage).Label(label)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	played := ui.NewSignal[uint64](run)
-	if run != played.Peek() {
-		played.Set(run)
-		sound.Play(sound.Success)
-		kit.Log("DrawCheck", "drawn", "run", run)
-	}
-	k := onChange(root, run, redraw)
-	return root.Draw(func(p *ui.Painter, r ui.Rect) {
+	progress := awaitFrames(run, redraw)
+	ui.Watch(run.Get, func(v, prev uint64) {
+		if v != prev && v > 0 {
+			sound.Play(sound.Success)
+			kit.Log("DrawCheck", "drawn", "run", v)
+		}
+	})
+	// Draw 不跟信号：effect 盯着进度，动一格就重画一格。
+	ui.Effect(func() { _, _ = run.Get(), progress.Settled(); root.Repaint() })
+	return root.Style(s.Radius(func() float32 {
+		if run.Get() == 0 {
+			return 0
+		}
+		return progress.Get()
+	})).Draw(func(p *ui.Painter, r ui.Rect) {
+		if run.Peek() == 0 {
+			return
+		}
+		k := progress.Peek()
 		cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, (r.W-w)/2
 		var ring, mark ui.Path
 		p.StrokePath(ring.Circle(cx, cy, rad), w, t.Success.Mix(t.Border, 1-k))

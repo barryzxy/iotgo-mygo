@@ -9,13 +9,16 @@ import (
 
 func TestTextMorph(t *testing.T) {
 	text := "ab"
-	tt := ui.NewTester(func() { TextMorph(text, TextMorphOptions{}) }, 300, 60)
+	rev := ui.NewSignal(uint64(0))
+	tt := ui.NewTester(func() {
+		TextMorph(func() string { rev.Get(); return text }, TextMorphOptions{})
+	}, 300, 60)
 	tt.Frame()
 	if _, ok := tt.Find("a"); !ok {
 		t.Fatal("first string never drawn")
 	}
-	// Swap to a disjoint string: the morph runs, old glyphs leave, new ones arrive.
 	text = "cd"
+	rev.Set(rev.Get() + 1)
 	tt.Frame()
 	tt.Advance(40 * time.Millisecond)
 	if _, ok := tt.Find("a"); !ok {
@@ -28,13 +31,19 @@ func TestTextMorph(t *testing.T) {
 	if _, ok := tt.Find("a"); ok {
 		t.Error("old glyph outstayed the morph")
 	}
+	quiet(t, tt)
+
 }
 
 func TestTextMorphSharedStays(t *testing.T) {
 	text := "cat"
-	tt := ui.NewTester(func() { TextMorph(text, TextMorphOptions{}) }, 300, 60)
+	rev := ui.NewSignal(uint64(0))
+	tt := ui.NewTester(func() {
+		TextMorph(func() string { rev.Get(); return text }, TextMorphOptions{})
+	}, 300, 60)
 	tt.Frame()
-	text = "cot" // shares c and t with the previous string.
+	text = "cot"
+	rev.Set(rev.Get() + 1)
 	tt.Frame()
 	settles(t, tt, "shared morph")
 	if _, ok := tt.Find("o"); !ok {
@@ -46,23 +55,30 @@ func TestTextMorphSharedStays(t *testing.T) {
 	if _, ok := tt.Find("c"); !ok {
 		t.Error("shared glyph was dropped")
 	}
+	quiet(t, tt)
+
 }
 
 func TestTextMorphReduceMotion(t *testing.T) {
 	text := "ab"
-	tt := ui.NewTester(func() { TextMorph(text, TextMorphOptions{}) }, 300, 60)
+	rev := ui.NewSignal(uint64(0))
+	tt := ui.NewTester(func() {
+		TextMorph(func() string { rev.Get(); return text }, TextMorphOptions{})
+	}, 300, 60)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
 	tt.Frame()
 	text = "cd"
+	rev.Set(rev.Get() + 1)
 	tt.Frame()
-	// With less motion the new string is shown at once, no leftovers.
 	if _, ok := tt.Find("c"); !ok {
 		t.Error("still mode did not show the new string")
 	}
 	if _, ok := tt.Find("a"); ok {
 		t.Error("still mode kept an old glyph")
 	}
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("still mode kept animating")
 	}
+	quiet(t, tt)
+
 }

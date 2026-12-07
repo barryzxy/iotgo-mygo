@@ -42,6 +42,8 @@ func TestToolbarDynamicExpand(t *testing.T) {
 		t.Errorf("pill did not collapse back: %q", tt.Texts())
 	}
 	cues(t, before, sound.Close)
+	quiet(t, tt)
+
 }
 
 // TestToolbarDynamicControlledOpen checks a host-owned Open drives the state.
@@ -59,4 +61,6 @@ func TestToolbarDynamicControlledOpen(t *testing.T) {
 	if open {
 		t.Error("back tap did not clear the host Open flag")
 	}
+	quiet(t, tt)
+
 }

@@ -5,74 +5,78 @@ import (
 	"strings"
 	"time"
 
-	"github.com/egoist/mygo/style"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // NumberTickerOptions tune a NumberTicker.
 type NumberTickerOptions struct {
-	// From is where the first count starts.
-	From float64
-	// Format writes the number; "%.0f" when empty.
+	From   float64
 	Format string
-	// Group inserts a comma every three integer digits, after Format.
-	Group bool
+	Group  bool
 }
 
-var count = []ui.Keyframe{{Value: 0}, {At: 800 * time.Millisecond, Value: 1, Ease: ui.EaseOut}}
+var tickCount = ui.Animation{Duration: 800 * time.Millisecond, Ease: ui.EaseOut}
 
 // NumberTicker counts to value with easing, from where it shows.
-func NumberTicker(value float64, o NumberTickerOptions) ui.Element {
-	finite("NumberTicker", value)
+func NumberTicker(read func() float64, o NumberTickerOptions) ui.Element {
+	if read == nil {
+		panic("motion: NumberTicker needs a value")
+	}
 	finite("NumberTicker", o.From)
 	if o.Format == "" {
 		o.Format = "%.0f"
 	}
 	root := ui.Box()
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	from := ui.Local(root, "from", func() float64 { return o.From })
-	to := ui.Local(root, "to", func() float64 { return value })
-	shown := ui.NewSignal[float64](o.From)
-	if value != *to {
-		*from, *to = shown.Peek(), value
-	}
-	return root.Children(func() {
-		w := ui.Box().Key(*to)
-		shown.Set(*to)
-		if *from != *to {
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-			if k := w.Keyframes("crychic.count", count); k < 1 {
-				shown.Set(*from + (*to-*from)*float64(k))
+	// 显示的就是动画值：目标一改就从当下数过去，挂载这帧还停在 From。
+	shown := ui.NewAnimated(float32(o.From), tickCount)
+	open := true
+	ui.Watch(read, func(v, _ float64) {
+		got := float32(v)
+		// 校验跟着读数走：视图体内不替宿主读一次，首帧照样在这轮里 panic。
+		finite("NumberTicker", v)
+		if open {
+			open = false
+			if got != shown.Peek() {
+				// 起跑留到下一帧：首帧画的是起手值，不是数到一半。
+				ui.OnFrame(func(ui.Frame) bool {
+					shown.Set(got)
+					return false
+				})
 			}
+			return
 		}
-		w.Children(func() {
-			ui.Text(renderNumber(o.Format, shown.Peek(), o.Group)).Style(style.FontFeatures("tnum")).
-				Label(renderNumber(o.Format, *to, o.Group))
-		})
+		shown.Set(got)
+	})
+	text := func() string { return renderNumber(o.Format, float64(shown.Get()), o.Group) }
+	return root.Children(func() {
+		ui.Text(text).Style(s.FontFeatures("tnum")).Label(text)
 	})
 }
 
-// renderNumber formats a value and, when grouped, threads thousands separators
-// into the integer part without disturbing any fraction Format already applied.
 func renderNumber(format string, v float64, group bool) string {
-	s := fmt.Sprintf(format, v)
+	out := fmt.Sprintf(format, v)
 	if !group {
-		return s
+		return out
 	}
-	sign := ""
-	if strings.HasPrefix(s, "-") {
-		sign, s = "-", s[1:]
+	neg := false
+	if strings.HasPrefix(out, "-") {
+		neg, out = true, out[1:]
 	}
-	whole, frac := s, ""
-	if i := strings.IndexByte(s, '.'); i >= 0 {
-		whole, frac = s[:i], s[i:]
+	intPart, frac := out, ""
+	if i := strings.IndexByte(out, '.'); i >= 0 {
+		intPart, frac = out[:i], out[i:]
 	}
-	var b strings.Builder
-	for i, ch := range []byte(whole) {
-		if i > 0 && (len(whole)-i)%3 == 0 {
-			b.WriteByte(',')
+	var buf []byte
+	for i, c := range intPart {
+		if i > 0 && (len(intPart)-i)%3 == 0 {
+			buf = append(buf, ',')
 		}
-		b.WriteByte(ch)
+		buf = append(buf, byte(c))
 	}
-	return sign + b.String() + frac
+	res := string(buf) + frac
+	if neg {
+		res = "-" + res
+	}
+	return res
 }

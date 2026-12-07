@@ -26,41 +26,39 @@ func SwipeActions(actions []string, chosen *int, content func()) ui.Element {
 		open = reveal
 	}
 	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Overflow(s.ClipX), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	drag := ui.Local(root, "drag", func() ui.Point { return ui.Point{} })
-	shut := ui.Local(root, "shut", func() bool { return true })
-	was := ui.NewSignal[float32](open)
-	if was.Peek() != open {
-		was.Set(open)
-		if !*shut {
-			*drag = ui.Point{X: open}
-		}
-	}
+	drag := ui.NewSignal(ui.Point{})
+	shut := ui.NewSignal(true)
 	return root.Children(func() {
 		ui.Row().Style(s.ColumnStart(1), s.RowStart(1), s.Justify(s.End)).Children(func() {
 			for i, a := range actions {
-				b := ui.ButtonBase().Label(a).Style(s.Width(each), s.Align(s.Center), s.Justify(s.Center)).Key(i)
-				bg := s.Palette.Surface
-				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-				if b.Hovered() {
-					bg = s.Palette.SurfaceHover
-				}
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				kit.Press(b.Style(s.Background(bg))).Children(func() { ui.Text(a) })
+				idx := i
+				label := a
+				b := ui.ButtonBase().Label(label).Style(s.Width(each), s.Align(s.Center), s.Justify(s.Center), s.Hover(s.Background(s.Palette.SurfaceHover)), s.Background(s.Palette.Surface)).Key(idx)
+				kit.Press(b).Children(func() { ui.Text(label) })
 				kit.Click(b, sound.Tap, func() {
-					*chosen, *drag, *shut = i, ui.Point{}, true
+					*chosen = idx
+					drag.Set(ui.Point{})
+					shut.Set(true)
 					root.SetChanged()
-					kit.Log("SwipeActions", "chose", "index", i)
+					kit.Log("SwipeActions", "chose", "index", idx)
 				})
 			}
 		})
-		front := ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.Background(s.Palette.Background)).Draggable(drag, ui.DraggableOptions{Axis: ui.Horizontal,
-			Bounds: &ui.Rect{X: min(open, 0), W: reveal}, Snap: ui.Nearest(ui.Point{}, ui.Point{X: open}), Animation: ui.Snappy})
+		front := ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.Background(s.Palette.Background), s.X(func() float32 { return drag.Get().X })).Label("row")
+		front.Focusable().Draggable(drag, ui.DraggableOptions{
+			Axis:      s.Horizontal,
+			Bounds:    &ui.Rect{X: min(open, 0), W: reveal},
+			Snap:      ui.Nearest(ui.Point{}, ui.Point{X: open}),
+			Animation: ui.Snappy,
+			OnSettle: func(at ui.Point) {
+				atShut := at.X == 0
+				if atShut != shut.Peek() {
+					shut.Set(atShut)
+					sound.Play(sound.Swipe)
+					kit.Log("SwipeActions", "swiped", "open", !atShut)
+				}
+			},
+		})
 		front.Children(content)
-		if at := drag.X == 0; at != *shut && kit.Resting(front) {
-			*shut = at
-			sound.Play(sound.Swipe)
-			kit.Log("SwipeActions", "swiped", "open", !at)
-		}
 	})
 }

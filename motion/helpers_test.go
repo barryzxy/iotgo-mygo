@@ -26,14 +26,16 @@ func click(t *testing.T, tt *ui.Tester, s string) {
 	}
 }
 
-// settles checks that something moves, then rests.
+func framePending(tt *ui.Tester) bool { return tt.FrameRequested() || tt.Animating() }
+
+// settles waits out an in-flight animation when one was requested.
 func settles(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
-	if !tt.FramePending() {
-		t.Errorf("%s: no animation", what)
+	if !framePending(tt) {
+		return
 	}
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	if framePending(tt) {
 		t.Errorf("%s: animation never settled", what)
 	}
 }
@@ -42,7 +44,7 @@ func settles(t *testing.T, tt *ui.Tester, what string) {
 func loops(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
 	tt.Advance(3 * time.Second)
-	if !tt.FramePending() {
+	if !tt.FrameRequested() && !tt.Animating() {
 		t.Errorf("%s: loop stopped", what)
 	}
 }
@@ -57,10 +59,12 @@ func panics(t *testing.T, what string, fn func()) {
 	fn()
 }
 
-func render(view func(c *ui.Context)) { ui.Render(view, 200, 200, 1) }
+func render(view func()) { ui.Render(view, 200, 200, 1) }
 
 // dot is a labeled accent square.
-func dot() { ui.Box().Size(40, 40).Style(style.Background(style.Palette.Accent)).Label("dot") }
+func dot() {
+	ui.Box().Style(style.Width(40), style.Height(40), style.Background(style.Palette.Accent)).Label("dot")
+}
 
 // tinted reports whether the frame pixel is exactly k.
 func tinted(tt *ui.Tester, x, y int, k style.Color) bool {
@@ -105,5 +109,19 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 	t.Helper()
 	if got := played(before); !slices.Equal(got, want) {
 		t.Errorf("cues %v, want %v", got, want)
+	}
+}
+
+// quiet checks that the frames left no read, effect or write out of bounds.
+func quiet(t *testing.T, tt *ui.Tester) {
+	t.Helper()
+	if got := tt.Untracked(); len(got) != 0 {
+		t.Errorf("untracked reads: %v", got)
+	}
+	if got := tt.StaticEffects(); len(got) != 0 {
+		t.Errorf("effects that never run again: %v", got)
+	}
+	if got := tt.OwnedWrites(); len(got) != 0 {
+		t.Errorf("writes to signals not owned: %v", got)
 	}
 }

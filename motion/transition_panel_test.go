@@ -7,7 +7,7 @@ import (
 )
 
 func TestTransitionPanel(t *testing.T) {
-	active := 0
+	active := ui.NewSignal(0)
 	tt := ui.NewTester(func() {
 		TransitionPanel(active, []func(){
 			func() { ui.Text("one").Label("one") },
@@ -20,7 +20,7 @@ func TestTransitionPanel(t *testing.T) {
 	if _, ok := tt.Find("two"); ok {
 		t.Error("inactive panel mounted")
 	}
-	active = 1
+	active.Set(1)
 	tt.Frame()
 	settles(t, tt, "panel swap")
 	if _, ok := tt.Find("two"); !ok {
@@ -29,6 +29,14 @@ func TestTransitionPanel(t *testing.T) {
 	if _, ok := tt.Find("one"); ok {
 		t.Error("old panel still mounted")
 	}
-	panics(t, "no panels", func() { render(func() { TransitionPanel(0, nil, TransitionPanelOptions{}) }) })
-	panics(t, "nil panel", func() { render(func() { TransitionPanel(0, []func(){nil}, TransitionPanelOptions{}) }) })
+	panics(t, "no panels", func() {
+		a := ui.NewSignal(0)
+		render(func() { TransitionPanel(a, nil, TransitionPanelOptions{}) })
+	})
+	panics(t, "nil panel", func() {
+		a := ui.NewSignal(0)
+		render(func() { TransitionPanel(a, []func(){nil}, TransitionPanelOptions{}) })
+	})
+	quiet(t, tt)
+
 }

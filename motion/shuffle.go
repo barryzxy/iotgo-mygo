@@ -12,45 +12,34 @@ import (
 
 // ShuffleOptions tune a Shuffle.
 type ShuffleOptions struct {
-	// Label names the shuffle button; "Shuffle" when empty.
 	Label string
 }
 
 // Shuffle slides items to a new order on its button.
 func Shuffle(items []string, o ShuffleOptions) ui.Element {
-	c := ui.Current()
 	unique("Shuffle", items)
 	if o.Label == "" {
 		o.Label = "Shuffle"
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Current().Theme()
 	root := ui.Column().Style(s.Gap(t.Space(3)), s.Align(s.Start))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	order := ui.Local(root, "order", func() []int { return identity(len(items)) })
-	if len(*order) != len(items) {
-		*order = identity(len(items))
-	}
-	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-	slide := ui.ElementTransition{Animation: &ui.Snappy}
+	order := ui.NewSignalFunc(identity(len(items)), slices.Equal)
+	slide := shuffleSlide
 	return root.Children(func() {
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		kit.Click(ui.Button(o.Label), sound.Swipe, func() {
 			next := rand.Perm(len(items))
-			if slices.Equal(next, *order) {
+			if slices.Equal(next, order.Peek()) {
 				next = append(next[1:], next[0])
 			}
-			*order = next
-			root.SetChanged()
+			order.Set(next)
 			kit.Log("Shuffle", "shuffled", "count", len(items))
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// 行的身份认下标：次序一变，For 就带着原来的行滑过去，而不是整列重建。
 		ui.Column().Style(s.Gap(t.Space(1.5))).Children(func() {
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			for _, i := range *order {
-				ui.Box().Style(s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
-					Transition(slide).Children(func() { ui.Text(items[i]) }).Key(items[i])
-			}
+			ui.For(order, func(i int) int { return i }, func(i int) {
+				ui.Box().Style(s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), slide).
+					Children(func() { ui.Text(items[i]) })
+			})
 		})
 	})
 }

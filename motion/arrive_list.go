@@ -1,41 +1,44 @@
 package motion
 
 import (
+	"slices"
+
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
-	"github.com/egoist/mygo/style"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // ArriveList slides new items in; the rest make room.
-func ArriveList(items []string) ui.Element {
+func ArriveList(read func() []string) ui.Element {
 	c := ui.Current()
-	if len(items) > 0 {
-		unique("ArriveList", items)
-	}
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.Column().Style(style.Gap(t.Space(2)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	seen := ui.Local(root, "seen", func() map[string]bool { return set(items) })
-	fresh := 0
-	for _, s := range items {
-		if !(*seen)[s] {
-			fresh++
+	root := ui.Column().Style(s.Gap(t.Space(2)))
+	arrive := listArrive(t)
+	// 谁是新来的要跨变化比一下，比的对象就是 WatchFunc 递来的上一版；首轮没有上一版，
+	// prev 是零值，跳过，免得把整份名单当成刚到的。
+	open := true
+	ui.WatchFunc(read, func(now, was []string) {
+		if open {
+			open = false
+			return
 		}
-	}
-	*seen = set(items)
-	if fresh > 0 {
-		sound.Play(sound.Notify)
-		kit.Log("ArriveList", "arrived", "count", fresh)
-	}
-	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-	arrive := ui.ElementTransition{Animation: &ui.Snappy, Enter: &ui.Motion{Y: -t.Space(4)}, Exit: &ui.Motion{Collapse: true}}
+		prevSet := set(was)
+		fresh := 0
+		for _, item := range now {
+			if !prevSet[item] {
+				fresh++
+			}
+		}
+		if fresh > 0 {
+			sound.Play(sound.Notify)
+			kit.Log("ArriveList", "arrived", "count", fresh)
+		}
+	}, slices.Equal[[]string])
 	return root.Children(func() {
-		for _, s := range items {
-			ui.Box().Style(style.Padding(t.Space(2), t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.Surface), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
-				Transition(arrive).Children(func() { ui.Text(s) }).Key(s)
-		}
+		ui.For(read, func(s string) string { return s }, func(item string) {
+			ui.Box().Style(s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), arrive).
+				Children(func() { ui.Text(item) }).Key(item)
+		})
 	})
 }

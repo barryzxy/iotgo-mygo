@@ -22,7 +22,7 @@ func darks(tt *ui.Tester, r ui.Rect) int {
 }
 
 func TestSweep(t *testing.T) {
-	var run uint64
+	run := ui.NewSignal(uint64(0))
 	tt := ui.NewTester(padded(func() { Sweep(run, "Mark this phrase") }), 400, 200)
 	r := find(t, tt, "Mark this phrase")
 	marked := func() int { return inked(tt, r) - darks(tt, r) }
@@ -35,12 +35,14 @@ func TestSweep(t *testing.T) {
 	if darks(tt, r) < 50 {
 		t.Error("marker hides the text")
 	}
-	run = 1
+	run.Set(1)
 	tt.Frame()
 	tt.Advance(20 * time.Millisecond)
 	if marked() >= full {
 		t.Error("run change did not replay")
 	}
+	quiet(t, tt)
+
 }
 
 func TestUnderlineGrow(t *testing.T) {
@@ -51,22 +53,24 @@ func TestUnderlineGrow(t *testing.T) {
 	if pixels(tt, line, th.Accent) != 0 {
 		t.Error("underline before hover")
 	}
-	tt.Move(r.X+5, r.Y+5)
+	tt.MoveTo(ui.Point{X: r.X + 5, Y: r.Y + 5})
 	tt.Frame()
 	settles(t, tt, "grow")
 	if pixels(tt, line, th.Accent) < int(r.W) {
 		t.Error("underline did not span the text")
 	}
-	tt.Move(290, 190)
+	tt.MoveTo(ui.Point{X: 290, Y: 190})
 	tt.Frame()
 	settles(t, tt, "shrink")
 	if pixels(tt, line, th.Accent) != 0 {
 		t.Error("underline stayed after hover")
 	}
+	quiet(t, tt)
+
 }
 
 func TestWipe(t *testing.T) {
-	var run uint64
+	run := ui.NewSignal(uint64(0))
 	tt := ui.NewTester(func() { Wipe(run, "Revealed") }, 300, 60)
 	r := ui.Rect{W: 300, H: 60}
 	if inked(tt, r) != 0 {
@@ -78,12 +82,14 @@ func TestWipe(t *testing.T) {
 	if full := inked(tt, r); !(0 < mid && mid < full) || !looks(tt, "Revealed") {
 		t.Errorf("ink %d then %d", mid, full)
 	}
-	run = 1
+	run.Set(1)
 	tt.Frame()
 	tt.Advance(20 * time.Millisecond)
 	if looks(tt, "Revealed") {
 		t.Error("run change did not replay")
 	}
+	quiet(t, tt)
+
 }
 
 func TestIconSwap(t *testing.T) {
@@ -93,18 +99,20 @@ func TestIconSwap(t *testing.T) {
 	tt.Frame()
 	settles(t, tt, "swap")
 	panics(t, "unknown icon", func() { render(func() { IconSwap("no-such-icon") }) })
+	quiet(t, tt)
+
 }
 
 func TestDrawCheck(t *testing.T) {
-	var run uint64
+	run := ui.NewSignal(uint64(0))
 	before := baseline()
 	tt := ui.NewTester(padded(func() { DrawCheck("Saved", run) }), 200, 200)
 	th := ui.LightTheme()
 	r := find(t, tt, "Saved")
-	if tt.FramePending() || pixels(tt, r, th.Success) != 0 {
+	if tt.FrameRequested() || pixels(tt, r, th.Success) != 0 {
 		t.Error("draws before its run changes")
 	}
-	run = 1
+	run.Set(1)
 	tt.Frame()
 	tt.Advance(150 * time.Millisecond)
 	mid := pixels(tt, r, th.Success)
@@ -113,6 +121,8 @@ func TestDrawCheck(t *testing.T) {
 		t.Errorf("check ink %d then %d", mid, full)
 	}
 	cues(t, before, sound.Success)
+	quiet(t, tt)
+
 }
 
 func TestTextShimmer(t *testing.T) {
@@ -129,6 +139,8 @@ func TestTextShimmer(t *testing.T) {
 		}
 		return float32(sum)
 	})
+	quiet(t, tt)
+
 }
 
 // TestTextShimmerReduceMotion checks the sweep stops and the static resting
@@ -141,6 +153,8 @@ func TestTextShimmerReduceMotion(t *testing.T) {
 	if !tt.HasText("Hold on") {
 		t.Errorf("static text missing under reduced motion: %q", tt.Texts())
 	}
+	quiet(t, tt)
+
 }
 
 func TestMagnify(t *testing.T) {
@@ -148,7 +162,7 @@ func TestMagnify(t *testing.T) {
 	items := []MagnifyItem{{"house", "Home"}, {"mail", "Mail"}, {"camera", "Camera"}, {"music", "Music"}, {"settings", "Settings"}}
 	tt := ui.NewTester(padded(func() { Magnify(items, &picked, MagnifyOptions{}) }), 500, 200)
 	home, last := find(t, tt, "Home"), find(t, tt, "Settings")
-	tt.Move(home.X+home.W/2, home.Y+home.H/2)
+	tt.MoveTo(ui.Point{X: home.X + home.W/2, Y: home.Y + home.H/2})
 	tt.Frame()
 	settles(t, tt, "magnify")
 	if w := find(t, tt, "Home").W; w < home.W*1.5 || find(t, tt, "Settings").W != last.W {
@@ -163,4 +177,6 @@ func TestMagnify(t *testing.T) {
 	panics(t, "bad icon", func() {
 		render(func() { p := 0; Magnify([]MagnifyItem{{"no-such-icon", "x"}}, &p, MagnifyOptions{}) })
 	})
+	quiet(t, tt)
+
 }

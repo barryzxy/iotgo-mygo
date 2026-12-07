@@ -38,6 +38,8 @@ func TestMorphingPopoverToggle(t *testing.T) {
 	if !tt.HasText("panel-body") {
 		t.Errorf("panel body missing after open: %q", tt.Texts())
 	}
+	quiet(t, tt)
+
 }
 
 // TestMorphingPopoverCues checks the panel is heard arriving and leaving, once
@@ -63,6 +65,8 @@ func TestMorphingPopoverCues(t *testing.T) {
 	tt.Key(0, ui.KeyEscape)
 	tt.Frame()
 	cues(t, before)
+	quiet(t, tt)
+
 }
 
 // TestMorphingPopoverNilOpen checks a nil host still renders the trigger.
@@ -74,4 +78,6 @@ func TestMorphingPopoverNilOpen(t *testing.T) {
 	if !tt.HasText("Menu") {
 		t.Errorf("trigger label missing: %q", tt.Texts())
 	}
+	quiet(t, tt)
+
 }

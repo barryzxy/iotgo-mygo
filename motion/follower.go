@@ -10,7 +10,6 @@ import (
 
 // FollowerOptions tune a Follower.
 type FollowerOptions struct {
-	// Height is the area's height; t.Space(40) when zero.
 	Height float32
 }
 
@@ -20,22 +19,47 @@ var lag = ui.Animation{Spring: ui.SpringOptions{Duration: 600 * time.Millisecond
 func Follower(o FollowerOptions) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	// TODO(mygo 1.0): .Height(positive("Follower", "Height", o.Height, t.Space(40))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.Box().Style(s.Width(s.Fill), s.Height(positive("Follower", "Height", o.Height, t.Space(40))), s.Radius(t.Radius), s.Background(s.Palette.
-		Surface), s.Overflow(s.Clip))
-	size := func() []float32 { b := root.LayoutBounds(); return []float32{b.W, b.H} }
+	h := positive("Follower", "Height", o.Height, t.Space(40))
+	stage := ui.Box().Style(s.Width(s.Fill), s.Height(h), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.Overflow(s.Clip))
+	size := func() []float32 { b := stage.LayoutBounds(); return []float32{b.W, b.H} }
 	used := size()
-	kit.Settle(root, used, size)
-	// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
-	x, y, over := root.PointerPosition()
-	if !over {
-		x, y = used[0]/2, used[1]/2
+	kit.Settle(stage, used, size)
+	pos := ui.NewSignal(ui.Point{})
+	over := ui.NewSignal(false)
+	center := func() ui.Point {
+		b := stage.LayoutBounds()
+		w := b.W
+		if w <= 0 {
+			w = c.Size().Get().Width
+		}
+		return ui.Point{X: w / 2, Y: h / 2}
 	}
+	stage.OnPointerMove(func(x, y float32) {
+		pos.Set(ui.Point{X: x, Y: y})
+		over.Set(true)
+	})
+	stage.OnHover(func(in bool) {
+		if !in {
+			over.Set(false)
+			pos.Set(center())
+		}
+	})
 	d := t.Space(4)
-	return root.Children(func() {
-		dot := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Radius(999), s.Background(s.Palette.Accent)).Style(s.Width(d), s.Height(d))
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		dot.Style(s.Translate(dot.AnimateTo("x", x-d/2, lag), dot.AnimateTo("y", y-d/2, lag)))
+	ax := ui.AnimateTo(func() float32 {
+		if !over.Get() {
+			return center().X - d/2
+		}
+		return pos.Get().X - d/2
+	}, lag)
+	ay := ui.AnimateTo(func() float32 {
+		if !over.Get() {
+			return center().Y - d/2
+		}
+		return pos.Get().Y - d/2
+	}, lag)
+	return ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill)).Children(func() {
+		stage.Children(func() {
+			ui.Box().Style(s.Position(s.Absolute), s.Left(ax.Get), s.Top(ay.Get), s.Radius(999), s.Background(s.Palette.Accent), s.Width(d), s.Height(d))
+		})
 	})
 }

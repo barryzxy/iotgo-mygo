@@ -1,10 +1,9 @@
 package motion
 
 import (
-	s "github.com/egoist/mygo/style"
-
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,29 +14,37 @@ func LetterPull(text string) ui.Element {
 		panic("motion: LetterPull needs text")
 	}
 	gs, w, h := letters(text)
-	drop, rm := c.Theme().Space(4), still()
-	root := ui.Box()
-	return root.Children(func() {
-		e := ui.Box().Key(text).Style(s.Width(w), s.Height(h)).Role(ui.RoleText).Label(text)
-		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-		start := ui.Local(e, "start", func() time.Time { return c.Now() })
-		e.Draw(func(p *ui.Painter, r ui.Rect) {
-			moving := false
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			for i, g := range gs {
-				k := float32(1)
-				if !rm {
-					el := p.Now().Sub(*start) - time.Duration(i)*30*time.Millisecond
-					k = ui.EaseOut(min(max(float32(el)/float32(250*time.Millisecond), 0), 1))
+	drop := c.Theme().Space(4)
+	// 起跑时刻只在第一帧问一次，之后逐帧自绘：它是绘制内部的时钟，不必修信号。
+	var start time.Time
+	return ui.Box().Children(func() {
+		ui.Box().Key(text).Style(s.Width(w), s.Height(h)).Role(ui.RoleText).Label(text).Draw(func(p *ui.Painter, r ui.Rect) {
+			if still() {
+				for _, g := range gs {
+					p.RichText(r.X+g.x, r.Y, 0, g.span)
 				}
-				moving = moving || k < 1
-				if k == 0 {
+				return
+			}
+			if start.IsZero() {
+				start = p.Now()
+				p.AnimationFrame()
+				return
+			}
+			moving := false
+			drew := false
+			for i, g := range gs {
+				el := p.Now().Sub(start) - time.Duration(i)*30*time.Millisecond
+				if el <= 0 {
 					continue
 				}
-				g.span.Color = g.span.Color.Alpha(k)
-				p.RichText(r.X+g.x, r.Y-(1-k)*drop, 0, g.span)
+				drew = true
+				k := ui.EaseOut(min(max(float32(el)/float32(250*time.Millisecond), 0), 1))
+				moving = moving || k < 1
+				span := g.span
+				span.Style = s.Of(span.Style, s.Opacity(k))
+				p.RichText(r.X+g.x, r.Y-(1-k)*drop, 0, span)
 			}
-			if moving {
+			if drew && moving {
 				p.AnimationFrame()
 			}
 		})

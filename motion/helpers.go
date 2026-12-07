@@ -5,7 +5,6 @@ import (
 	"math"
 	"time"
 
-	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -17,24 +16,145 @@ func replay(d time.Duration, ease ui.Easing) []ui.Keyframe {
 	return []ui.Keyframe{{Value: 0}, {At: time.Millisecond, Value: 0}, {At: d, Value: 1, Ease: ease}}
 }
 
+// staggerReplay keeps zero at the start, then runs seg after delay.
+func staggerReplay(delay time.Duration, seg []ui.Keyframe) []ui.Keyframe {
+	out := []ui.Keyframe{{Value: 0}, {At: delay, Value: 0}}
+	for _, f := range seg {
+		if f.At == 0 && f.Value == 0 {
+			continue
+		}
+		f.At += delay
+		out = append(out, f)
+	}
+	return out
+}
+
 // forever repeats a sequence while built.
 var forever = ui.KeyframeOptions{Repeat: ui.RepeatForever}
 
 // still reports that the desktop asks for less motion.
 func still() bool { c := ui.Current(); return c.Preferences().ReduceMotion }
 
-// onChange plays frames whenever run leaves its first value.
-func onChange(e ui.Element, run uint64, frames []ui.Keyframe) float32 {
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	first := ui.NewSignal[uint64](run)
-	moved := ui.NewSignal[bool](false)
-	if run != first.Peek() {
-		moved.Set(true)
+// enterOnce eases from 0 to 1 as the component appears.
+func enterOnce() *ui.Animated {
+	return enterFrames(replay(200*time.Millisecond, ui.EaseOut))
+}
+
+// loopAnim repeats frames; under reduced motion it rests on the last value.
+func loopAnim(frames []ui.Keyframe) *ui.Animated {
+	if still() {
+		last := frames[len(frames)-1].Value
+		return ui.Keyframes([]ui.Keyframe{{Value: last}, {At: time.Millisecond, Value: last}})
 	}
-	if !moved.Peek() {
-		return frames[0].Value
+	return ui.Keyframes(frames, forever)
+}
+
+// enterDelay holds an entrance for the frame that built it, so that the first
+// frame painted still shows where its frames begin.
+const enterDelay = 16 * time.Millisecond
+
+// park holds a sequence on its opening value until it is played again.
+func park(v float32) *ui.Animated {
+	return ui.Keyframes([]ui.Keyframe{{Value: v}, {At: time.Millisecond, Value: v}})
+}
+
+// enterFrames plays frames from the frame the element first shows, not the one
+// that built it: the first painted frame still holds the opening value.
+func enterFrames(frames []ui.Keyframe) *ui.Animated {
+	return ui.Keyframes(frames, ui.KeyframeOptions{Delay: enterDelay})
+}
+
+// runFrames plays frames as the element appears and again whenever run advances.
+func runFrames(run *ui.Signal[uint64], frames []ui.Keyframe) *ui.Animated {
+	a := enterFrames(frames)
+	watchRun(run, a, frames, true)
+	return a
+}
+
+// onChange plays frames whenever run leaves the value it was built with.
+func onChange(run *ui.Signal[uint64], frames []ui.Keyframe) func() float32 {
+	return awaitFrames(run, frames).Get
+}
+
+// awaitFrames rests on the opening value until run leaves the value it was built with.
+func awaitFrames(run *ui.Signal[uint64], frames []ui.Keyframe) *ui.Animated {
+	a := park(frames[0].Value)
+	watchRun(run, a, frames, false)
+	return a
+}
+
+// watchRun replays frames on each run advance; asBuilt says whether the value
+// the element was built with counts as a change.
+func watchRun(run *ui.Signal[uint64], a *ui.Animated, frames []ui.Keyframe, asBuilt bool) {
+	built := run.Peek()
+	open := true
+	ui.Watch(run.Get, func(v, prev uint64) {
+		if open {
+			open = false
+			return
+		}
+		if v == prev || (!asBuilt && v == built) {
+			return
+		}
+		a.Play(frames)
+	})
+}
+
+// crossFade swaps keyed children with a short opacity transition.
+var crossFade = style.Of(
+	style.Enter(style.Opacity(0)),
+	style.Exit(style.Opacity(0)),
+	ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Opacity: true}),
+)
+
+// listArrive slides new list rows in and collapses removed ones.
+func listArrive(t *ui.Theme) style.Attr {
+	return style.Of(
+		style.Enter(style.Translate(0, -t.Space(4))),
+		style.Exit(style.Collapse(true)),
+		ui.Animate(&ui.Transition{Animation: ui.Snappy, Pose: true, Size: true}),
+	)
+}
+
+// slideSwap moves keyed children vertically between pages.
+func slideSwap(h float32) style.Attr {
+	return style.Of(
+		style.Enter(style.Translate(0, h)),
+		style.Exit(style.Translate(0, -h)),
+		ui.Animate(&ui.Transition{Animation: ui.Snappy, Pose: true, Size: true}),
+	)
+}
+
+// shuffleSlide keeps sibling order changes smooth.
+var shuffleSlide = style.Of(ui.Animate(&ui.Transition{Animation: ui.Snappy, Pose: true, Size: true}))
+
+// fadeSwap is an empty enter/exit for opacity-only child swaps.
+var fadeSwap = crossFade
+
+// ptrBool mirrors host *bool in a signal and writes changes back.
+func ptrBool(ptr *bool) *ui.Signal[bool] {
+	if ptr == nil {
+		panic("motion: nil bool state")
 	}
-	return e.Keyframes("crychic.change", frames, ui.KeyframeOptions{Run: run})
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ bool) { *ptr = v })
+	ui.OnFrame(func(ui.Frame) bool {
+		if v := *ptr; sig.Peek() != v {
+			sig.Set(v)
+		}
+		return true
+	})
+	return sig
+}
+
+// ptrString mirrors host *string in a signal.
+func ptrString(ptr *string) *ui.Signal[string] {
+	if ptr == nil {
+		panic("motion: nil string state")
+	}
+	sig := ui.NewSignal(*ptr)
+	ui.Watch(sig.Get, func(v, _ string) { *ptr = v })
+	return sig
 }
 
 // finite panics on NaN or infinite v.
@@ -109,22 +229,32 @@ type glyph struct {
 func letters(text string) (gs []glyph, w, h float32) {
 	c := ui.Current()
 	t := c.Theme()
+	head := style.Of(style.FontSize(t.Rem(1.5)), style.FontWeight(700))
+	body := style.Of(style.FontSize(t.Rem(1.5)), style.FontWeight(700), style.TextColor(style.Palette.Text))
 	runes := []rune(text)
 	for i, r := range runes {
-		// TODO(mygo 1.0): c.MeasureText is gone: lay the text out with ui.ShapeText, or its spans with ui.ShapeRichText, and read its Width and Height
-		x, _ := c.MeasureText(0, ui.Span{Text: string(runes[:i]), Style: style.Of(style.FontSize(t.Rem(1.5)), style.FontWeight(700))})
-		gs = append(gs, glyph{ui.Span{Text: string(r), Style: style.Of(style.FontSize(t.Rem(1.5)), style.FontWeight(700), style.TextColor(style.Palette.Text))}, x})
+		prefix := ui.Span{Text: string(runes[:i]), Style: head}
+		lay := ui.ShapeRichText([]ui.Span{prefix}, style.Of(), 0)
+		gs = append(gs, glyph{ui.Span{Text: string(r), Style: body}, lay.Width})
 	}
-	w, h = c.MeasureText(0, ui.Span{Text: text, Style: style.Of(style.FontSize(t.Rem(1.5)), style.FontWeight(700))})
-	return gs, w, h
+	full := ui.ShapeRichText([]ui.Span{{Text: text, Style: head}}, style.Of(), 0)
+	return gs, full.Width, full.Height
 }
 
-// along is a box's extent on the marquee's axis.
-func along(b ui.Rect, vertical bool) float32 {
-	if vertical {
-		return b.H
+// pickColor returns want unless it is unset, then fallback.
+func pickColor(want, fallback style.Color) style.Color {
+	if !want.IsSet() {
+		return fallback
 	}
-	return b.W
+	return want
+}
+
+// along is a size's extent on the marquee's axis.
+func along(b ui.Size, vertical bool) float32 {
+	if vertical {
+		return b.Height
+	}
+	return b.Width
 }
 
 // marquee loops copies of content enough to fill the view.
@@ -134,68 +264,76 @@ func marquee(vertical bool, v float32, content func()) ui.Element {
 	gap := t.Space(8)
 	root := ui.Box()
 	if vertical {
-		// TODO(mygo 1.0): .ClipY is an attribute now: put s.ClipY(…) in the element's Style, given a signal or a function of the state
 		root.Style(style.Overflow(style.ClipY))
 	} else {
-		// TODO(mygo 1.0): .ClipX is an attribute now: put s.ClipX(…) in the element's Style, given a signal or a function of the state
 		root.Style(style.Overflow(style.ClipX))
 	}
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	offset := ui.Local(root, "offset", func() float32 { return 0 })
-	last := ui.Local(root, "last", func() time.Time { return time.Time{} })
-	cycle := ui.NewSignal[float32](0)
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	paused := root.Hovered() || still()
-	return root.Children(func() {
+	hovered := ui.NewSignal(false)
+	root.OnHover(func(in bool) { hovered.Set(in) })
+	offset := ui.NewSignal(float32(0))
+	cycle := ui.NewSignal(float32(0))
+	copies := ui.NewSignal(2)
+	// 一圈多长、要几份副本都得量了才知道：Size 自报，副本跟着份数增删。
+	var one ui.Reader[ui.Size]
+	root.Children(func() {
 		track := ui.Row()
 		if vertical {
 			track = ui.Column()
 		}
-		used := []float32{cycle.Peek(), along(root.LayoutBounds(), vertical)}
-		n := 2
-		if used[0] > gap && used[1] > 0 {
-			n = max(2, int(math.Ceil(float64(used[1]/used[0])))+1)
-		}
-		var one ui.Element
-		// TODO(mygo 1.0): .Shrink is an attribute now: put s.Shrink(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Gap is an attribute now: put s.Gap(…) in the element's Style, given a signal or a function of the state
-		track.Style(style.Gap(gap)).Style(style.AlignSelf(style.Start)).Style(style.Shrink(0)).Children(func() {
-			for i := range n {
-				b := ui.Box().Key(i).Children(content)
-				if i == 0 {
-					one = b
+		track.Style(style.Gap(gap), style.AlignSelf(style.Start), style.Shrink(0)).Children(func() {
+			ui.For(func() []int { return identity(copies.Get()) }, func(n int) int { return n }, func(n int) {
+				b := ui.Box().Children(content)
+				if n == 0 {
+					one = b.Size()
 				}
-			}
+			})
 		})
-		read := func() []float32 {
-			return []float32{along(one.LayoutBounds(), vertical) + gap, along(root.LayoutBounds(), vertical)}
-		}
-		cycle.Set(read()[0])
-		kit.Settle(track, used, read)
-		now := c.Now()
-		if used[0] > gap {
-			// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md
-			if !paused && !last.IsZero() {
-				*offset += v * float32(now.Sub(*last).Seconds())
-			}
-			*offset = float32(math.Mod(float64(*offset), float64(used[0])))
-		}
-		if paused {
-			*last = time.Time{}
-		} else {
-			*last = now
-			// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
-			c.AnimationFrame()
-		}
+		// 位移交给绑定去跟，方向决定往哪边卷。
 		switch {
 		case vertical:
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			track.Style(style.Translate(0, -*offset))
+			track.Style(style.Y(func() float32 { return -offset.Get() }))
 		case c.Direction() == ui.RightToLeft:
-			track.Style(style.Translate(*offset, 0))
+			track.Style(style.X(func() float32 { return offset.Get() }))
 		default:
-			track.Style(style.Translate(-*offset, 0))
+			track.Style(style.X(func() float32 { return -offset.Get() }))
 		}
 	})
+	// 一圈多长、铺满要几份，都从量到的尺寸算出：写只在 apply，量的读数归 compute。
+	view := root.Size()
+	ui.Watch(func() [2]float32 {
+		return [2]float32{along(one.Get(), vertical), along(view.Get(), vertical)}
+	}, func(got, _ [2]float32) {
+		cyc := got[0] + gap
+		if cyc <= gap {
+			return
+		}
+		cycle.Set(cyc)
+		if got[1] <= 0 {
+			return
+		}
+		if n := max(2, int(math.Ceil(float64(got[1]/cyc)))+1); n != copies.Peek() {
+			copies.Set(n)
+		}
+	})
+	// 走动逐帧推进：没量到、悬停或减动都停手，停下便不再向窗口要帧。
+	move := ui.OnFrame(func(f ui.Frame) bool {
+		cyc := cycle.Peek()
+		if cyc <= 0 || still() {
+			return false
+		}
+		offset.Update(func(o float32) float32 {
+			return float32(math.Mod(float64(o)+float64(v)*f.Delta.Seconds(), float64(cyc)))
+		})
+		return true
+	})
+	ui.Watch(func() bool {
+		return cycle.Get() > 0 && !hovered.Get() && !still()
+	}, func(goOn, _ bool) {
+		if goOn {
+			move.Start()
+		} else {
+			move.Stop()
+		}
+	})
+	return root
 }

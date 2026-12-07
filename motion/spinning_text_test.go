@@ -19,6 +19,8 @@ func TestSpinningTextRenders(t *testing.T) {
 	}
 	tt.Advance(400 * time.Millisecond)
 	tt.Frame()
+	quiet(t, tt)
+
 }
 
 // TestSpinningTextReverseEmpty checks knobs and an empty string never panic.
@@ -32,4 +34,6 @@ func TestSpinningTextReverseEmpty(t *testing.T) {
 	if !tt.HasText("Z") {
 		t.Errorf("styled glyph lost: %q", tt.Texts())
 	}
+	quiet(t, tt)
+
 }

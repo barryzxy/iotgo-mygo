@@ -1,6 +1,8 @@
 package motion
 
 import (
+	"fmt"
+
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
@@ -14,10 +16,13 @@ type CardStackOptions struct {
 }
 
 // CardStack stacks cards; drag the top away for the next.
-func CardStack(n int, top *int, card func(i int), o CardStackOptions) ui.Element {
+func CardStack(n int, top *ui.Signal[int], card func(i int), o CardStackOptions) ui.Element {
 	c := ui.Current()
-	if n < 0 || top == nil || *top < 0 || *top > n || card == nil {
-		panic("motion: CardStack needs n ≥ 0, a top from 0 to n and a card")
+	if n < 0 || top == nil || card == nil {
+		panic("motion: CardStack needs n ≥ 0, a top signal and a card")
+	}
+	if v := top.Peek(); v < 0 || v > n {
+		panic("motion: CardStack needs a top from 0 to n")
 	}
 	if o.Empty == "" {
 		o.Empty = "No more cards"
@@ -25,12 +30,7 @@ func CardStack(n int, top *int, card func(i int), o CardStackOptions) ui.Element
 	t := c.Theme()
 	away := t.Space(120)
 	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	drag := ui.Local(root, "drag", func() ui.Point { return ui.Point{} })
-	shown := ui.Local(root, "top", func() int { return *top })
-	if *top != *shown {
-		*shown, *drag = *top, ui.Point{}
-	}
+	drag := ui.NewSignal(ui.Point{})
 	fling := func(p ui.Point) ui.Point {
 		switch {
 		case p.X > away/4:
@@ -40,32 +40,42 @@ func CardStack(n int, top *int, card func(i int), o CardStackOptions) ui.Element
 		}
 		return ui.Point{}
 	}
-	return root.Children(func() {
-		if *top == n {
-			// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Muted(o.Empty).Style(s.Padding(t.Space(4)))
+	stack := func() {
+		// kit.Slide 只按 top 换页：这一轮搭出来的牌由它决定，体内读一次就够。
+		curTop := top.Peek()
+		if curTop == n {
+			ui.Text(o.Empty).Style(s.Padding(t.Space(4)), s.TextColor(s.Palette.TextMuted)).Label(o.Empty)
 			return
 		}
-		for i := min(*top+3, n) - 1; i >= *top; i-- {
-			e := kit.Card().Style(s.Padding(t.Space(4)), s.ColumnStart(1), s.RowStart(1)).Key(i)
-			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			d := e.AnimateTo("depth", float32(i-*top), ui.Snappy)
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			e.Style(s.ScaleX(1-0.05*d), s.ScaleY(1-0.05*d)).Style(s.Translate(0, d*t.Space(2)))
-			if i == *top {
-				e.Draggable(drag, ui.DraggableOptions{Axis: ui.Horizontal, Snap: fling, Animation: ui.Snappy})
-				// TODO(mygo 1.0): DragOffset is gone: .Draggable(offset, options) writes the offset, a *ui.Signal[ui.Point]
-				x := e.DragOffset().X
-				e.Style(s.Rotate(12 * x / away)).Style(ui.LiveOpacity(1 - min(abs(x)/away, 1)))
-				if drag.X != 0 && kit.Resting(e) {
-					*top++
-					*shown, *drag = *top, ui.Point{}
-					root.SetChanged()
-					sound.Play(sound.Swipe)
-					kit.Log("CardStack", "dismissed", "index", i)
-				}
+		for i := min(curTop+3, n) - 1; i >= curTop; i-- {
+			idx := i
+			face := ui.Box().Style(s.ColumnStart(1), s.RowStart(1)).Key(i).Label(fmt.Sprintf("Card %d", idx))
+			depth := ui.AnimateTo(func() float32 { return float32(idx - top.Get()) }, ui.Snappy)
+			d := depth.Get
+			face.Style(s.ScaleX(func() float32 { return 1 - 0.05*d() }), s.ScaleY(func() float32 { return 1 - 0.05*d() }), s.Y(func() float32 { return d() * t.Space(2) }))
+			if idx == curTop {
+				face.Focusable().Draggable(drag, ui.DraggableOptions{
+					Axis: s.Horizontal, Snap: fling, Animation: ui.Snappy,
+					OnSettle: func(at ui.Point) {
+						if at != (ui.Point{}) {
+							top.Set(top.Get() + 1)
+							drag.Set(ui.Point{})
+							root.SetChanged()
+							sound.Play(sound.Swipe)
+							kit.Log("CardStack", "dismissed", "index", idx)
+						}
+					},
+				})
+				// 牌在手上：倾角与透明度都跟着 drag 走，读放进绑定，不在体内读。
+				shift := func() float32 { return drag.Get().X }
+				face.Style(s.Rotate(func() float32 { return 12 * shift() / away }), ui.LiveOpacity(func() float32 { return 1 - min(abs(shift())/away, 1) }))
 			}
-			e.Children(func() { card(i) })
+			face.Children(func() {
+				kit.Card().Style(s.Padding(t.Space(4))).Children(func() { card(idx) })
+			})
 		}
+	}
+	return root.Children(func() {
+		slidePages(top, t.Space(8), stack)
 	})
 }

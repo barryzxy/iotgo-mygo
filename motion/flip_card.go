@@ -8,34 +8,39 @@ import (
 )
 
 // FlipCard shows front or back; a click turns it over.
-func FlipCard(label string, flipped *bool, front, back func()) ui.Element {
+func FlipCard(label string, flipped *ui.Signal[bool], front, back func()) ui.Element {
 	c := ui.Current()
 	if label == "" || flipped == nil || front == nil || back == nil {
-		panic("motion: FlipCard needs a label, a flipped pointer and two faces")
+		panic("motion: FlipCard needs a label, a flipped signal and two faces")
 	}
 	t := c.Theme()
 	root := ui.ButtonBase().Label(label)
 	kit.Click(root, sound.Swipe, func() {
-		*flipped = !*flipped
+		flipped.Set(!flipped.Get())
 		root.SetChanged()
-		kit.Log("FlipCard", "flipped", "back", *flipped)
+		kit.Log("FlipCard", "flipped", "back", flipped.Get())
 	})
-	var target float32
-	if *flipped {
-		target = 180
-	}
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	turn := root.AnimateTo("turn", target, ui.Snappy)
+	turn := ui.AnimateTo(func() float32 {
+		if flipped.Get() {
+			return 180
+		}
+		return 0
+	}, ui.Snappy)
 	depth := t.Space(200)
-	return kit.Press(root.Checked(*flipped)).Children(func() {
-		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1)))).Children(func() {
-			// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): BackfaceHidden is an attribute now: s.BackfaceHidden(true)
-			// TODO(mygo 1.0): 3D transforms are attributes in 1.0 (s.Perspective)
-			// TODO(mygo 1.0): 3D transforms are attributes in 1.0 (s.RotateY), with s.Perspective
-			kit.Card().Style(s.Padding(t.Space(4)), s.ColumnStart(1), s.RowStart(1)).RotateY(turn).Perspective(depth).BackfaceHidden().Children(front)
-			// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Card().Style(s.Padding(t.Space(4)), s.ColumnStart(1), s.RowStart(1)).RotateY(turn + 180).Perspective(depth).BackfaceHidden().Children(back)
+	face := func(angle func() float32, fn func()) ui.Element {
+		return kit.Card().Style(s.Padding(t.Space(4)), s.ColumnStart(1), s.RowStart(1), s.Perspective(depth), s.RotateY(angle), s.BackfaceHidden(true)).Children(fn)
+	}
+	showFront := func() bool { return turn.Get() < 90 }
+	showBack := func() bool { return turn.Get() > 90 }
+	return kit.Press(root.Checked(flipped.Get)).Children(func() {
+		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Rows(s.Repeat(1, s.Fr(1)))).Children(func() {
+			ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.Opacity(0)).Children(func() {
+				kit.Card().Style(s.Padding(t.Space(4))).Children(back)
+			})
+			ui.Box().Style(s.ColumnStart(1), s.RowStart(1)).Children(func() {
+				ui.Show(showFront, func() { face(turn.Get, front) })
+				ui.Show(showBack, func() { face(func() float32 { return turn.Get() + 180 }, back) })
+			})
 		})
 	})
 }

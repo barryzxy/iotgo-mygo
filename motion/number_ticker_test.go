@@ -30,12 +30,20 @@ func TestRenderNumberGroup(t *testing.T) {
 
 // TestNumberTickerGroupedLabel checks a grouped ticker exposes a comma label.
 func TestNumberTickerGroupedLabel(t *testing.T) {
+	val := ui.NewSignal(2500000.0)
 	tt := ui.NewTester(func() {
-		NumberTicker(2500000, NumberTickerOptions{Group: true})
+		NumberTicker(val.Get, NumberTickerOptions{Group: true})
 	}, 240, 60)
 	tt.Frame()
 	tt.Advance(time.Second)
 	if !tt.HasText("2,500,000") {
 		t.Errorf("grouped number missing from render: %q", tt.Texts())
 	}
+	// The ticker follows its source, so a second value has to regroup too.
+	val.Set(1234567)
+	tt.Advance(2 * time.Second)
+	if !tt.HasText("1,234,567") {
+		t.Errorf("regrouped number missing from render: %q", tt.Texts())
+	}
+	quiet(t, tt)
 }
