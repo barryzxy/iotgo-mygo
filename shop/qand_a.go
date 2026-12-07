@@ -2,9 +2,11 @@ package shop
 
 import (
 	"fmt"
-	"github.com/barryzxy/iotgo-mygo/theme"
+	"slices"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -34,104 +36,83 @@ func QandA(questions *[]Question, draft *string, o QandAOptions) (root, ask ui.E
 	def(&o.Q, "Q")
 	def(&o.A, "A")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// 草稿与问题表都住信号：草稿框直接绑定 draftSig，提问后表随信号重建。
+	draftSig := ptrString(draft)
+	qs := ui.NewSignalFunc(slices.Clone(*questions), slices.Equal[[]Question])
+	ui.WatchFunc(qs.Get, func(v, _ []Question) { *questions = v }, slices.Equal[[]Question])
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3))).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	pending := ui.NewSignal[string]("")
 	mark := func(letter string, ink s.Color) {
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Width(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Radius(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Background(ink.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(letter).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.TextColor(ink), s.TextAlign(s.Center), s.Width(t.Space(5)), s.NoShrink(true), s.Padding(t.Space(0.5), 0), s.Radius(t.Space(1)), s.Background(ink.Alpha(0.12)))
 	}
-	var in ui.Element
+	// submit 由回车与点击 Ask 共用：读草稿、追加一问、清空草稿并配音。
+	submit := func() {
+		text := strings.TrimSpace(draftSig.Peek())
+		if text == "" {
+			return
+		}
+		qs.Set(append(slices.Clone(qs.Peek()), Question{Text: text}))
+		draftSig.Set("")
+		sound.Play(sound.Send)
+		kit.Log("QandA", "asked", "runes", utf8.RuneCountInString(text))
+	}
 	root.Children(func() {
 		list := ui.Column().Key("list").Style(s.Width(s.Fill))
 		list.Children(func() {
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			if len(*questions) == 0 {
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(3), 0), s.TextColor(s.Palette.TextMuted)).Children(func() {
-					ui.Icon(icon.Must("message-square-text")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Text(o.None).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))
-				})
-			}
-			seen := map[string]int{}
-			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-			for i, q := range *questions {
-				if strings.TrimSpace(q.Text) == "" {
-					panic("shop: QandA questions need text")
+			// 问题表会增长，用 ui.Dynamic 随信号重跑，还原旧的整表重建。
+			ui.Dynamic(func() {
+				items := qs.Get()
+				if len(items) == 0 {
+					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(3), 0), s.TextColor(s.Palette.TextMuted)).Children(func() {
+						ui.Icon(icon.Must("message-square-text")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
+						ui.Text(o.None).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))
+					})
+					return
 				}
-				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-				c.Key(fmt.Sprintf("%q#%d", q.Text, seen[q.Text]))
-				seen[q.Text]++
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				// TODO(mygo 1.0): .BorderColor(s.Palette.Border.Alpha(unit(i < len(*questions)-1))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				row := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Padding(t.Space(2.5), 0), s.BorderColor(s.Palette.
-					Border.Alpha(unit(i < len(*questions)-1))), s.BorderWidth(0, 0, 1, 0))
-				kit.Stagger(list, row, i).Children(func() {
-					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Start)).Children(func() {
-						mark(o.Q, s.Palette.Accent)
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Text(q.Text).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Grow(1), s.MinWidth(0))
+				seen := map[string]int{}
+				for i, q := range items {
+					if strings.TrimSpace(q.Text) == "" {
+						panic("shop: QandA questions need text")
+					}
+					key := fmt.Sprintf("%q#%d", q.Text, seen[q.Text])
+					seen[q.Text]++
+					row := ui.Column().Key(key).Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Padding(t.Space(2.5), 0), s.BorderColor(s.Palette.Border.Alpha(unit(i < len(items)-1))), s.BorderWidth(0, 0, 1, 0))
+					kit.Stagger(list, row, i).Children(func() {
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Start)).Children(func() {
+							mark(o.Q, s.Palette.Accent)
+							ui.Text(q.Text).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Grow(1), s.MinWidth(0))
+						})
+						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Start)).Children(func() {
+							mark(o.A, s.Palette.TextMuted)
+							if q.Answer == "" {
+								kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))
+							} else {
+								ui.Text(q.Answer).Style(s.FontSize(t.Rem(0.85)), s.LineHeight(1.5), s.Grow(1), s.MinWidth(0))
+							}
+						})
 					})
-					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Start)).Children(func() {
-						mark(o.A, s.Palette.TextMuted)
-						if q.Answer == "" {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))
-						} else {
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-							ui.Text(q.Answer).Style(s.FontSize(t.Rem(0.85)), s.LineHeight(1.5), s.Grow(1), s.MinWidth(0))
-						}
-					})
-				})
-			}
+				}
+			})
 		})
-		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-			in = ui.TextInput(draft).Placeholder(o.Placeholder).Label(o.Placeholder).Style(s.Grow(1))
+		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Key("ask-form").Children(func() {
+			in := ui.TextInput(draftSig)
+			in.Placeholder(o.Placeholder).Label(o.Placeholder).Style(s.Grow(1))
 			in.OnTextKey(func(k ui.TextKey) bool {
 				if k.Key != ui.KeyEnter || strings.TrimSpace(k.Text()) == "" {
 					return false
 				}
-				pending.Set(strings.TrimSpace(k.Text()))
-				k.SetText("")
+				submit()
 				return true
 			})
-			ask = addButton(o.Ask).Disabled(strings.TrimSpace(*draft) == "")
+			ask = addButton(o.Ask).Disabled(func() bool { return strings.TrimSpace(draftSig.Get()) == "" })
 			ask.Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 					ui.Icon(icon.Must("send-horizontal")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
 					ui.Text(o.Ask).Style(s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
-		}).Key("ask-form")
+			// 点击 Ask 与回车共用 submit；ask 在本轮 build 里才拿到句柄，故在此挂 OnClick。
+			ask.OnClick(submit)
+		})
 	})
-	in.OnChange(func() {
-		root.SetChanged()
-	})
-	if pending.Peek() != "" || ask.Clicked() {
-		text := pending.Peek()
-		if text == "" {
-			text = strings.TrimSpace(*draft)
-		}
-		if text != "" {
-			*questions = append(*questions, Question{Text: text})
-			*draft = ""
-			ask.SetChanged()
-			root.SetChanged()
-			sound.Play(sound.Send)
-			kit.Log("QandA", "asked", "runes", utf8.RuneCountInString(text))
-		}
-		pending.Set("")
-	}
 	return root, ask
 }

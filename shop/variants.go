@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -39,51 +40,58 @@ func Variants(colors, sizes []VariantStock, color, size *int, o VariantsOptions)
 	def(&o.Size, "Size")
 	def(&o.Stock, "%d left")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// 两组选择各住一个信号，写回宿主的 color/size；按钮高亮与页脚名称都跟着它反应。
+	pick := [2]*ui.Signal[int]{ptrInt(color), ptrInt(size)}
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3))).Role(ui.RoleGroup)
 	root.Children(func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for g, group := range []struct {
-			name     string
-			items    []VariantStock
-			selected *int
-		}{{o.Color, colors, color}, {o.Size, sizes, size}} {
+			name  string
+			items []VariantStock
+		}{{o.Color, colors}, {o.Size, sizes}} {
+			groupSel := pick[g]
+			name := ui.NewMemo(func() string {
+				s := groupSel.Get()
+				if s < 0 {
+					return ""
+				}
+				return group.items[s].Name
+			})
+			left := ui.NewMemo(func() int {
+				s := groupSel.Get()
+				if s < 0 {
+					return -1
+				}
+				return group.items[s].Stock
+			})
 			ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1.5))).Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(group.name).Style(style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold))
-					if s := *group.selected; s >= 0 {
-						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						kit.Muted(group.items[s].Name).Style(style.FontSize(t.Rem(0.8))).ContentTransition(ui.ContentTransition{})
-						if n := group.items[s].Stock; n < 5 {
-							kit.Chip(fmt.Sprintf(o.Stock, n), style.Palette.Warning)
-						}
-					}
+					ui.Show(func() bool { return groupSel.Get() >= 0 }, func() {
+						kit.Muted(name.Get).Style(style.FontSize(t.Rem(0.8))).ContentTransition(ui.ContentTransition{})
+						// 库存吃紧的小药丸：出现/消失靠 ui.Show，计数文字靠 memo 反应式更新。
+						ui.Show(func() bool { return left.Get() >= 0 && left.Get() < 5 }, func() {
+							label := ui.NewMemo(func() string { return fmt.Sprintf(o.Stock, left.Get()) })
+							ui.Row().Style(style.NoShrink(true), style.Padding(theme.InsetChip.Pad()), style.Radius(999), style.Background(style.Palette.Warning.Alpha(0.12))).Children(func() {
+								ui.Text(label.Get).Style(style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold), style.TextColor(style.Palette.Warning), style.NoShrink(true)).ContentTransition(ui.ContentTransition{})
+							})
+						})
+					})
 				})
-				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Wrap(true), style.Gap(t.Space(2))).FocusGroup(ui.Horizontal).Children(func() {
 					for i, v := range group.items {
-						c.Key(v.Name)
-						on := *group.selected == i
+						on := func() bool { return groupSel.Get() == i }
 						out := v.Stock == 0
-						name := fmt.Sprintf("%s (%s)", v.Name, fmt.Sprintf(o.Stock, v.Stock))
+						selName := fmt.Sprintf("%s (%s)", v.Name, fmt.Sprintf(o.Stock, v.Stock))
 						swatch := v.Swatch.A > 0
-						b := kit.Press(ui.ButtonBase().Label(name).Tooltip(v.Name).Style(style.Radius(999)).Checked(on)).Disabled(out)
+						b := kit.Press(ui.ButtonBase().Label(selName).Tooltip(v.Name).Style(style.Radius(999)).Checked(on)).Key(v.Name).Disabled(out)
 						if swatch {
-							// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
 							b.Style(style.Width(t.Space(9)), style.Height(t.Space(9))).Style(style.Padding(t.Space(0.75)))
 						} else {
-							// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
-							// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
-							// TODO(mygo 1.0): .MinWidth is an attribute now: put s.MinWidth(…) in the element's Style, given a signal or a function of the state
 							b.Style(style.MinWidth(t.Space(11))).Style(style.Padding(t.Space(1.5), t.Space(3))).Style(style.Radius(t.Radius))
 						}
-						// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+						hover := wireHover(b)
 						b.Style(style.BorderWidth(t.Space(0.5)), style.BorderColor(ui.AnimateColorTo(func() style.Color {
-							return t.Border.Mix(t.Accent, unit(on)).Mix(t.TextMuted, 0.4*unit(b.Hovered() && !on))
+							return t.Border.Mix(t.Accent, unit(on())).Mix(t.TextMuted, 0.4*unit(hover.Get() && !on()))
 						}, ui.Snappy).Get))
 						b.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
 							if !out {
@@ -94,19 +102,16 @@ func Variants(colors, sizes []VariantStock, color, size *int, o VariantsOptions)
 							p.StrokePath(&slash, 1, style.Palette.TextMuted)
 						}))
 						b.Children(func() {
+							// swatch/out 建件时即定，if 跑一次没问题。
 							if swatch {
-								// TODO(mygo 1.0): .Background(v.Swatch) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Radius(999), style.Background(v.Swatch))
 								return
 							}
-							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(v.Name).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.NoShrink(true), style.TextAlign(style.Center))
 						})
-						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 						b.OnClick(func() {
-							if !out && !on {
-								*group.selected = i
-								root.SetChanged()
+							if !out && !on() {
+								groupSel.Set(i)
 								sound.Play(sound.Select)
 								kit.Log("Variants", "selected", "group", g, "index", i)
 							}

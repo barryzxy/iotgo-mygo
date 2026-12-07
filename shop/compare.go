@@ -40,7 +40,6 @@ func Compare(products []Product, specs []CompareSpec, currency string) ui.Elemen
 	lead := t.Space(22)
 	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := kit.Card().Style(style.Width(style.Fill), style.Padding(0, 0, t.Space(2), 0)).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -76,12 +75,8 @@ func Compare(products []Product, specs []CompareSpec, currency string) ui.Elemen
 			}
 		})
 		for i, s := range specs {
-			c.Key(i)
 			same := !slices.ContainsFunc(s.Values, func(v string) bool { return v != s.Values[0] })
-			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): .Background(style.Palette.Surface.Alpha(0.6 * unit(i%2 == 0))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(t.Space(2), t.Space(3)), style.Background(style.Palette.Surface.Alpha(0.6*unit(i%2 == 0))))
+			row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(t.Space(2), t.Space(3)), style.Background(style.Palette.Surface.Alpha(0.6*unit(i%2 == 0)))).Key(i)
 			kit.Stagger(root, row, i).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Width(lead) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

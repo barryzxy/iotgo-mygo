@@ -30,18 +30,15 @@ func Loyalty(points int, tier string, next int, o LoyaltyOptions) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3))).Role(ui.RoleGroup)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
-			// TODO(mygo 1.0): .Background(s.Palette.Warning.Alpha(0.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			tile := ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Warning.Alpha(0.15)), s.TextColor(s.Palette.Warning))
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-			spin := tile.Keyframes("crychic.crown", []ui.Keyframe{{Value: -12}, {At: 600 * time.Millisecond, Value: 0, Ease: ui.EaseOut}})
+			// 皇冠入场轻旋：ui.Keyframes 建件即播一次，图标读 spin.Get() 随之转动。
+			spin := ui.Keyframes([]ui.Keyframe{{Value: -12}, {At: 600 * time.Millisecond, Value: 0, Ease: ui.EaseOut}})
 			tile.Children(func() {
-				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				ui.Icon(icon.Must("crown")).Style(s.Width(18), s.Height(18)).Style(s.Rotate(spin))
+				ui.Icon(icon.Must("crown")).Style(s.Width(18), s.Height(18)).Style(s.Rotate(func() float32 { return spin.Get() }))
 			})
 			// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(tier).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.05)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
@@ -54,11 +51,12 @@ func Loyalty(points int, tier string, next int, o LoyaltyOptions) ui.Element {
 		})
 		// TODO(mygo 1.0): .Height(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(2)), s.Radius(999), s.Background(s.Palette.Surface))
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		fill := bar.AnimateTo("share", float32(share), ui.Smooth)
+		// 进度条铺满占比：与 dashboard.progress 同一手法，ui.AnimateTo 初值即目标，
+		// Draw 每帧读 w.Get()，占比若变化能续帧跟随，静止时首帧就是满幅。
+		w := ui.AnimateTo(func() float32 { return float32(share) }, ui.Smooth)
 		bar.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
-			if fill > 0 {
-				p.Fill(ui.Rect{X: r.X, Y: r.Y, W: max(r.H, r.W*fill), H: r.H}, s.Palette.Warning, 999)
+			if v := w.Get(); v > 0 {
+				p.Fill(ui.Rect{X: r.X, Y: r.Y, W: max(r.H, r.W*v), H: r.H}, s.Palette.Warning, 999)
 			}
 		}))
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

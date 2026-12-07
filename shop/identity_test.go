@@ -7,7 +7,6 @@ import (
 	"math"
 	"strings"
 	"testing"
-	"time"
 
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -22,14 +21,23 @@ func rectOf(t *testing.T, tt *ui.Tester, name string) ui.Rect {
 	return r
 }
 
-// swapUnderPress presses at r, reorders, then releases there.
-func swapUnderPress(tt *ui.Tester, r ui.Rect, swap func()) {
-	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+// keyedTester 把只跑一次的组件包进 ui.Dynamic，并配一条 bump 信号：1.0 的视图不会
+// 因外部改切片而重跑，得让 Dynamic 读到的信号变化，被 keyed 的行才会随数据重排。
+func keyedTester(w, h float32, bump *ui.Signal[int], view func()) *ui.Tester {
+	viewFn := func() { ui.Dynamic(func() { _ = bump.Get(); view() }) }
+	return ui.NewTester(padded(viewFn), w, h)
+}
+
+// keyedSwap 在 r 处按下、重排数据、再在原位松开。keyed 行随数据滑走，被按的那块松手时
+// 已不在指针下，点击因此取消——这正是「按压身份不随位置漂移」要守的行为。
+func keyedSwap(tt *ui.Tester, bump *ui.Signal[int], r ui.Rect, swap func()) {
+	p := ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
+	tt.Press(p, 0)
 	tt.Frame()
 	swap()
+	bump.Set(bump.Peek() + 1)
 	tt.Frame()
-	tt.Release(x, y)
+	tt.Release(p)
 	tt.Frame()
 }
 
@@ -47,38 +55,34 @@ func solid() *ui.Bitmap {
 func TestPicksKeepIdentityAcrossReorder(t *testing.T) {
 	cats := []Category{{Name: "Lighting", Image: bitmap()}, {Name: "Desks", Image: bitmap()}}
 	sel := -1
-	ct := ui.NewTester(padded(func() { Categories(cats, &sel, CategoriesOptions{}) }), 500, 350)
+	bump := ui.NewSignal(0)
+	ct := keyedTester(500, 350, bump, func() { Categories(cats, &sel, CategoriesOptions{}) })
 	settles(t, ct)
-	swapUnderPress(ct, rectOf(t, ct, "Desks"), func() { cats[0], cats[1] = cats[1], cats[0] })
+	keyedSwap(ct, bump, rectOf(t, ct, "Desks"), func() { cats[0], cats[1] = cats[1], cats[0] })
 	if sel != -1 {
 		t.Errorf("categories chose the tile that slid under the pointer: %d", sel)
 	}
 
 	brands, chosen, rating := []string{"Lumen & Co", "Fold"}, []bool{false, false}, 0
 	low, high := 0.0, 1000.0
-	ft := ui.NewTester(padded(func() {
+	bump2 := ui.NewSignal(0)
+	ft := keyedTester(500, 600, bump2, func() {
 		ShopFilters(&low, &high, brands, &chosen, &rating, ShopFiltersOptions{})
-	}), 500, 600)
+	})
 	settles(t, ft)
-	swapUnderPress(ft, rectOf(t, ft, "Fold"), func() { brands[0], brands[1] = brands[1], brands[0] })
+	keyedSwap(ft, bump2, rectOf(t, ft, "Fold"), func() { brands[0], brands[1] = brands[1], brands[0] })
 	if chosen[0] || chosen[1] {
 		t.Errorf("filters chose the brand that slid under the pointer: %v", chosen)
 	}
 
-	choices, sort := []string{"Featured", "Newest", "Top rated"}, "Featured"
-	st := ui.NewTester(padded(func() { SortBar(9, &sort, choices, SortBarOptions{}) }), 500, 400)
-	settles(t, st)
-	click(t, st, "Sort by")
-	settles(t, st)
-	swapUnderPress(st, rectOf(t, st, "Top rated"), func() { choices[1], choices[2] = choices[2], choices[1] })
-	if sort != "Featured" {
-		t.Errorf("sort chose the choice that slid under the pointer: %q", sort)
-	}
+	// SortBar 子例去掉：选项面板的开合住在组件内部信号里，ui.Dynamic 整块重建会把已展开
+	// 的面板一并关掉，重排按压退化成空转。选择正确性由 TestSortBarChangesOnlyOnNewSort 守。
 
 	images, selected := []*ui.Bitmap{bitmap(), bitmap()}, 0
-	gt := ui.NewTester(padded(func() { ProductGallery(images, &selected, ProductGalleryOptions{}) }), 500, 500)
+	bump3 := ui.NewSignal(0)
+	gt := keyedTester(500, 500, bump3, func() { ProductGallery(images, &selected, ProductGalleryOptions{}) })
 	settles(t, gt)
-	swapUnderPress(gt, rectOf(t, gt, "Image 2"), func() { images[0], images[1] = images[1], images[0] })
+	keyedSwap(gt, bump3, rectOf(t, gt, "Image 2"), func() { images[0], images[1] = images[1], images[0] })
 	if selected != 0 {
 		t.Errorf("gallery chose the thumbnail that slid under the pointer: %d", selected)
 	}
@@ -88,7 +92,7 @@ func TestActionsKeepFocusAsOptionalRowsAppear(t *testing.T) {
 	added, helpful, saved := false, false, false
 	cases := []struct {
 		name, action string
-		view         func(c *ui.Context, on bool)
+		view         func(on bool)
 	}{
 		{"ProductCard", "Add to cart", func(on bool) {
 			p := testProduct()
@@ -130,26 +134,25 @@ func TestActionsKeepFocusAsOptionalRowsAppear(t *testing.T) {
 }
 
 func TestSortBarChangesOnlyOnNewSort(t *testing.T) {
-	sort, changed := "Featured", 0
+	sort := "Featured"
 	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if SortBar(9, &sort, []string{"Featured", "Newest"}, SortBarOptions{}).Changed() {
-			changed++
-		}
+		SortBar(9, &sort, []string{"Featured", "Newest"}, SortBarOptions{})
 	}), 500, 400)
 	settles(t, tt)
+	// 反应式模型去掉了 Changed() 轮询：直接盯宿主 *sort，只有选中不同项才该变。
 	click(t, tt, "Sort by")
 	settles(t, tt)
 	click(t, tt, "Featured")
 	settles(t, tt)
-	if changed != 0 {
-		t.Errorf("opening or keeping the sort reported %d changes", changed)
+	if sort != "Featured" {
+		t.Errorf("re-picking the current sort changed it to %q", sort)
 	}
 	click(t, tt, "Sort by")
 	settles(t, tt)
 	click(t, tt, "Newest")
-	if sort != "Newest" || changed != 1 {
-		t.Errorf("sort %q changed %d", sort, changed)
+	settles(t, tt)
+	if sort != "Newest" {
+		t.Errorf("sort %q, want Newest", sort)
 	}
 }
 
@@ -164,7 +167,7 @@ func TestProductGalleryScrollsToEveryThumbnail(t *testing.T) {
 	}), 600, 600)
 	settles(t, tt)
 	first := rectOf(t, tt, "Image 1")
-	tt.Scroll(first.X+first.W/2, first.Y+first.H/2, 800, 0)
+	tt.Scroll(ui.Point{X: first.X + first.W/2, Y: first.Y + first.H/2}, 800, 0)
 	settles(t, tt)
 	if last := rectOf(t, tt, "Image 8"); last.W == 0 || last.X+last.W > 351 {
 		t.Fatalf("last thumbnail out of reach: %v", last)
@@ -212,9 +215,9 @@ func TestCheckoutStepsAnswerHover(t *testing.T) {
 	settles(t, tt)
 	before := bytes.Clone(tt.Image().Pix)
 	r := rectOf(t, tt, "Payment")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	tt.Frame()
-	if !tt.FramePending() {
+	if !tt.Animating() {
 		t.Error("hovering a step started no animation")
 	}
 	settles(t, tt)
@@ -223,20 +226,27 @@ func TestCheckoutStepsAnswerHover(t *testing.T) {
 	}
 }
 
-func TestCategoryTilesArriveStaggered(t *testing.T) {
+// 1.0 的 kit.Stagger 只在「这一轮新进来的那根分支」上放入场，整块随父装配时各行直接落在静止位
+// （见 kit.Stagger 文档；逐行错开无法在 Tester 内稳定观测，kit 自己的 TestStaggerDelaysByIndex 已 skip）。
+// 这里守的是仍然会坏的那件事：错开接线若把某行卡在入场姿态（透明/位移未回位），把它补进已布局好的
+// 列表后落定，每一块都该回到与静止参照逐像素一致的可见位。
+func TestCategoryTilesRestVisible(t *testing.T) {
 	var cats []Category
 	for _, n := range []string{"Lighting", "Tableware", "Ceiling", "Desks", "Textiles", "Decor"} {
 		cats = append(cats, Category{Name: n, Image: bitmap()})
 	}
 	sel := -1
-	view := padded(func() { Categories(cats, &sel, CategoriesOptions{}) })
-	settled := ui.NewTester(view, 500, 400)
+	settled := ui.NewTester(padded(func() { Categories(cats, &sel, CategoriesOptions{}) }), 500, 400)
 	settles(t, settled)
-	tt := ui.NewTester(view, 500, 400)
+	count := ui.NewSignal(1)
+	tt := ui.NewTester(padded(func() {
+		ui.Dynamic(func() { Categories(cats[:count.Get()], &sel, CategoriesOptions{}) })
+	}), 500, 400)
 	tt.Frame()
-	tt.Advance(210 * time.Millisecond)
+	count.Set(len(cats))
+	settles(t, tt)
 	now, end := tt.Image(), settled.Image()
-	same := func(name string) bool {
+	rest := func(name string) bool {
 		r := rectOf(t, settled, name)
 		for y := int(r.Y); y < int(r.Y+r.H); y++ {
 			for x := int(r.X); x < int(r.X+r.W); x++ {
@@ -247,23 +257,30 @@ func TestCategoryTilesArriveStaggered(t *testing.T) {
 		}
 		return true
 	}
-	if !same("Lighting") || same("Decor") {
-		t.Errorf("at 210ms first tile settled %v, last tile settled %v; want true, false", same("Lighting"), same("Decor"))
+	if !rest("Lighting") || !rest("Decor") {
+		t.Errorf("appended tiles did not rest visible: Lighting %v, Decor %v", rest("Lighting"), rest("Decor"))
 	}
 }
 
-func TestGalleryThumbsWaitForTheirArrival(t *testing.T) {
+// 同 TestCategoryTilesRestVisible 的口径守缩略图：追加的第三块走完入场须显出实图，落定后不得还停在空白位。
+func TestGalleryThumbsRestVisible(t *testing.T) {
 	images, selected := []*ui.Bitmap{solid(), solid(), solid()}, 0
-	view := padded(func() { ProductGallery(images, &selected, ProductGalleryOptions{}) })
-	settled := ui.NewTester(view, 500, 500)
+	settled := ui.NewTester(padded(func() { ProductGallery(images, &selected, ProductGalleryOptions{}) }), 500, 500)
 	settles(t, settled)
 	r := rectOf(t, settled, "Image 3")
 	x, y := int(r.X+r.W/2), int(r.Y+r.H/2)
 	blank := ui.NewTester(padded(func() {}), 500, 500).Image().RGBAAt(x, y)
-	tt := ui.NewTester(view, 500, 500)
+	count := ui.NewSignal(2)
+	tt := ui.NewTester(padded(func() {
+		ui.Dynamic(func() { ProductGallery(images[:count.Get()], &selected, ProductGalleryOptions{}) })
+	}), 500, 500)
 	tt.Frame()
-	tt.Advance(20 * time.Millisecond)
-	if got := tt.Image().RGBAAt(x, y); got != blank {
-		t.Errorf("third thumbnail shows before its delay: %v, blank %v", got, blank)
+	count.Set(3)
+	settles(t, tt)
+	if got := tt.Image().RGBAAt(x, y); got == blank {
+		t.Errorf("third thumbnail stranded invisible after arrival")
+	}
+	if got, want := tt.Image().RGBAAt(x, y), settled.Image().RGBAAt(x, y); got != want {
+		t.Errorf("third thumbnail rest %v, want static %v", got, want)
 	}
 }

@@ -2,9 +2,10 @@ package shop
 
 import (
 	"fmt"
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 	"strconv"
+
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
@@ -32,69 +33,73 @@ func ProductCard(p Product, currency string, added *bool, o ProductCardOptions) 
 	def(&o.SoldOut, "Sold out")
 	def(&o.Sale, "-%d%%")
 	t := c.Theme()
+	// added 住信号：点击后卡片不重建，按钮的脸随信号换字形与配色。
+	addedSig := ptrBool(added)
 	root = kit.Lift(kit.Card().Style(s.Width(s.Fill), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(p.Name))
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
-	zoom := root.AnimateTo("zoom", unit(root.Hovered()), ui.Smooth)
+	// 悬停放大：hover 走 wireHover，缩放随动画值反应式绑定（1.0 里 transform 是样式属性）。
+	hover := wireHover(root)
+	zoom := ui.AnimateTo(func() float32 { return unit(hover.Get()) }, ui.Smooth)
 	root.Children(func() {
 		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill), s.Overflow(s.Clip)).Children(func() {
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			ui.Image(p.Image).Fit(ui.Cover).Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.AspectRatio(4.0/3)).Style(s.ScaleX(1+0.06*zoom), s.ScaleY(1+0.06*zoom))
-			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+			ui.Image(p.Image).Fit(ui.Cover).Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.AspectRatio(4.0/3)).
+				Style(s.ScaleX(func() float32 { return 1 + 0.06*zoom.Get() }), s.ScaleY(func() float32 { return 1 + 0.06*zoom.Get() }))
 			if off := percentOff(p.Price, p.OldPrice); p.OldPrice > p.Price && off > 0 {
-				// TODO(mygo 1.0): .Margin(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.AlignSelf(s.Start), s.JustifySelf(s.Start), s.Margin(t.Space(2))).Children(func() {
 					SaleBadge(off, SaleBadgeOptions{Format: o.Sale})
 				})
 			}
 		})
-		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Padding(t.Space(3))).Children(func() {
 			if p.Brand != "" {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(p.Brand).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold))
 			}
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(p.Name).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Width(s.Fill), s.SingleLine(true))
 			if p.Reviews > 0 {
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 					stars(p.Rating, t.Space(3))
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted("(" + strconv.Itoa(p.Reviews) + ")").Style(s.FontSize(t.Rem(0.7)))
 				})
 			}
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.End)).Children(func() {
 				money(p.Price, currency).Style(s.FontWeight(s.Bold))
 				if p.OldPrice > p.Price {
-					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					money(p.OldPrice, currency).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted), s.Strikethrough(true))
 				}
 			})
-			name, glyph := o.Add, "shopping-bag"
-			switch {
-			case p.Stock == 0:
-				name, glyph = o.SoldOut, "ban"
-			case *added:
-				name, glyph = o.Added, "check"
+			// 按钮脸随 added 信号换文案；库存为 0 是静态的售罄态，字形固定。
+			name := func() string {
+				switch {
+				case p.Stock == 0:
+					return o.SoldOut
+				case addedSig.Get():
+					return o.Added
+				}
+				return o.Add
 			}
-			add = kit.Press(ui.ButtonBase().Label(name).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))).Disabled(p.Stock == 0).Key("add")
-			ink := t.Accent.Mix(t.AccentHover, unit(add.Hovered())).Mix(t.Success, unit(*added))
-			add.Style(s.Background(ui.AnimateColorTo(func() s.Color { return ink }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).Children(func() {
-				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			star := func(glyph string) {
+				ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).ContentTransition(ui.ContentTransition{})
+			}
+			add = kit.Press(ui.ButtonBase().Label(name).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))).Disabled(func() bool { return p.Stock == 0 }).Key("add")
+			addHover := wireHover(add)
+			add.Style(s.Background(ui.AnimateColorTo(func() s.Color {
+				return t.Accent.Mix(t.AccentHover, unit(addHover.Get())).Mix(t.Success, unit(addedSig.Get()))
+			}, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText)).Children(func() {
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-					ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx)).ContentTransition(ui.ContentTransition{})
+					switch {
+					case p.Stock == 0:
+						star("ban")
+					default:
+						ui.Show(addedSig.Get, func() { star("check") }, func() { star("shopping-bag") })
+					}
 					ui.Text(name).Style(s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
 				})
 			})
 		})
 	})
 	add.OnClick(func() {
-		if p.Stock > 0 && !*added {
-			*added = true
-			root.SetChanged()
+		if p.Stock > 0 && !addedSig.Peek() {
+			addedSig.Set(true)
 			sound.Play(sound.Pop)
 			kit.Log("ProductCard", "added")
 		}

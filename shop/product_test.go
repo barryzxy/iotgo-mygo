@@ -73,7 +73,7 @@ func TestAddToCartReplay(t *testing.T) {
 	}
 	x, y := int(r.X+r.W-4), int(r.Y+4)
 	// The click leaves the pointer hovering, so compare hovered.
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	settles(t, tt)
 	before := tt.Image().RGBAAt(x, y)
 	click(t, tt, "Add")
@@ -82,7 +82,7 @@ func TestAddToCartReplay(t *testing.T) {
 		t.Errorf("flight remains after completion: got %v want %v", got, before)
 	}
 	click(t, tt, "Add")
-	if !tt.FramePending() {
+	if !tt.Animating() {
 		t.Error("second addition has no flight")
 	}
 }

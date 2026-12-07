@@ -123,9 +123,13 @@ func TestSpecs(t *testing.T) {
 
 func TestSpecsMotion(t *testing.T) {
 	groups := []SpecGroup{{Name: "Dimensions", Rows: []SpecRow{{Name: "Height", Value: "40 cm"}}}}
-	tt := ui.NewTester(padded(func() { Specs(groups) }), 500, 180)
+	// 1.0 的进场只发给「这一轮新出现的分支」，建件即在场不动；先空跑一帧再揭示才看得到入场。
+	show := ui.NewSignal(false)
+	tt := ui.NewTester(padded(func() { ui.Show(show.Get, func() { Specs(groups) }) }), 500, 180)
 	tt.Frame()
-	if !tt.FramePending() {
+	show.Set(true)
+	tt.Frame()
+	if !tt.Animating() {
 		t.Error("specs have no arrival motion")
 	}
 }
@@ -152,12 +156,16 @@ func TestStoreHoursOvernight(t *testing.T) {
 		time.Date(2026, 10, 23, 23, 0, 0, 0, time.UTC),
 		time.Date(2026, 10, 24, 1, 0, 0, 0, time.UTC),
 	} {
-		tt := ui.NewTester(padded(func() { StoreHours(now, hours, StoreHoursOptions{}) }), 500, 350)
+		// 先空跑一帧再揭示，才让 StoreHours 的进场过渡真正走起来供断言。
+		show := ui.NewSignal(false)
+		tt := ui.NewTester(padded(func() { ui.Show(show.Get, func() { StoreHours(now, hours, StoreHoursOptions{}) }) }), 500, 350)
+		tt.Frame()
+		show.Set(true)
 		tt.Frame()
 		if !tt.HasText("Open now") {
 			t.Errorf("%v texts %q", now, tt.Texts())
 		}
-		if !tt.FramePending() {
+		if !tt.Animating() {
 			t.Error("store hours have no arrival motion")
 		}
 	}

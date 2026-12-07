@@ -2,8 +2,9 @@ package shop
 
 import (
 	"fmt"
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
+
+	"github.com/barryzxy/iotgo-mygo/theme"
 
 	"github.com/barryzxy/iotgo-mygo/display"
 	"github.com/barryzxy/iotgo-mygo/icon"
@@ -25,22 +26,21 @@ func ReviewCard(review Review, helpful *bool, o ReviewCardOptions) ui.Element {
 	}
 	def(&o.Helpful, "Helpful (%d)")
 	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// helpful 住信号：票数、按钮脸与拇指抬起动画都随它变。
+	helpfulSig := ptrBool(helpful)
 	root := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(t.Space(3))).Role(ui.RoleGroup).Label(review.Author)
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
-	count := review.Helpful
-	if *helpful && count < math.MaxInt {
-		count++
-	}
+	count := ui.NewMemoFunc(func() int {
+		if n := review.Helpful; helpfulSig.Get() && n < math.MaxInt {
+			return n + 1
+		}
+		return review.Helpful
+	}, func(a, b int) bool { return a == b })
+	label := ui.NewMemoFunc(func() string { return fmt.Sprintf(o.Helpful, count.Get()) }, func(a, b string) bool { return a == b })
 	var b ui.Element
 	root.Children(func() {
-		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			display.Avatar(review.Author, nil).Style(s.Width(t.Space(9)), s.Height(t.Space(9))).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 				ui.Text(review.Author).Style(s.FontWeight(s.Bold), s.Width(s.Fill), s.SingleLine(true))
 				stars(float64(review.Rating), t.Space(3.5))
@@ -49,33 +49,32 @@ func ReviewCard(review Review, helpful *bool, o ReviewCardOptions) ui.Element {
 		if review.Title != "" {
 			ui.Text(review.Title).Style(s.FontWeight(s.Bold))
 		}
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(review.Text).Style(s.FontSize(t.Rem(0.9)), s.LineHeight(1.5))
-		label := fmt.Sprintf(o.Helpful, count)
-		b = kit.Press(ui.ButtonBase().Label(label).Style(s.AlignSelf(s.Start), s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999)).Checked(*helpful)).
-			Disabled(*helpful || review.Helpful == math.MaxInt).Key("helpful")
+		b = kit.Press(ui.ButtonBase().Label(label.Get).Style(s.AlignSelf(s.Start), s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999)).Checked(helpfulSig.Get)).
+			Disabled(func() bool { return helpfulSig.Get() || review.Helpful == math.MaxInt }).Key("helpful")
+		hov := wireHover(b)
 		b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
-			return t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(*helpful))
+			return t.Background.Mix(t.SurfaceHover, unit(hov.Get())).Mix(s.Palette.Accent.Alpha(0.12), unit(helpfulSig.Get()))
 		}, ui.Snappy).Get))
-		b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(*helpful)) }, ui.Snappy).Get))
-		b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.Accent, unit(*helpful)) }, ui.Snappy).Get))
+		b.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return t.Border.Mix(t.Accent, unit(helpfulSig.Get())) }, ui.Snappy).Get))
+		b.Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.Text.Mix(t.Accent, unit(helpfulSig.Get())) }, ui.Snappy).Get))
 		b.Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 				thumb := ui.Icon(icon.Must("thumbs-up")).Style(s.Width(theme.IconSizeSmallPx), s.Height(theme.IconSizeSmallPx))
-				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				lift := thumb.AnimateTo("lift", unit(*helpful), ui.Bouncy)
-				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-				thumb.Style(s.Rotate(-12*lift)).Style(s.ScaleX(1+0.15*lift*(1-lift)*4), s.ScaleY(1+0.15*lift*(1-lift)*4))
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				ui.Text(label).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
+				// 拇指随 helpful 弹起：动画值一次建好，旋转与缩放绑 func 反应式读它。
+				lift := ui.AnimateTo(func() float32 { return unit(helpfulSig.Get()) }, ui.Bouncy)
+				thumb.Style(
+					s.Rotate(func() float32 { return -12 * lift.Get() }),
+					s.ScaleX(func() float32 { return 1 + 0.15*lift.Get()*(1-lift.Get())*4 }),
+					s.ScaleY(func() float32 { return 1 + 0.15*lift.Get()*(1-lift.Get())*4 }),
+				)
+				ui.Text(label.Get).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 		})
 	})
 	b.OnClick(func() {
-		if !*helpful && review.Helpful < math.MaxInt {
-			*helpful = true
-			root.SetChanged()
+		if !helpfulSig.Peek() && review.Helpful < math.MaxInt {
+			helpfulSig.Set(true)
 			sound.Play(sound.Pop)
 			kit.Log("ReviewCard", "helpful")
 		}

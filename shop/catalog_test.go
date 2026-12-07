@@ -107,11 +107,14 @@ func TestShopFiltersRatingVisible(t *testing.T) {
 	}), 500, 400)
 	settles(t, tt)
 	before := bytes.Clone(tt.Image().Pix)
-	rating = 4
-	tt.Frame()
+	// 反应式下直接改宿主 rating 不进信号，须经点击让 ratingSig 变化才看得到选中态。
+	click(t, tt, "4 stars")
 	settles(t, tt)
 	if bytes.Equal(before, tt.Image().Pix) {
 		t.Error("rating selection is not visible")
+	}
+	if rating != 4 {
+		t.Errorf("rating %d, want 4", rating)
 	}
 }
 

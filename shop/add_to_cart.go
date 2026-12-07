@@ -2,12 +2,12 @@ package shop
 
 import (
 	"fmt"
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -28,56 +28,94 @@ func AddToCart(label string, added *bool, o AddToCartOptions) ui.Element {
 	def(&o.Added, "Added")
 	t := c.Theme()
 	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.AlignSelf(s.Start))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	flight := ui.Local(root, "flight", func() int { return 0 })
-	since := ui.Local(root, "since", func() time.Time { return time.Time{} })
-	flying := c.Now().Sub(*since) < flightTime
-	if flying {
-		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-		c.After(flightTime - c.Now().Sub(*since))
-	}
+	// 1.0 的组件只跑一次：飞行次数与起点放信号里，flying 做成 memo 让脸跟着变。
+	flight := ui.NewSignal(0)
+	since := ui.NewSignal(time.Time{})
+	// tick 让到点小循环能重算：每轮 c.Now() 都被 memo 追踪，After 回调推进一次即再要一帧。
+	tick := ui.NewSignal(0)
+	flying := ui.NewMemoFunc(func() bool {
+		tick.Get()
+		return !since.Peek().IsZero() && c.Now().Sub(since.Peek()) < flightTime
+	}, func(a, b bool) bool { return a == b })
+	// dot 的脸与关键帧动画跨帧留着：重触发时 .Play 再跑一遍，不再靠元素上的 Keyframes。
+	var dot ui.Element
+	dotMade := false
+	fly := ui.Keyframes([]ui.Keyframe{{Value: 0}, {At: 450 * time.Millisecond, Value: 1, Ease: ui.EaseInOut}})
+
+	// 飞行未完时预约下一帧检查，到期自然落回非飞行态。
+	ui.Effect(func() {
+		if !flying.Get() {
+			return
+		}
+		wait := flightTime - c.Now().Sub(since.Peek())
+		if wait <= 0 {
+			wait = time.Millisecond
+		}
+		cancel := c.After(wait, func() { tick.Set(tick.Peek() + 1) })
+		ui.OnCleanup(cancel)
+	})
+	// 点击后要再显示一会儿「Added」，到时清掉起点。
+	ui.Effect(func() {
+		end := since.Get()
+		if end.IsZero() {
+			return
+		}
+		cancel := c.After(flightTime, func() {
+			if since.Peek() == end {
+				since.Set(time.Time{})
+				tick.Set(tick.Peek() + 1)
+			}
+		})
+		ui.OnCleanup(cancel)
+	})
+
 	root.Children(func() {
-		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		b := kit.Press(ui.ButtonBase().Label(label).Style(s.ColumnStart(1), s.RowStart(1), s.Padding(t.Space(2), t.Space(4)), s.Radius(t.Radius)))
-		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.Success, unit(flying)) }, ui.Snappy).Get)).Style(s.TextColor(s.Palette.AccentText))
+		// 底色是「悬停提亮 + 飞行转成功色」两层混色，1.0 用一个绑定式 Dynamic 表达，
+		// 悬停经 wireHover 落进信号，颜色过渡交给 ui.Animate。
+		hover := wireHover(b)
+		b.Style(s.Dynamic(func() s.Attr {
+			ink := t.Accent.Mix(t.AccentHover, unit(hover.Get())).Mix(t.Success, unit(flying.Get()))
+			return s.Background(ink)
+		}), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}), s.TextColor(s.Palette.AccentText))
 		b.Children(func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-				glyph, text := "shopping-bag", o.Label
-				if flying {
-					glyph, text = "check", o.Added
-				}
-				ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
+				glyph := ui.NewMemoFunc(func() string {
+					if flying.Get() {
+						return "check"
+					}
+					return "shopping-bag"
+				}, func(a, b string) bool { return a == b })
+				text := ui.NewMemoFunc(func() string {
+					if flying.Get() {
+						return o.Added
+					}
+					return o.Label
+				}, func(a, b string) bool { return a == b })
+				ui.Icon(func() *ui.SVG { return icon.Must(glyph.Get()) }).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 				ui.Text(text).Style(s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
 			})
 		})
-		// TODO(mygo 1.0): this handler changes *added, *flight, *since, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		b.OnClick(func() {
 			*added = true
-			*flight++
-			*since = c.Now()
-			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-			c.After(flightTime)
-			root.SetChanged()
+			flight.Set(flight.Peek() + 1)
+			since.Set(c.Now())
+			tick.Set(tick.Peek() + 1)
+			if dotMade {
+				fly.Play([]ui.Keyframe{{Value: 0}, {At: 450 * time.Millisecond, Value: 1, Ease: ui.EaseInOut}})
+			}
 			sound.Play(sound.Pop)
-			kit.Log("AddToCart", "added", "times", *flight)
+			kit.Log("AddToCart", "added", "times", flight.Get())
 		})
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if flying {
-			dot := ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.AlignSelf(s.Center), s.JustifySelf(s.Center), s.Radius(999), s.Background(s.Palette.
-				Accent), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.
-				Background)).Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5))).Key(*flight)
-
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-			k := dot.Keyframes("crychic.fly", []ui.Keyframe{{Value: 0}, {At: 450 * time.Millisecond, Value: 1, Ease: ui.EaseInOut}})
-			// TODO(mygo 1.0): .Opacity is an attribute now: put s.Opacity(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			dot.Style(s.Translate(t.Space(20)*k, -t.Space(10)*k*(2-k))).Style(s.ScaleX(1-0.5*k), s.ScaleY(1-0.5*k)).Style(ui.LiveOpacity(1 - k*k))
-		}
+		ui.Show(flying.Get, func() {
+			dot = ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.AlignSelf(s.Center), s.JustifySelf(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.Background)).
+				Style(s.Width(t.Space(2.5)), s.Height(t.Space(2.5))).Key(flight.Get())
+			dotMade = true
+			// 关键帧值走绑定：位移/缩放/透明度都在绘制期读 fly，不再挂在元素上。
+			dot.Style(s.X(func() float32 { return t.Space(20) * fly.Get() }), s.Y(func() float32 { return -t.Space(10) * fly.Get() * (2 - fly.Get()) }),
+				s.ScaleX(func() float32 { return 1 - 0.5*fly.Get() }), s.ScaleY(func() float32 { return 1 - 0.5*fly.Get() }))
+			dot.Style(ui.LiveOpacity(func() float32 { return 1 - fly.Get()*fly.Get() }))
+		})
 	})
 	return root
 }

@@ -101,8 +101,10 @@ func TestRecently(t *testing.T) {
 }
 
 func TestFlashSale(t *testing.T) {
-	ends := time.Now().Add(90 * time.Minute)
-	tt := ui.NewTester(padded(func() { FlashSale("Flash sale", ends, FlashSaleOptions{}) }), 500, 180)
+	// 倒计时按 tester 的虚拟时钟走，ends 须在 view 里由 c.Now() 起算，否则对不上表。
+	tt := ui.NewTester(padded(func() {
+		FlashSale("Flash sale", ui.Current().Now().Add(90*time.Minute), FlashSaleOptions{})
+	}), 500, 180)
 	settles(t, tt)
 	before := strings.Join(tt.Texts(), " ")
 	tt.Advance(1500 * time.Millisecond)
@@ -113,7 +115,7 @@ func TestFlashSale(t *testing.T) {
 
 func TestFlashSaleDeadline(t *testing.T) {
 	tt := ui.NewTester(padded(func() {
-		FlashSale("Flash sale", time.Now().Add(500*time.Millisecond), FlashSaleOptions{})
+		FlashSale("Flash sale", ui.Current().Now().Add(500*time.Millisecond), FlashSaleOptions{})
 	}), 500, 180)
 	tt.Advance(600 * time.Millisecond)
 	if !tt.HasText("Sale ended") {

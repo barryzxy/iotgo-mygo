@@ -2,11 +2,12 @@ package shop
 
 import (
 	"fmt"
-	"github.com/barryzxy/iotgo-mygo/theme"
+	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -29,58 +30,50 @@ func CartRow(item *CartItem, currency string, removed *bool, o CartRowOptions) u
 	def(&o.Remove, "Remove")
 	def(&o.Each, "%s each")
 	t := c.Theme()
-	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+	// 数量与移除态都住信号：stepper 的禁用、行尾金额、退场都跟着它们走；
+	// 变更经 Watch 镜像回宿主的 *CartItem / *bool，保持旧 API 的指针语义。
+	qty := ui.NewSignal(item.Quantity)
+	ui.Watch(qty.Get, func(v, _ int) { item.Quantity = v })
+	gone := ptrBool(removed)
+	// 退场塌缩挂在 root 上：父级把 removed 置真、撤下这行时由 s.Exit 播动画，
+	// 本行不自行隐藏子内容（撤挂载是父级的决定）。
 	root := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(2.5))).Role(ui.RoleGroup).Label(item.Product.Name).
-		Transition(ui.ElementTransition{Position: true, Exit: &ui.Motion{Collapse: true}})
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		Style(s.Exit(s.Collapse(true)), ui.Animate(&ui.Transition{Position: true, Size: true, Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}}))
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
-	// TODO(mygo 1.0): .AlignItems is an attribute now: put s.AlignItems(…) in the element's Style, given a signal or a function of the state
-	// TODO(mygo 1.0): .Row is an attribute now: put s.Row(…) in the element's Style, given a signal or a function of the state
 	root.Style(s.Direction(s.Horizontal)).Style(s.Align(s.Center)).Children(func() {
 		ui.Image(item.Product.Image).Fit(ui.Cover).Style(s.Width(t.Space(14)), s.Height(t.Space(14))).Style(s.NoShrink(true), s.Radius(t.Radius))
-		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 			if item.Product.Brand != "" {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(item.Product.Brand).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold))
 			}
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(item.Product.Name).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Width(s.Fill), s.SingleLine(true))
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(fmt.Sprintf(o.Each, moneyText(item.Product.Price, currency))).Style(s.FontSize(t.Rem(0.75)))
 		})
-		dec, inc := stepper(item.Quantity, item.Product.Stock, o.Decrease, o.Increase)
-		delta := 0
-		switch {
-		case dec.Clicked():
-			delta = -1
-		case inc.Clicked():
-			delta = 1
-		}
-		if delta != 0 {
-			item.Quantity += delta
-			root.SetChanged()
+		// stepper 自绘那枚加减药丸并接上 qty 信号，返回的两颗按钮已在药丸里落位，无需再接管。
+		stepper(qty, func() int { return item.Product.Stock }, o.Decrease, o.Increase)
+		// 加减的提示音与日志挂 stepper 的信号上，不再轮询 Clicked()。
+		ui.Watch(qty.Get, func(v, prev int) {
+			if v == prev {
+				return
+			}
 			sound.Play(sound.Tick)
-			kit.Log("CartRow", "quantity", "value", item.Quantity)
-		}
-		// TODO(mygo 1.0): .MinWidth(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		money(item.Product.Price*float64(item.Quantity), currency).Style(s.FontWeight(s.Bold), s.MinWidth(t.Space(20)), s.TextAlign(s.End)).
+			kit.Log("CartRow", "quantity", "value", v)
+		})
+		line := ui.NewMemoFunc(func() float64 { return item.Product.Price * float64(qty.Get()) }, func(a, b float64) bool { return a == b })
+		moneyLive(line, currency).Style(s.FontWeight(s.Bold), s.MinWidth(t.Space(20)), s.TextAlign(s.End)).
 			ContentTransition(ui.ContentTransition{Numeric: true})
 		remove := kit.Press(ui.ButtonBase().Label(o.Remove).Tooltip(o.Remove).Style(s.Width(t.Space(8)), s.Height(t.Space(8))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
-		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		remove.Style(s.Background(ui.AnimateColorTo(func() s.Color { return s.Palette.Danger.Alpha(0.12 * unit(remove.Hovered())) }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return t.TextMuted.Mix(t.Danger, unit(remove.Hovered())) }, ui.Snappy).Get)).
+		// 悬停把灰字染成危险色、垫上淡红底：两层都是 hover 信号的绑定式属性。
+		hover := wireHover(remove)
+		remove.Style(s.Dynamic(func() s.Attr {
+			if hover.Get() {
+				return s.Of(s.TextColor(t.Danger), s.Background(t.Danger.Alpha(0.12)))
+			}
+			return s.Of(s.TextColor(t.TextMuted), s.Background(s.Color{}))
+		}), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy})).
 			Children(func() { ui.Icon(icon.Must("trash-2")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
-		// TODO(mygo 1.0): this handler changes *removed, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 		remove.OnClick(func() {
-			*removed = true
-			root.SetChanged()
+			gone.Set(true)
 			sound.Play(sound.Delete)
 			kit.Log("CartRow", "removed")
 		})

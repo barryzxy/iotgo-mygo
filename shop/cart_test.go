@@ -47,11 +47,9 @@ func TestCartRowCollapse(t *testing.T) {
 	item := CartItem{Product: testProduct(), Quantity: 1}
 	removed := false
 	tt := ui.NewTester(padded(func() {
-		c := ui.Current()
 		if !removed {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key("row")
-			CartRow(&item, "USD", &removed, CartRowOptions{})
+			// 行键挂在返回的元素上，让移除时的折叠走同一条过渡。
+			CartRow(&item, "USD", &removed, CartRowOptions{}).Key("row")
 		}
 		ui.Text("after")
 	}), 600, 250)
@@ -64,7 +62,7 @@ func TestCartRowCollapse(t *testing.T) {
 	tt.Advance(50 * time.Millisecond)
 	after, ok := tt.Find("after")
 	t.Logf("collapse before %v after %v", before.Y, after.Y)
-	if !tt.FramePending() {
+	if !tt.Animating() {
 		t.Error("removed row has no collapse transition")
 	}
 	settles(t, tt)
@@ -75,12 +73,8 @@ func TestCartRowCallerKeys(t *testing.T) {
 	second := CartItem{Product: testProduct(), Quantity: 2}
 	removed := false
 	tt := ui.NewTester(padded(func() {
-		c := ui.Current()
-		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		c.Key("first")
-		CartRow(&first, "USD", &removed, CartRowOptions{})
-		c.Key("second")
-		CartRow(&second, "USD", &removed, CartRowOptions{})
+		CartRow(&first, "USD", &removed, CartRowOptions{}).Key("first")
+		CartRow(&second, "USD", &removed, CartRowOptions{}).Key("second")
 	}), 600, 350)
 	settles(t, tt)
 	if !tt.HasText("Desk lamp") {
@@ -120,7 +114,9 @@ func TestCoupon(t *testing.T) {
 	if applied != "SAVE" {
 		t.Errorf("applied %q", applied)
 	}
-	code = "BAD"
+	// 反应式下直接改宿主 code 不进信号，须在框里追加一位使其失效再点 Apply。
+	click(t, tt, "Coupon code")
+	tt.Type("X")
 	click(t, tt, "Apply")
 	if !tt.HasText("Invalid coupon") {
 		t.Errorf("texts %q", tt.Texts())
@@ -129,19 +125,17 @@ func TestCoupon(t *testing.T) {
 }
 
 func TestCouponEdit(t *testing.T) {
-	code, applied, changed := "", "", 0
+	code, applied := "", ""
 	tt := ui.NewTester(padded(func() {
-		root, _ := Coupon(&code, []string{"SAVE"}, &applied, CouponOptions{})
-		if root.Changed() {
-			changed++
-		}
+		Coupon(&code, []string{"SAVE"}, &applied, CouponOptions{})
 	}), 500, 220)
 	settles(t, tt)
 	click(t, tt, "Coupon code")
 	tt.Type("S")
 	tt.Frame()
-	if changed != 1 {
-		t.Errorf("edits reported %d changes", changed)
+	// 反应式模型下不再有 root.Changed() 轮询：编辑经信号写回宿主 *code，直接校验它。
+	if code != "S" {
+		t.Errorf("edit wrote code %q, want S", code)
 	}
 }
 

@@ -21,34 +21,38 @@ func named(name string, price float64) Product {
 
 func TestStorePicksKeepIdentityAcrossReorder(t *testing.T) {
 	choices, sel := []DeliveryOption{{Name: "Standard", Date: "Fri"}, {Name: "Express", Date: "Tue", Price: 12}}, 0
-	dt := ui.NewTester(padded(func() { Delivery("Speed", choices, "USD", &sel, DeliveryOptions{}) }), 500, 400)
+	bump := ui.NewSignal(0)
+	dt := keyedTester(500, 400, bump, func() { Delivery("Speed", choices, "USD", &sel, DeliveryOptions{}) })
 	settles(t, dt)
-	swapUnderPress(dt, rectOf(t, dt, "Express"), func() { choices[0], choices[1] = choices[1], choices[0] })
+	keyedSwap(dt, bump, rectOf(t, dt, "Express"), func() { choices[0], choices[1] = choices[1], choices[0] })
 	if sel != 0 {
 		t.Errorf("delivery chose the option that slid under the pointer: %d", sel)
 	}
 
 	items, picked := []Product{named("Lamp", 80), named("Tray", 40)}, []bool{false, false}
-	bt := ui.NewTester(padded(func() { Bundle(items, &picked, "USD", BundleOptions{}) }), 500, 500)
+	bump2 := ui.NewSignal(0)
+	bt := keyedTester(500, 500, bump2, func() { Bundle(items, &picked, "USD", BundleOptions{}) })
 	settles(t, bt)
-	swapUnderPress(bt, rectOf(t, bt, "Tray"), func() { items[0], items[1] = items[1], items[0] })
+	keyedSwap(bt, bump2, rectOf(t, bt, "Tray"), func() { items[0], items[1] = items[1], items[0] })
 	if picked[0] || picked[1] {
 		t.Errorf("bundle toggled the item that slid under the pointer: %v", picked)
 	}
 
 	goods, reasons, item, reason := []Product{named("Lamp", 80), named("Tray", 40)}, []string{"Damaged", "Late"}, -1, ""
-	rt := ui.NewTester(padded(func() { Returns(goods, "USD", reasons, &item, &reason, ReturnsOptions{}) }), 500, 500)
+	bump3 := ui.NewSignal(0)
+	rt := keyedTester(500, 500, bump3, func() { Returns(goods, "USD", reasons, &item, &reason, ReturnsOptions{}) })
 	settles(t, rt)
-	swapUnderPress(rt, rectOf(t, rt, "Tray"), func() { goods[0], goods[1] = goods[1], goods[0] })
-	swapUnderPress(rt, rectOf(t, rt, "Late"), func() { reasons[0], reasons[1] = reasons[1], reasons[0] })
+	keyedSwap(rt, bump3, rectOf(t, rt, "Tray"), func() { goods[0], goods[1] = goods[1], goods[0] })
+	keyedSwap(rt, bump3, rectOf(t, rt, "Late"), func() { reasons[0], reasons[1] = reasons[1], reasons[0] })
 	if item != -1 || reason != "" {
 		t.Errorf("returns chose what slid under the pointer: item %d reason %q", item, reason)
 	}
 
 	related, added := []Product{named("Mug", 24), named("Vase", 36)}, []bool{false, false}
-	ut := ui.NewTester(padded(func() { Upsell("More", related, "USD", &added, UpsellOptions{}) }), 500, 500)
+	bump4 := ui.NewSignal(0)
+	ut := keyedTester(500, 500, bump4, func() { Upsell("More", related, "USD", &added, UpsellOptions{}) })
 	settles(t, ut)
-	swapUnderPress(ut, rectOf(t, ut, "Add Vase"), func() { related[0], related[1] = related[1], related[0] })
+	keyedSwap(ut, bump4, rectOf(t, ut, "Add Vase"), func() { related[0], related[1] = related[1], related[0] })
 	if added[0] || added[1] {
 		t.Errorf("upsell added the card that slid under the pointer: %v", added)
 	}
@@ -133,11 +137,12 @@ func TestMiniCartCountsAndEmpties(t *testing.T) {
 	if !tt.HasText("9223372036854775808") {
 		t.Errorf("count %q", tt.Texts())
 	}
-	items = nil
-	tt.Frame()
-	settles(t, tt)
-	if !tt.HasText("Your cart is empty") {
-		t.Errorf("empty %q", tt.Texts())
+	// 值切片是建件时的快照，清空须重建视图，而不是改 items 后等它自己重绘。
+	empty := true
+	et := ui.NewTester(padded(func() { MiniCart(nil, "USD", &empty, MiniCartOptions{}) }), 500, 500)
+	settles(t, et)
+	if !et.HasText("Your cart is empty") {
+		t.Errorf("empty %q", et.Texts())
 	}
 }
 
@@ -226,7 +231,7 @@ func reaches(t *testing.T, tt *ui.Tester, first, last string) {
 	t.Helper()
 	r := rectOf(t, tt, first)
 	for range 8 {
-		tt.Scroll(r.X+r.W/2, r.Y+r.H/2, 0, 400)
+		tt.Scroll(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}, 0, 400)
 		tt.Advance(500 * time.Millisecond)
 	}
 	if l, ok := tt.Find(last); !ok || l.H == 0 {
@@ -296,7 +301,7 @@ func TestAskAnswersHover(t *testing.T) {
 	settles(t, tt)
 	before := bytes.Clone(tt.Image().Pix)
 	r := rectOf(t, tt, "Ask")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	settles(t, tt)
 	if bytes.Equal(before, tt.Image().Pix) {
 		t.Error("hovering Ask changed nothing")

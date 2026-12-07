@@ -46,11 +46,8 @@ func Tracking(events []TrackEvent, o TrackingOptions) ui.Element {
 	root := ui.Column().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	root.Children(func() {
 		for i, e := range events {
-			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-			c.Key(i)
 			on := i == current
-			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Stretch))
+			row := ui.Row().Key(i).Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Stretch))
 			kit.Stagger(root, row, i).Children(func() {
 				// TODO(mygo 1.0): .Width(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Width(t.Space(5)), s.NoShrink(true), s.Align(s.Center)).Children(func() {
@@ -61,10 +58,9 @@ func Tracking(events []TrackEvent, o TrackingOptions) ui.Element {
 					dot := ui.Box().Style(s.Width(t.Space(3)), s.Height(t.Space(3))).Style(s.NoShrink(true), s.Radius(999))
 					switch {
 					case on:
-						// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-						// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-						dot.Style(s.Background(s.Palette.Accent)).Style(s.BorderWidth(t.Space(1)*max(0, dot.AnimateTo("ring", 1, ui.Bouncy))), s.BorderColor(s.Palette.Accent.Alpha(0.25))).Style(s.Width(t.Space(4)), s.Height(t.Space(4)))
+						// 当前节点：实心强调色 + 一圈半透明光环。BorderWidth 不收动画值，
+						// 环宽取静态；生长感交给 kit.Stagger 的入场即可。
+						dot.Style(s.Background(s.Palette.Accent)).Style(s.BorderWidth(t.Space(1)), s.BorderColor(s.Palette.Accent.Alpha(0.25))).Style(s.Width(t.Space(4)), s.Height(t.Space(4)))
 					case e.Done:
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						dot.Style(s.Background(s.Palette.Success))
