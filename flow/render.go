@@ -1,6 +1,8 @@
 package flow
 
 import (
+	"time"
+
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -20,10 +22,26 @@ type screen struct {
 	bg     style.Color
 	labels Labels
 	links  []drawnLink
+	// opts, pal, room and shown are what the screen's parts read as they are
+	// drawn: what the app asked to be shown, the colors fallen back on, the
+	// box the canvas was given, and the nodes standing this build. A 1.0
+	// screen is made once and its parts then follow these by themselves.
+	opts  ViewOptions
+	pal   Palette
+	room  ui.Reader[ui.Size]
+	shown map[string]ui.Element
+	// zoomed and clock are what the parts of the screen follow: the factor
+	// drawn and the moment it was drawn at, settled once a frame by settle.
+	// zoom and now are the same answers for the pointer, whose handlers run
+	// outside a binding and cannot ask.
+	zoomed *ui.Signal[float32]
+	clock  *ui.Signal[time.Time]
+	now    time.Time
 }
 
 func newScreen(props DiagramProps) *screen {
 	s := &screen{props: props, doc: props.Doc, view: props.View, kept: props.View != nil}
+	s.zoom = 1
 	s.labels = withDefaults(props.Labels)
 	if s.doc == nil {
 		s.doc = &Doc{}
@@ -31,6 +49,9 @@ func newScreen(props DiagramProps) *screen {
 	if s.view == nil {
 		s.view = &View{}
 	}
+	// What the parts of the screen follow, made before any of them is built.
+	s.zoomed = ui.NewSignal[float32](1)
+	s.clock = ui.NewSignal[time.Time](time.Time{})
 	return s
 }
 
@@ -48,108 +69,191 @@ func (s *screen) palette() Palette {
 // over it, the nodes as elements on top, and the buttons an operator may
 // need beside them.
 func (s *screen) build() ui.Element {
-	c := ui.Current()
-	pal := s.palette()
 	o := s.props.Options
-	data := newData(s.props.Resolver, s.props.Values, o.StaleAfter, c.Now())
-	s.bg = pal.Background(s.doc)
+	s.opts = o
+	s.pal = s.palette()
+	s.bg = s.pal.Background(s.doc)
+	s.shown = map[string]ui.Element{}
 
 	root := ui.Box().Key("diagram").Style(style.Width(style.Fill), style.Height(style.Fill), style.Overflow(style.Clip))
-	// TODO(mygo 1.0): Bind is gone: keep the element with .Ref(&el)
-	root.Bind(&s.view.keys)
+	root.Ref(&s.view.keys)
 	s.bindKeys(o)
+	// The frames a zoom easing needs are asked for once, as the screen is
+	// made, and not by the parts below, which follow the camera as it moves.
+	s.view.chase()
+	// An operator asked to see a part of the plant: it is brought into view
+	// where it stands, rather than by the screen being made again.
+	ui.Watch(func() revealMark {
+		// The count is what is followed: an ask is a field of a struct the
+		// app holds, which moves nothing on its own.
+		s.view.tick().Get()
+		return revealMark{s.view.reveal, s.view.reveals}
+	}, func(at, was revealMark) {
+		if at.id == "" || at == was && at.id == "" {
+			return
+		}
+		if el, ok := s.shown[at.id]; ok {
+			// TODO(mygo 1.0): ScrollIntoViewOptions has one Align for both axes in 1.0 (zero: as little as shows it): Inline was left out
+			el.ScrollIntoView(ui.ScrollIntoViewOptions{Align: style.Center})
+		}
+	})
+	// The canvas and its box are made with the screen: the box is what its
+	// parts follow, and one made among them would ask its size of itself,
+	// each asking bringing an element whose size only arrives a frame later.
 	root.Children(func() {
-		// TODO(mygo 1.0): .Background(s.bg) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		canvas := ui.ScrollView().Style(style.Overflow(style.Clip), style.Width(style.Fill), style.Height(style.Fill), style.Background(s.bg)).Key("diagram-canvas").
-			TrackScroll(&s.view.Scroll).
-			Draw(func(p *ui.Painter, r ui.Rect) {
-				if !s.kept {
-					return
-				}
-				// A build knows the canvas's size from the frame before:
-				// the first one of a screen, and the first after a window
-				// is resized, settle the fit with one more frame.
-				if got := s.view.settling(s.doc, r); got > 0 {
-					s.view.fit = got
-					p.AnimationFrame()
-				}
-			})
-		if o.EnableZoom || o.EnablePan || s.props.OnLinkClick != nil {
-			// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
-			canvas = canvas.HandleInput(s.pointer(o))
-		}
-		avail := canvas.Bounds()
-		s.zoom = s.view.setZoom(s.doc, avail, o, c.Now())
-		if s.view.easing() {
-			// The size is drawn from the clock, so the frames that show it
-			// moving are asked for here rather than by writing the next one
-			// in the view.
-			// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
-			c.AnimationFrame()
-		}
-		s.links = planLinks(s.doc, pal, data)
-		canvas.Children(func() { s.buildCanvas(pal, data, o.ShowPorts) })
-		if o.EnableZoom || o.ShowFitButton || o.EnableHistory {
-			s.buildToolbar(pal, o)
-		}
-		if o.EnableMinimap {
-			s.buildMinimap(pal, avail)
-		}
+		canvas := s.canvas(o)
+		s.room = canvas.Size()
+		// The frame is worked out here, once, and everything below follows
+		// what it writes: a binding is run without the window's context and
+		// can neither ask the clock nor measure the box.
+		s.settle()
+		canvas.Children(func() { s.buildCanvas() })
+		// The buttons and the overview float over the canvas, and are placed
+		// by the box the canvas was given.
+		ui.Dynamic(func() { s.buildFloats() })
 	})
 	return root
 }
 
+// revealMark is an ask to bring a node into view, with the count of
+// the asks made, so the same node asked twice is heard twice.
+type revealMark struct {
+	id  string
+	ask int
+}
+
+// canvas is the scrolling board the screen draws on, made once with it, and
+// given the pointer that pans it, zooms it and chooses a pipe.
+func (s *screen) canvas(o ViewOptions) ui.Element {
+	// ScrollBoth rather than Clip: a scroll container that clips its content
+	// at both edges has nothing to scroll, and the state it tracks would
+	// never move.
+	canvas := ui.ScrollView().Style(style.Overflow(style.ScrollBoth), style.Width(style.Fill), style.Height(style.Fill), style.Background(s.bg)).Key("diagram-canvas").
+		TrackScroll(s.view.scroll())
+	if o.EnableZoom || o.EnablePan || s.props.OnLinkClick != nil {
+		canvas = s.follow(canvas, o)
+	}
+	return canvas
+}
+
+// zoomNow is the factor the screen draws at, for the styles,
+// the paints and the runs that follow it. A watch settles it once
+// a frame, because a binding runs without the window's context and
+// can neither ask the clock nor measure the box.
+func (s *screen) zoomNow() float32 { return s.zoomed.Get() }
+
+// frameMark is what a run of the screen is drawn from: the box
+// the canvas was given and the count the View keeps.
+type frameMark struct {
+	w, h float32
+	tick int
+}
+
+// settle is the watch that works the frame out once for the whole screen: the
+// factor to draw at, from the box and the camera, and the clock the
+// values are measured against. What it writes is what the parts below
+// follow.
+func (s *screen) settle() {
+	ui.Watch(func() frameMark {
+		size := s.room.Get()
+		return frameMark{size.Width, size.Height, s.view.tick().Get()}
+	}, func(at, was frameMark) {
+		s.now = ui.Current().Now()
+		s.zoom = s.view.setZoom(s.doc, ui.Rect{W: at.w, H: at.h}, s.opts, s.now)
+		if s.view.easing() {
+			// The factor comes from the clock, so the frames that show it
+			// moving are asked for by the loop the screen made rather than by
+			// writing the next one here.
+			s.view.chase()
+		}
+		s.zoomed.Set(s.zoom)
+		s.clock.Set(s.now)
+	})
+}
+
+// valuesNow is what the tags answer as the screen is drawn. An app that
+// pushed new values says so through View.Refresh, which moves the count
+// every part of the screen follows.
+func (s *screen) valuesNow() *values {
+	return newData(s.props.Resolver, s.props.Values, s.opts.StaleAfter, s.clock.Get())
+}
+
+// buildFloats is the toolbar and the overview over the canvas, for a screen
+// whose operator has neither a keyboard nor a wide window.
+func (s *screen) buildFloats() {
+	o := s.opts
+	size := s.room.Get()
+	avail := ui.Rect{W: size.Width, H: size.Height}
+	if o.EnableZoom || o.ShowFitButton || o.EnableHistory {
+		s.buildToolbar(s.pal, o)
+	}
+	if o.EnableMinimap {
+		s.buildMinimap(s.pal, avail)
+	}
+}
+
 // buildCanvas is what the canvas scrolls: a surface the size of the screen
 // drawn at this zoom, the pipes under everything on it, and the nodes over
-// them, in the order the screen wrote them. showPorts is the ask to square
-// where each pipe ends.
-func (s *screen) buildCanvas(pal Palette, data *values, showPorts bool) {
-	reveal := s.view.takeReveal()
-	before := s.view.Hovered
-	hovered := ""
-
-	surface := ui.Box().Key("diagram-surface").Style(style.Width(s.doc.Width*s.zoom), style.Height(s.doc.Height*s.zoom)).Style(style.Overflow(style.Clip)).
-		Draw(func(p *ui.Painter, r ui.Rect) { paintGrid(p, r, pal, s.zoom) })
+// them, in the order the screen wrote them.
+func (s *screen) buildCanvas() {
+	surface := ui.Box().Key("diagram-surface").
+		Style(style.Width(func() float32 { return s.doc.Width * s.zoomNow() }), style.Height(func() float32 { return s.doc.Height * s.zoomNow() })).
+		Style(style.Overflow(style.Clip)).
+		Draw(func(p *ui.Painter, r ui.Rect) { paintGrid(p, r, s.pal, s.zoomNow()) })
 	surface.Children(func() {
 		pipes := ui.Box().Key("diagram-pipes").Style(style.Position(style.Absolute), style.Width(style.Fill), style.Height(style.Fill)).Draw(func(p *ui.Painter, r ui.Rect) {
-			if paintLinks(p, r, s.zoom, pal, s.links, portMarks{on: showPorts, bg: s.bg}) {
+			s.links = planLinks(s.doc, s.pal, s.valuesNow())
+			if paintLinks(p, r, s.zoomNow(), s.pal, s.links, portMarks{on: s.opts.ShowPorts, bg: s.bg}) {
 				p.AnimationFrameRate(30)
 			}
 		})
 		if s.props.OnLinkClick != nil {
 			// The pointer says what it is over by turning into a hand only
 			// where a pipe is stroked and no part of the plant covers it.
-			// TODO(mygo 1.0): .Cursor is an attribute now: put s.Cursor(…) in the element's Style, given a signal or a function of the state
 			pipes = pipes.Style(style.Cursor(style.CursorPointer)).HitTest(func(x, y float32, r ui.Rect) bool {
 				return s.pipeAt(Point{(x - r.X) / s.zoom, (y - r.Y) / s.zoom}) != nil
 			})
 		}
-		nodes := s.doc.VisibleNodes()
-		for _, n := range nodes {
-			el := s.buildNode(n, contentOf(&n, pal, data, s.bg), pal)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			if el.Hovered() {
-				hovered = n.ID
-			}
-			if reveal != "" && reveal == n.ID {
-				// TODO(mygo 1.0): ScrollIntoViewOptions has one Align for both axes in 1.0 (zero: as little as shows it): Inline was left out
-				el.ScrollIntoView(ui.ScrollIntoViewOptions{Align: style.Center})
-			}
-		}
+		// The nodes are kept under their own ids, so a camera that moved, a
+		// value that changed or a part of the plant chosen restyles and
+		// repaints what stands rather than makes it again: that is what keeps
+		// an operator's place in the Tab order, and keeps the pointer's hover
+		// from being said twice.
+		ui.For(func() []Node {
+			s.view.tick().Get()
+			return s.doc.VisibleNodes()
+		}, func(n Node) string { return n.ID }, func(n Node) { s.buildNode(n) })
 	})
-	// The pointer came onto a node or left
-	// one: the app hears of it once, as
-	// it changes, rather than every frame the pointer rests there.
-	if hovered != before {
-		s.view.Hovered = hovered
-		if fn := s.props.OnNodeHover; fn != nil {
-			if prev := s.doc.NodeByID(before); prev != nil {
-				fn(nodeRefOf(*prev), false)
-			}
-			if next := s.doc.NodeByID(hovered); next != nil {
-				fn(nodeRefOf(*next), true)
-			}
+}
+
+// enterNode is the pointer coming onto a part of the plant or leaving it: the
+// app hears of it once, as it changes, rather than every frame the pointer
+// rests there. What comes in is told before what it left goes out, so leaving
+// only says anything while this node is still the one held.
+func (s *screen) enterNode(n Node, in bool) {
+	if in == (s.view.Hovered == n.ID) {
+		return
+	}
+	before := s.view.Hovered
+	if in {
+		s.view.Hovered = n.ID
+	} else {
+		s.view.Hovered = ""
+	}
+	fn := s.props.OnNodeHover
+	if fn == nil {
+		return
+	}
+	// Coming onto a node says both sides once: what the pointer left goes out
+	// first, and this one comes in. Leaving one says only it, which is the
+	// node the view was holding.
+	if in {
+		if prev := s.doc.NodeByID(before); prev != nil {
+			fn(nodeRefOf(*prev), false)
 		}
+	}
+	if next := s.doc.NodeByID(n.ID); next != nil {
+		fn(nodeRefOf(*next), in)
 	}
 }
 
@@ -178,7 +282,7 @@ func paintGrid(p *ui.Painter, r ui.Rect, pal Palette, zoom float32) {
 	p.StrokePath(path.Cap(ui.ButtCap), max(1, pal.GridLine*zoom), pal.Grid)
 }
 
-// pointer is the canvas's own take on the wheel, the pinch and the drag:
+// follow is the canvas's own take on the wheel, the pinch and the drag:
 // what it zooms or pans is its business, and everything else is left to the
 // scroll container, which knows how to scroll itself.
 //
@@ -188,15 +292,13 @@ func paintGrid(p *ui.Painter, r ui.Rect, pal Palette, zoom float32) {
 // pipe is known to have been let go
 // of rather than dragged past, and how a
 // pan knows it is over.
-func (s *screen) pointer(o ViewOptions) func(ui.InputEvent) bool {
+func (s *screen) follow(canvas ui.Element, o ViewOptions) ui.Element {
 	fn := s.props.OnLinkClick
-	return func(ev ui.InputEvent) bool {
-		// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
-		switch {
-		case o.EnableZoom && ev.Kind == ui.InputZoom:
-			s.view.scaleBy(ev.Scale, o)
-			return true
-		case o.EnableZoom && ev.Kind == ui.InputScroll && ev.Mods&ui.Ctrl != 0:
+	if o.EnableZoom {
+		canvas = canvas.OnScroll(func(ev ui.ScrollEvent) bool {
+			if ev.Mods&ui.Ctrl == 0 {
+				return false
+			}
 			switch {
 			case ev.DY < 0:
 				s.view.ZoomBy(1, o)
@@ -204,40 +306,48 @@ func (s *screen) pointer(o ViewOptions) func(ui.InputEvent) bool {
 				s.view.ZoomBy(-1, o)
 			}
 			return true
-		case ev.Kind == ui.InputPointerDown && ev.Button == 0:
-			if (!o.EnablePan && fn == nil) || s.nodeAt(s.docAt(ev.X, ev.Y)) {
+		}).OnPinch(func(p ui.Pinch) { s.view.scaleBy(p.Scale, o) })
+	}
+	return canvas.OnPointer(func(ev ui.PointerEvent) {
+		switch ev.Kind {
+		case ui.PointerPress:
+			if ev.Button != 0 || (!o.EnablePan && fn == nil) || s.nodeAt(s.docAt(ev.X, ev.Y)) {
 				// There is nothing for the canvas to hold here, or the part
 				// under the pointer is what the operator aimed at and answers
 				// for its own click.
-				return false
+				return
 			}
 			here := Point{ev.X, ev.Y}
 			s.view.press = &here
 			if o.EnablePan {
 				s.view.pan = &here
-				s.view.panStart = Point{s.view.Scroll.X, s.view.Scroll.Y}
+				sc := s.view.scroll()
+				s.view.panStart = Point{sc.X(), sc.Y()}
 			}
-			return true
-		case ev.Kind == ui.InputPointerUp:
+		case ui.PointerCancel:
+			s.view.press, s.view.pan = nil, nil
+		case ui.PointerRelease:
 			press := s.view.press
 			s.view.press, s.view.pan = nil, nil
-			// A release that strayed, or one the system took, is the end of a
-			// drag rather than an operator saying which line they meant.
-			if fn == nil || press == nil || ev.Canceled ||
+			// A release that strayed is the end of a drag rather than an
+			// operator saying which line they meant.
+			if fn == nil || press == nil ||
 				pointDist(*press, Point{ev.X, ev.Y}) > clickSlop {
-				return false
+				return
 			}
 			at := s.docAt(ev.X, ev.Y)
 			if l := s.pipeAt(at); l != nil {
 				fn(LinkRef{Link: l.link, At: at})
 			}
-		case o.EnablePan && s.view.pan != nil && ev.Kind == ui.InputPointerMove:
-			s.view.Scroll.X = s.view.panStart.X - (ev.X - s.view.pan.X)
-			s.view.Scroll.Y = s.view.panStart.Y - (ev.Y - s.view.pan.Y)
-			return true
+		case ui.PointerMove:
+			if !o.EnablePan || s.view.pan == nil {
+				return
+			}
+			s.view.scroll().ScrollTo(
+				s.view.panStart.X-(ev.X-s.view.pan.X),
+				s.view.panStart.Y-(ev.Y-s.view.pan.Y))
 		}
-		return false
-	}
+	})
 }
 
 // clickSlop is how far the pointer may stray while it holds a pipe and still
@@ -249,7 +359,8 @@ const clickSlop = 4
 // is: its content is drawn shifted by however far the canvas was scrolled
 // and sized by however far it was zoomed.
 func (s *screen) docAt(x, y float32) Point {
-	return Point{(x + s.view.Scroll.X) / s.zoom, (y + s.view.Scroll.Y) / s.zoom}
+	sc := s.view.scroll()
+	return Point{(x + sc.X()) / s.zoom, (y + sc.Y()) / s.zoom}
 }
 
 // pipeAt is the pipe drawn at a place

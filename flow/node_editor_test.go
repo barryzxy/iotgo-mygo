@@ -16,18 +16,19 @@ func TestNodeEditorInputKeepsNoElement(t *testing.T) {
 	tt := ui.NewTester(func() {
 		NodeEditor("节点编辑", g, NodeEditorOptions{Height: 300})
 	}, 400, 300)
-	tt.Press(50, 20)
-	tt.Move(70, 30)
+	pressXY(tt, 50, 20)
+	moveXY(tt, 70, 30)
 	tt.Frame()
-	tt.Move(90, 40)
-	tt.Release(90, 40)
+	moveXY(tt, 90, 40)
+	releaseXY(tt, 90, 40)
 	if g.Nodes[0].X == 0 {
 		t.Fatal("drag did not move the node")
 	}
-	tt.Scroll(200, 150, 0, 24)
+	tt.Scroll(pt(200, 150), 0, 24)
 	tt.Frame()
 	tt.Key(ui.Cmd, ui.KeyZ)
 	if g.Nodes[0].X != 0 {
 		t.Fatalf("undo gave x=%v, want 0", g.Nodes[0].X)
 	}
+	quiet(t, tt)
 }

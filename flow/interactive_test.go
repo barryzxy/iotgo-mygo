@@ -2,7 +2,6 @@ package flow
 
 import (
 	"testing"
-	"time"
 
 	"github.com/egoist/mygo/ui"
 )
@@ -76,6 +75,7 @@ func TestDiagramTabsThroughItsNodes(t *testing.T) {
 	if !tt.Focused("Convert") {
 		t.Fatal("Tab does not focus the next node that shows")
 	}
+	quiet(t, tt)
 }
 
 // The keys an operator at the screen reaches for make it larger, smaller and
@@ -134,6 +134,7 @@ func TestDiagramKeyboardZooms(t *testing.T) {
 	if got := view.at; got < fit-1e-3 || got > fit+1e-3 {
 		t.Errorf("a nought left the screen drawn at %v, not at the fit of %v", got, fit)
 	}
+	quiet(t, tt)
 }
 
 // The arrows move a screen that is larger than the window it is shown in,
@@ -145,20 +146,24 @@ func TestDiagramArrowsPanTheScreen(t *testing.T) {
 		Node("far", ShapeRect).At(1300, 600, 200, 160).Title("Far").
 		MustDoc()
 	var view View
+	// Zoomed to what the screen was written at, so part of it hangs over the
+	// window: a fitted screen has nothing off the edge to pan to.
+	view.SetZoom(1)
 	tt := ui.NewTester(func() {
 		Diagram(DiagramProps{Doc: doc, View: &view, Options: ViewOptions{EnablePan: true}})
 	}, 400, 200)
 	tt.Frame()
-	if view.Scroll.X != 0 || view.Scroll.Y != 0 {
-		t.Fatalf("a screen nobody has touched is scrolled to %v", view.Scroll)
+	if x, y := scrolled(&view); x != 0 || y != 0 {
+		t.Fatalf("a screen nobody has touched is scrolled to %v, %v", x, y)
 	}
 	tt.Key(0, ui.KeyTab)
 	tt.Key(0, ui.KeyRight)
 	tt.Key(0, ui.KeyDown)
 	tt.Frame()
-	if view.Scroll.X <= 0 || view.Scroll.Y <= 0 {
-		t.Fatalf("the arrows left the scroll at %v", view.Scroll)
+	if x, y := scrolled(&view); x <= 0 || y <= 0 {
+		t.Fatalf("the arrows left the scroll at %v, %v", x, y)
 	}
+	quiet(t, tt)
 }
 
 // A pipe is chosen where it is stroked, which is nowhere near the parts at
@@ -185,7 +190,7 @@ func TestDiagramClicksALink(t *testing.T) {
 	}, 400, 200)
 	tt.Frame()
 
-	tt.ClickAt(200, 100) // the run between the two
+	clickXY(tt, 200, 100) // the run between the two
 	tt.Frame()
 	if len(hits) != 1 {
 		t.Fatalf("the pipe took %d clicks", len(hits))
@@ -199,12 +204,12 @@ func TestDiagramClicksALink(t *testing.T) {
 		t.Errorf("the click was reported at %v", hits[0].At)
 	}
 	// Empty canvas is nothing's, and a node is a node.
-	tt.ClickAt(200, 20)
+	clickXY(tt, 200, 20)
 	tt.Frame()
 	if len(hits) != 1 {
 		t.Fatalf("the empty canvas took %d clicks", len(hits))
 	}
-	tt.ClickAt(50, 100)
+	clickXY(tt, 50, 100)
 	tt.Frame()
 	if len(hits) != 1 {
 		t.Fatalf("a node became a pipe: %d clicks", len(hits))
@@ -212,6 +217,7 @@ func TestDiagramClicksALink(t *testing.T) {
 	if len(clicked) != 1 || clicked[0] != "a" {
 		t.Errorf("the node beside the pipe went to %v", clicked)
 	}
+	quiet(t, tt)
 }
 
 // A pipe is still the pipe an operator meant when the screen is drawn larger
@@ -234,18 +240,16 @@ func TestDiagramClicksAPipeOnAScrolledScreen(t *testing.T) {
 		})
 	}, 400, 200)
 	tt.Frame()
-	view.Zoom = 1
+	view.SetZoom(1)
 	tt.Advance(zoomEase)
 	tt.Frame()
-	view.Scroll.X, view.Scroll.Y = 300, 200
-	tt.Advance(time.Second)
-	tt.Frame()
-	if view.Scroll.X <= 0 || view.Scroll.Y <= 0 {
-		t.Fatalf("the screen is not scrolled away: %v", view.Scroll)
+	scrollTheCanvas(tt, &view, 300, 200)
+	if view.Scroll.X() <= 0 || view.Scroll.Y() <= 0 {
+		t.Fatalf("the screen is not scrolled away: %v, %v", view.Scroll.X(), view.Scroll.Y())
 	}
 
 	at := Point{400, 350} // on the run between the two, in the screen's units
-	tt.ClickAt(at.X*view.at-view.Scroll.X, at.Y*view.at-view.Scroll.Y)
+	clickXY(tt, at.X*view.at-view.Scroll.X(), at.Y*view.at-view.Scroll.Y())
 	tt.Frame()
 	if len(hits) != 1 {
 		t.Fatalf("the pipe took %d clicks", len(hits))
@@ -253,6 +257,7 @@ func TestDiagramClicksAPipeOnAScrolledScreen(t *testing.T) {
 	if gap := pointDist(hits[0].At, at); gap > 2 {
 		t.Errorf("the click was reported at %v, %v away from %v", hits[0].At, gap, at)
 	}
+	quiet(t, tt)
 }
 
 // A drag that ends over the pipes was a
@@ -275,15 +280,16 @@ func TestDiagramDragDoesNotClickALink(t *testing.T) {
 		})
 	}, 400, 200)
 	tt.Frame()
-	tt.Press(200, 100) // the run between the two
+	pressXY(tt, 200, 100) // the run between the two
 	tt.Frame()
-	tt.Move(260, 100)
+	moveXY(tt, 260, 100)
 	tt.Frame()
-	tt.Release(260, 100)
+	releaseXY(tt, 260, 100)
 	tt.Frame()
 	if len(hits) != 0 {
 		t.Fatalf("a drag chose %v", hits)
 	}
+	quiet(t, tt)
 }
 
 // A pan ends where the pointer lets go. It
@@ -299,23 +305,24 @@ func TestDiagramPanEndsWhenThePointerLetsGo(t *testing.T) {
 		Diagram(DiagramProps{Doc: doc, View: &view, Options: ViewOptions{EnablePan: true}})
 	}, 400, 200)
 	tt.Frame()
-	view.Zoom = 2
+	view.SetZoom(2)
 	tt.Advance(zoomEase)
 	tt.Frame()
 
-	tt.Press(300, 150)
-	tt.Move(240, 150)
+	pressXY(tt, 300, 150)
+	moveXY(tt, 240, 150)
 	tt.Frame()
-	tt.Release(240, 150)
+	releaseXY(tt, 240, 150)
 	tt.Frame()
-	dragged := view.Scroll.X
+	dragged := view.Scroll.X()
 	if dragged < 59 || dragged > 61 {
 		t.Fatalf("a drag of 60 DIP left the canvas scrolled to %v", dragged)
 	}
-	tt.Move(100, 60) // the pointer goes on its way with nothing held
+	moveXY(tt, 100, 60) // the pointer goes on its way with nothing held
 	tt.Frame()
-	if view.Scroll.X != dragged {
+	if view.Scroll.X() != dragged {
 		t.Errorf("a move with no button held scrolled the screen from %v to %v",
-			dragged, view.Scroll.X)
+			dragged, view.Scroll.X())
 	}
+	quiet(t, tt)
 }

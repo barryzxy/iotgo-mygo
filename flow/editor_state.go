@@ -19,18 +19,32 @@ type editState struct {
 	last     Pt
 	origin   Pt
 
-	// Search holds the NodeSearch query text, kept here so the palette
-	// shares one state pointer with the editor instead of a second Local.
-	Search string
-	// searchWas latches the palette's open edge to chime only once.
-	searchWas bool
-	// devWas latches the inspector's open edge the same way.
-	devWas bool
+	// Search holds the NodeSearch query text as a signal, which is what the
+	// field writes and the list of matches follows.
+	Search *ui.Signal[string]
+	// edits counts the changes the canvas and the panels are built under: a
+	// 1.0 view runs once, so a move of the camera says so here.
+	edits *ui.Signal[int]
 	// Log records recent edits for DevToolsPanel, newest last.
 	Log []EditorChange
 	// vw, vh cache the canvas viewport measured during Draw.
 	vw, vh float64
+	// searchUp and devUp remember whether a floating panel was last up. The
+	// panels are built again with every edit, so the sound of one folding
+	// away cannot be remembered by the panel itself.
+	searchUp bool
+	devUp    bool
 }
+
+// changed says the editor moved of its own accord, which is what builds the
+// canvas and the panels over it again.
+func (st *editState) changed() {
+	st.edits.Set(st.edits.Peek() + 1)
+}
+
+// following is the count the editor's parts read as they are built, so that
+// what they show is what the last edit left.
+func (st *editState) following() int { return st.edits.Get() }
 
 // EditorChange is one entry in the editor's change log.
 type EditorChange struct {
@@ -152,11 +166,16 @@ func (s *editState) note(kind, target, detail string) {
 	}
 }
 
-// keepEditState returns the editor state hanging off host, for controls
-// that build as siblings of the canvas and must not seed a second copy.
-func keepEditState(host ui.Element) *editState {
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	return ui.Local(host, "iotgo.nodeeditor.state", func() editState {
-		return editState{cam: Default(), drag: -1, link: -1, linkPort: -1}
-	})
+// newEditState is the camera and the gestures of one editor, made as the
+// editor is made: a 1.0 component holds its own state, which lasts as long as
+// the element does, and the floating panels built beside the canvas share it.
+func newEditState() *editState {
+	return &editState{
+		cam:      Default(),
+		drag:     -1,
+		link:     -1,
+		linkPort: -1,
+		Search:   ui.NewSignal(""),
+		edits:    ui.NewSignal[int](0),
+	}
 }

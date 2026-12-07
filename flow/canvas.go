@@ -240,16 +240,16 @@ func (p Palette) Link(s LinkStyle) linkPaint {
 // parseColor reads "#rgb", "#rgba", "#rrggbb" and "#rrggbbaa", as a
 // screen's style fields write them. Unlike ui.Hex it does not panic,
 // because the string may come from a config file the app edited.
-func parseColor(s string) (style.Color, bool) {
+func parseColor(s string) (out style.Color, ok bool) {
 	h := strings.TrimPrefix(strings.TrimSpace(s), "#")
 	if h == "" || len(h)%4 != 0 && len(h) != 3 && len(h) != 6 {
-		return style.Color{}, false
+		return
 	}
 	digits := make([]uint8, 0, len(h))
 	for i := 0; i < len(h); i++ {
 		v, err := strconv.ParseUint(h[i:i+1], 16, 8)
 		if err != nil {
-			return style.Color{}, false
+			return
 		}
 		digits = append(digits, uint8(v))
 	}
@@ -267,5 +267,5 @@ func parseColor(s string) (style.Color, bool) {
 		b := digits[4]<<4 | digits[5]
 		return style.RGBA(r, g, b, float32(digits[6]<<4|digits[7])/255), true
 	}
-	return style.Color{}, false
+	return
 }

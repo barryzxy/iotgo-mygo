@@ -42,29 +42,29 @@ func EditorControls(st *EditorState, o EditorControlsOptions) (root ui.Element) 
 	root.Children(func() {
 		controlBtn("\u2212", l.ZoomOut, func() {
 			st.zoomBy(1 / step)
-			poke(o.Change)
+			poke(st, o.Change)
 		})
 		controlBtn("+", l.ZoomIn, func() {
 			st.zoomBy(step)
-			poke(o.Change)
+			poke(st, o.Change)
 		})
 		if o.Graph != nil {
 			controlBtn("\u229a", l.Fit, func() {
 				st.fit(o.Graph)
-				poke(o.Change)
+				poke(st, o.Change)
 			})
 		}
 		if o.Graph != nil && o.Graph.hist != nil {
 			controlBtn("\u21a9", l.Undo, func() {
 				if o.Graph.Undo() {
 					st.note("undo", "", "from controls")
-					poke(o.Change)
+					poke(st, o.Change)
 				}
 			})
 			controlBtn("\u21aa", l.Redo, func() {
 				if o.Graph.Redo() {
 					st.note("redo", "", "from controls")
-					poke(o.Change)
+					poke(st, o.Change)
 				}
 			})
 		}
@@ -81,16 +81,12 @@ func EditorControls(st *EditorState, o EditorControlsOptions) (root ui.Element) 
 func controlBtn(glyph, tip string, run func()) {
 	c := ui.Current()
 	t := c.Theme()
-	btn := pressFace(ui.ButtonBase().Style(s.Width(24), s.Height(24)).Style(s.Radius(t.Radius*0.6), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer)).Label(tip).
+	btn := pressFace(ui.ButtonBase().Style(s.Width(24), s.Height(24)).Style(s.Radius(t.Radius*0.6), s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorPointer),
+		s.Hover(s.Background(s.Palette.SurfaceHover))).Label(tip).
 		Tooltip(tip))
 	btn.Children(func() {
 		ui.Text(glyph).Style(s.TextColor(s.Palette.Text))
 	})
-	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-	if btn.Hovered() {
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		btn.Style(s.Background(s.Palette.SurfaceHover))
-	}
 	btn.OnClick(func() {
 		sound.Play(sound.Pop)
 		run()

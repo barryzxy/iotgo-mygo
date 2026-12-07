@@ -8,22 +8,21 @@ import (
 )
 
 // TestSaveLoadJSONRoundTrip 验存回来的图与存出去的一致：富字段（端口、数据行、
-// 强调色、状态、变体）都过一遍，不丢不串。颜色用字面量构造，好让往返两侧可比。
+// 强调色、状态、变体）都过一遍，不丢不串。颜色走构造函数，往返两侧才带着同一个
+// set 标记可比。
 func TestSaveLoadJSONRoundTrip(t *testing.T) {
 	g := &FlowGraph{}
-	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
 	g.AddNode(FlowNode{
 		ID: "a", Label: "Alpha", X: 10, Y: 20, W: 120, H: 60,
 		In: true, Out: true, Status: theme.StatusSuccess, Busy: true,
-		Variant: NodeGroup, Subtitle: "sub", Accent: s.Color{R: 13, G: 148, B: 136, A: 255},
+		Variant: NodeGroup, Subtitle: "sub", Accent: s.RGB(13, 148, 136),
 		Ports:  []Socket{{ID: "in", Kind: PortInput, Side: SideTop}, {ID: "out", Kind: PortOutput, Side: SideBottom}},
 		Fields: []NodeField{{Label: "rows", Value: "12"}},
 	})
 	g.AddNode(FlowNode{ID: "b", Label: "Beta"})
-	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
 	g.Connect(FlowEdge{
 		From: "a", To: "b", Label: "json", SourcePort: "out", TargetPort: "in",
-		Animated: true, Color: s.Color{R: 234, G: 88, B: 12, A: 255},
+		Animated: true, Color: s.RGB(234, 88, 12),
 	})
 
 	data, err := g.SaveJSON()

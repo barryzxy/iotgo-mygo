@@ -1,7 +1,6 @@
 package flow
 
 import (
-	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -11,7 +10,7 @@ type DevToolsPanelOptions struct {
 	// Graph supplies node counts for the summary line.
 	Graph *FlowGraph
 	// Show gates the panel; its × button clears the flag.
-	Show *bool
+	Show *ui.Signal[bool]
 	// Change runs when the panel closes.
 	Change func()
 }
@@ -27,32 +26,25 @@ func DevToolsPanel(st *EditorState, o DevToolsPanelOptions) (root ui.Element) {
 		panic("diagram: DevToolsPanel needs Show")
 	}
 	root = ui.Box().Style(s.Width(s.Fill), s.Height(s.Fill)).PassThrough(true)
-	if !*o.Show {
-		if st.devWas {
-			// The × is not the only way out, so the leaving sounds here.
-			sound.Play(sound.Close)
-		}
-		st.devWas = false
-		return root
-	}
-	// One chime per opening, as NodeSearch does: the panel is rebuilt every
-	// frame, so the latch rides shared editor state.
-	if !st.devWas {
-		sound.Play(sound.Open)
-		st.devWas = true
-	}
+	// One chime for each opening and each folding away, however the panel was
+	// closed. The card is rebuilt with every edit, so what the panel was
+	// doing last is remembered in the state and not here.
+	chime(&st.devUp, o.Show)
 	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	card := panel(240).Style(s.Padding(t.Space(2), t.Space(2.5)))
 	// Dock bottom-right: the top-left of a canvas belongs to its nodes,
 	// and an inspector that eats clicks there breaks dragging on first use.
-	root.Children(func() {
+	ui.Show(o.Show, func() {
 		ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Align(s.End), s.Justify(s.End)).PassThrough(true).Children(func() {
-			// TODO(mygo 1.0): .Margin is an attribute now: put s.Margin(…) in the element's Style, given a signal or a function of the state
-			card.Style(s.Margin(0, 8, 8, 0))
-			card.Children(func() {
-				devHead(st, o)
-				devViewport(st, o)
-				devLog(st)
+			// What the inspector prints is what the last edit left, so it is
+			// made again inside a Dynamic as the count the editor keeps moves.
+			ui.Dynamic(func() {
+				st.following()
+				card := panel(240).Style(s.Padding(t.Space(2), t.Space(2.5)), s.Margin(0, 8, 8, 0))
+				card.Children(func() {
+					devHead(st, o)
+					devViewport(st, o)
+					devLog(st)
+				})
 			})
 		})
 	})
@@ -65,16 +57,11 @@ func devHead(st *EditorState, o DevToolsPanelOptions) {
 	t := c.Theme()
 	ui.Row().Style(s.Width(s.Percent(100)), s.Align(s.Center), s.Justify(s.SpaceBetween)).Children(func() {
 		ui.Text("FLOW DEVTOOLS").Style(s.FontSize(10), s.FontWeight(700), s.TextColor(s.Palette.TextMuted))
-		x := pressFace(ui.ButtonBase().Style(s.Width(20), s.Height(20)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*0.6), s.Cursor(s.CursorPointer)).Label("\u00d7").Tooltip("close devtools"))
-		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-		if x.Hovered() {
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			x.Style(s.Background(s.Palette.SurfaceHover))
-		}
-		// TODO(mygo 1.0): this handler changes *o.Show, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		x := pressFace(ui.ButtonBase().Style(s.Width(20), s.Height(20)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*0.6), s.Cursor(s.CursorPointer),
+			s.Hover(s.Background(s.Palette.SurfaceHover))).Label("\u00d7").Tooltip("close devtools"))
 		x.OnClick(func() {
-			*o.Show = false
-			poke(o.Change)
+			o.Show.Set(false)
+			poke(st, o.Change)
 		})
 	})
 }
@@ -99,12 +86,10 @@ func devViewport(st *EditorState, o DevToolsPanelOptions) {
 
 // devLog prints the last four edits, newest first, like a scrollback.
 func devLog(st *EditorState) {
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if len(st.Log) == 0 {
 		ui.Text("Interact with the canvas…").Style(s.FontSize(10), s.TextColor(s.Palette.TextMuted))
 		return
 	}
-	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for i := len(st.Log) - 1; i >= 0 && i >= len(st.Log)-4; i-- {
 		ev := st.Log[i]
 		ui.Text("• "+ev.Kind+" "+ev.Target+" "+ev.Detail).

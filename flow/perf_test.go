@@ -7,21 +7,17 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// framesAt counts the frames a view asks for over a second of still input,
-// after it has been shown and left to settle its own size.
-func framesAt(tt *ui.Tester) int {
+// paintsAt counts the frames a view laid out or painted over a second of
+// still input, after it has been shown and left to settle its own size. A
+// drawing that asks for a frame every so often (a pipe carrying, a record
+// turning) is heard here rather than through FrameRequested, which says
+// nothing of a painting waiting on a timer.
+func paintsAt(tt *ui.Tester) int {
 	tt.Frame()
 	tt.Advance(time.Second)
-	tt.Frame()
-	asked := 0
-	for range 60 {
-		tt.Advance(time.Second / 60)
-		if tt.FramePending() {
-			asked++
-			tt.Frame()
-		}
-	}
-	return asked
+	before := tt.Stats().Frames
+	tt.Advance(time.Second)
+	return tt.Stats().Frames - before
 }
 
 // screenOf is a screen of the test's own: nodes, pipes, and what runs
@@ -44,11 +40,12 @@ func TestStillScreenAsksNoFrames(t *testing.T) {
 	tt := ui.NewTester(func() {
 		Diagram(DiagramProps{Doc: screenOf(FlowNone), View: &view})
 	}, 400, 200)
-	// The three are the two that settle the fit, once, and the one that
-	// follows the last of them.
-	if n := framesAt(tt); n > 3 {
+	// The few are the frames that settle the fit and take the first of them
+	// in; after that a still screen asks for nothing.
+	if n := paintsAt(tt); n > 3 {
 		t.Errorf("a still screen asked for %d frames", n)
 	}
+	quiet(t, tt)
 }
 
 // A pipe that carries is worth redrawing: the dash has to move, and a
@@ -64,8 +61,9 @@ func TestFlowingScreenAsksFrames(t *testing.T) {
 				Values: Snapshot{"link.main": {State: StateOn, Valid: true}},
 			})
 		}, 400, 200)
-		if n := framesAt(tt); n < 20 {
-			t.Errorf("a screen with flow %d asked for only %d frames", flow, n)
+		if n := paintsAt(tt); n < 20 {
+			t.Errorf("a screen with flow %d painted only %d frames in a second", flow, n)
 		}
+		quiet(t, tt)
 	}
 }

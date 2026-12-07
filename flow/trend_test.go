@@ -85,7 +85,7 @@ func TestTrendRowAsksNoFrames(t *testing.T) {
 			Values: Snapshot{"tide.cm": {Number: 9, Valid: true, State: StateOn}},
 		})
 	}, 400, 200)
-	if n := framesAt(tt); n > 3 {
+	if n := paintsAt(tt); n > 3 {
 		t.Errorf("a screen with a trend row asked for %d frames", n)
 	}
 	// The numbers change, the row changes with them, and nothing about that
@@ -94,4 +94,5 @@ func TestTrendRowAsksNoFrames(t *testing.T) {
 	tt.Frame()
 	tt.Advance(time.Second)
 	tt.Frame()
+	quiet(t, tt)
 }

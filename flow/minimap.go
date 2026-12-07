@@ -26,20 +26,19 @@ func minimapScale(d *Doc, wide, tall float32) float32 {
 	return min(wide/d.Width, tall/d.Height)
 }
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
 // windowBox is the part of the screen the canvas is holding: how far it was
 // scrolled, and how much a frame of that size takes at this zoom. It is
 // kept within the screen, since a canvas wider than the board shows the
 // whole of it and no more.
-func windowBox(d *Doc, scroll ui.ScrollState, avail ui.Rect, zoom float32) Box {
+func windowBox(d *Doc, scrolledX, scrolledY float32, avail ui.Rect, zoom float32) Box {
 	if zoom <= 0 || avail.W <= 0 || avail.H <= 0 {
 		return Box{}
 	}
 	w := min(avail.W/zoom, d.Width)
 	h := min(avail.H/zoom, d.Height)
 	return Box{
-		X: min(max(scroll.X/zoom, 0), d.Width-w),
-		Y: min(max(scroll.Y/zoom, 0), d.Height-h),
+		X: min(max(scrolledX/zoom, 0), d.Width-w),
+		Y: min(max(scrolledY/zoom, 0), d.Height-h),
 		W: w,
 		H: h,
 	}
@@ -90,39 +89,58 @@ func (s *screen) buildMinimap(pal Palette, avail ui.Rect) {
 	if scale <= 0 {
 		return
 	}
-	win := windowBox(s.doc, s.view.Scroll, avail, s.zoom)
-	// TODO(mygo 1.0): .Background(pal.NodeFill) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Border(pal.NodeBorder) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): HandleInput is gone: use OnPointer, OnPointerMove, OnKey, OnScroll and OnTouch
-	ui.Box().Key("diagram-minimap").Style(style.Position(style.Absolute), style.Left(minimapEdge), style.Bottom(minimapEdge), style.Radius(4), style.Background(pal.NodeFill), style.BorderWidth(1), style.BorderColor(pal.NodeBorder), style.Cursor(style.CursorPointer)).Style(style.Width(s.doc.Width*scale), style.Height(s.doc.Height*scale)).
+	sc := s.view.scroll()
+	// The map is one element that stands for as long as the screen does, and
+	// is painted again as the canvas moves: making it again instead would
+	// take the pointer's hold away from a drag crossing it.
+	var win Box
+	el := ui.Box().Key("diagram-minimap").Style(style.Position(style.Absolute), style.Left(minimapEdge), style.Bottom(minimapEdge), style.Radius(4), style.Background(pal.NodeFill), style.BorderWidth(1), style.BorderColor(pal.NodeBorder), style.Cursor(style.CursorPointer)).Style(style.Width(s.doc.Width*scale), style.Height(s.doc.Height*scale)).
 		Draw(func(p *ui.Painter, r ui.Rect) {
 			paintMinimap(p, r, s.doc, scale, win, pal, s.view.Selected)
 		}).
 		Role(ui.RoleImage).Label(s.labels.Minimap).
-		HandleInput(func(ev ui.InputEvent) bool { return s.overview(scale, avail, ev) })
+		OnPointer(func(ev ui.PointerEvent) { s.overview(scale, avail, ev) })
+	// The scroll is followed here, and the box drawn again, which is what
+	// makes the box of it follow the canvas the operator drags about.
+	ui.Effect(func() {
+		at := windowBox(s.doc, sc.X(), sc.Y(), avail, s.zoomed.Get())
+		if at == win {
+			return
+		}
+		win = at
+		el.Repaint()
+	})
 }
 
 // overview is a press on that map: where it lands the canvas jumps, and a
 // drag held there takes the box along with the pointer. A move with nothing
 // held is the pointer passing over, which scrolls nothing.
-func (s *screen) overview(scale float32, avail ui.Rect, ev ui.InputEvent) bool {
-	// TODO(mygo 1.0): this ui.InputKind is gone: use OnPointer (ui.PointerEvent), OnPointerMove, OnKey (ui.KeyEvent), OnScroll, OnPinch and OnTouch
-	switch {
-	case ev.Kind == ui.InputPointerDown && ev.Button == 0:
+func (s *screen) overview(scale float32, avail ui.Rect, ev ui.PointerEvent) {
+	switch ev.Kind {
+	case ui.PointerPress:
+		if ev.Button != 0 {
+			return
+		}
 		s.view.look = true
 		// Grabbing the overview moves the whole canvas, so the grab is heard
 		// once, on the press rather than on every step of the drag.
 		sound.Play(sound.Swipe)
-	case ev.Kind == ui.InputPointerUp && s.view.look:
+	case ui.PointerRelease, ui.PointerCancel:
+		if !s.view.look {
+			return
+		}
 		s.view.look = false
-	case ev.Kind == ui.InputPointerMove && s.view.look:
+	case ui.PointerMove:
+		if !s.view.look {
+			return
+		}
 	default:
-		return false
+		return
 	}
 	if scale <= 0 {
-		return true
+		return
 	}
 	at := Point{ev.X / scale, ev.Y / scale}
-	s.view.Scroll.X, s.view.Scroll.Y = scrollFor(at, avail, s.zoom)
-	return true
+	x, y := scrollFor(at, avail, s.zoom)
+	s.view.scroll().ScrollTo(x, y)
 }

@@ -13,7 +13,7 @@ type ZoomSelectOptions struct {
 	// Graph powers the Best Fit entry; without it the entry is dropped.
 	Graph *FlowGraph
 	// Open gates the popup; the host flips it from its trigger button.
-	Open *bool
+	Open *ui.Signal[bool]
 	// Change runs after a level lands on the camera.
 	Change func()
 }
@@ -34,40 +34,34 @@ func zoomLevels() []zoomLevel {
 
 // ZoomSelect is the dropdown that pins the camera to a chosen scale.
 func ZoomSelect(st *EditorState, o ZoomSelectOptions) (root ui.Element) {
-	c := ui.Current()
-	t := c.Theme()
+	t := ui.Current().Theme()
 	if o.Open == nil {
 		panic("diagram: ZoomSelect needs Open")
 	}
-	pct := strconv.Itoa(int(st.Zoom()*100 + 0.5))
 	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = panel(104).Style(s.Padding(t.Space(1)))
-	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-	if !*o.Open {
-		// Collapsed, the panel still reports where the camera stands so
-		// the host's trigger can show it without reading the state type.
-		root.Children(func() {
-			ui.Text(pct+"%").Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
-		})
-		return root
-	}
 	root.Children(func() {
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		for _, lv := range zoomLevels() {
-			item := lv
-			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			row := pressFace(ui.ButtonBase().Style(s.Width(s.Percent(100)), s.Height(24), s.Padding(0, t.Space(2)), s.Radius(t.Radius*0.6), s.Align(s.Center), s.FontSize(11.5), s.TextColor(s.Palette.
-				Text), s.Cursor(s.CursorPointer)).Label(item.label),
-			)
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			if row.Hovered() {
-				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-				row.Style(s.Background(s.Palette.SurfaceHover))
-			}
-			row.OnClick(func() {
-				applyZoom(st, o, item)
+		// Collapsed, the panel still reports where the camera stands so
+		// the host's trigger can show it without reading the state type,
+		// and it says so again as the count moves: a Children block runs
+		// once, so what follows the camera is made in a Dynamic.
+		ui.Dynamic(func() {
+			st.following()
+			pct := strconv.Itoa(int(st.Zoom()*100 + 0.5))
+			ui.Show(o.Open, func() {
+				for _, lv := range zoomLevels() {
+					item := lv
+					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					row := pressFace(ui.ButtonBase().Style(s.Width(s.Percent(100)), s.Height(24), s.Padding(0, t.Space(2)), s.Radius(t.Radius*0.6), s.Align(s.Center), s.FontSize(11.5), s.TextColor(s.Palette.
+						Text), s.Cursor(s.CursorPointer), s.Hover(s.Background(s.Palette.SurfaceHover))).Label(item.label))
+					row.OnClick(func() {
+						applyZoom(st, o, item)
+					})
+				}
+			}, func() {
+				ui.Text(pct+"%").Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
 			})
-		}
+		})
 	})
 	return root
 }
@@ -81,8 +75,8 @@ func applyZoom(st *EditorState, o ZoomSelectOptions, item zoomLevel) {
 	} else {
 		return
 	}
-	*o.Open = false
+	o.Open.Set(false)
 	sound.Play(sound.Select)
 	st.note("zoom", item.label, "camera pinned")
-	poke(o.Change)
+	poke(st, o.Change)
 }

@@ -25,6 +25,13 @@ func (v view) screen(p Pt) (float32, float32) {
 // size scales a world length to drawing units.
 func (v view) size(x float64) float32 { return float32(x * v.cam.Zoom) }
 
+// putText paints one line whose top-left is at (x, y), set at size: 1.0 lays
+// text out before it is painted, and the editor's drawing has no width to
+// wrap at.
+func putText(p *ui.Painter, x, y float32, s string, size float32, c style.Color) {
+	p.Text(p.ShapeText(s, style.Of(style.FontSize(size)), 0), x, y, c)
+}
+
 // paint draws the backdrop, edges, then nodes, then the minimap overlay.
 func paint(p *ui.Painter, v view, g *FlowGraph, st *editState) {
 	v.paintGrid(p)
@@ -99,7 +106,7 @@ func (v view) edgeLabel(p *ui.Painter, g *FlowGraph, e FlowEdge, a, b int, ink s
 	box := ui.Rect{X: m[0] - pillW/2, Y: m[1] - pillH/2, W: pillW, H: pillH}
 	p.Fill(box, v.t.Surface, v.t.Radius*0.5)
 	p.Border(box, v.t.Border, 1, v.t.Radius*0.5)
-	p.Text(m[0], m[1]+fs/2, e.Label, fs, ink)
+	putText(p, m[0], m[1]+fs/2, e.Label, fs, ink)
 }
 
 // temp draws the link from port to pointer.
@@ -190,7 +197,7 @@ func (v view) nodeText(p *ui.Painter, box ui.Rect, n FlowNode, text style.Color)
 	if dense {
 		base = box.Y + v.size(18) + fs/2
 	}
-	p.Text(box.X+v.size(8), base, label, fs, text)
+	putText(p, box.X+v.size(8), base, label, fs, text)
 	if !dense {
 		return
 	}
@@ -200,14 +207,14 @@ func (v view) nodeText(p *ui.Painter, box ui.Rect, n FlowNode, text style.Color)
 	}
 	y := base + fs
 	if n.Subtitle != "" {
-		p.Text(box.X+v.size(8), y, n.Subtitle, line, v.t.TextMuted)
+		putText(p, box.X+v.size(8), y, n.Subtitle, line, v.t.TextMuted)
 		y += line * 1.5
 	}
 	for _, f := range n.Fields {
 		if y > box.Y+box.H {
 			break
 		}
-		p.Text(box.X+v.size(8), y, f.Label+": "+f.Value, line, v.t.TextMuted)
+		putText(p, box.X+v.size(8), y, f.Label+": "+f.Value, line, v.t.TextMuted)
 		y += line * 1.5
 	}
 }
@@ -232,7 +239,7 @@ func (v view) group(p *ui.Painter, box ui.Rect, n FlowNode, sel bool) {
 		name = n.ID
 	}
 	if fs := v.size(12); fs >= 6 {
-		p.Text(box.X+v.size(8), box.Y+fs, name, fs, v.t.TextMuted)
+		putText(p, box.X+v.size(8), box.Y+fs, name, fs, v.t.TextMuted)
 	}
 }
 
@@ -247,7 +254,7 @@ func (v view) annotation(p *ui.Painter, box ui.Rect, n FlowNode, sel bool) {
 		text = n.ID
 	}
 	if fs := v.size(12); fs >= 6 {
-		p.Text(box.X+v.size(8), box.Y+box.H/2+fs/2, text, fs, ink)
+		putText(p, box.X+v.size(8), box.Y+box.H/2+fs/2, text, fs, ink)
 	}
 }
 

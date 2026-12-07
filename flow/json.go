@@ -18,10 +18,11 @@ func toColor(c s.Color) colorJSON {
 	return colorJSON{RGBA: [4]uint8{c.R, c.G, c.B, c.A}}
 }
 
-// color rebuilds a plain sRGB color from the stored channels.
+// color rebuilds a plain sRGB color from the stored channels. The channels go
+// through a constructor rather than a literal, because a literal leaves the
+// color flagged unset and an unset color is dropped where a style reads it.
 func (c colorJSON) color() s.Color {
-	// TODO(mygo 1.0): style.Color{…} literals are ignored by style attributes in 1.0 (unexported set flag): use s.RGB, s.RGBA or s.Hex
-	return s.Color{R: c.RGBA[0], G: c.RGBA[1], B: c.RGBA[2], A: c.RGBA[3]}
+	return s.RGBA(c.RGBA[0], c.RGBA[1], c.RGBA[2], float32(c.RGBA[3])/255)
 }
 
 // portJSON mirrors Port; Kind and Side travel as their integer values.

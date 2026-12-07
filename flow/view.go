@@ -12,8 +12,6 @@ import (
 // keep them waiting for what is on the far side of it.
 const zoomEase = 180 * time.Millisecond
 
-// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-// TODO(mygo 1.0): ui.Handle is gone: an ui.Element lasts as long as the element; keep it with .Ref(&el)
 // View is where an operator has a screen:
 // how large it is drawn, how far it
 // is scrolled, and what is chosen. The app keeps it, so the screen holds its
@@ -27,8 +25,9 @@ type View struct {
 	Zoom float32
 	// Scroll is where the canvas is scrolled. The scroll container writes
 	// there as the operator wheels or trackpads, and the view writes there
-	// too while a drag pans it.
-	Scroll ui.ScrollState
+	// too while a drag pans it. It is made the first time a screen is
+	// built, so a View left zero still scrolls.
+	Scroll *ui.ScrollState
 	// Selected is the node the operator chose and Hovered the one the
 	// pointer is on, by their IDs. Empty names nothing.
 	Selected string
@@ -46,8 +45,10 @@ type View struct {
 	// build only ever reads where the move has got to.
 	want, easeFrom float32
 	easeStart      time.Time
-	// reveal is the node asked to come into view, until a frame shows it.
-	reveal string
+	// reveal is the node asked to come into view, and reveals the number of
+	// asks made, so the same node asked twice is heard twice.
+	reveal  string
+	reveals int
 	// pan is a drag in progress: where the pointer took hold of the canvas,
 	// and how far the content was scrolled then.
 	pan      *Point
@@ -59,26 +60,115 @@ type View struct {
 	// look is the overview being held: its moves follow the pointer instead
 	// of passing over it, until the press is let go of.
 	look bool
-	// keys is the screen's own handle, which is what the zoom and the fit
+	// keys is the screen's own element, which is what the zoom and the fit
 	// answer to while the focus sits anywhere inside this screen.
-	keys ui.Handle
+	keys ui.Element
+	// moved counts what the screen did of its own accord. A 1.0 view is made
+	// once, so the parts that follow the camera, the choice and the pointer
+	// are built under this count, and a change to any of them builds them
+	// again.
+	moved *ui.Signal[int]
+	// loop is the frames a zoom still on its way asks for, and nil
+	// once the screen sits where it was asked to.
+	loop *ui.FrameLoop
+	// pending says an ask is waiting for the frames to show, which is what
+	// wakes a loop that had fallen quiet.
+	pending bool
+}
+
+// scroll is the screen's scroll state, made the first time it is needed so a
+// View left at its zero value has somewhere to write where it got to.
+func (v *View) scroll() *ui.ScrollState {
+	if v.Scroll == nil {
+		v.Scroll = ui.NewScrollState()
+	}
+	return v.Scroll
+}
+
+// tick is the count the screen's parts read to follow it.
+func (v *View) tick() *ui.Signal[int] {
+	if v.moved == nil {
+		v.moved = ui.NewSignal[int](0)
+	}
+	return v.moved
+}
+
+// changed says the screen moved as the operator did it rather than as the app
+// asked: what is drawn over it is built again, and, while a zoom is
+// easing to the size it was asked for, the frames keep coming to show
+// where it got to.
+func (v *View) changed() {
+	v.pending = true
+	v.bump()
+	if v.loop != nil {
+		v.loop.Start()
+	}
+}
+
+// Refresh says the app's own data moved: the screen is built again, and so
+// asks its Resolver once more. A 1.0 view is made once, so values handed as
+// functions rather than as signals reach the canvas only when the app, which
+// knows when they changed, says so here.
+func (v *View) Refresh() { v.bump() }
+
+// bump builds the screen again, which is how a 1.0 view follows a camera the
+// app moved rather than a signal it holds.
+func (v *View) bump() {
+	t := v.tick()
+	t.Set(t.Peek() + 1)
+}
+
+// chase asks for the frames an easing zoom needs. It is made once, as the
+// screen is built, and tied to that component: the frames stop as the screen
+// goes, and Start wakes them again for the next ask.
+func (v *View) chase() {
+	if v.loop != nil {
+		return
+	}
+	v.loop = ui.OnFrame(func(ui.Frame) bool {
+		if !v.pending && !v.easing() {
+			return false
+		}
+		v.pending = false
+		v.bump()
+		return true
+	})
 }
 
 // RevealTo asks the screen to bring that node into view, as an alarm the
-// operator has not seen is worth. The ask is spent once a frame shows it.
-func (v *View) RevealTo(id string) { v.reveal = id }
+// operator has not seen is worth. The screen follows the ask and scrolls the
+// node it stands for, and asks again count for count.
+func (v *View) RevealTo(id string) {
+	v.reveal, v.reveals = id, v.reveals+1
+	v.changed()
+}
 
 // Fit draws the whole screen at once again, whatever the operator zoomed to.
-func (v *View) Fit() { v.Zoom = 0 }
+func (v *View) Fit() {
+	v.Zoom = 0
+	v.changed()
+}
 
 // Select remembers the node chosen, over the one chosen before it.
-func (v *View) Select(id string) { v.Selected = id }
+func (v *View) Select(id string) {
+	v.Selected = id
+	v.changed()
+}
+
+// SetZoom draws the screen at the factor asked for, or fits the whole of it
+// again at zero. The ask is followed rather than watched: a plain field of a
+// struct the app holds moves nothing on its own.
+func (v *View) SetZoom(z float32) {
+	v.Zoom = z
+	v.changed()
+}
 
 // ZoomBy makes the screen larger (dir 1) or smaller (dir -1) by the step the
 // options allow, from the size it is drawn at rather than from whatever the
 // operator last asked for, so it works the same from a fitted screen.
 func (v *View) ZoomBy(dir float32, o ViewOptions) {
 	v.Zoom = clampViewZoom(v.at*float32(math.Pow(float64(o.step()), float64(dir))), o)
+	v.changed()
 }
 
 // scaleBy multiplies the zoom by a factor that comes as it happens, as a
@@ -91,6 +181,7 @@ func (v *View) scaleBy(k float32, o ViewOptions) {
 		v.Zoom = v.at
 	}
 	v.Zoom = clampViewZoom(v.Zoom*k, o)
+	v.changed()
 }
 
 // setZoom is the factor to draw at, given the size the canvas has, and
@@ -101,7 +192,11 @@ func (v *View) setZoom(d *Doc, avail ui.Rect, o ViewOptions, now time.Time) floa
 	v.fit = fitZoom(d, avail)
 	want := v.wantZoom(o)
 	if want != v.want {
-		if v.at > 0 && v.want > 0 {
+		// Only an ask is worth easing to: a fit that moved because the box
+		// the screen sits in changed (or because it is being measured for
+		// the first time) simply shows, or a screen would go on asking for
+		// the frames of an easing the clock never carries home.
+		if v.Zoom != 0 && v.at > 0 && v.want > 0 {
 			v.easeFrom, v.easeStart = v.at, now
 		} else {
 			// Nothing is on the screen yet to move from: the first size a
@@ -146,28 +241,6 @@ func (v *View) wantZoom(o ViewOptions) float32 {
 // easing says the screen is still on its way to the size asked for, which
 // is how long a build keeps asking for the frames to show it in.
 func (v *View) easing() bool { return !v.easeStart.IsZero() }
-
-// settling is the fit for a canvas whose size the build could not know: the
-// first frame of a screen, and a frame of a window just resized. Zero says
-// what is drawn already is what fits, which is why asking for one more frame
-// stops asking.
-func (v *View) settling(d *Doc, r ui.Rect) float32 {
-	if v.Zoom != 0 {
-		return 0
-	}
-	got := fitZoom(d, r)
-	if got > 0 && math.Abs(float64(got-v.at)) > 1e-3 {
-		return got
-	}
-	return 0
-}
-
-// takeReveal is the node waiting to come into view, which spends the ask.
-func (v *View) takeReveal() string {
-	id := v.reveal
-	v.reveal = ""
-	return id
-}
 
 // fitZoom is the factor that draws the whole screen inside r, or zero when
 // either has no size to measure.

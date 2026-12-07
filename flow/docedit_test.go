@@ -143,6 +143,7 @@ func TestDiagramHistoryControlsRollTheScreen(t *testing.T) {
 	if told != 2 {
 		t.Errorf("the app was told %d times about two rolls", told)
 	}
+	quiet(t, tt)
 }
 
 // A wall screen is not being laid out, so it offers no undo: an operator
@@ -163,4 +164,5 @@ func TestDiagramWallScreenOffersNoUndo(t *testing.T) {
 	if _, ok := tt.Find("Zoom in"); !ok {
 		t.Error("the wall screen lost the zoom it was asked for")
 	}
+	quiet(t, tt)
 }

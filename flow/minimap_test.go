@@ -32,16 +32,15 @@ func TestMinimapScale(t *testing.T) {
 func TestWindowBoxStaysOnTheScreen(t *testing.T) {
 	board := &Doc{Width: 800, Height: 400}
 	avail := ui.Rect{W: 200, H: 100}
-	// TODO(mygo 1.0): a ui.ScrollState is made with ui.NewScrollState() and bound with .TrackScroll(state); read its X(), Y(), MaxX() and MaxY(), and scroll with state.ScrollTo(x, y) (math.MaxFloat32 is the end)
-	if got := windowBox(board, ui.ScrollState{X: 100, Y: 50}, avail, 1); got != (Box{X: 100, Y: 50, W: 200, H: 100}) {
+	if got := windowBox(board, 100, 50, avail, 1); got != (Box{X: 100, Y: 50, W: 200, H: 100}) {
 		t.Errorf("a hundred down and right came back %v", got)
 	}
 	// Zoomed in, the same room holds less of the screen, and the numbers it
 	// is scrolled by are content DIPs rather than the screen's own units.
-	if got := windowBox(board, ui.ScrollState{X: 200}, avail, 2); got != (Box{X: 100, W: 100, H: 50}) {
+	if got := windowBox(board, 200, 0, avail, 2); got != (Box{X: 100, W: 100, H: 50}) {
 		t.Errorf("zoomed to two came back %v", got)
 	}
-	if got := windowBox(board, ui.ScrollState{X: 5000, Y: 5000}, avail, 1); got != (Box{X: 600, Y: 300, W: 200, H: 100}) {
+	if got := windowBox(board, 5000, 5000, avail, 1); got != (Box{X: 600, Y: 300, W: 200, H: 100}) {
 		t.Errorf("scrolled past the far corner came back %v, want it held there", got)
 	}
 }
@@ -51,7 +50,7 @@ func TestWindowBoxStaysOnTheScreen(t *testing.T) {
 // whole point of the thing.
 func TestMinimapPressScrolls(t *testing.T) {
 	var view View
-	view.Zoom = 2
+	view.SetZoom(2)
 	tt := ui.NewTester(func() {
 		Diagram(DiagramProps{
 			Doc:     boardDoc(),
@@ -64,18 +63,19 @@ func TestMinimapPressScrolls(t *testing.T) {
 	if !ok {
 		t.Fatal("a screen asked for an overview drew none")
 	}
-	tt.ClickAt(r.X+r.W-4, r.Y+r.H/2)
+	clickXY(tt, r.X+r.W-4, r.Y+r.H/2)
 	tt.Frame()
-	if view.Scroll.X <= 0 {
-		t.Errorf("a press at the map's far end left the canvas scrolled to %v", view.Scroll.X)
+	if view.Scroll.X() <= 0 {
+		t.Errorf("a press at the map's far end left the canvas scrolled to %v", view.Scroll.X())
 	}
+	quiet(t, tt)
 }
 
 // A drag held on the map takes the canvas along with the pointer, and a
 // pointer that only passes over it leaves the canvas where it was.
 func TestMinimapDragScrolls(t *testing.T) {
 	var view View
-	view.Zoom = 2
+	view.SetZoom(2)
 	tt := ui.NewTester(func() {
 		Diagram(DiagramProps{
 			Doc:     boardDoc(),
@@ -88,28 +88,29 @@ func TestMinimapDragScrolls(t *testing.T) {
 	if !ok {
 		t.Fatal("a screen asked for an overview drew none")
 	}
-	tt.Press(r.X+4, r.Y+r.H/2)
+	pressXY(tt, r.X+4, r.Y+r.H/2)
 	tt.Frame()
-	tt.Move(r.X+r.W-4, r.Y+r.H/2)
+	moveXY(tt, r.X+r.W-4, r.Y+r.H/2)
 	tt.Frame()
-	if view.Scroll.X <= 0 {
-		t.Fatalf("a drag across the map left the canvas at %v", view.Scroll.X)
+	if view.Scroll.X() <= 0 {
+		t.Fatalf("a drag across the map left the canvas at %v", view.Scroll.X())
 	}
-	tt.Release(r.X+r.W-4, r.Y+r.H/2)
+	releaseXY(tt, r.X+r.W-4, r.Y+r.H/2)
 	tt.Frame()
-	held := view.Scroll.X
-	tt.Move(r.X+4, r.Y+r.H/2)
+	held := view.Scroll.X()
+	moveXY(tt, r.X+4, r.Y+r.H/2)
 	tt.Frame()
-	if view.Scroll.X != held {
-		t.Errorf("passing over the map moved the canvas from %v to %v", held, view.Scroll.X)
+	if view.Scroll.X() != held {
+		t.Errorf("passing over the map moved the canvas from %v to %v", held, view.Scroll.X())
 	}
+	quiet(t, tt)
 }
 
 // Grabbing the overview moves the whole canvas, so it is heard once on the
 // grab: the steps of the drag and letting go add no further clicks.
 func TestMinimapGrabSoundsOnce(t *testing.T) {
 	var view View
-	view.Zoom = 2
+	view.SetZoom(2)
 	tt := ui.NewTester(func() {
 		Diagram(DiagramProps{
 			Doc:     boardDoc(),
@@ -123,13 +124,14 @@ func TestMinimapGrabSoundsOnce(t *testing.T) {
 		t.Fatal("a screen asked for an overview drew none")
 	}
 	before := baseline()
-	tt.Press(r.X+4, r.Y+r.H/2)
+	pressXY(tt, r.X+4, r.Y+r.H/2)
 	tt.Frame()
-	tt.Move(r.X+r.W-4, r.Y+r.H/2)
+	moveXY(tt, r.X+r.W-4, r.Y+r.H/2)
 	tt.Frame()
-	tt.Release(r.X+r.W-4, r.Y+r.H/2)
+	releaseXY(tt, r.X+r.W-4, r.Y+r.H/2)
 	tt.Frame()
 	cues(t, before, sound.Swipe)
+	quiet(t, tt)
 }
 
 // A screen nobody asked for one keeps its corner to itself: a wall board
@@ -142,6 +144,7 @@ func TestMinimapNeedsTheAsk(t *testing.T) {
 	if _, ok := tt.Find("Overview"); ok {
 		t.Error("a screen that was not asked for one grew an overview")
 	}
+	quiet(t, tt)
 }
 
 // An overview and a socket at a pipe's end add no motion: both are drawn
@@ -156,9 +159,10 @@ func TestMinimapAsksNoFrames(t *testing.T) {
 			Options: ViewOptions{EnableMinimap: true, ShowPorts: true},
 		})
 	}, 400, 200)
-	if n := framesAt(tt); n > 3 {
+	if n := paintsAt(tt); n > 3 {
 		t.Errorf("a still screen with an overview asked for %d frames", n)
 	}
+	quiet(t, tt)
 }
 
 // A picture of a board being looked over: the overview in its corner and the
@@ -169,7 +173,7 @@ func TestMinimapPicture(t *testing.T) {
 		t.Skip()
 	}
 	var view View
-	view.Zoom = 1.5
+	view.SetZoom(1.5)
 	tt := ui.NewTester(func() {
 		Diagram(DiagramProps{
 			Doc:    screenOf(FlowForward),
@@ -185,4 +189,5 @@ func TestMinimapPicture(t *testing.T) {
 	tt.Advance(time.Second)
 	tt.Frame()
 	saveShot(t, dir, "flow-overview.png", tt.Image())
+	quiet(t, tt)
 }
