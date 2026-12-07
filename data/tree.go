@@ -65,6 +65,14 @@ type TreeOptions struct {
 	// Drop hands the host a value let go over one of its rows. The row
 	// already said it takes that value, so the host need not re-check.
 	Drop func(key string, v any)
+	// Menu returns the context menu of one row, which the secondary click
+	// opens where the row stands; the menu key does the same for the row
+	// chosen while the tree has the focus. Nil for a row with nothing to
+	// offer, so an empty menu never pops. The build runs as the menu opens
+	// and again in the frame after an item was chosen, where Chosen reports
+	// it. A rename or delete belongs next to the row it names, not in
+	// a bar above the whole tree.
+	Menu func(key string) func(m *ui.Menu)
 	// RowPadding is the row's inset. A tree is denser than a list, so the
 	// default is theme.InsetBar and not InsetRow.
 	RowPadding theme.Inset
@@ -161,24 +169,33 @@ func Tree(c *ui.Context, label string, items []Item, open *ui.Selection[string],
 		// Drop are read every frame, hover or no hover. The source is not
 		// here: it goes on the list's own row through DragRows, because a
 		// draggable element inside a row takes the press and the row then
-		// stops choosing what it is clicked on.
+		// stops choosing what it is clicked on. A context menu takes no such
+		// risk: its flag is outside the set a press looks for, so the row
+		// keeps answering a click and the list keeps its cursor.
 		decorate := func(it Item) func(ui.Element) {
-			if o.Drop == nil {
+			if o.Drop == nil && o.Menu == nil {
 				return nil
 			}
 			return func(row ui.Element) {
-				over, held := ui.DragOver[any](row)
-				wants := func(v any) bool { return o.Takes == nil || o.Takes(it.Key, v) }
-				if held && wants(over) {
-					row.Border(1, t.Accent).Radius(t.Radius)
+				if o.Drop != nil {
+					over, held := ui.DragOver[any](row)
+					wants := func(v any) bool { return o.Takes == nil || o.Takes(it.Key, v) }
+					if held && wants(over) {
+						row.Border(1, t.Accent).Radius(t.Radius)
+					}
+					// The kernel hands a value to the innermost row asking for
+					// its type, so a row's own refusal is checked here: the drag
+					// ends as the miss it was instead of landing on it.
+					if v, ok := ui.Drop[any](row); ok && wants(v) {
+						o.Drop(it.Key, v)
+						root.SetChanged()
+						sound.Play(sound.Drop)
+					}
 				}
-				// The kernel hands a value to the innermost row asking for
-				// its type, so a row's own refusal is checked here: the drag
-				// ends as the miss it was instead of landing on it.
-				if v, ok := ui.Drop[any](row); ok && wants(v) {
-					o.Drop(it.Key, v)
-					root.SetChanged()
-					sound.Play(sound.Drop)
+				if o.Menu != nil {
+					if build := o.Menu(it.Key); build != nil {
+						row.ContextMenu(build)
+					}
 				}
 			}
 		}

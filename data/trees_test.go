@@ -364,3 +364,111 @@ func TestTreeDragRows(t *testing.T) {
 		t.Errorf("clicking a draggable row: chose %q, want %q", chosen, "n1")
 	}
 }
+
+// TestTreeRowMenu checks a row's context menu: the secondary click opens
+// what the host filled for that row, and a row the host declined pops
+// nothing at all. A left click still chooses: the flag a menu sets sits
+// outside the one a press looks for, and a tree that stopped answering
+// clicks would be a dead sidebar.
+func TestTreeRowMenu(t *testing.T) {
+	renamed, removed := "", ""
+	items := []Item{
+		{Key: "f1", Name: "Ports", Folder: true},
+		{Key: "n1", Name: "Note"},
+	}
+	var open ui.Selection[string]
+	chosen := ""
+	tt := ui.NewTester(func(c *ui.Context) {
+		Tree(c, "Notes", items, &open, &chosen, TreeOptions{
+			Menu: func(key string) func(m *ui.Menu) {
+				if key != "f1" {
+					return nil
+				}
+				return func(m *ui.Menu) {
+					if m.Item("Rename").Chosen() {
+						renamed = key
+					}
+					m.Separator()
+					// A refused action is still named, only unpressable: saying
+					// "no" by hiding the line leaves people hunting for it.
+					if m.Item("Delete").Disabled(true).Chosen() {
+						removed = key
+					}
+				}
+			},
+		})
+	}, 400, 400)
+	tt.RightClick("Ports")
+	settles(t, tt, "row menu")
+	if menu := tt.Menu(); len(menu) != 3 || menu[0] != "Rename" || menu[1] != "-" || menu[2] != "Delete" {
+		t.Fatalf("menu %q, want the rename, a line and a disabled delete", menu)
+	}
+	// A row the host left nil has no menu: an empty pop reads as broken.
+	tt.CloseMenu()
+	tt.RightClick("Note")
+	settles(t, tt, "row without a menu")
+	if menu := tt.Menu(); menu != nil {
+		t.Fatalf("a row with nothing to offer popped %q", menu)
+	}
+	tt.CloseMenu()
+	tt.RightClick("Ports")
+	settles(t, tt, "menu again")
+	if err := tt.ChooseMenuItem("Rename"); err != nil {
+		t.Fatalf("choose the item: %v", err)
+	}
+	if renamed != "f1" {
+		t.Errorf("choosing the item left renamed %q, want the row's key", renamed)
+	}
+	if removed != "" {
+		t.Errorf("a disabled item was chosen: %q", removed)
+	}
+	// The list's own press is untouched: this is the one thing a menu could
+	// have broken, and it breaks quietly (a row that only answers the right
+	// button looks like a tree that ignores people).
+	click(t, tt, "Note")
+	if chosen != "n1" {
+		t.Errorf("click after a menu: chose %q, want %q", chosen, "n1")
+	}
+}
+
+// TestTreeRowMenuKey checks the keyboard half of the hook: the menu key
+// opens the menu of the row under the cursor, so a row's rename and
+// delete need no pointer. The kernel does this for any list row that
+// carries a menu, which is what TreeOptions.Menu has to hand over — a
+// tree giving the arrow the menu instead would leave the key mute.
+func TestTreeRowMenuKey(t *testing.T) {
+	items := []Item{
+		{Key: "f1", Name: "Ports", Folder: true},
+		{Key: "n1", Name: "Note"},
+	}
+	var open ui.Selection[string]
+	chosen := ""
+	tt := ui.NewTester(func(c *ui.Context) {
+		Tree(c, "Notes", items, &open, &chosen, TreeOptions{
+			Menu: func(key string) func(m *ui.Menu) {
+				if key != "f1" {
+					return nil
+				}
+				return func(m *ui.Menu) {
+					m.Item("Rename")
+				}
+			},
+		})
+	}, 400, 400)
+	tt.Frame()
+	tt.Click("Ports")
+	tt.Key(0, ui.KeyContextMenu)
+	settles(t, tt, "the menu key")
+	if menu := tt.Menu(); len(menu) != 1 || menu[0] != "Rename" {
+		t.Fatalf("the menu key opened %q over the chosen folder row, want its rename", menu)
+	}
+	// The key follows the cursor, not the last click: move it to a leaf
+	// and the row the host declined must pop nothing, not the folder's.
+	tt.CloseMenu()
+	tt.Key(0, ui.KeyDown)
+	tt.Key(0, ui.KeyContextMenu)
+	settles(t, tt, "the menu key on a leaf")
+	if menu := tt.Menu(); menu != nil {
+		t.Fatalf("the menu key popped %q for a row with nothing to offer", menu)
+	}
+}
