@@ -36,6 +36,7 @@ func TestDownloadButton(t *testing.T) {
 	panics(t, "Download progress", func() {
 		ui.Render(func() { DownloadButton("Download", math.NaN()) }, 10, 10, 1)
 	})
+	quiet(t, tt)
 }
 
 func TestUploadButton(t *testing.T) {
@@ -50,6 +51,7 @@ func TestUploadButton(t *testing.T) {
 		t.Error("completion did not play Success")
 	}
 	panics(t, "Upload path", func() { ui.Render(func() { UploadButton("Upload", nil, 0) }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestSubmitButton(t *testing.T) {
@@ -81,4 +83,5 @@ func TestSubmitButton(t *testing.T) {
 			SubmitButton("Submit", func() SubmitState { return SubmitState(bad.Get()) })
 		}, 10, 10, 1)
 	})
+	quiet(t, tt)
 }

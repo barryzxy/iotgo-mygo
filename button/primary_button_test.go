@@ -25,4 +25,5 @@ func TestPrimaryButtonMatchesSolid(t *testing.T) {
 	if clicks != 1 {
 		t.Fatalf("clicks %d, want the click Solid would report", clicks)
 	}
+	quiet(t, tt)
 }

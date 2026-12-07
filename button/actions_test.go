@@ -28,6 +28,7 @@ func TestLikeButton(t *testing.T) {
 	if liked || likes != 4 {
 		t.Errorf("unlike failed: liked %v, likes %d", liked, likes)
 	}
+	quiet(t, tt)
 }
 
 func TestStarButton(t *testing.T) {
@@ -44,6 +45,7 @@ func TestStarButton(t *testing.T) {
 		t.Errorf("on %v", on)
 	}
 	panics(t, "StarButton state", func() { ui.Render(func() { StarButton(nil, StarButtonOptions{}) }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestFollowButton(t *testing.T) {
@@ -71,6 +73,7 @@ func TestFollowButton(t *testing.T) {
 	if following {
 		t.Error("unfollow failed")
 	}
+	quiet(t, tt)
 }
 
 func TestCounterButton(t *testing.T) {
@@ -86,6 +89,7 @@ func TestCounterButton(t *testing.T) {
 	if n != 3 || !appended(ticks, sound.Tick) {
 		t.Errorf("count %d", n)
 	}
+	quiet(t, tt)
 }
 
 func TestUndoButton(t *testing.T) {
@@ -144,6 +148,7 @@ func TestUndoButtonReducedMotion(t *testing.T) {
 	if appended(after, sound.Close) {
 		t.Error("committed undo still undid")
 	}
+	quiet(t, tt)
 }
 
 func TestSpeedDial(t *testing.T) {
@@ -175,6 +180,7 @@ func TestSpeedDial(t *testing.T) {
 	if open || !appended(closes, sound.Close) {
 		t.Error("dial did not close")
 	}
+	quiet(t, tt)
 }
 
 func TestSpeedDialKeepsFocus(t *testing.T) {
@@ -192,6 +198,7 @@ func TestSpeedDialKeepsFocus(t *testing.T) {
 	if open {
 		t.Error("second Enter did not close the dial")
 	}
+	quiet(t, tt)
 }
 
 func TestSplitButton(t *testing.T) {
@@ -221,4 +228,5 @@ func TestSplitButton(t *testing.T) {
 	if selected != 0 {
 		t.Errorf("selected %d", selected)
 	}
+	quiet(t, tt)
 }

@@ -39,6 +39,7 @@ func TestPopoverMenuButton(t *testing.T) {
 			PopoverMenuButton("More", nil, PopoverMenuButtonOptions{})
 		}, 300, 200, 1)
 	})
+	quiet(t, tt)
 }
 
 func TestPopoverMenuButtonAnchors(t *testing.T) {
@@ -51,4 +52,5 @@ func TestPopoverMenuButtonAnchors(t *testing.T) {
 	if !tt.HasText("Side") {
 		t.Fatalf("label missing: %q", tt.Texts())
 	}
+	quiet(t, tt)
 }

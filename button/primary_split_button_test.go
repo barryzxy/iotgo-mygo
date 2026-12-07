@@ -30,4 +30,5 @@ func TestPrimarySplitButtonMatchesSplitButton(t *testing.T) {
 			PrimarySplitButton("Save", nil, &sel)
 		}, 300, 80, 1)
 	})
+	quiet(t, tt)
 }

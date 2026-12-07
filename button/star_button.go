@@ -35,9 +35,14 @@ func StarButton(on *bool, o StarButtonOptions) ui.Element {
 			}
 			return icon.Must("star")
 		}).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx), s.Rotate(func() float32 { return spin.Get() })).ContentTransition(ui.ContentTransition{})
-		if state.Get() {
-			star.Style(s.TextColor(s.Palette.Warning))
-		}
+		// The gold follows the state: a style added where the body ran would
+		// keep the color of the moment the star was made.
+		star.Style(s.Dynamic(func() s.Attr {
+			if state.Get() {
+				return s.TextColor(s.Palette.Warning)
+			}
+			return s.Of()
+		}))
 	})
 	root.OnClick(func() {
 		togglePtr(state, on)

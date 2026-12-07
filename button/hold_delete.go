@@ -58,39 +58,54 @@ func HoldDelete(onDelete func(), o HoldDeleteOptions) ui.Element {
 		return float32(elapsed) / float32(o.Hold)
 	}, ui.Animation{Duration: o.Hold, Ease: ui.Linear})
 
-	ui.Effect(func() {
-		if !deletedAt.Get().IsZero() {
-			wait := holdDeleteReset - c.Now().Sub(deletedAt.Get())
-			if wait <= 0 {
-				deletedAt.Set(time.Time{})
+	// Two waits, each a Watch of one deadline, because both write a signal and
+	// a write belongs to an apply rather than to an Effect.
+	//
+	// The notice of a finished hold folds back to the trash on its own.
+	ui.Watch(func() time.Time {
+		at := deletedAt.Get()
+		if at.IsZero() {
+			return time.Time{}
+		}
+		return at.Add(holdDeleteReset)
+	}, func(due, _ time.Time) {
+		if due.IsZero() {
+			return
+		}
+		reset := func() { deletedAt.Set(time.Time{}) }
+		wait := due.Sub(c.Now())
+		if wait <= 0 {
+			reset()
+			return
+		}
+		ui.OnCleanup(c.After(wait, reset))
+	})
+	// A hold kept for the whole span deletes, once, and no later frame undoes
+	// what the app was told of.
+	ui.Watch(func() time.Time {
+		if !pressed.Get() || !deletedAt.Get().IsZero() {
+			return time.Time{}
+		}
+		return started.Get().Add(o.Hold)
+	}, func(due, _ time.Time) {
+		if due.IsZero() {
+			return
+		}
+		fire := func() {
+			if !pressed.Peek() || !deletedAt.Peek().IsZero() {
 				return
 			}
-			cancel := c.After(wait, func() { deletedAt.Set(time.Time{}) })
-			ui.OnCleanup(cancel)
-			return
+			deletedAt.Set(c.Now())
+			if onDelete != nil {
+				onDelete()
+			}
 		}
-		if !pressed.Get() {
-			return
-		}
-		wait := o.Hold - c.Now().Sub(started.Get())
+		wait := due.Sub(c.Now())
 		if wait <= 0 {
-			if deletedAt.Get().IsZero() {
-				deletedAt.Set(c.Now())
-				if onDelete != nil {
-					onDelete()
-				}
-			}
+			fire()
 			return
 		}
-		cancel := c.After(wait, func() {
-			if pressed.Get() && deletedAt.Get().IsZero() {
-				deletedAt.Set(c.Now())
-				if onDelete != nil {
-					onDelete()
-				}
-			}
-		})
-		ui.OnCleanup(cancel)
+		ui.OnCleanup(c.After(wait, fire))
 	})
 
 	pill := textBase(o.Label).Style(
@@ -124,24 +139,32 @@ func HoldDelete(onDelete func(), o HoldDeleteOptions) ui.Element {
 		}
 	}))
 	return pill.Children(func() {
-		done := !deletedAt.Get().IsZero()
-		fl := fill.Get()
-		if done {
-			fl = 1
-		}
+		// The row follows what the pill is: a body reads a signal once, and the
+		// trash has to become a check when the hold is over.
 		ui.Row().Style(s.Width(s.Percent(100)), s.Height(s.Percent(100)), s.Align(s.Center), s.Justify(s.Center), s.Gap(7)).Children(func() {
-			name, text := "trash", "deleted"
-			if done {
-				name, text = "check", "deleted"
-			} else {
-				text = o.Label
-			}
-			sym := ui.Icon(icon.Must(name)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx), s.TextColor(s.Palette.Danger))
-			if near := (fl - 0.7) / 0.3; near > 0 && !done {
-				amp := o.Shake / 100 * 14 * near
-				sym.Style(s.Rotate(amp * float32(math.Sin(float64(c.Now().UnixNano())/1e9*48))))
-			}
-			ui.Text(text).Style(s.FontSize(14), s.FontWeight(500), s.TextColor(s.Palette.Danger), s.SingleLine(true))
+			ui.Show(func() bool { return deletedAt.Get().IsZero() }, func() {
+				// The trash trembles as the fill nears full: the angle is
+				// worked out as it is drawn, which is what the frames of the
+				// fill are there for.
+				ui.Icon(icon.Must("trash")).Style(
+					s.Width(theme.IconSizePx), s.Height(theme.IconSizePx), s.TextColor(s.Palette.Danger),
+					s.Rotate(func() float32 {
+						near := (fill.Get() - 0.7) / 0.3
+						if near <= 0 {
+							return 0
+						}
+						return o.Shake / 100 * 14 * near * float32(math.Sin(float64(c.Now().UnixNano())/1e9*48))
+					}),
+				)
+			}, func() {
+				ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx), s.TextColor(s.Palette.Danger))
+			})
+			ui.Text(func() string {
+				if deletedAt.Get().IsZero() {
+					return o.Label
+				}
+				return "deleted"
+			}).Style(s.FontSize(14), s.FontWeight(500), s.TextColor(s.Palette.Danger), s.SingleLine(true))
 		})
 	})
 }

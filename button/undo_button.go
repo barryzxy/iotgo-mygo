@@ -29,23 +29,30 @@ func UndoButton(label string, o UndoButtonOptions) ui.Element {
 	started := ui.NewSignal(c.Now())
 	progress := ui.Keyframes([]ui.Keyframe{{At: 0, Value: 1}, {At: o.Duration, Value: 0, Ease: ui.Linear}})
 
-	ui.Effect(func() {
+	// A commit that comes of itself is timed by a Watch: writing `done` belongs
+	// to an apply rather than to an Effect.
+	ui.Watch(func() time.Time {
 		if done.Get() {
+			return time.Time{}
+		}
+		return started.Get().Add(o.Duration)
+	}, func(due, _ time.Time) {
+		if due.IsZero() {
 			return
 		}
-		remain := o.Duration - c.Now().Sub(started.Get())
-		if remain <= 0 {
+		commit := func() {
+			if done.Peek() {
+				return
+			}
 			done.Set(true)
 			kit.Log("UndoButton", "committed")
+		}
+		wait := due.Sub(c.Now())
+		if wait <= 0 {
+			commit()
 			return
 		}
-		cancel := c.After(remain, func() {
-			if !done.Get() {
-				done.Set(true)
-				kit.Log("UndoButton", "committed")
-			}
-		})
-		ui.OnCleanup(cancel)
+		ui.OnCleanup(c.After(wait, commit))
 	})
 
 	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface)).Disabled(func() bool { return done.Get() })
@@ -56,15 +63,24 @@ func UndoButton(label string, o UndoButtonOptions) ui.Element {
 		kit.Log("UndoButton", "undone")
 	})
 	return root.Children(func() {
-		ui.Box().Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Draw(func(p *ui.Painter, r ui.Rect) {
-			if done.Get() {
+		ring := ui.Box().Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Draw(func(p *ui.Painter, r ui.Rect) {
+			if done.Peek() {
 				return
 			}
-			pv := progress.Get()
+			pv := progress.Peek()
 			if pv > 0 {
 				circle := (&ui.Path{}).Circle(r.X+r.W/2, r.Y+r.H/2, 6)
 				p.StrokePath(circle.Trim(0, pv), 1.5, s.Palette.Accent)
 			}
+		})
+		// The ring is painted again as the count runs down: a Draw reads what
+		// it is handed and follows nothing of itself.
+		ui.Effect(func() {
+			if done.Get() {
+				return
+			}
+			progress.Get()
+			ring.Repaint()
 		})
 		ui.Text(label).Style(s.SingleLine(true))
 	})

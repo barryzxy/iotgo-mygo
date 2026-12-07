@@ -19,11 +19,14 @@ func CopyButton(label, text string) ui.Element {
 
 	b := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
 
-	ui.Effect(func() {
+	// The check is folded away by a Watch: a write of `copied` belongs to an
+	// apply rather than to an Effect, and the deadline says how long to wait.
+	ui.Watch(func() time.Time {
 		if !copied.Get() {
-			return
+			return time.Time{}
 		}
-		until := deadline.Get()
+		return deadline.Get()
+	}, func(until, _ time.Time) {
 		if until.IsZero() {
 			return
 		}

@@ -41,4 +41,5 @@ func TestHoldDelete(t *testing.T) {
 	if _, ok := tt.Find("deleted"); !ok {
 		t.Error("did not latch Deleted after firing")
 	}
+	quiet(t, tt)
 }

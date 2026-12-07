@@ -43,6 +43,7 @@ func TestRippleStaysInside(t *testing.T) {
 			t.Fatalf("ripple paints %d pixels outside the button", n)
 		}
 	}
+	quiet(t, ripple)
 }
 
 func TestShimmerStaysInside(t *testing.T) {
@@ -56,6 +57,7 @@ func TestShimmerStaysInside(t *testing.T) {
 			t.Fatalf("shimmer paints %d pixels outside the button", n)
 		}
 	}
+	quiet(t, shimmer)
 }
 
 func TestDownloadFillKeepsCorners(t *testing.T) {
@@ -69,4 +71,5 @@ func TestDownloadFillKeepsCorners(t *testing.T) {
 	if p := dl.Image().RGBAAt(int(r.X), int(r.Y)); p != corner {
 		t.Errorf("full fill paints the rounded corner: %v, was %v", p, corner)
 	}
+	quiet(t, dl)
 }

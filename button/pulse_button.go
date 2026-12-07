@@ -23,7 +23,7 @@ func PulseButton(label string) ui.Element {
 	})
 	ui.Show(func() bool { return !clicked.Get() }, func() {
 		root.DrawOver(func(p *ui.Painter, r ui.Rect) {
-			pulse := phase.Get() * 2
+			pulse := phase.Peek() * 2
 			if pulse > 1 {
 				pulse = 2 - pulse
 			}
@@ -31,6 +31,15 @@ func PulseButton(label string) ui.Element {
 			p.Border(ui.Rect{X: r.X - grow, Y: r.Y - grow, W: r.W + 2*grow, H: r.H + 2*grow},
 				s.Palette.Accent.Alpha(0.2+0.5*pulse), 1, t.Radius+grow)
 		})
+	})
+	// The ring is painted again as the loop turns: a Draw reads what it is
+	// handed and follows nothing of itself, which is what this Effect is for.
+	ui.Effect(func() {
+		if clicked.Get() {
+			return
+		}
+		phase.Get()
+		root.Repaint()
 	})
 	return root.Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 }

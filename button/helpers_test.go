@@ -40,6 +40,23 @@ func settles(t *testing.T, tt *ui.Tester, what string) {
 	}
 }
 
+// quiet guards what a 1.0 UI test must never leak: a read no watcher
+// follows, an effect that can run no more, or a write to a signal the
+// component was not handed. They only turn up once a window has been
+// driven a while, so every test asks at its end.
+func quiet(t *testing.T, tt *ui.Tester) {
+	t.Helper()
+	if got := tt.Untracked(); len(got) != 0 {
+		t.Errorf("untracked reads: %v", got)
+	}
+	if got := tt.StaticEffects(); len(got) != 0 {
+		t.Errorf("effects that never run again: %v", got)
+	}
+	if got := tt.OwnedWrites(); len(got) != 0 {
+		t.Errorf("writes to signals not owned: %v", got)
+	}
+}
+
 func near(img *image.RGBA, x, y int, want style.Color) bool {
 	p := img.RGBAAt(x, y)
 	d := func(a, b uint8) bool { return a-b < 4 || b-a < 4 }

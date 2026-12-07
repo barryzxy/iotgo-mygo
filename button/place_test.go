@@ -33,6 +33,8 @@ func TestFaceKeepsItsOwnCrossSize(t *testing.T) {
 	if inRow.W < face.W-0.5 || inRow.W > face.W+0.5 {
 		t.Errorf("the same label measured %v wide in a row, %v in a column", inRow.W, face.W)
 	}
+	quiet(t, ttCol)
+	quiet(t, ttRow)
 }
 
 func TestHostAlignSelfOutvotesTheFace(t *testing.T) {
@@ -57,6 +59,7 @@ func TestHostAlignSelfOutvotesTheFace(t *testing.T) {
 	if full.W < 360-0.5 {
 		t.Errorf("Full reached %v, not the column's 360", full.W)
 	}
+	quiet(t, tt)
 }
 
 func TestClaimedCenterStillYieldsToTheHost(t *testing.T) {
@@ -76,6 +79,7 @@ func TestClaimedCenterStillYieldsToTheHost(t *testing.T) {
 	if start.X > hostX+0.5 {
 		t.Errorf("the host's AlignSelf(Start) left the block at x %v", start.X)
 	}
+	quiet(t, tt)
 }
 
 func TestFaceStaysTheHostsChild(t *testing.T) {
@@ -93,4 +97,5 @@ func TestFaceStaysTheHostsChild(t *testing.T) {
 	if face.H >= 60-0.5 {
 		t.Errorf("the row's Grow also stretched the face to %v of 60", face.H)
 	}
+	quiet(t, tt)
 }

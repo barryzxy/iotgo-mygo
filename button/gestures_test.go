@@ -19,6 +19,7 @@ func TestRippleButton(t *testing.T) {
 	if !appended(before, sound.Tap) {
 		t.Error("missing tap cue")
 	}
+	quiet(t, tt)
 }
 
 func TestRippleButtonPressOrigin(t *testing.T) {
@@ -42,6 +43,7 @@ func TestRippleButtonPressOrigin(t *testing.T) {
 	if img.RGBAAt(releaseX, releaseY) != beforeRelease {
 		t.Error("ripple started at the release point")
 	}
+	quiet(t, tt)
 }
 
 func TestMagneticButton(t *testing.T) {
@@ -67,6 +69,7 @@ func TestMagneticButton(t *testing.T) {
 	if !appended(taps, sound.Tap) {
 		t.Error("missing tap cue")
 	}
+	quiet(t, tt)
 }
 
 func TestShimmerButton(t *testing.T) {
@@ -85,6 +88,7 @@ func TestShimmerButton(t *testing.T) {
 	if !appended(taps, sound.Tap) {
 		t.Error("missing tap cue")
 	}
+	quiet(t, tt)
 }
 
 func TestPulseButton(t *testing.T) {
@@ -100,6 +104,7 @@ func TestPulseButton(t *testing.T) {
 	if !appended(taps, sound.Tap) || tt.FrameRequested() {
 		t.Error("pulse kept running after click")
 	}
+	quiet(t, tt)
 }
 
 func TestArrowButton(t *testing.T) {
@@ -114,4 +119,5 @@ func TestArrowButton(t *testing.T) {
 	if !appended(taps, sound.Tap) {
 		t.Error("missing tap cue")
 	}
+	quiet(t, tt)
 }

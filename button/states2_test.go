@@ -22,6 +22,7 @@ func TestChipButton(t *testing.T) {
 		t.Errorf("on %v", on)
 	}
 	panics(t, "ChipButton state", func() { ui.Render(func() { ChipButton("Active", nil) }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestCloseButton(t *testing.T) {
@@ -37,6 +38,7 @@ func TestCloseButton(t *testing.T) {
 		t.Error("missing close cue")
 	}
 	panics(t, "CloseButton label", func() { ui.Render(func() { CloseButton("") }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestMoreButton(t *testing.T) {
@@ -56,6 +58,7 @@ func TestMoreButton(t *testing.T) {
 	if selected != 1 {
 		t.Errorf("selected %d", selected)
 	}
+	quiet(t, tt)
 }
 
 func TestDropdownButton(t *testing.T) {
@@ -86,6 +89,7 @@ func TestDropdownButton(t *testing.T) {
 	if open || !appended(again, sound.Open, sound.Close) {
 		t.Error("dismissal did not close with a cue")
 	}
+	quiet(t, tt)
 }
 
 func TestTextButton(t *testing.T) {
@@ -100,6 +104,7 @@ func TestTextButton(t *testing.T) {
 	if !appended(before, sound.Tap) {
 		t.Error("missing tap cue")
 	}
+	quiet(t, tt)
 }
 
 func TestProviderButton(t *testing.T) {
@@ -114,4 +119,5 @@ func TestProviderButton(t *testing.T) {
 	if !appended(before, sound.Tap) {
 		t.Error("missing tap cue")
 	}
+	quiet(t, tt)
 }

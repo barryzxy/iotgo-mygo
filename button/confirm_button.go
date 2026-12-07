@@ -27,11 +27,15 @@ func ConfirmButton(label string, o ConfirmButtonOptions) ui.Element {
 
 	b := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Size: true}))
 
-	ui.Effect(func() {
+	// The arming is timed by a Watch: a write of `armed` belongs to an apply
+	// rather than to an Effect, and the deadline is what says whether the
+	// prompt is still live.
+	ui.Watch(func() time.Time {
 		if !armed.Get() {
-			return
+			return time.Time{}
 		}
-		until := deadline.Get()
+		return deadline.Get()
+	}, func(until, _ time.Time) {
 		if until.IsZero() {
 			return
 		}
@@ -42,7 +46,7 @@ func ConfirmButton(label string, o ConfirmButtonOptions) ui.Element {
 			return
 		}
 		cancel := c.After(wait, func() {
-			if armed.Get() {
+			if armed.Peek() {
 				armed.Set(false)
 				kit.Log("ConfirmButton", "disarmed")
 			}

@@ -25,21 +25,34 @@ func SubmitButton(label string, state func() SubmitState) ui.Element {
 	if state == nil {
 		state = func() SubmitState { return SubmitIdle }
 	}
-	prev := ui.NewSignal(state())
-
-	ui.Effect(func() {
+	// The chime of a submit is an edge: a watch says where the state went,
+	// so the button needs no signal to remember it in. The name is checked
+	// where the state is read, which is the frame the app first hands over a
+	// value the button cannot show.
+	//
+	// A watch runs its apply once at mount, and the state a button is made
+	// under is not a change it should announce, so the mount itself is what
+	// the watch skips. Reading the state out here in the body would be worse
+	// than noise: it is read once and followed by nothing.
+	var mounted bool
+	ui.Watch(func() SubmitState {
 		cur := state()
-		if cur != prev.Get() {
-			switch cur {
-			case SubmitSuccess:
-				sound.Play(sound.Success)
-			case SubmitError:
-				sound.Play(sound.Error)
-			case SubmitIdle, SubmitLoading:
-			default:
-				panic("button: unknown SubmitState")
-			}
-			prev.Set(cur)
+		switch cur {
+		case SubmitIdle, SubmitLoading, SubmitSuccess, SubmitError:
+		default:
+			panic("button: unknown SubmitState")
+		}
+		return cur
+	}, func(cur, _ SubmitState) {
+		if !mounted {
+			mounted = true
+			return
+		}
+		switch cur {
+		case SubmitSuccess:
+			sound.Play(sound.Success)
+		case SubmitError:
+			sound.Play(sound.Error)
 		}
 	})
 	root := textBase(label).Disabled(func() bool { return state() == SubmitLoading }).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
@@ -49,18 +62,24 @@ func SubmitButton(label string, state func() SubmitState) ui.Element {
 			ui.Icon(icon.Must("loader-circle")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx), s.Rotate(func() float32 { return spin.Get() * 360 }))
 		})
 		ui.Show(func() bool { return state() != SubmitLoading }, func() {
-			name := "arrow-up"
-			switch state() {
-			case SubmitIdle:
-				name = "arrow-up"
-			case SubmitSuccess:
-				name = "check"
-			case SubmitError:
-				name = "x"
-			default:
-				panic("button: unknown SubmitState")
-			}
-			ui.Icon(icon.Must(name)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
+			// The arrow is a function: worked out as it is drawn, the icon
+			// turns with the state, which a name settled while the branch was
+			// built would never do.
+			ui.Icon(func() *ui.SVG {
+				switch state() {
+				case SubmitIdle, SubmitLoading:
+					// Loading hides this arrow, but a frame may still ask for
+					// it while the branch folds away, so it answers with the
+					// idle arrow rather than a panic.
+					return icon.Must("arrow-up")
+				case SubmitSuccess:
+					return icon.Must("check")
+				case SubmitError:
+					return icon.Must("x")
+				default:
+					panic("button: unknown SubmitState")
+				}
+			}).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 		})
 		ui.Text(label).Style(s.SingleLine(true))
 	})

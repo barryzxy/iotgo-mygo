@@ -22,6 +22,7 @@ func TestButtonGroup(t *testing.T) {
 		t.Errorf("selected %d, cues %v", selected, sound.Recent())
 	}
 	panics(t, "ButtonGroup items", func() { ui.Render(func() { ButtonGroup(nil, new(int)) }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestToggleButton(t *testing.T) {
@@ -43,6 +44,7 @@ func TestToggleButton(t *testing.T) {
 		t.Errorf("off %v", on)
 	}
 	panics(t, "Toggle state", func() { ui.Render(func() { Toggle("Bold", nil) }, 10, 10, 1) })
+	quiet(t, tt)
 }
 
 func TestLoadingButton(t *testing.T) {
@@ -78,6 +80,7 @@ func TestLoadingButton(t *testing.T) {
 	if clicks != 1 || !appended(taps, sound.Tap) || !tt.FrameRequested() {
 		t.Error("busy button clicked or spinner stopped")
 	}
+	quiet(t, tt)
 }
 
 func TestConfirmButton(t *testing.T) {
@@ -104,6 +107,7 @@ func TestConfirmButton(t *testing.T) {
 	if !tt.HasText("Delete") || !appended(deletes, sound.Delete) {
 		t.Error("armed button did not time out")
 	}
+	quiet(t, tt)
 }
 
 func TestHoldButton(t *testing.T) {
@@ -125,6 +129,7 @@ func TestHoldButton(t *testing.T) {
 	if !appended(successes, sound.Success, sound.Success) {
 		t.Error("second hold did not complete")
 	}
+	quiet(t, tt)
 }
 
 func TestHoldButtonReducedMotion(t *testing.T) {
@@ -144,6 +149,7 @@ func TestHoldButtonReducedMotion(t *testing.T) {
 	if !appended(successes, sound.Success) {
 		t.Error("hold did not complete at its duration")
 	}
+	quiet(t, tt)
 }
 
 func TestCopyButton(t *testing.T) {
@@ -156,6 +162,7 @@ func TestCopyButton(t *testing.T) {
 		t.Errorf("clipboard %q, cues %v", tt.Clipboard(), sound.Recent())
 	}
 	tt.Advance(2 * time.Second)
+	quiet(t, tt)
 }
 
 func TestShareButton(t *testing.T) {
@@ -177,4 +184,5 @@ func TestShareButton(t *testing.T) {
 		t.Errorf("selected %d, cues %v", selected, sound.Recent())
 	}
 	panics(t, "ShareButton targets", func() { ui.Render(func() { ShareButton("Share", nil, new(int)) }, 10, 10, 1) })
+	quiet(t, tt)
 }

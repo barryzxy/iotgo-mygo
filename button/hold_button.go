@@ -40,26 +40,32 @@ func HoldButton(label string, o HoldButtonOptions) ui.Element {
 		return float32(elapsed) / float32(o.Duration)
 	}, ui.Animation{Duration: o.Duration, Ease: ui.Linear})
 
-	ui.Effect(func() {
+	// The hold is timed by a Watch: firing writes a signal, which belongs to
+	// an apply rather than to an Effect, and the moment it is due says whether
+	// to wait for a frame or hand it to a timer.
+	ui.Watch(func() time.Time {
 		if !pressed.Get() || fired.Get() {
+			return time.Time{}
+		}
+		return started.Get().Add(o.Duration)
+	}, func(due, _ time.Time) {
+		if due.IsZero() {
 			return
 		}
-		wait := o.Duration - c.Now().Sub(started.Get())
+		fire := func() {
+			if !pressed.Peek() || fired.Peek() {
+				return
+			}
+			fired.Set(true)
+			sound.Play(sound.Success)
+			kit.Log("HoldButton", "completed")
+		}
+		wait := due.Sub(c.Now())
 		if wait <= 0 {
-			if !fired.Get() {
-				fired.Set(true)
-				sound.Play(sound.Success)
-				kit.Log("HoldButton", "completed")
-			}
+			fire()
 			return
 		}
-		cancel := c.After(wait, func() {
-			if pressed.Get() && !fired.Get() {
-				fired.Set(true)
-				sound.Play(sound.Success)
-				kit.Log("HoldButton", "completed")
-			}
-		})
+		cancel := c.After(wait, fire)
 		ui.OnCleanup(cancel)
 	})
 

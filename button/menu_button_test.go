@@ -33,4 +33,5 @@ func TestMenuButton(t *testing.T) {
 	panics(t, "no build", func() {
 		ui.Render(func() { MenuButton("Sort", nil) }, 300, 200, 1)
 	})
+	quiet(t, tt)
 }

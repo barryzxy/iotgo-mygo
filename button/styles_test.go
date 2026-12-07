@@ -87,4 +87,5 @@ func TestFab(t *testing.T) {
 	if clicks != 1 || !appended(pops, sound.Pop) {
 		t.Errorf("clicks %d, cues %v", clicks, sound.Recent())
 	}
+	quiet(t, tt)
 }

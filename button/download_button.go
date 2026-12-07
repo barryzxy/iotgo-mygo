@@ -21,16 +21,14 @@ func progressButton(label string, progress any) ui.Element {
 		return p
 	}
 	t := ui.Current().Theme()
-	done := ui.NewSignal(false)
 	shown := ui.AnimateTo(func() float32 { return float32(validateProgress()) }, ui.Snappy)
 
-	ui.Effect(func() {
-		p := validateProgress()
-		if p < 1 || done.Get() {
-			return
+	// Crossing full is heard once, which is what an edge is for: the watch
+	// says the value it moved from, so no flag has to be kept.
+	ui.Watch(func() bool { return validateProgress() >= 1 }, func(at, was bool) {
+		if at && !was {
+			sound.Play(sound.Success)
 		}
-		done.Set(true)
-		sound.Play(sound.Success)
 	})
 
 	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface), s.Overflow(s.Clip))

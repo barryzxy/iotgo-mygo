@@ -74,6 +74,7 @@ func TestSortButton(t *testing.T) {
 	panics(t, "SortButton direction", func() {
 		ui.Render(func() { d := SortDirection(9); SortButton("Sort", &d) }, 10, 10, 1)
 	})
+	quiet(t, tt)
 }
 
 func TestRefreshButton(t *testing.T) {
@@ -98,6 +99,7 @@ func TestRefreshButton(t *testing.T) {
 	if tt.FrameRequested() {
 		t.Error("refresh loop did not stop")
 	}
+	quiet(t, tt)
 }
 
 func TestShortcutButton(t *testing.T) {
@@ -115,6 +117,7 @@ func TestShortcutButton(t *testing.T) {
 	panics(t, "ShortcutButton keys", func() {
 		ui.Render(func() { ShortcutButton("Command", "", ShortcutButtonOptions{}) }, 10, 10, 1)
 	})
+	quiet(t, tt)
 }
 
 func TestShortcutButtonDisabledAncestor(t *testing.T) {
@@ -164,6 +167,7 @@ func TestSlideConfirmCatchSpring(t *testing.T) {
 	if !appended(cues, sound.Success) {
 		t.Error("caught drag did not confirm")
 	}
+	quiet(t, tt)
 }
 
 func TestShortcutButtonNested(t *testing.T) {
@@ -178,6 +182,7 @@ func TestShortcutButtonNested(t *testing.T) {
 	if !appended(before, sound.Tap) {
 		t.Errorf("cues %v", sound.Recent())
 	}
+	quiet(t, tt)
 }
 
 func TestShortcutButtonDisabled(t *testing.T) {
@@ -189,6 +194,7 @@ func TestShortcutButtonDisabled(t *testing.T) {
 	if !appended(before) {
 		t.Errorf("cues %v", sound.Recent())
 	}
+	quiet(t, tt)
 }
 
 func TestShortcutButtonBareKey(t *testing.T) {
@@ -214,6 +220,7 @@ func TestShortcutButtonBareKey(t *testing.T) {
 	if !appended(before, sound.Tap) {
 		t.Errorf("the key did not fire: cues %v", sound.Recent())
 	}
+	quiet(t, tt)
 }
 
 func TestSlideConfirm(t *testing.T) {

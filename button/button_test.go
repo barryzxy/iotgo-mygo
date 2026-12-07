@@ -79,6 +79,7 @@ func TestButtonShapes(t *testing.T) {
 	panics(t, "unknown icon", func() {
 		ui.Render(func() { Button("Go", ButtonOptions{Icon: "not-a-glyph"}) }, 200, 100, 1)
 	})
+	quiet(t, tt)
 }
 
 // TestButtonBusySwallows checks the spinner eats clicks and stops.
@@ -109,6 +110,7 @@ func TestButtonBusySwallows(t *testing.T) {
 	if clicks != 1 {
 		t.Errorf("idle clicks %d", clicks)
 	}
+	quiet(t, tt)
 }
 
 // TestIconButtonFlatHovers proves the flat state draws hover itself.
@@ -147,6 +149,7 @@ func TestIconButtonFlatHovers(t *testing.T) {
 	if !nigh(tt.Image().RGBAAt(x, y), idle) {
 		t.Error("flat stayed warm after leaving")
 	}
+	quiet(t, tt)
 }
 
 // TestIconButtonActive tints the chosen square.
@@ -164,6 +167,7 @@ func TestIconButtonActive(t *testing.T) {
 	if tt.Image().RGBAAt(x, y) == rest {
 		t.Error("active changed nothing")
 	}
+	quiet(t, tt)
 }
 
 // TestButtonKeysKeepsTheBareKeyOnTheFace checks a key without modifiers rides the
@@ -210,6 +214,7 @@ func TestButtonKeysKeepsTheBareKeyOnTheFace(t *testing.T) {
 	if info.Description != "Save (F1)" {
 		t.Errorf("the button describes itself as %q, which does not carry the key", info.Description)
 	}
+	quiet(t, tt)
 }
 
 // TestButtonKeysMoveAChordOffTheFace: 组合键撑不进按钮的脸，未揭示时框内没有它，
@@ -232,6 +237,7 @@ func TestButtonKeysMoveAChordOffTheFace(t *testing.T) {
 	if caps.Y < btn.Y+btn.H {
 		t.Errorf("the float landed at %v, on top of the button at %v", caps, btn)
 	}
+	quiet(t, tt)
 }
 
 // TestBusyButtonDropsItsKeycap keeps the spinner alone on the face: the keycap
@@ -251,6 +257,7 @@ func TestBusyButtonDropsItsKeycap(t *testing.T) {
 	if _, ok := tt.Find("F1"); ok {
 		t.Fatal("the spinner and the keycap both claim the face")
 	}
+	quiet(t, tt)
 }
 
 // TestIconButtonKeysKeepTheSquare is the icon button half of the split:
@@ -293,4 +300,6 @@ func TestIconButtonKeysKeepTheSquare(t *testing.T) {
 	if caps.Y < square.Y+square.H {
 		t.Errorf("the float landed at %v, on top of the square at %v", caps, square)
 	}
+	quiet(t, plainTT)
+	quiet(t, tt)
 }
