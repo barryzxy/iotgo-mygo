@@ -53,7 +53,7 @@ func Stepper(label string, value *float64, lo, hi, step float64, o StepperOption
 			kit.Log("Stepper", "changed", "value", v)
 		}
 	}
-	button := func(name, glyph string, off bool, fn func()) ui.Element {
+	button := func(name, glyph string, off func() bool, fn func()) ui.Element {
 		b := ui.ButtonBase().Label(fmt.Sprintf(name, label)).Disabled(off).Style(s.Width(t.Space(7)), s.Height(t.Space(7)), s.Radius(t.Radius-t.Space(0.5)))
 		bHot := wireHover(b)
 		b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
@@ -66,10 +66,11 @@ func Stepper(label string, value *float64, lo, hi, step float64, o StepperOption
 		return b
 	}
 	return root.Children(func() {
-		button(o.Decrease, "minus", state.Get() <= lo, func() { set(state.Get() - step) }).Key("minus")
+		// 触顶触底要跟着读数变，所以 Disabled 收的是取值函数，不是建件时的一次判断。
+		button(o.Decrease, "minus", func() bool { return state.Get() <= lo }, func() { set(state.Get() - step) }).Key("minus")
 		kit.Numeric(func() string { return fmt.Sprintf(o.Format, state.Get()) }).ContentTransition(ui.ContentTransition{Numeric: true}).
 			Style(s.MinWidth(t.Space(10)), s.TextAlign(s.Center), s.FontWeight(s.Bold), ui.Animate(&ui.Transition{Animation: quick}))
-		button(o.Increase, "plus", state.Get() >= hi, func() { set(state.Get() + step) }).Key("plus")
+		button(o.Increase, "plus", func() bool { return state.Get() >= hi }, func() { set(state.Get() + step) }).Key("plus")
 		root.OnShortcut(0, ui.KeyDown, func() { set(state.Get() - step) })
 		root.OnShortcut(0, ui.KeyUp, func() { set(state.Get() + step) })
 	})

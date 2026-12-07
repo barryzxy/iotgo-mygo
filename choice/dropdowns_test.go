@@ -30,6 +30,7 @@ func TestDropdown(t *testing.T) {
 	if plan != "Pro" || changes != 2 {
 		t.Errorf("keys chose %q, changes %d", plan, changes)
 	}
+	quiet(t, tt)
 }
 
 func TestMultiDropdown(t *testing.T) {
@@ -51,6 +52,7 @@ func TestMultiDropdown(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle, sound.Toggle)
 	settles(t, tt, "MultiDropdown count")
+	quiet(t, tt)
 }
 
 func TestPopupFollowsTriggerWidth(t *testing.T) {
@@ -87,6 +89,8 @@ func TestPopupFollowsTriggerWidth(t *testing.T) {
 	if r := find(t, tt2, "Rust"); r.W < 430 {
 		t.Errorf("SearchDropdown row %v after widening to 450", r)
 	}
+	quiet(t, tt)
+	quiet(t, tt2)
 }
 
 func TestGroupedDropdown(t *testing.T) {
@@ -108,6 +112,7 @@ func TestGroupedDropdown(t *testing.T) {
 			GroupedDropdown("x", []DropdownGroup{{"A", []string{"P"}}, {"B", []string{"P"}}}, &city)
 		}, 50, 50, 1)
 	})
+	quiet(t, tt)
 }
 
 func TestSearchDropdown(t *testing.T) {
@@ -129,6 +134,7 @@ func TestSearchDropdown(t *testing.T) {
 	tt.Type("zz")
 	find(t, tt, "Nothing")
 	settles(t, tt, "SearchDropdown empty note")
+	quiet(t, tt)
 }
 
 func TestTreeDropdown(t *testing.T) {
@@ -148,6 +154,7 @@ func TestTreeDropdown(t *testing.T) {
 		t.Fatalf("item %q", item)
 	}
 	cues(t, before, sound.Tick, sound.Select, sound.Close)
+	quiet(t, tt)
 }
 
 func TestCascade(t *testing.T) {
@@ -170,6 +177,7 @@ func TestCascade(t *testing.T) {
 		bad := []string{"Mars"}
 		ui.Render(func() { Cascade("x", tree, &bad) }, 50, 50, 1)
 	})
+	quiet(t, tt)
 }
 
 func TestListbox(t *testing.T) {
@@ -186,6 +194,7 @@ func TestListbox(t *testing.T) {
 		t.Errorf("arrow up gave %q", fruit)
 	}
 	cues(t, before, sound.Select, sound.Select)
+	quiet(t, tt)
 }
 
 func TestTransfer(t *testing.T) {
@@ -215,4 +224,5 @@ func TestTransfer(t *testing.T) {
 		t.Errorf("left %v", left)
 	}
 	cues(t, before, sound.Drop, sound.Drop)
+	quiet(t, tt)
 }

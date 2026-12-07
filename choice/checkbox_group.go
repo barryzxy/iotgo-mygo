@@ -22,18 +22,18 @@ func CheckboxGroup(labels []string, selected *[]string, o CheckboxGroupOptions) 
 		o.AllLabel = "Select all"
 	}
 	t := ui.Current().Theme()
-	allSig := ui.NewSignal(ui.CheckOff)
-	ui.Effect(func() {
-		n := len(*selected)
-		switch {
-		case n == 0:
-			allSig.Set(ui.CheckOff)
-		case n == len(labels):
-			allSig.Set(ui.CheckOn)
-		default:
-			allSig.Set(ui.CheckMixed)
+	// selected 是普通指针，不跟动：派生读数在建件时算好，谁改它谁在 handler 里一并刷新。
+	allSig := ui.NewSignal(checkAll(labels, *selected))
+	members := make([]*ui.Signal[bool], len(labels))
+	for i, label := range labels {
+		members[i] = ui.NewSignal(slices.Contains(*selected, label))
+	}
+	sync := func() {
+		allSig.Set(checkAll(labels, *selected))
+		for i, member := range members {
+			member.Set(slices.Contains(*selected, labels[i]))
 		}
-	})
+	}
 	var root ui.Element
 	root = ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	return root.Children(func() {
@@ -43,24 +43,23 @@ func CheckboxGroup(labels []string, selected *[]string, o CheckboxGroupOptions) 
 			} else {
 				*selected = slices.Clone(labels)
 			}
+			sync()
 			root.SetChanged()
 			sound.Play(sound.Toggle)
 			kit.Log("CheckboxGroup", "all", "count", len(*selected))
 		})
 		ui.Column().Style(s.PaddingStart(t.Space(6)), s.Gap(t.Space(2))).Children(func() {
-			for _, label := range labels {
+			for i, label := range labels {
 				lbl := label
-				member := ui.NewSignal(slices.Contains(*selected, lbl))
-				ui.Effect(func() {
-					member.Set(slices.Contains(*selected, lbl))
-				})
+				member := members[i]
 				chk := ui.CheckboxBase(member).Label(lbl).Style(s.Gap(t.Space(2))).Key(lbl)
 				chk.Children(func() {
-					box(member.Get, func() bool { return false })
+					box(member.Get, nil)
 					ui.Text(lbl)
 				})
 				chk.OnChange(func() {
 					*selected = flip(*selected, lbl)
+					sync()
 					root.SetChanged()
 					sound.Play(sound.Toggle)
 					kit.Log("CheckboxGroup", "toggled", "count", len(*selected))
@@ -68,4 +67,16 @@ func CheckboxGroup(labels []string, selected *[]string, o CheckboxGroupOptions) 
 			}
 		})
 	})
+}
+
+// checkAll is the parent box state a selection implies.
+func checkAll(labels []string, selected []string) ui.CheckState {
+	switch len(selected) {
+	case 0:
+		return ui.CheckOff
+	case len(labels):
+		return ui.CheckOn
+	default:
+		return ui.CheckMixed
+	}
 }

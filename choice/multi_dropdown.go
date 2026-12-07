@@ -33,13 +33,10 @@ func MultiDropdown(label string, options []string, selected *[]string) ui.Elemen
 			count.Style(s.ScaleX(func() float32 { return k.Get() }), s.ScaleY(func() float32 { return k.Get() }), ui.LiveOpacity(func() float32 { return min(max(k.Get(), 0), 1) }))
 		})
 	})
-	width := ui.NewSignal(root.LayoutBounds().W)
-	kit.Settle(root, []float32{width.Get()}, func() []float32 {
-		width.Set(root.LayoutBounds().W)
-		return []float32{width.Get()}
-	})
+	// 弹层要跟住触发器的宽：Size 是元素自报的尺寸信号，量到就跟着变，不必再轮询。
+	size := root.Size()
 	ui.PopoverBase(root, open, func(p ui.Element) {
-		panel(p).Style(s.MinWidth(func() float32 { return width.Get() }), s.Width(func() float32 { return width.Get() }))
+		panel(p).Style(s.MinWidth(func() float32 { return size.Get().Width }), s.Width(func() float32 { return size.Get().Width }))
 		optionList(func() {
 			for _, option := range options {
 				opt := option
@@ -50,7 +47,7 @@ func MultiDropdown(label string, options []string, selected *[]string) ui.Elemen
 					return s.Palette.Surface.Alpha(unit(rowHot.Get()))
 				}, quick).Get))
 				row.Children(func() {
-					box(state.Get, func() bool { return false })
+					box(state.Get, nil)
 					ui.Text(opt).Style(s.SingleLine(true))
 				})
 				kit.Change(row, sound.Toggle, func() {

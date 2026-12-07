@@ -48,4 +48,5 @@ func TestOption(t *testing.T) {
 			Option("", "free", ptrString(&plan))
 		}, 100, 100, 1)
 	})
+	quiet(t, tt)
 }

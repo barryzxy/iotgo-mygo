@@ -118,22 +118,41 @@ func unit(on bool) float32 {
 }
 
 // box is a check box whose mark strokes in.
+//
+// A nil mixed is a box that never shows a dash.
 func box(on, mixed func() bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	idleEdge := t.Border.Mix(t.Text, 0.25)
 	b := ui.Box().Style(style.Width(t.Space(4)), style.Height(t.Space(4))).Style(style.Radius(t.Space(1)), style.NoShrink(true))
+	any := func() bool { return mixed != nil && mixed() }
 	b.Style(style.Dynamic(func() style.Attr {
 		fill, edge := style.Palette.Background, idleEdge
-		if on() || mixed() {
+		if on() || any() {
 			fill, edge = style.Palette.Accent, style.Palette.Accent
 		}
 		return style.Of(style.Background(fill), style.BorderWidth(1), style.BorderColor(edge))
 	}), style.Hover(style.BorderColor(style.Palette.Accent)), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
-	drawn := ui.AnimateTo(func() float32 { return unit(on() || mixed()) }, drawIn)
-	dash := ui.AnimateTo(func() float32 { return unit(mixed()) }, ui.Snappy)
+	drawn := ui.AnimateTo(func() float32 { return unit(on() || any()) }, drawIn)
+	// 只有真会混的盒子才值得为那道横线建动画：常量动画再也跑不到第二次。
+	var dash *ui.Animated
+	if mixed != nil {
+		dash = ui.AnimateTo(func() float32 { return unit(mixed()) }, ui.Snappy)
+	}
+	// Draw 不跟信号：effect 盯着动画值，动一格就重画一格。
+	ui.Effect(func() {
+		_ = drawn.Get()
+		if dash != nil {
+			_ = dash.Get()
+		}
+		b.Repaint()
+	})
 	return b.DrawOver(func(p *ui.Painter, r ui.Rect) {
-		mark(p, r, drawn.Get(), dash.Get(), t.Space(0.5), style.Palette.AccentText)
+		morph := float32(0)
+		if dash != nil {
+			morph = dash.Peek()
+		}
+		mark(p, r, drawn.Peek(), morph, t.Space(0.5), style.Palette.AccentText)
 	})
 }
 
@@ -184,8 +203,10 @@ func dot(on func() bool) ui.Element {
 		return style.Of(style.Background(fill), style.BorderWidth(1), style.BorderColor(edge))
 	}), style.Hover(style.BorderColor(style.Palette.Accent)), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
 	k := ui.AnimateTo(func() float32 { return unit(on()) }, ui.Bouncy)
+	// Draw 不跟信号：effect 盯着弹跳值，动一格就重画一格。
+	ui.Effect(func() { _ = k.Get(); d.Repaint() })
 	return d.DrawOver(func(p *ui.Painter, r ui.Rect) {
-		s := t.Space(1.5) * max(k.Get(), 0)
+		s := t.Space(1.5) * max(k.Peek(), 0)
 		p.Fill(ui.Rect{X: r.X + (r.W-s)/2, Y: r.Y + (r.H-s)/2, W: s, H: s}, style.Palette.AccentText, s/2)
 	})
 }

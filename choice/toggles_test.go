@@ -31,6 +31,7 @@ func TestIconToggles(t *testing.T) {
 	panics(t, "unknown icon", func() {
 		ui.Render(func() { IconToggle("x", "nope-nope", "star", &star) }, 50, 50, 1)
 	})
+	quiet(t, tt)
 }
 
 func TestDayToggles(t *testing.T) {
@@ -48,6 +49,7 @@ func TestDayToggles(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle, sound.Toggle)
 	settles(t, tt, "DayToggles fill")
+	quiet(t, tt)
 }
 
 func TestTriCheck(t *testing.T) {
@@ -67,6 +69,7 @@ func TestTriCheck(t *testing.T) {
 		t.Fatalf("on click gave %v, want off", s)
 	}
 	cues(t, before, sound.Toggle, sound.Toggle)
+	quiet(t, tt)
 }
 
 func TestLabeledSwitch(t *testing.T) {
@@ -81,4 +84,5 @@ func TestLabeledSwitch(t *testing.T) {
 	settles(t, tt, "LabeledSwitch knob")
 	find(t, tt, "On")
 	cues(t, before, sound.Toggle)
+	quiet(t, tt)
 }

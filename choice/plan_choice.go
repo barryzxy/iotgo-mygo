@@ -38,19 +38,23 @@ func PlanChoice(label string, plans []Plan, selected *string) ui.Element {
 			b := ui.RadioBase(sel, plan.Name).Label(plan.Name).Style(s.Direction(s.Vertical), s.Grow(1), s.Basis(0), s.MinWidth(t.Space(40)), s.Align(s.Stretch), s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad()), s.Radius(t.Radius+2)).Key(plan.Name)
 			bHot := wireHover(b)
 			on := func() bool { return sel.Get() == plan.Name }
-			b.Style(s.Dynamic(func() s.Attr {
-				edge, fill := s.Palette.Border, s.Palette.Background
+			// 颜色要跟着选中和悬停变：动画建一次，compute 里读信号，别在 Dynamic 现造。
+			fill := ui.AnimateColorTo(func() s.Color {
 				if on() {
-					edge, fill = s.Palette.Accent, s.Palette.Accent.Alpha(0.05)
-				} else if bHot.Get() {
-					edge = t.Border.Mix(t.Text, 0.25)
+					return s.Palette.Accent.Alpha(0.05)
 				}
-				return s.Of(
-					s.Background(ui.AnimateColorTo(func() s.Color { return fill }, ui.Snappy).Get),
-					s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return edge }, ui.Snappy).Get),
-					s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)}),
-				)
-			}), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
+				return s.Palette.Background
+			}, ui.Snappy)
+			edge := ui.AnimateColorTo(func() s.Color {
+				switch {
+				case on():
+					return s.Palette.Accent
+				case bHot.Get():
+					return t.Border.Mix(t.Text, 0.25)
+				}
+				return s.Palette.Border
+			}, ui.Snappy)
+			b.Style(s.Background(fill.Get), s.BorderWidth(1), s.BorderColor(edge.Get), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: kit.Shade(0.06)}), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
 			kit.Lift(b).Children(func() {
 				ui.Row().Style(s.Gap(t.Space(2))).Children(func() {
 					dot(on)

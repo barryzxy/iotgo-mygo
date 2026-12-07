@@ -23,6 +23,7 @@ func TestCheck(t *testing.T) {
 	cues(t, before, sound.Toggle)
 	settles(t, tt, "Check mark")
 	panics(t, "nil state", func() { ui.Render(func() { Check("x", nil) }, 50, 50, 1) })
+	quiet(t, tt)
 }
 
 func TestCheckCard(t *testing.T) {
@@ -36,6 +37,7 @@ func TestCheckCard(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle)
 	settles(t, tt, "CheckCard border")
+	quiet(t, tt)
 }
 
 func TestCheckGroup(t *testing.T) {
@@ -67,6 +69,7 @@ func TestCheckGroup(t *testing.T) {
 	panics(t, "duplicate labels", func() {
 		ui.Render(func() { CheckboxGroup([]string{"A", "A"}, &sel, CheckboxGroupOptions{}) }, 50, 50, 1)
 	})
+	quiet(t, tt)
 }
 
 func TestToggle(t *testing.T) {
@@ -79,6 +82,7 @@ func TestToggle(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle)
 	settles(t, tt, "Switch knob")
+	quiet(t, tt)
 }
 
 func TestToggleRow(t *testing.T) {
@@ -94,6 +98,7 @@ func TestToggleRow(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle)
 	settles(t, tt, "ToggleRow knob")
+	quiet(t, tt)
 }
 
 func TestOptions(t *testing.T) {
@@ -120,6 +125,7 @@ func TestOptions(t *testing.T) {
 	}
 	cues(t, before, sound.Select, sound.Select, sound.Select)
 	settles(t, tt, "Option dots")
+	quiet(t, tt)
 }
 
 func TestSegments(t *testing.T) {
@@ -142,6 +148,7 @@ func TestSegments(t *testing.T) {
 	}
 	cues(t, before, sound.Select, sound.Select)
 	settles(t, tt, "IconSegments thumb")
+	quiet(t, tt)
 }
 
 func TestChips(t *testing.T) {
@@ -168,6 +175,7 @@ func TestChips(t *testing.T) {
 	if !tt.HasText("1") {
 		t.Errorf("filter count missing: %q", tt.Texts())
 	}
+	quiet(t, tt)
 }
 
 func TestSegmentsLabelOverThumb(t *testing.T) {
@@ -186,4 +194,5 @@ func TestSegmentsLabelOverThumb(t *testing.T) {
 	if dark < 10 {
 		t.Errorf("the chosen label is hidden: %d text pixels", dark)
 	}
+	quiet(t, tt)
 }

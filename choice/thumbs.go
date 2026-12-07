@@ -31,6 +31,8 @@ func Thumbs(label string, value *int, o ThumbsOptions) ui.Element {
 	root := ui.Row().Style(s.Gap(t.Space(1)), s.AlignSelf(s.Start)).Label(label).FocusGroup(ui.Horizontal)
 	runs := ui.NewSignal(uint64(0))
 	bounceAnim := ui.Keyframes(bounce)
+	// *value 是普通指针，不跟动：投票同时写进内部信号，颜色才有的可跟。
+	choice := ui.NewSignal(*value)
 	return root.Children(func() {
 		for _, vote := range []int{1, -1} {
 			v := vote
@@ -38,26 +40,35 @@ func Thumbs(label string, value *int, o ThumbsOptions) ui.Element {
 			if v < 0 {
 				name, glyph, tint = o.Down, "thumbs-down", s.Palette.Danger
 			}
-			on := *value == v
+			on := func() bool { return choice.Get() == v }
 			b := ui.ButtonBase().Label(name).Checked(on).Style(s.Width(t.Space(8)), s.Height(t.Space(8)), s.Radius(t.Radius)).Key(v)
 			bHot := wireHover(b)
-			b.Style(s.Dynamic(func() s.Attr {
-				bg, fg := s.Color{}, s.Palette.TextMuted
-				if on {
-					bg, fg = tint.Alpha(0.14), tint
-				} else if bHot.Get() {
-					bg, fg = s.Palette.SurfaceHover, s.Palette.Text
+			// 颜色建在体外一次，compute 里读信号，而不是每次重建现造一个跟不动的动画。
+			bg := ui.AnimateColorTo(func() s.Color {
+				switch {
+				case on():
+					return tint.Alpha(0.14)
+				case bHot.Get():
+					return s.Palette.SurfaceHover
 				}
-				return s.Of(
-					s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get),
-					s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, quick).Get),
-				)
-			}), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))
+				return s.Color{}
+			}, quick)
+			fg := ui.AnimateColorTo(func() s.Color {
+				switch {
+				case on():
+					return tint
+				case bHot.Get():
+					return s.Palette.Text
+				}
+				return s.Palette.TextMuted
+			}, quick)
+			b.Style(s.Background(bg.Get), s.TextColor(fg.Get), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))
 			b.Children(func() {
 				i := ui.Icon(icon.Must(glyph)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
-				if on && runs.Get() > 0 {
+				// 弹一下只在点过之后：条件交给 Show，它跟着 runs 变，建件时读一次不算数。
+				ui.Show(func() bool { return on() && runs.Get() > 0 }, func() {
 					i.Style(s.ScaleX(func() float32 { return bounceAnim.Get() }), s.ScaleY(func() float32 { return bounceAnim.Get() }))
-				}
+				})
 			})
 			kit.Click(b, sound.Select, func() {
 				wasOn := *value == v
@@ -68,6 +79,7 @@ func Thumbs(label string, value *int, o ThumbsOptions) ui.Element {
 					runs.Set(runs.Get() + 1)
 					bounceAnim.Play(bounce)
 				}
+				choice.Set(*value)
 				root.SetChanged()
 				kit.Log("Thumbs", "voted", "value", *value)
 			})

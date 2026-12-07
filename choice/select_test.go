@@ -31,6 +31,7 @@ func TestSelectValue(t *testing.T) {
 		t.Fatalf("picked %+v seen %+v", picked, seen)
 	}
 	cues(t, before, sound.Open, sound.Select, sound.Close)
+	quiet(t, tt)
 }
 
 func TestSelectSearchValues(t *testing.T) {
@@ -51,6 +52,7 @@ func TestSelectSearchValues(t *testing.T) {
 	if tt.HasText("10 px") {
 		t.Errorf("the filter left unmatches in: %q", tt.Texts())
 	}
+	quiet(t, tt)
 }
 
 // 不传那两句时用内置值：过滤框没有名字就读不出无障碍名，空结果没有文字就只剩
@@ -70,6 +72,7 @@ func TestSelectSearchDefaultWords(t *testing.T) {
 	if !tt.HasText("No results") {
 		t.Errorf("nothing matched yet the panel says nothing about it: %q", tt.Texts())
 	}
+	quiet(t, tt)
 }
 
 // 钉死的宽度必须真钉死：MyGo 取较大的 min-width，门面那条 35 格的下限会把

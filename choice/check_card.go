@@ -31,7 +31,7 @@ func CheckCard(title, body string, checked *bool) ui.Element {
 				kit.Muted(body)
 			}
 		})
-		box(state.Get, func() bool { return false })
+		box(state.Get, nil)
 	})
 	kit.Change(root, sound.Toggle, func() {
 		kit.Log("CheckCard", "toggled", "on", state.Get())

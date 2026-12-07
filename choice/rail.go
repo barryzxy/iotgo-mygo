@@ -10,8 +10,8 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// rail draws slider track, fill and knob at frac.
-func rail(s ui.Element, frac float32, vertical bool, extra func(knob ui.Element)) ui.Element {
+// rail draws slider track, fill and knob following frac.
+func rail(s ui.Element, frac func() float32, vertical bool, extra func(knob ui.Element)) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	kw, kh, h, side := t.Space(5), t.Space(4), t.Space(1.5), t.Space(5)
@@ -29,6 +29,8 @@ func rail(s ui.Element, frac float32, vertical bool, extra func(knob ui.Element)
 		return 1
 	}, ui.Snappy)
 	rtl := c.Direction() == ui.RightToLeft
+	// 填充与旋钮的位次都跟着 frac：长度写成绑定，拖动才跟手，而不是建件那刻定死。
+	pct := func() style.Length { return style.Percent(frac() * 100) }
 	return s.Children(func() {
 		ui.Box().PassThrough(true).Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
 			// TODO(mygo 1.0): .Radius(h / 2) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -49,11 +51,11 @@ func rail(s ui.Element, frac float32, vertical bool, extra func(knob ui.Element)
 				// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Bottom is an attribute now: put s.Bottom(…) in the element's Style, given a signal or a function of the state
-				fill.Style(style.Bottom(0)).Style(style.Left(x)).Style(style.Width(h)).Style(style.Height(style.Percent(frac * 100)))
+				fill.Style(style.Bottom(0)).Style(style.Left(x)).Style(style.Width(h)).Style(style.Height(pct))
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 				// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .BottomPercent is an attribute now: put s.BottomPercent(…) in the element's Style, given a signal or a function of the state
-				knob.Style(style.Bottom(style.Percent(frac * 100))).Style(style.Left((side - kw) / 2)).Style(style.Translate(0, kh/2))
+				knob.Style(style.Bottom(pct)).Style(style.Left((side - kw) / 2)).Style(style.Translate(0, kh/2))
 			} else {
 				y := (side - h) / 2
 				// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
@@ -65,16 +67,17 @@ func rail(s ui.Element, frac float32, vertical bool, extra func(knob ui.Element)
 				// TODO(mygo 1.0): .Height is an attribute now: put s.Height(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .Start is an attribute now: put s.Start(…) in the element's Style, given a signal or a function of the state
-				fill.Style(style.InsetStart(0)).Style(style.Top(y)).Style(style.Height(h)).Style(style.Width(style.Percent(frac * 100)))
+				fill.Style(style.InsetStart(0)).Style(style.Top(y)).Style(style.Height(h)).Style(style.Width(pct))
 				dx := -kw / 2
 				if rtl {
 					dx = kw / 2
 				}
 				// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): .StartPercent is an attribute now: put s.StartPercent(…) in the element's Style, given a signal or a function of the state
-				knob.Style(style.InsetStart(style.Percent(frac * 100))).Style(style.Top((side - kh) / 2)).Style(style.Translate(dx, 0))
+				knob.Style(style.InsetStart(pct)).Style(style.Top((side - kh) / 2)).Style(style.Translate(dx, 0))
 			}
-			knob.Style(style.Pose(style.Transform{Scale: knobScale.Get()}), ui.Animate(&ui.Transition{Pose: true, Animation: ui.Snappy}))
+			// 缩放本身就是动画值：LivePose 跟着它画，既不建绑定，也不再叠一层过渡。
+			knob.Style(ui.LivePose(ui.AnimatedPose{Scale: knobScale}))
 			if extra != nil {
 				knob.Children(func() { extra(knob) })
 			}

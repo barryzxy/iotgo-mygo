@@ -25,4 +25,5 @@ func TestRatingDelegatesToStarRating(t *testing.T) {
 		t.Fatalf("click on the fourth star gave %d", v)
 	}
 	settles(t, tt, "Rating bounce")
+	quiet(t, tt)
 }

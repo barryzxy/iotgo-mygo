@@ -72,7 +72,7 @@ func listedSelect[T comparable](label string, o SelectOptions[T], text func(T) s
 	root := trigger(sel.Trigger.Label(label), open, o.Width, func() { ui.Text(shown).Style(s.SingleLine(true)) })
 	// 框里写着什么就该念什么，而 MyGo 把选中项的原值当作 accValue 念给读
 	// 屏（整数 0），所以这里换成给人看的文案。
-	root.Value(shown())
+	root.Value(shown)
 	sel.Popup(func(p ui.Element) {
 		panel(p)
 		optionList(func() {
@@ -101,14 +101,11 @@ func typedSelect[T comparable](label string, o SelectOptions[T], text func(T) st
 		}
 	})
 	shown := func() string { return text(state.Get()) }
-	root.Role(ui.RolePopUpButton).Expanded(open).Value(shown())
+	root.Role(ui.RolePopUpButton).Expanded(open).Value(shown)
 	trigger(root, open, o.Width, func() { ui.Text(shown).Style(s.SingleLine(true)) })
-	width := ui.NewSignal(root.LayoutBounds().W)
-	kit.Settle(root, []float32{width.Get()}, func() []float32 {
-		width.Set(root.LayoutBounds().W)
-		return []float32{width.Get()}
-	})
-	w := func() float32 { return width.Get() }
+	// 弹层跟住触发器的宽：Size 自报尺寸，量到就变，不再轮询回写。
+	size := root.Size()
+	w := func() float32 { return size.Get().Width }
 	placeholder, empty := cmp.Or(o.Placeholder, "Search"), cmp.Or(o.Empty, "No results")
 	choose := func(pick T) {
 		open.Set(false)
@@ -118,7 +115,9 @@ func typedSelect[T comparable](label string, o SelectOptions[T], text func(T) st
 		}
 	}
 	match := func() []T {
-		q := strings.ToLower(strings.TrimSpace(query.Get()))
+		// 调用它的人要么在 handler 里，要么在 DynamicOn 重建的体内，都要的是「此刻的
+		// 输入框」，不是订阅：Peek 正合适。
+		q := strings.ToLower(strings.TrimSpace(query.Peek()))
 		var matches []T
 		for _, option := range o.Items {
 			if strings.Contains(strings.ToLower(text(option)), q) {
@@ -128,7 +127,7 @@ func typedSelect[T comparable](label string, o SelectOptions[T], text func(T) st
 		return matches
 	}
 	ui.PopoverBase(root, open, func(p ui.Element) {
-		panel(p).Style(s.MinWidth(w()), s.Gap(t.Space(1)))
+		panel(p).Style(s.MinWidth(w), s.Gap(t.Space(1)))
 		filter := ui.TextInputBase(query)
 		filter.OnSubmit(func() {
 			if m := match(); len(m) > 0 {

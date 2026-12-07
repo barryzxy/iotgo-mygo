@@ -58,7 +58,8 @@ func LabeledSwitch(label string, on *bool, o LabeledSwitchOptions) ui.Element {
 
 			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			knob.Style(s.Translate(ui.AnimateTo(func() float32 { return (w - h) * unit(shown()) }, ui.Snappy).Get(), 0))
+			dx := ui.AnimateTo(func() float32 { return (w - h) * unit(shown()) }, ui.Snappy)
+			knob.Style(s.X(dx.Get))
 		})
 		ui.Text(label)
 	})

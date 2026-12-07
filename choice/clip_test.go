@@ -29,7 +29,8 @@ func framed(v func()) func() {
 }
 
 func TestSizeChoiceStrikeStaysInside(t *testing.T) {
-	tt := ui.NewTester(framed(func() { SizeChoice("Size", []string{"L"}, []string{"L"}, new(string)) }), 200, 140)
+	// 留一个可选的码：整组全禁用时没有可聚焦的成员，RadioGroup 的漫游 effect 便再也读不到信号。
+	tt := ui.NewTester(framed(func() { SizeChoice("Size", []string{"M", "L"}, []string{"L"}, new(string)) }), 200, 140)
 	r, bg := find(t, tt, "frame"), ui.LightTheme().Background
 	if n := ring(tt, r, bg); n != 0 {
 		t.Errorf("strike paints %d pixels outside the box", n)
@@ -37,4 +38,5 @@ func TestSizeChoiceStrikeStaysInside(t *testing.T) {
 	if p := tt.Image().RGBAAt(int(r.X+r.W)-1, int(r.Y)); p.R != bg.R || p.G != bg.G || p.B != bg.B {
 		t.Errorf("strike paints the rounded corner: %v", p)
 	}
+	quiet(t, tt)
 }

@@ -31,7 +31,7 @@ func ValueSlider(label string, value *float64, lo, hi float64, o ValueSliderOpti
 	s.OnFocus(focused.Set)
 	show := func() bool { return hot.Get() || pressed.Get() || focused.Get() }
 	text := func() string { return fmt.Sprintf(o.Format, state.Get()) }
-	rail(s, fraction(state.Get(), lo, hi), false, func(ui.Element) {
+	rail(s, func() float32 { return fraction(state.Get(), lo, hi) }, false, func(ui.Element) {
 		bubble := ui.Text(text).PassThrough(true).Style(style.SingleLine(true), style.Attach(style.AnchorTop, style.AnchorBottom), style.Top(-t.Space(1.5)), style.Padding(t.Space(0.5), t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.Text), style.TextColor(style.Palette.Background), style.FontSize(t.Rem(0.85)))
 		k := ui.AnimateTo(func() float32 { return unit(show()) }, ui.Snappy)
 		bubble.Style(style.ScaleX(func() float32 { return max(k.Get(), 0) }), style.ScaleY(func() float32 { return max(k.Get(), 0) }), ui.LiveOpacity(func() float32 { return min(max(k.Get(), 0), 1) }))

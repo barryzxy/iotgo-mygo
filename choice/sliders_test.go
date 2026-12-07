@@ -44,6 +44,7 @@ func TestValueSliderTicksOnRelease(t *testing.T) {
 	tt.Key(0, ui.KeyLeft)
 	cues(t, before, sound.Tick, sound.Tick)
 	settles(t, tt, "ValueSlider bubble")
+	quiet(t, tt)
 }
 
 func TestSliderArgs(t *testing.T) {
@@ -91,6 +92,7 @@ func TestVerticalSlider(t *testing.T) {
 	}
 	cues(t, before, sound.Tick)
 	settles(t, tt, "VerticalSlider knob")
+	quiet(t, tt)
 }
 
 func TestTickSlider(t *testing.T) {
@@ -123,6 +125,7 @@ func TestTickSlider(t *testing.T) {
 	panics(t, "uneven step", func() {
 		ui.Render(func() { StepSlider("x", &v, 0, 1, 0.3, StepSliderOptions{}) }, 100, 100, 1)
 	})
+	quiet(t, tt)
 }
 
 func TestRangeSlider(t *testing.T) {
@@ -149,6 +152,7 @@ func TestRangeSlider(t *testing.T) {
 		h := 10.0
 		ui.Render(func() { RangeSlider("x", &high, &h, 0, 100, 1, RangeSliderOptions{}) }, 100, 100, 1)
 	})
+	quiet(t, tt)
 }
 
 func heightWith(th *ui.Theme) float32 {
@@ -180,6 +184,7 @@ func TestRangeSliderKnobsMeet(t *testing.T) {
 	if low != 30 || high != 90 {
 		t.Errorf("low %v high %v, want 30 and 90", low, high)
 	}
+	quiet(t, tt)
 }
 
 func TestRangeSliderFineStep(t *testing.T) {
@@ -193,6 +198,7 @@ func TestRangeSliderFineStep(t *testing.T) {
 	if low != 10000.0002 {
 		t.Errorf("low %v, want 10000.0002", low)
 	}
+	quiet(t, tt)
 }
 
 func TestRangeSliderNeverCrosses(t *testing.T) {

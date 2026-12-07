@@ -32,10 +32,8 @@ func ChoiceMatrix(rows, columns []string, selected *[]int) ui.Element {
 		})
 		for r, name := range rows {
 			r, name := r, name
+			// selected 是普通指针：行信号在建件那刻按它取值，改它的是下面的 handler。
 			rowSel := ui.NewSignal((*selected)[r])
-			ui.Effect(func() {
-				rowSel.Set((*selected)[r])
-			})
 			ui.Row().Style(s.Padding(t.Space(1), 0)).Children(func() {
 				ui.Text(name).Style(s.Grow(1))
 				ui.RadioGroup(func() {

@@ -48,7 +48,8 @@ func Wheel(label string, items []string, selected *int) ui.Element {
 	root.Range(0, float64(n-1), float64(*selected)).Step(1)
 	return root.Children(func() {
 		ui.Box().Style(s.Position(s.Absolute), s.Top(row*2), s.Left(t.Space(1)), s.Right(t.Space(1)), s.Height(row), s.Radius(t.Radius), s.Background(s.Palette.Surface))
-		shown := ui.NewSignal(off.Get())
+		// shown 只是拖拽的起点：给个初值就行，往后的跟随交给 Draggable。
+		shown := ui.NewSignal(off.Peek())
 		col := ui.Column().Style(s.Position(s.Absolute), s.Top(row*2), s.Left(0), s.Right(0), s.Cursor(s.CursorGrab))
 		col.Draggable(off, ui.DraggableOptions{
 			Axis:      s.Vertical,
@@ -80,8 +81,9 @@ func Wheel(label string, items []string, selected *int) ui.Element {
 		})
 		col.Children(func() {
 			for i, item := range items {
-				d := float32(math.Abs(float64(float32(i)*row+shownY()))) / row
-				ui.Text(item).Style(s.SingleLine(true), s.Height(row), s.TextAlign(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Opacity(func() float32 { return max(0.25, 1-0.3*d) }), s.ScaleX(func() float32 { return max(0.8, 1-0.06*d) }), s.ScaleY(func() float32 { return max(0.8, 1-0.06*d) })).Key(i)
+				// 远近算的是「这一刻离中线多远」：写成绑定，行才跟着滚，而不是建件时定死。
+				d := func() float32 { return float32(math.Abs(float64(float32(i)*row+shownY()))) / row }
+				ui.Text(item).Style(s.SingleLine(true), s.Height(row), s.TextAlign(s.Center), s.Padding(t.Space(2), t.Space(3)), s.Opacity(func() float32 { return max(0.25, 1-0.3*d()) }), s.ScaleX(func() float32 { return max(0.8, 1-0.06*d()) }), s.ScaleY(func() float32 { return max(0.8, 1-0.06*d()) })).Key(i)
 			}
 		})
 	})

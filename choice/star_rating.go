@@ -79,9 +79,11 @@ func StarRating(label string, value *int, o StarRatingOptions) ui.Element {
 			ui.Show(func() bool { return idx == *value-1 && runs.Get() > 0 }, func() {
 				star.Style(s.ScaleX(func() float32 { return bounceAnim.Get() }), s.ScaleY(func() float32 { return bounceAnim.Get() }), ui.Animate(&ui.Transition{Pose: true, Animation: ui.Snappy}))
 			})
+			// Draw 不跟信号：effect 盯着悬停位，指针一动就重画这颗星。
+			ui.Effect(func() { _ = hover.Get(); star.Repaint() })
 			star.Draw(func(p *ui.Painter, r ui.Rect) {
 				filled, col := idx < *value, s.Palette.Warning
-				if h := hover.Get(); h >= 0 {
+				if h := hover.Peek(); h >= 0 {
 					filled, col = idx <= h, s.Palette.Warning.Alpha(0.6)
 				}
 				if filled {

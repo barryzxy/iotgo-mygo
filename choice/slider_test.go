@@ -24,4 +24,5 @@ func TestSliderDelegatesToValueSlider(t *testing.T) {
 	}
 	releaseAt(tt, r.X+r.W*0.8, y)
 	settles(t, tt, "Slider bubble")
+	quiet(t, tt)
 }

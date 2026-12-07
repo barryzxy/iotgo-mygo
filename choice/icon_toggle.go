@@ -32,14 +32,17 @@ func iconToggle(component, label, off, on string, value *bool, lift float32) ui.
 	}, ui.Bouncy)
 	idx := ui.AnimateTo(func() float32 { return unit(state.Get()) }, ui.Snappy)
 	kit.Press(b).Children(func() {
-		i := int(idx.Get())
-		if i > 1 {
-			i = 1
-		}
-		if i < 0 {
-			i = 0
-		}
-		ui.Icon(glyphs[i]).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx), s.Y(func() float32 { return y.Get() }), ui.Animate(&ui.Transition{Pose: true, Animation: ui.Bouncy}))
+		// 图标跟着插值走：交换发生在动画落定那刻，和旧写法一样。读法交给 Icon，它才跟动。
+		ui.Icon(func() *ui.SVG {
+			i := int(idx.Get())
+			if i > 1 {
+				i = 1
+			}
+			if i < 0 {
+				i = 0
+			}
+			return glyphs[i]
+		}).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx), s.Y(func() float32 { return y.Get() }), ui.Animate(&ui.Transition{Pose: true, Animation: ui.Bouncy}))
 	})
 	kit.Change(b, sound.Toggle, func() {
 		kit.Log(component, "toggled", "on", state.Get())

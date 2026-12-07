@@ -31,7 +31,7 @@ func Knob(label string, value *float64, lo, hi float64, o KnobOptions) ui.Elemen
 	t := c.Theme()
 	size := t.Space(16)
 	state := ptrFloat64(value)
-	drag := ui.NewSignal(state.Get())
+	drag := ui.NewSignal(state.Peek())
 	root := ui.Box().Style(s.Width(size), s.Height(size)).Style(s.Align(s.Center), s.Justify(s.Center), s.Cursor(s.CursorResizeNS)).Focusable().Label(label).Role(ui.RoleSlider)
 	set := func(v float64) {
 		v = snap(min(hi, max(lo, v)), lo, o.Step)
@@ -84,12 +84,14 @@ func Knob(label string, value *float64, lo, hi float64, o KnobOptions) ui.Elemen
 	root.OnShortcut(0, ui.KeyDown, func() { set(state.Get() - o.Step) })
 	root.OnShortcut(0, ui.KeyHome, func() { set(lo) })
 	root.OnShortcut(0, ui.KeyEnd, func() { set(hi) })
-	root.Range(lo, reach(lo, hi, o.Step), state.Get()).Step(o.Step)
+	root.Range(lo, reach(lo, hi, o.Step), state).Step(o.Step)
 	frac := ui.AnimateTo(func() float32 { return fraction(state.Get(), lo, hi) }, ui.Snappy)
+	// Draw 不跟信号：effect 盯着弧的插值，动一格就重画一格。
+	ui.Effect(func() { _ = frac.Get(); root.Repaint() })
 	w := t.Space(1.5)
 	root.Draw(func(p *ui.Painter, r ui.Rect) {
 		cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/2-w
-		k := frac.Get()
+		k := frac.Peek()
 		p.Transform(ui.Rotation(135).Around(cx, cy), func() {
 			var track, fill ui.Path
 			p.StrokePath(track.Circle(cx, cy, rad).Trim(0, 0.75), w, s.Palette.Border)

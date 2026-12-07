@@ -28,15 +28,17 @@ func ToggleSet(label string, items []string, selected *[]string) ui.Element {
 			opt := item
 			state := ui.NewSignal(slices.Contains(*selected, opt))
 			b := ui.ToggleBase(state).Label(opt).Style(s.Padding(t.Space(1), t.Space(3)), s.Radius(t.Radius-t.Space(0.5))).Key(opt)
-			b.Style(s.Dynamic(func() s.Attr {
-				face := raised.Alpha(0)
+			// 抬起的那面跟着选中变色：动画建一次，compute 里读 state，别在 Dynamic 里现造。
+			b.Style(s.Background(ui.AnimateColorTo(func() s.Color {
 				if state.Get() {
-					return s.Of(
-						s.Background(raised),
-						s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 2, Spread: 0, Color: kit.Shade(0.12)}),
-					)
+					return raised
 				}
-				return s.Of(s.Background(ui.AnimateColorTo(func() s.Color { return face }, quick).Get))
+				return raised.Alpha(0)
+			}, quick).Get), s.Dynamic(func() s.Attr {
+				if state.Get() {
+					return s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 2, Spread: 0, Color: kit.Shade(0.12)})
+				}
+				return s.Shadow(s.BoxShadow{})
 			}), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))
 			kit.Press(b).Children(func() { ui.Text(opt).Style(s.SingleLine(true)) })
 			kit.Change(b, sound.Toggle, func() {

@@ -41,6 +41,7 @@ func TestKnob(t *testing.T) {
 	}
 	settles(t, tt, "Knob arc")
 	find(t, tt, "95")
+	quiet(t, tt)
 }
 
 func TestStarRating(t *testing.T) {
@@ -65,6 +66,7 @@ func TestStarRating(t *testing.T) {
 		t.Errorf("click on the set star gave %d, want 0", v)
 	}
 	cues(t, before, sound.Select, sound.Select, sound.Select)
+	quiet(t, tt)
 }
 
 func TestEmojiRating(t *testing.T) {
@@ -81,6 +83,7 @@ func TestEmojiRating(t *testing.T) {
 		t.Errorf("arrow gave %d", v)
 	}
 	cues(t, before, sound.Select, sound.Select)
+	quiet(t, tt)
 }
 
 func TestNPS(t *testing.T) {
@@ -99,6 +102,7 @@ func TestNPS(t *testing.T) {
 		s := 11
 		ui.Render(func() { NPS("x", &s, NPSOptions{}) }, 50, 50, 1)
 	})
+	quiet(t, tt)
 }
 
 func TestLikert(t *testing.T) {
@@ -111,6 +115,7 @@ func TestLikert(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	settles(t, tt, "Likert dot")
+	quiet(t, tt)
 }
 
 func TestThumbs(t *testing.T) {
@@ -128,6 +133,7 @@ func TestThumbs(t *testing.T) {
 		t.Errorf("second click gave %d, want 0", v)
 	}
 	cues(t, before, sound.Select, sound.Select, sound.Select)
+	quiet(t, tt)
 }
 
 func TestNumberStepper(t *testing.T) {
@@ -148,6 +154,7 @@ func TestNumberStepper(t *testing.T) {
 	cues(t, before, sound.Tick, sound.Tick, sound.Tick)
 	settles(t, tt, "Stepper digits")
 	find(t, tt, "0.9")
+	quiet(t, tt)
 }
 
 func TestWheel(t *testing.T) {
@@ -206,4 +213,5 @@ func TestWheel(t *testing.T) {
 	if len(played(before)) != 5 {
 		t.Errorf("app change played cues %v", played(before))
 	}
+	quiet(t, tt)
 }

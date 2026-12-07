@@ -40,21 +40,27 @@ func PickN(label string, options []string, n int, selected *[]string, o PickNOpt
 			chipHot := wireHover(chip)
 			shakeAnim := ui.Keyframes(shake)
 			shakeRun := ui.NewSignal(uint64(0))
-			chip.Style(s.Dynamic(func() s.Attr {
-				bg, fg := s.Palette.Surface, s.Palette.Text
+			// 颜色和抖动都跟着信号走：动画建一次，别在 Dynamic 里现造一个跟不动的。
+			bg := ui.AnimateColorTo(func() s.Color {
+				switch {
+				case state.Get():
+					return s.Palette.Accent
+				case chipHot.Get():
+					return s.Palette.SurfaceHover
+				}
+				return s.Palette.Surface
+			}, quick)
+			fg := ui.AnimateColorTo(func() s.Color {
 				if state.Get() {
-					bg, fg = s.Palette.Accent, s.Palette.AccentText
-				} else if chipHot.Get() {
-					bg = s.Palette.SurfaceHover
+					return s.Palette.AccentText
 				}
-				attr := s.Of(
-					s.Background(ui.AnimateColorTo(func() s.Color { return bg }, quick).Get),
-					s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, quick).Get),
-				)
+				return s.Palette.Text
+			}, quick)
+			chip.Style(s.Background(bg.Get), s.TextColor(fg.Get), s.X(func() float32 {
 				if shakeRun.Get() > 0 {
-					attr = s.Of(attr, s.Translate(shakeAnim.Get(), 0))
+					return shakeAnim.Get()
 				}
-				return attr
+				return 0
 			}), ui.Animate(&ui.Transition{Colors: true, Animation: quick}))
 			kit.Press(chip).Children(func() { ui.Text(opt).Style(s.SingleLine(true)) })
 			chip.OnChange(func() {

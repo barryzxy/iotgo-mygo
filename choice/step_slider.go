@@ -39,7 +39,7 @@ func StepSlider(label string, value *float64, lo, hi, step float64, o StepSlider
 	return root.Children(func() {
 		state := ptrFloat64(value)
 		s := ui.SliderBase(state, lo, reach(lo, hi, step), ui.SliderOptions{Step: step}).Label(label).Style(style.Width(style.Fill))
-		rail(s, fraction(state.Get(), lo, hi), false, nil)
+		rail(s, func() float32 { return fraction(state.Get(), lo, hi) }, false, nil)
 		kit.Change(s, sound.Tick, func() {
 			root.SetChanged()
 			kit.Log("StepSlider", "changed", "value", *value)

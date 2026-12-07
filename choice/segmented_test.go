@@ -16,4 +16,5 @@ func TestSegmentedDelegatesToSegments(t *testing.T) {
 		t.Fatalf("view %d", view)
 	}
 	settles(t, tt, "Segmented thumb")
+	quiet(t, tt)
 }

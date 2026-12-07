@@ -93,3 +93,18 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 		t.Errorf("cues %v, want %v", got, want)
 	}
 }
+
+// quiet 是 1.0 UI 测试的常设关卡：没有 watcher 的读、再也跑不到第二次的
+// effect、写不属于自己信号，都要在这里拦下。
+func quiet(t *testing.T, tt *ui.Tester) {
+	t.Helper()
+	if got := tt.Untracked(); len(got) != 0 {
+		t.Errorf("untracked reads: %v", got)
+	}
+	if got := tt.StaticEffects(); len(got) != 0 {
+		t.Errorf("effects that never run again: %v", got)
+	}
+	if got := tt.OwnedWrites(); len(got) != 0 {
+		t.Errorf("writes to signals not owned: %v", got)
+	}
+}

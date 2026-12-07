@@ -17,7 +17,7 @@ func Check(label string, checked *bool) ui.Element {
 	state := ptrBool(checked)
 	root := ui.CheckboxBase(state).Label(label).Style(s.Gap(t.Space(2)))
 	root.Children(func() {
-		box(state.Get, func() bool { return false })
+		box(state.Get, nil)
 		ui.Text(label)
 	})
 	kit.Change(root, sound.Toggle, func() {

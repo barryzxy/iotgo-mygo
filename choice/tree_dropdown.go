@@ -53,7 +53,7 @@ func TreeDropdown(label string, items []TreeItem, selected *string, o TreeDropdo
 	open := ui.NewSignal(false)
 	sel := ui.SelectBaseOpen(state, open)
 	root := trigger(sel.Trigger.Label(label), open, 0, func() {
-		ui.Text(state.Get()).Style(s.SingleLine(true))
+		ui.Text(state).Style(s.SingleLine(true))
 	})
 	expanded := map[string]bool{}
 	touch := ui.NewSignal(0)

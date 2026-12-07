@@ -19,19 +19,23 @@ func OptionCard(title, body, value string, selected *string) ui.Element {
 	root := ui.RadioBase(sel, value).Label(title).Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetCard.Pad()), s.Radius(t.Radius))
 	on := func() bool { return sel.Get() == value }
 	rootHot := wireHover(root)
-	root.Style(s.Dynamic(func() s.Attr {
-		edge, fill := s.Palette.Border, s.Palette.Background
+	// 颜色要跟着选中和悬停变：动画在体外建一次，compute 里读信号，别在 Dynamic 现造。
+	fill := ui.AnimateColorTo(func() s.Color {
 		if on() {
-			edge, fill = s.Palette.Accent, s.Palette.Accent.Alpha(0.06)
-		} else if rootHot.Get() {
-			edge = t.Border.Mix(t.Text, 0.25)
+			return s.Palette.Accent.Alpha(0.06)
 		}
-		return s.Of(
-			s.Background(ui.AnimateColorTo(func() s.Color { return fill }, ui.Snappy).Get),
-			s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return edge }, ui.Snappy).Get),
-			s.Align(s.Start),
-		)
-	}), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
+		return s.Palette.Background
+	}, ui.Snappy)
+	edge := ui.AnimateColorTo(func() s.Color {
+		switch {
+		case on():
+			return s.Palette.Accent
+		case rootHot.Get():
+			return t.Border.Mix(t.Text, 0.25)
+		}
+		return s.Palette.Border
+	}, ui.Snappy)
+	root.Style(s.Background(fill.Get), s.BorderWidth(1), s.BorderColor(edge.Get), s.Align(s.Start), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
 	root.Children(func() {
 		dot(on)
 		ui.Column().Style(s.Grow(1), s.Gap(t.Space(0.5))).Children(func() {

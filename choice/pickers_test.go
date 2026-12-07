@@ -26,6 +26,7 @@ func TestYesNo(t *testing.T) {
 	}
 	cues(t, before, sound.Select, sound.Select)
 	settles(t, tt, "YesNo tint")
+	quiet(t, tt)
 }
 
 func TestImageAndColorChoice(t *testing.T) {
@@ -59,6 +60,7 @@ func TestImageAndColorChoice(t *testing.T) {
 	panics(t, "nil image", func() {
 		ui.Render(func() { ImageChoice("x", []ImageItem{{"A", nil}}, &pic) }, 50, 50, 1)
 	})
+	quiet(t, tt)
 }
 
 func TestSizeChoiceStrikesCornerToCorner(t *testing.T) {
@@ -70,6 +72,7 @@ func TestSizeChoiceStrikesCornerToCorner(t *testing.T) {
 	if a, b := tt.Image().RGBAAt(x, int(r.Y+0.85*r.H)), tt.Image().RGBAAt(x, int(r.Y+0.5*r.H)); a == b {
 		t.Errorf("no diagonal strike at %d: %v matches the box %v", x, a, b)
 	}
+	quiet(t, tt)
 }
 
 func TestSizeChoice(t *testing.T) {
@@ -92,6 +95,7 @@ func TestSizeChoice(t *testing.T) {
 		bad := "L"
 		ui.Render(func() { SizeChoice("x", []string{"L"}, []string{"L"}, &bad) }, 50, 50, 1)
 	})
+	quiet(t, tt)
 }
 
 func TestPlanChoice(t *testing.T) {
@@ -106,6 +110,7 @@ func TestPlanChoice(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	settles(t, tt, "PlanChoice border")
+	quiet(t, tt)
 }
 
 func TestChoiceMatrix(t *testing.T) {
@@ -132,6 +137,7 @@ func TestChoiceMatrix(t *testing.T) {
 		short := []int{0}
 		ui.Render(func() { ChoiceMatrix([]string{"A", "B"}, []string{"X"}, &short) }, 50, 50, 1)
 	})
+	quiet(t, tt)
 }
 
 func TestRanking(t *testing.T) {
@@ -154,6 +160,7 @@ func TestRanking(t *testing.T) {
 		t.Fatalf("Alt+Up gave %v", items)
 	}
 	cues(t, before, sound.Drop, sound.Drop)
+	quiet(t, tt)
 }
 
 func TestSlotPicker(t *testing.T) {
@@ -169,6 +176,7 @@ func TestSlotPicker(t *testing.T) {
 	}
 	cues(t, before, sound.Select)
 	settles(t, tt, "SlotPicker chip")
+	quiet(t, tt)
 }
 
 func TestOptionTiles(t *testing.T) {
@@ -185,6 +193,7 @@ func TestOptionTiles(t *testing.T) {
 	}
 	cues(t, before, sound.Toggle, sound.Toggle, sound.Toggle)
 	settles(t, tt, "OptionTiles badge")
+	quiet(t, tt)
 }
 
 func TestPickN(t *testing.T) {
@@ -208,6 +217,7 @@ func TestPickN(t *testing.T) {
 	panics(t, "n too large", func() {
 		ui.Render(func() { PickN("x", []string{"A"}, 2, &sel, PickNOptions{}) }, 50, 50, 1)
 	})
+	quiet(t, tt)
 }
 
 func nearColor(p color.RGBA, want s.Color) bool {

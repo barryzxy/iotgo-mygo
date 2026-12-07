@@ -23,11 +23,13 @@ func TriCheck(label string, state *TriState) ui.Element {
 		panic("choice: TriCheck needs a label and a valid state")
 	}
 	t := ui.Current().Theme()
+	// *state 不跟动：两个读数各配一个信号，切换时在 handler 里一并刷新。
 	on := ui.NewSignal(*state == TriOn)
+	mixed := ui.NewSignal(*state == TriMixed)
 	root := ui.CheckboxBase(on).Label(label).Style(s.Gap(t.Space(2)))
-	root.AccessMixed(func() bool { return *state == TriMixed })
+	root.AccessMixed(mixed.Get)
 	root.Children(func() {
-		box(func() bool { return *state == TriOn }, func() bool { return *state == TriMixed })
+		box(on.Get, mixed.Get)
 		ui.Text(label)
 	})
 	kit.Change(root, sound.Toggle, func() {
@@ -40,6 +42,7 @@ func TriCheck(label string, state *TriState) ui.Element {
 			*state = TriOn
 		}
 		on.Set(*state == TriOn)
+		mixed.Set(*state == TriMixed)
 		kit.Log("TriCheck", "toggled", "state", *state)
 	})
 	return root

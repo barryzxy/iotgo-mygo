@@ -11,7 +11,7 @@ import (
 
 func TestDecimalTopReachable(t *testing.T) {
 	for _, s := range []struct {
-		name string
+		name  string
 		build func(v *float64) func()
 		top   bool
 	}{
@@ -48,6 +48,7 @@ func TestDecimalTopReachable(t *testing.T) {
 	if high != 0.3 {
 		t.Errorf("RangeSlider: the far end gave %v, want 0.3", high)
 	}
+	quiet(t, tt)
 }
 
 // pressSwap presses name, reorders, then releases there.
@@ -86,6 +87,7 @@ func TestOptionsKeepIdentity(t *testing.T) {
 	if chosen != "Gamma" {
 		t.Errorf("GroupedDropdown: a reorder under the press chose %q", chosen)
 	}
+	quiet(t, tt)
 }
 
 func TestCascadeColumnsFollowPath(t *testing.T) {
@@ -100,6 +102,7 @@ func TestCascadeColumnsFollowPath(t *testing.T) {
 	if len(path) != 1 || path[0] != "South" {
 		t.Errorf("a press begun under North chose %q", path)
 	}
+	quiet(t, tt)
 }
 
 func TestLongPopupsScroll(t *testing.T) {

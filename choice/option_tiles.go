@@ -35,19 +35,29 @@ func OptionTiles(label string, tiles []Tile, selected *[]string) ui.Element {
 			state := ui.NewSignal(slices.Contains(*selected, tile.Label))
 			b := ui.ToggleBase(state).Label(tile.Label).Style(s.Direction(s.Vertical), s.Gap(t.Space(2)), s.Radius(t.Radius+2)).Style(s.Width(t.Space(24)), s.Height(t.Space(20))).Key(tile.Label)
 			bHot := wireHover(b)
-			b.Style(s.Dynamic(func() s.Attr {
-				edge, fill, fg := s.Palette.Border, s.Palette.Background, s.Palette.Text
+			// 三种颜色都跟着选中与悬停变：动画建一次，compute 里读信号，别在 Dynamic 现造。
+			fill := ui.AnimateColorTo(func() s.Color {
 				if state.Get() {
-					edge, fill, fg = s.Palette.Accent, s.Palette.Accent.Alpha(0.06), s.Palette.Accent
-				} else if bHot.Get() {
-					edge = t.Border.Mix(t.Text, 0.25)
+					return s.Palette.Accent.Alpha(0.06)
 				}
-				return s.Of(
-					s.Background(ui.AnimateColorTo(func() s.Color { return fill }, ui.Snappy).Get),
-					s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return edge }, ui.Snappy).Get),
-					s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, quick).Get),
-				)
-			}), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
+				return s.Palette.Background
+			}, ui.Snappy)
+			edge := ui.AnimateColorTo(func() s.Color {
+				switch {
+				case state.Get():
+					return s.Palette.Accent
+				case bHot.Get():
+					return t.Border.Mix(t.Text, 0.25)
+				}
+				return s.Palette.Border
+			}, ui.Snappy)
+			fg := ui.AnimateColorTo(func() s.Color {
+				if state.Get() {
+					return s.Palette.Accent
+				}
+				return s.Palette.Text
+			}, quick)
+			b.Style(s.Background(fill.Get), s.BorderWidth(1), s.BorderColor(edge.Get), s.TextColor(fg.Get), ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}))
 			k := ui.AnimateTo(func() float32 { return unit(state.Get()) }, ui.Bouncy)
 			kit.Press(b).Children(func() {
 				ui.Icon(icon.Must(tile.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))

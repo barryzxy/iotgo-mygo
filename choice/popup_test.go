@@ -37,6 +37,7 @@ func TestSelectPopupCues(t *testing.T) {
 	before = baseline()
 	tt.Frame()
 	cues(t, before)
+	quiet(t, tt)
 }
 
 // TestMultiDropdownCues checks a tick that leaves the panel up sounds a
@@ -62,4 +63,5 @@ func TestMultiDropdownCues(t *testing.T) {
 	click(t, tt, "Tags")
 	tt.Frame()
 	cues(t, before, sound.Close)
+	quiet(t, tt)
 }
