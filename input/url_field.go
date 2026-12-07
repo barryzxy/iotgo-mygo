@@ -29,8 +29,6 @@ func URLField(label string, value *string, o URLFieldOptions) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	wasFocused := ui.NewSignal[bool](false)
 	errText := ui.NewSignal[string]("")
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
@@ -39,23 +37,29 @@ func URLField(label string, value *string, o URLFieldOptions) ui.Element {
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.Scheme).Style(s.Padding(t.Space(2), 0, t.Space(2), t.Space(3)))
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			in := ui.TextInputBase(value).Placeholder(o.Placeholder).Style(s.Grow(1), s.Padding(t.Space(2), t.Space(3), t.Space(2), t.Space(1)))
-			changed(root, in)
-			if in.Focused() {
-				errText.Set("")
-			} else if wasFocused.Peek() && *value != "" {
-				u, err := url.Parse(o.Scheme + *value)
-				if err != nil || u.Hostname() == "" {
+			sig_value := ptrString(value)
+			in := ui.TextInputBase(sig_value).Placeholder(o.Placeholder).Style(s.Grow(1), s.Padding(t.Space(2), t.Space(3), t.Space(2), t.Space(1)))
+			wireChanged(root, in, nil)
+			// Leaving the field is an event in 1.0: validating in the view body,
+			// which runs once, could never catch the second blur.
+			in.OnFocus(func(on bool) {
+				if on {
+					errText.Set("")
+					return
+				}
+				text := sig_value.Get()
+				if text == "" {
+					return
+				}
+				if u, err := url.Parse(o.Scheme + text); err != nil || u.Hostname() == "" {
 					errText.Set(o.Error)
 				}
-			}
-			wasFocused.Set(in.Focused())
+			})
 		})
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if errText.Peek() != "" {
+		// the error only stands while the field holds one
+		ui.Show(func() bool { return errText.Get() != "" }, func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(ui.Text(errText.Peek()).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
-		}
+			kit.Arrive(ui.Text(errText.Get).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
+		})
 	})
 }

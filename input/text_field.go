@@ -12,14 +12,25 @@ import (
 
 // TextFieldOptions tune a TextField.
 type TextFieldOptions struct {
-	// Placeholder, Help and Error are caller copy.
-	Placeholder, Help, Error string
+	// Placeholder and Help are caller copy.
+	Placeholder, Help string
+	// Error is the validation message, empty while the value is good. A 1.0 view
+	// runs once, so the message is read through a function and follows the app.
+	Error func() string
 	// LeadingIcon is a kebab icon name inside the field.
 	LeadingIcon string
 	// Buffer edits indexed text in place of value.
 	Buffer *ui.TextBuffer
 	// ReadOnly keeps the text selectable and copyable but out of reach.
 	ReadOnly bool
+}
+
+// heldText reads an option that may be absent.
+func heldText(get func() string) string {
+	if get == nil {
+		return ""
+	}
+	return get()
 }
 
 // TextField is a labeled input with a shaking error.
@@ -30,40 +41,33 @@ func TextField(label string, value *string, o TextFieldOptions) ui.Element {
 	}
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	last := ui.NewSignal[string](o.Error)
-	run := ui.Local(root, "run", func() uint64 { return 0 })
-	if o.Error != last.Peek() {
-		last.Set(o.Error)
-		(*run)++
-	}
+	root := ui.Column()
+	root.Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
-		field, input := ui.Row(), ui.Element{}
-		hot := false
+		field := ui.Row()
+		focused := ui.NewSignal[bool](false)
 		field.Children(func() {
 			if o.LeadingIcon != "" {
 				ui.Icon(icon.Must(o.LeadingIcon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
 			}
+			var input *ui.TextInputElement
 			if o.Buffer != nil {
 				input = ui.TextInputBufferBase(o.Buffer)
 			} else {
-				input = ui.TextInputBase(value)
+				input = ui.TextInputBase(ptrString(value))
 			}
-			input.Style(s.Grow(1)).Placeholder(o.Placeholder)
+			input.Style(s.Grow(1))
+			input.Placeholder(o.Placeholder)
 			if o.ReadOnly {
-				input.ReadOnly(true).Style(s.TextColor(s.Palette.TextMuted))
+				input.ReadOnly(true)
+				input.Style(s.TextColor(s.Palette.TextMuted))
 			}
-			hot = input.Focused()
-			changed(root, input)
+			input.OnFocus(func(on bool) { focused.Set(on) })
+			wireChanged(root, input, nil)
 		})
-		border := s.Palette.Border
-		if o.Error != "" {
-			border = s.Palette.Danger
-		} else if hot {
-			border = s.Palette.Accent
-		}
+		// The border is the field's state, so it is a binding the focus moves and
+		// not a colour picked once.
 		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
@@ -72,20 +76,34 @@ func TextField(label string, value *string, o TextFieldOptions) ui.Element {
 		// TODO(mygo 1.0): .AlignItems is an attribute now: put s.AlignItems(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .FillWidth is an attribute now: put s.FillWidth(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		field.Style(s.Width(s.Fill)).Style(s.Align(s.Center)).Style(s.Gap(t.Space(2))).Style(s.Padding(t.Space(2), t.Space(3))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return border }, ui.Snappy).Get))
-		if o.Error != "" {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			err := ui.Text(o.Error).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85)))
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-			shake := err.Keyframes("shake", []ui.Keyframe{
+		field.Style(s.Width(s.Fill)).Style(s.Align(s.Center)).Style(s.Gap(t.Space(2))).Style(s.Padding(t.Space(2), t.Space(3))).Style(s.Radius(t.Radius)).Style(s.Background(s.Palette.Background))
+		field.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color {
+			if heldText(o.Error) != "" {
+				return s.Palette.Danger
+			}
+			if focused.Get() {
+				return s.Palette.Accent
+			}
+			return s.Palette.Border
+		}, ui.Snappy).Get))
+		// The message and the help share one slot, which the app's validation
+		// moves, so the branch and its text are read live.
+		ui.Show(func() bool { return heldText(o.Error) != "" }, func() {
+			err := ui.Text(func() string { return heldText(o.Error) })
+			err.Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85)))
+			// The shake is one animated value the error text is made with, so it
+			// plays as the message appears; the old per-frame Run counter could
+			// not survive a view that runs once.
+			shake := ui.Keyframes([]ui.Keyframe{
 				{Value: 0}, {At: 50 * time.Millisecond, Value: -4}, {At: 100 * time.Millisecond, Value: 4},
 				{At: 160 * time.Millisecond, Value: 0, Ease: ui.EaseOut},
-			}, ui.KeyframeOptions{Run: *run})
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			err.Style(s.Translate(shake, 0))
-		} else if o.Help != "" {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			})
+			err.Style(s.X(shake.Get))
+		}, func() {
+			if o.Help == "" {
+				return
+			}
 			kit.Muted(o.Help).Style(s.FontSize(t.Rem(0.85)))
-		}
+		})
 	})
 }

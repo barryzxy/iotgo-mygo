@@ -12,10 +12,7 @@ func TestRichEditor(t *testing.T) {
 	doc := richtext.NewDocument(richtext.NewText("Hello"))
 	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if RichEditor(doc).Changed() {
-			changed++
-		}
+		RichEditor(doc).OnChange(func() { changed++ })
 	}, 500, 300)
 	before := baseline()
 	if err := tt.Click("Bold"); err != nil {
@@ -29,10 +26,7 @@ func TestRichEditor(t *testing.T) {
 func TestMarkdownEditor(t *testing.T) {
 	source, changed := "", 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if MarkdownEditor(&source, MarkdownEditorOptions{}).Changed() {
-			changed++
-		}
+		MarkdownEditor(&source, MarkdownEditorOptions{}).OnChange(func() { changed++ })
 	}, 700, 300)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
@@ -43,7 +37,7 @@ func TestMarkdownEditor(t *testing.T) {
 	}
 	tt.Key(ui.Cmd, ui.KeyA)
 	tt.Type("# Goodbye")
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("second edit did not cross-fade")
 	}
 	settles(t, tt, "MarkdownEditor second preview")
@@ -67,10 +61,7 @@ func TestNoteInput(t *testing.T) {
 func TestQuantityInput(t *testing.T) {
 	value, changed := 1, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if QuantityInput("Items", &value, QuantityInputOptions{}).Changed() {
-			changed++
-		}
+		QuantityInput("Items", &value, QuantityInputOptions{}).OnChange(func() { changed++ })
 	}, 400, 200)
 	before := baseline()
 	if err := tt.Click("Increase Items"); err != nil {
@@ -142,19 +133,20 @@ func TestTemplateField(t *testing.T) {
 
 func TestAutosizeInput(t *testing.T) {
 	value := ""
-	width := float32(0)
 	tt := ui.NewTester(func() {
-		width = AutosizeInput(&value, AutosizeInputOptions{Placeholder: "Name"}).LayoutBounds().W
+		AutosizeInput(&value, AutosizeInputOptions{Placeholder: "Name"}).Label("Sized name")
 	}, 500, 200)
 	tt.Frame()
-	initial := width
+	// The width is known only after a layout, so the tester measures the box.
+	initial := find(t, tt, "Sized name").W
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	tt.Type("A much longer name")
 	tt.Frame()
 	settles(t, tt, "AutosizeInput width")
-	if width <= initial || !appended(before, sound.Tick) {
-		t.Errorf("width %v, initial %v", width, initial)
+	grown := find(t, tt, "Sized name").W
+	if grown <= initial || !appended(before, sound.Tick) {
+		t.Errorf("width %v, initial %v", grown, initial)
 	}
 }
 
@@ -162,9 +154,7 @@ func TestInputGroup(t *testing.T) {
 	host, port, clicked := "", "", 0
 	tt := ui.NewTester(func() {
 		_, action := InputGroup([]string{"Host", "Port"}, []*string{&host, &port}, "Connect")
-		if action.Clicked() {
-			clicked++
-		}
+		action.OnClick(func() { clicked++ })
 	}, 500, 200)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("localhost")

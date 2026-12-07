@@ -39,44 +39,47 @@ func VerifyField(label string, code *string, o VerifyFieldOptions) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	sent := ui.NewSignal[bool](false)
-	due := ui.Local(root, "due", func() time.Time { return time.Time{} })
+	secs := ui.NewSignal[int](0)
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			in := ui.TextInput(code).Placeholder(o.Placeholder).Style(s.Grow(1), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-			changed(root, in)
-			remaining := 0
-			if sent.Peek() {
-				// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md
-				left := due.Sub(c.Now())
-				if left <= 0 {
-					sent.Set(false)
-				} else {
-					remaining = int(math.Ceil(left.Seconds()))
-					next := left % time.Second
-					if next == 0 {
-						next = time.Second
+			sig_code := ptrString(code)
+			in := ui.TextInput(sig_code)
+			in.Placeholder(o.Placeholder)
+			in.Style(s.Grow(1), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+			wireChanged(root, in, nil)
+			// The countdown is a branch shown only while it runs, so the timer is
+			// armed once and cancelled when it ends or the field goes; the old
+			// code got its tick by re-measuring due every frame.
+			ui.Show(sent, func() {
+				every(c, time.Second, func() bool {
+					left := secs.Peek() - 1
+					secs.Set(left)
+					if left <= 0 {
+						sent.Set(false)
+						return false
 					}
-					// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-					c.After(next)
+					return true
+				})
+			})
+			text := func() string {
+				if sent.Get() {
+					return fmt.Sprintf("%s %ds", o.Resend, secs.Get())
 				}
-			}
-			label := o.Send
-			if sent.Peek() {
-				label = fmt.Sprintf("%s %ds", o.Resend, remaining)
+				return o.Send
 			}
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			button := ui.ButtonBase().Label(label).Disabled(sent.Peek()).Style(s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText), ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Size: true}))
-			kit.Press(button).Children(func() { ui.Text(label).Style(s.SingleLine(true)).ContentTransition(ui.ContentTransition{}) })
+			button := ui.ButtonBase()
+			button.Label(text)
+			button.Disabled(sent)
+			button.Style(s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText), ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Size: true}))
+			kit.Press(button).Children(func() { ui.Text(text).Style(s.SingleLine(true)).ContentTransition(ui.ContentTransition{}) })
 			kit.Click(button, sound.Send, func() {
+				secs.Set(int(math.Ceil(o.Countdown.Seconds())))
 				sent.Set(true)
-				*due = c.Now().Add(o.Countdown)
-				// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-				c.After(o.Countdown)
 				root.SetChanged()
 				kit.Log("VerifyField", "sent")
 			})

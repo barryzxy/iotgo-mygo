@@ -28,16 +28,19 @@ func TemplateField(label string, value *string, variables []string, o TemplateFi
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
 		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		in := ui.TextArea(value).Lines(3, 8).Placeholder(o.Placeholder).Style(s.Width(s.Fill), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-		changed(root, in)
+		sig_value := ptrString(value)
+		in := ui.TextArea(sig_value).Lines(3, 8).Placeholder(o.Placeholder).Style(s.Width(s.Fill), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+		wireChanged(root, in, nil)
 		menu := ui.MenuButton(o.Insert, func(m *ui.Menu) {
 			for _, variable := range variables {
-				if m.Item(variable).Chosen() {
-					*value += "{" + variable + "}"
+				// A menu item now reports its own click instead of being polled
+				// for one from the view.
+				m.Item(variable).OnClick(func() {
+					sig_value.Set(sig_value.Peek() + "{" + variable + "}")
 					root.SetChanged()
 					sound.Play(sound.Select)
-					kit.Log("TemplateField", "inserted", "count", len(*value))
-				}
+					kit.Log("TemplateField", "inserted", "count", len(sig_value.Peek()))
+				})
 			}
 		})
 		// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state

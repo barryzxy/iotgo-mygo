@@ -32,18 +32,21 @@ func IBANField(value *string, o IBANFieldOptions) ui.Element {
 	return root.Children(func() {
 		ui.Text(o.Label).Style(style.FontWeight(500))
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		in := ui.TextInput(value).Placeholder(o.Label).Style(style.Width(style.Fill), style.Padding(t.Space(2), t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.
+		sig_value := ptrString(value)
+		in := ui.TextInput(sig_value).Placeholder(o.Label).Style(style.Width(style.Fill), style.Padding(t.Space(2), t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.
 			Background), style.BorderWidth(1), style.BorderColor(style.Palette.
 			Border))
-		if changed(root, in) {
-			*value = formatIBAN(*value)
-		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if ibanComplete(*value) && !ibanValid(*value) {
+		wireChanged(root, in, func() {
+			sig_value.Set(formatIBAN(sig_value.Get()))
+		})
+		// the error only stands once the number is complete and the checksum fails
+		ui.Show(func() bool {
+			text := sig_value.Get()
+			return ibanComplete(text) && !ibanValid(text)
+		}, func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(ui.Text(o.Error).Style(style.TextColor(style.Palette.Danger), style.FontSize(t.Rem(0.85))), style.Transform{}, 0)
-		}
+		})
 	})
 }
 

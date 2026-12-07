@@ -120,46 +120,43 @@ func TestIPFieldPlaceholderOverride(t *testing.T) {
 
 func TestSignaturePadOffsetAndInk(t *testing.T) {
 	changed := 0
-	padAt := float32(50)
+	// The pad is moved by a signal: an attribute read
+	// as the view was made would keep the first offset, since
+	// a 1.0 view runs once.
+	padAt := ui.NewSignal(float32(50))
 	var background s.Color
 	tt := ui.NewTester(func() {
 		background = s.Palette.Background
-		ui.Column().Style(s.Padding(padAt)).Children(func() {
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if SignaturePad(SignaturePadOptions{}).Changed() {
-				changed++
-			}
+		ui.Column().Style(s.Padding(padAt.Get)).Children(func() {
+			SignaturePad(SignaturePadOptions{}).OnChange(func() { changed++ })
 		})
 	}, 500, 400)
 	before := tt.Image()
-	tt.Press(60, 60)
-	tt.Move(100, 60)
-	tt.Release(100, 60)
+	tt.Press(ui.Point{X: 60, Y: 60}, 0)
+	tt.MoveTo(ui.Point{X: 100, Y: 60})
+	tt.Release(ui.Point{X: 100, Y: 60})
 	tt.Advance(100 * time.Millisecond)
 	if !rectChanged(before, tt.Image(), 55, 55, 110, 70) {
 		t.Fatal("stroke did not draw at the pad's offset")
 	}
 	tt.Advance(200 * time.Millisecond)
-	padAt = 100
+	padAt.Set(100)
 	tt.Frame()
 	if !near(tt.Image(), 60, 60, background) {
 		t.Error("old stroke remained after the pad moved")
 	}
-	if near(tt.Image(), 110, 110, background) {
+	if near(tt.Image(), 110, 110, s.Palette.Surface) {
 		t.Error("stroke did not move with the pad")
 	}
-	if changed != 1 || tt.FramePending() {
-		t.Errorf("changed %d, pending %v", changed, tt.FramePending())
+	if changed != 1 || tt.FrameRequested() {
+		t.Errorf("changed %d, pending %v", changed, tt.FrameRequested())
 	}
 }
 
 func TestVerifyFieldCountsDown(t *testing.T) {
 	code, changed := "", 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if VerifyField("Code", &code, VerifyFieldOptions{}).Changed() {
-			changed++
-		}
+		VerifyField("Code", &code, VerifyFieldOptions{}).OnChange(func() { changed++ })
 	}, 400, 240)
 	before := baseline()
 	if err := tt.Click("Send code"); err != nil {
@@ -187,7 +184,7 @@ func TestVerifyFieldCountsDown(t *testing.T) {
 func TestFloatingLabelClickFocuses(t *testing.T) {
 	value := ""
 	tt := ui.NewTester(func() { FloatingLabel("Email", &value, FloatingLabelOptions{}) }, 400, 200)
-	tt.ClickAt(20, 32)
+	tt.ClickAt(ui.Point{X: 20, Y: 32})
 	tt.Type("a@b.co")
 	if value != "a@b.co" {
 		t.Errorf("value %q", value)
@@ -197,7 +194,7 @@ func TestFloatingLabelClickFocuses(t *testing.T) {
 func TestNoteInputClickFocuses(t *testing.T) {
 	value := ""
 	tt := ui.NewTester(func() { NoteInput(&value, "Write a note") }, 500, 300)
-	tt.ClickAt(20, 24)
+	tt.ClickAt(ui.Point{X: 20, Y: 24})
 	tt.Type("A note")
 	if value != "A note" {
 		t.Errorf("value %q", value)
@@ -225,10 +222,7 @@ func TestQuantityInputAtMaximum(t *testing.T) {
 	maxInt := int(^uint(0) >> 1)
 	value, changed := maxInt, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if QuantityInput("Items", &value, QuantityInputOptions{Max: maxInt}).Changed() {
-			changed++
-		}
+		QuantityInput("Items", &value, QuantityInputOptions{Max: maxInt}).OnChange(func() { changed++ })
 	}, 400, 200)
 	before := baseline()
 	if err := tt.Click("Increase Items"); err != nil {

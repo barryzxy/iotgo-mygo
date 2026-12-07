@@ -26,26 +26,26 @@ func CVCField(value *string, o CVCFieldOptions) ui.Element {
 	}
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
+	root := ui.Column()
+	root.Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	return root.Children(func() {
 		ui.Text(o.Label).Style(s.FontWeight(500))
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		in := ui.TextInput(value).Placeholder(o.Label).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
-			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
-			Border))
-		in.Password()
-		if changed(root, in) {
-			digits := asciiDigits(*value)
+		sig_value := ptrString(value)
+		in := ui.TextInput(sig_value)
+		in.Placeholder(o.Label)
+		in.Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+		in.Password(true)
+		wireChanged(root, in, func() {
+			digits := asciiDigits(sig_value.Get())
 			if len(digits) > 4 {
 				digits = digits[:4]
 			}
-			*value = digits
-		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if len(*value) > 0 && len(*value) < 3 {
+			sig_value.Set(digits)
+		})
+		ui.Show(func() bool { n := len(sig_value.Get()); return n > 0 && n < 3 }, func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(ui.Text(o.Error).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
-		}
+		})
 	})
 }

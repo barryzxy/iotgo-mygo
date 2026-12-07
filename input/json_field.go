@@ -36,15 +36,18 @@ func JSONField(value *string, o JSONFieldOptions) ui.Element {
 	return root.Children(func() {
 		ui.Text(o.Label).Style(s.FontWeight(500))
 		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		in := ui.TextArea(value).Lines(4, 10).Placeholder(o.Placeholder).Style(s.Width(s.Fill), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
+		sig_value := ptrString(value)
+		in := ui.TextArea(sig_value).Lines(4, 10).Placeholder(o.Placeholder).Style(s.Width(s.Fill), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
 			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 			Border))
-		changed(root, in)
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if strings.TrimSpace(*value) != "" && !json.Valid([]byte(*value)) {
+		wireChanged(root, in, nil)
+		// the error only stands while the text is non-empty JSON-less
+		ui.Show(func() bool {
+			text := sig_value.Get()
+			return strings.TrimSpace(text) != "" && !json.Valid([]byte(text))
+		}, func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(ui.Text(o.Error).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
-		}
+		})
 	})
 }

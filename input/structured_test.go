@@ -10,10 +10,7 @@ import (
 func TestOTPInput(t *testing.T) {
 	value, changed := "", 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if OTPInput(&value, 4, OTPInputOptions{}).Changed() {
-			changed++
-		}
+		OTPInput(&value, 4, OTPInputOptions{}).OnChange(func() { changed++ })
 	}, 400, 200)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
@@ -92,10 +89,7 @@ func TestCommandInput(t *testing.T) {
 func TestInlineEdit(t *testing.T) {
 	value, changed := "Draft", 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if EditableText(&value, EditableTextOptions{}).Changed() {
-			changed++
-		}
+		EditableText(&value, EditableTextOptions{}).OnChange(func() { changed++ })
 	}, 400, 200)
 	before := baseline()
 	if err := tt.Click("Edit text"); err != nil {
@@ -160,10 +154,7 @@ func TestAutocomplete(t *testing.T) {
 func TestComboField(t *testing.T) {
 	selected, changed := "One", 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Combobox("Choice", &selected, []string{"One", "Two"}).Changed() {
-			changed++
-		}
+		Combobox("Choice", &selected, []string{"One", "Two"}).OnChange(func() { changed++ })
 	}, 400, 240)
 	before := baseline()
 	if err := tt.Click("Choice"); err != nil {
@@ -271,13 +262,10 @@ func TestIBANField(t *testing.T) {
 }
 
 func TestSlugField(t *testing.T) {
-	title := "My First Post"
+	title := ui.NewSignal("My First Post")
 	slug, locked, changed := "", false, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if SlugField(title, &slug, &locked, SlugFieldOptions{}).Changed() {
-			changed++
-		}
+		SlugField(title.Get, &slug, &locked, SlugFieldOptions{}).OnChange(func() { changed++ })
 	}, 400, 200)
 	if slug != "my-first-post" {
 		t.Fatalf("slug %q", slug)
@@ -289,9 +277,22 @@ func TestSlugField(t *testing.T) {
 	if !locked || changed == 0 || !appended(before, sound.Toggle) {
 		t.Errorf("locked %v, changed %d", locked, changed)
 	}
-	title = "New Title"
+	title.Set("New Title")
 	tt.Frame()
 	if slug != "my-first-post" {
 		t.Error("locked slug followed the title")
+	}
+}
+
+func TestSlugFieldFollowsTheTitle(t *testing.T) {
+	title := ui.NewSignal("My First Post")
+	slug, locked := "", false
+	tt := ui.NewTester(func() {
+		SlugField(title.Get, &slug, &locked, SlugFieldOptions{})
+	}, 400, 200)
+	title.Set("  Renamed Again! ")
+	tt.Frame()
+	if slug != "renamed-again" {
+		t.Fatalf("slug %q after the title was renamed", slug)
 	}
 }

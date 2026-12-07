@@ -31,10 +31,11 @@ func MaskedField(label string, value *string, mask string, o MaskedFieldOptions)
 	return root.Children(func() {
 		ui.Text(o.Label).Style(s.FontWeight(500))
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		in := ui.TextInput(value).Placeholder(o.Placeholder).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-		if changed(root, in) {
-			*value = applyDigitMask(*value, mask)
-		}
+		sig_value := ptrString(value)
+		in := ui.TextInput(sig_value).Placeholder(o.Placeholder).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+		wireChanged(root, in, func() {
+			sig_value.Set(applyDigitMask(sig_value.Get(), mask))
+		})
 	})
 }
 

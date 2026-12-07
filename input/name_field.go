@@ -28,14 +28,16 @@ func NameField(given, family *string, o NameFieldOptions) ui.Element {
 	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
 	return root.Children(func() {
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		first := ui.TextInput(given).Placeholder(o.Given).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
+		sig_given := ptrString(given)
+		first := ui.TextInput(sig_given).Placeholder(o.Given).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
 			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 			Border))
-		changed(root, first)
+		wireChanged(root, first, nil)
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		last := ui.TextInput(family).Placeholder(o.Family).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
+		sig_family := ptrString(family)
+		last := ui.TextInput(sig_family).Placeholder(o.Family).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
 			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 			Border))
-		changed(root, last)
+		wireChanged(root, last, nil)
 	})
 }

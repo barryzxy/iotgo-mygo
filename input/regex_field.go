@@ -36,19 +36,27 @@ func RegexField(pattern *string, sample string, o RegexFieldOptions) ui.Element 
 	return root.Children(func() {
 		ui.Text(o.Label).Style(s.FontWeight(500))
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		in := ui.TextInput(pattern).Placeholder(o.Label).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
+		sig_pattern := ptrString(pattern)
+		in := ui.TextInput(sig_pattern).Placeholder(o.Label).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
 			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 			Border))
-		changed(root, in)
-		re, err := regexp.Compile(*pattern)
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if err != nil {
-			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		wireChanged(root, in, nil)
+		// The pattern is typed, so the complaint and the count are both bindings
+		// over the signal: one compile in the view body would answer once.
+		bad := ui.NewMemo(func() bool {
+			_, err := regexp.Compile(sig_pattern.Get())
+			return err != nil
+		})
+		ui.Show(bad.Get, func() {
 			kit.Arrive(ui.Text(o.Error).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
-			return
-		}
-		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		kit.Muted(fmt.Sprintf("%d %s", len(re.FindAllStringIndex(sample, -1)), o.Matches)).Style(s.FontSize(t.Rem(0.85))).ContentTransition(ui.ContentTransition{})
+		}, func() {
+			kit.Muted(func() string {
+				re, err := regexp.Compile(sig_pattern.Get())
+				if err != nil {
+					return ""
+				}
+				return fmt.Sprintf("%d %s", len(re.FindAllStringIndex(sample, -1)), o.Matches)
+			}).Style(s.FontSize(t.Rem(0.85))).ContentTransition(ui.ContentTransition{})
+		})
 	})
 }

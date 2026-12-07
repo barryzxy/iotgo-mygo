@@ -12,14 +12,13 @@ import (
 func TestTextInputIsTheEditableNode(t *testing.T) {
 	value, submitted := "", 0
 	tt := ui.NewTester(func() {
-		field := TextInput(&value, TextInputOptions{Placeholder: "name@example.com"}).
-			Password(true).Label("Email")
-		// TODO(mygo 1.0): this handler changes submitted, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		field := TextInput(&value, TextInputOptions{Placeholder: "name@example.com", Password: true})
+		field.Label("Email")
 		field.OnSubmit(func() {
 			submitted++
 		})
 	}, 400, 240)
-	info, ok := tt.Access("Email")
+	info, ok := tt.AccessNamed("Email")
 	if !ok {
 		t.Fatal("the field has no accessible name")
 	}
@@ -29,7 +28,7 @@ func TestTextInputIsTheEditableNode(t *testing.T) {
 	if info.Placeholder != "name@example.com" {
 		t.Errorf("placeholder reads %q", info.Placeholder)
 	}
-	tt.ClickAt(info.Bounds.X+info.Bounds.W/2, info.Bounds.Y+info.Bounds.H/2)
+	tt.ClickAt(ui.Point{X: info.Bounds.X + info.Bounds.W/2, Y: info.Bounds.Y + info.Bounds.H/2})
 	tt.Type("secret")
 	if value != "secret" {
 		t.Fatalf("typing left the value %q", value)
@@ -47,11 +46,11 @@ func TestTextInputLeadingIcon(t *testing.T) {
 	tt := ui.NewTester(func() {
 		TextInput(&value, TextInputOptions{Placeholder: "Search", LeadingIcon: "search"}).Label("Search")
 	}, 400, 240)
-	info, ok := tt.Access("Search")
+	info, ok := tt.AccessNamed("Search")
 	if !ok {
 		t.Fatal("the field has no accessible name")
 	}
-	tt.ClickAt(info.Bounds.X+info.Bounds.W/2, info.Bounds.Y+info.Bounds.H/2)
+	tt.ClickAt(ui.Point{X: info.Bounds.X + info.Bounds.W/2, Y: info.Bounds.Y + info.Bounds.H/2})
 	tt.Type("ab")
 	tt.Frame()
 	if value != "ab" {

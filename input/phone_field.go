@@ -33,10 +33,11 @@ func PhoneField(label string, value *string, o PhoneFieldOptions) ui.Element {
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(o.CountryCode).Style(style.Padding(t.Space(2), 0, t.Space(2), t.Space(3)))
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			in := ui.TextInputBase(value).Placeholder(o.Placeholder).Style(style.Grow(1), style.Padding(t.Space(2), t.Space(3), t.Space(2), t.Space(1)))
-			if changed(root, in) {
-				*value = groupDigits(*value, []int{3, 3, 4})
-			}
+			sig_value := ptrString(value)
+			in := ui.TextInputBase(sig_value).Placeholder(o.Placeholder).Style(style.Grow(1), style.Padding(t.Space(2), t.Space(3), t.Space(2), t.Space(1)))
+			wireChanged(root, in, func() {
+				sig_value.Set(groupDigits(sig_value.Get(), []int{3, 3, 4}))
+			})
 		})
 	})
 }

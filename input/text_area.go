@@ -1,6 +1,8 @@
 package input
 
 import (
+	"time"
+
 	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -27,17 +29,20 @@ func TextArea(value *string, o TextAreaOptions) ui.Element {
 	if o.MinLines <= 0 || o.MaxLines < o.MinLines {
 		panic("input: TextArea needs valid line bounds")
 	}
-	var raw ui.Element
+	t := c.Theme()
+	var raw *ui.TextAreaElement
 	if o.Buffer != nil {
 		raw = ui.TextAreaBuffer(o.Buffer)
 	} else {
-		raw = ui.TextArea(value)
+		raw = ui.TextArea(ptrString(value))
 	}
+	raw.Style(s.Width(s.Fill), s.Padding(t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+	raw.Lines(o.MinLines, o.MaxLines)
+	raw.Placeholder(o.Placeholder)
 	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-	in := raw.Style(s.Width(s.Fill)).Lines(o.MinLines, o.MaxLines).Placeholder(o.Placeholder).Style(s.Padding(c.Theme().Space(3))).Style(s.Radius(c.Theme().Radius)).Style(s.Background(s.Palette.Background)).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border)).
-		Transition(ui.ElementTransition{Size: true})
-	in.OnChange(func() {
+	raw.Style(ui.Animate(&ui.Transition{Size: true, Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}}))
+	raw.OnChange(func() {
 		sound.Play(sound.Tick)
 	})
-	return in
+	return raw.Element
 }

@@ -26,7 +26,7 @@ func TestFieldsDrawOneFrame(t *testing.T) {
 	var s string
 	var f float64
 	var locked bool
-	fields := map[string]func(c *ui.Context){
+	fields := map[string]func(){
 		"SearchField":     func() { SearchField(&s, SearchFieldOptions{}) },
 		"ClearableField":  func() { ClearableField("Name", &s, ClearableFieldOptions{}) },
 		"CardNumberField": func() { CardNumberField(&s, CardNumberFieldOptions{}) },
@@ -35,7 +35,7 @@ func TestFieldsDrawOneFrame(t *testing.T) {
 		"FileNameField":   func() { FileNameField("File", &s, "txt", FileNameFieldOptions{}) },
 		"PercentField":    func() { PercentField("Rate", &f) },
 		"PhoneField":      func() { PhoneField("Phone", &s, PhoneFieldOptions{}) },
-		"SlugField":       func() { SlugField("Title", &s, &locked, SlugFieldOptions{}) },
+		"SlugField":       func() { SlugField(func() string { return "Title" }, &s, &locked, SlugFieldOptions{}) },
 		"URLField":        func() { URLField("Site", &s, URLFieldOptions{}) },
 	}
 	for name, field := range fields {

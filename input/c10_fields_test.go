@@ -36,10 +36,7 @@ func TestAdornedField(t *testing.T) {
 func TestClearableField(t *testing.T) {
 	value, changed := "", 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if ClearableField("Name", &value, ClearableFieldOptions{}).Changed() {
-			changed++
-		}
+		ClearableField("Name", &value, ClearableFieldOptions{}).OnChange(func() { changed++ })
 	}, 400, 200)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)

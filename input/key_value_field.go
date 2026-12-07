@@ -38,34 +38,41 @@ func KeyValueField(rows *[]KeyValueRow, o KeyValueFieldOptions) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)))
+	// revised counts a row added or dropped; the rows are remade from it, since a
+	// slice of rows is not something a signal can hold.
+	revised := ui.NewSignal[int](0)
 	return root.Children(func() {
-		removed := false
-		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		for i := range *rows {
-			if removed {
-				break
-			}
-			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Position: true, Size: true})).Key(i)
-			row.Children(func() {
-				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep (*rows)[i].Key in a *ui.Signal and pass it
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				key := ui.TextInput(&(*rows)[i].Key).Placeholder(o.Key).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-				changed(root, key)
-				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep (*rows)[i].Value in a *ui.Signal and pass it
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				value := ui.TextInput(&(*rows)[i].Value).Placeholder(o.Value).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-				changed(root, value)
-				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-				remove := ui.ButtonBase().Label("Remove row").Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))
-				kit.Press(remove).Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
-				kit.Click(remove, sound.Delete, func() {
-					*rows = append((*rows)[:i], (*rows)[i+1:]...)
-					root.SetChanged()
-					kit.Log("KeyValueField", "removed", "count", len(*rows))
-					removed = true
+		ui.Dynamic(func() {
+			revised.Get()
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			for i := range *rows {
+				row := ui.Row().Key(i)
+				row.Style(s.Width(s.Fill), s.Gap(t.Space(2)), ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut}, Position: true, Size: true}))
+				row.Children(func() {
+					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					key := ui.TextInput(ptrString(&(*rows)[i].Key))
+					key.Placeholder(o.Key)
+					key.Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+					wireChanged(root, key, nil)
+					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					value := ui.TextInput(ptrString(&(*rows)[i].Value))
+					value.Placeholder(o.Value)
+					value.Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+					wireChanged(root, value, nil)
+					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					remove := ui.ButtonBase()
+					remove.Label("Remove row")
+					remove.Style(s.Padding(t.Space(2)), s.TextColor(s.Palette.TextMuted))
+					kit.Press(remove).Children(func() { ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)) })
+					kit.Click(remove, sound.Delete, func() {
+						*rows = append((*rows)[:i], (*rows)[i+1:]...)
+						revised.Set(revised.Peek() + 1)
+						root.SetChanged()
+						kit.Log("KeyValueField", "removed", "count", len(*rows))
+					})
 				})
-			})
-		}
+			}
+		})
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		add := ui.ButtonBase().Label(o.Add).Style(s.Gap(t.Space(1)), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
@@ -75,6 +82,7 @@ func KeyValueField(rows *[]KeyValueRow, o KeyValueFieldOptions) ui.Element {
 		})
 		kit.Click(add, sound.Pop, func() {
 			*rows = append(*rows, KeyValueRow{})
+			revised.Set(revised.Peek() + 1)
 			root.SetChanged()
 			kit.Log("KeyValueField", "added", "count", len(*rows))
 		})

@@ -63,7 +63,7 @@ func isCategory(dir string) bool { t, ok := tiers[dir]; return ok && t >= 2 && t
 // 变成逼着人改回旧写作的噪声源。每扫平一个包就把它加进来。
 var migrated1_0 = map[string]bool{
 	"theme": true, "kit": true, "fx": true, "typography": true, "display": true,
-	"health": true,
+	"health": true, "input": true,
 }
 
 // checkImports enforces downward imports between module packages.

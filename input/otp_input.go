@@ -18,57 +18,69 @@ func codeInput(label string, value *string, length int, masked, success bool) ui
 		panic("input: code input needs a value and 1-12 boxes")
 	}
 	t := c.Theme()
-	root := ui.Box().Style(s.AlignSelf(s.Start))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	root := ui.Box()
+	root.Style(s.AlignSelf(s.Start))
 	wasFull := ui.NewSignal[bool](utf8.RuneCountInString(*value) == length)
+	focused := ui.NewSignal[bool](false)
 	return root.Children(func() {
-		in := ui.TextInput(value).Label(label).Style(s.Position(s.Absolute), s.Width(s.Fill), s.Height(s.Fill), s.Opacity(0)).Key("field")
+		sig_value := ptrString(value)
+		in := ui.TextInput(sig_value)
+		in.Label(label)
+		in.Style(s.Position(s.Absolute), s.Width(s.Fill), s.Height(s.Fill), s.Opacity(0))
+		in.Key("field")
 		if masked {
-			in.Password()
+			in.Password(true)
 		}
-		changedNow := changed(root, in)
-		if changedNow {
+		in.OnFocus(func(on bool) { focused.Set(on) })
+		wireChanged(root, in, func() {
 			clean := strings.Map(func(r rune) rune {
 				if unicode.IsDigit(r) {
 					return r
 				}
 				return -1
-			}, *value)
+			}, sig_value.Get())
 			if utf8.RuneCountInString(clean) > length {
 				clean = string([]rune(clean)[:length])
 			}
-			if clean != *value {
-				*value = clean
+			if clean != sig_value.Get() {
+				sig_value.Set(clean)
 				root.SetChanged()
 			}
-		}
-		full := utf8.RuneCountInString(*value) == length
-		if success && changedNow && full && !wasFull.Peek() {
-			sound.Play(sound.Success)
-		}
-		wasFull.Set(full)
-		runes := []rune(*value)
+			full := utf8.RuneCountInString(sig_value.Peek()) == length
+			if success && full && !wasFull.Peek() {
+				sound.Play(sound.Success)
+			}
+			wasFull.Set(full)
+		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2))).Children(func() {
 			for i := range length {
-				box := ui.Box().Key(i).Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Background))
-				border := s.Palette.Border
-				if in.Focused() && i == min(len(runes), length-1) {
-					border = s.Palette.Accent
-				}
+				box := ui.Box()
+				box.Key(i)
+				box.Style(s.Width(t.Space(10)), s.Height(t.Space(10)))
+				box.Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Background))
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				box.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color { return border }, ui.Snappy).Get)).Children(func() {
-					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-					if i < len(runes) {
+				box.Style(s.BorderWidth(1), s.BorderColor(ui.AnimateColorTo(func() s.Color {
+					if focused.Get() && i == min(len([]rune(sig_value.Get())), length-1) {
+						return s.Palette.Accent
+					}
+					return s.Palette.Border
+				}, ui.Snappy).Get)).Children(func() {
+					// Each box shows its own digit, so it is redrawn whenever the
+					// code under it changes; the view body would freeze the first.
+					ui.Dynamic(func() {
+						runes := []rune(sig_value.Get())
+						if i >= len(runes) {
+							return
+						}
 						text := string(runes[i])
 						if masked {
 							text = "•"
 						}
 						textElement := ui.Text(text).ContentTransition(ui.ContentTransition{})
-						// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 						kit.Arrive(textElement, s.Transform{Scale: 0.5}, 0)
-					}
+					})
 				})
 			}
 		})

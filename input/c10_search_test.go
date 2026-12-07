@@ -28,8 +28,8 @@ func TestFilterSearch(t *testing.T) {
 }
 
 func TestSearchHistory(t *testing.T) {
-	query, history := "", []string{}
-	tt := ui.NewTester(func() { SearchHistory(&query, &history, SearchHistoryOptions{}) }, 400, 300)
+	query, history := ui.NewSignal(""), []string{}
+	tt := ui.NewTester(func() { SearchHistory(query, &history, SearchHistoryOptions{}) }, 400, 300)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
 	tt.Type("first")
@@ -37,13 +37,17 @@ func TestSearchHistory(t *testing.T) {
 	if len(history) != 1 || history[0] != "first" {
 		t.Fatalf("history %q", history)
 	}
-	query = ""
+	tt.Key(0, ui.KeyEnter) // the same search again, which the field must catch
+	if len(history) != 1 {
+		t.Fatalf("a repeated search made history %q", history)
+	}
+	query.Set("")
 	tt.Frame()
 	if err := tt.Click("Use first"); err != nil {
 		t.Fatal(err)
 	}
-	if query != "first" || !appended(before, sound.Select) {
-		t.Errorf("query %q", query)
+	if query.Peek() != "first" || !appended(before, sound.Select) {
+		t.Errorf("query %q", query.Peek())
 	}
 	if err := tt.Click("Remove first"); err != nil {
 		t.Fatal(err)
@@ -51,15 +55,16 @@ func TestSearchHistory(t *testing.T) {
 	if len(history) != 0 || !appended(before, sound.Delete) {
 		t.Errorf("history %q", history)
 	}
+	tt.Frame()
+	if !tt.HasText("No recent searches") {
+		t.Errorf("texts %q after the last search went", tt.Texts())
+	}
 }
 
 func TestDebouncedSearch(t *testing.T) {
 	query, reported, changed := "", "", 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if DebouncedSearch("Search", &query, &reported, DebouncedSearchOptions{Delay: 300 * time.Millisecond}).Changed() {
-			changed++
-		}
+		DebouncedSearch("Search", &query, &reported, DebouncedSearchOptions{Delay: 300 * time.Millisecond}).OnChange(func() { changed++ })
 	}, 400, 200)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("query")
@@ -96,15 +101,12 @@ func TestVerifyField(t *testing.T) {
 func TestSignaturePad(t *testing.T) {
 	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if SignaturePad(SignaturePadOptions{}).Changed() {
-			changed++
-		}
+		SignaturePad(SignaturePadOptions{}).OnChange(func() { changed++ })
 	}, 400, 300)
 	before := baseline()
-	tt.Press(20, 20)
-	tt.Move(80, 60)
-	tt.Release(80, 60)
+	tt.Press(ui.Point{X: 20, Y: 20}, 0)
+	tt.MoveTo(ui.Point{X: 80, Y: 60})
+	tt.Release(ui.Point{X: 80, Y: 60})
 	if changed != 1 || !appended(before, sound.Tick) {
 		t.Fatalf("changed %d, cues %v", changed, sound.Recent())
 	}

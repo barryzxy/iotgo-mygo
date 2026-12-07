@@ -18,9 +18,27 @@ type SlugFieldOptions struct {
 	Label string
 }
 
+// slugState is what a SlugField derives its slug from.
+type slugState struct {
+	title  string
+	locked bool
+}
+
 // SlugField derives a slug from a title until locked.
-func SlugField(title string, slug *string, locked *bool, o SlugFieldOptions) ui.Element {
+//
+// The title is read through a function, which is how a
+// 1.0 view follows what the app renames; the slug and the lock
+// are the app's own, mirrored by the field.
+//
+// Usage:
+//
+//	title := ui.NewSignal("My First Post")
+//	input.SlugField(title.Get, &slug, &locked, input.SlugFieldOptions{})
+func SlugField(title func() string, slug *string, locked *bool, o SlugFieldOptions) ui.Element {
 	c := ui.Current()
+	if title == nil {
+		panic("input: SlugField needs a title")
+	}
 	if slug == nil || locked == nil {
 		panic("input: SlugField needs slug and lock state")
 	}
@@ -30,35 +48,46 @@ func SlugField(title string, slug *string, locked *bool, o SlugFieldOptions) ui.
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	lastTitle := ui.NewSignal[string]("")
+	sig_locked := ptrBool(locked)
+	sig_slug := ptrString(slug)
+	// The slug follows the title until the field is locked, which is watched
+	// rather than settled as the view is made: a 1.0 view runs once.
+	ui.Watch(func() slugState {
+		return slugState{title: title(), locked: sig_locked.Get()}
+	}, func(now, was slugState) {
+		if now.locked || now.title == was.title {
+			return
+		}
+		if text := slugify(now.title); text != sig_slug.Peek() {
+			sig_slug.Set(text)
+		}
+	})
 	return root.Children(func() {
 		ui.Text(o.Label).Style(style.FontWeight(500))
-		if !*locked && title != lastTitle.Peek() {
-			*slug = slugify(title)
-		}
-		lastTitle.Set(title)
 		row := ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 		row.Children(func() {
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			in := ui.TextInputBase(slug).Placeholder(o.Label).Style(style.Grow(1), style.Padding(t.Space(2), t.Space(3)))
-			if changed(root, in) {
-				*slug = slugify(*slug)
-				*locked = true
-			}
+			in := ui.TextInputBase(sig_slug).Placeholder(o.Label).Style(style.Grow(1), style.Padding(t.Space(2), t.Space(3)))
+			wireChanged(root, in, func() {
+				sig_slug.Set(slugify(sig_slug.Get()))
+				sig_locked.Set(true)
+			})
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			lock := ui.ButtonBase().Label("Lock "+o.Label).Style(style.Padding(t.Space(2)), style.TextColor(style.Palette.TextMuted))
 			kit.Press(lock).Children(func() {
-				name := "lock-open"
-				if *locked {
-					name = "lock"
-				}
-				ui.Icon(icon.Must(name)).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
+				// The glyph is a function of the lock, which is what an Icon
+				// follows: picked once, it would stay open forever.
+				ui.Icon(func() *ui.SVG {
+					if sig_locked.Get() {
+						return icon.Must("lock")
+					}
+					return icon.Must("lock-open")
+				}).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 			})
 			kit.Click(lock, sound.Toggle, func() {
-				*locked = !*locked
+				sig_locked.Set(!sig_locked.Peek())
 				root.SetChanged()
-				kit.Log("SlugField", "locked", "locked", *locked)
+				kit.Log("SlugField", "locked", "locked", sig_locked.Peek())
 			})
 		})
 	})

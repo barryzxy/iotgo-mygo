@@ -9,46 +9,43 @@ import (
 
 func TestTextField(t *testing.T) {
 	value, changed := "", 0
-	errorText := ""
+	errorText := ui.NewSignal("")
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if TextField("Email", &value, TextFieldOptions{Placeholder: "name@example.com", Help: "We never share it.", Error: errorText}).Changed() {
-			changed++
-		}
+		TextField("Email", &value, TextFieldOptions{Placeholder: "name@example.com", Help: "We never share it.", Error: errorText.Get}).OnChange(func() { changed++ })
 	}, 400, 240)
 	find(t, tt, "We never share it.")
 	before := baseline()
 	r := find(t, tt, "Email")
-	tt.ClickAt(r.X+20, r.Y+r.H+20)
+	tt.ClickAt(ui.Point{X: r.X + 20, Y: r.Y + r.H + 20})
 	settles(t, tt, "TextField focus")
 	tt.Type("bad")
 	if changed == 0 || !appended(before, sound.Tick) {
 		t.Errorf("changed %d, cues %v", changed, sound.Recent())
 	}
-	errorText = "Enter a valid address."
+	wanted := "Enter a valid address."
+	errorText.Set(wanted)
 	tt.Frame()
 	settles(t, tt, "TextField error")
-	find(t, tt, errorText)
+	find(t, tt, wanted)
 }
 
 func TestTextArea(t *testing.T) {
 	value := ""
-	height := float32(0)
-	var bounds ui.Rect
 	tt := ui.NewTester(func() {
-		b := TextArea(&value, TextAreaOptions{Placeholder: "Notes"})
-		height = b.LayoutBounds().H
-		bounds = b.LayoutBounds()
+		TextArea(&value, TextAreaOptions{Placeholder: "Notes"}).Label("Notes box")
 	}, 400, 300)
 	tt.Frame()
-	initial := height
+	// A 1.0 view runs before the layout, so the box is measured from the tester
+	// once a frame has been drawn.
+	box := find(t, tt, "Notes box")
+	initial := box.H
 	before := baseline()
-	tt.ClickAt(bounds.X+bounds.W/2, bounds.Y+bounds.H/2)
+	tt.ClickAt(box.Center())
 	tt.Type("one\ntwo\nthree\nfour\nfive")
 	tt.Frame()
 	settles(t, tt, "TextArea height")
-	if height <= initial {
-		t.Errorf("height %v, initial %v", height, initial)
+	if grown := find(t, tt, "Notes box").H; grown <= initial {
+		t.Errorf("height %v, initial %v", grown, initial)
 	}
 	if !appended(before, sound.Tick) {
 		t.Error("typing played no cue")
@@ -56,21 +53,16 @@ func TestTextArea(t *testing.T) {
 }
 
 func TestTextAreaBuffer(t *testing.T) {
-	buf, height, changed := ui.NewTextBuffer(""), float32(0), 0
-	var bounds ui.Rect
+	buf, changed := ui.NewTextBuffer(""), 0
 	tt := ui.NewTester(func() {
 		b := TextArea(nil, TextAreaOptions{Buffer: buf, Placeholder: "Notes"})
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if b.Changed() {
-			changed++
-		}
-		height = b.LayoutBounds().H
-		bounds = b.LayoutBounds()
+		b.OnChange(func() { changed++ })
+		b.Label("Notes box")
 	}, 400, 300)
 	tt.Frame()
-	initial := height
+	initial := find(t, tt, "Notes box").H
 	before := baseline()
-	tt.ClickAt(bounds.X+bounds.W/2, bounds.Y+bounds.H/2)
+	tt.ClickAt(find(t, tt, "Notes box").Center())
 	tt.Type("one\ntwo\nthree\nfour\nfive")
 	tt.Frame()
 	settles(t, tt, "TextAreaBuffer height")
@@ -80,8 +72,8 @@ func TestTextAreaBuffer(t *testing.T) {
 	if changed == 0 || !appended(before, sound.Tick) {
 		t.Errorf("changed %d, cues %v", changed, sound.Recent())
 	}
-	if height <= initial {
-		t.Errorf("height %v, initial %v", height, initial)
+	if grown := find(t, tt, "Notes box").H; grown <= initial {
+		t.Errorf("height %v, initial %v", grown, initial)
 	}
 }
 
@@ -98,14 +90,11 @@ func TestTextAreaTakesOneBinding(t *testing.T) {
 func TestPasswordField(t *testing.T) {
 	value, changed := "", 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if PasswordField("Password", &value, PasswordFieldOptions{Placeholder: "Password"}).Changed() {
-			changed++
-		}
+		PasswordField("Password", &value, PasswordFieldOptions{Placeholder: "Password"}).OnChange(func() { changed++ })
 	}, 400, 240)
 	before := baseline()
 	r := find(t, tt, "Password")
-	tt.ClickAt(r.X+20, r.Y+r.H+10)
+	tt.ClickAt(ui.Point{X: r.X + 20, Y: r.Y + r.H + 10})
 	tt.Type("Abcdef1!")
 	if value == "" || changed == 0 || !appended(before, sound.Tick) {
 		t.Error("password did not change")
@@ -122,10 +111,7 @@ func TestSearchInput(t *testing.T) {
 	value, changed := "", 0
 	tt := ui.NewTester(func() {
 		root := SearchField(&value, SearchFieldOptions{})
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if root.Changed() {
-			changed++
-		}
+		root.OnChange(func() { changed++ })
 	}, 400, 200)
 	before := baseline()
 	tt.Key(0, ui.KeyTab)
@@ -154,15 +140,12 @@ func TestSearchInput(t *testing.T) {
 func TestEmailField(t *testing.T) {
 	value, changed := "", 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if EmailField("Email", &value, EmailFieldOptions{Placeholder: "Email"}).Changed() {
-			changed++
-		}
+		EmailField("Email", &value, EmailFieldOptions{Placeholder: "Email"}).OnChange(func() { changed++ })
 	}, 400, 240)
 	r := find(t, tt, "Email")
-	tt.ClickAt(r.X+20, r.Y+r.H+10)
+	tt.ClickAt(ui.Point{X: r.X + 20, Y: r.Y + r.H + 10})
 	tt.Type("bad")
-	tt.ClickAt(390, 230)
+	tt.ClickAt(ui.Point{X: 390, Y: 230})
 	settles(t, tt, "EmailField error")
 	find(t, tt, "Enter a valid email address.")
 	if changed == 0 {
@@ -177,7 +160,7 @@ func TestURLField(t *testing.T) {
 	}, 400, 240)
 	tt.Key(0, ui.KeyTab)
 	tt.Type("%")
-	tt.ClickAt(390, 230)
+	tt.ClickAt(ui.Point{X: 390, Y: 230})
 	settles(t, tt, "URLField error")
 	find(t, tt, "Enter a valid URL host.")
 }
@@ -188,7 +171,7 @@ func TestPhoneField(t *testing.T) {
 		PhoneField("Phone", &value, PhoneFieldOptions{Placeholder: "555"})
 	}, 400, 200)
 	r := find(t, tt, "Phone")
-	tt.ClickAt(r.X+40, r.Y+r.H+10)
+	tt.ClickAt(ui.Point{X: r.X + 40, Y: r.Y + r.H + 10})
 	tt.Type("15551234567")
 	if value != "155 512 3456 7" {
 		t.Errorf("value %q", value)
@@ -214,7 +197,7 @@ func TestCurrencyField(t *testing.T) {
 	if err := tt.Click("Increase"); err != nil {
 		t.Fatal(err)
 	}
-	tt.ClickAt(390, 190)
+	tt.ClickAt(ui.Point{X: 390, Y: 190})
 	if value != 1.24 {
 		t.Errorf("value %v", value)
 	}
@@ -235,10 +218,7 @@ func TestUnitField(t *testing.T) {
 	value, changed := 2.0, 0
 	unit := "kg"
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if UnitField("Weight", &value, &unit, []string{"g", "kg"}, UnitFieldOptions{}).Changed() {
-			changed++
-		}
+		UnitField("Weight", &value, &unit, []string{"g", "kg"}, UnitFieldOptions{}).OnChange(func() { changed++ })
 	}, 400, 200)
 	before := baseline()
 	if err := tt.Click("kg"); err != nil {

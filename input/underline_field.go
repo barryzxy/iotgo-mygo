@@ -25,8 +25,9 @@ func UnderlineField(label string, value *string, o UnderlineFieldOptions) ui.Ele
 		box := ui.Box().Style(s.Width(s.Fill))
 		box.Children(func() {
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			in := ui.TextInputBase(value).Placeholder(o.Placeholder).Style(s.Width(s.Fill), s.Padding(t.Space(2), 0))
-			changed(root, in)
+			sig_value := ptrString(value)
+			in := ui.TextInputBase(sig_value).Placeholder(o.Placeholder).Style(s.Width(s.Fill), s.Padding(t.Space(2), 0))
+			wireChanged(root, in, nil)
 			ui.Box().Style(s.Position(s.Absolute), s.Bottom(0), s.Left(0), s.Right(0), s.Height(1), s.Background(s.Palette.Border))
 			// TODO(mygo 1.0): .Height(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): a transform's origin is an attribute in 1.0 (s.Origin(x, y), fractions of the box, its center when not set)

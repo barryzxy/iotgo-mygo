@@ -33,10 +33,9 @@ func CardNumberField(value *string, o CardNumberFieldOptions) ui.Element {
 		row := ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 		row.Children(func() {
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			in := ui.TextInputBase(value).Placeholder(o.Label).Style(style.Grow(1), style.Padding(t.Space(2), t.Space(3)))
-			if changed(root, in) {
-				*value = groupCardDigits(*value)
-			}
+			sig := ptrString(value)
+			in := ui.TextInputBase(sig).Placeholder(o.Label).Style(style.Grow(1), style.Padding(t.Space(2), t.Space(3)))
+			wireChanged(root, in, func() { sig.Set(groupCardDigits(sig.Get())) })
 			ui.Icon(icon.Must(cardBrandIcon(*value))).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx)).Style(style.TextColor(style.Palette.TextMuted)).
 				ContentTransition(ui.ContentTransition{})
 		})

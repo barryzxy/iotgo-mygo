@@ -30,12 +30,23 @@ func SearchField(value *string, o SearchFieldOptions) ui.Element {
 	root := ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(2)), s.Padding(0, t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
 		Background), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	cleared := ui.NewSignal[bool](false)
+	ui.Watch(cleared.Get, func(on, was bool) {
+		if !on || on == was {
+			return
+		}
+		cleared.Set(false)
+		root.SetChanged()
+		sound.Play(sound.Close)
+		kit.Log("SearchField", "cleared")
+	})
+	sig_value := ptrString(value)
 	return root.Children(func() {
 		ui.Icon(icon.Must("search")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).Style(s.TextColor(s.Palette.TextMuted))
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		in := ui.TextInputBase(value).Placeholder(o.Placeholder).Style(s.Grow(1), s.Padding(t.Space(2), 0))
+		in := ui.TextInputBase(sig_value)
+		in.Placeholder(o.Placeholder)
+		in.Style(s.Grow(1), s.Padding(t.Space(2), 0))
 		in.OnTextKey(func(k ui.TextKey) bool {
 			if k.Key != ui.KeyEscape || k.Text() == "" {
 				return false
@@ -44,26 +55,22 @@ func SearchField(value *string, o SearchFieldOptions) ui.Element {
 			cleared.Set(true)
 			return true
 		})
-		if cleared.Peek() {
-			cleared.Set(false)
-			root.SetChanged()
-			sound.Play(sound.Close)
-			kit.Log("SearchField", "cleared")
-		}
-		changed(root, in)
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if *value != "" {
+		wireChanged(root, in, nil)
+		// the clear button only stands while there is a query to clear
+		ui.Show(func() bool { return sig_value.Get() != "" }, func() {
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			clear := ui.ButtonBase().Key("clear").Label("Clear search").Style(s.Padding(t.Space(1)), s.TextColor(s.Palette.TextMuted))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			clear := ui.ButtonBase()
+			clear.Key("clear")
+			clear.Label("Clear search")
+			clear.Style(s.Padding(t.Space(1)), s.TextColor(s.Palette.TextMuted))
 			kit.Arrive(kit.Press(clear), s.Transform{Scale: 0.5}, 0).Children(func() {
 				ui.Icon(icon.Must("x")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
 			})
 			kit.Click(clear, sound.Close, func() {
-				*value = ""
+				sig_value.Set("")
 				root.SetChanged()
 				kit.Log("SearchField", "cleared")
 			})
-		}
+		})
 	})
 }

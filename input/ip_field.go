@@ -32,30 +32,42 @@ func IPField(value *string, o IPFieldOptions) ui.Element {
 	}
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
+	root := ui.Column()
+	root.Style(style.Width(style.Fill), style.Gap(t.Space(1)))
+	// pendingCaret holds where to put the caret once the field has the text the
+	// octets were grouped into; -1 is that nothing is waiting.
 	pendingCaret := ui.NewSignal[int](-1)
 	return root.Children(func() {
 		ui.Text(o.Label).Style(style.FontWeight(500))
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		in := ui.TextInput(value).Placeholder(o.Placeholder).Style(style.Width(style.Fill), style.Padding(t.Space(2), t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
-		if pendingCaret.Peek() >= 0 {
-			in.SetTextSelection(pendingCaret.Peek(), pendingCaret.Peek())
-			pendingCaret.Set(-1)
-		}
-		if changed(root, in) {
-			formatted := formatIPv4(*value)
-			if formatted != *value {
-				*value = formatted
+		sig_value := ptrString(value)
+		in := ui.TextInput(sig_value)
+		in.Placeholder(o.Placeholder)
+		in.Style(style.Width(style.Fill), style.Padding(t.Space(2), t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
+		// Grouping the digits moves the caret along with the text it stands in.
+		// It can only be moved once the field has the grouped text, which its own
+		// binding does; this watch, made after it, runs next.
+		ui.Watch(sig_value.Get, func(text, was string) {
+			if at := pendingCaret.Peek(); at >= 0 && at <= len(text) {
+				in.SetTextSelection(at, at)
+				pendingCaret.Set(-1)
+			}
+		})
+		wireChanged(root, in, func() {
+			formatted := formatIPv4(sig_value.Get())
+			if formatted != sig_value.Get() {
+				sig_value.Set(formatted)
 				pendingCaret.Set(len(formatted))
 			}
-		}
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if *value != "" && !validIPv4(*value) {
+		})
+		// the error only stands once something is typed and it is not an address
+		ui.Show(func() bool {
+			text := sig_value.Get()
+			return text != "" && !validIPv4(text)
+		}, func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(ui.Text(o.Error).Style(style.TextColor(style.Palette.Danger), style.FontSize(t.Rem(0.85))), style.Transform{}, 0)
-		}
+		})
 	})
 }
 

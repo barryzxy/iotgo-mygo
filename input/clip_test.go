@@ -10,12 +10,12 @@ import (
 func TestSignatureStrokeStaysOnPad(t *testing.T) {
 	tt := ui.NewTester(func() { SignaturePad(SignaturePadOptions{}) }, 400, 300)
 	pad := ui.LightTheme().Rem(20)
-	tt.Press(pad-40, 100)
+	tt.Press(ui.Point{X: pad - 40, Y: 100}, 0)
 	for i := 1; i <= 8; i++ {
 		tt.Advance(16 * time.Millisecond)
-		tt.Move(pad-40+float32(i)*15, 100)
+		tt.MoveTo(ui.Point{X: pad - 40 + float32(i)*15, Y: 100})
 	}
-	tt.Release(pad+80, 100)
+	tt.Release(ui.Point{X: pad + 80, Y: 100})
 	tt.Advance(time.Second)
 	bg := ui.LightTheme().Background
 	for x := int(pad) + 6; x < int(pad)+70; x++ {

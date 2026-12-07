@@ -18,30 +18,42 @@ func PercentField(label string, value *float64) ui.Element {
 	}
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	text := ui.Local(root, "text", func() string { return strconv.FormatFloat(*value, 'f', -1, 64) })
-	step := ui.NewSignal[int](0)
+	root := ui.Column()
+	root.Style(s.Width(s.Fill), s.Gap(t.Space(1)))
+	text := ui.NewSignal(strconv.FormatFloat(*value, 'f', -1, 64))
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
-		row := ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+		row := ui.Row()
+		row.Style(s.Width(s.Fill), s.Align(s.Center), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 		row.Children(func() {
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			in := ui.TextInputBase(text).Style(s.Grow(1), s.Padding(t.Space(2), 0, t.Space(2), t.Space(3))).Label(label)
-			in.OnTextKey(func(k ui.TextKey) bool {
-				if k.Key == ui.KeyUp {
-					step.Set(1)
-					return true
+			sig_text := text
+			in := ui.TextInputBase(sig_text)
+			in.Style(s.Grow(1), s.Padding(t.Space(2), 0, t.Space(2), t.Space(3)))
+			in.Label(label)
+			nudge := func(dir int) {
+				next := min(100, max(0, *value+float64(dir)))
+				if next == *value {
+					return
 				}
-				if k.Key == ui.KeyDown {
-					step.Set(-1)
+				*value = next
+				text.Set(strconv.FormatFloat(*value, 'f', -1, 64))
+				root.SetChanged()
+				sound.Play(sound.Tick)
+			}
+			in.OnTextKey(func(k ui.TextKey) bool {
+				switch k.Key {
+				case ui.KeyUp:
+					nudge(1)
+					return true
+				case ui.KeyDown:
+					nudge(-1)
 					return true
 				}
 				return false
 			})
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if in.Changed() {
-				parsed, err := strconv.ParseFloat(strings.TrimSpace(*text), 64)
+			in.OnChange(func() {
+				parsed, err := strconv.ParseFloat(strings.TrimSpace(text.Peek()), 64)
 				if err == nil && finite(parsed) {
 					next := min(100, max(0, parsed))
 					if next != *value {
@@ -50,23 +62,16 @@ func PercentField(label string, value *float64) ui.Element {
 						sound.Play(sound.Tick)
 					}
 				}
-			}
-			if step.Peek() != 0 {
-				next := min(100, max(0, *value+float64(step.Peek())))
-				step.Set(0)
-				if next != *value {
-					*value = next
-					*text = strconv.FormatFloat(*value, 'f', -1, 64)
-					root.SetChanged()
-					sound.Play(sound.Tick)
+			})
+			in.OnFocus(func(on bool) {
+				if on {
+					return
 				}
-			}
-			if !in.Focused() {
 				formatted := strconv.FormatFloat(*value, 'f', -1, 64)
-				if *text != formatted {
-					*text = formatted
+				if text.Peek() != formatted {
+					text.Set(formatted)
 				}
-			}
+			})
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted("%").Style(s.Padding(t.Space(2), t.Space(3), t.Space(2), t.Space(1)))
 		})

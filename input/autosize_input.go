@@ -30,18 +30,22 @@ func AutosizeInput(value *string, o AutosizeInputOptions) ui.Element {
 	t := c.Theme()
 	root := ui.Box().Style(s.AlignSelf(s.Start))
 	return root.Children(func() {
-		text := *value
-		if text == "" {
-			text = o.Placeholder
-		}
-		// TODO(mygo 1.0): c.MeasureText is gone: lay the text out with ui.ShapeText, or its spans with ui.ShapeRichText, and read its Width and Height
-		textWidth, _ := c.MeasureText(0, ui.Span{Text: text})
-		target := min(o.MaxWidth, max(o.MinWidth, textWidth+t.Space(6)))
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		width := root.AnimateTo("width", target, ui.Snappy)
-		// TODO(mygo 1.0): .Width(width) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		sig_value := ptrString(value)
+		// The field is as wide as its text, which is laid out outside the window
+		// and springs to the new width; both are read through the signal, so the
+		// width keeps following what is typed.
+		width := ui.AnimateTo(func() float32 {
+			text := sig_value.Get()
+			if text == "" {
+				text = o.Placeholder
+			}
+			textWidth := ui.ShapeText(text, s.Of(), 0).Width
+			return min(o.MaxWidth, max(o.MinWidth, textWidth+t.Space(6)))
+		}, ui.Snappy)
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		in := ui.TextInputBase(value).Placeholder(o.Placeholder).Style(s.Width(width), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
-		changed(root, in)
+		in := ui.TextInputBase(sig_value)
+		in.Placeholder(o.Placeholder)
+		in.Style(s.Width(width.Get), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+		wireChanged(root, in, nil)
 	})
 }

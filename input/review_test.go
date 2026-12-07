@@ -92,10 +92,7 @@ func TestNumberFieldPrecision(t *testing.T) {
 func TestNumberFieldNoChangeAtLimit(t *testing.T) {
 	value, changed := 0.9999, 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if NumberField("Precision", &value, NumberFieldOptions{Max: 1, Step: 0.0001}).Changed() {
-			changed++
-		}
+		NumberField("Precision", &value, NumberFieldOptions{Max: 1, Step: 0.0001}).OnChange(func() { changed++ })
 	}, 400, 200)
 	if err := tt.Click("Increase Precision"); err != nil {
 		t.Fatal(err)
@@ -170,7 +167,12 @@ func TestInputValidation(t *testing.T) {
 	panics(t, "ExpiryField value", func() { ui.Render(func() { ExpiryField(nil, ExpiryFieldOptions{}) }, 10, 10, 1) })
 	panics(t, "CVCField value", func() { ui.Render(func() { CVCField(nil, CVCFieldOptions{}) }, 10, 10, 1) })
 	panics(t, "IBANField value", func() { ui.Render(func() { IBANField(nil, IBANFieldOptions{}) }, 10, 10, 1) })
+	panics(t, "SlugField title", func() {
+		ui.Render(func() { SlugField(nil, new(string), new(bool), SlugFieldOptions{}) }, 10, 10, 1)
+	})
 	panics(t, "SlugField slug", func() {
-		ui.Render(func() { SlugField("Title", nil, new(bool), SlugFieldOptions{}) }, 10, 10, 1)
+		ui.Render(func() {
+			SlugField(func() string { return "Title" }, nil, new(bool), SlugFieldOptions{})
+		}, 10, 10, 1)
 	})
 }

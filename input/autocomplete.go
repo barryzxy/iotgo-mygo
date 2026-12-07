@@ -1,7 +1,7 @@
 package input
 
 import (
-	"strings"
+	"slices"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
@@ -18,49 +18,37 @@ func Autocomplete(label string, value *string, suggestions []string) ui.Element 
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	open := ui.Local(root, "open", func() bool { return false })
-	dismissed := ui.NewSignal[string]("")
-	lastQuery := ui.NewSignal[string](*value)
 	return root.Children(func() {
 		ui.Text(label).Style(s.FontWeight(500))
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		in := ui.TextInput(value).Placeholder(label).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
-			Background), s.BorderWidth(1), s.BorderColor(s.Palette.
-			Border))
-		changed(root, in)
-		var matches []string
-		for _, item := range suggestions {
-			if strings.Contains(strings.ToLower(item), strings.ToLower(*value)) {
-				matches = append(matches, item)
-			}
-		}
-		if *value != lastQuery.Peek() {
-			dismissed.Set("")
-			lastQuery.Set(*value)
-		}
-		if in.Focused() && len(matches) > 0 && dismissed.Peek() != *value {
-			*open = true
-		}
-		panel := ui.Popover(in, open, func() {
-			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Column().Style(s.Gap(t.Space(1))).Children(func() {
-				for i, item := range matches {
-					row := ui.Button(item).Style(s.Width(s.Fill), s.Justify(s.Start)).Key(i)
-					kit.Click(row, sound.Select, func() {
-						*value = item
-						lastQuery.Set(item)
-						*open = false
-						dismissed.Set(item)
-						root.SetChanged()
-						kit.Log("Autocomplete", "selected", "index", i)
-					})
-				}
-			})
+		sig_value := ptrString(value)
+		// 1.0's own field filters the list under the input and follows it as the
+		// text changes, which is the popover, dismissal signal and match loop
+		// this component used to keep by hand.
+		in := ui.Autocomplete(sig_value, suggestions)
+		in.Label(label)
+		in.Placeholder(label)
+		in.Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
+			Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
+		// A suggestion taken with the pointer changes the text without a key behind
+		// it, which is how the chime the old hand-made row played is told from
+		// typing here.
+		typing := false
+		in.OnTextKey(func(k ui.TextKey) bool {
+			typing = true
+			return false
 		})
-		if panel.Dismissed() {
-			*open = false
-			dismissed.Set(*value)
-		}
+		in.OnChange(func() {
+			picked := !typing && slices.Contains(suggestions, sig_value.Get())
+			typing = false
+			root.SetChanged()
+			sound.Play(sound.Tick)
+			if picked {
+				sound.Play(sound.Select)
+				kit.Log("Autocomplete", "picked", "value", sig_value.Get())
+				return
+			}
+			kit.Log("Autocomplete", "typed", "value", sig_value.Get())
+		})
 	})
 }

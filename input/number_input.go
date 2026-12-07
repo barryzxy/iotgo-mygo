@@ -38,19 +38,20 @@ type NumberInputOptions struct {
 //
 // Usage:
 //
-//	box := input.NumberInput(c, "Slave ID", &s.slave, input.NumberInputOptions{
+//	box := input.NumberInput("Slave ID", app.slave, input.NumberInputOptions{
 //		Min: 1, Max: 247, Step: 1,
-//	}).Width(110)
-//	if box.Changed() {
+//	})
+//	box.Style(style.Width(110))
+//	box.OnChange(func() {
 //		s.dirty = true
-//	}
+//	})
 //
 // Text that parses inside the bounds lands at once. A half-typed draft stays
 // while the field holds the focus and goes back to the value when it loses
 // it. A value the app sets replaces the draft either way.
-func NumberInput(label string, value *float64, o NumberInputOptions) ui.Element {
+func NumberInput(label string, value *ui.Signal[float64], o NumberInputOptions) ui.Element {
 	c := ui.Current()
-	if value == nil || !finite(*value) {
+	if value == nil || !finite(value.Peek()) {
 		panic("input: NumberInput needs a finite value")
 	}
 	if o.Max == 0 && o.Min == 0 {
@@ -72,70 +73,80 @@ func NumberInput(label string, value *float64, o NumberInputOptions) ui.Element 
 	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	root.Style(style.BorderWidth(1), style.BorderColor(ui.AnimateColorTo(func() style.Color { return border }, ui.Snappy).Get))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	text := ui.Local(root, "text", func() string { return format(*value) })
-	// shown is the value the text was last made from, so an app setting the
-	// value replaces a draft, while typing that has not landed does not.
-	shown := ui.Local(root, "shown", func() float64 { return *value })
-	if *value != *shown {
-		*text, *shown = format(*value), *value
-	}
+	text := ui.NewSignal(format(value.Peek()))
+	// carried is the number the field's own text last stood for, so a value the
+	// app sets replaces a draft while the field's own writing does not.
+	carried := ui.NewSignal(value.Peek())
+	ui.Watch(value.Get, func(v, was float64) {
+		if v == was || v == carried.Peek() {
+			return
+		}
+		carried.Set(v)
+		text.Set(format(v))
+	})
 	set := func(v float64) {
 		v = min(o.Max, max(o.Min, v))
-		if v != *value {
-			*value, *shown = v, v
-			root.SetChanged()
+		if v == value.Peek() {
+			return
 		}
+		carried.Set(v)
+		value.Set(v)
+		root.SetChanged()
 	}
 	advance := func(delta float64) {
 		// Rounding through the decimals the value and the step need keeps a
 		// step of a tenth from leaving binary tails behind.
-		v := *value + delta
-		p := math.Pow10(max(digits(*value), digits(o.Step)))
+		now := value.Peek()
+		v := now + delta
+		p := math.Pow10(max(digits(now), digits(o.Step)))
 		if finite(v * p) {
 			v = math.Round(v*p) / p
 		}
 		set(v)
-		*text = format(*value)
+		text.Set(format(value.Peek()))
 	}
 	root.Children(func() {
-		arrow := func(word, glyph string, delta float64, atBound bool) {
-			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		arrow := func(word, glyph string, delta float64, atBound func() bool) {
 			b := ui.ButtonBase().Label(word+" "+label).
 				Style(style.Padding(theme.ControlPadY(), t.Space(1)), style.TextColor(style.Palette.TextMuted))
-			b.Disabled(atBound)
+			// Whether an arrow is spent is read with every step rather than once as
+			// the row was made.
+			b.Disabled(func() bool { return atBound() })
 			kit.Press(b).Children(func() { ui.Text(glyph) })
 			b.OnClick(func() {
 				advance(delta)
 				sound.Play(sound.Tick)
-				kit.Log("NumberInput", "stepped", "value", *value)
+				kit.Log("NumberInput", "stepped", "value", value.Peek())
 			})
 		}
 		if !o.NoStepper {
-			arrow("Decrease", "−", -o.Step, *value <= o.Min)
+			arrow("Decrease", "−", -o.Step, func() bool { return value.Get() <= o.Min })
 		}
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		field := ui.TextInputBase(text).
-			Placeholder(o.Placeholder).Style(style.Grow(1), style.MinWidth(0), style.Padding(theme.ControlPadY(), t.Space(2))).Label(label).
-			Range(o.Min, o.Max, *value).Step(o.Step)
-		if changed(root, field) {
+		field := ui.TextInputBase(text)
+		field.Placeholder(o.Placeholder)
+		field.Style(style.Grow(1), style.MinWidth(0), style.Padding(theme.ControlPadY(), t.Space(2)))
+		field.Label(label)
+		field.Range(o.Min, o.Max, value)
+		field.Step(o.Step)
+		wireChanged(root, field, func() {
 			// Only text that reads as a number inside the bounds lands; a draft
 			// stays in the box until the field lets go of it.
-			if v, err := strconv.ParseFloat(strings.TrimSpace(*text), 64); err == nil && finite(v) && v >= o.Min && v <= o.Max {
+			if v, err := strconv.ParseFloat(strings.TrimSpace(text.Get()), 64); err == nil && finite(v) && v >= o.Min && v <= o.Max {
 				set(v)
 			}
-		}
-		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
-		if field.Shortcut(0, ui.KeyUp) {
-			advance(o.Step)
-		}
-		if field.Shortcut(0, ui.KeyDown) {
-			advance(-o.Step)
-		}
-		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
-		if !field.Focused() || field.Submitted() {
-			*text = format(*value)
-		}
+		})
+		// The arrows are the field's own keys, so they ride its shortcuts.
+		field.OnShortcut(0, ui.KeyUp, func() { advance(o.Step) })
+		field.OnShortcut(0, ui.KeyDown, func() { advance(-o.Step) })
+		// The draft is replaced by the value it settled on when the field lets go
+		// of the focus or submits, which were polled every frame before.
+		field.OnSubmit(func() { text.Set(format(value.Peek())) })
+		field.OnFocus(func(on bool) {
+			if !on {
+				text.Set(format(value.Peek()))
+			}
+		})
 		if o.Suffix != "" {
 			// Inside the box rather than beside it: the box keeps whatever width
 			// the row leaves it, and the unit does not have to fight the number
@@ -148,7 +159,7 @@ func NumberInput(label string, value *float64, o NumberInputOptions) ui.Element 
 			kit.Muted(o.Suffix).Style(style.NoShrink(true), style.Padding(0, t.Space(1), 0, t.Space(1)))
 		}
 		if !o.NoStepper {
-			arrow("Increase", "+", o.Step, *value >= o.Max)
+			arrow("Increase", "+", o.Step, func() bool { return value.Get() >= o.Max })
 		}
 	})
 	return root
