@@ -64,6 +64,7 @@ func isCategory(dir string) bool { t, ok := tiers[dir]; return ok && t >= 2 && t
 var migrated1_0 = map[string]bool{
 	"theme": true, "kit": true, "fx": true, "typography": true, "display": true,
 	"button": true, "layout": true, "health": true, "input": true, "flow": true,
+	"feedback": true,
 }
 
 // checkImports enforces downward imports between module packages.

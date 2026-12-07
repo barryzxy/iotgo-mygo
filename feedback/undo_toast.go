@@ -67,9 +67,11 @@ func UndoToast(message string, open *ui.Signal[bool], o UndoToastOptions) (root,
 			card.Children(func() {
 				d, w := t.Space(5), t.Space(0.5)
 				ui.Box().Style(s.Width(d), s.Height(d), s.NoShrink(true)).Draw(func(p *ui.Painter, r ui.Rect) {
-					left := float32(max(ends.Get().Sub(p.Now()), 0)) / float32(o.For)
+					// Draw 不跟信号：ends 只在挂载那刻定下，这里 Peek 一次，进度由钟面算出来。
+					left := float32(max(ends.Peek().Sub(p.Now()), 0)) / float32(o.For)
 					if left > 0 {
-						p.AnimationFrame()
+						// 到期靠定时器每秒醒一次，环却要一路缩，所以自己索要下一帧。
+						p.RepaintNext()
 					}
 					cx, cy, rad := r.X+r.W/2, r.Y+r.H/2, r.W/2-w
 					var ring, arc ui.Path

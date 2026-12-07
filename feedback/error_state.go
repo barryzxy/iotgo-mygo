@@ -31,16 +31,14 @@ func ErrorState(message string, o ErrorStateOptions) (root, retry ui.Element) {
 	if o.Retry == "" {
 		o.Retry = "Retry"
 	}
-	announced := ui.NewSignal(false)
+	// 视图体一轮挂载只跑一次，老代码拿信号挡住「每帧重建都响一遍」的那个门槛
+	// 因此多余：直接响，就是「出现时响一次」。
 	root, retry = state(icon.Must("circle-alert"), s.Palette.Danger, o.Title, message, o.Retry, false, func(i ui.Element) {
 		anim := ui.Keyframes(shake)
 		i.Style(s.X(func() float32 { return anim.Get() }))
 	})
-	if !announced.Get() {
-		announced.Set(true)
-		sound.Play(sound.Error)
-		kit.Log("ErrorState", "shown")
-	}
+	sound.Play(sound.Error)
+	kit.Log("ErrorState", "shown")
 	kit.Click(retry, sound.Tap, func() {
 		kit.Log("ErrorState", "retry")
 	})

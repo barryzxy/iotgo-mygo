@@ -29,7 +29,8 @@ func Beacon(label, tip string) ui.Element {
 		pulse := ui.Loop(1600*time.Millisecond, ui.EaseOut)
 		halo.Style(s.Background(func() s.Color {
 			return s.Palette.Accent.Alpha(0.4 * (1 - pulse.Get()))
-		}), s.ScaleX(0.5+0.7*pulse.Get()), s.ScaleY(0.5+0.7*pulse.Get()))
+		}), s.ScaleX(func() float32 { return 0.5 + 0.7*pulse.Get() }),
+			s.ScaleY(func() float32 { return 0.5 + 0.7*pulse.Get() }))
 		ui.Box().Style(s.Width(d), s.Height(d), s.Radius(999), s.Background(s.Palette.Accent), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.Background))
 	})
 	ui.PopoverBase(root, open, func(p ui.Element) {

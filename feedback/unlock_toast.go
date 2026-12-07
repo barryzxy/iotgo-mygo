@@ -19,40 +19,42 @@ func UnlockToast(title, text string, open *ui.Signal[bool]) ui.Element {
 		panic("feedback: UnlockToast needs a title and open state")
 	}
 	t := c.Theme()
-	announced := ui.NewSignal(false)
 	root := ui.Column().Style(s.Align(s.Start))
 	return root.Children(func() {
 		ui.Show(open, func() {
 			card := toastFace(ui.Row()).Style(s.Align(s.Center), s.Overflow(s.Clip)).Role(ui.RoleStatus).Label(title).Key("toast")
-			if !announced.Get() {
-				announced.Set(true)
-				sound.Play(sound.Success)
-				kit.Log("UnlockToast", "shown")
-			}
+			// Show 的分支每次从关到开只装配一轮，不用再拿信号挡重复。
+			sound.Play(sound.Success)
+			kit.Log("UnlockToast", "shown")
 			kit.Arrive(card, s.Transform{Scale: 0.9}, 0).Style(exitScale(0.95))
 			shineAnim := ui.Keyframes(shine, ui.KeyframeOptions{Delay: 200 * time.Millisecond})
 			card.DrawOver(kit.Inside(t.Radius+2, func(p *ui.Painter, r ui.Rect) {
-				k := shineAnim.Get()
+				k := shineAnim.Peek()
 				if k <= 0 || k >= 1 {
 					return
 				}
 				w := r.W * 0.35
 				x := r.X - w + (r.W+w)*k
-			band := ui.LinearGradient{Angle: 90, Stops: []ui.GradientStop{{Color: s.Palette.Warning.Alpha(0), At: 0}, {Color: s.Palette.Warning.Alpha(0.25), At: 0.5}, {Color: s.Palette.Warning.Alpha(0), At: 1}}}
-			p.FillGradient(ui.Rect{X: x, Y: r.Y, W: w, H: r.H}, band, 0)
-		}))
-		card.Children(func() {
-			// TODO(mygo 1.0): .Background(s.Palette.Warning.Alpha(0.16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Warning.Alpha(0.16)), s.TextColor(s.Palette.
-				Warning)).Children(func() { ui.Icon(icon.Must("trophy")).Style(s.Width(t.Space(5)), s.Height(t.Space(5))) })
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			ui.Column().Style(s.Grow(1), s.Gap(t.Space(0.5))).Children(func() {
-				ui.Text(title).Style(s.FontWeight(s.Bold))
-				if text != "" {
-					kit.Muted(text)
-				}
+				band := ui.LinearGradient{Angle: 90, Stops: []ui.GradientStop{{Color: s.Palette.Warning.Alpha(0), At: 0}, {Color: s.Palette.Warning.Alpha(0.25), At: 0.5}, {Color: s.Palette.Warning.Alpha(0), At: 1}}}
+				p.FillGradient(ui.Rect{X: x, Y: r.Y, W: w, H: r.H}, band, 0)
+			}))
+			// 高光只在 DrawOver 里读数，所以要由 effect 盯着进度重画。
+			ui.Effect(func() {
+				_ = shineAnim.Get()
+				card.Repaint()
 			})
-		})
+			card.Children(func() {
+				// TODO(mygo 1.0): .Background(s.Palette.Warning.Alpha(0.16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Box().Style(s.Width(t.Space(10)), s.Height(t.Space(10))).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Warning.Alpha(0.16)), s.TextColor(s.Palette.
+					Warning)).Children(func() { ui.Icon(icon.Must("trophy")).Style(s.Width(t.Space(5)), s.Height(t.Space(5))) })
+				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				ui.Column().Style(s.Grow(1), s.Gap(t.Space(0.5))).Children(func() {
+					ui.Text(title).Style(s.FontWeight(s.Bold))
+					if text != "" {
+						kit.Muted(text)
+					}
+				})
+			})
 		})
 	})
 }

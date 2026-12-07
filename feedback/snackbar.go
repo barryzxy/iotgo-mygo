@@ -22,16 +22,13 @@ func Snackbar(message, action string, open *ui.Signal[bool]) (root, act ui.Eleme
 	if ink.A == 0 {
 		ink = s.Palette.Background
 	}
-	announced := ui.NewSignal(false)
 	root = ui.Column().Style(s.Align(s.Center), s.Width(s.Fill))
 	root.Children(func() {
 		ui.Show(open, func() {
 			bar := ui.Row().Style(s.Gap(t.Space(4)), s.Padding(theme.InsetRow.Pad()), s.Radius(t.Radius), s.Background(fill), s.TextColor(ink), s.Shadow(s.BoxShadow{X: 0, Y: 6, Blur: 20, Spread: 0, Color: kit.Shade(0.2)})).Role(ui.RoleStatus).Label(message).Key("bar")
-			if !announced.Get() {
-				announced.Set(true)
-				sound.Play(sound.Notify)
-				kit.Log("Snackbar", "shown")
-			}
+			// Show 的分支每次从关到开都只装配一轮，所以响一次就是「每次出现响一次」。
+			sound.Play(sound.Notify)
+			kit.Log("Snackbar", "shown")
 			kit.Arrive(bar, s.Transform{Y: t.Space(6)}, 0).Style(exitY(t.Space(6)))
 			bar.Children(func() {
 				ui.Text(message)

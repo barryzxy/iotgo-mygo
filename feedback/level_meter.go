@@ -15,16 +15,18 @@ func LevelMeter(label string, level func() float64) ui.Element {
 	if label == "" {
 		panic("feedback: LevelMeter needs a label")
 	}
-	fraction("LevelMeter", level())
 	t := c.Theme()
 	const n = 12
+	// 校验留给下面那几条 compute：level 读的是信号，视图体里调一次就成了没有 watcher
+	// 的读。Range 收 FloatValue，把 getter 交出去才跟着变。
 	root := ui.Row().Style(s.Gap(t.Space(0.5)), s.Height(t.Space(5)), s.Align(s.End), s.AlignSelf(s.Start)).
-		Role(ui.RoleMeter).Label(label).Range(0, 1, level())
+		Role(ui.RoleMeter).Label(label).Range(0, 1, level)
 	shown := ui.AnimateTo(func() float32 { return fraction("LevelMeter", level()) }, ui.Animation{Duration: 60 * time.Millisecond})
 	peak := ui.AnimateTo(func() float32 { return fraction("LevelMeter", level()) }, fall)
-	ui.Effect(func() {
-		v := fraction("LevelMeter", level())
-		if v >= peak.Get() {
+	// 峰值涨时立刻跟上、落时缓缓退回：Jump 是一次写，写在 Watch 的 apply 里才合规，
+	// effect 体内写会被报成越权写。读旧值用 Peek，apply 不在绑定里。
+	ui.Watch(func() float32 { return fraction("LevelMeter", level()) }, func(v, _ float32) {
+		if v >= peak.Peek() {
 			peak.Jump(v)
 		}
 	})

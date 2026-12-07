@@ -20,12 +20,8 @@ func SuccessState(title, text, action string) (root, act ui.Element) {
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root = ui.Column().Style(s.AlignSelf(s.Center), s.MaxWidth(t.Space(100)), s.Align(s.Center), s.Gap(t.Space(2)), s.Padding(t.Space(6))).Role(ui.RoleStatus).Label(title)
-	announced := ui.NewSignal(false)
-	if !announced.Get() {
-		announced.Set(true)
-		sound.Play(sound.Success)
-		kit.Log("SuccessState", "shown")
-	}
+	sound.Play(sound.Success)
+	kit.Log("SuccessState", "shown")
 	kit.Arrive(root, s.Transform{Y: t.Space(3)}, 0)
 	root.Children(func() {
 		d := t.Space(12)
@@ -37,7 +33,12 @@ func SuccessState(title, text, action string) (root, act ui.Element) {
 		mark.Draw(func(p *ui.Painter, r ui.Rect) {
 			var path ui.Path
 			path.MoveTo(r.X+r.W*0.3, r.Y+r.H*0.52).LineTo(r.X+r.W*0.45, r.Y+r.H*0.66).LineTo(r.X+r.W*0.71, r.Y+r.H*0.36)
-			p.StrokePath(path.Trim(0, drawn.Get()), t.Space(0.75), s.Palette.Success)
+			p.StrokePath(path.Trim(0, drawn.Peek()), t.Space(0.75), s.Palette.Success)
+		})
+		// Draw 不跟着信号走，所以由 effect 盯着笔画进度、每次推进都要一格重画。
+		ui.Effect(func() {
+			_ = drawn.Get()
+			mark.Repaint()
 		})
 		// TODO(mygo 1.0): .FontSize(t.Rem(1.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.15)), s.TextAlign(s.Center))
