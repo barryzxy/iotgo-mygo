@@ -2,74 +2,46 @@ package layout
 
 import (
 	"github.com/barryzxy/iotgo-mygo/kit"
-	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
-const minPane = 40
-
-// SplitPane sets two panes side by side; *size is width.
+// SplitPane sets two panes side by side; *size is the first's width in DIPs.
+//
+// The bones are the kernel's ui.Split: a one-DIP line that warms to the
+// accent under the pointer, tabbable, moved by the arrows, remembered past
+// the room that cannot show it. SplitLimits, SplitReset and SplitGap are
+// chained by the call site, so the face keeps only what a layout cannot:
+// the bad-value panic, and the log of a size the host was told to remember.
 func SplitPane(c *ui.Context, size *float32, first, second func()) ui.Element {
-	return split(c, "SplitPane", false, size, first, second)
+	return pane(c, "SplitPane", size, first, second, false, false)
 }
 
-// split lays out two panes around a draggable handle.
-func split(c *ui.Context, name string, vertical bool, size *float32, first, second func()) ui.Element {
+// pane is the split behind the four faces, told apart by the axis and by
+// whether *size is read as DIPs or as a share of the room.
+func pane(c *ui.Context, name string, size *float32, first, second func(), vertical, percent bool) ui.Element {
 	if size == nil || !finite(*size) || *size < 0 {
 		panic("layout: " + name + " needs a finite, non-negative size")
 	}
-	t := c.Theme()
-	grip := t.Space(2)
 	var root ui.Element
-	var room float32
-	pane, cursor := func(e ui.Element, v float32) ui.Element { return e.Width(v).ClipX() }, ui.CursorResizeEW
-	if vertical {
-		root = ui.Column(c)
-		room = root.LayoutBounds().H
-		pane, cursor = func(e ui.Element, v float32) ui.Element { return e.Height(v).ClipY() }, ui.CursorResizeNS
-	} else {
-		root = ui.Row(c)
-		room = root.LayoutBounds().W
+	switch {
+	case vertical && percent:
+		root = ui.SplitVerticalPercent(c, size, first, second)
+	case vertical:
+		root = ui.SplitVertical(c, size, first, second)
+	case percent:
+		root = ui.SplitPercent(c, size, first, second)
+	default:
+		root = ui.Split(c, size, first, second)
 	}
-	return root.Fill().AlignItems(ui.Stretch).Children(func() {
-		pane(ui.Column(c), *size).Children(first)
-		handle := ui.Box(c).Cursor(cursor).Center().Label("Divider")
-		if vertical {
-			handle.Height(grip)
-		} else {
-			handle.Width(grip)
-		}
-		dx, dy, moved := handle.Dragged()
-		active := handle.Hovered() || handle.Dragging()
-		color := t.Border
-		if active {
-			color = t.Accent
-		}
-		line := ui.Box(c)
-		if vertical {
-			line.FillWidth().Height(1)
-		} else {
-			line.FillHeight().Width(1)
-		}
-		handle.Children(func() { line.Background(line.AnimateColor("line", color, ui.Snappy)) })
-		if moved {
-			d := dx
-			if vertical {
-				d = dy
-			}
-			next := max(minPane, *size+d)
-			if room > 0 {
-				next = min(next, max(minPane, room-grip-minPane))
-			}
-			if next != *size {
-				*size = next
-				root.SetChanged()
-			}
-		}
-		if _, _, ended := handle.DragEnded(); ended {
-			sound.Play(sound.Tick)
-			kit.Log(name, "resized", "size", *size)
-		}
-		ui.Column(c).Grow(1).Basis(0).Children(second)
-	})
+	return logged(root, name, size)
+}
+
+// logged keeps the audit trail of a divider that moved. The face plays no cue:
+// the kernel's handle is not ours to watch, and a drag commits nothing until
+// the pointer lets go, which this build cannot see.
+func logged(root ui.Element, name string, size *float32) ui.Element {
+	if root.Changed() {
+		kit.Log(name, "resized", "size", *size)
+	}
+	return root
 }

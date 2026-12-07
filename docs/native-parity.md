@@ -73,7 +73,7 @@ mygo 模块 `docs/ui/<kebab>.md` 与 `ui/` 包源码 doc comment；库内每件�
 | `Scroll` / `ScrollHorizontal` | `layout.ScrollArea`（带滚动条设计） | 裸横滚直用 `ui.ScrollHorizontal` |
 | `ScrollBoth` | `layout.ScrollBoth` | 双向设计件：State 跟双轴、四边渐隐阴影 |
 | `Toolbar` | `layout.Toolbar` | 委托内核 ui.Toolbar 加 bar 脸 |
-| `Split` / `SplitVertical` / `Split(Vertical)Percent` | `layout.SplitPane` / `SplitStack` | |
+| `Split` / `SplitVertical` / `Split(Vertical)Percent` | `layout.SplitPane` / `SplitStack` / `SplitPanePercent` / `SplitStackPercent` | 门面直接返回内核 split，SplitLimits/SplitReset/SplitGap/SplitSecond 由调用点链式；只加 panic 与移动日志 |
 | `Collapsible(label, open *bool, fn)` / `CollapsibleBase` | `layout.Collapsible` | Collapse 是无头引擎 |
 | `Accordion(fn)` + `AccordionItem(title, open *bool, fn)` | `layout.Accordion` + `AccordionItem` | 本轮新增锚点；AccordionList 在 data 是扩展 |
 | `Sidebar(selected *string, fn)` / `SidebarItem` / `SidebarSection` | `shell.NewSidebar` + `components.NavItem` / `RailItem` | layout.SidebarLayout 管窗口分栏 |
