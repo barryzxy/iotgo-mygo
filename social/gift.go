@@ -29,9 +29,8 @@ var giftBurstFrames = []ui.Keyframe{
 
 // Gift sends gifts with counts; cue Pop.
 //
-// The tray is made once from the gifts it opened with: tiles mirror the count of the
-// slot they were built for, so a caller who reorders or appends to the slice has to
-// make the tray again for the tiles and the selection index to agree with it.
+// 托盘只按打开时那一份 gifts 装配一轮：每块脸镜像的是它建好时那一位的数量，
+// 调用方若重排或往尾部追加，就得重做一只托盘，格子和选中序号才还对得上。
 func Gift(gifts *[]GiftData, selected *int, o GiftOptions) ui.Element {
 	c := ui.Current()
 	if gifts == nil || len(*gifts) == 0 || selected == nil || *selected < -1 || *selected >= len(*gifts) {
