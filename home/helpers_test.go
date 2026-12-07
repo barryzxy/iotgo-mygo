@@ -12,8 +12,8 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-func padded(view func(c *ui.Context)) func(c *ui.Context) {
-	return func() { ui.Column().Style(style.Padding(10), style.Gap(8)).Children(func() { view() }) }
+func padded(view func()) func() {
+	return func() { ui.Column().Style(style.Padding(10), style.Gap(8)).Children(view) }
 }
 
 func settles(t *testing.T, tt *ui.Tester) {
@@ -59,7 +59,7 @@ func cues(t *testing.T, before []sound.Cue, want ...sound.Cue) {
 
 func exact(tt *ui.Tester, s string) bool { return slices.Contains(tt.Texts(), s) }
 
-func panics(t *testing.T, want string, view func(c *ui.Context)) {
+func panics(t *testing.T, want string, view func()) {
 	t.Helper()
 	defer func() {
 		if r := recover(); r == nil || !strings.Contains(fmt.Sprint(r), want) {
@@ -82,18 +82,20 @@ func rectOf(t *testing.T, tt *ui.Tester, name string) ui.Rect {
 func swapUnderPress(t *testing.T, tt *ui.Tester, name string, reorder func()) {
 	t.Helper()
 	r := rectOf(t, tt, name)
-	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	p := ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
+	tt.Press(p, 0)
 	reorder()
 	tt.Frame()
-	tt.Release(x, y)
+	tt.Release(p)
 	tt.Frame()
 }
 
 func drag(tt *ui.Tester, from, to ui.Rect) {
-	tt.Press(from.X+from.W/2, from.Y+from.H/2)
-	tt.Move(to.X+to.W/2, to.Y+to.H/2)
-	tt.Release(to.X+to.W/2, to.Y+to.H/2)
+	a := ui.Point{X: from.X + from.W/2, Y: from.Y + from.H/2}
+	b := ui.Point{X: to.X + to.W/2, Y: to.Y + to.H/2}
+	tt.Press(a, 0)
+	tt.MoveTo(b)
+	tt.Release(b)
 	tt.Frame()
 }
 

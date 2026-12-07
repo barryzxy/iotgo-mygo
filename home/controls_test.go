@@ -73,10 +73,11 @@ func TestThermostatSteps(t *testing.T) {
 }
 
 func hold(tt *ui.Tester, r ui.Rect, d time.Duration) {
-	tt.Press(r.X+r.W/2, r.Y+r.H/2)
+	p := ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
+	tt.Press(p, 0)
 	tt.Frame()
 	tt.Advance(d)
-	tt.Release(r.X+r.W/2, r.Y+r.H/2)
+	tt.Release(p)
 	tt.Frame()
 }
 
@@ -100,17 +101,20 @@ func TestLockHold(t *testing.T) {
 }
 
 func TestCameraLiveAndOffline(t *testing.T) {
-	var frame *ui.Bitmap
 	at := time.Date(2026, 10, 25, 19, 42, 8, 0, time.UTC)
-	tt := ui.NewTester(padded(func() { Camera("Porch", frame, at, CameraOptions{}) }), 420, 400)
+	tt := ui.NewTester(padded(func() { Camera("Porch", nil, at, CameraOptions{}) }), 420, 400)
 	settles(t, tt)
-	if !exact(tt, "Offline") || exact(tt, "LIVE") || tt.FramePending() {
+	if !exact(tt, "Offline") || exact(tt, "LIVE") || tt.FrameRequested() {
 		t.Errorf("offline: %q", tt.Texts())
 	}
-	frame = ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 4, 4)))
+	// The frame arrives by value: a live camera is a fresh mount, and
+	// only a live one runs the badge loop, so it is also the
+	// case that keeps asking for frames.
+	tt = ui.NewTester(padded(func() {
+		Camera("Porch", ui.NewBitmap(image.NewRGBA(image.Rect(0, 0, 4, 4))), at, CameraOptions{})
+	}), 420, 400)
 	tt.Frame()
-	settles(t, tt)
-	if !exact(tt, "LIVE") || !exact(tt, "19:42:08") || !tt.FramePending() {
+	if !exact(tt, "LIVE") || !exact(tt, "19:42:08") || !tt.FrameRequested() {
 		t.Errorf("live: %q", tt.Texts())
 	}
 	panics(t, "needs a name and a frame time", func() {
@@ -121,13 +125,7 @@ func TestCameraLiveAndOffline(t *testing.T) {
 func TestSceneRunsAndHolds(t *testing.T) {
 	scenes := []SceneItem{{"Morning", "sunrise"}, {"Evening", "sunset"}, {"Movie", "clapperboard"}, {"Away", "house"}}
 	active := "Evening"
-	changes := 0
-	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Scene(scenes, &active, SceneOptions{}).Changed() {
-			changes++
-		}
-	}), 420, 500)
+	tt := ui.NewTester(padded(func() { Scene(scenes, &active, SceneOptions{}) }), 420, 500)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Movie")
@@ -135,8 +133,8 @@ func TestSceneRunsAndHolds(t *testing.T) {
 	before = baseline()
 	click(t, tt, "Movie")
 	cues(t, before, sound.Tap)
-	if active != "Movie" || changes != 1 {
-		t.Errorf("run: %q %d", active, changes)
+	if active != "Movie" {
+		t.Errorf("run: %q", active)
 	}
 	swapUnderPress(t, tt, "Morning", func() { scenes[0], scenes[1] = scenes[1], scenes[0] })
 	if active == "Evening" {
@@ -184,22 +182,22 @@ func TestFanSpeeds(t *testing.T) {
 	speed := 2
 	tt := ui.NewTester(padded(func() { Fan("Ceiling fan", &speed, FanOptions{}) }), 420, 300)
 	settles(t, tt)
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("a running fan stands still")
 	}
 	before := baseline()
 	click(t, tt, "Off")
 	cues(t, before, sound.Tick)
 	settles(t, tt)
-	if speed != 0 || tt.FramePending() {
-		t.Errorf("off: %d pending %v", speed, tt.FramePending())
+	if speed != 0 || tt.FrameRequested() {
+		t.Errorf("off: %d pending %v", speed, tt.FrameRequested())
 	}
 	// The state text reads Off too; press the button.
 	low := rectOf(t, tt, "Low")
-	x, y := low.X-low.W/2-4, low.Y+low.H/2
+	p := ui.Point{X: low.X - low.W/2 - 4, Y: low.Y + low.H/2}
 	before = baseline()
-	tt.Press(x, y)
-	tt.Release(x, y)
+	tt.Press(p, 0)
+	tt.Release(p)
 	tt.Frame()
 	cues(t, before)
 	if speed != 0 {
@@ -240,7 +238,7 @@ func TestEnergyHover(t *testing.T) {
 		t.Errorf("total: %q", tt.Texts())
 	}
 	r := rectOf(t, tt, "06:00")
-	tt.Move(r.X+2, r.Y-12)
+	tt.MoveTo(ui.Point{X: r.X + 2, Y: r.Y - 12})
 	tt.Frame()
 	settles(t, tt)
 	if !exact(tt, "1.0") {

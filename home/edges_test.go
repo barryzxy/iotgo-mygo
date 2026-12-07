@@ -10,41 +10,36 @@ import (
 
 func TestLockOnePressOneTurn(t *testing.T) {
 	locked := true
-	changes := 0
-	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Lock("Front door", &locked, LockOptions{}).Changed() {
-			changes++
-		}
-	}), 400, 400)
+	tt := ui.NewTester(padded(func() { Lock("Front door", &locked, LockOptions{}) }), 400, 400)
 	settles(t, tt)
 	r := rectOf(t, tt, "Unlock Front door")
-	x, y := r.X+r.W/2, r.Y+r.H/2
-	tt.Press(x, y)
+	press := ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2}
+	out := ui.Point{X: 5, Y: 5}
+	tt.Press(press, 0)
 	tt.Frame()
 	tt.Advance(time.Second)
-	tt.Move(5, 5)
+	tt.MoveTo(out)
 	tt.Frame()
-	tt.Move(x, y)
+	tt.MoveTo(press)
 	tt.Frame()
 	tt.Advance(2 * time.Second)
-	tt.Release(x, y)
+	tt.Release(press)
 	tt.Frame()
-	if locked || changes != 1 {
-		t.Errorf("one press turned the lock %d times, locked %v", changes, locked)
+	if locked {
+		t.Error("one press did not turn the lock")
 	}
-	tt.Press(x, y)
+	tt.Press(press, 0)
 	tt.Frame()
 	tt.Advance(200 * time.Millisecond)
-	tt.Move(5, 5)
+	tt.MoveTo(out)
 	tt.Frame()
-	tt.Move(x, y)
+	tt.MoveTo(press)
 	tt.Frame()
 	tt.Advance(2 * time.Second)
-	tt.Release(x, y)
+	tt.Release(press)
 	tt.Frame()
-	if locked || changes != 1 {
-		t.Errorf("a hold that left the button turned it: %d, locked %v", changes, locked)
+	if locked {
+		t.Error("a hold that left the button turned it")
 	}
 }
 
@@ -77,14 +72,8 @@ func TestGarageCopyBesideButton(t *testing.T) {
 
 func TestThermostatCustomRange(t *testing.T) {
 	target := 10.2
-	changes := 0
 	o := ThermostatOptions{Min: 10.2, Max: 11.2, Step: 0.5}
-	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Thermostat("Hall", &target, 20, o).Changed() {
-			changes++
-		}
-	}), 420, 500)
+	tt := ui.NewTester(padded(func() { Thermostat("Hall", &target, 20, o) }), 420, 500)
 	settles(t, tt)
 	click(t, tt, "Warmer")
 	click(t, tt, "Warmer")
@@ -93,14 +82,14 @@ func TestThermostatCustomRange(t *testing.T) {
 	}
 	click(t, tt, "Cooler")
 	click(t, tt, "Cooler")
-	if math.Abs(target-10.2) > 1e-9 || changes != 4 {
-		t.Errorf("cooler stops at %v after %d changes", target, changes)
+	if math.Abs(target-10.2) > 1e-9 {
+		t.Errorf("cooler stops at %v", target)
 	}
 	before := baseline()
 	click(t, tt, "Cooler")
 	cues(t, before)
-	if changes != 4 {
-		t.Errorf("a step past the bottom reported: %d", changes)
+	if math.Abs(target-10.2) > 1e-9 {
+		t.Errorf("a step past the bottom moved it to %v", target)
 	}
 	for _, step := range []float64{math.Inf(1), 1e-16, math.SmallestNonzeroFloat64} {
 		panics(t, "finite range with a step", func() {

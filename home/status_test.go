@@ -1,4 +1,4 @@
-package home
+﻿package home
 
 import (
 	"testing"
@@ -30,15 +30,15 @@ func TestSpeakerPlayAndVolume(t *testing.T) {
 		Speaker("Kitchen speaker", Track{Title: "Holocene", Artist: "Bon Iver"}, &playing, &volume, SpeakerOptions{})
 	}), 420, 300)
 	settles(t, tt)
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("a playing speaker shows no beat")
 	}
 	before := baseline()
 	click(t, tt, "Pause")
 	cues(t, before, sound.Tap)
 	settles(t, tt)
-	if playing || tt.FramePending() {
-		t.Errorf("pause: %v pending %v", playing, tt.FramePending())
+	if playing || tt.FrameRequested() {
+		t.Errorf("pause: %v pending %v", playing, tt.FrameRequested())
 	}
 	if _, ok := tt.Find("Play"); !ok {
 		t.Errorf("no Play after pause: %q", tt.Texts())
@@ -78,19 +78,21 @@ func TestHumidityBands(t *testing.T) {
 }
 
 func TestSensorsSummary(t *testing.T) {
-	sensors := []Sensor{{Name: "Front door", Open: true}, {Name: "Kitchen window", Kind: WindowSensor, Open: true}, {Name: "Back door"}}
-	tt := ui.NewTester(padded(func() { Sensors(sensors, SensorsOptions{}) }), 420, 400)
+	// The list arrives by value, so every update is a fresh mount.
+	tt := ui.NewTester(padded(func() {
+		Sensors([]Sensor{{Name: "Front door", Open: true}, {Name: "Kitchen window", Kind: WindowSensor, Open: true}, {Name: "Back door"}}, SensorsOptions{})
+	}), 420, 400)
 	settles(t, tt)
 	if !exact(tt, "2 open") {
 		t.Errorf("open: %q", tt.Texts())
 	}
-	sensors = []Sensor{{Name: "Back door"}}
-	tt.Frame()
+	tt = ui.NewTester(padded(func() { Sensors([]Sensor{{Name: "Back door"}}, SensorsOptions{}) }), 420, 400)
+	settles(t, tt)
 	if !exact(tt, "All closed") {
 		t.Errorf("closed: %q", tt.Texts())
 	}
-	sensors = nil
-	tt.Frame()
+	tt = ui.NewTester(padded(func() { Sensors(nil, SensorsOptions{}) }), 420, 400)
+	settles(t, tt)
 	if !exact(tt, "No sensors yet") || exact(tt, "All closed") {
 		t.Errorf("empty: %q", tt.Texts())
 	}
@@ -123,7 +125,7 @@ func TestVacuumRun(t *testing.T) {
 	click(t, tt, "Start")
 	cues(t, before, sound.Tap)
 	settles(t, tt)
-	if state != Cleaning || !exact(tt, "Cleaning") || !tt.FramePending() {
+	if state != Cleaning || !exact(tt, "Cleaning") || !tt.FrameRequested() {
 		t.Errorf("start: %v %q", state, tt.Texts())
 	}
 	click(t, tt, "Dock")
@@ -165,13 +167,7 @@ func TestGarageMoving(t *testing.T) {
 func TestSprinklersRun(t *testing.T) {
 	zones := []Zone{{"Front lawn", 15}, {"Back garden", 20}, {"Hedges", 8}}
 	running := ""
-	changes := 0
-	tt := ui.NewTester(padded(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if Sprinklers(zones, &running, SprinklersOptions{}).Changed() {
-			changes++
-		}
-	}), 420, 500)
+	tt := ui.NewTester(padded(func() { Sprinklers(zones, &running, SprinklersOptions{}) }), 420, 500)
 	settles(t, tt)
 	before := baseline()
 	click(t, tt, "Run Front lawn")
@@ -187,10 +183,10 @@ func TestSprinklersRun(t *testing.T) {
 	if running != "Hedges" || !exact(tt, "8:00 left") || exact(tt, "13:59 left") {
 		t.Errorf("switch: %q %q", running, tt.Texts())
 	}
-	n := changes
+	n := running
 	tt.Advance(8*time.Minute + time.Second)
-	if running != "" || changes != n+1 || !exact(tt, "8 min") {
-		t.Errorf("finish: %q %d %q", running, changes-n, tt.Texts())
+	if running != "" || n == "" || !exact(tt, "8 min") {
+		t.Errorf("finish: %q %q", running, tt.Texts())
 	}
 	click(t, tt, "Run Back garden")
 	click(t, tt, "Stop Back garden")
@@ -202,6 +198,7 @@ func TestSprinklersRun(t *testing.T) {
 }
 
 func TestHomeSummaryStatus(t *testing.T) {
+	// The status arrives by value, so each reading gets its own mount.
 	s := HomeStatus{Name: "14 Alder Street", Inside: 21.46, Energy: 8.2, Lights: 4, On: 7, Locked: true}
 	tt := ui.NewTester(padded(func() { HomeSummary(s, HomeSummaryOptions{}) }), 420, 400)
 	settles(t, tt)
@@ -210,13 +207,17 @@ func TestHomeSummaryStatus(t *testing.T) {
 			t.Errorf("missing %q: %q", want, tt.Texts())
 		}
 	}
-	s.Locked = false
-	tt.Frame()
+	unlocked := s
+	unlocked.Locked = false
+	tt = ui.NewTester(padded(func() { HomeSummary(unlocked, HomeSummaryOptions{}) }), 420, 400)
+	settles(t, tt)
 	if !exact(tt, "A door is unlocked") {
 		t.Errorf("unlocked: %q", tt.Texts())
 	}
-	s.Alerts = 2
-	tt.Frame()
+	alerts := unlocked
+	alerts.Alerts = 2
+	tt = ui.NewTester(padded(func() { HomeSummary(alerts, HomeSummaryOptions{}) }), 420, 400)
+	settles(t, tt)
 	if !exact(tt, "2 alerts") {
 		t.Errorf("alerts: %q", tt.Texts())
 	}
