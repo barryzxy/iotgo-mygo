@@ -138,6 +138,24 @@ func TestFiguresSayNothingOfASignTheyRoundedAway(t *testing.T) {
 	}
 }
 
+// Physical ohms and instrument figures use the same minus and infinity glyphs.
+func TestFormatOhmsAndInstrumentFigures(t *testing.T) {
+	z := Z{R: 1.5, X: -0.25}
+	if got := FormatZOhms(z, 50); got != "75.00 − j12.50 Ω" {
+		t.Errorf("FormatZOhms = %q", got)
+	}
+	g := FromZ(Z{R: 3})
+	if got := FormatVSWR(g); got != "3.00" {
+		t.Errorf("FormatVSWR = %q", got)
+	}
+	if got := FormatReturnLoss(g); got != "6.0 dB" {
+		t.Errorf("FormatReturnLoss = %q", got)
+	}
+	if got := FormatReferenceZ0(50); got != "Z\u2080 = 50 \u03a9" {
+		t.Errorf("FormatReferenceZ0 = %q", got)
+	}
+}
+
 // nearly tells two figures apart only where it would show: an endless one is
 // itself, and everything else is compared to a thousandth.
 func nearly(a, b float64) bool {

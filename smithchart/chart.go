@@ -145,6 +145,16 @@ type Trace struct {
 	Name   string
 	Points []Z
 	Color  ui.Color
+	Style  Style
+	// FreqHz gives each point's frequency (Hz). When FreqGradient is set and
+	// len(FreqHz) equals len(Points), the stroke is tinted from low to high.
+	FreqHz []float64
+	// FreqGradient tints the sweep along FreqHz.
+	FreqGradient bool
+	// Arrows draws direction chevrons along the sweep.
+	Arrows bool
+	// ArrowEvery is how many segments between arrows; zero means about eight per sweep.
+	ArrowEvery int
 }
 
 // Props is what a chart is shown with.
@@ -187,6 +197,9 @@ type Props struct {
 	// an arrow key settled on. With none, the chart takes no pointer and no
 	// keys at all: it is then a picture of a measurement, and a fine one.
 	OnPick func(Z)
+	// ReferenceZ0 is the system impedance in ohms. When positive it is written
+	// beside the pointer readout and in the accessibility description.
+	ReferenceZ0 float64
 }
 
 // View is what a chart remembers between builds. Its own fields are what it
@@ -438,8 +451,12 @@ func (ch *chart) bindKeys(c *ui.Context) {
 // reading the pointer is asking for, or the points it holds. Figures need no
 // translation, which is why the chart can say them itself.
 func (ch *chart) readout() string {
+	ref := ""
+	if ch.props.ReferenceZ0 > 0 {
+		ref = FormatReferenceZ0(ch.props.ReferenceZ0) + ". "
+	}
 	if ch.view.Shown {
-		return FormatZ(ch.view.Picked)
+		return ref + FormatZ(ch.view.Picked)
 	}
 	var parts []string
 	for _, p := range ch.props.Points {
@@ -453,5 +470,8 @@ func (ch *chart) readout() string {
 		}
 		parts = append(parts, FormatZ(p.Z))
 	}
-	return strings.Join(parts, ", ")
+	if len(parts) == 0 {
+		return strings.TrimSpace(ref)
+	}
+	return ref + strings.Join(parts, ", ")
 }

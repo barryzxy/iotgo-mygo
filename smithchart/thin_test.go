@@ -2,7 +2,7 @@ package smithchart
 
 import (
 	"math"
-
+	"sort"
 	"testing"
 )
 
@@ -28,16 +28,24 @@ func TestThinningCutsTheEndsAndKeepsTheMiddle(t *testing.T) {
 		}
 	}
 	// What stands past the zone clears the rung kept before it by the room the chart
-	// asks of the stage it has itself run out to. Two rings nearer than that are one
-	// line, and one of them is ink for nothing.
+	// asks of the stage it has itself run out to - except where a stage begins, which
+	// is asked only for the room the chart wants of lines anywhere. Two rings nearer
+	// than that are one line, and one of them is ink for nothing.
 	for _, toward := range []float64{-1, 1} {
-		prev := math.NaN()
+		prev, stage := math.NaN(), 0
 		var before float64
 		for _, v := range kept {
-			if math.Signbit(toward) != math.Signbit(cross(v)) || math.Abs(cross(v)) < reach*thinEnds {
+			a := math.Abs(cross(v))
+			if math.Signbit(toward) != math.Signbit(cross(v)) || a < reach*thinEnds {
 				continue
 			}
-			if room := thinRoom(math.Abs(cross(v)), reach, gap); !math.IsNaN(prev) && math.Abs(cross(v)-prev) < room {
+			room := float64(gap)
+			if level := thinLevel(a, reach); level == stage {
+				room = thinRoom(a, reach, gap)
+			} else {
+				stage = level
+			}
+			if !math.IsNaN(prev) && math.Abs(cross(v)-prev) < room {
 				t.Errorf("rungs %v and %v stand %.2f DIP apart toward %v, within the %v the stage asks",
 					before, v, math.Abs(cross(v)-prev), toward, room)
 			}
@@ -93,17 +101,25 @@ func TestThinningArcsKeepsBothHalvesOfTheLadder(t *testing.T) {
 		}
 	}
 	// Each of the four crowds - the two ends of the axis on either side of it -
-	// keeps the room its own stage asks for.
+	// keeps the room its own stage asks for, save where a stage begins, which is
+	// asked for the chart's one figure of room.
 	for _, half := range []float64{-1, 1} {
 		for _, toward := range []float64{-1, 1} {
-			prev := math.NaN()
+			prev, stage := math.NaN(), 0
 			var before float64
 			for _, v := range kept {
+				a := math.Abs(cross(v))
 				if math.Signbit(half) != math.Signbit(v) || math.Signbit(toward) != math.Signbit(cross(v)) ||
-					math.Abs(cross(v)) < reach*thinEnds {
+					a < reach*thinEnds {
 					continue
 				}
-				if room := thinRoom(math.Abs(cross(v)), reach, gap); !math.IsNaN(prev) && math.Abs(cross(v)-prev) < room {
+				room := float64(gap)
+				if level := thinLevel(a, reach); level == stage {
+					room = thinRoom(a, reach, gap)
+				} else {
+					stage = level
+				}
+				if !math.IsNaN(prev) && math.Abs(cross(v)-prev) < room {
 					t.Errorf("arcs %v and %v stand %.2f DIP apart, within the %v the stage asks",
 						before, v, math.Abs(cross(v)-prev), room)
 				}
@@ -191,5 +207,56 @@ func TestThinningGradesTheRoomByStages(t *testing.T) {
 	}
 	if cut == 0 {
 		t.Error("nothing is given up for the room of its stage, so the tails are cut once rather than graded")
+	}
+}
+
+// Grading is a scale and not a wall: each stage of the tails begins afresh, at the
+// first rung that reaches it, needing only the room the chart asks of lines
+// anywhere. Asked to clear the doubled room of the stage it opens, that rung would
+// stand a stage's room past the boundary and leave a gap wider than the cells the
+// stage is made of - two meshes that never meet rather than one coarsening into
+// the other.
+func TestThinningRestartsEachStage(t *testing.T) {
+	gap := figureGap(flatPalette())
+	const reach = 117.0
+	cross := func(r float64) float64 { return (r - 1) / (r + 1) * reach }
+	full, kept := FineResistance(), thinResistance(FineResistance(), reach, gap)
+	standing := map[float64]bool{}
+	for _, v := range kept {
+		standing[v] = true
+	}
+	for _, toward := range []float64{-1, 1} {
+		// The whole ladder walked outwards from the zone, one end of the axis at a time.
+		tail := []float64{}
+		for _, v := range full {
+			if math.Signbit(toward) == math.Signbit(cross(v)) && math.Abs(cross(v)) >= reach*thinEnds {
+				tail = append(tail, v)
+			}
+		}
+		sort.Slice(tail, func(i, j int) bool {
+			return math.Abs(cross(tail[i])) < math.Abs(cross(tail[j]))
+		})
+		opened, stage := 0, 0
+		prev := math.Inf(-1)
+		for _, v := range tail {
+			a, level := math.Abs(cross(v)), thinLevel(math.Abs(cross(v)), reach)
+			if standing[v] {
+				if level > stage {
+					opened++
+				}
+				prev, stage = a, level
+				continue
+			}
+			// A rung given up as a stage opens was given up because there was no room at
+			// the place the stage opens at, never because the stage asks more room of
+			// itself than the chart asks anywhere.
+			if level > stage && a-prev >= float64(gap) {
+				t.Errorf("the ladder gives up %v, which opens stage %d %.2f DIP past the rung kept before it: the stage should begin where it is, not a stage's room on",
+					v, level, a-prev)
+			}
+		}
+		if opened == 0 {
+			t.Errorf("toward %v no stage opens on a rung of its own, so the tails are still cut once", toward)
+		}
 	}
 }

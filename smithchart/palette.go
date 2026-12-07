@@ -34,18 +34,32 @@ type Palette struct {
 	Mark    ui.Color
 	Readout ui.Color
 	VSWR    ui.Color
+	// Match is the path from a pinned load to the centre along a match network,
+	// drawn over the grid so an operator can follow the constant-r and constant-g legs.
+	Match ui.Color
 	// Admittance is the second net's line: the conductance and susceptance
 	// rings drawn over the impedance ones, which a printed chart carries in
-	// a colour of its own so the two can be told where they cross. It is the
-	// only thing that tells the two nets apart - both families are stroked at
-	// RingWidth, since a chart whose second net were bolder would read as the
-	// one the caller meant to show.
+	// a colour of its own so the two can be told where they cross. It comes
+	// with a width and a line style of its own for one reason: a chart that
+	// lays two nets on one disk has to say which of them the reading was taken
+	// on, and a printed chart says it by letting the other one recede - a finer
+	// stroke, or a broken one, or both. Nothing stops it going the other way and
+	// coming out bolder, which is a caller drawing a second chart rather than the
+	// same one held the other way about.
 	Admittance ui.Color
 	// Quality is the arcs of equal Q, and Wave the standing wave laid along
 	// the axis. Both are read against the grid rather than for its sake, so
 	// neither is as strong as the line a measurement is drawn with.
 	Quality ui.Color
 	Wave    ui.Color
+	// The three styles are how a chart tells its reference curves apart where a
+	// caller wants them told apart by line rather than by ink: the standing-wave
+	// ring broken, the equal-Q arcs dash-and-dot, the second net broken and fine.
+	// See Style.
+	AdmittanceStyle Style
+	VSWRStyle       Style
+	QualityStyle    Style
+	MatchStyle      Style
 
 	// Measures, in DIPs.
 	RingWidth  float32
@@ -54,6 +68,10 @@ type Palette struct {
 	MarkWidth  float32
 	TickWidth  float32
 	FineWidth  float32
+	// AdmittanceWidth is the second net's stroke. Left unsaid it is the impedance
+	// net's own, which is what a chart whose caller named only a colour still is:
+	// two nets one weight, told apart by ink alone.
+	AdmittanceWidth float32
 	// TextSize numbers the rings and Small the rim's scale, whose figures
 	// are the more crowded of the two.
 	TextSize  float32
@@ -79,6 +97,53 @@ type Palette struct {
 	// of a line's voltage between its node and its antinode, so this is the
 	// room it is given rather than a size it has to fit.
 	WaveReach float32
+}
+
+// Style is how one of the chart's lines is stroked: whole, or broken along
+// itself. The zero value says nothing rather than solid, which is how a palette
+// keeps its bargain about naming as little as one thing - a chart whose caller
+// said nothing about line styles is drawn with the ones it has always had, the
+// grid whole and the standing-wave ring broken.
+//
+// The broken styles are measured from the line's own width rather than in DIPs.
+// That is what lets a chart shrunk to a corner of a window still show a broken
+// line: a pattern fixed in DIPs is one a forty-DIP disk covers in three dashes,
+// which reads as the solid line it was meant not to be.
+type Style uint8
+
+const (
+	// StyleUnset is a line nobody styled, told as the role's own default.
+	StyleUnset Style = iota
+	// StyleSolid is the whole line: the grid, and the sweep laid over it.
+	StyleSolid
+	// StyleDashed is the reference line's style, a dash and a gap of one length
+	// each - what the chart has always broken its standing-wave ring at.
+	StyleDashed
+	// StyleLongDash is the same broken line with the dash stretched, which is how
+	// a printed chart lays a curve it wants read last rather than first.
+	StyleLongDash
+	// StyleDashDot is the alternate curve's own: a dash, a gap, a dot, a gap.
+	StyleDashDot
+	// StyleDotted is nothing but dots, the faintest line a chart can ask a stroke
+	// to be, since a quarter of it is ink and the rest is the face showing through.
+	StyleDotted
+)
+
+// apply gives the path this style's line. A whole line is left exactly as the
+// caller drew it, caps included, so that styling nothing changes no pixel of a
+// chart. The dotted pair are stroked with round caps because a dot is a dash of
+// no length, which is only painted at all by a cap that is round.
+func (s Style) apply(path *ui.Path, w float32) {
+	switch s {
+	case StyleDashed:
+		path.Cap(ui.ButtCap).Dash(0, 3*w, 3*w)
+	case StyleLongDash:
+		path.Cap(ui.ButtCap).Dash(0, 6*w, 3*w)
+	case StyleDashDot:
+		path.Cap(ui.RoundCap).Dash(0, 5*w, 2.5*w, 0, 2.5*w)
+	case StyleDotted:
+		path.Cap(ui.RoundCap).Dash(0, 0, 2.5*w)
+	}
 }
 
 // DefaultPalette takes the theme's colors and adds what a theme has no word
@@ -117,22 +182,31 @@ func DefaultPalette(t *ui.Theme) Palette {
 		// drawn with: the danger colour turned a little toward the accent is the
 		// rose a printed chart's voltage shading is read as, and it stays a rose
 		// in either appearance instead of going gray under the dark face.
-		Wave: t.Danger.Mix(t.Accent, 0.22),
+		Wave:  t.Danger.Mix(t.Accent, 0.22),
+		Match: t.Accent.Mix(t.Danger, 0.35),
 
-		RingWidth:    1,
-		EdgeWidth:    1.5,
-		TraceWidth:   2,
-		MarkWidth:    1.5,
-		TickWidth:    1,
-		FineWidth:    0.75,
-		TextSize:     11,
-		SmallSize:    9,
-		Dot:          4,
-		RimTick:      3,
-		RimTickMajor: 6,
-		RimReach:     1.3,
-		RimGap:       0.7,
-		WaveReach:    0.3,
+		RingWidth:  1,
+		EdgeWidth:  1.5,
+		TraceWidth: 2,
+		MarkWidth:  1.5,
+		TickWidth:  1,
+		FineWidth:  0.75,
+		// The second net keeps the impedance net's stroke until a caller asks for a
+		// finer one, and the standing wave's ring keeps the broken line it has always
+		// been drawn with.
+		AdmittanceStyle: StyleSolid,
+		VSWRStyle:       StyleDashed,
+		QualityStyle:    StyleSolid,
+		MatchStyle:      StyleLongDash,
+		AdmittanceWidth: 1,
+		TextSize:        11,
+		SmallSize:       9,
+		Dot:             4,
+		RimTick:         3,
+		RimTickMajor:    6,
+		RimReach:        1.3,
+		RimGap:          0.7,
+		WaveReach:       0.3,
 	}
 }
 
@@ -150,6 +224,11 @@ func (p Palette) filled(d Palette) Palette {
 	p.MarkWidth = orDefault(p.MarkWidth, d.MarkWidth)
 	p.TickWidth = orDefault(p.TickWidth, d.TickWidth)
 	p.FineWidth = orDefault(p.FineWidth, d.FineWidth)
+	p.AdmittanceWidth = orDefault(p.AdmittanceWidth, orDefault(p.RingWidth, d.AdmittanceWidth))
+	p.AdmittanceStyle = orStyle(p.AdmittanceStyle, d.AdmittanceStyle)
+	p.VSWRStyle = orStyle(p.VSWRStyle, d.VSWRStyle)
+	p.QualityStyle = orStyle(p.QualityStyle, d.QualityStyle)
+	p.MatchStyle = orStyle(p.MatchStyle, d.MatchStyle)
 	p.TextSize = orDefault(p.TextSize, d.TextSize)
 	p.SmallSize = orDefault(p.SmallSize, d.SmallSize)
 	p.Dot = orDefault(p.Dot, d.Dot)
@@ -173,11 +252,32 @@ func (p Palette) filled(d Palette) Palette {
 	p.Admittance = orColor(p.Admittance, d.Admittance)
 	p.Quality = orColor(p.Quality, d.Quality)
 	p.Wave = orColor(p.Wave, d.Wave)
+	p.Match = orColor(p.Match, d.Match)
 	return p
 }
 
+// Drawn is this palette as a chart is actually stroked with it: everything it says
+// nothing about taken from the theme's own look, which is the fill Chart does before
+// it paints a single line.
+//
+// It is public for the host that shows the chart's inks beside the chart - a legend,
+// or a colour row offering to hand a colour back. Such a host has a partial palette
+// of its own and no way to know what the chart made of it, and a legend painted from
+// anything other than the palette the disk wears is a legend that can lie.
+func (p Palette) Drawn(t *ui.Theme) Palette { return p.filled(DefaultPalette(t)) }
+
 func orDefault(v, d float32) float32 {
 	if v == 0 {
+		return d
+	}
+	return v
+}
+
+// orStyle is a line style nobody said, told as the default's. Zero is how a Style
+// reads before anyone writes it, and no style a chart is asked to draw is zero,
+// which is what makes the two tellable apart.
+func orStyle(v, d Style) Style {
+	if v == StyleUnset {
 		return d
 	}
 	return v

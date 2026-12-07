@@ -50,4 +50,23 @@
 // width of the figures themselves. That is why the room the chart asks its box
 // for is measured from them rather than fixed, and why a chart given larger
 // numbers is graduated wider.
+//
+// A printed chart is not drawn with the colours of the window it was screenshotted
+// out of, so Scheme offers four sets for it: an instrument's screen, a slide, a
+// journal figure, and four grays for a photocopier. Scheme.Palette is the one a
+// caller hands to Props.Palette, and three rules say what is in it: the hue comes
+// from the scheme, the strength from the level - a scheme's ink is painted whole for
+// the line the reader came for and mixed back into the face for the grid it is read
+// against - and the lightness from the theme, because a print's deepest inks are the
+// same hue as a dark window and would vanish in it. A scheme names five roles and
+// no more: the sweep, the second net, the standing-wave ring, the equal-Q arcs and
+// the marks. The face, the rim and the figures stay the theme's.
+//
+// Colour is told apart twice over, by line as well, since a monotone copy, a
+// colour-blind eye and a figure shrunk into a caption all lose the hues. Style is
+// how a line is broken - whole, dashed, long-dashed, dash-and-dot, dotted - and the
+// pattern is measured from the line's own width so a chart the size of a corner of
+// the window still shows a broken line as broken. Palette.AdmittanceWidth is the
+// second net's stroke, which is how a printed chart says which of its two nets the
+// reading was taken on: the other one is drawn finer.
 package smithchart

@@ -82,18 +82,30 @@ func (ch *chart) paint(p *ui.Painter, pal Palette, d disk, r ui.Rect) {
 	ch.paintReadout(p, pal, d, r)
 }
 
+// strokePath strokes one path at a role's width, in its colour, in its line
+// style. Every line the chart draws that can be styled goes through here, so that
+// a style added to the palette cannot be missed by the very curve it was added
+// for, and so the floor under a width is said once: a chart asked for no stroke
+// at all is a chart whose lines have gone missing.
+func strokePath(p *ui.Painter, path *ui.Path, w float32, c ui.Color, s Style) {
+	w = max(w, 0.5)
+	s.apply(path, w)
+	p.StrokePath(path, w, c)
+}
+
 // paintGrid strokes the nets the chart was asked for, the lines they are read
 // against and the edge the whole of it stops at. Each net is one path and one
 // stroke: a grid is a hundred curves, and each of them asking for a paint of
 // its own would say the same thing at a cost.
 func (ch *chart) paintGrid(p *ui.Painter, pal Palette, d disk) {
-	ch.paintNet(p, pal, d, ch.resistance(pal, d), ch.reactance(pal, d), pal.Ring)
+	ch.paintNet(p, pal, d, ch.resistance(pal, d), ch.reactance(pal, d),
+		pal.Ring, pal.RingWidth, StyleSolid)
 	if ch.props.Grid.Admittance {
 		// The second net is the first held the other way, which is a half turn
 		// of the same disk rather than a second set of curves to work out: a
 		// conductance is a resistance read from the short circuit end.
 		ch.paintNet(p, pal, ch.admittanceDisk(d), ch.admittanceResistance(pal, d),
-			ch.admittanceReactance(pal, d), pal.Admittance)
+			ch.admittanceReactance(pal, d), pal.Admittance, pal.AdmittanceWidth, pal.AdmittanceStyle)
 	}
 	if ch.props.Labels.Quality {
 		ch.paintQuality(p, pal, d)
@@ -106,7 +118,7 @@ func (ch *chart) paintGrid(p *ui.Painter, pal Palette, d disk) {
 		x0, y0 := d.at(Gamma{Re: -1})
 		x1, y1 := d.at(Gamma{Re: 1})
 		axis.MoveTo(x0, y0).LineTo(x1, y1)
-		p.StrokePath(axis.Cap(ui.ButtCap), max(pal.RingWidth, 0.5), pal.Axis)
+		strokePath(p, axis.Cap(ui.ButtCap), pal.RingWidth, pal.Axis, StyleSolid)
 	}
 	// The other coordinate line is square across it, and is where a reading's
 	// phase is a quarter of a turn off the axis rather than on it.
@@ -115,7 +127,7 @@ func (ch *chart) paintGrid(p *ui.Painter, pal Palette, d disk) {
 		x0, y0 := d.at(Gamma{Im: -1})
 		x1, y1 := d.at(Gamma{Im: 1})
 		cross.MoveTo(x0, y0).LineTo(x1, y1)
-		p.StrokePath(cross.Cap(ui.ButtCap), max(pal.RingWidth, 0.5), pal.Axis)
+		strokePath(p, cross.Cap(ui.ButtCap), pal.RingWidth, pal.Axis, StyleSolid)
 	}
 
 	edge := &ui.Path{}
@@ -123,10 +135,12 @@ func (ch *chart) paintGrid(p *ui.Painter, pal Palette, d disk) {
 	p.StrokePath(edge, max(pal.EdgeWidth, 0.5), pal.Edge)
 }
 
-// paintNet strokes one family of resistance rings and one of reactance arcs,
-// in the colour it was given, on the disk it was given: the impedance net and
-// the admittance net are the same two curves painted apart by half a turn.
-func (ch *chart) paintNet(p *ui.Painter, pal Palette, d disk, rs, xs []float64, c ui.Color) {
+// paintNet strokes one family of resistance rings and one of reactance arcs, in
+// the colour it was given, at the width and in the line style it was given, on the
+// disk it was given: the impedance net and the admittance net are the same two
+// curves painted apart by half a turn, and a chart that lays one of them finer
+// than the other says which reading the disk was taken on.
+func (ch *chart) paintNet(p *ui.Painter, pal Palette, d disk, rs, xs []float64, c ui.Color, w float32, s Style) {
 	path := &ui.Path{}
 	for _, v := range rs {
 		if ring, ok := ResistanceRing(v); ok {
@@ -138,7 +152,7 @@ func (ch *chart) paintNet(p *ui.Painter, pal Palette, d disk, rs, xs []float64, 
 			arc(path, d, a)
 		}
 	}
-	p.StrokePath(path, max(pal.RingWidth, 0.5), c)
+	strokePath(p, path, w, c, s)
 }
 
 // paintQuality strokes the arcs of equal Q, each with its own mirror under the
@@ -154,7 +168,7 @@ func (ch *chart) paintQuality(p *ui.Painter, pal Palette, d disk) {
 		arc(path, d, a)
 		arc(path, d, Arc{CX: a.CX, CY: -a.CY, R: a.R, From: -a.To, To: -a.From})
 	}
-	p.StrokePath(path, max(pal.RingWidth, 0.5), pal.Quality)
+	strokePath(p, path, pal.RingWidth, pal.Quality, pal.QualityStyle)
 }
 
 // admittanceDisk is the disk the second net is painted on: this one held half
@@ -286,27 +300,135 @@ func (ch *chart) paintQualityLabels(p *ui.Painter, pal Palette, d disk, laid *[]
 // one of them is off the chart: a gap in a sweep says the reading was not a
 // place on the chart, which a line drawn through it would hide.
 func (ch *chart) paintTrace(p *ui.Painter, d disk, pal Palette, t Trace, i int) {
-	path := &ui.Path{}
+	pts := traceScreenPoints(d, t.Points)
+	if len(pts) < 2 {
+		return
+	}
+	useGradient := t.FreqGradient && len(t.FreqHz) == len(t.Points)
+	fmin, fmax := freqSpan(t.FreqHz)
+	base := t.Color
+	if base.A == 0 {
+		base = pal.TraceColor(i)
+	}
+	w := max(pal.TraceWidth, 0.5)
+	if !useGradient {
+		path := &ui.Path{}
+		for j, sp := range pts {
+			if j == 0 {
+				path.MoveTo(sp.x, sp.y)
+				continue
+			}
+			path.LineTo(sp.x, sp.y)
+		}
+		strokePath(p, path, w, base, t.Style)
+		ch.paintTraceArrows(p, pts, base, w, t)
+		return
+	}
+	end := pal.Mark
+	if end.A == 0 {
+		end = pal.Readout
+	}
+	for j := 1; j < len(pts); j++ {
+		tint := traceTintAt(t.FreqHz, pts[j].idx, fmin, fmax)
+		c := base.Mix(end, tint)
+		seg := &ui.Path{}
+		seg.MoveTo(pts[j-1].x, pts[j-1].y).LineTo(pts[j].x, pts[j].y)
+		strokePath(p, seg, w, c, t.Style)
+	}
+	ch.paintTraceArrows(p, pts, base, w, t)
+}
+
+type screenPt struct {
+	x, y float32
+	idx  int
+}
+
+func traceScreenPoints(d disk, zs []Z) []screenPt {
+	var out []screenPt
 	open := true
-	for _, z := range t.Points {
+	for idx, z := range zs {
 		g := FromZ(z)
-		x, y := d.at(g)
 		if !g.Inside() {
 			open = true
 			continue
 		}
+		x, y := d.at(g)
 		if open {
-			path.MoveTo(x, y)
+			out = append(out, screenPt{x: x, y: y, idx: idx})
 			open = false
 			continue
 		}
-		path.LineTo(x, y)
+		out = append(out, screenPt{x: x, y: y, idx: idx})
 	}
-	c := t.Color
-	if c.A == 0 {
-		c = pal.TraceColor(i)
+	return out
+}
+
+func freqSpan(freq []float64) (min, max float64) {
+	if len(freq) == 0 {
+		return 0, 1
 	}
-	p.StrokePath(path, max(pal.TraceWidth, 0.5), c)
+	min, max = freq[0], freq[0]
+	for _, f := range freq[1:] {
+		if f < min {
+			min = f
+		}
+		if f > max {
+			max = f
+		}
+	}
+	if max <= min {
+		max = min + 1
+	}
+	return min, max
+}
+
+func traceTintAt(freq []float64, idx int, fmin, fmax float64) float32 {
+	if idx < 0 || idx >= len(freq) {
+		return 0
+	}
+	t := (freq[idx] - fmin) / (fmax - fmin)
+	if t < 0 {
+		t = 0
+	}
+	if t > 1 {
+		t = 1
+	}
+	return float32(t)
+}
+
+func (ch *chart) paintTraceArrows(p *ui.Painter, pts []screenPt, c ui.Color, w float32, t Trace) {
+	if !t.Arrows || len(pts) < 2 {
+		return
+	}
+	every := t.ArrowEvery
+	if every <= 0 {
+		every = max(1, len(pts)/8)
+	}
+	size := w * 2.5
+	for j := every; j < len(pts); j += every {
+		fillArrowhead(p, pts[j-1].x, pts[j-1].y, pts[j].x, pts[j].y, size, c)
+	}
+	// The stride rarely lands on the sweep's last reading, and the direction is
+	// worth most exactly there - it is where the sweep ended up. Skipped when the
+	// stride already marked that segment, so the same chevron is not laid twice.
+	if n := len(pts); (n-1)%every != 0 {
+		fillArrowhead(p, pts[n-2].x, pts[n-2].y, pts[n-1].x, pts[n-1].y, size, c)
+	}
+}
+
+func fillArrowhead(p *ui.Painter, x0, y0, x1, y1, size float32, c ui.Color) {
+	angle := math.Atan2(float64(y1-y0), float64(x1-x0))
+	ca, sa := float32(math.Cos(angle)), float32(math.Sin(angle))
+	tipX, tipY := x1, y1
+	backX := tipX - ca*size
+	backY := tipY - sa*size
+	leftX := backX - sa*size*0.55
+	leftY := backY + ca*size*0.55
+	rightX := backX + sa*size*0.55
+	rightY := backY - ca*size*0.55
+	path := &ui.Path{}
+	path.MoveTo(tipX, tipY).LineTo(leftX, leftY).LineTo(rightX, rightY).Close()
+	p.FillPath(path, c)
 }
 
 // paintPoints holds up the measurements that are one reading each, with the
@@ -391,6 +513,10 @@ func (ch *chart) paintReadout(p *ui.Painter, pal Palette, d disk, r ui.Rect) {
 	pad := pal.TextSize * 0.6
 	z.put(p, r.X+pad, r.Y+pad, alignLeft, pal.Readout)
 	phase.put(p, r.X+pad, r.Y+pad+z.ascent+2, alignLeft, pal.Text)
+	if z0 := ch.props.ReferenceZ0; z0 > 0 {
+		ref := shapeText(FormatReferenceZ0(z0), pal.SmallSize)
+		ref.put(p, r.X+pad, r.Y+pad+z.ascent+phase.ascent+4, alignLeft, pal.Small)
+	}
 }
 
 // paintVSWR rings the chart through a point and writes the ratio where its
@@ -405,8 +531,7 @@ func paintVSWR(p *ui.Painter, d disk, pal Palette, g Gamma, c ui.Color) {
 	}
 	path := &ui.Path{}
 	circle(path, d, ring)
-	dash := max(pal.RingWidth, 0.5) * 3
-	p.StrokePath(path.Cap(ui.ButtCap).Dash(0, dash, dash), max(pal.RingWidth, 0.5), c)
+	strokePath(p, path, pal.RingWidth, c, pal.VSWRStyle)
 	s := vswrSlot(d, pal, v, ring.R)
 	s.fig.put(p, s.x, s.y, alignCentre, c)
 }

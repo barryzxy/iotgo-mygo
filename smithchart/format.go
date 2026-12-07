@@ -63,3 +63,62 @@ func FormatGamma(g Gamma) string {
 	}
 	return "|Γ| " + m + " ∠ " + figure(g.Angle()*180/math.Pi, 1) + "°"
 }
+
+// FormatZOhms writes normalized Z as physical R+jX at reference z0 (ohms).
+func FormatZOhms(z Z, z0 float64) string {
+	if z0 <= 0 {
+		return unknown
+	}
+	r, x := DenormalizeZ(z, z0)
+	if math.IsNaN(r) || math.IsNaN(x) {
+		return unknown
+	}
+	if math.IsInf(r, 1) {
+		return infinity + " Ω"
+	}
+	sign := plus
+	if x <= -0.005 {
+		sign = minus
+	}
+	return figure(r, 2) + " " + sign + " j" + figure(math.Abs(x), 2) + " Ω"
+}
+
+// FormatVSWR writes the standing-wave ratio at g.
+func FormatVSWR(g Gamma) string {
+	v := g.VSWR()
+	if math.IsInf(v, 1) {
+		return infinity
+	}
+	if math.IsNaN(v) {
+		return unknown
+	}
+	return figure(v, 2)
+}
+
+// FormatReturnLoss writes return loss in dB the way an instrument labels it.
+func FormatReturnLoss(g Gamma) string {
+	v := g.ReturnLossDB()
+	if math.IsInf(v, 1) {
+		return infinity + " dB"
+	}
+	if math.IsNaN(v) {
+		return unknown
+	}
+	return figure(v, 1) + " dB"
+}
+
+// FormatWavelengths writes a rim figure with the chart's own minus sign.
+func FormatWavelengths(v float64) string {
+	if math.IsNaN(v) {
+		return unknown
+	}
+	return figure(v, 3)
+}
+
+// FormatReferenceZ0 writes the chart's reference impedance caption.
+func FormatReferenceZ0(z0 float64) string {
+	if z0 <= 0 || math.IsNaN(z0) {
+		return unknown
+	}
+	return "Z\u2080 = " + figure(z0, 0) + " \u03a9"
+}

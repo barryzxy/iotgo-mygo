@@ -354,9 +354,18 @@ func thinRoom(a, reach float64, gap float32) float64 {
 // which side of the axis it is drawn on: a curve and its mirror meet the axis at
 // the very same place without lying on one another. The ladder is walked outwards
 // from the matched centre, so the further rung of a crowded pair is the one given
-// up, and the room it is asked for is its own - which is what makes the density
-// fall by stages rather than stop at one boundary. What is kept stays in the
-// order it was listed, being the order the curves are drawn and numbered in.
+// up, and the room it is asked for is its own.
+//
+// Each stage of the tails then begins again where the crowding reached it, the way
+// a printed mesh does: the first rung to stand in a new stage is drawn at that
+// stage's boundary rather than a stage's room past it, needing only the room the
+// chart asks of lines anywhere. Were it asked for the doubled room of its own
+// stage, the stage would open with a gap wider than the cells it is made of and
+// the coarsening would read as two meshes that never meet. Within a stage the rule
+// stays the greedy one - every rung after its first must clear the stage's own
+// room, which is what makes the density fall by stages rather than stop at one
+// boundary. What is kept stays in the order it was listed, being the order the
+// curves are drawn and numbered in.
 func thinLadder(vals []float64, reach, gap float32, cross func(float64) float64, group func(float64) int) []float64 {
 	at := make([]float64, len(vals))
 	order := make([]int, len(vals))
@@ -368,15 +377,26 @@ func thinLadder(vals []float64, reach, gap float32, cross func(float64) float64,
 		return math.Abs(at[order[i]]) < math.Abs(at[order[j]])
 	})
 	zone := float64(reach) * thinEnds
+	span := float64(reach)
 	keep := make([]bool, len(vals))
 	last := map[int]float64{}
+	stage := map[int]int{}
 	for _, i := range order {
 		g := group(vals[i])
 		a := math.Abs(at[i])
-		if prev, ok := last[g]; ok && a >= zone && math.Abs(at[i]-prev) < thinRoom(a, float64(reach), gap) {
+		level := thinLevel(a, span)
+		prev, seen := last[g]
+		room := thinRoom(a, span, gap)
+		switch {
+		case !seen, a < zone:
+			room = 0
+		case level > stage[g]:
+			room = float64(gap)
+		}
+		if seen && math.Abs(at[i]-prev) < room {
 			continue
 		}
-		keep[i], last[g] = true, at[i]
+		keep[i], last[g], stage[g] = true, at[i], level
 	}
 	out := make([]float64, 0, len(vals))
 	for i, v := range vals {

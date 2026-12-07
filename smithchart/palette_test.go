@@ -56,6 +56,20 @@ func TestAPartialPaletteIsFilledFromTheDefault(t *testing.T) {
 			t.Errorf("a palette that said nothing about %v paints it %v instead of %v", w.what, w.got, w.want)
 		}
 	}
+	// A line style left at none is the role's own rather than a whole line, since the
+	// standing-wave ring has always been drawn broken and a palette that named a colour
+	// is not a palette that asked for a solid one.
+	if got.VSWRStyle != d.VSWRStyle || got.AdmittanceStyle != d.AdmittanceStyle ||
+		got.QualityStyle != d.QualityStyle {
+		t.Errorf("a palette that said no style strokes them %v, %v and %v, want the defaults %v, %v and %v",
+			got.VSWRStyle, got.AdmittanceStyle, got.QualityStyle, d.VSWRStyle, d.AdmittanceStyle, d.QualityStyle)
+	}
+	// A whole line is a style that was said, and saying it has to survive the filling
+	// the same way a faint colour does.
+	solid := Palette{VSWRStyle: StyleSolid, QualityStyle: StyleDotted}.filled(d)
+	if solid.VSWRStyle != StyleSolid || solid.QualityStyle != StyleDotted {
+		t.Errorf("the styles that were said came back as %v and %v", solid.VSWRStyle, solid.QualityStyle)
+	}
 	// A faint line is a thing a caller asks for, so an alpha short of full is a
 	// colour that was said and must be kept.
 	faint := Palette{Fine: d.Fine.Alpha(0.3)}.filled(d)
@@ -105,16 +119,18 @@ func TestAPartialPaletteStillDrawsAWholeChart(t *testing.T) {
 	}
 }
 
-// Both nets take their weight from RingWidth, so colour is the only thing a
-// caller has to tell them apart with - which is the promise the two colours are
-// offered on. A second net with a stroke of its own would read as a second chart
-// rather than as one chart held the other way.
-func TestRingWidthStrokesBothNetsAlike(t *testing.T) {
+// Both nets take RingWidth until a second stroke is asked for, which is what the two
+// colours are offered on: a chart that named a colour and came out thinner as well
+// would be a chart whose second stroke no caller chose. Saying AdmittanceWidth is how
+// a printed chart lays the net it holds as the other reading - finer, so the sweep and
+// the net it was measured on stay the lines a person reads.
+func TestTheSecondNetKeepsTheStrokeItWasGiven(t *testing.T) {
 	// The two nets are counted on two charts rather than off one picture, since
 	// where they cross each other is one colour's pixels and not two.
 	counts := func(width float32) (ring, adm int) {
 		pal := flatPalette()
-		pal.RingWidth = width
+		pal.RingWidth = 1
+		pal.AdmittanceWidth = width
 		one, _, _ := chartTester(320, 320, Props{
 			Palette: &pal,
 			Grid:    Grid{Density: DensityCoarse},
@@ -127,16 +143,57 @@ func TestRingWidthStrokesBothNetsAlike(t *testing.T) {
 		adm = painted(two.Image(), 0, 0, 320, 320, pal.Admittance)
 		return ring, adm
 	}
-	thinRing, thinAdm := counts(1)
-	if thinAdm*95/100 > thinRing || thinAdm*105/100 < thinRing {
-		t.Errorf("at 1 DIP the nets painted %d and %d pixels, want one stroke for both", thinRing, thinAdm)
+	// Nothing said, and RingWidth strokes both nets alike - the look every chart drawn
+	// before AdmittanceWidth existed is kept on.
+	sameRing, sameAdm := counts(0)
+	if sameAdm*95/100 > sameRing || sameAdm*105/100 < sameRing {
+		t.Errorf("with no second stroke said the nets painted %d and %d pixels, want one stroke for both",
+			sameRing, sameAdm)
 	}
 	fatRing, fatAdm := counts(4)
-	if fatRing <= thinRing*3/2 || fatAdm <= thinAdm*3/2 {
-		t.Errorf("asking for 4 DIP left the nets at %d and %d pixels against %d and %d at 1, so one of them ignores RingWidth",
-			fatRing, fatAdm, thinRing, thinAdm)
+	if fatRing*95/100 > sameRing || fatRing*105/100 < sameRing {
+		t.Errorf("a second net asked to be bold moved the first's pixels to %d from %d", fatRing, sameRing)
 	}
-	if fatAdm*90/100 > fatRing || fatAdm*110/100 < fatRing {
-		t.Errorf("at 4 DIP the nets painted %d and %d pixels, want one stroke for both", fatRing, fatAdm)
+	if fatAdm <= sameAdm*3/2 {
+		t.Errorf("a second net asked for 4 DIP painted %d pixels against %d at one, so the width went unread",
+			fatAdm, sameAdm)
+	}
+	// And half a DIP of its own is the second net's own: fewer of the same pixels,
+	// while the impedance net stays exactly as wide as it was drawn without it.
+	fineRing, fineAdm := counts(0.5)
+	if fineRing*95/100 > sameRing || fineRing*105/100 < sameRing {
+		t.Errorf("a second net given its own width moved the first's pixels to %d from %d", fineRing, sameRing)
+	}
+	if fineAdm >= sameAdm*3/4 {
+		t.Errorf("the second net stroked at half a DIP still painted %d of the %d pixels it does at one",
+			fineAdm, sameAdm)
+	}
+}
+
+// A host that shows the chart's colours beside the chart holds only the partial
+// palette it handed over, and has to show what the chart made of it. Drawn is that
+// fill from the outside: nothing said is the theme's whole look, and what was said is
+// kept - a line style included, since a legend that drew the standing-wave ring whole
+// is a legend standing beside a chart it is not.
+func TestADrawnPaletteIsTheOneTheChartPaints(t *testing.T) {
+	var th *ui.Theme
+	var d Palette
+	tt := ui.NewTester(func(c *ui.Context) {
+		theme := *c.Theme()
+		th, d = &theme, DefaultPalette(&theme)
+	}, 40, 40)
+	tt.Frame()
+	if d.Disk.A == 0 || d.Trace.A == 0 {
+		t.Fatal("the tester's theme has no colours to draw with")
+	}
+	if got := (Palette{}).Drawn(th); got != d {
+		t.Errorf("a palette that said nothing drew as %+v, want the theme's own %+v", got, d)
+	}
+	given := Palette{Ring: ui.Hex("#ff0000"), QualityStyle: StyleDotted}.Drawn(th)
+	if given.Ring != (ui.Color{R: 255, A: 255}) || given.QualityStyle != StyleDotted {
+		t.Errorf("what the caller said did not reach the drawn look: %+v", given)
+	}
+	if given.Disk != d.Disk || given.VSWRStyle != d.VSWRStyle {
+		t.Errorf("a drawn palette moved what nobody named: %+v against %+v", given, d)
 	}
 }
