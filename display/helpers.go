@@ -22,23 +22,36 @@ func unit(on bool) float32 {
 	return 0
 }
 
+func formatLocale() string {
+	c := ui.Current()
+	return c.Region().Peek().FormatLocale(c.Locale())
+}
+
 // formatNumber writes a finite value in the viewer's region.
 func formatNumber(value float64) string {
-	c := ui.Current()
+	return formatNumberLocale(formatLocale(), value)
+}
+
+// formatNumberLocale formats a value with a locale captured during render.
+func formatNumberLocale(locale string, value float64) string {
 	if !finite(value) {
 		panic("display: number must be finite")
 	}
-	return i18n.FormatNumber(c.Region().FormatLocale(c.Locale()), value, i18n.NumberOptions{})
+	return i18n.FormatNumber(locale, value, i18n.NumberOptions{})
 }
 
 // formatMoney writes an amount with two decimals.
 func formatMoney(value float64) string {
-	c := ui.Current()
+	return formatMoneyLocale(formatLocale(), value)
+}
+
+// formatMoneyLocale formats money with a locale captured during render.
+func formatMoneyLocale(locale string, value float64) string {
 	if !finite(value) {
 		panic("display: money must be finite")
 	}
 	o := i18n.NumberOptions{MinFractionDigits: 2, MaxFractionDigits: 2}
-	return i18n.FormatNumber(c.Region().FormatLocale(c.Locale()), value, o)
+	return i18n.FormatNumber(locale, value, o)
 }
 
 // initials returns up to two uppercase name initials.
@@ -80,10 +93,8 @@ func avatarCircle(name string, image *ui.Bitmap, size float32) ui.Element {
 	if image != nil {
 		root.Children(func() {
 			img := ui.Image(image).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill)).ContentTransition(ui.ContentTransition{}).Key("image")
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(img, s.Transform{}, 0)
 		})
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		return kit.Arrive(root, s.Transform{}, 0)
 	}
 	color := nameColor(name)
@@ -93,6 +104,5 @@ func avatarCircle(name string, image *ui.Bitmap, size float32) ui.Element {
 	root.Style(s.Background(color.Alpha(0.16))).Style(s.TextColor(color)).Style(s.FontWeight(s.Bold)).Children(func() {
 		kit.Arrive(ui.Text(initials(name)), s.Transform{}, 0).Key("initials")
 	})
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(root, s.Transform{}, 0)
 }

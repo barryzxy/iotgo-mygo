@@ -28,7 +28,6 @@ func DotBadge(o DotBadgeOptions, content func()) ui.Element {
 		dot := ui.Box().Style(s.Position(s.Absolute), s.Top(-t.Space(0.75)), s.Right(-t.Space(0.75)), s.Radius(999), s.Background(o.Color), s.BorderWidth(1), s.BorderColor(s.Palette.
 			Background)).Style(s.Width(t.Space(2)), s.Height(t.Space(2)))
 
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(dot, s.Transform{Scale: 0.5}, 0)
 	})
 }

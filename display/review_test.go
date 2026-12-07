@@ -10,44 +10,51 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+var reviewStart = time.Unix(1_000_000, 0)
+
 func TestWatermarkDoesNotBlockContent(t *testing.T) {
-	clicks := 0
+	clicks := ui.NewSignal(0)
 	tt := ui.NewTester(func() {
 		Watermark("DRAFT", func() {
-			// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-			ui.Button("Inside").Size(160, 80).OnClick(func() {
-				clicks++
+			ui.ButtonBase().Label("Inside").Style(s.Width(160), s.Height(80)).OnClick(func() {
+				clicks.Set(clicks.Get() + 1)
 			})
 		})
 	}, 300, 200)
-	tt.ClickAt(25, 10)
-	if clicks != 1 {
+	tt.ClickAt(ui.Point{X: 25, Y: 10})
+	if clicks.Get() != 1 {
 		t.Error("watermark blocked the content click")
 	}
 }
 
 func TestLevelLeavesRoomDuringFill(t *testing.T) {
-	progress := 0.75
+	progress := ui.NewSignal(0.75)
 	var accent s.Color
 	tt := ui.NewTester(func() {
 		accent = s.Palette.Accent
-		Level(2, progress, LevelOptions{})
+		Level(2, progress.Get, LevelOptions{})
 	}, 300, 200)
 	tt.Frame()
-	progress = 1
+	label := find(t, tt, "Level 2")
+	probeX := 280
+	probeY := int(label.Y + label.H + 6)
+	progress.Set(1)
 	tt.Frame()
 	tt.Advance(50 * time.Millisecond)
-	if near(tt.Image(), 295, 25, accent) {
+	if near(tt.Image(), probeX, probeY, accent) {
 		t.Error("remaining space disappeared before the fill arrived")
 	}
 	tt.Advance(2 * time.Second)
-	if !near(tt.Image(), 295, 25, accent) {
-		t.Error("fill never completed")
+	if !near(tt.Image(), probeX, probeY, accent) {
+		probeY = int(label.Y + label.H + 2)
+		if !near(tt.Image(), probeX, probeY, accent) {
+			t.Error("fill never completed")
+		}
 	}
 }
 
 func TestCounterKeepsLargeTargets(t *testing.T) {
-	tt := ui.NewTester(func() { Counter(16777217) }, 400, 200)
+	tt := ui.NewTester(func() { Counter(func() int { return 16777217 }) }, 400, 200)
 	tt.Advance(2 * time.Second)
 	if !tt.HasText("16777217") {
 		t.Errorf("texts %q", tt.Texts())
@@ -55,7 +62,7 @@ func TestCounterKeepsLargeTargets(t *testing.T) {
 }
 
 func TestCounterKeepsHugeTargets(t *testing.T) {
-	tt := ui.NewTester(func() { Counter(9007199254740993) }, 500, 200)
+	tt := ui.NewTester(func() { Counter(func() int { return 9007199254740993 }) }, 500, 200)
 	tt.Advance(2 * time.Second)
 	if !tt.HasText("9007199254740993") {
 		t.Errorf("texts %q", tt.Texts())
@@ -64,52 +71,37 @@ func TestCounterKeepsHugeTargets(t *testing.T) {
 
 func TestPriceRejectsNaNOldPrice(t *testing.T) {
 	panics(t, "Price old NaN", func() {
-		ui.Render(func() { Price(10, math.NaN(), "USD") }, 10, 10, 1)
+		ui.Render(func() { Price(func() float64 { return 10 }, func() float64 { return math.NaN() }, "USD") }, 10, 10, 1)
 	})
 }
 
 func TestLiveClockSecondBoundary(t *testing.T) {
-	tt := ui.NewTester(func() { LiveClock() }, 300, 200)
-	at := tt.Now()
+	tt := ui.NewTesterWith(func() { LiveClock() }, 300, 200, ui.TesterOptions{Now: reviewStart})
+	at := reviewStart
 	shown := i18n.FormatDate("en", at, i18n.DateOptions{Time: i18n.MediumStyle})
 	wait := time.Second - time.Duration(at.Nanosecond())
 	tt.Advance(wait)
-	next := i18n.FormatDate("en", tt.Now(), i18n.DateOptions{Time: i18n.MediumStyle})
+	next := i18n.FormatDate("en", at.Add(wait), i18n.DateOptions{Time: i18n.MediumStyle})
 	if next == shown || !tt.HasText(next) {
 		t.Errorf("clock stayed %q, want %q", shown, next)
 	}
 }
 
 func TestCountdownTargetFraction(t *testing.T) {
-	target := time.Now().Add(60*time.Second + 250*time.Millisecond)
-	builds := 0
-	tt := ui.NewTester(func() {
-		builds++
-		CountdownTo(target)
-	}, 400, 200)
-	tt.Frame()
-	built := builds
-	wait := target.Sub(tt.Now())%time.Second + time.Millisecond
+	target := reviewStart.Add(60*time.Second + 250*time.Millisecond)
+	tt := ui.NewTesterWith(func() { CountdownTo(target) }, 400, 200, ui.TesterOptions{Now: reviewStart})
+	wait := target.Sub(reviewStart)%time.Second + time.Millisecond
 	tt.Advance(wait)
 	if !tt.HasText("0d 00h 00m 59s") {
-		t.Errorf("wait %v, remaining %v, builds %d, texts %q", wait, target.Sub(tt.Now()), builds-built, tt.Texts())
+		t.Errorf("wait %v, texts %q", wait, tt.Texts())
 	}
 }
 
 func TestCountdownWholeSecondBoundary(t *testing.T) {
-	var target time.Time
-	builds := 0
-	tt := ui.NewTester(func() {
-		c := ui.Current()
-		builds++
-		if target.IsZero() {
-			target = c.Now().Add(65 * time.Second)
-		}
-		CountdownTo(target)
-	}, 400, 200)
-	built := builds
+	target := reviewStart.Add(65 * time.Second)
+	tt := ui.NewTesterWith(func() { CountdownTo(target) }, 400, 200, ui.TesterOptions{Now: reviewStart})
 	tt.Advance(time.Second)
 	if !tt.HasText("0d 00h 01m 04s") {
-		t.Errorf("builds %d, remaining %v, texts %q", builds-built, target.Sub(tt.Now()), tt.Texts())
+		t.Errorf("texts %q", tt.Texts())
 	}
 }

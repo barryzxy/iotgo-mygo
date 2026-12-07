@@ -16,6 +16,5 @@ func Feature(iconName, title, text string) ui.Element {
 		ui.Text(title).Style(s.FontWeight(s.Bold))
 		kit.Muted(text)
 	})
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(root, s.Transform{Y: 8}, 0)
 }

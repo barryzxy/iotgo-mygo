@@ -23,20 +23,20 @@ func ring(tt *ui.Tester, r ui.Rect, bg s.Color) int {
 }
 
 // framed builds v in a labeled box that hugs it.
-func framed(v func(c *ui.Context)) func(c *ui.Context) {
+func framed(v func()) func() {
 	return func() {
-		ui.Column().Style(s.Padding(40), s.Align(s.Start)).Children(func() { ui.Box().Label("frame").Children(func() { v() }) })
+		ui.Column().Style(s.Padding(40), s.Align(s.Start)).Children(func() { ui.Box().Label("frame").Children(v) })
 	}
 }
 
 func TestAchievementShineStaysInside(t *testing.T) {
-	on := false
-	tt := ui.NewTester(framed(func() { Achievement("First week", "trophy", on) }), 400, 160)
+	on := ui.NewSignal(false)
+	tt := ui.NewTester(framed(func() { Achievement("First week", "trophy", on.Get) }), 400, 160)
 	tt.SetDark(true)
 	tt.Frame()
 	tt.Advance(time.Second)
 	r := find(t, tt, "frame")
-	on = true
+	on.Set(true)
 	tt.Frame()
 	for range 10 {
 		tt.Advance(50 * time.Millisecond)

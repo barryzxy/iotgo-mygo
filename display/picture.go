@@ -20,6 +20,5 @@ func Picture(image *ui.Bitmap, o PictureOptions) ui.Element {
 	}
 	// TODO(mygo 1.0): .Radius(c.Theme().Radius) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	img := ui.Image(image).Fit(o.Fit).Style(s.Radius(c.Theme().Radius), s.Overflow(s.Clip)).ContentTransition(ui.ContentTransition{})
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(img, s.Transform{}, 0)
 }

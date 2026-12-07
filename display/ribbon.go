@@ -20,7 +20,6 @@ func Ribbon(label string, content func()) ui.Element {
 		ribbon := ui.Row().Style(s.Position(s.Absolute), s.Top(t.Space(2)), s.Right(-t.Space(4)), s.Padding(t.Space(0.5), t.Space(4)), s.Background(s.Palette.
 			Accent), s.TextColor(s.Palette.
 			AccentText)).Style(s.Rotate(45))
-		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(ribbon, s.Transform{X: 12}, 0).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(label).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold))

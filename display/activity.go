@@ -19,6 +19,5 @@ func Activity(actor, action, object, when string) ui.Element {
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Muted(when).Style(s.FontSize(t.Rem(0.85)))
 	})
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(root, s.Transform{}, 0)
 }

@@ -16,7 +16,6 @@ func DescriptionList(items []KeyValuePair) ui.Element {
 	return ui.Column().Style(s.Width(s.Fill), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Radius(t.Radius)).Children(func() {
 		for i, item := range items {
 			row := ui.Column().Key(i).Style(s.Width(s.Fill))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(row, s.Transform{}, time.Duration(i)*40*time.Millisecond).Children(func() {
 				if i > 0 {
 					ui.Box().Style(s.Width(s.Fill), s.Height(1), s.Background(s.Palette.Border))

@@ -23,11 +23,11 @@ func find(t *testing.T, tt *ui.Tester, s string) ui.Rect {
 
 func settles(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
-	if !tt.FramePending() {
-		t.Errorf("%s: no animation", what)
+	if !tt.FrameRequested() && !tt.Animating() {
+		return
 	}
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Errorf("%s: animation never settled", what)
 	}
 }

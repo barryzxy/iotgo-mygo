@@ -9,38 +9,49 @@ import (
 )
 
 // Counter is a big number counting toward its target.
-func Counter(target int) ui.Element {
+func Counter(target func() int) ui.Element {
 	c := ui.Current()
-	if target < 0 {
+	if target() < 0 {
 		panic("display: Counter target must be non-negative")
 	}
 	t := c.Theme()
-	root := ui.Box().Style(s.AlignSelf(s.Start))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	current := ui.Local(root, "current", func() int { return 0 })
-	targetValue := ui.Local(root, "target", func() int { return target })
-	started := ui.Local(root, "started", func() bool { return false })
-	if !*started {
-		*started = true
-		// TODO(mygo 1.0): animations keyed on an element are gone: Jump, Velocity and Settled are methods of the *ui.Animated made once (see docs/ui/migration.md#animation)
-		root.Jump("count", 0)
-	}
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	p := root.AnimateTo("count", 1, ui.Smooth)
-	shown := *current + int(math.Round(float64(*targetValue-*current)*float64(p)))
-	if *targetValue != target {
-		*current = shown
-		*targetValue = target
-		root.Jump("count", 0)
-		p = root.AnimateTo("count", 1, ui.Smooth)
-	}
-	shown = *current + int(math.Round(float64(*targetValue-*current)*float64(p)))
-	if p == 1 {
-		shown = *targetValue
-		*current = *targetValue
-	}
-	return root.Children(func() {
-		// TODO(mygo 1.0): .FontSize(t.Rem(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		ui.Text(strconv.Itoa(shown)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(2)), s.FontFeatures("tnum"))
+	current := ui.NewSignal(0)
+	lastTarget := ui.NewSignal(-1)
+	progress := ui.AnimateTo(func() float32 { return 1 }, ui.Smooth)
+	progress.Jump(0)
+	progress.Set(1)
+	ui.Watch(target, func(tg, _ int) {
+		if tg < 0 {
+			panic("display: Counter target must be non-negative")
+		}
+		if lastTarget.Get() < 0 {
+			lastTarget.Set(tg)
+			return
+		}
+		if tg == lastTarget.Get() {
+			return
+		}
+		p := progress.Get()
+		from := lastTarget.Get()
+		cur := current.Get() + int(math.Round(float64(from-current.Get())*float64(p)))
+		if progress.Settled() {
+			cur = from
+		}
+		current.Set(cur)
+		lastTarget.Set(tg)
+		progress.Jump(0)
+		progress.Set(1)
+	})
+	return ui.Box().Style(s.AlignSelf(s.Start)).Children(func() {
+		ui.Text(func() string {
+			p := progress.Get()
+			cur := current.Get()
+			tg := target()
+			shown := cur + int(math.Round(float64(tg-cur)*float64(p)))
+			if progress.Settled() {
+				shown = tg
+			}
+			return strconv.Itoa(shown)
+		}).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(2)), s.FontFeatures("tnum"))
 	})
 }

@@ -20,6 +20,5 @@ func Persona(name, role string, image *ui.Bitmap) ui.Element {
 			kit.Muted(role).Style(s.FontSize(t.Rem(0.85)))
 		})
 	})
-	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	return kit.Arrive(root, s.Transform{}, 0)
 }

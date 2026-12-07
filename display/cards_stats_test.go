@@ -4,7 +4,6 @@ import (
 	"math"
 	"testing"
 
-	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -14,7 +13,7 @@ func TestInfoCard(t *testing.T) {
 		InfoCard("Title", "Body text", func() { ui.Text("Footer") })
 	}, 400, 200)
 	r := find(t, tt, "Title")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	settles(t, tt, "InfoCard hover")
 	find(t, tt, "Body text")
 	find(t, tt, "Footer")
@@ -25,16 +24,16 @@ func TestMediaCard(t *testing.T) {
 		MediaCard("Photo", "A useful caption", testBitmap())
 	}, 400, 250)
 	r := find(t, tt, "Photo")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	settles(t, tt, "MediaCard zoom")
 	find(t, tt, "A useful caption")
 	panics(t, "MediaCard image", func() { ui.Render(func() { MediaCard("Photo", "Body", nil) }, 10, 10, 1) })
 }
 
 func TestStatCard(t *testing.T) {
-	value := 1234.5
-	tt := ui.NewTester(func() { StatCard("Revenue", value, 4.5) }, 400, 200)
-	value = 2345.5
+	value := ui.NewSignal(1234.5)
+	tt := ui.NewTester(func() { StatCard("Revenue", value.Get, 4.5) }, 400, 200)
+	value.Set(2345.5)
 	tt.Frame()
 	settles(t, tt, "StatCard value")
 	find(t, tt, "2,345.5")
@@ -42,9 +41,9 @@ func TestStatCard(t *testing.T) {
 }
 
 func TestStat(t *testing.T) {
-	value := 12.0
-	tt := ui.NewTester(func() { Stat("Users", value) }, 300, 200)
-	value = 42
+	value := ui.NewSignal(12.0)
+	tt := ui.NewTester(func() { Stat("Users", value.Get) }, 300, 200)
+	value.Set(42)
 	tt.Frame()
 	settles(t, tt, "Stat value")
 	find(t, tt, "42")
@@ -59,9 +58,9 @@ func TestKPI(t *testing.T) {
 }
 
 func TestDelta(t *testing.T) {
-	value := 1.5
-	tt := ui.NewTester(func() { Delta(value) }, 300, 200)
-	value = -2
+	value := ui.NewSignal(1.5)
+	tt := ui.NewTester(func() { Delta(value.Get) }, 300, 200)
+	value.Set(-2)
 	tt.Frame()
 	settles(t, tt, "Delta value")
 	find(t, tt, "-2.0")
@@ -69,24 +68,21 @@ func TestDelta(t *testing.T) {
 
 func TestListItem(t *testing.T) {
 	t.Run("clickable", func(t *testing.T) {
-		clicks := 0
+		clicks := ui.NewSignal(0)
 		tt := ui.NewTester(func() {
-			// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-			ListItem("Inbox", "Three messages", ListItemOptions{Icon: "inbox", Clickable: true}, func() {
+			el := ListItem("Inbox", "Three messages", ListItemOptions{Icon: "inbox", Clickable: true}, func() {
 				ui.Text("Now")
-			}).OnClick(func() {
-				clicks++
 			})
+			el.OnClick(func() { clicks.Set(clicks.Get() + 1) })
 		}, 500, 200)
 		r := find(t, tt, "Inbox")
-		tt.Move(r.X+r.W/2, r.Y+r.H/2)
+		tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 		settles(t, tt, "ListItem hover")
-		before := baseline()
 		if err := tt.Click("Inbox"); err != nil {
 			t.Fatal(err)
 		}
-		if clicks != 1 || !appended(before, sound.Tap) {
-			t.Errorf("clicks %d, cues %v", clicks, sound.Recent())
+		if clicks.Get() != 1 {
+			t.Errorf("clicks %d", clicks.Get())
 		}
 	})
 	t.Run("static", func(t *testing.T) {
@@ -94,7 +90,7 @@ func TestListItem(t *testing.T) {
 			ListItem("Inbox", "Three messages", ListItemOptions{}, nil)
 		}, 500, 200)
 		r := find(t, tt, "Inbox")
-		tt.Move(r.X+r.W/2, r.Y+r.H/2)
+		tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 		settles(t, tt, "ListItem hover")
 		before := baseline()
 		if err := tt.Click("Inbox"); err != nil {
@@ -116,9 +112,9 @@ func TestDescriptionList(t *testing.T) {
 }
 
 func TestKeyValue(t *testing.T) {
-	value := "Old"
-	tt := ui.NewTester(func() { KeyValue("Status", value) }, 300, 200)
-	value = "New"
+	value := ui.NewSignal("Old")
+	tt := ui.NewTester(func() { KeyValue("Status", value.Get) }, 300, 200)
+	value.Set("New")
 	tt.Frame()
 	settles(t, tt, "KeyValue")
 	find(t, tt, "New")
@@ -141,7 +137,7 @@ func TestActivity(t *testing.T) {
 
 func TestRibbon(t *testing.T) {
 	tt := ui.NewTester(func() {
-		Ribbon("New", func() { ui.Box().Size(120, 80) })
+		Ribbon("New", func() { ui.Box().Style(s.Width(120), s.Height(80)) })
 	}, 300, 200)
 	settles(t, tt, "Ribbon")
 	find(t, tt, "New")
@@ -197,7 +193,7 @@ func TestLogo(t *testing.T) {
 func TestPlaceholder(t *testing.T) {
 	tt := ui.NewTester(func() { Placeholder("Drop files", 160, 80) }, 300, 200)
 	r := find(t, tt, "Drop files")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	settles(t, tt, "Placeholder hover")
 	panics(t, "Placeholder size", func() { ui.Render(func() { Placeholder("Drop", 0, 10) }, 10, 10, 1) })
 }

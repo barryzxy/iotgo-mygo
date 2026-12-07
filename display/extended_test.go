@@ -16,13 +16,13 @@ func TestFeature(t *testing.T) {
 }
 
 func TestMetric(t *testing.T) {
-	value := 12.0
-	tt := ui.NewTester(func() { Metric(value, "ms") }, 300, 200)
-	value = 42
+	value := ui.NewSignal(12.0)
+	tt := ui.NewTester(func() { Metric(value.Get, "ms") }, 300, 200)
+	value.Set(42)
 	tt.Frame()
 	settles(t, tt, "Metric")
 	find(t, tt, "42 ms")
-	panics(t, "Metric unit", func() { ui.Render(func() { Metric(1, "") }, 10, 10, 1) })
+	panics(t, "Metric unit", func() { ui.Render(func() { Metric(func() float64 { return 1 }, "") }, 10, 10, 1) })
 }
 
 func TestStars(t *testing.T) {
@@ -32,25 +32,26 @@ func TestStars(t *testing.T) {
 }
 
 func TestPrice(t *testing.T) {
-	current := 10.0
-	tt := ui.NewTester(func() { Price(current, 12, "USD") }, 300, 200)
+	current := ui.NewSignal(10.0)
+	old := ui.NewSignal(12.0)
+	tt := ui.NewTester(func() { Price(current.Get, old.Get, "USD") }, 300, 200)
 	find(t, tt, "USD 10.00")
 	find(t, tt, "USD 12.00")
-	current = 11
+	current.Set(11)
 	tt.Frame()
 	settles(t, tt, "Price")
 	find(t, tt, "USD 11.00")
-	panics(t, "Price order", func() { ui.Render(func() { Price(20, 10, "USD") }, 10, 10, 1) })
+	panics(t, "Price order", func() { ui.Render(func() { Price(func() float64 { return 20 }, func() float64 { return 10 }, "USD") }, 10, 10, 1) })
 }
 
 func TestVersion(t *testing.T) {
-	version := "1.2.3"
-	tt := ui.NewTester(func() { Version(version) }, 300, 200)
-	version = "v2.0.0"
+	version := ui.NewSignal("1.2.3")
+	tt := ui.NewTester(func() { Version(version.Get) }, 300, 200)
+	version.Set("v2.0.0")
 	tt.Frame()
 	settles(t, tt, "Version")
 	find(t, tt, "v2.0.0")
-	panics(t, "Version empty", func() { ui.Render(func() { Version("") }, 10, 10, 1) })
+	panics(t, "Version empty", func() { ui.Render(func() { Version(func() string { return "" }) }, 10, 10, 1) })
 }
 
 func TestLegend(t *testing.T) {

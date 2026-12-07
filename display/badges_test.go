@@ -31,30 +31,30 @@ func TestDotBadge(t *testing.T) {
 }
 
 func TestCountBadge(t *testing.T) {
-	count := 2
+	count := ui.NewSignal(2)
 	tt := ui.NewTester(func() {
-		CountBadge(count, func() { ui.Text("Inbox") })
+		CountBadge(count.Get, func() { ui.Text("Inbox") })
 	}, 300, 200)
-	count = 120
+	count.Set(120)
 	tt.Frame()
 	settles(t, tt, "CountBadge")
 	find(t, tt, "99+")
-	panics(t, "CountBadge count", func() { ui.Render(func() { CountBadge(-1, func() {}) }, 10, 10, 1) })
+	panics(t, "CountBadge count", func() { ui.Render(func() { CountBadge(func() int { return -1 }, func() {}) }, 10, 10, 1) })
 }
 
 func TestStatusBadge(t *testing.T) {
-	live := false
-	tt := ui.NewTester(func() { StatusBadge("Deploy", live) }, 300, 200)
+	live := ui.NewSignal(false)
+	tt := ui.NewTester(func() { StatusBadge("Deploy", live.Get) }, 300, 200)
 	find(t, tt, "Deploy")
-	live = true
+	live.Set(true)
 	tt.Frame()
-	if !tt.FramePending() {
+	if !tt.FrameRequested() && !tt.Animating() {
 		t.Error("live dot did not pulse")
 	}
-	live = false
+	live.Set(false)
 	tt.Frame()
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	if tt.FrameRequested() {
 		t.Error("offline dot kept pulsing")
 	}
 }
@@ -66,28 +66,25 @@ func TestTag(t *testing.T) {
 }
 
 func TestRemovableTag(t *testing.T) {
-	visible, changed := true, 0
+	visible := ui.NewSignal(true)
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if RemovableTag("Docs", &visible).Changed() {
-			changed++
-		}
+		RemovableTag("Docs", visible.Get, func() { visible.Set(false) })
 	}, 300, 200)
 	before := baseline()
 	if err := tt.Click("Remove Docs"); err != nil {
 		t.Fatal(err)
 	}
 	settles(t, tt, "RemovableTag exit")
-	if visible || changed != 1 || !appended(before, sound.Delete) || tt.HasText("Docs") {
-		t.Errorf("visible %v, changed %d, texts %q", visible, changed, tt.Texts())
+	if visible.Get() || !appended(before, sound.Delete) || tt.HasText("Docs") {
+		t.Errorf("visible %v, texts %q", visible.Get(), tt.Texts())
 	}
-	panics(t, "RemovableTag state", func() { ui.Render(func() { RemovableTag("Docs", nil) }, 10, 10, 1) })
+	panics(t, "RemovableTag state", func() { ui.Render(func() { RemovableTag("Docs", nil, nil) }, 10, 10, 1) })
 }
 
 func TestChip(t *testing.T) {
 	tt := ui.NewTester(func() { Chip("Ada", testBitmap()) }, 300, 200)
 	r := find(t, tt, "Ada")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	tt.MoveTo(ui.Point{X: r.X + r.W/2, Y: r.Y + r.H/2})
 	settles(t, tt, "Chip hover")
 	panics(t, "Chip avatar", func() { ui.Render(func() { Chip("Ada", nil) }, 10, 10, 1) })
 }
@@ -126,7 +123,7 @@ func TestAvatarGroup(t *testing.T) {
 	settles(t, tt, "AvatarGroup arrival")
 	more := find(t, tt, "+1")
 	second := find(t, tt, "GH")
-	tt.Move(second.X+second.W/2, second.Y+second.H/2)
+	tt.MoveTo(ui.Point{X: second.X + second.W/2, Y: second.Y + second.H/2})
 	settles(t, tt, "AvatarGroup spread")
 	if got := find(t, tt, "+1").X; got <= more.X {
 		t.Errorf("group did not spread: %v to %v", more.X, got)

@@ -30,7 +30,6 @@ func Stars(rating float64, o StarsOptions) ui.Element {
 		for i := range o.Max {
 			fill := min(1, max(0, float32(rating)-float32(i)))
 			star := ui.Box().Key(i).Style(s.Width(t.Space(4)), s.Height(t.Space(4)))
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(star, s.Transform{Scale: 0.5}, time.Duration(i)*40*time.Millisecond).Children(func() {
 				ui.Icon(icon.Must("star")).Style(s.Width(s.Fill), s.Height(s.Fill), s.TextColor(s.Palette.Border))
 				if fill > 0 {
