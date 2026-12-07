@@ -32,6 +32,7 @@ func VoiceButton(recording *bool, o VoiceButtonOptions) ui.Element {
 		Border)).Size(t.Space(10), t.Space(10)).
 		Checked(*recording))
 	if *recording {
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
 		phase := root.Loop("rings", 1600*time.Millisecond, ui.Linear)
 		root.DrawOver(func(p *ui.Painter, r ui.Rect) {
 			for i := range 2 {
@@ -53,11 +54,12 @@ func VoiceButton(recording *bool, o VoiceButtonOptions) ui.Element {
 		}
 		ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 	})
-	if root.Clicked() {
+	// TODO(mygo 1.0): this handler changes *recording, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	root.OnClick(func() {
 		*recording = !*recording
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("VoiceButton", "toggled", "recording", *recording)
-	}
+	})
 	return root
 }

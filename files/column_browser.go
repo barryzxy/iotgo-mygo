@@ -30,7 +30,7 @@ func ColumnBrowser(label string, columns [][]string, selected *[]int) ui.Element
 		}
 	}
 	t := c.Theme()
-	root := kit.Card().FillWidth().Clip().Role(ui.RoleGroup).Label(label)
+	root := kit.Card().Style(style.Width(style.Fill), style.Overflow(style.Clip)).Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Height(t.Space(56)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.ScrollView().Style(style.Direction(style.Horizontal), style.Overflow(style.ScrollX), style.Width(style.Fill), style.Height(t.Space(56))).Children(func() {
@@ -57,7 +57,11 @@ func ColumnBrowser(label string, columns [][]string, selected *[]int) ui.Element
 						last := i == len(columns)-1
 						// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						row := kit.Press(ui.ButtonBase().Label(name).Style(style.Width(style.Fill), style.Align(style.Stretch), style.Padding(t.Space(1), t.Space(1.5)), style.Radius(t.Radius)).Checked(on))
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						row.Background(row.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(row.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy))
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						row.TextColor(row.AnimateColor("ink", t.Text.Mix(t.AccentText, unit(on)), ui.Snappy))
 						row.Children(func() {
 							// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -74,6 +78,7 @@ func ColumnBrowser(label string, columns [][]string, selected *[]int) ui.Element
 								}
 							})
 						})
+						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 						if row.Clicked() && !on {
 							(*selected)[i] = j
 							for k := i + 1; k < len(*selected); k++ {

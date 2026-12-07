@@ -23,10 +23,14 @@ func Wishlist(p Product, currency string, saved *bool, o WishlistOptions) ui.Ele
 	def(&o.Save, "Save")
 	def(&o.Saved, "Saved")
 	t := c.Theme()
-	root := kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(2)).Role(ui.RoleGroup).Label(p.Name)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(2))).Role(ui.RoleGroup).Label(p.Name)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	var b ui.Element
+	// TODO(mygo 1.0): .AlignItems is an attribute now: put s.AlignItems(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Row is an attribute now: put s.Row(…) in the element's Style, given a signal or a function of the state
 	root.Row().AlignItems(s.Center).Children(func() {
 		if p.Image != nil {
 			ui.Image(p.Image).Fit(ui.Cover).Size(t.Space(12), t.Space(12)).Style(s.NoShrink(true), s.Radius(t.Radius))

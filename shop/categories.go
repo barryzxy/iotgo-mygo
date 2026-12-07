@@ -42,13 +42,18 @@ func Categories(categories []Category, selected *int, o CategoriesOptions) ui.El
 			c.Key(cat.Name)
 			on := i == *selected
 			tile := kit.Press(ui.ButtonBase().Label(cat.Name).Style(style.Direction(style.Vertical), style.Align(style.Stretch), style.Radius(t.Radius), style.Overflow(style.Clip)).Checked(on))
+			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			tile.Border(1, tile.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			tile.Background(tile.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(tile.Hovered())).Mix(style.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
 			kit.Stagger(root, tile, i)
 			tile.Children(func() {
 				ui.Box().Style(style.Width(style.Fill), style.AspectRatio(1.4), style.Overflow(style.Clip)).Children(func() {
 					img := ui.Image(cat.Image).Fit(ui.Cover).Style(style.Width(style.Fill), style.Height(style.Fill))
 					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					z := 1 + 0.06*img.AnimateTo("zoom", unit(tile.Hovered()), ui.Smooth)
 					// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 					img.Scale(z, z)
@@ -70,9 +75,11 @@ func Categories(categories []Category, selected *int, o CategoriesOptions) ui.El
 					if cat.Count == 1 {
 						items = o.Item
 					}
-					kit.Muted(fmt.Sprintf(items, cat.Count)).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(fmt.Sprintf(items, cat.Count)).Style(style.FontSize(t.Rem(0.75)), style.Width(style.Fill), style.SingleLine(true))
 				})
 			})
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if tile.Clicked() && *selected != i {
 				*selected = i
 				root.SetChanged()

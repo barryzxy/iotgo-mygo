@@ -42,7 +42,8 @@ func HoldToRecord(label string, recording *bool, onCancel func(), o HoldToRecord
 		btn.TextColor(btn.AnimateColor("fg", fg, ui.Snappy)).Background(btn.AnimateColor("bg", bg, ui.Snappy)).
 			Children(func() { ui.Icon(icon.Must("mic")).Size(theme.IconSizePx, theme.IconSizePx) })
 		if *recording {
-			hint := kit.Muted(o.CancelHint).FontSize(t.Rem(0.8))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			hint := kit.Muted(o.CancelHint).Style(s.FontSize(t.Rem(0.8)))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(hint, s.Transform{}, 0)
 		}

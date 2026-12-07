@@ -27,7 +27,7 @@ func Notice(glyph, title, body string) ui.Element {
 		ui.Icon(svg).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
 		ui.Text(title).Style(s.FontWeight(s.Bold), s.TextAlign(s.Center))
 		if body != "" {
-			kit.Muted(body).TextAlign(s.Center)
+			kit.Muted(body).Style(s.TextAlign(s.Center))
 		}
 	})
 }

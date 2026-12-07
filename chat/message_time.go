@@ -22,6 +22,7 @@ func MessageTime(at time.Time, content func()) ui.Element {
 	show := root.AnimateTo("show", unit(root.Hovered()), ui.Snappy)
 	return root.Children(func() {
 		content()
-		kit.Muted(when(at)).FontSize(t.Rem(0.75)).Shrink(0).Style(ui.LiveOpacity(show))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(when(at)).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true)).Style(ui.LiveOpacity(show))
 	})
 }

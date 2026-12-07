@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -76,7 +77,8 @@ func GridTable(label string, state *ui.ListState, cols []ui.TableColumn, n int, 
 			list.Grow(1).MinHeight(0)
 		}
 		if n == 0 {
-			kit.Muted(o.Empty).Padding(t.Space(3))
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Empty).Style(style.Padding(t.Space(3)))
 		}
 		// TODO(mygo 1.0): Submitted() is gone: run the code in .OnSubmit(func() { … })
 		if list.Submitted() && row >= 0 && o.Submitted != nil {

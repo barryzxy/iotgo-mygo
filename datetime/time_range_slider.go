@@ -39,9 +39,9 @@ func TimeRangeSlider(label string, from, to *time.Duration, o TimeRangeSliderOpt
 	return root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
-			kit.Numeric(write(*from)).FontWeight(600)
+			kit.Numeric(write(*from)).Style(s.FontWeight(600))
 			kit.Muted("–")
-			kit.Numeric(write(*to)).FontWeight(600)
+			kit.Numeric(write(*to)).Style(s.FontWeight(600))
 		})
 		lo, hi := from.Minutes(), to.Minutes()
 		// TODO(mygo 1.0): ui.RangeSlider takes a signal in 1.0, not a pointer: keep lo in a *ui.Signal and pass it
@@ -54,7 +54,8 @@ func TimeRangeSlider(label string, from, to *time.Duration, o TimeRangeSliderOpt
 		}
 		ui.Row().Style(s.Width(s.Fill), s.Justify(s.SpaceBetween)).Children(func() {
 			for h := 0; h <= 24; h += 6 {
-				kit.Muted(write(time.Duration(h) * time.Hour)).FontSize(t.Rem(0.75))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(write(time.Duration(h) * time.Hour)).Style(s.FontSize(t.Rem(0.75)))
 			}
 		})
 	})

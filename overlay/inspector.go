@@ -57,7 +57,8 @@ func Inspector(title string, props []Prop, open *bool, o InspectorOptions) ui.El
 					// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(1.5), 0)).Children(func() {
-						kit.Muted(p.Name).Width(t.Space(24)).Shrink(0)
+						// TODO(mygo 1.0): .Width(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(p.Name).Style(s.Width(t.Space(24)), s.NoShrink(true))
 						ui.Text(p.Value).Style(s.Grow(1))
 					})
 				}

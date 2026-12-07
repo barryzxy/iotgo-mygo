@@ -52,7 +52,10 @@ func Availability(cells, selected *[]bool, o AvailabilityOptions) ui.Element {
 				ui.Column().Style(s.Width(t.Space(11)), s.NoShrink(true), s.Gap(t.Space(1)), s.Padding(t.Space(6), 0, 0, 0)).Children(func() {
 					for _, hour := range o.Hours {
 						// TODO(mygo 1.0): .Height(t.Space(7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Box().Style(s.Height(t.Space(7)), s.Align(s.Center), s.Justify(s.Center)).Children(func() { kit.Muted(hour).FontSize(t.Rem(0.65)) })
+						ui.Box().Style(s.Height(t.Space(7)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(hour).Style(s.FontSize(t.Rem(0.65)))
+						})
 					}
 				})
 			}
@@ -88,7 +91,8 @@ func Availability(cells, selected *[]bool, o AvailabilityOptions) ui.Element {
 					// TODO(mygo 1.0): .Radius(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Background(item.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.Radius(t.Space(0.5)), s.Background(item.ink))
-					kit.Muted(item.name).FontSize(t.Rem(0.7)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(item.name).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 				})
 			}
 		})
@@ -117,8 +121,12 @@ func availCell(root, grid ui.Element, cells, selected *[]bool, i, row int, o Ava
 	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Height(t.Space(7)), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Space(1))).Checked(on).Disabled(!free))
 	bg := s.Palette.SurfaceHover
 	if free {
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		bg = s.Palette.Success.Alpha(0.12).Mix(s.Palette.Success.Alpha(0.24), unit(b.Hovered())).Mix(t.Accent, unit(on))
 	}
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(s.Palette.AccentText)
 	kit.Stagger(grid, b, row)
 	b.Children(func() {
@@ -128,6 +136,7 @@ func availCell(root, grid ui.Element, cells, selected *[]bool, i, row int, o Ava
 			kit.Arrive(glyph("check", 14), s.Transform{Scale: 0.4}, 0)
 		}
 	})
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	if b.Clicked() && free {
 		(*selected)[i] = !on
 		root.SetChanged()

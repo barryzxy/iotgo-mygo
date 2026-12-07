@@ -45,7 +45,8 @@ func ProgressWindow(title string, done, total int, o ProgressWindowOptions) (roo
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(title).Style(s.FontSize(t.Rem(0.86)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				if o.Detail != "" {
-					kit.Muted(o.Detail).FontSize(t.Rem(0.74)).FillWidth().MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Detail).Style(s.FontSize(t.Rem(0.74)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				}
 				c.Key("bar")
 				// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -62,7 +63,8 @@ func ProgressWindow(title string, done, total int, o ProgressWindowOptions) (roo
 				c.Key("actions")
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-					kit.Numeric(fmt.Sprintf(o.Count, done, total)).FontSize(t.Rem(0.74)).TextColor(s.Palette.TextMuted).Grow(1).MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprintf(o.Count, done, total)).Style(s.FontSize(t.Rem(0.74)), s.TextColor(s.Palette.TextMuted), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					label := o.Cancel
 					if finished {
 						label = o.Done

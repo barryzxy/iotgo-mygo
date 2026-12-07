@@ -61,15 +61,16 @@ func Community(community CommunityData, joined *bool, o CommunityOptions) ui.Ele
 			})
 			// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(community.Name).Style(s.FontSize(t.Rem(1.05)), s.FontWeight(s.Bold), s.Width(s.Fill))
-			kit.Muted(community.Description).FontSize(t.Rem(0.82)).Wrap().FillWidth()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(community.Description).Style(s.FontSize(t.Rem(0.82)), s.Wrap(true), s.Width(s.Fill))
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), 0, 0, 0)).Children(func() {
 				if len(community.Faces) > 0 {
 					display.AvatarGroup(community.Faces, display.AvatarGroupOptions{})
 				}
-				kit.Numeric(fmt.Sprintf(o.Members, number(community.Members))).FontSize(t.Rem(0.78)).TextColor(s.Palette.TextMuted).
-					Grow(1).MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(fmt.Sprintf(o.Members, number(community.Members))).Style(s.FontSize(t.Rem(0.78)), s.TextColor(s.Palette.TextMuted), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				text := o.Join
 				if *joined {
 					text = o.Joined

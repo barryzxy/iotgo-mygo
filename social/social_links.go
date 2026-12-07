@@ -37,18 +37,24 @@ func SocialLinks(links []SocialLink, opened *string) ui.Element {
 			c.Key(link.ID)
 			b := kit.Press(ui.ButtonBase().Label(link.Name).Role(ui.RoleLink).Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Radius(999)).
 				Tooltip(link.Name).Checked(*opened == link.URL))
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			hover := unit(b.Hovered() || *opened == link.URL)
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			b.Background(b.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.12), hover), ui.Snappy))
+			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			b.Border(1, b.AnimateColor("line", t.Border.Mix(s.Palette.Accent.Alpha(0.6), hover), ui.Snappy))
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Accent, hover), ui.Snappy))
 			kit.Stagger(root, b, i).Children(func() { glyph(link.Icon, 18) })
-			if b.Clicked() {
+			// TODO(mygo 1.0): this handler changes *opened, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			b.OnClick(func() {
 				c.OpenURL(link.URL)
 				*opened = link.URL
 				root.SetChanged()
 				sound.Play(sound.Tap)
 				kit.Log("SocialLinks", "opened", "index", i)
-			}
+			})
 		}
 	})
 	return root

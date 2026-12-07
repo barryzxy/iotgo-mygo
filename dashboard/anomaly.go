@@ -102,7 +102,8 @@ func Anomaly(points []Point, flags []int, o AnomalyOptions) ui.Element {
 						ui.Icon(icon.Must("triangle-alert")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true), s.TextColor(s.Palette.Danger))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(point.Label).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-						kit.Numeric(number(point.Value)).FontSize(t.Rem(0.8)).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(number(point.Value)).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 					})
 				}
 			})

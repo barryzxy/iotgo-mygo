@@ -75,7 +75,8 @@ func TeamLoad(weeks []TeamWeek, o TeamLoadOptions) ui.Element {
 						c.Key(i)
 						// TODO(mygo 1.0): .MinWidth(cell) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Grow(1), s.Basis(0), s.MinWidth(cell), s.Justify(s.Center)).Children(func() {
-							kit.Muted(name).FontSize(t.Rem(0.65)).Bold().MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(name).Style(s.FontSize(t.Rem(0.65)), s.FontWeight(s.Bold), s.MinWidth(0), s.SingleLine(true))
 						})
 					}
 				})
@@ -87,7 +88,8 @@ func TeamLoad(weeks []TeamWeek, o TeamLoadOptions) ui.Element {
 						// TODO(mygo 1.0): .Width(t.Space(26)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(t.Space(26)), s.NoShrink(true), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-							display.Avatar(week.Person, nil).Size(t.Space(6), t.Space(6)).FontSize(t.Rem(0.5))
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							display.Avatar(week.Person, nil).Size(t.Space(6), t.Space(6)).Style(s.FontSize(t.Rem(0.5)))
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(week.Person).Style(s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 						})
@@ -104,7 +106,8 @@ func TeamLoad(weeks []TeamWeek, o TeamLoadOptions) ui.Element {
 							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 							// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 							box.Background(box.AnimateColor("bg", ink.Alpha(alpha), ui.Smooth)).Children(func() {
-								kit.Numeric(fmt.Sprintf("%.0f%%", math.Round(load*100))).FontSize(t.Rem(0.62)).Bold().MinWidth(0).SingleLine()
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.62)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Numeric(fmt.Sprintf("%.0f%%", math.Round(load*100))).Style(s.FontSize(t.Rem(0.62)), s.FontWeight(s.Bold), s.MinWidth(0), s.SingleLine(true))
 							})
 						}
 					})

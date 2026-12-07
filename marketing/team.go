@@ -61,7 +61,8 @@ func Team(members []Member, o TeamOptions) ui.Element {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(m.Name).Style(s.FontSize(t.Rem(0.84)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center))
 						if m.Role != "" {
-							kit.Muted(m.Role).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).TextAlign(s.Center).Wrap()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(m.Role).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.Wrap(true))
 						}
 					})
 				})

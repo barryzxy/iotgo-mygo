@@ -68,7 +68,9 @@ func NotificationsFeed(notifications []SocialNotification, o NotificationsFeedOp
 						continue
 					}
 					if !header {
-						kit.Muted(group.title).FontSize(t.Rem(0.72)).Bold().Padding(t.Space(1), t.Space(2))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(group.title).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.Padding(t.Space(1), t.Space(2)))
 						header = true
 					}
 					c.Key(notice.ID)
@@ -89,7 +91,8 @@ func NotificationsFeed(notifications []SocialNotification, o NotificationsFeedOp
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Spans(phrase(group.format, actors(notice.Actors, o))).Style(s.FontSize(t.Rem(0.82)), s.Wrap(true), s.Width(s.Fill))
 						})
-						kit.Muted(notice.Time).FontSize(t.Rem(0.72)).Shrink(0).AlignSelf(s.Start)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(notice.Time).Style(s.FontSize(t.Rem(0.72)), s.NoShrink(true), s.AlignSelf(s.Start))
 					})
 					n++
 				}

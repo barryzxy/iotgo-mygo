@@ -35,11 +35,12 @@ func ExpandButton(expanded *bool, o ExpandButtonOptions) ui.Element {
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		chevron.Rotate(chevron.AnimateTo("turn", 180*unit(*expanded), ui.Snappy))
 	})
-	if root.Clicked() {
+	// TODO(mygo 1.0): this handler changes *expanded, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	root.OnClick(func() {
 		*expanded = !*expanded
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("ExpandButton", "toggled", "expanded", *expanded)
-	}
+	})
 	return root
 }

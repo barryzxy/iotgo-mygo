@@ -64,8 +64,10 @@ func StudyStreak(days []StudyDay, streak int, o StudyStreakOptions) ui.Element {
 			kit.Arrive(flame, s.Transform{Scale: 0.5, Rotate: -20}, 0)
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-				kit.Muted(o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
-				kit.Numeric(fmt.Sprintf(o.Streak, streak)).FontSize(t.Rem(1.1)).Bold().FillWidth().MinWidth(0).SingleLine().
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Title).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(fmt.Sprintf(o.Streak, streak)).Style(s.FontSize(t.Rem(1.1)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 			kit.Chip(fmt.Sprintf(o.Week, fmt.Sprintf(o.Minutes, total)), s.Palette.Accent)
@@ -119,7 +121,8 @@ func StudyStreak(days []StudyDay, streak int, o StudyStreakOptions) ui.Element {
 							glyph("flame", 16)
 						}
 					})
-					kit.Muted(fmt.Sprintf(o.Minutes, d.Minutes)).FontSize(t.Rem(0.6)).FillWidth().MinWidth(0).TextAlign(s.Center).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(fmt.Sprintf(o.Minutes, d.Minutes)).Style(s.FontSize(t.Rem(0.6)), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 				})
 			}
 		})

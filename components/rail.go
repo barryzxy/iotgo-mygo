@@ -89,6 +89,8 @@ func navRow(key, label, iconName string, selected bool, groupID uint64, cue soun
 	if selected {
 		fg = s.Palette.Accent
 	}
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	b.TextColor(b.AnimateColor("fg", fg, ui.Snappy))
 	b.Children(func() {
 		face := func() {
@@ -114,6 +116,7 @@ func navRow(key, label, iconName string, selected bool, groupID uint64, cue soun
 			if selected {
 				bg = s.Palette.Accent.Alpha(0.12)
 			}
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			b.Background(b.AnimateColor("bg", bg, ui.Snappy))
 			face()
 			return
@@ -132,9 +135,9 @@ func navRow(key, label, iconName string, selected bool, groupID uint64, cue soun
 		})
 	})
 	// 查询不消耗点击：宿主随后读 .Clicked() 仍然拿得到这一次。
-	if b.Clicked() {
+	b.OnClick(func() {
 		sound.Play(cue)
-	}
+	})
 	return b
 }
 

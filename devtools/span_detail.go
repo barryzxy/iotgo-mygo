@@ -60,7 +60,8 @@ func SpanDetail(span Span, attrs []Attr, o SpanDetailOptions) ui.Element {
 				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
 					glyph("timer", 14)
-					kit.Numeric(took(span.Duration)).FontSize(t.Rem(0.78)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(took(span.Duration)).Style(s.FontSize(t.Rem(0.78)), s.NoShrink(true))
 				})
 			})
 		})
@@ -68,7 +69,9 @@ func SpanDetail(span Span, attrs []Attr, o SpanDetailOptions) ui.Element {
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(4), t.Space(4), t.Space(4)), s.Gap(t.Space(0.5)))
 		list.Children(func() {
-			kit.Muted(o.Attributes).FontSize(t.Rem(0.72)).Bold().Padding(0, 0, t.Space(1), 0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Attributes).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.Padding(0, 0, t.Space(1), 0))
 			if len(attrs) == 0 {
 				empty("tags", o.Empty)
 			}
@@ -83,7 +86,9 @@ func SpanDetail(span Span, attrs []Attr, o SpanDetailOptions) ui.Element {
 				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				row.Background(row.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(row.Hovered())), ui.Snappy))
 				kit.Stagger(list, row, i).Children(func() {
-					kit.Muted(a.Key).Font("monospace").FontSize(t.Rem(0.72)).Width(t.Space(36)).Shrink(0).Wrap()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Width(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(a.Key).Style(s.Font("monospace"), s.FontSize(t.Rem(0.72)), s.Width(t.Space(36)), s.NoShrink(true), s.Wrap(true))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(a.Value).Style(s.Font("monospace"), s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0))
 				})

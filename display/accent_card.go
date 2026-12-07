@@ -13,7 +13,7 @@ import (
 func AccentCard(content func()) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	root := kit.Card().FillWidth().Clip()
+	root := kit.Card().Style(s.Width(s.Fill), s.Overflow(s.Clip))
 	return root.Children(func() {
 		// TODO(mygo 1.0): .Width(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): a transform's origin is an attribute in 1.0 (s.Origin(x, y), fractions of the box, its center when not set)

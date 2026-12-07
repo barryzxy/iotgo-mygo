@@ -57,6 +57,7 @@ func (b branch) rows(list []Node, parent string, depth int) {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(path)
 		folder, open := n.Children != nil, b.open[path]
+		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 		r := kit.Press(ui.ButtonBase().Label(n.Label).Style(s.Width(s.Fill), s.Radius(t.Radius))).Transition(kit.Enter)
 		if folder {
 			r.Expanded(open)
@@ -64,6 +65,7 @@ func (b branch) rows(list []Node, parent string, depth int) {
 			r.Checked(path == *b.chosen)
 		}
 		bg := s.Palette.SurfaceHover.Alpha(0)
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		switch {
 		case path == *b.chosen:
 			bg = s.Palette.Accent.Alpha(0.12)
@@ -78,12 +80,15 @@ func (b branch) rows(list []Node, parent string, depth int) {
 				kit.Log(b.component, "toggled", "depth", depth, "open", to)
 			}
 		}
+		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 		if r.Shortcut(0, forth) {
 			toggle(true)
 		}
 		if r.Shortcut(0, back) {
 			toggle(false)
 		}
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		r.Background(r.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -103,7 +108,8 @@ func (b branch) rows(list []Node, parent string, depth int) {
 					ui.Text(n.Label).Style(s.SingleLine(true))
 				})
 		})
-		if r.Clicked() {
+		// TODO(mygo 1.0): this handler changes *b.chosen, *b.changed, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		r.OnClick(func() {
 			if folder {
 				toggle(!open)
 			} else if path != *b.chosen {
@@ -112,7 +118,7 @@ func (b branch) rows(list []Node, parent string, depth int) {
 				sound.Play(b.cue)
 				kit.Log(b.component, "chose", "depth", depth)
 			}
-		}
+		})
 		if folder && b.open[path] {
 			b.rows(n.Children, path, depth+1)
 		}

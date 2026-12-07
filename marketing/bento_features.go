@@ -69,7 +69,8 @@ func BentoFeatures(tiles []Bento, o BentoFeaturesOptions) ui.Element {
 						tile(b.Icon, ink, t.Space(9))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.92)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(b.Title).Style(s.FontSize(t.Rem(0.92)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0))
-						kit.Muted(b.Text).FontSize(t.Rem(0.8)).FillWidth().MinWidth(0).Wrap()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(b.Text).Style(s.FontSize(t.Rem(0.8)), s.Width(s.Fill), s.MinWidth(0), s.Wrap(true))
 					})
 				})
 			}

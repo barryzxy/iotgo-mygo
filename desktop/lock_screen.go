@@ -48,7 +48,9 @@ func LockScreen(user string, password *string, check func(string) bool, unlocked
 		c.After(60*time.Millisecond - c.Now().Sub(*shook))
 	}
 	return root.Children(func() {
-		kit.Numeric(now.Format(o.Clock)).FontSize(t.Rem(3.2)).Bold().Shrink(0).MaxWidth(t.Space(80)).SingleLine()
+		// TODO(mygo 1.0): .FontSize(t.Rem(3.2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .MaxWidth(t.Space(80)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Numeric(now.Format(o.Clock)).Style(s.FontSize(t.Rem(3.2)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(80)), s.SingleLine(true))
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .TextColor(s.Palette.Text.Alpha(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .MaxWidth(t.Space(80)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

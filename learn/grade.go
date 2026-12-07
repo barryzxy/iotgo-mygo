@@ -53,9 +53,12 @@ func Grade(score float64, o GradeOptions) ui.Element {
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Gap(t.Space(0.5)), s.MinWidth(0)).Children(func() {
-			kit.Numeric(text).FontSize(t.Rem(1.1)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(text).Style(s.FontSize(t.Rem(1.1)), s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 			if o.Label != "" {
-				kit.Muted(o.Label).FontSize(t.Rem(0.74)).MaxWidth(t.Space(50)).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .MaxWidth(t.Space(50)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Label).Style(s.FontSize(t.Rem(0.74)), s.MaxWidth(t.Space(50)), s.SingleLine(true))
 			}
 		})
 	})

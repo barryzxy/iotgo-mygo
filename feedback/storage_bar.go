@@ -77,7 +77,8 @@ func StorageBar(label string, parts []StoragePart, total float64, o StorageBarOp
 					ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.Radius(t.Space(0.75)), s.Background(p.Color))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(p.Name).Style(s.FontSize(t.Rem(0.85)))
-					kit.Numeric(fmt.Sprintf(o.Format, p.Size)).FontSize(t.Rem(0.85)).TextColor(s.Palette.TextMuted)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprintf(o.Format, p.Size)).Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.TextMuted))
 				})
 			}
 		})

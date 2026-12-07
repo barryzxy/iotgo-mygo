@@ -82,7 +82,8 @@ func Intervals(work, rest time.Duration, rounds int, o IntervalsOptions) (root, 
 				// TODO(mygo 1.0): .MaxWidth(t.Space(28)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(ui.Text(phase).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(ink), s.MaxWidth(t.Space(28)), s.SingleLine(true)), s.Transform{Scale: 0.7}, 0)
-				kit.Numeric(clock(secs)).Font("monospace").FontSize(t.Rem(1.7)).Bold().Shrink(0).
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(clock(secs)).Style(s.Font("monospace"), s.FontSize(t.Rem(1.7)), s.FontWeight(s.Bold), s.NoShrink(true)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 		})
@@ -92,7 +93,8 @@ func Intervals(work, rest time.Duration, rounds int, o IntervalsOptions) (root, 
 		}
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-			kit.Muted(fmt.Sprintf(o.Round, st.round, rounds)).FontSize(t.Rem(0.78)).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(fmt.Sprintf(o.Round, st.round, rounds)).Style(s.FontSize(t.Rem(0.78)), s.NoShrink(true))
 			meter(float32(finished)/float32(rounds), s.Palette.Success)
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

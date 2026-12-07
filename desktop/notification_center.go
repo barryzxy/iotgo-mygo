@@ -71,7 +71,8 @@ func NotificationCenter(notes []DesktopNote, o NotificationCenterOptions) (root,
 			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(8), 0)).Children(func() {
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(glyph("bell-off", 24).Style(s.TextColor(s.Palette.TextMuted)), s.Transform{Scale: 0.7}, 0)
-				kit.Muted(o.Empty).FontSize(t.Rem(0.84)).FillWidth().TextAlign(s.Center).Wrap()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.84)), s.Width(s.Fill), s.TextAlign(s.Center), s.Wrap(true))
 			})
 			return
 		}
@@ -94,7 +95,8 @@ func NotificationCenter(notes []DesktopNote, o NotificationCenterOptions) (root,
 					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(0, t.Space(1))).Children(func() {
 						glyph(mine[0].Icon, 14).Style(s.TextColor(s.Palette.TextMuted))
-						kit.Muted(app).FontSize(t.Rem(0.72)).Bold().Grow(1).MinWidth(0).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(app).Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 						kit.Chip(strconv.Itoa(len(mine)), s.Palette.TextMuted)
 					})
 					for _, n := range mine {
@@ -112,11 +114,14 @@ func NotificationCenter(notes []DesktopNote, o NotificationCenterOptions) (root,
 									// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 									ui.Text(n.Title).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 									if !n.Time.IsZero() {
-										kit.Muted(n.Time.Format(o.Time)).FontSize(t.Rem(0.68)).Shrink(0).MaxWidth(t.Space(20)).SingleLine()
+										// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+										// TODO(mygo 1.0): .MaxWidth(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+										kit.Muted(n.Time.Format(o.Time)).Style(s.FontSize(t.Rem(0.68)), s.NoShrink(true), s.MaxWidth(t.Space(20)), s.SingleLine(true))
 									}
 								})
 								if n.Text != "" {
-									kit.Muted(n.Text).FontSize(t.Rem(0.76)).FillWidth().MaxLines(2).Wrap()
+									// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+									kit.Muted(n.Text).Style(s.FontSize(t.Rem(0.76)), s.Width(s.Fill), s.MaxLines(2), s.Wrap(true))
 								}
 							})
 						})

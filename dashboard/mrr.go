@@ -51,7 +51,8 @@ func MRR(current, new, expansion, churn float64, currency string, o MRROptions) 
 		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetCard.Pad()))
 		list.Children(func() {
-			typography.Money(current, currency).Bold().FontSize(t.Rem(1.8)).ContentTransition(ui.ContentTransition{Numeric: true})
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			typography.Money(current, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.8))).ContentTransition(ui.ContentTransition{Numeric: true})
 			for i, row := range []struct {
 				name, glyph string
 				value       float64
@@ -69,7 +70,8 @@ func MRR(current, new, expansion, churn float64, currency string, o MRROptions) 
 						ui.Box().Size(t.Space(6), t.Space(6)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(row.ink.Alpha(0.12)), s.TextColor(row.ink)).Children(func() { ui.Icon(icon.Must(row.glyph)).Size(12, 12) })
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(row.name).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-						typography.Money(row.value, currency).Bold().FontSize(t.Rem(0.85)).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						typography.Money(row.value, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.NoShrink(true))
 					})
 					progress(row.value/peak, row.ink)
 				})

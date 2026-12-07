@@ -80,6 +80,10 @@ func primary(label string, tone, ink s.Color) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(2), t.Space(4)), s.Radius(t.Radius)))
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	return b.Background(b.AnimateColor("bg", tone.Mix(ink, 0.12*unit(b.Hovered())), ui.Snappy)).TextColor(ink).
 		Children(func() { ui.Text(label).Style(s.FontWeight(s.Bold), s.SingleLine(true)) })
 }
@@ -124,6 +128,9 @@ func quiet(label string) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius)))
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	return b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).
 		Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 }
@@ -139,10 +146,13 @@ func entries(items []MenuItem, on int, pick func(i int)) {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
 			if it.Group != "" && (i == 0 || items[i-1].Group != it.Group) {
-				kit.Muted(it.Group).FontSize(t.Rem(0.75)).FontWeight(600).Padding(t.Space(1), 0, 0, 0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(it.Group).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(600), s.Padding(t.Space(1), 0, 0, 0))
 			}
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			b := kit.Press(ui.ButtonBase().Label(it.Label).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius)).Checked(i == on))
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			bg := s.Palette.SurfaceHover.Alpha(unit(b.Hovered()))
 			if i == on {
 				bg = s.Palette.Accent.Alpha(0.12)
@@ -154,6 +164,8 @@ func entries(items []MenuItem, on int, pick func(i int)) {
 				// reach right now rather than pretending the action never existed.
 				bg, ink = s.Palette.Surface, s.Palette.TextMuted.Alpha(0.6)
 			}
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			b.Disabled(it.Disabled).
 				Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -166,13 +178,14 @@ func entries(items []MenuItem, on int, pick func(i int)) {
 				n.Children(func() {
 					ui.Text(it.Label).Style(s.Grow(1), s.SingleLine(true), s.TextColor(ink))
 					if it.Keys != "" {
-						kit.Muted(it.Keys).FontSize(t.Rem(0.8))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(it.Keys).Style(s.FontSize(t.Rem(0.8)))
 					}
 				})
 			})
-			if b.Clicked() {
+			b.OnClick(func() {
 				pick(i)
-			}
+			})
 		}
 	})
 }

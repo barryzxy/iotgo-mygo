@@ -48,8 +48,9 @@ func AvatarGroup(names []string, o AvatarGroupOptions) ui.Element {
 			}
 		}
 		if len(names) > shown {
-			kit.Muted("+"+strconv.Itoa(len(names)-shown)).Padding(theme.InsetBadge.Pad()).Radius(999).
-				Background(s.Palette.Surface).Border(1, s.Palette.Border).Margin(0, 0, 0, overlap)
+			// TODO(mygo 1.0): .Padding(theme.InsetBadge.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Margin(overlap) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted("+"+strconv.Itoa(len(names)-shown)).Style(s.Padding(theme.InsetBadge.Pad()), s.Radius(999), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Margin(0, 0, 0, overlap))
 		}
 	})
 }

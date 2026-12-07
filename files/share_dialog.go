@@ -39,7 +39,7 @@ func ShareDialog(label string, people []SharePerson, link string, o ShareDialogO
 	def(&o.Copy, "Copy link")
 	def(&o.Anyone, "Anyone with the link can view")
 	t := c.Theme()
-	root = kit.Card().FillWidth().Role(ui.RoleDialog).Label(label)
+	root = kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleDialog).Label(label)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2), Scale: 0.98}, 0)
 	root.Children(func() {
@@ -47,7 +47,9 @@ func ShareDialog(label string, people []SharePerson, link string, o ShareDialogO
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(t.Space(2), t.Space(3))).Children(func() {
-			kit.Muted(o.Title).FontSize(t.Rem(0.7)).Bold().Padding(0, 0, t.Space(1), 0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Title).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.Padding(0, 0, t.Space(1), 0))
 			for i, p := range people {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(fmt.Sprintf("%q %q", p.Name, p.Email))
@@ -55,12 +57,14 @@ func ShareDialog(label string, people []SharePerson, link string, o ShareDialogO
 				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(1), 0))
 				kit.Stagger(root, row, i).Children(func() {
-					display.Avatar(p.Name, nil).Size(t.Space(8), t.Space(8)).FontSize(t.Rem(0.7)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					display.Avatar(p.Name, nil).Size(t.Space(8), t.Space(8)).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 					ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(p.Name).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Width(s.Fill), s.SingleLine(true))
 						if p.Email != "" {
-							kit.Muted(p.Email).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(p.Email).Style(s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.SingleLine(true))
 						}
 					})
 					kit.Chip(p.Role, s.Palette.TextMuted)

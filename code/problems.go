@@ -50,7 +50,8 @@ func Problems(label string, problems []Problem, selected *int, o ProblemsOptions
 	}
 	def(&o.Line, "Ln %d")
 	t := c.Theme()
-	root := kit.Card().FillWidth().Padding(0, 0, t.Space(1), 0).Role(ui.RoleList).Label(label)
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Card().Style(s.Width(s.Fill), s.Padding(0, 0, t.Space(1), 0)).Role(ui.RoleList).Label(label)
 	var order []string
 	byFile := map[string][]int{}
 	for i, p := range problems {
@@ -70,7 +71,8 @@ func Problems(label string, problems []Problem, selected *int, o ProblemsOptions
 				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.TextColor(ink)).Children(func() {
 					ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx)
-					kit.Numeric(strconv.Itoa(n)).FontSize(t.Rem(0.75)).Bold().Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(strconv.Itoa(n)).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			}
 			tally("circle-x", s.Palette.Danger, count[ProbError])
@@ -98,8 +100,9 @@ func problemGroup(root ui.Element, file string, rows []int, problems []Problem, 
 		ui.Icon(icon.Must(glyphFor(file))).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.TextColor(s.Palette.TextMuted))
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(file).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
-		kit.Numeric(strconv.Itoa(len(rows))).FontSize(t.Rem(0.7)).Bold().TextColor(s.Palette.TextMuted).
-			Padding(0, t.Space(1.5)).Radius(999).Background(s.Palette.Surface)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Numeric(strconv.Itoa(len(rows))).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.TextColor(s.Palette.TextMuted), s.Padding(0, t.Space(1.5)), s.Radius(999), s.Background(s.Palette.Surface))
 	})
 	seen := map[string]int{}
 	for _, i := range rows {
@@ -124,6 +127,9 @@ func problemRow(root ui.Element, i, k int, p Problem, selected *int, line string
 	// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(p.Message).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.25), t.Space(2), t.Space(1.25), t.Space(6)), s.Radius(t.Radius)).Checked(on))
 	kit.Stagger(root, b, k)
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
 	b.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -131,9 +137,11 @@ func problemRow(root ui.Element, i, k int, p Problem, selected *int, line string
 			ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.NoShrink(true), s.TextColor(ink))
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(p.Message).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-			kit.Numeric(fmt.Sprintf(line, p.Line)).Font("monospace").FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf(line, p.Line)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
 		})
 	})
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	if b.Clicked() && !on {
 		*selected = i
 		root.SetChanged()

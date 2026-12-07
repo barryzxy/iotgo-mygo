@@ -42,7 +42,11 @@ func Suggestions(label string, prompts []Suggestion, draft *string) ui.Element {
 			b := kit.Press(ui.ButtonBase().Label(p.Text).
 				Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999), s.MaxWidth(s.Percent(100))).Checked(on))
 			kit.Lift(b)
+			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			b.Border(1, b.AnimateColor("ring", t.Border.Mix(t.Accent, unit(on || b.Hovered())), ui.Snappy))
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			b.Background(b.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.08), unit(on)), ui.Snappy))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(b, s.Transform{Y: t.Space(2)}, time.Duration(i)*40*time.Millisecond)
@@ -55,6 +59,7 @@ func Suggestions(label string, prompts []Suggestion, draft *string) ui.Element {
 					ui.Text(p.Text).Style(s.FontSize(t.Rem(0.9)), s.NoShrink(true), s.MaxWidth(t.Space(44)))
 				})
 			})
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if b.Clicked() && !on {
 				*draft = p.Text
 				root.SetChanged()

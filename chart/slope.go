@@ -70,7 +70,9 @@ func Slope(label string, names []string, from, to Series, at *int, o SlopeOption
 				}
 				c.Key(fmt.Sprint("name.", i))
 				mc.Anchor(xs[1], aims[1][i], style.Start, style.Center, func() {
-					kit.Muted(n).NoWrap().FontSize(t.Rem(0.75)).Margin(0, 0, 0, t.Space(2.5)).Style(ui.LiveOpacity(g))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Margin(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(n).Style(style.NoWrap(true), style.FontSize(t.Rem(0.75)), style.Margin(0, 0, 0, t.Space(2.5))).Style(ui.LiveOpacity(g))
 				}).Transition(spring)
 			}
 		})

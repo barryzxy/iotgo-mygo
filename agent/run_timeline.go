@@ -48,7 +48,8 @@ func RunTimeline(label string, steps []RunStep, o RunTimelineOptions) ui.Element
 	return root.Children(func() {
 		ui.Row().Style(style.Width(style.Fill), style.Align(style.Center)).Children(func() {
 			ui.Text(label).Style(style.FontWeight(style.Bold), style.Grow(1), style.SingleLine(true))
-			kit.Numeric(fmt.Sprintf(o.Format, len(steps), clock(total))).FontSize(t.Rem(0.8)).TextColor(style.Palette.TextMuted)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf(o.Format, len(steps), clock(total))).Style(style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.TextMuted))
 		})
 		start := time.Duration(0)
 		for i, s := range steps {
@@ -86,7 +87,9 @@ func RunTimeline(label string, steps []RunStep, o RunTimelineOptions) ui.Element
 						p.Fill(ui.Rect{X: r.X + r.W*x, Y: r.Y, W: max(r.H, r.W*w), H: r.H}, ink, 999)
 					}
 				}))
-				kit.Numeric(clock(s.Duration)).FontSize(t.Rem(0.8)).TextColor(style.Palette.TextMuted).Width(t.Space(9)).Shrink(0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Width(t.Space(9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(clock(s.Duration)).Style(style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.TextMuted), style.Width(t.Space(9)), style.NoShrink(true))
 			})
 		}
 	})

@@ -52,7 +52,8 @@ func Onboarding(steps *[]Step, o OnboardingOptions) ui.Element {
 				ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(1.02)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Title).Style(style.FontSize(t.Rem(1.02)), style.FontWeight(style.Bold), style.Width(style.Fill))
-					kit.Numeric(fmt.Sprintf(o.Count, done, len(*steps))).FontSize(t.Rem(0.78)).TextColor(style.Palette.TextMuted)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprintf(o.Count, done, len(*steps))).Style(style.FontSize(t.Rem(0.78)), style.TextColor(style.Palette.TextMuted))
 				})
 			})
 			ink := style.Palette.Accent
@@ -75,10 +76,14 @@ func Onboarding(steps *[]Step, o OnboardingOptions) ui.Element {
 				c.Key(s.ID)
 				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				b := kit.Press(ui.ButtonBase().Label(s.Title).Style(style.Width(style.Fill), style.Padding(t.Space(2)), style.Radius(t.Radius)).Checked(s.Done))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
 				kit.Stagger(list, b, i).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Align(style.Start)).Children(func() {
+						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						tick(s.Done, b.Hovered())
 						// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
@@ -92,17 +97,19 @@ func Onboarding(steps *[]Step, o OnboardingOptions) ui.Element {
 								title.Strikethrough()
 							}
 							if s.Detail != "" {
-								kit.Muted(s.Detail).FontSize(t.Rem(0.75)).Wrap().FillWidth()
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(s.Detail).Style(style.FontSize(t.Rem(0.75)), style.Wrap(true), style.Width(style.Fill))
 							}
 						})
 					})
 				})
-				if b.Clicked() {
+				// TODO(mygo 1.0): this handler changes (*steps)[i].Done, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				b.OnClick(func() {
 					(*steps)[i].Done = !s.Done
 					root.SetChanged()
 					sound.Play(sound.Toggle)
 					kit.Log("Onboarding", "toggled", "index", i, "done", !s.Done)
-				}
+				})
 			}
 		})
 	})

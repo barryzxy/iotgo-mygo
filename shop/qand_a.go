@@ -85,7 +85,8 @@ func QandA(questions *[]Question, draft *string, o QandAOptions) (root, ask ui.E
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Start)).Children(func() {
 						mark(o.A, s.Palette.TextMuted)
 						if q.Answer == "" {
-							kit.Muted(o.Empty).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))
 						} else {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(q.Answer).Style(s.FontSize(t.Rem(0.85)), s.LineHeight(1.5), s.Grow(1), s.MinWidth(0))

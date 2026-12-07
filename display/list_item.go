@@ -39,7 +39,8 @@ func ListItem(title, subtitle string, o ListItemOptions, trailing func()) ui.Ele
 		ui.Column().Style(s.Grow(1), s.Gap(t.Space(0.5))).Children(func() {
 			ui.Text(title)
 			if subtitle != "" {
-				kit.Muted(subtitle).FontSize(t.Rem(0.85))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(subtitle).Style(s.FontSize(t.Rem(0.85)))
 			}
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

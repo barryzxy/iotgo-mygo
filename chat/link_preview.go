@@ -17,7 +17,8 @@ func LinkPreview(title, host string, image *ui.Bitmap) ui.Element {
 		panic(fmt.Sprintf("chat: LinkPreview %q needs a title and a host", title))
 	}
 	t := c.Theme()
-	root := kit.Card().AlignSelf(s.Start).Width(t.Space(70)).Clip().Role(ui.RoleGroup).Label(title)
+	// TODO(mygo 1.0): .Width(t.Space(70)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Card().Style(s.AlignSelf(s.Start), s.Width(t.Space(70)), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(title)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{}, 0)
 	return root.Children(func() {
@@ -31,7 +32,8 @@ func LinkPreview(title, host string, image *ui.Bitmap) ui.Element {
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 				ui.Icon(icon.Must("link")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
-				kit.Muted(host).FontSize(t.Rem(0.8)).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(host).Style(s.FontSize(t.Rem(0.8)), s.SingleLine(true))
 			})
 			ui.Text(title).Style(s.FontWeight(s.Bold))
 		})

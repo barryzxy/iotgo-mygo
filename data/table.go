@@ -73,7 +73,8 @@ func Table(label string, cols []Column, n int, sort *ui.SortOrder, cell func(row
 		}
 		picks(rows, root, list, o)
 		if n == 0 {
-			kit.Muted(o.Empty).Padding(t.Space(3))
+			// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Empty).Style(s.Padding(t.Space(3)))
 		}
 	})
 	return root

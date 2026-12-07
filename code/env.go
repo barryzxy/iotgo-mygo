@@ -40,7 +40,7 @@ func Env(label string, vars []EnvVar, shown *bool, o EnvOptions) ui.Element {
 	def(&o.Hide, "Hide values")
 	def(&o.Empty, "No variables")
 	t := c.Theme()
-	root := kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
+	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup).Label(label)
 	var toggle ui.Element
 	root.Children(func() {
 		kit.CardHead("key-round", label, func() {
@@ -54,7 +54,9 @@ func Env(label string, vars []EnvVar, shown *bool, o EnvOptions) ui.Element {
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), 0)).Children(func() {
 			if len(vars) == 0 {
-				kit.Muted(o.Empty).FontSize(t.Rem(0.85)).Padding(t.Space(3)).AlignSelf(s.Center)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.85)), s.Padding(t.Space(3)), s.AlignSelf(s.Center))
 			}
 			for i, v := range vars {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
@@ -67,7 +69,8 @@ func Env(label string, vars []EnvVar, shown *bool, o EnvOptions) ui.Element {
 				kit.Stagger(root, row, i).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(v.Key).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
-					kit.Muted("=").Font("monospace").FontSize(t.Rem(0.8)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted("=").Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 					value, ink := v.Value, s.Palette.Text
 					if !*shown {
 						value, ink = mask, s.Palette.TextMuted

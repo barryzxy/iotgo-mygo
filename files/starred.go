@@ -32,10 +32,11 @@ func Starred(label string, list []FileItem, starred *[]bool, o StarredOptions) u
 			count++
 		}
 	}
-	root := kit.Card().FillWidth().Role(ui.RoleList).Label(label)
+	root := kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleList).Label(label)
 	root.Children(func() {
 		kit.CardHead("star", label, func() {
-			kit.Numeric(strconv.Itoa(count)).FontSize(t.Rem(0.75)).TextColor(style.Palette.Warning).Bold().ContentTransition(ui.ContentTransition{Numeric: true})
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(strconv.Itoa(count)).Style(style.FontSize(t.Rem(0.75)), style.TextColor(style.Palette.Warning), style.FontWeight(style.Bold)).ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Width(style.Fill), style.Padding(t.Space(1))).Children(func() {
@@ -52,7 +53,8 @@ func Starred(label string, list []FileItem, starred *[]bool, o StarredOptions) u
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(f.Name).Style(style.FontSize(t.Rem(0.85)), style.Width(style.Fill), style.SingleLine(true))
 						if f.Path != "" {
-							kit.Muted(f.Path).FontSize(t.Rem(0.7)).FillWidth().SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(f.Path).Style(style.FontSize(t.Rem(0.7)), style.Width(style.Fill), style.SingleLine(true))
 						}
 					})
 					name := o.Star + " " + f.Name
@@ -60,20 +62,26 @@ func Starred(label string, list []FileItem, starred *[]bool, o StarredOptions) u
 						name = o.Unstar + " " + f.Name
 					}
 					b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999)).Checked(on))
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(style.Palette.Warning.Alpha(0.14), unit(on)), ui.Snappy))
+					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Warning, unit(on)), ui.Snappy))
+					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 					pop := b.AnimateTo("pop", unit(on), ui.Bouncy)
 					b.Children(func() {
 						star := ui.Icon(icon.Must("star")).Size(theme.IconSizePx, theme.IconSizePx)
 						// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 						star.Scale(1+0.15*pop*(1-pop)*4, 1+0.15*pop*(1-pop)*4)
 					})
-					if b.Clicked() {
+					// TODO(mygo 1.0): this handler changes (*starred)[i], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					b.OnClick(func() {
 						(*starred)[i] = !on
 						root.SetChanged()
 						sound.Play(sound.Toggle)
 						kit.Log("Starred", "toggled", "index", i, "starred", !on)
-					}
+					})
 				})
 			}
 		})

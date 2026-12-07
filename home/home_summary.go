@@ -93,7 +93,8 @@ func HomeSummary(s HomeStatus, o HomeSummaryOptions) ui.Element {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(st[0]).Style(style.FontSize(t.Rem(0.68)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 					})
-					kit.Numeric(st[1]).FontSize(t.Rem(1.1)).Bold().FillWidth().MinWidth(0).SingleLine().
+					// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(st[1]).Style(style.FontSize(t.Rem(1.1)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true)).
 						ContentTransition(ui.ContentTransition{Numeric: true})
 				})
 			}

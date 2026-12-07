@@ -67,8 +67,12 @@ func MailSearch(query *MailQuery, o MailSearchOptions) ui.Element {
 				on := *filter.value
 				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				chip := kit.Press(ui.ButtonBase().Label(filter.label).Style(s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999), s.NoShrink(true)).Checked(on))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				chip.Background(chip.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(chip.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
+				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				chip.Border(1, chip.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
+				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				chip.TextColor(chip.AnimateColor("ink", t.Text.Mix(t.Accent, unit(on)), ui.Snappy))
 				chip.Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -84,12 +88,13 @@ func MailSearch(query *MailQuery, o MailSearchOptions) ui.Element {
 						ui.Text(filter.label).Style(s.FontSize(t.Rem(0.78)), s.NoShrink(true))
 					})
 				})
-				if chip.Clicked() {
+				// TODO(mygo 1.0): this handler changes *filter.value, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				chip.OnClick(func() {
 					*filter.value = !on
 					root.SetChanged()
 					sound.Play(sound.Toggle)
 					kit.Log("MailSearch", "filter", "index", i, "on", *filter.value)
-				}
+				})
 			}
 		})
 	})

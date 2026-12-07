@@ -66,7 +66,8 @@ func HealthBar(hp, most int, o HealthBarOptions) ui.Element {
 			}
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(o.Label).Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
-			kit.Numeric(fmt.Sprintf(o.Count, hp, most)).Font("monospace").FontSize(t.Rem(0.75)).Bold().Shrink(0).
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf(o.Count, hp, most)).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.NoShrink(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 		// TODO(mygo 1.0): .Height(t.Space(3.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

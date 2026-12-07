@@ -74,13 +74,17 @@ func FloatingDialog(title string, open *bool, at *ui.Point, o FloatingDialogOpti
 					// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(title).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(1.1)), style.Grow(1), style.SingleLine(true))
 					shut := kit.Press(ui.ButtonBase().Label(o.Close).Tooltip(o.Close).Size(t.Space(8), t.Space(8)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius)))
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					shut.Background(shut.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(shut.Hovered())), ui.Snappy)).Children(func() {
 						ui.Icon(icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
 					})
-					if shut.Clicked() {
+					// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					shut.OnClick(func() {
 						*open = false
 						root.SetChanged()
-					}
+					})
 				})
 				content()
 			})

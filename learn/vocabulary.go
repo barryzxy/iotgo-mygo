@@ -66,6 +66,8 @@ func Vocabulary(words []Word, open *int, o VocabularyOptions) ui.Element {
 					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Align(style.Center)).Children(func() {
 						// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						b := kit.Press(ui.ButtonBase().Label(w.Term).Style(style.Grow(1), style.MinWidth(0), style.Padding(t.Space(2), t.Space(2.5)), style.Radius(t.Radius), style.Align(style.Stretch)).Checked(on))
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						b.Background(b.AnimateColor("bg", style.Palette.Background.Alpha(0).Mix(t.SurfaceHover, unit(b.Hovered() && !on)), ui.Snappy))
 						b.Children(func() {
 							// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -78,10 +80,12 @@ func Vocabulary(words []Word, open *int, o VocabularyOptions) ui.Element {
 										// TODO(mygo 1.0): .MaxWidth(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 										ui.Text(w.Term).Style(style.FontSize(t.Rem(0.95)), style.FontWeight(style.Bold), style.NoShrink(true), style.MaxWidth(t.Space(36)), style.SingleLine(true))
 										if w.Reading != "" {
-											kit.Muted(w.Reading).FontSize(t.Rem(0.72)).Grow(1).MinWidth(0).SingleLine()
+											// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+											kit.Muted(w.Reading).Style(style.FontSize(t.Rem(0.72)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 										}
 									})
-									kit.Muted(w.Meaning).FontSize(t.Rem(0.78)).FillWidth().Wrap()
+									// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+									kit.Muted(w.Meaning).Style(style.FontSize(t.Rem(0.78)), style.Width(style.Fill), style.Wrap(true))
 								})
 								chev := glyph("chevron-down", 16).Style(style.TextColor(style.Palette.TextMuted))
 								// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
@@ -89,7 +93,8 @@ func Vocabulary(words []Word, open *int, o VocabularyOptions) ui.Element {
 								chev.Rotate(chev.AnimateTo("turn", 180*unit(on), ui.Snappy))
 							})
 						})
-						if b.Clicked() {
+						// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+						b.OnClick(func() {
 							*open = i
 							if on {
 								*open = -1
@@ -97,7 +102,7 @@ func Vocabulary(words []Word, open *int, o VocabularyOptions) ui.Element {
 							root.SetChanged()
 							sound.Play(sound.Tap)
 							kit.Log("Vocabulary", "opened", "row", *open)
-						}
+						})
 						if w.Tone == 0 {
 							return
 						}
@@ -108,14 +113,18 @@ func Vocabulary(words []Word, open *int, o VocabularyOptions) ui.Element {
 							// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 							c.After(300*time.Millisecond - c.Now().Sub((*played)[w.Term]))
 						}
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						s.Background(s.AnimateColor("bg", style.Palette.Accent.Alpha(0.1).Mix(style.Palette.Accent.Alpha(0.22), unit(s.Hovered() || fresh)), ui.Snappy))
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						s.TextColor(style.Palette.Accent)
 						s.Children(func() {
 							g := glyph("volume-2", 16)
 							k := g.AnimateTo("bump", 1+0.25*unit(fresh), ui.Bouncy)
 							g.Scale(k, k)
 						})
-						if s.Clicked() {
+						// TODO(mygo 1.0): this handler changes (*played)[w.Term], *o.Played, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+						s.OnClick(func() {
 							(*played)[w.Term] = c.Now()
 							sound.PlayNote(w.Tone)
 							if o.Played != nil && *o.Played < math.MaxInt {
@@ -123,7 +132,7 @@ func Vocabulary(words []Word, open *int, o VocabularyOptions) ui.Element {
 								root.SetChanged()
 							}
 							kit.Log("Vocabulary", "listened", "row", i)
-						}
+						})
 					})
 					layout.Collapse(on && w.Example != "", func() {
 						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

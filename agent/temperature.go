@@ -39,9 +39,12 @@ func Temperature(value *float64, o TemperatureOptions) ui.Element {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 			ui.Text(o.Label).Style(style.FontWeight(style.Bold), style.Grow(1), style.SingleLine(true))
-			kit.Muted(mood).FontSize(t.Rem(0.8)).ContentTransition(ui.ContentTransition{})
-			kit.Numeric(fmt.Sprintf("%.2f", *value)).Bold().TextColor(style.Palette.Accent).Padding(t.Space(0.5), t.Space(2)).
-				Radius(t.Radius).Background(style.Palette.Accent.Alpha(0.12))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(mood).Style(style.FontSize(t.Rem(0.8))).ContentTransition(ui.ContentTransition{})
+			// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Radius(t.Radius) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Background(style.Palette.Accent.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf("%.2f", *value)).Style(style.FontWeight(style.Bold), style.TextColor(style.Palette.Accent), style.Padding(t.Space(0.5), t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.Accent.Alpha(0.12)))
 		})
 		s := ui.Slider(value, 0, 1).Label(o.Label).Style(style.Width(style.Fill))
 		released(s, "Temperature", *value)
@@ -50,8 +53,10 @@ func Temperature(value *float64, o TemperatureOptions) ui.Element {
 			root.SetChanged()
 		}
 		ui.Row().Style(style.Width(style.Fill)).Children(func() {
-			kit.Muted(o.Precise).FontSize(t.Rem(0.75)).Grow(1)
-			kit.Muted(o.Creative).FontSize(t.Rem(0.75))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Precise).Style(style.FontSize(t.Rem(0.75)), style.Grow(1))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Creative).Style(style.FontSize(t.Rem(0.75)))
 		})
 	})
 }

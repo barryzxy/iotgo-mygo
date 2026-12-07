@@ -55,11 +55,14 @@ func TimePicker(label string, at *time.Time, o TimePickerOptions) ui.Element {
 		}
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			moved := choice.Wheel(o.Hours, hours, &hour).Changed()
 			ui.Text(":").Style(s.FontWeight(s.Bold))
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			moved = choice.Wheel(o.Minutes, mins, &minute).Changed() || moved
 			if h12 {
 				am, pm := i18n.DayPeriods(locale(), i18n.Abbreviated)
+				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 				moved = choice.Wheel(o.Period, []string{am, pm}, &period).Changed() || moved
 				hour += 12 * period
 			}

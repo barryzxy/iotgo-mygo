@@ -54,7 +54,9 @@ func EditLink(url string, updated time.Time, o EditLinkOptions) (root, edit ui.E
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center), s.MinWidth(0)).Children(func() {
 				glyph("clock", 12).Style(s.TextColor(s.Palette.TextMuted))
-				kit.Muted(fmt.Sprintf(o.Updated, updated.Format(o.Date))).FontSize(t.Rem(0.74)).MinWidth(0).MaxWidth(t.Space(70)).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .MaxWidth(t.Space(70)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(fmt.Sprintf(o.Updated, updated.Format(o.Date))).Style(s.FontSize(t.Rem(0.74)), s.MinWidth(0), s.MaxWidth(t.Space(70)), s.SingleLine(true))
 			})
 		}
 	})

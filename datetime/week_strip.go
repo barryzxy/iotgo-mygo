@@ -38,11 +38,15 @@ func WeekStrip(label string, day *time.Time) ui.Element {
 				b := kit.Press(ui.RadioBase(&sel, i).Label(i18n.FormatDate(loc, d, i18n.DateOptions{Skeleton: "yMMMEd"})).
 					Style(s.Radius(t.Radius)))
 				bg, fg := s.Palette.Accent.Alpha(0), s.Palette.Text
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				if i == shown {
 					fg = s.Palette.AccentText
 				} else if b.Hovered() {
 					bg = s.Palette.SurfaceHover
 				}
+				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy))
 				// One cell stacks the mark under the day.
 				b.Children(func() {
@@ -57,7 +61,7 @@ func WeekStrip(label string, day *time.Time) ui.Element {
 							Children(func() {
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(names[d.Weekday()]).Style(s.FontSize(t.Rem(0.75)))
-								kit.Numeric(i18n.FormatDate(loc, d, i18n.DateOptions{Skeleton: "d"})).Bold()
+								kit.Numeric(i18n.FormatDate(loc, d, i18n.DateOptions{Skeleton: "d"})).Style(s.FontWeight(s.Bold))
 								dot := s.Palette.Accent.Alpha(0)
 								if sameDay(d, today) {
 									dot = s.Palette.Accent

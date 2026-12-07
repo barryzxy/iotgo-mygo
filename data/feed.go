@@ -55,7 +55,10 @@ func Feed(label string, posts []Post) ui.Element {
 		for _, p := range posts {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(p.ID)
-			kit.Card().FillWidth().Gap(t.Space(1)).Padding(theme.InsetCard.Pad()).Transition(slide).Role(ui.RoleGroup).Label(p.Title).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+			kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(1)), s.Padding(theme.InsetCard.Pad())).Transition(slide).Role(ui.RoleGroup).Label(p.Title).Children(func() {
 				ui.Text(p.Title).Style(s.FontWeight(s.Bold))
 				if p.Text != "" {
 					kit.Muted(p.Text)

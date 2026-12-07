@@ -83,7 +83,8 @@ func unique(component string, items []string) {
 func avatar(name string, photo *ui.Bitmap, units float32) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	return display.Avatar(name, photo).Size(t.Space(units), t.Space(units)).FontSize(t.Rem(units * 0.08)).Shrink(0).AlignSelf(style.Center)
+	// TODO(mygo 1.0): .FontSize(t.Rem(units * 0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return display.Avatar(name, photo).Size(t.Space(units), t.Space(units)).Style(style.FontSize(t.Rem(units*0.08)), style.NoShrink(true), style.AlignSelf(style.Center))
 }
 
 // dot joins two meta texts with a drawn dot.
@@ -116,7 +117,9 @@ func meta(parts ...string) {
 				dot()
 			}
 			first = false
-			kit.Muted(s).FontSize(t.Rem(0.74)).Shrink(0).MaxWidth(room).SingleLine()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .MaxWidth(room) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(s).Style(style.FontSize(t.Rem(0.74)), style.NoShrink(true), style.MaxWidth(room), style.SingleLine(true))
 		}
 	})
 }

@@ -50,7 +50,9 @@ func DownloadRow(item FileItem, progress float64, speed int64, opened *bool, o D
 	t := c.Theme()
 	done := progress >= 1
 	got := uploaded(UploadItem{Size: item.Size, Progress: progress})
-	root = kit.Card().FillWidth().Gap(t.Space(2.5)).Padding(t.Space(2.5), t.Space(3)).Role(ui.RoleGroup).Label(item.Name)
+	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = kit.Card().Style(style.Width(style.Fill), style.Gap(t.Space(2.5)), style.Padding(t.Space(2.5), t.Space(3))).Role(ui.RoleGroup).Label(item.Name)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, style.Transform{Y: t.Space(1)}, 0)
 	root.Row().AlignItems(style.Center).Children(func() {
@@ -70,26 +72,32 @@ func DownloadRow(item FileItem, progress float64, speed int64, opened *bool, o D
 					ui.Icon(icon.Must("circle-check")).Size(12, 12).Style(style.TextColor(style.Palette.Success))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Done).Style(style.FontSize(t.Rem(0.75)), style.TextColor(style.Palette.Success))
-					kit.Muted("·").FontSize(t.Rem(0.75))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted("·").Style(style.FontSize(t.Rem(0.75)))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					sizeText(item.Size).Style(style.FontSize(t.Rem(0.75)))
 					return
 				}
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				sizeText(got).Style(style.FontSize(t.Rem(0.75)))
-				kit.Muted(o.Of).FontSize(t.Rem(0.75))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Of).Style(style.FontSize(t.Rem(0.75)))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				sizeText(item.Size).Style(style.FontSize(t.Rem(0.75)))
-				kit.Muted("·").FontSize(t.Rem(0.75))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted("·").Style(style.FontSize(t.Rem(0.75)))
 				ui.Row().Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					sizeText(speed).Style(style.FontSize(t.Rem(0.75)))
-					kit.Muted("/s").FontSize(t.Rem(0.75))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted("/s").Style(style.FontSize(t.Rem(0.75)))
 				})
 				if speed > 0 {
 					secs := float64(item.Size-got) / float64(speed)
-					kit.Muted("·").FontSize(t.Rem(0.75))
-					kit.Muted(fmt.Sprintf(o.Left, o.FormatLeft(secs))).FontSize(t.Rem(0.75)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted("·").Style(style.FontSize(t.Rem(0.75)))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(fmt.Sprintf(o.Left, o.FormatLeft(secs))).Style(style.FontSize(t.Rem(0.75)), style.NoShrink(true))
 				}
 			})
 		})
@@ -97,6 +105,7 @@ func DownloadRow(item FileItem, progress float64, speed int64, opened *bool, o D
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key("open")
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			open = kit.Press(ui.ButtonBase().Label(o.Open).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius))).Transition(kit.Pop)
 			open.Background(open.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(open.Hovered())), ui.Snappy)).TextColor(style.Palette.AccentText).
 				Children(func() { ui.Text(o.Open).Style(style.FontWeight(style.Bold), style.NoShrink(true)) })

@@ -69,7 +69,8 @@ func Workout(s Session, o WorkoutOptions) ui.Element {
 			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(s.Kind).Style(style.FontSize(t.Rem(0.95)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
-				kit.Muted(s.When.Format(o.Date)).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(s.When.Format(o.Date)).Style(style.FontSize(t.Rem(0.72)), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
 			})
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -89,8 +90,11 @@ func Workout(s Session, o WorkoutOptions) ui.Element {
 					})
 					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Align(style.End)).Children(func() {
-						kit.Numeric(st.value).FontSize(t.Rem(1.1)).Bold().MinWidth(0).SingleLine().ContentTransition(ui.ContentTransition{Numeric: true})
-						kit.Muted(st.unit).FontSize(t.Rem(0.68)).Shrink(0).MaxWidth(t.Space(12)).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(st.value).Style(style.FontSize(t.Rem(1.1)), style.FontWeight(style.Bold), style.MinWidth(0), style.SingleLine(true)).ContentTransition(ui.ContentTransition{Numeric: true})
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .MaxWidth(t.Space(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(st.unit).Style(style.FontSize(t.Rem(0.68)), style.NoShrink(true), style.MaxWidth(t.Space(12)), style.SingleLine(true))
 					})
 				})
 			}

@@ -79,7 +79,8 @@ func number(n any) string {
 func avatar(name string, photo *ui.Bitmap, units float32) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	return display.Avatar(name, photo).Size(t.Space(units), t.Space(units)).FontSize(t.Rem(units * 0.08)).Shrink(0).AlignSelf(style.Center)
+	// TODO(mygo 1.0): .FontSize(t.Rem(units * 0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return display.Avatar(name, photo).Size(t.Space(units), t.Space(units)).Style(style.FontSize(t.Rem(units*0.08)), style.NoShrink(true), style.AlignSelf(style.Center))
 }
 
 // action is a pill button; room caps its label.
@@ -88,12 +89,19 @@ func action(label, mark string, solid bool, room float32) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Padding(t.Space(2.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.NoShrink(true), style.Padding(t.Space(2.25), t.Space(4)), style.Radius(999)))
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	hover := unit(b.Hovered())
 	if solid {
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		b.Background(b.AnimateColor("bg", t.Accent.Mix(t.Text, 0.12*hover), ui.Snappy)).TextColor(style.Palette.AccentText)
 	} else {
+		// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, hover), ui.Snappy)).Border(1, style.Palette.Border)
 	}
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	shift := b.AnimateTo("nudge", hover, ui.Snappy)
 	return b.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -150,7 +158,9 @@ func heading(title, text string) {
 			kit.Arrive(ui.Text(title).Style(style.FontSize(t.Rem(1.3)), style.FontWeight(style.Bold), style.Width(style.Fill), style.TextAlign(style.Center)), style.Transform{Y: t.Space(2)}, 0)
 		}
 		if text != "" {
-			kit.Muted(text).FontSize(t.Rem(0.86)).FillWidth().MaxWidth(t.Space(110)).TextAlign(style.Center).Wrap()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .MaxWidth(t.Space(110)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(text).Style(style.FontSize(t.Rem(0.86)), style.Width(style.Fill), style.MaxWidth(t.Space(110)), style.TextAlign(style.Center), style.Wrap(true))
 		}
 	})
 }
@@ -220,7 +230,8 @@ func planCard(p Plan, yearly, current bool, w PlanWords) (root, button ui.Elemen
 		// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(p.Name).Style(style.FontSize(t.Rem(1)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
 		if p.Text != "" {
-			kit.Muted(p.Text).FontSize(t.Rem(0.8)).FillWidth().Wrap()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(p.Text).Style(style.FontSize(t.Rem(0.8)), style.Width(style.Fill), style.Wrap(true))
 		}
 		amount := p.Monthly
 		if yearly {
@@ -233,9 +244,12 @@ func planCard(p Plan, yearly, current bool, w PlanWords) (root, button ui.Elemen
 				ui.Text(w.Free).Style(style.FontSize(t.Rem(1.8)), style.FontWeight(style.Bold), style.NoShrink(true))
 				return
 			}
-			kit.Numeric(w.Currency + price(amount)).FontSize(t.Rem(1.8)).Bold().MinWidth(0).SingleLine().
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(w.Currency+price(amount)).Style(style.FontSize(t.Rem(1.8)), style.FontWeight(style.Bold), style.MinWidth(0), style.SingleLine(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
-			kit.Muted(w.Per).FontSize(t.Rem(0.78)).Shrink(0).Padding(0, 0, t.Space(1), 0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(w.Per).Style(style.FontSize(t.Rem(0.78)), style.NoShrink(true), style.Padding(0, 0, t.Space(1), 0))
 		})
 		label, shown := fmt.Sprintf(w.Choose, p.Name), w.Start
 		if current {
@@ -277,6 +291,9 @@ func arrow(label, mark string) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(9), t.Space(9)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.BorderWidth(1), style.BorderColor(style.Palette.Border)))
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
 	return b.Children(func() { glyph(mark, 16) })
 }
@@ -420,9 +437,12 @@ func meta(p Post, w PostWords) {
 	}
 	row.Children(func() {
 		if p.Minutes > 0 {
-			kit.Muted(fmt.Sprintf(w.Read, p.Minutes)).FontSize(t.Rem(0.72)).Shrink(0).MaxWidth(room).SingleLine()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .MaxWidth(room) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(fmt.Sprintf(w.Read, p.Minutes)).Style(style.FontSize(t.Rem(0.72)), style.NoShrink(true), style.MaxWidth(room), style.SingleLine(true))
 			dot()
 		}
-		kit.Muted(p.Date.Format(w.Date)).FontSize(t.Rem(0.72)).Grow(1).MinWidth(0).SingleLine()
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(p.Date.Format(w.Date)).Style(style.FontSize(t.Rem(0.72)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 	})
 }

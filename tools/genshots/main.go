@@ -59,7 +59,7 @@ func shots() []shot {
 		}},
 		{"heading", func() {
 			typography.Title("设备总览")
-			typography.Caption("Caption 说明这一行的用途").TextColor(style.Palette.TextMuted)
+			typography.Caption("Caption 说明这一行的用途").Style(style.TextColor(style.Palette.TextMuted))
 		}},
 		{"pageheader", func() {
 			layout.PageHeader("组件示例", layout.PageHeaderOptions{Subtitle: "一行标题加副标题"})

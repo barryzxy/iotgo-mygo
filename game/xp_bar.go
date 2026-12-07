@@ -53,7 +53,9 @@ func XPBar(level int, xp, need int64, o XPBarOptions) ui.Element {
 			Warning), s.TextColor(t.Warning.Mix(t.Text, 0.3)))
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(badge, s.Transform{Scale: 0.5, Rotate: -30}, 0).Children(func() {
-			kit.Numeric(fmt.Sprint(level)).FontSize(t.Rem(1)).Bold().MaxWidth(t.Space(9)).SingleLine()
+			// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .MaxWidth(t.Space(9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprint(level)).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.MaxWidth(t.Space(9)), s.SingleLine(true))
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1.5))).Children(func() {
@@ -64,9 +66,10 @@ func XPBar(level int, xp, need int64, o XPBarOptions) ui.Element {
 				ui.Textf(o.Level, level).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(24)), s.SingleLine(true))
 				c.Key("up")
 				up := kit.Chip(o.Up, s.Palette.Warning)
+				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				up.Style(ui.LiveOpacity(up.AnimateTo("shown", unit(fresh), ui.Smooth)))
-				kit.Muted(fmt.Sprintf(o.XP, number(xp), number(need))).Font("monospace").FontSize(t.Rem(0.7)).
-					Grow(1).MinWidth(0).TextAlign(s.End).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(fmt.Sprintf(o.XP, number(xp), number(need))).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.Grow(1), s.MinWidth(0), s.TextAlign(s.End), s.SingleLine(true))
 			})
 			// Each level gets a fresh bar that grows from empty.
 			c.Key(level)

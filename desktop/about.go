@@ -37,7 +37,10 @@ func About(app string, o AboutOptions) ui.Element {
 				ui.Textf(o.Format, o.Version).Style(s.Font("monospace"), s.FontSize(t.Rem(0.76)), s.TextColor(s.Palette.TextMuted), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 			}
 			if o.Credits != "" {
-				kit.Muted(o.Credits).FontSize(t.Rem(0.78)).FillWidth().MaxWidth(t.Space(80)).TextAlign(s.Center).Wrap().Margin(t.Space(2), 0, 0, 0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .MaxWidth(t.Space(80)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Margin(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Credits).Style(s.FontSize(t.Rem(0.78)), s.Width(s.Fill), s.MaxWidth(t.Space(80)), s.TextAlign(s.Center), s.Wrap(true), s.Margin(t.Space(2), 0, 0, 0))
 			}
 			if o.Copyright != "" {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

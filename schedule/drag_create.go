@@ -43,7 +43,8 @@ func DragCreate(start, end *time.Time, created *bool, o DragCreateOptions) ui.El
 			for h := range 2 {
 				// TODO(mygo 1.0): .Height(hourH) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Style(s.Height(hourH)).Children(func() {
-					kit.Muted(start.Add(time.Duration(h) * time.Hour).Format("15:04")).FontSize(t.Rem(0.65))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(start.Add(time.Duration(h) * time.Hour).Format("15:04")).Style(s.FontSize(t.Rem(0.65)))
 				})
 			}
 		})
@@ -76,7 +77,8 @@ func DragCreate(start, end *time.Time, created *bool, o DragCreateOptions) ui.El
 				Accent.Alpha(0.16)), s.TextColor(s.Palette.
 				Accent))
 			ghost.Children(func() {
-				kit.Numeric(start.Format("15:04") + "–" + end.Format("15:04")).FontSize(t.Rem(0.7)).Bold()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(start.Format("15:04")+"–"+end.Format("15:04")).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold))
 			})
 		})
 	})

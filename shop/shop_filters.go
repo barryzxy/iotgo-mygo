@@ -42,7 +42,7 @@ func ShopFilters(low, high *float64, brands []string, chosen *[]bool, rating *in
 	}
 	active += int(unit(*rating > 0)) + int(unit(*low > o.Min || *high < o.Max))
 	t := c.Theme()
-	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	section := func(title string, last bool, body func()) {
@@ -63,10 +63,12 @@ func ShopFilters(low, high *float64, brands []string, chosen *[]bool, rating *in
 		})
 		section(o.Price, false, func() {
 			slider := choice.RangeSlider(o.Price, low, high, o.Min, o.Max, o.Step, choice.RangeSliderOptions{})
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if slider.Changed() {
 				root.SetChanged()
 			}
-			kit.Muted(moneyText(*low, o.Currency) + " – " + moneyText(*high, o.Currency)).FontSize(t.Rem(0.8)).
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(moneyText(*low, o.Currency) + " – " + moneyText(*high, o.Currency)).Style(s.FontSize(t.Rem(0.8))).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 		section(o.Brands, false, func() {
@@ -81,18 +83,22 @@ func ShopFilters(low, high *float64, brands []string, chosen *[]bool, rating *in
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					b := kit.Press(ui.ButtonBase().Label(brand).Style(s.Direction(s.Horizontal), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1.5)), s.Radius(t.Radius)).Checked(on))
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
 					b.Children(func() {
 						checkbox(on)
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(brand).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					})
-					if b.Clicked() {
+					// TODO(mygo 1.0): this handler changes (*chosen)[i], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					b.OnClick(func() {
 						(*chosen)[i] = !on
 						root.SetChanged()
 						sound.Play(sound.Toggle)
 						kit.Log("ShopFilters", "brand", "index", i, "chosen", !on)
-					}
+					})
 				}
 			})
 		})
@@ -103,13 +109,17 @@ func ShopFilters(low, high *float64, brands []string, chosen *[]bool, rating *in
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Stars, n)).Style(s.Width(s.Fill), s.Direction(s.Horizontal), s.Gap(t.Space(2)), s.Align(s.Center), s.Justify(s.Start), s.Padding(t.Space(1), t.Space(1.5)), s.Radius(t.Radius)).Checked(on))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
 				b.Children(func() {
 					radio(on)
 					stars(float64(n), t.Space(3.5))
-					kit.Muted(o.Up).FontSize(t.Rem(0.8)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Up).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 				})
-				if b.Clicked() {
+				// TODO(mygo 1.0): this handler changes *rating, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				b.OnClick(func() {
 					*rating = n
 					if on {
 						*rating = 0
@@ -117,7 +127,7 @@ func ShopFilters(low, high *float64, brands []string, chosen *[]bool, rating *in
 					root.SetChanged()
 					sound.Play(sound.Toggle)
 					kit.Log("ShopFilters", "rating", "value", *rating)
-				}
+				})
 			}
 		})
 	})

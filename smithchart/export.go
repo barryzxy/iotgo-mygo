@@ -3,6 +3,7 @@ package smithchart
 import (
 	"image"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,13 +30,13 @@ var PresetInstrument = PictureOptions{Scheme: SchemeInstrument, LightPaper: true
 // exportLightTheme is the face and ink export renders use when LightPaper is on.
 func exportLightTheme() *ui.Theme {
 	return &ui.Theme{
-		Surface:   ui.Hex("#ffffff"),
-		Text:      ui.Hex("#1a1a1a"),
-		TextMuted: ui.Hex("#555555"),
-		Border:    ui.Hex("#c8c8c8"),
-		Accent:    ui.Hex("#204099"),
-		Warning:   ui.Hex("#b86e00"),
-		Success:   ui.Hex("#2a7a4b"),
+		Surface:   s.Hex("#ffffff"),
+		Text:      s.Hex("#1a1a1a"),
+		TextMuted: s.Hex("#555555"),
+		Border:    s.Hex("#c8c8c8"),
+		Accent:    s.Hex("#204099"),
+		Warning:   s.Hex("#b86e00"),
+		Success:   s.Hex("#2a7a4b"),
 		Radius:    4,
 	}
 }
@@ -55,10 +56,10 @@ func PaletteForExport(opt PictureOptions) Palette {
 	}
 	pal = pal.Drawn(t)
 	if opt.LightPaper {
-		pal.Disk = ui.Hex("#ffffff")
-		pal.Edge = ui.Hex("#2a2a2a").Mix(pal.Disk, 0.15)
-		pal.Text = ui.Hex("#333333")
-		pal.Small = ui.Hex("#555555").Alpha(0.9)
+		pal.Disk = s.Hex("#ffffff")
+		pal.Edge = s.Hex("#2a2a2a").Mix(pal.Disk, 0.15)
+		pal.Text = s.Hex("#333333")
+		pal.Small = s.Hex("#555555").Alpha(0.9)
 	}
 	return pal
 }
@@ -91,11 +92,12 @@ func PictureWithOptions(width, height int, props Props, opt PictureOptions) imag
 	}
 	props = PreparePictureProps(props, opt)
 	t := exportLightTheme()
-	view := func(c *ui.Context) {
+	view := func() {
+		c := ui.Current()
 		if opt.LightPaper {
 			c.SetTheme(t)
 		}
-		Chart(c, props)
+		Chart(props)
 	}
 	if scale == 1 {
 		tt := ui.NewTester(view, width, height)

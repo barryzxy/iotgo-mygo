@@ -60,7 +60,8 @@ func GiftCard(amount float64, currency, message string, o GiftCardOptions) ui.El
 				ui.Text(o.From).Style(s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.AccentText.Alpha(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				if n := utf8.RuneCountInString(o.Code); n > 0 {
 					last := string([]rune(o.Code)[max(0, n-4):])
-					kit.Numeric("•••• " + last).FontSize(t.Rem(0.8)).Bold().Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric("•••• "+last).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 				}
 			})
 		}

@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/egoist/mygo/i18n"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,5 +20,5 @@ func LiveClock() ui.Element {
 	}
 	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 	c.After(next)
-	return kit.Numeric(text).FontFeatures("tnum")
+	return kit.Numeric(text).Style(s.FontFeatures("tnum"))
 }

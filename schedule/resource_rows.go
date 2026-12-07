@@ -50,7 +50,8 @@ func ResourceRows(resources []Resource, o ResourceRowsOptions) ui.Element {
 				ui.Row().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
 					for h := o.From; h < o.To; h++ {
 						ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(0)).Children(func() {
-							kit.Muted(fmt.Sprintf("%02d", h)).FontSize(t.Rem(0.6))
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(fmt.Sprintf("%02d", h)).Style(s.FontSize(t.Rem(0.6)))
 						})
 					}
 				})

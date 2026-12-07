@@ -40,8 +40,11 @@ func ProfileStats(posts, followers, following int, o ProfileStatsOptions) ui.Ele
 			}
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(cell, s.Transform{Y: t.Space(1)}, time.Duration(i)*60*time.Millisecond).Children(func() {
-				kit.Numeric(number(stat.value)).FontSize(t.Rem(1.2)).Bold().FillWidth().Wrap().TextAlign(s.Center)
-				kit.Muted(stat.label).FontSize(t.Rem(0.75)).MaxWidth(t.Space(30)).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(number(stat.value)).Style(s.FontSize(t.Rem(1.2)), s.FontWeight(s.Bold), s.Width(s.Fill), s.Wrap(true), s.TextAlign(s.Center))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(stat.label).Style(s.FontSize(t.Rem(0.75)), s.MaxWidth(t.Space(30)), s.SingleLine(true))
 			})
 		}
 	})

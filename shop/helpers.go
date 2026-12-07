@@ -105,11 +105,16 @@ func stepper(qty, maxQty int, less, more string) (dec, inc ui.Element) {
 	ui.Row().Style(style.NoShrink(true), style.Align(style.Center), style.Radius(999), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Children(func() {
 		side := func(name, glyph string, off bool) ui.Element {
 			b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(7), t.Space(7)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999))).Disabled(off)
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
 			return b.Children(func() { ui.Icon(icon.Must(glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 		}
 		dec = side(less, "minus", qty <= 1)
-		kit.Numeric(fmt.Sprint(qty)).FontSize(t.Rem(0.85)).Bold().MinWidth(t.Space(5)).TextAlign(style.Center).
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .MinWidth(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Numeric(fmt.Sprint(qty)).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.MinWidth(t.Space(5)), style.TextAlign(style.Center)).
 			ContentTransition(ui.ContentTransition{Numeric: true})
 		inc = side(more, "plus", qty >= maxQty)
 	})
@@ -144,6 +149,9 @@ func addButton(label string) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius), style.TextColor(style.Palette.AccentText)))
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	return b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy))
 }
 

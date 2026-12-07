@@ -62,7 +62,8 @@ func PromptBox(draft *string, model string, onSend func(text string), o PromptBo
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(model).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 				})
-			kit.Muted(o.Hint).FontSize(t.Rem(0.75)).Grow(1).MinWidth(0).SingleLine()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Hint).Style(s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			send = kit.Press(ui.ButtonBase().Label(o.Send).Tooltip(o.Send).Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).
 				Disabled(blank)
 			bg := s.Palette.SurfaceHover

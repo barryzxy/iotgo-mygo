@@ -62,7 +62,8 @@ func ZoomControl(label string, zoom *float64, o ZoomControlOptions) ui.Element {
 		}
 		// TODO(mygo 1.0): .Width(t.Space(14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(t.Space(14)), s.Justify(s.Center), s.Align(s.Center)).Children(func() {
-			motion.RollingDigits(int64(math.Round(z * 100))).FontSize(t.Rem(0.9))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			motion.RollingDigits(int64(math.Round(z * 100))).Style(s.FontSize(t.Rem(0.9)))
 			ui.Text("%")
 		})
 		if arrowButton(o.In, "plus", z >= o.Max, sound.Tick) {

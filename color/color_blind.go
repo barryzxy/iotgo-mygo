@@ -33,7 +33,8 @@ func ColorBlind(colors []s.Color, o ColorBlindOptions) ui.Element {
 			row := ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Role(ui.RoleGroup).Label(name)
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(row, s.Transform{X: -t.Space(2)}, time.Duration(k)*60*time.Millisecond).Children(func() {
-				kit.Muted(name).Width(t.Space(18))
+				// TODO(mygo 1.0): .Width(t.Space(18)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(name).Style(s.Width(t.Space(18)))
 				for i, col := range colors {
 					if k > 0 {
 						col = seen(col, k-1)

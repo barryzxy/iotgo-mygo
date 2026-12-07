@@ -24,6 +24,7 @@ func BackLink(label string) ui.Element {
 	if c.Direction() == ui.RightToLeft {
 		back = 1
 	}
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	hot := b.Hovered() || b.Focused()
 	b.Children(func() {
 		arrow := ui.Icon(icon.Must("arrow-left")).Size(theme.IconSizePx, theme.IconSizePx)

@@ -99,10 +99,13 @@ func Thermostat(name string, target *float64, current float64, o ThermostatOptio
 			ui.Column().Style(s.Align(s.Center), s.Gap(t.Space(0.5))).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Align(s.Start), s.Gap(t.Space(0.5))).Children(func() {
-					kit.Numeric(deg(*target)).FontSize(t.Rem(2.2)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
-					kit.Muted(o.Unit).FontSize(t.Rem(0.8)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(2.2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(deg(*target)).Style(s.FontSize(t.Rem(2.2)), s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Unit).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 				})
-				kit.Muted(fmt.Sprintf(o.Now, deg(current))).FontSize(t.Rem(0.74)).Shrink(0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(fmt.Sprintf(o.Now, deg(current))).Style(s.FontSize(t.Rem(0.74)), s.NoShrink(true))
 			})
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

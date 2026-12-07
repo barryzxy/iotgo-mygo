@@ -49,12 +49,16 @@ func Steps(steps, goal int, o StepsOptions) ui.Element {
 			kit.Arrive(tile("footprints", ink, t.Space(11)), s.Transform{Scale: 0.6, Rotate: -15}, 0)
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-				kit.Muted(o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Title).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.End)).Children(func() {
-					kit.Numeric(number(steps)).FontSize(t.Rem(1.6)).Bold().Shrink(0).MaxWidth(t.Space(40)).SingleLine().
+					// TODO(mygo 1.0): .FontSize(t.Rem(1.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .MaxWidth(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(number(steps)).Style(s.FontSize(t.Rem(1.6)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(40)), s.SingleLine(true)).
 						ContentTransition(ui.ContentTransition{Numeric: true})
-					kit.Muted(fmt.Sprintf(o.Of, number(goal))).FontSize(t.Rem(0.78)).Grow(1).MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(fmt.Sprintf(o.Of, number(goal))).Style(s.FontSize(t.Rem(0.78)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				})
 			})
 		})
@@ -66,7 +70,8 @@ func Steps(steps, goal int, o StepsOptions) ui.Element {
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(kit.Chip(o.Done, s.Palette.Success), s.Transform{Scale: 0.7}, 0)
 		} else {
-			kit.Muted(fmt.Sprintf(o.Left, number(goal-steps))).FontSize(t.Rem(0.78)).FillWidth().MinWidth(0).SingleLine()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(fmt.Sprintf(o.Left, number(goal-steps))).Style(s.FontSize(t.Rem(0.78)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 		}
 		if len(o.Week) == 0 {
 			return
@@ -92,7 +97,8 @@ func Steps(steps, goal int, o StepsOptions) ui.Element {
 						h := r.H * share * grow
 						p.Fill(ui.Rect{X: r.X + r.W*0.2, Y: r.Y + r.H - h, W: r.W * 0.6, H: h}, day, t.Space(1))
 					}))
-					kit.Muted(o.Days[i]).FontSize(t.Rem(0.62)).FillWidth().MinWidth(0).TextAlign(s.Center).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.62)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Days[i]).Style(s.FontSize(t.Rem(0.62)), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 				})
 			}
 		})

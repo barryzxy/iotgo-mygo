@@ -27,6 +27,8 @@ func DayView(day time.Time, events []Event, o DayViewOptions) ui.Element {
 	if now.IsZero() {
 		now = c.Now()
 		// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
+		// TODO(mygo 1.0): .Sub is not in 1.0: see docs/ui/migration.md
+		// TODO(mygo 1.0): .Add is not in 1.0: see docs/ui/migration.md
 		c.After(now.Truncate(time.Minute).Add(time.Minute).Sub(now))
 	}
 	now = now.In(day.Location())

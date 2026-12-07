@@ -68,7 +68,8 @@ func WelcomeBanner(greeting, summary string, o WelcomeBannerOptions) ui.Element 
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					box.Background(box.AnimateColor("bg", style.Palette.AccentText.Alpha(0.14+0.08*unit(box.Hovered())), ui.Snappy))
 					kit.Stagger(stats, box, i).Children(func() {
-						kit.Numeric(s.Value).Bold().FontSize(t.Rem(1.1)).FillWidth().SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(s.Value).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(1.1)), style.Width(style.Fill), style.SingleLine(true))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .TextColor(style.Palette.AccentText.Alpha(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(s.Label).Style(style.FontSize(t.Rem(0.7)), style.TextColor(style.Palette.AccentText.Alpha(0.8)), style.Width(style.Fill), style.SingleLine(true))

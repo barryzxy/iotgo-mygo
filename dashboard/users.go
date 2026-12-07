@@ -64,8 +64,10 @@ func Users(points []Point, o UsersOptions) ui.Element {
 				}
 			})
 			ui.Row().Style(s.Width(s.Fill)).Children(func() {
-				kit.Muted(points[0].Label).FontSize(t.Rem(0.7)).Grow(1)
-				kit.Muted(points[len(points)-1].Label).FontSize(t.Rem(0.7)).Shrink(0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(points[0].Label).Style(s.FontSize(t.Rem(0.7)), s.Grow(1))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(points[len(points)-1].Label).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 			})
 			shown := len(points) - 1
 			if hover >= 0 {
@@ -75,9 +77,11 @@ func Users(points []Point, o UsersOptions) ui.Element {
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(2), 0, 0, 0), s.BorderColor(s.Palette.
 				Border), s.BorderWidth(1, 0, 0, 0)).Children(func() {
-				kit.Numeric(number(points[shown].Value)).Bold().FontSize(t.Rem(1.5)).Shrink(0).
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(number(points[shown].Value)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.5)), s.NoShrink(true)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
-				kit.Muted(points[shown].Label).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).SingleLine().
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(points[shown].Label).Style(s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0), s.SingleLine(true)).
 					ContentTransition(ui.ContentTransition{})
 				if prev := points[max(shown-1, 0)].Value; shown > 0 && prev > 0 {
 					change := 100 * ((points[shown].Value - prev) / prev)

@@ -68,7 +68,8 @@ func Funnel(label string, names []string, vs []float64, at *int, o FunnelOptions
 						pick(root, at, i, "Funnel")
 					})
 				})
-				kit.Numeric(rate).TextColor(s.Palette.TextMuted).Width(t.Space(12)).Shrink(0).TextAlign(s.End)
+				// TODO(mygo 1.0): .Width(t.Space(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(rate).Style(s.TextColor(s.Palette.TextMuted), s.Width(t.Space(12)), s.NoShrink(true), s.TextAlign(s.End))
 			})
 		}
 	})

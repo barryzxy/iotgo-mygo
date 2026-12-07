@@ -21,10 +21,11 @@ func CloseButton(label string) ui.Element {
 		cross := ui.Text("×")
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		cross.Rotate(cross.AnimateTo("turn", 90*unit(root.Hovered()), ui.Snappy))
 	})
-	if root.Clicked() {
+	root.OnClick(func() {
 		sound.Play(sound.Close)
-	}
+	})
 	return root
 }

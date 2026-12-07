@@ -111,7 +111,9 @@ func NetworkGraph(label string, nodes []string, edges []Edge, at *int, o Network
 				node.Background(node.AnimateColor("ink", ink, ui.Snappy))
 				c.Key(name + ".label")
 				mc.Anchor(ps[i][0], ps[i][1], s.Center, s.Start, func() {
-					kit.Muted(name).NoWrap().FontSize(t.Rem(0.75)).Margin(d/2+t.Space(1), 0, 0, 0).Style(ui.LiveOpacity(g))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Margin(d/2 + t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(name).Style(s.NoWrap(true), s.FontSize(t.Rem(0.75)), s.Margin(d/2+t.Space(1), 0, 0, 0)).Style(ui.LiveOpacity(g))
 				})
 			}
 		})

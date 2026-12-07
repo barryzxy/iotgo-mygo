@@ -19,7 +19,8 @@ func DayDivider(label string) ui.Element {
 	kit.Arrive(root, s.Transform{}, 0)
 	return root.Children(func() {
 		ui.Box().Style(s.Grow(1), s.Height(1), s.Background(s.Palette.Border))
-		kit.Muted(label).FontSize(t.Rem(0.8)).Bold().SingleLine()
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(label).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.SingleLine(true))
 		ui.Box().Style(s.Grow(1), s.Height(1), s.Background(s.Palette.Border))
 	})
 }

@@ -78,8 +78,10 @@ func Macros(macros [3]Macro, o MacrosOptions) ui.Element {
 						ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.NoShrink(true), s.Radius(999), s.Background(inks[i]))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(o.Names[i]).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-						kit.Muted(fmt.Sprintf(o.Share, pct)).FontSize(t.Rem(0.7)).Shrink(0)
-						kit.Numeric(fmt.Sprintf(o.Of, m.Grams, m.Goal)).FontSize(t.Rem(0.76)).Bold().Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(fmt.Sprintf(o.Share, pct)).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(fmt.Sprintf(o.Of, m.Grams, m.Goal)).Style(s.FontSize(t.Rem(0.76)), s.FontWeight(s.Bold), s.NoShrink(true))
 					})
 					over := m.Grams > m.Goal
 					ink := inks[i]

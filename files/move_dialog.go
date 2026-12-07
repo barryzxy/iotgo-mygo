@@ -36,7 +36,7 @@ func MoveDialog(label string, folders []string, target *int, o MoveDialogOptions
 	def(&o.Move, "Move")
 	def(&o.To, "Move to %s")
 	t := c.Theme()
-	root = kit.Card().FillWidth().Role(ui.RoleDialog).Label(label)
+	root = kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleDialog).Label(label)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2), Scale: 0.98}, 0)
 	root.Children(func() {
@@ -53,6 +53,9 @@ func MoveDialog(label string, folders []string, target *int, o MoveDialogOptions
 				row := kit.Press(ui.ButtonBase().Label(folder).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Radius(t.Radius), s.Padding(t.Space(1.25), t.Space(2), t.Space(1.25), t.Space(2)+float32(depth)*t.Space(5))).Checked(on).
 					Role(ui.RoleTreeItem))
 				kit.Stagger(root, row, i)
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				row.Background(row.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(row.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
 				row.Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -70,6 +73,7 @@ func MoveDialog(label string, folders []string, target *int, o MoveDialogOptions
 						}
 					})
 				})
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if row.Clicked() && !on {
 					*target = i
 					root.SetChanged()
@@ -86,7 +90,8 @@ func MoveDialog(label string, folders []string, target *int, o MoveDialogOptions
 			if *target >= 0 {
 				to = fmt.Sprintf(o.To, folders[*target])
 			}
-			kit.Muted(to).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).SingleLine().ContentTransition(ui.ContentTransition{})
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(to).Style(s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 			c.Key("move")
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			move = kit.Press(ui.ButtonBase().Label(o.Move).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))).Disabled(*target < 0)

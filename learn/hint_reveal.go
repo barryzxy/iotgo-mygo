@@ -62,9 +62,12 @@ func HintReveal(hint string, shown *bool, o HintRevealOptions) ui.Element {
 				})
 			}
 		})
-		kit.Muted(o.Note).FontSize(t.Rem(0.76)).FillWidth().Wrap()
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(o.Note).Style(s.FontSize(t.Rem(0.76)), s.Width(s.Fill), s.Wrap(true))
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		b := kit.Press(ui.ButtonBase().Label(o.Ask).Style(s.Padding(t.Space(2), t.Space(4)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.NoShrink(true)))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
 		b.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -74,6 +77,7 @@ func HintReveal(hint string, shown *bool, o HintRevealOptions) ui.Element {
 				ui.Text(o.Ask).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		if b.Clicked() && !*shown {
 			*shown = true
 			root.SetChanged()

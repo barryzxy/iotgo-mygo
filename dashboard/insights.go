@@ -47,7 +47,8 @@ func Insights(cards []Insight, o InsightsOptions) ui.Element {
 				ui.Column().Key("empty").Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(theme.InsetSection.Pad())).Transition(kit.Enter).
 					Children(func() {
 						ui.Icon(icon.Must("lightbulb")).Size(20, 20).Style(s.TextColor(s.Palette.TextMuted))
-						kit.Muted(o.Empty).FontSize(t.Rem(0.85))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.85)))
 					})
 			}
 			for i, card := range cards {

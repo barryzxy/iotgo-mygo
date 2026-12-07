@@ -68,7 +68,8 @@ func Parallel(label string, axes []string, rows []Series, at *int, o ParallelOpt
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(fmt.Sprint("max.", a))
 				mc.Anchor(xs[a], 1, style.Center, style.Start, func() {
-					kit.Muted(f(scales[a].Hi)).NoWrap().FontSize(t.Rem(0.65))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(f(scales[a].Hi)).Style(style.NoWrap(true), style.FontSize(t.Rem(0.65)))
 				})
 			}
 			for s := range rows {

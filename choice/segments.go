@@ -27,8 +27,10 @@ func segmentControl(component, label string, items []SegmentItem, selected *int,
 	distinct(who(component, label), labels)
 	t := c.Theme()
 	parts := ui.SegmentedBase(selected)
-	root := parts.Track.Label(label).AlignSelf(s.Start).Gap(t.Space(0.5)).Padding(t.Space(0.5)).Radius(t.Radius).
-		Background(s.Palette.Surface).Border(1, s.Palette.Border)
+	// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Radius(t.Radius) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := parts.Track.Label(label).Style(s.AlignSelf(s.Start), s.Gap(t.Space(0.5)), s.Padding(t.Space(0.5)), s.Radius(t.Radius), s.Background(s.Palette.Surface), s.BorderWidth(1), s.BorderColor(s.Palette.Border))
 	id, r := root.ID(), t.Radius-t.Space(0.5)
 	root.Children(func() {
 		for i, item := range items {

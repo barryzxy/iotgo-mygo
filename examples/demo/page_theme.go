@@ -104,9 +104,10 @@ func (a *App) themePage() {
 		layout.PageHeader("主题", layout.PageHeaderOptions{
 			Subtitle: "theme.Apply 装这一帧的主题，其余组件只读 token",
 			Actions: func() {
-				kit.Muted(a.themeLabel()).FontSize(t.Rem(0.82))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(a.themeLabel()).Style(style.FontSize(t.Rem(0.82)))
 			},
-		}).Shrink(0)
+		}).Style(style.NoShrink(true))
 		layout.ScrollArea(layout.ScrollAreaOptions{}, func() {
 			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(3))).Children(func() {
@@ -115,7 +116,7 @@ func (a *App) themePage() {
 				a.typePanel()
 				a.previewPanel()
 			})
-		}).Grow(1).MinHeight(0)
+		}).Style(style.Grow(1), style.MinHeight(0))
 	})
 }
 
@@ -150,7 +151,8 @@ func (a *App) controlPanel() {
 				c.Key("theme/cues")
 				choice.Switch("组件音效", &a.cues)
 				ui.Column().Style(style.Gap(0), style.Grow(1), style.MinWidth(0)).Children(func() {
-					kit.Muted(fmt.Sprintf("音量 %.0f%%", a.volume*100)).FontSize(t.Rem(0.8))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(fmt.Sprintf("音量 %.0f%%", a.volume*100)).Style(style.FontSize(t.Rem(0.8)))
 					c.Key("theme/volume")
 					// TODO(mygo 1.0): ui.Slider takes a signal in 1.0, not a pointer: keep a.volume in a *ui.Signal and pass it
 					ui.Slider(&a.volume, 0, 1).Style(style.Grow(1))
@@ -222,7 +224,8 @@ func (a *App) palettePanel() {
 						Label(s.name + " " + hexOf(s.color))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(s.name).Style(style.FontSize(t.Rem(0.8)), style.SingleLine(true))
-					kit.Muted(hexOf(s.color)).Font(theme.MonoFont()).FontSize(t.Rem(0.72)).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(hexOf(s.color)).Style(style.Font(theme.MonoFont()), style.FontSize(t.Rem(0.72)), style.SingleLine(true))
 				})
 			}
 		}
@@ -262,14 +265,16 @@ func (a *App) typePanel() {
 				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(t.Space(1), 0)).Children(func() {
-					kit.Muted(r.name).Font(theme.MonoFont()).FontSize(t.Rem(0.78)).
-						Width(t.Space(20)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Width(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(r.name).Style(style.Font(theme.MonoFont()), style.FontSize(t.Rem(0.78)), style.Width(t.Space(20)), style.NoShrink(true))
 					// TODO(mygo 1.0): .FontSize(st.Size) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Font(st.Font) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Font(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text("永初 Aa 1234").Style(style.FontSize(st.Size), style.Font(st.Font), style.TextColor(style.Palette.
 						Text), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					kit.Muted(fmt.Sprintf("%.1f/%.1f · %d", st.Size, st.Line, st.Weight)).
-						Font(theme.MonoFont()).FontSize(t.Rem(0.75)).Shrink(0)
+						Style(style.Font(theme.MonoFont()), style.FontSize(t.Rem(0.75)), style.NoShrink(true))
 				})
 			}
 		})
@@ -301,14 +306,14 @@ func (a *App) previewPanel() {
 				c.Key("theme/field")
 				input.TextField("设备名称", &a.holdName, input.TextFieldOptions{
 					Help: "跟着主题走：边框、聚焦环与提示文字",
-				}).Grow(1).MinWidth(0)
-				display.Stat("采集点", 128).Shrink(0)
-				display.StatCard("在线率", 92.5, 3.4).Shrink(0)
+				}).Style(style.Grow(1), style.MinWidth(0))
+				display.Stat("采集点", 128).Style(style.NoShrink(true))
+				display.StatCard("在线率", 92.5, 3.4).Style(style.NoShrink(true))
 			})
 			c.Key("theme/spark")
 			chart.Sparkline("近十次采样",
 				[]float64{38, 44, 51, 47, 58, 66, 61, 72, 69, 78}, chart.SparklineOptions{}).
-				FillWidth()
+				Style(style.Width(style.Fill))
 		})
 	})
 }

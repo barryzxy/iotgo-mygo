@@ -4,6 +4,7 @@ import (
 	"math"
 	"sync"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -202,7 +203,7 @@ func shapeText(s string, size float32) text {
 
 // put paints the text with its left, centre or right edge on x and its top on
 // y.
-func (t text) put(p *ui.Painter, x, y float32, align int, c ui.Color) {
+func (t text) put(p *ui.Painter, x, y float32, align int, c s.Color) {
 	if len(t.glyphs) == 0 {
 		return
 	}

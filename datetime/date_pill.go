@@ -26,7 +26,7 @@ func DatePill(day time.Time) ui.Element {
 	return root.Children(func() {
 		ui.Text(i18n.Weekdays(loc, i18n.Abbreviated, true)[day.Weekday()]).Style(s.TextColor(s.Palette.TextMuted)).
 			ContentTransition(ui.ContentTransition{})
-		kit.Numeric(i18n.FormatDate(loc, day, i18n.DateOptions{Skeleton: "d"})).Bold().
+		kit.Numeric(i18n.FormatDate(loc, day, i18n.DateOptions{Skeleton: "d"})).Style(s.FontWeight(s.Bold)).
 			ContentTransition(ui.ContentTransition{})
 	})
 }

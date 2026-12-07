@@ -57,7 +57,8 @@ func Lockout(from, until time.Time, o LockoutOptions) ui.Element {
 		kit.Arrive(halo, s.Transform{Scale: 0.6, Rotate: -12}, 0).Children(func() { glyph(mark, 28) })
 		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(o.Title).Style(s.FontSize(t.Rem(1.1)), s.FontWeight(s.Bold), s.TextAlign(s.Center))
-		kit.Muted(o.Note).FontSize(t.Rem(0.85)).Wrap().TextAlign(s.Center)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(o.Note).Style(s.FontSize(t.Rem(0.85)), s.Wrap(true), s.TextAlign(s.Center))
 		if !locked {
 			c.Key("ready")
 			note("circle-check", o.Ready, s.Palette.Success)
@@ -66,12 +67,14 @@ func Lockout(from, until time.Time, o LockoutOptions) ui.Element {
 		c.Key("wait")
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-			kit.Muted(o.Wait).FontSize(t.Rem(0.78))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Wait).Style(s.FontSize(t.Rem(0.78)))
 			parts := fmt.Sprintf("%02d:%02d", secs/60%60, secs%60)
 			if secs >= 3600 {
 				parts = fmt.Sprintf("%d:%02d:%02d", secs/3600, secs/60%60, secs%60)
 			}
-			kit.Numeric(parts).FontSize(t.Rem(1.8)).Bold().Font("monospace").Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(parts).Style(s.FontSize(t.Rem(1.8)), s.FontWeight(s.Bold), s.Font("monospace"), s.NoShrink(true))
 			meter(float32(float64(secs)/float64(total)), s.Palette.Danger)
 		})
 	})

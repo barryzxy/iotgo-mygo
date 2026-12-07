@@ -42,11 +42,12 @@ func StarButton(on *bool, o StarButtonOptions) ui.Element {
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		star.Rotate(star.AnimateTo("turn", 180*unit(*on), ui.Snappy)).ContentTransition(ui.ContentTransition{})
 	})
-	if root.Clicked() {
+	// TODO(mygo 1.0): this handler changes *on, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	root.OnClick(func() {
 		*on = !*on
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("StarButton", "toggled", "on", *on)
-	}
+	})
 	return root
 }

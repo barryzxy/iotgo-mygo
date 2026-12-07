@@ -37,7 +37,11 @@ func VoteArrows(score, vote *int, o VoteArrowsOptions) ui.Element {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(delta)
 		b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(8), t.Space(8)).Style(s.Radius(999)).Checked(on).Disabled(!ok))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		b.Background(b.AnimateColor("bg", ink.Alpha(0).Mix(ink.Alpha(0.14), unit(b.Hovered())), ui.Snappy))
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(ink, max(unit(on), unit(b.Hovered())*0.7)), ui.Snappy))
 		b.Children(func() {
 			c.Key(on)
@@ -46,6 +50,7 @@ func VoteArrows(score, vote *int, o VoteArrowsOptions) ui.Element {
 				kit.Arrive(icon, s.Transform{Y: float32(delta) * t.Space(2), Scale: 1.3}, 0)
 			}
 		})
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		if b.Clicked() && ok {
 			*score, *vote = value, next
 			root.SetChanged()
@@ -55,7 +60,9 @@ func VoteArrows(score, vote *int, o VoteArrowsOptions) ui.Element {
 	}
 	root.Children(func() {
 		arrow(1, o.Up, "arrow-big-up", s.Palette.Accent)
-		count := kit.Numeric(number(*score)).FontSize(t.Rem(0.9)).Bold().Shrink(0)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		count := kit.Numeric(number(*score)).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.NoShrink(true))
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		count.TextColor(count.AnimateColor("ink", t.Text.Mix(t.Accent, unit(*vote == 1)).Mix(t.Danger, unit(*vote == -1)), ui.Snappy))
 		arrow(-1, o.Down, "arrow-big-down", s.Palette.Danger)
 	})

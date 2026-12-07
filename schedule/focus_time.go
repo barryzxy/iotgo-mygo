@@ -64,7 +64,8 @@ func FocusTime(blocks []FocusBlock, o FocusTimeOptions) ui.Element {
 			}))
 			ui.Row().Style(s.Width(s.Fill), s.Justify(s.SpaceBetween)).Children(func() {
 				for _, h := range []int{0, 6, 12, 18, 24} {
-					kit.Muted(fmt.Sprintf("%02d", h)).FontSize(t.Rem(0.6)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(fmt.Sprintf("%02d", h)).Style(s.FontSize(t.Rem(0.6)), s.NoShrink(true))
 				}
 			})
 		})

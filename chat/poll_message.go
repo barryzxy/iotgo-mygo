@@ -60,11 +60,16 @@ func PollMessage(question string, options []string, votes *[]int, chosen *int, o
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			b := kit.Press(ui.ButtonBase().Label(opt).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(i == *chosen))
+			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			bar := b.AnimateTo(fmt.Sprint("bar.", i), frac, ui.Smooth) * g
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			bg := t.Background.Mix(t.SurfaceHover, unit(b.Hovered()))
 			if i == *chosen {
 				bg = s.Palette.Accent.Alpha(0.1)
 			}
+			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			b.Background(b.AnimateColor(fmt.Sprint("bg.", i), bg, ui.Snappy)).Border(1, s.Palette.Border)
 			b.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 				if bar > 0 {
@@ -81,8 +86,10 @@ func PollMessage(question string, options []string, votes *[]int, chosen *int, o
 				if total > 0 {
 					pct = int(float64((*votes)[i])*100/float64(total) + 0.5)
 				}
-				kit.Numeric(strconv.Itoa(pct) + "%").FontSize(t.Rem(0.85)).TextColor(s.Palette.TextMuted)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(strconv.Itoa(pct)+"%").Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.TextMuted))
 			})
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if b.Clicked() && i != *chosen {
 				if *chosen >= 0 {
 					(*votes)[*chosen]--
@@ -94,7 +101,8 @@ func PollMessage(question string, options []string, votes *[]int, chosen *int, o
 				kit.Log("PollMessage", "voted", "index", i)
 			}
 		}
-		kit.Muted(fmt.Sprintf(o.Total, total)).FontSize(t.Rem(0.8)).ContentTransition(ui.ContentTransition{})
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(fmt.Sprintf(o.Total, total)).Style(s.FontSize(t.Rem(0.8))).ContentTransition(ui.ContentTransition{})
 	})
 	return root
 }

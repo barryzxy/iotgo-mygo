@@ -69,7 +69,8 @@ func DataExport(status *ExportStatus, progress float64, o DataExportOptions) ui.
 					spin.Rotate(360 * float32(spin.Loop("spin", time.Second, ui.Linear)))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.Preparing).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))
-					kit.Numeric(fmt.Sprintf("%.0f%%", progress*100)).FontSize(t.Rem(0.78)).Bold().Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprintf("%.0f%%", progress*100)).Style(s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 				meter(float32(progress), s.Palette.Accent)
 			case ExportReady:

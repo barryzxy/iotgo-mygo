@@ -72,12 +72,15 @@ func Stepper(label string, value *float64, lo, hi, step float64, o StepperOption
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("minus")
 		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		if button(o.Decrease, "minus", *value <= lo).Clicked() || root.Shortcut(0, ui.KeyDown) {
 			set(*value - step)
 		}
+		// TODO(mygo 1.0): .MinWidth(t.Space(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		kit.Numeric(fmt.Sprintf(o.Format, *value)).ContentTransition(ui.ContentTransition{Numeric: true, Down: *down}).
-			MinWidth(t.Space(10)).TextAlign(s.Center).Bold()
+			Style(s.MinWidth(t.Space(10)), s.TextAlign(s.Center), s.FontWeight(s.Bold))
 		c.Key("plus")
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		if button(o.Increase, "plus", *value >= hi).Clicked() || root.Shortcut(0, ui.KeyUp) {
 			set(*value + step)
 		}

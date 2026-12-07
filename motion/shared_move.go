@@ -66,7 +66,9 @@ func SharedMove(items []string, open *int, detail func(i int), o SharedMoveOptio
 			return
 		}
 		i := *open
-		card := kit.Card(c.Key("detail")).Padding(t.Space(4)).Gap(t.Space(3)).AlignItems(style.Start).Transition(fly(i))
+		// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		card := kit.Card(c.Key("detail")).Style(style.Padding(t.Space(4)), style.Gap(t.Space(3)), style.Align(style.Start)).Transition(fly(i))
 		card.Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(items[i]).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(1.25)))

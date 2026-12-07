@@ -61,12 +61,13 @@ func GroupCard(group GroupData, o GroupCardOptions) ui.Element {
 				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
 					glyph("users", 12)
-					kit.Numeric(fmt.Sprintf(o.Members, number(group.Members))).FontSize(t.Rem(0.75)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprintf(o.Members, number(group.Members))).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 				})
 			})
 		})
 		if len(group.Faces) > 0 {
-			display.AvatarGroup(group.Faces, display.AvatarGroupOptions{}).AlignSelf(s.Center)
+			display.AvatarGroup(group.Faces, display.AvatarGroupOptions{}).Style(s.AlignSelf(s.Center))
 		}
 	})
 	return root

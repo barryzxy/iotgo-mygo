@@ -55,7 +55,8 @@ func Dropzone(label string, paths *[]string, o DropzoneOptions) ui.Element {
 		tile.Translate(0, -t.Space(1)*lift).Scale(1+0.08*over, 1+0.08*over)
 		tile.Children(func() { ui.Icon(icon.Must("cloud-upload")).Size(20, 20) })
 		ui.Text(o.Prompt).Style(s.FontWeight(s.Bold))
-		kit.Muted(o.Detail).FontSize(t.Rem(0.8))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(o.Detail).Style(s.FontSize(t.Rem(0.8)))
 		if n := len(*paths); n > 0 {
 			format := o.Many
 			if n == 1 {

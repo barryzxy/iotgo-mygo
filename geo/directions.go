@@ -96,7 +96,8 @@ func Directions(steps []Step, o DirectionsOptions) ui.Element {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(text).Style(style.FontSize(t.Rem(0.84)), style.Width(style.Fill))
 						if meta != "" {
-							kit.Muted(meta).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(meta).Style(style.FontSize(t.Rem(0.72)), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
 						}
 					})
 				})

@@ -14,11 +14,12 @@ func MediaCard(title, body string, image *ui.Bitmap) ui.Element {
 		panic("display: MediaCard needs an image")
 	}
 	t := c.Theme()
-	root := kit.Card().FillWidth().Clip()
+	root := kit.Card().Style(s.Width(s.Fill), s.Overflow(s.Clip))
 	return root.Children(func() {
 		// TODO(mygo 1.0): .Height(t.Rem(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		img := ui.Image(image).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(t.Rem(8)))
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		scale := img.AnimateTo("zoom", 1+0.05*unit(root.Hovered()), ui.Snappy)
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		img.Scale(scale, scale)

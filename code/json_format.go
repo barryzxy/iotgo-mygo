@@ -37,12 +37,13 @@ func JSONFormat(label string, text *string, o JSONFormatOptions) (root, format, 
 		o.FormatError = func(err error) string { return "invalid JSON: " + err.Error() }
 	}
 	t := c.Theme()
-	root = kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
+	root = kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	bad := ui.Local(root, "bad", func() string { return "" })
 	root.Children(func() {
 		kit.CardHead("braces", label, func() {
-			typography.Bytes(int64(len(*text))).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			typography.Bytes(int64(len(*text))).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted))
 			if json.Valid([]byte(*text)) {
 				kit.Chip(o.Valid, s.Palette.Success)
 			} else {

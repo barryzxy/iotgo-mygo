@@ -30,8 +30,12 @@ func Repost(action *string, o RepostOptions) ui.Element {
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		b := kit.Press(ui.ButtonBase().Label(o.Repost).Style(s.Direction(s.Horizontal), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999)).Checked(*open))
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		hover := unit(b.Hovered() || *open)
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		b.Background(b.AnimateColor("bg", t.Background.Mix(s.Palette.Success.Alpha(0.12), max(hover, unit(done))), ui.Snappy))
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Success, max(hover, unit(done))), ui.Snappy))
 		b.Children(func() {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
@@ -40,11 +44,12 @@ func Repost(action *string, o RepostOptions) ui.Element {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(o.Repost).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.NoShrink(true))
 		})
-		if b.Clicked() {
+		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		b.OnClick(func() {
 			*open = !*open
 			sound.Play(sound.Pop)
 			kit.Log("Repost", "menu", "open", *open)
-		}
+		})
 		c.Key("menu")
 		ui.Column().Children(func() {
 			if !*open {
@@ -65,6 +70,8 @@ func Repost(action *string, o RepostOptions) ui.Element {
 					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					choice := kit.Press(ui.ButtonBase().Label(item.label).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(2.5)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius)).Checked(on))
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					choice.Background(choice.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(choice.Hovered())), ui.Snappy))
 					choice.Children(func() {
 						// TODO(mygo 1.0): .Background(s.Palette.Success.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -73,7 +80,8 @@ func Repost(action *string, o RepostOptions) ui.Element {
 						ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(item.label).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
-							kit.Muted(item.hint).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(item.hint).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 						})
 						c.Key(on)
 						if on {
@@ -81,13 +89,14 @@ func Repost(action *string, o RepostOptions) ui.Element {
 							kit.Arrive(glyph("check", 14).Style(s.TextColor(s.Palette.Success)), s.Transform{Scale: 0.4}, 0)
 						}
 					})
-					if choice.Clicked() {
+					// TODO(mygo 1.0): this handler changes *action, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					choice.OnClick(func() {
 						*action = item.id
 						*open = false
 						root.SetChanged()
 						sound.Play(sound.Pop)
 						kit.Log("Repost", "selected", "id", item.id)
-					}
+					})
 				}
 			})
 		})

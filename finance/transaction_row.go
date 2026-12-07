@@ -45,7 +45,8 @@ func txRow(row Transaction, currency string) ui.Element {
 			if row.When != "" {
 				meta += " · " + row.When
 			}
-			kit.Muted(meta).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(meta).Style(s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.SingleLine(true))
 		})
 		amount := money(row.Amount, currency).Style(s.FontWeight(s.Bold), s.NoShrink(true))
 		if row.Amount > 0 {

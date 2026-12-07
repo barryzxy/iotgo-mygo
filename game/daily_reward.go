@@ -59,7 +59,8 @@ func DailyReward(rewards []Reward, claimed *int, o DailyRewardOptions) ui.Elemen
 					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 					cell.Border(1, cell.AnimateColor("line", s.Palette.Border.Alpha(0).Mix(t.Warning, unit(today)), ui.Snappy))
 					kit.Stagger(grid, cell, i).Children(func() {
-						kit.Muted(fmt.Sprintf(o.Day, i+1)).FontSize(t.Rem(0.6)).Bold().FillWidth().MinWidth(0).TextAlign(s.Center).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(fmt.Sprintf(o.Day, i+1)).Style(s.FontSize(t.Rem(0.6)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 						ui.Box().Size(22, 22).Style(s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 							c.Key(got)
 							if got {
@@ -82,6 +83,9 @@ func DailyReward(rewards []Reward, claimed *int, o DailyRewardOptions) ui.Elemen
 			}
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			b := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(s.Fill), s.Padding(t.Space(2)), s.Radius(t.Radius)).Disabled(all))
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			b.Background(b.AnimateColor("bg", t.Warning.Mix(t.Warning.Mix(t.Text, 0.15), unit(b.Hovered())), ui.Snappy)).TextColor(s.Palette.Background)
 			b.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -91,6 +95,7 @@ func DailyReward(rewards []Reward, claimed *int, o DailyRewardOptions) ui.Elemen
 					ui.Text(label).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if b.Clicked() && !all {
 				*claimed++
 				root.SetChanged()

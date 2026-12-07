@@ -93,8 +93,12 @@ func LogView(lines []LogLine, query *string, follow *bool, o LogViewOptions) ui.
 			})
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			b := kit.Press(ui.ButtonBase().Label(o.Follow).Style(s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999), s.NoShrink(true)).Checked(*follow))
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent, unit(*follow)), ui.Snappy))
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.AccentText, unit(*follow)), ui.Snappy))
+			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, unit(*follow)), ui.Snappy))
 			b.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -104,7 +108,8 @@ func LogView(lines []LogLine, query *string, follow *bool, o LogViewOptions) ui.
 					ui.Text(o.Follow).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
-			if b.Clicked() {
+			// TODO(mygo 1.0): this handler changes *follow, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			b.OnClick(func() {
 				*follow = !*follow
 				if *follow {
 					state.ScrollToEnd()
@@ -112,7 +117,7 @@ func LogView(lines []LogLine, query *string, follow *bool, o LogViewOptions) ui.
 				root.SetChanged()
 				sound.Play(sound.Toggle)
 				kit.Log("LogView", "follow", *follow)
-			}
+			})
 		})
 		if len(shown) == 0 {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
@@ -135,7 +140,8 @@ func LogView(lines []LogLine, query *string, follow *bool, o LogViewOptions) ui.
 				row.Background(ink.Alpha(0.06))
 			}
 			row.Children(func() {
-				kit.Muted(l.Time).Font("monospace").FontSize(t.Rem(0.72)).Shrink(0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(l.Time).Style(s.Font("monospace"), s.FontSize(t.Rem(0.72)), s.NoShrink(true))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Width(t.Space(11)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -144,7 +150,9 @@ func LogView(lines []LogLine, query *string, follow *bool, o LogViewOptions) ui.
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Spans(kit.Marked(t, l.Message, lo, hi)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0), s.Wrap(true))
 				if l.Source != "" {
-					kit.Muted(l.Source).Font("monospace").FontSize(t.Rem(0.68)).Shrink(0).MaxWidth(t.Space(24)).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .MaxWidth(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(l.Source).Style(s.Font("monospace"), s.FontSize(t.Rem(0.68)), s.NoShrink(true), s.MaxWidth(t.Space(24)), s.SingleLine(true))
 				}
 			})
 		}).Style(s.Width(s.Fill), s.Height(o.Height), s.Padding(t.Space(1), 0))

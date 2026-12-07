@@ -5,6 +5,7 @@ package theme
 import (
 	"slices"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -53,24 +54,32 @@ func ShadowsOf(layer Layer) []Shadow {
 // onlyInset 丢掉外投影、保留内缘：平面材质靠描边而不是抬升。
 func onlyInset(sh []Shadow) []Shadow {
 	out := make([]Shadow, 0, len(sh))
-	for _, s := range sh {
-		if s.Inset {
-			out = append(out, s)
+	for _, item := range sh {
+		if item.Inset {
+			out = append(out, item)
 		}
 	}
 	return out
 }
 
 // Paint 把某层投影画到元素上，按从低到高的顺序叠加。
+// 1.0 把阴影收成一个 s.Shadow 属性，一层层链式调用反而会被后写的盖掉，
+// 所以先把 token 列表换成 []s.BoxShadow 再一次装上。
+// TODO(mygo 1.0): ShadowsOf 读的是装配那一轮的语言快照，切明暗不会重画；
+// 需要跟随的元素应传 s.Shadow(func() []s.BoxShadow { … })。
 func Paint(el ui.Element, layer Layer) ui.Element {
-	for _, sh := range ShadowsOf(layer) {
-		if sh.Inset {
-			el = el.InsetShadow(sh.X, sh.Y, sh.Blur, sh.Spread, sh.Color)
-			continue
-		}
-		el = el.Shadow(sh.X, sh.Y, sh.Blur, sh.Spread, sh.Color)
+	list := ShadowsOf(layer)
+	if len(list) == 0 {
+		return el
 	}
-	return el
+	boxes := make([]s.BoxShadow, 0, len(list))
+	for _, sh := range list {
+		boxes = append(boxes, s.BoxShadow{
+			X: sh.X, Y: sh.Y, Blur: sh.Blur, Spread: sh.Spread,
+			Color: sh.Color, Inset: sh.Inset,
+		})
+	}
+	return el.Style(s.Shadow(boxes))
 }
 
 func shadowsFor(e Elevation, layer Layer, dark bool) []Shadow {

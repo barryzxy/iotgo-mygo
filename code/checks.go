@@ -32,7 +32,7 @@ func Checks(label string, checks []Check, o ChecksOptions) ui.Element {
 	def(&o.Passing, "%d of %d passing")
 	def(&o.Running, "Running…")
 	t := c.Theme()
-	root := kit.Card().FillWidth().Role(ui.RoleList).Label(label)
+	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleList).Label(label)
 	root.Children(func() {
 		kit.CardHead("shield-check", label, func() { checkTally(checks, o.Passing) })
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -66,7 +66,8 @@ func Checks(label string, checks []Check, o ChecksOptions) ui.Element {
 					if k.State != CheckPending {
 						when = took(k.Duration)
 					}
-					kit.Numeric(when).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted).Shrink(0).ContentTransition(ui.ContentTransition{})
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(when).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
 				})
 			}
 		})

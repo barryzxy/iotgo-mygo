@@ -29,6 +29,8 @@ func DocCard(title, lastEdit string, o DocCardOptions) ui.Element {
 	// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	root := kit.Lift(card().Style(s.Gap(t.Space(2.5)), s.Padding(t.Space(3))))
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	hint := root.AnimateTo("hint", unit(root.Hovered()), ui.Snappy)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -41,9 +43,11 @@ func DocCard(title, lastEdit string, o DocCardOptions) ui.Element {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 					if o.Author != "" {
-						display.Avatar(o.Author, nil).Size(t.Space(5), t.Space(5)).FontSize(t.Rem(0.5))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						display.Avatar(o.Author, nil).Size(t.Space(5), t.Space(5)).Style(s.FontSize(t.Rem(0.5)))
 					}
-					kit.Muted(meta).FontSize(t.Rem(0.72)).Grow(1).MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(meta).Style(s.FontSize(t.Rem(0.72)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				})
 			})
 			// TODO(mygo 1.0): .Opacity(hint) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -51,8 +55,11 @@ func DocCard(title, lastEdit string, o DocCardOptions) ui.Element {
 			glyph("arrow-up-right", 16).Style(s.TextColor(s.Palette.Accent), s.Opacity(hint)).Translate(t.Space(1)*(1-hint), 0)
 		})
 		if o.Preview != "" {
-			kit.Muted(o.Preview).FontSize(t.Rem(0.75)).Wrap().FillWidth().Padding(t.Space(2), t.Space(2.5)).Radius(t.Radius).
-				Background(s.Palette.SurfaceHover.Alpha(0.6))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Radius(t.Radius) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Background(s.Palette.SurfaceHover.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Preview).Style(s.FontSize(t.Rem(0.75)), s.Wrap(true), s.Width(s.Fill), s.Padding(t.Space(2), t.Space(2.5)), s.Radius(t.Radius), s.Background(s.Palette.SurfaceHover.Alpha(0.6)))
 		}
 	})
 	return root

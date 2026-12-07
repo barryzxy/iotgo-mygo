@@ -56,6 +56,10 @@ func ProductGallery(images []*ui.Bitmap, selected *int, o ProductGalleryOptions)
 			ui.Row().Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.AlignSelf(s.Center), s.Justify(s.SpaceBetween), s.Padding(0, t.Space(2))).Children(func() {
 				arrow := func(name, glyph string, off bool) ui.Element {
 					b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(9), t.Space(9)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(off)
+					// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					b.Background(b.AnimateColor("bg", s.Palette.Background.Alpha(0.75+0.25*unit(b.Hovered())), ui.Snappy)).
 						Shadow(0, 1, 3, 0, kit.Shade(0.08))
 					return b.Children(func() { ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
@@ -65,8 +69,10 @@ func ProductGallery(images []*ui.Bitmap, selected *int, o ProductGalleryOptions)
 			})
 			// TODO(mygo 1.0): .Margin(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(s.ColumnStart(1), s.RowStart(1), s.AlignSelf(s.End), s.JustifySelf(s.End), s.Margin(t.Space(2))).Children(func() {
-				kit.Numeric(strconv.Itoa(*selected+1)+" / "+strconv.Itoa(len(images))).FontSize(t.Rem(0.7)).Bold().
-					Padding(t.Space(0.5), t.Space(2)).Radius(999).Background(s.Palette.Background.Alpha(0.85)).ContentTransition(ui.ContentTransition{Numeric: true})
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Background(s.Palette.Background.Alpha(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(strconv.Itoa(*selected+1)+" / "+strconv.Itoa(len(images))).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(999), s.Background(s.Palette.Background.Alpha(0.85))).ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -82,13 +88,17 @@ func ProductGallery(images []*ui.Bitmap, selected *int, o ProductGalleryOptions)
 				name := fmt.Sprintf(o.Item, i+1)
 				thumb := kit.Press(ui.ButtonBase().Label(name).Size(t.Space(14), t.Space(14)).Style(s.NoShrink(true), s.Radius(t.Radius), s.Overflow(s.Clip)).Checked(on))
 				kit.Stagger(strip, thumb, i)
+				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				thumb.Border(t.Space(0.5), thumb.AnimateColor("border", s.Palette.Border.Alpha(0).Mix(t.Accent, unit(on)), ui.Snappy))
 				// Dims the image, so the thumb keeps its arrival fade.
+				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				dim := thumb.AnimateTo("dim", 0.6+0.4*unit(on || thumb.Hovered()), ui.Snappy)
 				thumb.Children(func() {
 					// TODO(mygo 1.0): .Opacity(dim) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Image(image).Fit(ui.Cover).Style(s.Width(s.Fill), s.Height(s.Fill), s.Opacity(dim))
 				})
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if thumb.Clicked() && !on {
 					pick(i, "selected")
 				}

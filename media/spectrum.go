@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -16,7 +17,8 @@ type SpectrumOptions struct {
 }
 
 // Spectrum moves its bars like a spectrum while playing.
-func Spectrum(c *ui.Context, label string, playing bool, o SpectrumOptions) ui.Element {
+func Spectrum(label string, playing bool, o SpectrumOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || o.Bars < 0 {
 		panic(fmt.Sprintf("media: Spectrum %q needs a label and bars not negative", label))
 	}
@@ -25,8 +27,9 @@ func Spectrum(c *ui.Context, label string, playing bool, o SpectrumOptions) ui.E
 	}
 	t := c.Theme()
 	size("Spectrum", label, &o.Height, t.Space(20))
-	box := ui.Box(c).FillWidth().Height(o.Height).Role(ui.RoleImage).Label(label)
-	hs := bands(c, box, o.Bars, playing)
+	// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	box := ui.Box().Style(s.Width(s.Fill), s.Height(o.Height)).Role(ui.RoleImage).Label(label)
+	hs := bands(box, o.Bars, playing)
 	return box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 		w := r.W / float32(len(hs))
 		for i, h := range hs {

@@ -69,7 +69,7 @@ func LogList(label string, lines []LogLine, o LogListOptions) ui.Element {
 				kit.Arrive(row, s.Transform{}, 0)
 			}
 			row.Children(func() {
-				kit.Muted(l.Time).Shrink(0).SingleLine()
+				kit.Muted(l.Time).Style(s.NoShrink(true), s.SingleLine(true))
 				// TODO(mygo 1.0): .TextColor(ink[l.Level]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Width(t.Space(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Levels[l.Level]).Style(s.FontWeight(s.Bold), s.TextColor(ink[l.Level]), s.Width(t.Space(12)), s.NoShrink(true), s.SingleLine(true))

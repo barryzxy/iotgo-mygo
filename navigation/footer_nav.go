@@ -29,6 +29,9 @@ func FooterNav(label string, gs []LinkGroup, picked *[2]int) ui.Element {
 				for i, l := range grp.Links {
 					c.Key(i)
 					b := kit.Press(ui.ButtonBase().Label(l).Style(s.Radius(t.Radius)))
+					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					b.TextColor(b.AnimateColor("fg", t.TextMuted.Mix(t.Text, unit(b.Hovered())), ui.Snappy)).Children(func() {
 						ui.Text(l).Style(s.SingleLine(true))
 					})

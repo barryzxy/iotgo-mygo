@@ -56,7 +56,8 @@ func AvatarEditor(image *ui.ImageSource, change *bool, o AvatarEditorOptions) ui
 			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Title).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.Width(s.Fill))
-				kit.Muted(o.Hint).FontSize(t.Rem(0.78)).Wrap().FillWidth()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Hint).Style(s.FontSize(t.Rem(0.78)), s.Wrap(true), s.Width(s.Fill))
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Wrap(true), s.Gap(t.Space(2))).Children(func() {

@@ -350,6 +350,7 @@ func (s *seeder) value(t reflect.Type, a at) (reflect.Value, bool) {
 			}
 			v, ok := s.value(f.Type, child(a, f.Name, i))
 			if ok {
+				// TODO(mygo 1.0): .Set is not in 1.0: see docs/ui/migration.md
 				sv.Field(i).Set(v)
 			}
 		}

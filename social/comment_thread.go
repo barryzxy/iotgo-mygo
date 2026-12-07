@@ -96,7 +96,9 @@ func commentView(list ui.Element, comment Comment, i int) {
 				ui.Text(comment.Text).Style(s.FontSize(t.Rem(0.85)), s.Width(s.Fill))
 			})
 			if comment.Time != "" {
-				kit.Muted(comment.Time).FontSize(t.Rem(0.7)).Padding(0, t.Space(3))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(comment.Time).Style(s.FontSize(t.Rem(0.7)), s.Padding(0, t.Space(3)))
 			}
 			if len(comment.Replies) == 0 {
 				return

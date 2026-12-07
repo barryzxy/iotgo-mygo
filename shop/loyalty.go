@@ -27,7 +27,9 @@ func Loyalty(points int, tier string, next int, o LoyaltyOptions) ui.Element {
 	if next > 0 {
 		share = float64(points) / (float64(points) + float64(next))
 	}
-	root := kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3))).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -44,8 +46,10 @@ func Loyalty(points int, tier string, next int, o LoyaltyOptions) ui.Element {
 			// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(tier).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.05)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			ui.Column().Style(s.NoShrink(true), s.Align(s.End)).Children(func() {
-				kit.Numeric(fmt.Sprint(points)).Bold().FontSize(t.Rem(1.4)).ContentTransition(ui.ContentTransition{Numeric: true})
-				kit.Muted(o.Points).FontSize(t.Rem(0.7))
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(fmt.Sprint(points)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.4))).ContentTransition(ui.ContentTransition{Numeric: true})
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Points).Style(s.FontSize(t.Rem(0.7)))
 			})
 		})
 		// TODO(mygo 1.0): .Height(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -63,7 +67,8 @@ func Loyalty(points int, tier string, next int, o LoyaltyOptions) ui.Element {
 			if next > 0 {
 				text = fmt.Sprintf(o.Next, next)
 			}
-			kit.Muted(text).FontSize(t.Rem(0.75)).Grow(1).MinWidth(0).Wrap()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(text).Style(s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0), s.Wrap(true))
 			if o.NextTier != "" && next > 0 {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.NextTier).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true))

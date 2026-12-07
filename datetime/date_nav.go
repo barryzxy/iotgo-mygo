@@ -65,18 +65,18 @@ func DateNav(day *time.Time, o DateNavOptions) ui.Element {
 		kit.Log("DateNav", event)
 	}
 	return root.Children(func() {
-		if button.IconButton(o.Previous, "chevron-left", button.IconButtonOptions{}).Clicked() {
+		button.IconButton(o.Previous, "chevron-left", button.IconButtonOptions{}).OnClick(func() {
 			move(step(-1), "previous")
-		}
+		})
 		// TODO(mygo 1.0): .MinWidth(t.Space(52)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(s.MinWidth(t.Space(52)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 			kit.Slide(index, func() { ui.Text(title).Style(s.FontWeight(s.Bold), s.SingleLine(true)) })
 		})
-		if button.IconButton(o.Next, "chevron-right", button.IconButtonOptions{}).Clicked() {
+		button.IconButton(o.Next, "chevron-right", button.IconButtonOptions{}).OnClick(func() {
 			move(step(1), "next")
-		}
-		if button.Outline(o.Today).Disabled(sameDay(*day, now)).Clicked() {
+		})
+		button.Outline(o.Today).Disabled(sameDay(*day, now)).OnClick(func() {
 			move(onDay(now, *day), "today")
-		}
+		})
 	})
 }

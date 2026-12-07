@@ -3,6 +3,7 @@ package smithchart
 import (
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -29,14 +30,14 @@ func shownPalette(t *testing.T) Palette {
 // colour at all - a chart with a coloured grid on an invisible disk.
 func TestAPartialPaletteIsFilledFromTheDefault(t *testing.T) {
 	d := shownPalette(t)
-	got := Palette{Ring: ui.Hex("#ff0000"), Admittance: ui.Hex("#00ff00")}.filled(d)
-	if got.Ring != (ui.Color{R: 255, A: 255}) || got.Admittance != (ui.Color{G: 255, A: 255}) {
+	got := Palette{Ring: s.Hex("#ff0000"), Admittance: s.Hex("#00ff00")}.filled(d)
+	if got.Ring != (s.Color{R: 255, A: 255}) || got.Admittance != (s.Color{G: 255, A: 255}) {
 		t.Errorf("the two colours that were said came back as %v and %v", got.Ring, got.Admittance)
 	}
 	for _, w := range []struct {
 		what string
-		got  ui.Color
-		want ui.Color
+		got  s.Color
+		want s.Color
 	}{
 		{"the disk's face", got.Disk, d.Disk},
 		{"the edge", got.Edge, d.Edge},
@@ -83,7 +84,7 @@ func TestAPartialPaletteIsFilledFromTheDefault(t *testing.T) {
 // figures that name it.
 func TestAPartialPaletteStillDrawsAWholeChart(t *testing.T) {
 	var theme Palette
-	given := Palette{Ring: ui.Hex("#ff0000"), Admittance: ui.Hex("#00ff00")}
+	given := Palette{Ring: s.Hex("#ff0000"), Admittance: s.Hex("#00ff00")}
 	tt := ui.NewTester(func(c *ui.Context) {
 		theme = DefaultPalette(c.Theme())
 		Chart(c, Props{
@@ -189,8 +190,8 @@ func TestADrawnPaletteIsTheOneTheChartPaints(t *testing.T) {
 	if got := (Palette{}).Drawn(th); got != d {
 		t.Errorf("a palette that said nothing drew as %+v, want the theme's own %+v", got, d)
 	}
-	given := Palette{Ring: ui.Hex("#ff0000"), QualityStyle: StyleDotted}.Drawn(th)
-	if given.Ring != (ui.Color{R: 255, A: 255}) || given.QualityStyle != StyleDotted {
+	given := Palette{Ring: s.Hex("#ff0000"), QualityStyle: StyleDotted}.Drawn(th)
+	if given.Ring != (s.Color{R: 255, A: 255}) || given.QualityStyle != StyleDotted {
 		t.Errorf("what the caller said did not reach the drawn look: %+v", given)
 	}
 	if given.Disk != d.Disk || given.VSWRStyle != d.VSWRStyle {

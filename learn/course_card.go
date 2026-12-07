@@ -97,7 +97,8 @@ func CourseCard(k Course, o CourseCardOptions) ui.Element {
 						ui.Text(o.Complete).Style(s.FontSize(t.Rem(0.74)), s.FontWeight(s.Bold), s.NoShrink(true))
 					})
 				} else {
-					kit.Muted(fmt.Sprintf(o.Progress, percent(k.Done, k.Lessons))).FontSize(t.Rem(0.74)).Bold().Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(fmt.Sprintf(o.Progress, percent(k.Done, k.Lessons))).Style(s.FontSize(t.Rem(0.74)), s.FontWeight(s.Bold), s.NoShrink(true))
 				}
 			})
 		})

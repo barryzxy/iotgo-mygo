@@ -51,8 +51,13 @@ func Lightbox(label string, images []*ui.Bitmap, captions []string, at *int, ope
 	}
 	arrow := func(name, glyph string, off bool) bool {
 		b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(11), t.Space(11)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(off)
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		b.Background(b.AnimateColor("bg", ink.Alpha(0.12+0.12*unit(b.Hovered())), ui.Snappy)).TextColor(ink).
 			Children(func() { ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx) })
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		return b.Clicked()
 	}
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

@@ -66,9 +66,10 @@ func StatsBand(stats []Stat, o StatsBandOptions) ui.Element {
 					shown = s.Value * float64(k)
 				}
 				kit.Stagger(band, cell, i).Children(func() {
-					kit.Numeric(s.Prefix + decimal(shown, s.Decimals) + s.Suffix).FontSize(t.Rem(1.9)).Bold().TextColor(style.Palette.Accent).
-						FillWidth().MinWidth(0).TextAlign(style.Center).SingleLine()
-					kit.Muted(s.Label).FontSize(t.Rem(0.8)).FillWidth().TextAlign(style.Center).Wrap()
+					// TODO(mygo 1.0): .FontSize(t.Rem(1.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(s.Prefix+decimal(shown, s.Decimals)+s.Suffix).Style(style.FontSize(t.Rem(1.9)), style.FontWeight(style.Bold), style.TextColor(style.Palette.Accent), style.Width(style.Fill), style.MinWidth(0), style.TextAlign(style.Center), style.SingleLine(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(s.Label).Style(style.FontSize(t.Rem(0.8)), style.Width(style.Fill), style.TextAlign(style.Center), style.Wrap(true))
 				})
 			}
 		})

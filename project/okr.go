@@ -63,10 +63,13 @@ func OKR(objective string, results []KeyResult, o OKROptions) ui.Element {
 						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 							if o.Owner != "" {
-								display.Avatar(o.Owner, nil).Size(t.Space(5), t.Space(5)).FontSize(t.Rem(0.5))
-								kit.Muted(o.Owner).FontSize(t.Rem(0.72)).Shrink(0)
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								display.Avatar(o.Owner, nil).Size(t.Space(5), t.Space(5)).Style(s.FontSize(t.Rem(0.5)))
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(o.Owner).Style(s.FontSize(t.Rem(0.72)), s.NoShrink(true))
 							}
-							kit.Muted(o.Period).FontSize(t.Rem(0.72)).Grow(1).MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(o.Period).Style(s.FontSize(t.Rem(0.72)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 						})
 					}
 				})
@@ -87,12 +90,15 @@ func OKR(objective string, results []KeyResult, o OKROptions) ui.Element {
 				kit.Stagger(list, row, i).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-						kit.Muted(fmt.Sprintf(o.Label, i+1)).FontSize(t.Rem(0.65)).Bold().Shrink(0).Padding(t.Space(0.25), t.Space(1.5)).
-							Radius(999).Background(s.Palette.SurfaceHover)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Padding(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(fmt.Sprintf(o.Label, i+1)).Style(s.FontSize(t.Rem(0.65)), s.FontWeight(s.Bold), s.NoShrink(true), s.Padding(t.Space(0.25), t.Space(1.5)), s.Radius(999), s.Background(s.Palette.SurfaceHover))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(result.Title).Style(s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0))
 						value := strconv.FormatFloat(result.Current, 'f', -1, 64) + "/" + strconv.FormatFloat(result.Target, 'f', -1, 64)
-						kit.Numeric(value).FontSize(t.Rem(0.75)).Bold().Shrink(0).MaxWidth(t.Space(30)).SingleLine().TextColor(s.Palette.TextMuted)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(value).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(30)), s.SingleLine(true), s.TextColor(s.Palette.TextMuted))
 					})
 					progress(share, ink(share))
 				})

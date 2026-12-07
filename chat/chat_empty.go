@@ -31,7 +31,8 @@ func ChatEmpty(title, text, action string) (root, act ui.Element) {
 		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)))
 		if text != "" {
-			kit.Muted(text).FontSize(t.Rem(0.9))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(text).Style(s.FontSize(t.Rem(0.9)))
 		}
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		act = kit.Press(ui.ButtonBase().Label(action).Style(s.Padding(t.Space(1.5), t.Space(4)), s.Radius(999)))

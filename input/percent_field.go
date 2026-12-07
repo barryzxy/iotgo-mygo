@@ -67,7 +67,8 @@ func PercentField(label string, value *float64) ui.Element {
 					*text = formatted
 				}
 			}
-			kit.Muted("%").Padding(t.Space(2), t.Space(3), t.Space(2), t.Space(1))
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted("%").Style(s.Padding(t.Space(2), t.Space(3), t.Space(2), t.Space(1)))
 		})
 	})
 }

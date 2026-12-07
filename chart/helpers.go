@@ -158,7 +158,8 @@ func legend(names []string) {
 			ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 				// TODO(mygo 1.0): .Background(tone(t, i)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.Radius(999), s.Background(tone(t, i)))
-				kit.Muted(n).NoWrap().FontSize(t.Rem(0.8))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(n).Style(s.NoWrap(true), s.FontSize(t.Rem(0.8)))
 			})
 		}
 	})

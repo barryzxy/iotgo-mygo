@@ -40,12 +40,16 @@ func navList(component string, id uint64, list []NavItem, active *int, narrow fl
 			b.Tooltip(it.Label)
 		}
 		bg, fg := s.Palette.SurfaceHover.Alpha(0), s.Palette.TextMuted
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		switch {
 		case i == shown:
 			fg = s.Palette.Accent
 		case b.Hovered():
 			bg, fg = s.Palette.SurfaceHover, s.Palette.Text
 		}
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 		b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
 			stack(i == shown, func() ui.Element {
 				// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

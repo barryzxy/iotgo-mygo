@@ -24,7 +24,8 @@ func DescriptionList(items []KeyValuePair) ui.Element {
 				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetRow.Pad())).Children(func() {
-					kit.Muted(item.Key).Width(t.Rem(10))
+					// TODO(mygo 1.0): .Width(t.Rem(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(item.Key).Style(s.Width(t.Rem(10)))
 					ui.Text(item.Value).Style(s.Grow(1))
 				})
 			})

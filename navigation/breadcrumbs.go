@@ -55,6 +55,9 @@ func Breadcrumbs(label string, path []string, chosen *int, o BreadcrumbsOptions)
 			if n == 1 && i > 1 {
 				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				more := kit.Press(ui.ButtonBase().Label(o.More).Tooltip(o.More).Style(s.Padding(0, t.Space(1.5)), s.Radius(t.Radius)))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				more.Background(more.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(more.Hovered())), ui.Snappy)).Children(func() {
 					ui.Text("…")
 				})
@@ -74,13 +77,15 @@ func Breadcrumbs(label string, path []string, chosen *int, o BreadcrumbsOptions)
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			b := kit.Press(ui.ButtonBase().Label(path[i]).Style(s.Padding(0, t.Space(1)), s.Radius(t.Radius)))
 			fg := s.Palette.TextMuted
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			if b.Hovered() {
 				fg = s.Palette.Accent
 			}
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			b.TextColor(b.AnimateColor("fg", fg, ui.Snappy)).Children(func() { ui.Text(path[i]).Style(s.SingleLine(true)) })
-			if b.Clicked() {
+			b.OnClick(func() {
 				pick(i)
-			}
+			})
 		}
 	})
 	return root

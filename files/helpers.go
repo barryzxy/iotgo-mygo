@@ -145,7 +145,8 @@ func unique(component, label string, list []FileItem) {
 
 func sizeText(size int64) ui.Element {
 	c := ui.Current()
-	return typography.Bytes(size).FontSize(c.Theme().Rem(0.8)).TextColor(style.Palette.TextMuted)
+	// TODO(mygo 1.0): .FontSize(c.Theme().Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return typography.Bytes(size).Style(style.FontSize(c.Theme().Rem(0.8)), style.TextColor(style.Palette.TextMuted))
 }
 
 func progressBar(value float64, color style.Color) ui.Element {

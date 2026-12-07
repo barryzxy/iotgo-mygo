@@ -31,6 +31,10 @@ func FeedbackWidget(text *string, open *bool, o FeedbackWidgetOptions) (root, se
 	field := opening(root, *open)
 	root.Children(func() {
 		b := kit.Press(ui.ButtonBase().Label(o.Label).Tooltip(o.Label).Size(t.Space(12), t.Space(12)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Shadow(s.BoxShadow{X: 0, Y: 4, Blur: 12, Spread: 0, Color: kit.Shade(0.2)}))).Expanded(*open)
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentText, 0.12*unit(b.Hovered())), ui.Snappy)).TextColor(s.Palette.AccentText).
 			Children(func() {
 				glyph := "message-square"
@@ -39,10 +43,11 @@ func FeedbackWidget(text *string, open *bool, o FeedbackWidgetOptions) (root, se
 				}
 				ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 			})
-		if b.Clicked() {
+		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		b.OnClick(func() {
 			*open = !*open
 			root.SetChanged()
-		}
+		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if ui.PopoverBase(b, open, func(panel ui.Element) {
 			panel.Margin(0, 0, t.Space(2), 0).Width(t.Space(80)).Padding(theme.InsetCard.Pad()).Gap(t.Space(3)).Radius(t.Radius*1.5).

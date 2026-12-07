@@ -65,11 +65,13 @@ func PlanChoice(label string, plans []Plan, selected *string) ui.Element {
 					// TODO(mygo 1.0): .FontSize(t.Rem(1.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(p.Price).Style(s.FontSize(t.Rem(1.8)), s.FontWeight(s.Bold))
 					if p.Period != "" {
-						kit.Muted(p.Period).Padding(0, 0, t.Space(1), 0)
+						// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(p.Period).Style(s.Padding(0, 0, t.Space(1), 0))
 					}
 				})
 				if p.Note != "" {
-					kit.Muted(p.Note).FontSize(t.Rem(0.85))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(p.Note).Style(s.FontSize(t.Rem(0.85)))
 				}
 			})
 			changed = kit.Changed(b, sound.Select) || changed

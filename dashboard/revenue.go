@@ -59,11 +59,15 @@ func Revenue(points []Point, currency string, period *string, periods []string, 
 					on := i == at
 					// TODO(mygo 1.0): .Padding(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					b := kit.Press(ui.ButtonBase().Label(choice).Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Padding(t.Space(0.75), t.Space(1)), s.Radius(999)).Checked(on))
+					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(on || b.Hovered())), ui.Snappy))
 					b.Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(choice).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 					})
+					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					if b.Clicked() && !on {
 						*period = choice
 						root.SetChanged()
@@ -78,7 +82,8 @@ func Revenue(points []Point, currency string, period *string, periods []string, 
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Padding(theme.InsetCard.Pad())).Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-				typography.Money(total, currency).Bold().FontSize(t.Rem(1.6)).Grow(1).MinWidth(0).
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				typography.Money(total, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.6)), s.Grow(1), s.MinWidth(0)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 				if first > 0 {
 					change := 100 * ((last - first) / first)
@@ -91,8 +96,10 @@ func Revenue(points []Point, currency string, period *string, periods []string, 
 			// TODO(mygo 1.0): .Height(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			series("Revenue", points, s.Palette.Accent).Style(s.Height(t.Space(30)))
 			ui.Row().Style(s.Width(s.Fill)).Children(func() {
-				kit.Muted(points[0].Label).FontSize(t.Rem(0.7)).Grow(1).ContentTransition(ui.ContentTransition{})
-				kit.Muted(points[len(points)-1].Label).FontSize(t.Rem(0.7)).Shrink(0).ContentTransition(ui.ContentTransition{})
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(points[0].Label).Style(s.FontSize(t.Rem(0.7)), s.Grow(1)).ContentTransition(ui.ContentTransition{})
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(points[len(points)-1].Label).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
 			})
 		})
 	})

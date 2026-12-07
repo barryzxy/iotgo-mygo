@@ -477,7 +477,8 @@ func (s *seeder) slot(t reflect.Type, a at) (reflect.Value, bool) {
 			ui.Text(c, fmt.Sprintf("%s 第 %d 项", words[i%len(words)], i+1)).Style(style.SingleLine(true))
 			return nil
 		}
-		typography.Caption(c, "插槽内容").TextColor(c.Theme().TextMuted)
+		// TODO(mygo 1.0): .TextColor(c.Theme().TextMuted) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		typography.Caption(c, "插槽内容").Style(style.TextColor(c.Theme().TextMuted))
 		return nil
 	}), true
 }

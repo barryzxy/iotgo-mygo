@@ -48,7 +48,8 @@ func WhatsNew(title string, features []Feature, page *int, open *bool, o WhatsNe
 	// TODO(mygo 1.0): Dismissed() is gone: overlays close by their open signal
 	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	if dialog(open, t.Space(110), title, nil, func() {
-		kit.Muted(title).Bold().FontSize(t.Rem(0.8))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.8)))
 		kit.Slide(shown, func() {
 			f := features[shown]
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -89,10 +90,11 @@ func WhatsNew(title string, features []Feature, page *int, open *bool, o WhatsNe
 				})
 				return
 			}
-			if button.Solid(c.Key("done"), o.Done).Clicked() {
+			// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			button.Solid(c.Key("done"), o.Done).OnClick(func() {
 				*open = false
 				root.SetChanged()
-			}
+			})
 		})
 	}).Dismissed() {
 		root.SetChanged()

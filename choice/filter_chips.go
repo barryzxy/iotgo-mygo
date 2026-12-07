@@ -27,7 +27,7 @@ func FilterChips(label string, options []string, selected *[]string) ui.Element 
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2))).Children(func() {
 			ui.Text(label).Style(s.FontWeight(s.Bold))
-			kit.Numeric(strconv.Itoa(len(*selected))).TextColor(s.Palette.TextMuted)
+			kit.Numeric(strconv.Itoa(len(*selected))).Style(s.TextColor(s.Palette.TextMuted))
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Wrap(true), s.Gap(t.Space(2))).Label(label).FocusGroup(ui.Horizontal).Children(func() {

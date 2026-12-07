@@ -84,7 +84,8 @@ func Tour(label string, anchors []ui.Element, steps []TourStep, step *int, open 
 					Background), style.Shadow(style.BoxShadow{X: 0, Y: 8, Blur: 24, Spread: 0, Color: kit.Shade(0.2)}))
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(card, style.Transform{Y: t.Space(2)}, 0).Children(func() {
-					kit.Muted(fmt.Sprintf("%d / %d", shown+1, len(steps))).FontSize(t.Rem(0.8))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(fmt.Sprintf("%d / %d", shown+1, len(steps))).Style(style.FontSize(t.Rem(0.8)))
 					ui.Text(steps[shown].Title).Style(style.FontWeight(style.Bold))
 					kit.Muted(steps[shown].Text)
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

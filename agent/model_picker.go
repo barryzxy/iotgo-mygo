@@ -46,10 +46,13 @@ func ModelPicker(label string, models []Model, selected *int) ui.Element {
 			b := kit.Press(ui.ButtonBase().Label(m.Name).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(2), t.Space(2.5)), s.Radius(t.Radius)).Checked(on))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(b, s.Transform{Y: t.Space(1.5)}, time.Duration(i)*30*time.Millisecond)
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			bg := s.Palette.SurfaceHover.Alpha(unit(b.Hovered()))
 			if on {
 				bg = s.Palette.Accent.Alpha(0.1)
 			}
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
 				ink := s.Palette.TextMuted
 				if on {
@@ -69,7 +72,8 @@ func ModelPicker(label string, models []Model, selected *int) ui.Element {
 						}
 					})
 					if m.Description != "" {
-						kit.Muted(m.Description).FontSize(t.Rem(0.8)).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(m.Description).Style(s.FontSize(t.Rem(0.8)), s.SingleLine(true))
 					}
 				})
 				check := ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent))
@@ -77,6 +81,7 @@ func ModelPicker(label string, models []Model, selected *int) ui.Element {
 				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				check.Style(ui.LiveOpacity(check.AnimateTo("on", unit(on), ui.Snappy)))
 			})
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if b.Clicked() && !on {
 				*selected = i
 				root.SetChanged()

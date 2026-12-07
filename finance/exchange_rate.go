@@ -35,7 +35,9 @@ func ExchangeRate(pair string, rate, change float64, o ExchangeRateOptions) ui.E
 			ui.Text(code).Style(s.FontSize(t.Rem(0.6)), s.FontWeight(s.Bold), s.TextColor(palette(t, i)), s.NoShrink(true))
 		})
 	}
-	root := kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(3)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(3))).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -48,11 +50,13 @@ func ExchangeRate(pair string, rate, change float64, o ExchangeRateOptions) ui.E
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 				ui.Text(pair).Style(s.FontWeight(s.Bold), s.Width(s.Fill), s.SingleLine(true))
-				kit.Muted(fmt.Sprintf(o.Per, quote, fmt.Sprintf("%.4f", 1/rate), base)).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(fmt.Sprintf(o.Per, quote, fmt.Sprintf("%.4f", 1/rate), base)).Style(s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.SingleLine(true))
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.NoShrink(true), s.Align(s.End), s.Gap(t.Space(1))).Children(func() {
-				kit.Numeric(fmt.Sprintf("%.4f", rate)).Bold().FontSize(t.Rem(1.2)).Shrink(0).
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(fmt.Sprintf("%.4f", rate)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.2)), s.NoShrink(true)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 				changePill(change)
 			})

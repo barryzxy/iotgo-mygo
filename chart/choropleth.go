@@ -248,7 +248,9 @@ func legendScale(lo, hi float64, format string) {
 				{Color: t.Accent.Mix(t.Surface, 0.85), At: 0}, {Color: s.Palette.Accent, At: 1},
 			}}, 0)
 		})
-		kit.Muted(fmt.Sprintf(format, lo)).FontSize(t.Rem(0.7)).NoWrap()
-		kit.Muted(fmt.Sprintf(format, hi)).FontSize(t.Rem(0.7)).NoWrap()
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(fmt.Sprintf(format, lo)).Style(s.FontSize(t.Rem(0.7)), s.NoWrap(true))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(fmt.Sprintf(format, hi)).Style(s.FontSize(t.Rem(0.7)), s.NoWrap(true))
 	})
 }

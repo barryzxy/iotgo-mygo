@@ -93,7 +93,9 @@ func results(root, field ui.Element, query string, n int, label, group, glyph fu
 	}
 	if len(matches) == 0 {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
-		kit.Muted(c.Key("empty"), empty).Padding(t.Space(3)).Transition(kit.Enter)
+		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+		kit.Muted(c.Key("empty"), empty).Style(s.Padding(t.Space(3))).Transition(kit.Enter)
 		return
 	}
 	// TODO(mygo 1.0): .MaxHeight(t.Space(90)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -107,7 +109,9 @@ func results(root, field ui.Element, query string, n int, label, group, glyph fu
 			for k, i := range matches {
 				if g := group(i); g != last {
 					c.Key("group " + g)
-					kit.Muted(g).Bold().FontSize(t.Rem(0.75)).Padding(t.Space(2), t.Space(2), t.Space(1), t.Space(2))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(g).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.75)), s.Padding(t.Space(2), t.Space(2), t.Space(1), t.Space(2)))
 					last = g
 				}
 				c.Key(i)

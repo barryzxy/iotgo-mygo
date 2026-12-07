@@ -37,7 +37,8 @@ func Newsletter(email *string, sent *bool, o NewsletterOptions) (root, send ui.E
 				// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Title).Style(s.FontSize(t.Rem(1.05)), s.FontWeight(s.Bold), s.Width(s.Fill))
 				if o.Text != "" {
-					kit.Muted(o.Text).FontSize(t.Rem(0.8)).FillWidth().Wrap()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Text).Style(s.FontSize(t.Rem(0.8)), s.Width(s.Fill), s.Wrap(true))
 				}
 			})
 		})
@@ -75,7 +76,8 @@ func Newsletter(email *string, sent *bool, o NewsletterOptions) (root, send ui.E
 					ui.Text(o.Sent).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0))
 				})
 			} else if o.Note != "" {
-				kit.Muted(o.Note).FontSize(t.Rem(0.74)).FillWidth().Wrap()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Note).Style(s.FontSize(t.Rem(0.74)), s.Width(s.Fill), s.Wrap(true))
 			}
 		})
 	})

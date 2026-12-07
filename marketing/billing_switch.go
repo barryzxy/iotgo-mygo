@@ -52,8 +52,10 @@ func BillingSwitch(monthly, perYear float64, yearly *bool, o BillingSwitchOption
 					b.Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .TextColor(t.TextMuted.Mix(t.Text, unit(on || b.Hovered()))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						ui.Text(name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(t.TextMuted.Mix(t.Text, unit(on || b.Hovered()))), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 					})
+					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					if b.Clicked() && !on {
 						*yearly = i == 1
 						root.SetChanged()
@@ -75,16 +77,20 @@ func BillingSwitch(monthly, perYear float64, yearly *bool, o BillingSwitchOption
 		}
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.End)).Children(func() {
-			kit.Numeric(o.Currency + price(math.Round(amount*100)/100)).FontSize(t.Rem(2.2)).Bold().Shrink(0).
+			// TODO(mygo 1.0): .FontSize(t.Rem(2.2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(o.Currency+price(math.Round(amount*100)/100)).Style(s.FontSize(t.Rem(2.2)), s.FontWeight(s.Bold), s.NoShrink(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
-			kit.Muted(o.Per).FontSize(t.Rem(0.82)).Shrink(0).Padding(0, 0, t.Space(1.25), 0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Per).Style(s.FontSize(t.Rem(0.82)), s.NoShrink(true), s.Padding(0, 0, t.Space(1.25), 0))
 		})
 		note := ""
 		if *yearly {
 			note = fmt.Sprintf(o.Billed, o.Currency+price(perYear))
 		}
 		c.Key("note")
-		kit.Muted(note).FontSize(t.Rem(0.76)).FillWidth().TextAlign(s.Center).Wrap().ContentTransition(ui.ContentTransition{})
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(note).Style(s.FontSize(t.Rem(0.76)), s.Width(s.Fill), s.TextAlign(s.Center), s.Wrap(true)).ContentTransition(ui.ContentTransition{})
 	})
 	return root
 }

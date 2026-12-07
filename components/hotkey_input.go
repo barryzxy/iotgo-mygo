@@ -171,7 +171,9 @@ func HotkeyInput(value *string, p HotkeyInputOptions) ui.Element {
 						Label(w.Reset).Tooltip(w.Reset).
 						Style(s.Padding(2, 6), s.Radius(max(2, t.Radius-2)), s.FontSize(12), s.TextColor(s.Palette.
 							TextMuted), s.Cursor(s.CursorPointer)))
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					if btn.Hovered() {
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						btn.Background(s.Palette.Text.Alpha(0.07))
 					}
 					btn.Children(func() { ui.Icon(lucide.RotateCcw()).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
@@ -185,7 +187,9 @@ func HotkeyInput(value *string, p HotkeyInputOptions) ui.Element {
 						Label(w.Clear).Tooltip(w.Clear).
 						Style(s.Padding(2, 6), s.Radius(max(2, t.Radius-2)), s.FontSize(12), s.TextColor(s.Palette.
 							TextMuted), s.Cursor(s.CursorPointer)))
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					if btn.Hovered() {
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						btn.Background(s.Palette.Text.Alpha(0.07))
 					}
 					btn.Children(func() { ui.Icon(lucide.X()).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })

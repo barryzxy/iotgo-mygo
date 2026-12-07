@@ -40,10 +40,11 @@ func Storage(label string, parts []StoragePart, total int64, o StorageOptions) u
 	def(&o.Free, "Free")
 	t := c.Theme()
 	inks := []style.Color{style.Palette.Accent, style.Palette.Success, style.Palette.Warning, style.Palette.Danger, style.Palette.TextMuted}
-	root := kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
+	root := kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
 		kit.CardHead("hard-drive", label, func() {
-			kit.Numeric(strconv.Itoa(int(100*float64(used)/float64(total)+0.5)) + "%").FontSize(t.Rem(0.75)).Bold().TextColor(style.Palette.Accent)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(strconv.Itoa(int(100*float64(used)/float64(total)+0.5))+"%").Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.TextColor(style.Palette.Accent))
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -52,7 +53,8 @@ func Storage(label string, parts []StoragePart, total int64, o StorageOptions) u
 			ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.End)).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(1.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				sizeText(used).Style(style.FontSize(t.Rem(1.4)), style.FontWeight(style.Bold), style.TextColor(style.Palette.Text))
-				kit.Muted(o.Of).FontSize(t.Rem(0.85))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Of).Style(style.FontSize(t.Rem(0.85)))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				sizeText(total).Style(style.FontSize(t.Rem(0.85)))
 			})
@@ -86,8 +88,9 @@ func Storage(label string, parts []StoragePart, total int64, o StorageOptions) u
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(name).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 						sizeText(bytes)
-						kit.Numeric(strconv.Itoa(int(100*float64(bytes)/float64(total)+0.5)) + "%").FontSize(t.Rem(0.75)).
-							TextColor(style.Palette.TextMuted).Width(t.Space(10)).Shrink(0).TextAlign(style.End)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Width(t.Space(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(strconv.Itoa(int(100*float64(bytes)/float64(total)+0.5))+"%").Style(style.FontSize(t.Rem(0.75)), style.TextColor(style.Palette.TextMuted), style.Width(t.Space(10)), style.NoShrink(true), style.TextAlign(style.End))
 					})
 				}
 				for i, part := range parts {

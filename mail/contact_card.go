@@ -32,7 +32,8 @@ func ContactCard(person Contact, action *string, o ContactCardOptions) ui.Elemen
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(person.Name).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.Padding(t.Space(1), 0, 0, 0))
 			if person.Role != "" {
-				kit.Muted(person.Role).FontSize(t.Rem(0.78))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(person.Role).Style(s.FontSize(t.Rem(0.78)))
 			}
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -62,7 +63,8 @@ func ContactCard(person Contact, action *string, o ContactCardOptions) ui.Elemen
 					glyph(f.mark, 14).Style(s.TextColor(s.Palette.TextMuted))
 					// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.25))).Children(func() {
-						kit.Muted(f.name).FontSize(t.Rem(0.68))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(f.name).Style(s.FontSize(t.Rem(0.68)))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(f.value).Style(s.FontSize(t.Rem(0.82)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 					})

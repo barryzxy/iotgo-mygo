@@ -37,7 +37,10 @@ func TabBarBadges(label string, names []string, counts []int, active *int) ui.El
 			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			badge.Background(badge.AnimateColor("bg", bg, ui.Snappy)).TextColor(badge.AnimateColor("fg", fg, ui.Snappy)).
-				Children(func() { motion.RollingDigits(int64(counts[i])).FontSize(t.Rem(0.75)) })
+				Children(func() {
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					motion.RollingDigits(int64(counts[i])).Style(s.FontSize(t.Rem(0.75)))
+				})
 		},
 	})
 	if picked {

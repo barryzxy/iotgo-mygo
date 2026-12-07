@@ -18,6 +18,7 @@ func ConditionalField(label string, on *bool, content func()) ui.Element {
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)))
 	spring := ui.Bouncy
 	return root.Children(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if choice.Switch(label, on).Changed() {
 			root.SetChanged()
 			kit.Log("ConditionalField", "toggled", "on", *on)

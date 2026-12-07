@@ -48,7 +48,8 @@ func Instructor(k Teacher, followed *bool, o InstructorOptions) ui.Element {
 				// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(k.Name).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				if k.Role != "" {
-					kit.Muted(k.Role).FontSize(t.Rem(0.76)).FillWidth().MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(k.Role).Style(s.FontSize(t.Rem(0.76)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				}
 				rating(k.Rating, t.Space(3.5))
 			})
@@ -70,8 +71,10 @@ func Instructor(k Teacher, followed *bool, o InstructorOptions) ui.Element {
 				col := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(0.5)), s.Align(s.Center), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
 					SurfaceHover.Alpha(0.6)))
 				kit.Stagger(stats, col, i).Children(func() {
-					kit.Numeric(cell[0]).FontSize(t.Rem(0.95)).Bold().FillWidth().MinWidth(0).TextAlign(s.Center).SingleLine()
-					kit.Muted(cell[1]).FontSize(t.Rem(0.66)).FillWidth().MinWidth(0).TextAlign(s.Center).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(cell[0]).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.66)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(cell[1]).Style(s.FontSize(t.Rem(0.66)), s.Width(s.Fill), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 				})
 			}
 		})
@@ -83,7 +86,11 @@ func Instructor(k Teacher, followed *bool, o InstructorOptions) ui.Element {
 		c.Key("follow")
 		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		b := kit.Press(ui.ButtonBase().Label(word).Style(s.Width(s.Fill), s.Padding(t.Space(2.5), 0), s.Radius(999)).Checked(*followed))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.SurfaceHover, unit(*followed)), ui.Snappy))
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		b.TextColor(b.AnimateColor("ink", t.AccentText.Mix(t.Text, unit(*followed)), ui.Snappy))
 		b.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -95,12 +102,13 @@ func Instructor(k Teacher, followed *bool, o InstructorOptions) ui.Element {
 				ui.Text(word).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
-		if b.Clicked() {
+		// TODO(mygo 1.0): this handler changes *followed, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		b.OnClick(func() {
 			*followed = !*followed
 			root.SetChanged()
 			sound.Play(sound.Toggle)
 			kit.Log("Instructor", "followed", "on", *followed)
-		}
+		})
 	})
 	return root
 }

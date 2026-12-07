@@ -8,10 +8,11 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
-func rgba(c ui.Color) color.RGBA { return color.RGBA{c.R, c.G, c.B, 255} }
+func rgba(c s.Color) color.RGBA { return color.RGBA{c.R, c.G, c.B, 255} }
 
 func padded(view func(c *ui.Context)) func(c *ui.Context) {
 	return func(c *ui.Context) { ui.Column(c).Padding(10).Children(func() { view(c) }) }
@@ -19,7 +20,7 @@ func padded(view func(c *ui.Context)) func(c *ui.Context) {
 
 func TestSeekBar(t *testing.T) {
 	pos := 30 * time.Second
-	var acc ui.Color
+	var acc s.Color
 	tt := ui.NewTester(padded(func(c *ui.Context) {
 		acc = c.Theme().Accent
 		SeekBar(c, "Seek", &pos, time.Minute, 2*time.Minute, SeekBarOptions{})
@@ -124,7 +125,7 @@ func TestAudioPlayerOutsidePause(t *testing.T) {
 }
 
 func TestWaveform(t *testing.T) {
-	var acc ui.Color
+	var acc s.Color
 	levels := []float64{1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
 	tt := ui.NewTester(padded(func(c *ui.Context) {
 		acc = c.Theme().Accent
@@ -267,7 +268,7 @@ func TestNowPlaying(t *testing.T) {
 func TestMiniBar(t *testing.T) {
 	track := Track{Title: "Blue Hour", Artist: "Kai", Length: 4 * time.Minute}
 	playing, changed := false, 0
-	var acc ui.Color
+	var acc s.Color
 	tt := ui.NewTester(padded(func(c *ui.Context) {
 		acc = c.Theme().Accent
 		if MiniBar(c, track, &playing, 2*time.Minute, MiniBarOptions{}).Changed() {

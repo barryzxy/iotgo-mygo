@@ -108,11 +108,21 @@ func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 			}
 			// A tool is a round button so it takes focus and clicks.
 			tool := kit.Press(ui.ButtonBase().Key(i).Label(items[i].Label).Tooltip(items[i].Label))
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			hover := unit(tool.Hovered())
 			if !still {
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				hover = tool.Spring("crychic.radial.hover", unit(tool.Hovered()), ui.SpringOptions{Duration: 160 * time.Millisecond, Bounce: 0.3})
 			}
 			s := clampf(k, 0, 1.2) * (1 + 0.08*hover)
+			// TODO(mygo 1.0): .Shadow is an attribute now: put s.Shadow(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+			// TODO(mygo 1.0): .Center is an attribute now: put s.Center(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .Top is an attribute now: put s.Top(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .Left is an attribute now: put s.Left(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .Absolute is an attribute now: put s.Absolute(…) in the element's Style, given a signal or a function of the state
 			tool.Absolute().Left(x-radialMenuTool/2).Top(y-radialMenuTool/2).Size(radialMenuTool, radialMenuTool).
 				Radius(radialMenuTool/2).Background(bg).Center().Scale(s, s).Style(ui.LiveOpacity(clampf(k*1.4, 0, 1))).
 				Shadow(0, 4, 12, 0, kit.Shade(0.06))
@@ -142,6 +152,7 @@ func RadialMenu(items []NavItem, o RadialMenuOptions) ui.Element {
 		turn, press := unit(st.open), float32(0)
 		if !still {
 			turn = btn.Spring("crychic.radial.turn", unit(st.open), ui.SpringOptions{Duration: 380 * time.Millisecond, Bounce: 0.25})
+			// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
 			press = btn.Spring("crychic.radial.press", unit(btn.Pressed()), ui.SpringOptions{Duration: 140 * time.Millisecond})
 		}
 		btn.Scale(1-0.06*press, 1-0.06*press).Children(func() {

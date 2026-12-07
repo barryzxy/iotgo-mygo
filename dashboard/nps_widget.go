@@ -48,7 +48,8 @@ func NPSWidget(promoters, passives, detractors int, o NPSWidgetOptions) ui.Eleme
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetCard.Pad())).Children(func() {
-			kit.Numeric(fmt.Sprintf(o.Score, score)).Bold().FontSize(t.Rem(1.8)).TextColor(ink).Shrink(0).
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf(o.Score, score)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.8)), s.TextColor(ink), s.NoShrink(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 			// TODO(mygo 1.0): .Height(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			scale := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(4)))
@@ -81,8 +82,11 @@ func NPSWidget(promoters, passives, detractors int, o NPSWidgetOptions) ui.Eleme
 							ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.NoShrink(true), s.Radius(999), s.Background(g.ink))
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(g.name).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-							kit.Numeric(number(g.count)).FontSize(t.Rem(0.8)).TextColor(s.Palette.TextMuted).Shrink(0)
-							kit.Numeric(fmt.Sprintf("%.0f%%", 100*share)).Bold().FontSize(t.Rem(0.85)).Width(t.Space(10)).TextAlign(s.End).Shrink(0)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Numeric(number(g.count)).Style(s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .Width(t.Space(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Numeric(fmt.Sprintf("%.0f%%", 100*share)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.Width(t.Space(10)), s.TextAlign(s.End), s.NoShrink(true))
 						})
 						progress(share, g.ink)
 					})

@@ -27,7 +27,8 @@ func Variables(label string, vars []Variable) ui.Element {
 	}
 	checkVariables(label, vars)
 	t := c.Theme()
-	root := kit.Card().FillWidth().Padding(t.Space(1), t.Space(1), t.Space(2), t.Space(1)).Role(ui.RoleTree).Label(label)
+	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Card().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(1), t.Space(2), t.Space(1))).Role(ui.RoleTree).Label(label)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -35,7 +36,8 @@ func Variables(label string, vars []Variable) ui.Element {
 			ui.Icon(icon.Must("braces")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(s.TextColor(s.Palette.TextMuted))
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(label).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-			kit.Numeric(fmt.Sprint(len(vars))).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprint(len(vars))).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted))
 		})
 		variableRows(root, vars, 0)
 	})
@@ -116,11 +118,13 @@ func variableText(v Variable) {
 	// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .TextColor(t.Accent.Mix(t.Text, 0.35)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(v.Name).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.TextColor(t.Accent.Mix(t.Text, 0.35)), s.NoShrink(true))
-	kit.Muted("=").Font("monospace").FontSize(t.Rem(0.8)).Shrink(0)
+	// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	kit.Muted("=").Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 	// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	// TODO(mygo 1.0): .TextColor(valueInk(t, v.Value)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Text(v.Value).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.TextColor(valueInk(t, v.Value)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 	if v.Type != "" {
-		kit.Muted(v.Type).Font("monospace").FontSize(t.Rem(0.7)).Shrink(0)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(v.Type).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 	}
 }

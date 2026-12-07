@@ -41,7 +41,7 @@ func UnixTime(label string, epoch *int64, o UnixTimeOptions) (root, now ui.Eleme
 		o.FormatSince = sinceText
 	}
 	t := c.Theme()
-	root = kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
+	root = kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	last := ui.Local(root, "last", func() int64 { return *epoch })
 	epochText := ui.Local(root, "epochText", func() string { return strconv.FormatInt(*epoch, 10) })
@@ -116,7 +116,8 @@ func UnixTime(label string, epoch *int64, o UnixTimeOptions) (root, now ui.Eleme
 				ui.Icon(icon.Must("calendar")).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx).Style(style.NoShrink(true), style.TextColor(style.Palette.Accent))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.FormatLong(at)).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0), style.SingleLine(true)).ContentTransition(ui.ContentTransition{})
-				kit.Muted(o.FormatSince(c.Now(), at)).FontSize(t.Rem(0.8)).Shrink(0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.FormatSince(c.Now(), at)).Style(style.FontSize(t.Rem(0.8)), style.NoShrink(true))
 			})
 		})
 	})

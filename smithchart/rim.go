@@ -164,7 +164,7 @@ func (ch *chart) paintRim(p *ui.Painter, pal Palette, d disk) {
 		// Turned with the rim, as a printed chart carries its scale: the figure
 		// reads along the tangent, with its top facing out of the disk, and takes
 		// a half turn back under the centre rather than read upside down.
-		p.Transform(ui.Rotation(rimTurn(f.angle, d.rot)), f.x, f.y, func() {
+		p.Transform(ui.Rotation(rimTurn(f.angle, d.rot)).Around(f.x, f.y), func() {
 			f.fig.put(p, f.x, f.y-f.h/2, alignCentre, pal.Small)
 		})
 	}

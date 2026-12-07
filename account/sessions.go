@@ -78,10 +78,12 @@ func Sessions(sessions *[]Session, o SessionsOptions) ui.Element {
 						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
 							if s.Location != "" {
-								kit.Muted(s.Location).FontSize(t.Rem(0.75)).MinWidth(0).SingleLine()
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(s.Location).Style(style.FontSize(t.Rem(0.75)), style.MinWidth(0), style.SingleLine(true))
 								dot()
 							}
-							kit.Muted(s.Last).FontSize(t.Rem(0.75)).MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(s.Last).Style(style.FontSize(t.Rem(0.75)), style.MinWidth(0), style.SingleLine(true))
 						})
 					})
 					if s.Current {

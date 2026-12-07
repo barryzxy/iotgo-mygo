@@ -72,9 +72,11 @@ func PendingInvites(invites *[]Invite, o PendingInvitesOptions) ui.Element {
 						ui.Text(inv.Email).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-							kit.Muted(inv.Role).FontSize(t.Rem(0.75)).MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(inv.Role).Style(s.FontSize(t.Rem(0.75)), s.MinWidth(0), s.SingleLine(true))
 							dot()
-							kit.Muted(inv.Sent).FontSize(t.Rem(0.75)).MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(inv.Sent).Style(s.FontSize(t.Rem(0.75)), s.MinWidth(0), s.SingleLine(true))
 						})
 					})
 					done := inv.Resent
@@ -92,12 +94,17 @@ func PendingInvites(invites *[]Invite, o PendingInvitesOptions) ui.Element {
 					}
 					cut := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Label, o.Revoke, inv.Email)).Size(t.Space(8), t.Space(8)).
 						Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					cut.Background(cut.AnimateColor("bg", s.Palette.Danger.Alpha(0).Mix(s.Palette.Danger.Alpha(0.12), unit(cut.Hovered())), ui.Snappy))
+					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					cut.TextColor(cut.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(cut.Hovered())), ui.Snappy))
 					cut.Children(func() { glyph("x", 16) })
-					if cut.Clicked() {
+					// TODO(mygo 1.0): this handler changes revoke, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					cut.OnClick(func() {
 						revoke = i
-					}
+					})
 				})
 			}
 		})

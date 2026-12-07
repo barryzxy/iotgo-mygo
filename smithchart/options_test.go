@@ -5,6 +5,7 @@ import (
 	"os"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -256,7 +257,7 @@ func TestZoomedChartKeepsItsPaintInsideItsBox(t *testing.T) {
 	} {
 		for _, what := range []struct {
 			say string
-			c   ui.Color
+			c   s.Color
 		}{
 			{"the disk's face", pal.Disk},
 			{"a ring", pal.Ring},

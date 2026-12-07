@@ -64,7 +64,9 @@ func TickerTape(items []TickerItem, currency string) ui.Element {
 						money(item.Price, currency).Style(s.FontSize(t.Rem(0.85)), s.TextColor(text.Alpha(0.8)), s.NoShrink(true))
 						// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Icon(icon.Must(glyph)).Size(12, 12).Style(s.TextColor(ink))
-						kit.Numeric(fmt.Sprintf("%+.2f%%", item.Change)).FontSize(t.Rem(0.8)).Bold().TextColor(ink).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(fmt.Sprintf("%+.2f%%", item.Change)).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true))
 					})
 				}
 			}

@@ -40,7 +40,8 @@ func Stopwatch(o StopwatchOptions) ui.Element {
 		c.AnimationFrame()
 	}
 	return root.Children(func() {
-		kit.Numeric(stopwatch(elapsed)).FontSize(t.Rem(2.25)).FontWeight(600)
+		// TODO(mygo 1.0): .FontSize(t.Rem(2.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Numeric(stopwatch(elapsed)).Style(s.FontSize(t.Rem(2.25)), s.FontWeight(600))
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2))).Children(func() {
 			toggle := o.Start
@@ -82,7 +83,7 @@ func Stopwatch(o StopwatchOptions) ui.Element {
 			// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 			ui.Row().Key(i).Style(s.Width(s.Fill)).Transition(ui.ElementTransition{Enter: &ui.Motion{Y: -t.Space(2)}}).Children(func() {
-				kit.Muted(fmt.Sprintf(o.Lap, i+1)).Grow(1)
+				kit.Muted(fmt.Sprintf(o.Lap, i+1)).Style(s.Grow(1))
 				ui.Text(stopwatch(split))
 			})
 		}

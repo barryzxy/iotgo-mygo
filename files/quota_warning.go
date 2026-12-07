@@ -59,11 +59,14 @@ func QuotaWarning(used, total int64, upgraded *bool, o QuotaWarningOptions) (roo
 				ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					sizeText(used).Style(s.FontSize(t.Rem(0.8)))
-					kit.Muted(o.Of).FontSize(t.Rem(0.8))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Of).Style(s.FontSize(t.Rem(0.8)))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					sizeText(total).Style(s.FontSize(t.Rem(0.8)))
-					kit.Muted("·").FontSize(t.Rem(0.8))
-					kit.Muted(fmt.Sprintf(o.Format, 100*float64(used)/float64(total))).FontSize(t.Rem(0.8)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted("·").Style(s.FontSize(t.Rem(0.8)))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(fmt.Sprintf(o.Format, 100*float64(used)/float64(total))).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 				})
 			})
 			// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -71,6 +74,7 @@ func QuotaWarning(used, total int64, upgraded *bool, o QuotaWarningOptions) (roo
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key("upgrade")
 				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				upgrade = kit.Press(ui.ButtonBase().Label(o.Upgrade).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius))).Transition(kit.Pop)
 				upgrade.Background(upgrade.AnimateColor("bg", t.Warning.Mix(t.Text, 0.15*unit(upgrade.Hovered())), ui.Snappy)).TextColor(s.Palette.Background).
 					Children(func() { ui.Text(o.Upgrade).Style(s.FontWeight(s.Bold), s.NoShrink(true)) })

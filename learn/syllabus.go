@@ -75,6 +75,8 @@ func Syllabus(weeks []Week, open *int, o SyllabusOptions) ui.Element {
 					// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					b := kit.Press(ui.ButtonBase().Label(w.Title).Style(s.Width(s.Fill), s.Padding(t.Space(2.5)), s.Radius(t.Radius), s.Align(s.Stretch)).
 						Expanded(on))
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					b.Background(b.AnimateColor("bg", s.Palette.Background.Alpha(0).Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
 					b.Children(func() {
 						// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -92,7 +94,8 @@ func Syllabus(weeks []Week, open *int, o SyllabusOptions) ui.Element {
 							})
 							// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-								kit.Muted(fmt.Sprintf(o.Week, i+1)).FontSize(t.Rem(0.66)).Bold().FillWidth().MinWidth(0).SingleLine()
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.66)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(fmt.Sprintf(o.Week, i+1)).Style(s.FontSize(t.Rem(0.66)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(w.Title).Style(s.FontSize(t.Rem(0.86)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 							})
@@ -103,7 +106,8 @@ func Syllabus(weeks []Week, open *int, o SyllabusOptions) ui.Element {
 							if len(w.Topics) == 1 {
 								count = o.Topic
 							}
-							kit.Muted(count).FontSize(t.Rem(0.7)).Shrink(0)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(count).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 							c.Key("chevron")
 							chev := glyph("chevron-down", 16).Style(s.TextColor(s.Palette.TextMuted))
 							// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
@@ -111,7 +115,8 @@ func Syllabus(weeks []Week, open *int, o SyllabusOptions) ui.Element {
 							chev.Rotate(chev.AnimateTo("turn", 180*unit(on), ui.Snappy))
 						})
 					})
-					if b.Clicked() {
+					// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					b.OnClick(func() {
 						cue := sound.Open
 						*open = i
 						if on {
@@ -120,7 +125,7 @@ func Syllabus(weeks []Week, open *int, o SyllabusOptions) ui.Element {
 						root.SetChanged()
 						sound.Play(cue)
 						kit.Log("Syllabus", "toggled", "week", i, "open", !on)
-					}
+					})
 					layout.Collapse(on, func() {
 						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

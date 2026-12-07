@@ -74,8 +74,10 @@ func AirQuality(aqi int, o AirQualityOptions) ui.Element {
 			}))
 			dial.Children(func() {
 				ui.Column().Style(style.Align(style.Center)).Children(func() {
-					kit.Numeric(fmt.Sprint(aqi)).FontSize(t.Rem(1.5)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
-					kit.Muted(o.Index).FontSize(t.Rem(0.66)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprint(aqi)).Style(style.FontSize(t.Rem(1.5)), style.FontWeight(style.Bold), style.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.66)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Index).Style(style.FontSize(t.Rem(0.66)), style.NoShrink(true))
 				})
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -102,12 +104,15 @@ func AirQuality(aqi int, o AirQualityOptions) ui.Element {
 						// TODO(mygo 1.0): .Background(style.Palette.SurfaceHover.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						cell := ui.Column().Style(style.MinWidth(0), style.Gap(t.Space(0.25)), style.Padding(t.Space(1.5), t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.SurfaceHover.Alpha(0.6)))
 						kit.Stagger(grid, cell, i).Children(func() {
-							kit.Muted(p.Name).FontSize(t.Rem(0.66)).FillWidth().MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.66)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(p.Name).Style(style.FontSize(t.Rem(0.66)), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
 							// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Align(style.End)).Children(func() {
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(p.Value).Style(style.FontSize(t.Rem(0.82)), style.FontWeight(style.Bold), style.MinWidth(0), style.SingleLine(true))
-								kit.Muted(p.Unit).FontSize(t.Rem(0.6)).Shrink(0).MaxWidth(t.Space(12)).SingleLine()
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								// TODO(mygo 1.0): .MaxWidth(t.Space(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(p.Unit).Style(style.FontSize(t.Rem(0.6)), style.NoShrink(true), style.MaxWidth(t.Space(12)), style.SingleLine(true))
 							})
 						})
 					}

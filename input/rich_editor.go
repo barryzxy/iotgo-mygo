@@ -40,7 +40,8 @@ func RichEditor(doc *richtext.Document) ui.Element {
 					bg = s.Palette.Accent.Alpha(0.14)
 				}
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-				kit.Press(button).Background(button.AnimateColor("bg", bg, ui.Snappy)).Children(func() {
+				// TODO(mygo 1.0): .Background(button.AnimateColor("bg", bg, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Press(button).Style(s.Background(button.AnimateColor("bg", bg, ui.Snappy))).Children(func() {
 					ui.Icon(icon.Must(action.icon)).Size(theme.IconSizePx, theme.IconSizePx)
 				})
 				if kit.Clicked(button, sound.Toggle) {

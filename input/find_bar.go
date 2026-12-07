@@ -114,7 +114,8 @@ func FindBar(open *bool, query *string, matches int, current *int, o FindBarOpti
 			count = opt.NoMatches
 		}
 		if count != "" {
-			kit.Muted(count).FontSize(t.Rem(0.85)).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(count).Style(s.FontSize(t.Rem(0.85)), s.NoShrink(true))
 		}
 		if prev := findStepper(opt.Prev, "chevron-up", matches == 0); kit.Clicked(prev, sound.Tap) {
 			step(-1)

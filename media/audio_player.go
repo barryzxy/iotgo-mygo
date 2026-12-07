@@ -7,6 +7,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/button"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -22,7 +23,8 @@ type AudioPlayerOptions struct {
 }
 
 // AudioPlayer plays a synthesized clip with play, seek and time.
-func AudioPlayer(c *ui.Context, label string, clip Clip, pos *time.Duration, playing *bool, o AudioPlayerOptions) ui.Element {
+func AudioPlayer(label string, clip Clip, pos *time.Duration, playing *bool, o AudioPlayerOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(clip.Notes) == 0 || clip.Beat <= 0 || playing == nil {
 		panic(fmt.Sprintf("media: AudioPlayer %q needs a label, notes, a beat and state", label))
 	}
@@ -38,9 +40,12 @@ func AudioPlayer(c *ui.Context, label string, clip Clip, pos *time.Duration, pla
 	def(&o.Play, "Play")
 	def(&o.Seek, "Position")
 	t := c.Theme()
-	root := ui.Row(c).FillWidth().Gap(t.Space(3)).AlignItems(ui.Center).Padding(t.Space(3)).Radius(t.Radius).
-		Border(1, t.Border).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center), s.Padding(t.Space(3)), s.Radius(t.Radius), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border)).Label(label)
 	now := c.Now()
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	beat := ui.Local(root, "beat", func() int { return -1 })
 	sing := func() {
 		if i := min(int(*pos/clip.Beat), len(clip.Notes)-1); i != *beat {
@@ -57,16 +62,20 @@ func AudioPlayer(c *ui.Context, label string, clip Clip, pos *time.Duration, pla
 		}
 	}
 	track()
-	return kit.Arrive(root, ui.Pose{Fade: 1}, 0).Children(func() {
-		if button.PlayButton(c, playing, button.PlayButtonOptions{Label: o.Play}).Changed() {
+	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+	return kit.Arrive(root, s.Transform{}, 0).Children(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).Changed() {
 			root.SetChanged()
 			track()
 		}
 		if *playing {
 			sing()
+			// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
 			c.AnimationFrame()
 		}
-		if SeekBar(c, o.Seek, pos, total, total, SeekBarOptions{Step: clip.Beat}).Grow(1).Changed() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if SeekBar(o.Seek, pos, total, total, SeekBarOptions{Step: clip.Beat}).Style(s.Grow(1)).Changed() {
 			root.SetChanged()
 			*beat = -1
 			if *playing {

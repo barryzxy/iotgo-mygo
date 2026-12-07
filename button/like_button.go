@@ -62,7 +62,9 @@ func LikeButton(liked *bool, count *int, o LikeButtonOptions) ui.Element {
 			heart.Scale(scale, scale)
 		}
 		heart.ContentTransition(ui.ContentTransition{})
-		kit.Numeric(strconv.Itoa(*count)).Padding(t.Space(0.5), t.Space(1)).Radius(999).Background(s.Palette.Accent.Alpha(0.12))
+		// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Numeric(strconv.Itoa(*count)).Style(s.Padding(t.Space(0.5), t.Space(1)), s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.12)))
 	})
 	return root
 }

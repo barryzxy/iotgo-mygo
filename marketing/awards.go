@@ -54,7 +54,8 @@ func Awards(awards []Award, o AwardsOptions) ui.Element {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(a.Title).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Width(s.Fill), s.TextAlign(s.Center))
 					if a.Org != "" {
-						kit.Muted(a.Org).FontSize(t.Rem(0.7)).FillWidth().TextAlign(s.Center).Wrap()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(a.Org).Style(s.FontSize(t.Rem(0.7)), s.Width(s.Fill), s.TextAlign(s.Center), s.Wrap(true))
 					}
 					if a.Year != "" {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

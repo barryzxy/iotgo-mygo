@@ -86,12 +86,12 @@ func TreeTable(label string, cols []Column, rows []TreeRow, open *ui.Selection[s
 					on := open.Has(s.path)
 					b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Expand, s.row.Cells[0])).Size(t.Space(6), t.Space(6)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius))).Expanded(on)
 					b.Children(func() { chevron(on) })
-					if b.Clicked() {
+					b.OnClick(func() {
 						toggle(open, s.path)
 						root.SetChanged()
 						sound.Play(sound.Toggle)
 						kit.Log("TreeTable", "toggled", "depth", s.depth, "open", !on)
-					}
+					})
 				}
 				ui.Text(s.row.Cells[0]).Style(style.SingleLine(true))
 			})

@@ -78,7 +78,8 @@ func CookieBanner(consent *Consent, o CookieBannerOptions) ui.Element {
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			tile("cookie", s.Palette.Accent, t.Space(10))
-			kit.Muted(o.Text).FontSize(t.Rem(0.82)).Grow(1).MinWidth(0).Wrap()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Text).Style(s.FontSize(t.Rem(0.82)), s.Grow(1), s.MinWidth(0), s.Wrap(true))
 		})
 		c.Key("settings")
 		layout.Collapse(*open, func() {
@@ -98,7 +99,8 @@ func CookieBanner(consent *Consent, o CookieBannerOptions) ui.Element {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(name).Style(s.FontSize(t.Rem(0.84)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 						if i == 0 {
-							kit.Muted(o.Always).FontSize(t.Rem(0.72)).Shrink(0)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(o.Always).Style(s.FontSize(t.Rem(0.72)), s.NoShrink(true))
 						}
 						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						track(on, b.Hovered())

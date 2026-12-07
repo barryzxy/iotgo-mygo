@@ -54,7 +54,8 @@ func Blinds(name string, open *float64, o BlindsOptions) ui.Element {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.92)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(name).Style(s.FontSize(t.Rem(0.92)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				if o.Room != "" {
-					kit.Muted(o.Room).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Room).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				}
 				state := fmt.Sprintf(o.Level, pct)
 				switch pct {
@@ -63,7 +64,9 @@ func Blinds(name string, open *float64, o BlindsOptions) ui.Element {
 				case 100:
 					state = o.Open
 				}
-				kit.Numeric(state).FontSize(t.Rem(1)).Bold().Shrink(0).Padding(t.Space(1.5), 0, 0, 0).
+				// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(state).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.NoShrink(true), s.Padding(t.Space(1.5), 0, 0, 0)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 		})

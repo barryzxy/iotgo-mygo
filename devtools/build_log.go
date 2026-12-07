@@ -56,7 +56,8 @@ func BuildLog(steps []BuildStep, o BuildLogOptions) ui.Element {
 	open := ui.Local(root, "open", func() map[string]bool { return map[string]bool{} })
 	root.Children(func() {
 		kit.CardHead("hammer", o.Title, func() {
-			kit.Muted(took(total)).Font("monospace").FontSize(t.Rem(0.7)).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(took(total)).Style(style.Font("monospace"), style.FontSize(t.Rem(0.7)), style.NoShrink(true))
 			switch {
 			case failed:
 				kit.Chip(o.Failed, style.Palette.Danger)
@@ -95,7 +96,8 @@ func BuildLog(steps []BuildStep, o BuildLogOptions) ui.Element {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(s.Name).Style(style.FontSize(t.Rem(0.8)), style.FontWeight(style.Bold), style.TextColor(ink), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 							if s.State != StepPending {
-								kit.Numeric(took(s.Duration)).Font("monospace").FontSize(t.Rem(0.7)).TextColor(style.Palette.TextMuted).Shrink(0)
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Numeric(took(s.Duration)).Style(style.Font("monospace"), style.FontSize(t.Rem(0.7)), style.TextColor(style.Palette.TextMuted), style.NoShrink(true))
 							}
 						})
 					}
@@ -106,14 +108,18 @@ func BuildLog(steps []BuildStep, o BuildLogOptions) ui.Element {
 					}
 					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					b := kit.Press(ui.ButtonBase().Label(s.Name).Style(style.Width(style.Fill), style.Padding(t.Space(2)), style.Radius(t.Radius)).Expanded(shown))
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
 					b.Children(head)
-					if b.Clicked() {
+					// TODO(mygo 1.0): this handler changes (*open)[s.Name], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					b.OnClick(func() {
 						(*open)[s.Name] = !shown
 						root.SetChanged()
 						sound.Play(sound.Toggle)
 						kit.Log("BuildLog", "toggled", "index", i, "open", !shown)
-					}
+					})
 					layout.Collapse(shown, func() { buildLines(s.Lines) })
 				})
 			}
@@ -135,7 +141,9 @@ func buildLines(lines []string) {
 			for i, l := range lines {
 				// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2.5))).Children(func() {
-					kit.Muted(strconv.Itoa(i + 1)).Font("monospace").FontSize(t.Rem(0.68)).Width(t.Space(6)).Shrink(0).TextAlign(style.End)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Width(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(strconv.Itoa(i+1)).Style(style.Font("monospace"), style.FontSize(t.Rem(0.68)), style.Width(t.Space(6)), style.NoShrink(true), style.TextAlign(style.End))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(l).Style(style.Font("monospace"), style.FontSize(t.Rem(0.7)), style.Grow(1), style.MinWidth(0))
 				})

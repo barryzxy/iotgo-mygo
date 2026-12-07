@@ -90,7 +90,9 @@ func Energy(use []float64, o EnergyOptions) ui.Element {
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1))).Children(func() {
 				for i, at := range [3]int{0, len(use) / 2, len(use) - 1} {
 					align := [3]s.Alignment{s.Start, s.Center, s.End}[i]
-					kit.Muted(o.Labels[at]).FontSize(t.Rem(0.62)).Grow(1).Basis(0).MinWidth(0).TextAlign(align).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.62)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextAlign(align) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextAlign(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Labels[at]).Style(s.FontSize(t.Rem(0.62)), s.Grow(1), s.Basis(0), s.MinWidth(0), s.TextAlign(align), s.SingleLine(true))
 				}
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -100,10 +102,13 @@ func Energy(use []float64, o EnergyOptions) ui.Element {
 				if hover >= 0 {
 					value, note = use[hover], o.Labels[hover]
 				}
-				kit.Numeric(kwh(value)).FontSize(t.Rem(1.4)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
-				kit.Muted(o.Unit).FontSize(t.Rem(0.74)).Shrink(0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(kwh(value)).Style(s.FontSize(t.Rem(1.4)), s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Unit).Style(s.FontSize(t.Rem(0.74)), s.NoShrink(true))
 				ui.Spacer()
-				kit.Muted(note).FontSize(t.Rem(0.74)).MinWidth(0).SingleLine().ContentTransition(ui.ContentTransition{})
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(note).Style(s.FontSize(t.Rem(0.74)), s.MinWidth(0), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 			})
 		})
 	})

@@ -67,9 +67,12 @@ func Devices(shares []DeviceShare, o DevicesOptions) ui.Element {
 					box.Background(box.AnimateColor("bg", t.Surface.Mix(palette(t, i).Alpha(0.1), unit(box.Hovered())), ui.Snappy))
 					kit.Stagger(row, box, i).Children(func() {
 						tile(glyph, palette(t, i))
-						kit.Numeric(fmt.Sprintf("%.0f%%", 100*share.Share)).Bold().FontSize(t.Rem(1.2)).Shrink(0).
+						// TODO(mygo 1.0): .FontSize(t.Rem(1.2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(fmt.Sprintf("%.0f%%", 100*share.Share)).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(1.2)), style.NoShrink(true)).
 							ContentTransition(ui.ContentTransition{Numeric: true})
-						kit.Muted(share.Kind).FontSize(t.Rem(0.75)).MaxWidth(t.Space(30)).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(share.Kind).Style(style.FontSize(t.Rem(0.75)), style.MaxWidth(t.Space(30)), style.SingleLine(true))
 					})
 				}
 			})

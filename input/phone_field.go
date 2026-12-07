@@ -30,7 +30,8 @@ func PhoneField(label string, value *string, o PhoneFieldOptions) ui.Element {
 		ui.Text(label).Style(style.FontWeight(500))
 		row := ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Radius(t.Radius), style.Background(style.Palette.Background), style.BorderWidth(1), style.BorderColor(style.Palette.Border))
 		row.Children(func() {
-			kit.Muted(o.CountryCode).Padding(t.Space(2), 0, t.Space(2), t.Space(3))
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.CountryCode).Style(style.Padding(t.Space(2), 0, t.Space(2), t.Space(3)))
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			in := ui.TextInputBase(value).Placeholder(o.Placeholder).Style(style.Grow(1), style.Padding(t.Space(2), t.Space(3), t.Space(2), t.Space(1)))
 			if changed(root, in) {

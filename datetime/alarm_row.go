@@ -39,6 +39,7 @@ func AlarmRow(label string, at time.Time, days *[7]bool, on *bool, o AlarmRowOpt
 				ui.Text(i18n.FormatDate(locale(), at, i18n.DateOptions{Skeleton: "jm"})).Style(s.FontSize(t.Rem(1.75)), s.FontWeight(600))
 				kit.Muted(label)
 			})
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if choice.DayToggles(label, days, o.Days).Changed() {
 				root.SetChanged()
 				kit.Log("AlarmRow", "days")

@@ -27,21 +27,25 @@ func Eyedropper(label string, colors []s.Color, value *s.Color) ui.Element {
 		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		at := ui.Local(strip, "at", func() int { return 0 })
 		*at = min(*at, len(colors)-1)
+		// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 		switch {
 		case strip.Shortcut(0, back):
 			*at = max(0, *at-1)
 		case strip.Shortcut(0, forth):
 			*at = min(len(colors)-1, *at+1)
 		}
+		// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
 		if x, _, over := strip.PointerPosition(); over {
 			*at = min(len(colors)-1, max(0, int(x/cell)))
 		}
-		if strip.Clicked() {
+		// TODO(mygo 1.0): this handler changes *value, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		strip.OnClick(func() {
 			*value = colors[*at]
 			root.SetChanged()
 			sound.Play(sound.Pop)
 			kit.Log("Eyedropper", "picked", "index", *at)
-		}
+		})
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		i, focus := *at, strip.Focused() || strip.Hovered()
 		strip.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 			for k, col := range colors {

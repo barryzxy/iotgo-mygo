@@ -57,7 +57,7 @@ func Paginated(label string, cols []Column, n int, cell func(row, col int), page
 		// TODO(mygo 1.0): .Padding(theme.InsetBar.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Justify(s.End), s.Padding(theme.InsetBar.Pad()), s.BorderColor(s.Palette.
 			Border), s.BorderWidth(1, 0, 0, 0)).Children(func() {
-			kit.Numeric(fmt.Sprintf(o.Of, shown+1, pages)).TextColor(s.Palette.TextMuted)
+			kit.Numeric(fmt.Sprintf(o.Of, shown+1, pages)).Style(s.TextColor(s.Palette.TextMuted))
 			// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 			for i, step := range []struct {
 				name, glyph string
@@ -66,15 +66,19 @@ func Paginated(label string, cols []Column, n int, cell func(row, col int), page
 				c.Key(i)
 				b := kit.Press(ui.ButtonBase().Label(step.name).Tooltip(step.name).Size(t.Space(8), t.Space(8)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).
 					Disabled(!valid(step.to, pages))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
 					ui.Icon(icon.Must(step.glyph)).Size(theme.IconSizePx, theme.IconSizePx)
 				})
-				if b.Clicked() {
+				// TODO(mygo 1.0): this handler changes *page, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				b.OnClick(func() {
 					*page = step.to
 					root.SetChanged()
 					sound.Play(sound.Tick)
 					kit.Log("Paginated", "page", "index", step.to)
-				}
+				})
 			}
 		})
 	})

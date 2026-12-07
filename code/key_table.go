@@ -40,7 +40,7 @@ func KeyTable(label string, groups []KeyGroup) ui.Element {
 		}
 	}
 	t := c.Theme()
-	root := kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
+	root := kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
 		kit.CardHead("keyboard", label, nil)
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -53,7 +53,9 @@ func KeyTable(label string, groups []KeyGroup) ui.Element {
 				col := ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(0.5)))
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(col, style.Transform{Y: t.Space(2)}, time.Duration(gi)*60*time.Millisecond).Children(func() {
-					kit.Muted(g.Name).FontSize(t.Rem(0.7)).Bold().Padding(0, 0, t.Space(1), 0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(g.Name).Style(style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold), style.Padding(0, 0, t.Space(1), 0))
 					for si, s := range g.Shortcuts {
 						c.Key(si)
 						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

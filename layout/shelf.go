@@ -35,7 +35,8 @@ func Shelf(title string, o ShelfOptions, content func()) (root, seeAll ui.Elemen
 			if seeAll.Hovered() {
 				fg = s.Palette.AccentHover
 			}
-			kit.Press(seeAll).TextColor(seeAll.AnimateColor("fg", fg, ui.Snappy)).Children(func() {
+			// TODO(mygo 1.0): .TextColor(seeAll.AnimateColor("fg", fg, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Press(seeAll).Style(s.TextColor(seeAll.AnimateColor("fg", fg, ui.Snappy))).Children(func() {
 				ui.Text(o.Action)
 				arrow := ui.Icon(icon.Must("chevron-right")).Size(theme.IconSizePx, theme.IconSizePx)
 				// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did

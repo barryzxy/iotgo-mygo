@@ -50,12 +50,14 @@ func GoalStreak(days []bool, o GoalStreakOptions) ui.Element {
 			kit.Arrive(flame, s.Transform{Scale: 0.5, Rotate: -20}, 0)
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-				kit.Muted(o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Title).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				word := fmt.Sprintf(o.Days, streak)
 				if streak == 1 {
 					word = fmt.Sprintf(o.Day, streak)
 				}
-				kit.Numeric(word).FontSize(t.Rem(1.15)).Bold().FillWidth().MinWidth(0).SingleLine().
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(word).Style(s.FontSize(t.Rem(1.15)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 			kit.Chip(fmt.Sprintf(o.Best, best), s.Palette.Accent)

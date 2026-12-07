@@ -90,13 +90,16 @@ func Quests(quests []Quest, tracked *string, o QuestsOptions) ui.Element {
 							label = fmt.Sprintf(o.Untrack, q.Title)
 						}
 						b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(8), t.Space(8)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.NoShrink(true)).Checked(on))
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(style.Palette.Accent.Alpha(0.15), unit(on)), ui.Snappy))
 						b.Children(func() {
 							g := glyph("map-pin", 16)
 							// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 							g.TextColor(g.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(on)), ui.Snappy))
 						})
-						if b.Clicked() {
+						// TODO(mygo 1.0): this handler changes *tracked, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+						b.OnClick(func() {
 							if on {
 								*tracked = ""
 							} else {
@@ -105,10 +108,11 @@ func Quests(quests []Quest, tracked *string, o QuestsOptions) ui.Element {
 							root.SetChanged()
 							sound.Play(sound.Select)
 							kit.Log("Quests", "tracked", "index", i, "on", !on)
-						}
+						})
 					})
 					if q.Text != "" {
-						kit.Muted(q.Text).FontSize(t.Rem(0.75)).FillWidth().Wrap()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(q.Text).Style(style.FontSize(t.Rem(0.75)), style.Width(style.Fill), style.Wrap(true))
 					}
 					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1))).Children(func() {

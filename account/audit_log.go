@@ -78,7 +78,8 @@ func AuditLog(events []AuditEvent, o AuditLogOptions) ui.Element {
 					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5)), s.Padding(t.Space(1), 0, t.Space(3), 0)).Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Spans([]ui.Span{{Text: e.Actor, Style: s.FontWeight(700)}, {Text: " " + e.Action}}).Style(s.FontSize(t.Rem(0.85)), s.Wrap(true), s.Width(s.Fill))
-						kit.Muted(e.Time).FontSize(t.Rem(0.75))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(e.Time).Style(s.FontSize(t.Rem(0.75)))
 					})
 				})
 			}

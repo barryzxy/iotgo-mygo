@@ -94,10 +94,12 @@ func Migrations(migrations []Migration, o MigrationsOptions) ui.Element {
 						})
 						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-							kit.Muted(m.ID).Font("monospace").FontSize(t.Rem(0.68)).MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(m.ID).Style(s.Font("monospace"), s.FontSize(t.Rem(0.68)), s.MinWidth(0), s.SingleLine(true))
 							if m.Applied {
 								dot()
-								kit.Muted(m.At).FontSize(t.Rem(0.68)).Shrink(0)
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(m.At).Style(s.FontSize(t.Rem(0.68)), s.NoShrink(true))
 							}
 						})
 					})

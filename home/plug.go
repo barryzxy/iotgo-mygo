@@ -47,15 +47,18 @@ func Plug(name string, on *bool, watts float64, o PlugOptions) ui.Element {
 				ui.Text(name).Style(s.FontSize(t.Rem(0.92)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-					kit.Numeric(fmt.Sprintf(o.Watts, strconv.FormatFloat(draw, 'f', 1, 64))).FontSize(t.Rem(0.8)).Bold().
-						TextColor(t.TextMuted.Mix(t.Warning, unit(*on))).MinWidth(0).SingleLine().
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(t.TextMuted.Mix(t.Warning, unit(*on))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprintf(o.Watts, strconv.FormatFloat(draw, 'f', 1, 64))).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(t.TextMuted.Mix(t.Warning, unit(*on))), s.MinWidth(0), s.SingleLine(true)).
 						ContentTransition(ui.ContentTransition{Numeric: true})
 					if o.Today > 0 {
-						kit.Muted(fmt.Sprintf(o.Used, strconv.FormatFloat(o.Today, 'f', 2, 64))).FontSize(t.Rem(0.72)).Grow(1).MinWidth(0).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(fmt.Sprintf(o.Used, strconv.FormatFloat(o.Today, 'f', 2, 64))).Style(s.FontSize(t.Rem(0.72)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					}
 				})
 				if o.Room != "" {
-					kit.Muted(o.Room).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Room).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				}
 			})
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For

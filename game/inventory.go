@@ -75,7 +75,7 @@ func Inventory(slots *[]Item, o InventoryOptions) ui.Element {
 						label = fmt.Sprintf(o.Slot, it.Name, it.Count)
 					}
 					// TODO(mygo 1.0): .Cursor is an attribute now: put s.Cursor(…) in the element's Style, given a signal or a function of the state
-					slot.Label(label).Cursor(s.CursorGrab).Drag(slotDrag{grid: *id, from: i})
+					slot.Label(label).Style(s.Cursor(s.CursorGrab)).Drag(slotDrag{grid: *id, from: i})
 				}
 				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
@@ -95,7 +95,8 @@ func Inventory(slots *[]Item, o InventoryOptions) ui.Element {
 						// TODO(mygo 1.0): .Right(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .Bottom(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Bottom(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Box().Style(s.Position(s.Absolute), s.Right(t.Space(1)), s.Bottom(t.Space(0.5))).Children(func() {
-							kit.Numeric(fmt.Sprint(it.Count)).Font("monospace").FontSize(t.Rem(0.62)).Bold().Shrink(0)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.62)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Numeric(fmt.Sprint(it.Count)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.62)), s.FontWeight(s.Bold), s.NoShrink(true))
 						})
 					}
 				})

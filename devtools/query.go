@@ -58,7 +58,8 @@ func Query(sql *string, o QueryOptions) (root, run ui.Element) {
 			if n == 1 {
 				format = o.Line
 			}
-			kit.Muted(fmt.Sprintf(format, n)).FontSize(t.Rem(0.72)).Grow(1).MinWidth(0).SingleLine()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(fmt.Sprintf(format, n)).Style(s.FontSize(t.Rem(0.72)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			blank := strings.TrimSpace(*sql) == ""
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			run = kit.Press(ui.ButtonBase().Label(o.Run).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(t.Radius), s.NoShrink(true)).Disabled(blank))

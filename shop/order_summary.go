@@ -33,7 +33,7 @@ func OrderSummary(lines []SummaryLine, currency string, o OrderSummaryOptions) u
 	def(&o.Title, "Order summary")
 	def(&o.Total, "Total")
 	t := c.Theme()
-	root := kit.Card().FillWidth().Role(ui.RoleGroup).Label(o.Title)
+	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup).Label(o.Title)
 	root.Children(func() {
 		kit.CardHead("receipt", o.Title, nil)
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

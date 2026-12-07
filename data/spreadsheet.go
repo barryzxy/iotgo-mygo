@@ -68,7 +68,8 @@ func Spreadsheet(label string, cells [][]string, at *[2]int) ui.Element {
 	gridLine := func(content func()) { ui.Row().Children(content) }
 	headCell := func(s string, width float32) {
 		ui.Row().Size(width, h).Style(style.Align(style.Center), style.Justify(style.Center), style.Background(style.Palette.Surface), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).Children(func() {
-			kit.Muted(s).FontSize(t.Rem(0.75))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(s).Style(style.FontSize(t.Rem(0.75)))
 		})
 	}
 	root.Children(func() {

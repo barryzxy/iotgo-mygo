@@ -63,7 +63,8 @@ func Camera(name string, frame *ui.Bitmap, at time.Time, o CameraOptions) ui.Ele
 			ui.Row().Style(s.Position(s.Absolute), s.Right(t.Space(2.5)), s.Bottom(t.Space(2.5)), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(t.Radius), s.Background(s.Palette.
 				Text.Alpha(0.55)), s.TextColor(s.Palette.
 				Background)).Children(func() {
-				kit.Numeric(at.Format(o.Format)).Font("monospace").FontSize(t.Rem(0.68)).Bold().Shrink(0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(at.Format(o.Format)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.68)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -79,7 +80,8 @@ func Camera(name string, frame *ui.Bitmap, at time.Time, o CameraOptions) ui.Ele
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(name).Style(s.FontSize(t.Rem(0.88)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				if o.Room != "" {
-					kit.Muted(o.Room).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Room).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				}
 			})
 		})

@@ -61,6 +61,7 @@ func TableFooter(total int, page, size *int, o TableFooterOptions) ui.Element {
 			names = append(names, strconv.Itoa(s))
 		}
 		pick := strconv.Itoa(*size)
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if choice.Dropdown(o.Rows, names, &pick).Changed() {
 			*size, _ = strconv.Atoi(pick)
 			*page = 0
@@ -68,7 +69,7 @@ func TableFooter(total int, page, size *int, o TableFooterOptions) ui.Element {
 			kit.Log("TableFooter", "size", "rows", *size)
 		}
 		first, last := min(total, *page**size+1), min(total, (*page+1)**size)
-		kit.Numeric(fmt.Sprintf(o.Range, first, last, total)).TextColor(style.Palette.TextMuted)
+		kit.Numeric(fmt.Sprintf(o.Range, first, last, total)).Style(style.TextColor(style.Palette.TextMuted))
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		for i, step := range []struct {
 			name, glyph string
@@ -78,12 +79,15 @@ func TableFooter(total int, page, size *int, o TableFooterOptions) ui.Element {
 			c.Key(i)
 			b := kit.Press(ui.ButtonBase().Label(step.name).Tooltip(step.name).Size(t.Space(8), t.Space(8)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius))).
 				Disabled(!valid(step.to, pages))
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
 				ui.Icon(icon.Must(step.glyph)).Size(theme.IconSizePx, theme.IconSizePx)
 			})
-			if b.Clicked() {
+			b.OnClick(func() {
 				turn(step.to)
-			}
+			})
 		}
 	})
 	return root

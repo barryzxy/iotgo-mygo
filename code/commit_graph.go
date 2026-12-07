@@ -95,7 +95,8 @@ func CommitGraph(label string, commits []GraphCommit) ui.Element {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(k.Message).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				if k.Author != "" {
-					kit.Muted(k.Author).FontSize(t.Rem(0.75)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(k.Author).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 				}
 			})
 		}

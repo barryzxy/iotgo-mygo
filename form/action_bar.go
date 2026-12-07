@@ -23,7 +23,7 @@ func ActionBar(dirty bool, o ActionBarOptions, content func()) (root, save, canc
 	def(&o.Cancel, "Cancel")
 	root = ui.Column().Style(s.Width(s.Fill), s.Height(s.Fill), s.Overflow(s.Clip))
 	root.Children(func() {
-		layout.ScrollArea(layout.ScrollAreaOptions{}, content).Grow(1)
+		layout.ScrollArea(layout.ScrollAreaOptions{}, content).Style(s.Grow(1))
 		cancel, save = bar(dirty, func() {}, o.Cancel, o.Save)
 	})
 	if kit.Clicked(save, sound.Success) {

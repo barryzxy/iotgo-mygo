@@ -57,7 +57,9 @@ func Upcoming(events []Event, o UpcomingOptions) ui.Element {
 				lo, hi := i, end
 				c.Key(first.Format("2006-01-02"))
 				ui.Column().Style(s.Width(s.Fill)).Children(func() {
-					kit.Muted(first.Format(o.DayFormat)).FontSize(t.Rem(0.7)).Bold().Padding(t.Space(2), t.Space(3), t.Space(1), t.Space(3))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(first.Format(o.DayFormat)).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.Padding(t.Space(2), t.Space(3), t.Space(1), t.Space(3)))
 					// Rows share a parent only with rows.
 					ui.Column().Style(s.Width(s.Fill)).Children(func() {
 						for k, e := range list[lo:hi] {
@@ -88,8 +90,10 @@ func upcomingRow(list ui.Element, e Event, loc *time.Location, i int) {
 	kit.Stagger(list, row, i).Children(func() {
 		// TODO(mygo 1.0): .Width(t.Space(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(t.Space(12)), s.NoShrink(true)).Children(func() {
-			kit.Numeric(e.Start.In(loc).Format("15:04")).FontSize(t.Rem(0.8)).Bold()
-			kit.Muted(e.End.In(loc).Format("15:04")).FontSize(t.Rem(0.7))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(e.Start.In(loc).Format("15:04")).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(e.End.In(loc).Format("15:04")).Style(s.FontSize(t.Rem(0.7)))
 		})
 		// TODO(mygo 1.0): .Width(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

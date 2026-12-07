@@ -31,9 +31,12 @@ func MultiDropdown(label string, options []string, selected *[]string) ui.Elemen
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2))).Children(func() {
 			ui.Text(label).Style(s.SingleLine(true))
-			count := kit.Numeric(strconv.Itoa(n)).FontSize(t.Rem(0.85)).Padding(0, t.Space(1.5)).Radius(999).
-				Background(s.Palette.Accent).TextColor(s.Palette.AccentText)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			count := kit.Numeric(strconv.Itoa(n)).Style(s.FontSize(t.Rem(0.85)), s.Padding(0, t.Space(1.5)), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText))
+			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 			k := count.AnimateTo("shown", unit(n > 0), ui.Bouncy)
+			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 			count.Scale(k, k).Style(ui.LiveOpacity(min(max(k, 0), 1)))
 		})
 	})

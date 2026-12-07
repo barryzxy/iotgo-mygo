@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,26 +18,26 @@ import (
 // that a test can tell one glyph from nothing at all.
 func flatPalette() Palette {
 	return Palette{
-		Disk:    ui.Hex("#002000"),
-		Edge:    ui.Hex("#ffffff"),
-		Ring:    ui.Hex("#00ff00"),
-		Axis:    ui.Hex("#ff00ff"),
-		Fine:    ui.Hex("#006060"),
-		Tick:    ui.Hex("#00ffff"),
-		Text:    ui.Hex("#ffff00"),
-		Small:   ui.Hex("#8000ff"),
-		Trace:   ui.Hex("#ff0000"),
-		Mark:    ui.Hex("#ff8000"),
-		Readout: ui.Hex("#00ff80"),
-		VSWR:    ui.Hex("#0000ff"),
+		Disk:    s.Hex("#002000"),
+		Edge:    s.Hex("#ffffff"),
+		Ring:    s.Hex("#00ff00"),
+		Axis:    s.Hex("#ff00ff"),
+		Fine:    s.Hex("#006060"),
+		Tick:    s.Hex("#00ffff"),
+		Text:    s.Hex("#ffff00"),
+		Small:   s.Hex("#8000ff"),
+		Trace:   s.Hex("#ff0000"),
+		Mark:    s.Hex("#ff8000"),
+		Readout: s.Hex("#00ff80"),
+		VSWR:    s.Hex("#0000ff"),
 		// The second net, the Q arcs and the standing wave are each a color of
 		// their own so a test can tell which of them painted a pixel. They are
 		// colors no partial coverage of the ones above can come to, since a line
 		// drawn half over paints a third of its own shade, and a test that read
 		// that as the third feature would pass while nothing drew it.
-		Admittance: ui.Hex("#0080ff"),
-		Quality:    ui.Hex("#ff0080"),
-		Wave:       ui.Hex("#ff60a0"),
+		Admittance: s.Hex("#0080ff"),
+		Quality:    s.Hex("#ff0080"),
+		Wave:       s.Hex("#ff60a0"),
 
 		RingWidth:  2,
 		EdgeWidth:  4,
@@ -118,7 +119,7 @@ func TestRimScaleIsPaintedOutsideTheEdge(t *testing.T) {
 	if n := painted(img, 0, 140, 80, 40, pal.Tick); n == 0 {
 		t.Error("the rim's scale left no mark outside the disk's edge")
 	}
-	if n := paintedBlend(img, 0, 140, 80, 40, pal.Small, ui.Color{R: 255, G: 255, B: 255, A: 255}); n == 0 {
+	if n := paintedBlend(img, 0, 140, 80, 40, pal.Small, s.Color{R: 255, G: 255, B: 255, A: 255}); n == 0 {
 		t.Error("the scale's number at the short circuit was not painted")
 	}
 	if n := painted(img, 100, 150, 120, 20, pal.Tick); n > 0 {

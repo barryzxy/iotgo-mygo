@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -14,22 +15,26 @@ type TurntableOptions struct {
 }
 
 // Turntable spins a record while playing; the arm swings on.
-func Turntable(c *ui.Context, label string, art *ui.Bitmap, playing bool, o TurntableOptions) ui.Element {
+func Turntable(label string, art *ui.Bitmap, playing bool, o TurntableOptions) ui.Element {
+	c := ui.Current()
 	if label == "" {
 		panic(fmt.Sprintf("media: Turntable %q needs a label", label))
 	}
 	t := c.Theme()
 	size("Turntable", label, &o.Size, t.Space(48))
 	d, pad := o.Size, t.Space(4)
-	ink := t.Background
+	ink := style.Palette.Background
 	if t.Dark {
-		ink = t.Text
+		ink = style.Palette.Text
 	}
-	root := ui.Box(c).Size(d+2*pad+t.Space(12), d+2*pad).Radius(t.Radius).Background(t.Surface).Border(1, t.Border).
+	root := ui.Box().Size(d+2*pad+t.Space(12), d+2*pad).Style(style.Radius(t.Radius), style.Background(style.Palette.Surface), style.BorderWidth(1), style.BorderColor(style.Palette.Border)).
 		Role(ui.RoleImage).Label(label)
 	return root.Children(func() {
-		disc := ui.Box(c).Absolute().Left(pad).Top(pad).Size(d, d).Radius(999).Background(kit.Shade(0.88)).Center()
-		disc.Rotate(360 * spin(c, disc, playing, 0.55)).Draw(kit.Inside(d/2, func(p *ui.Painter, r ui.Rect) {
+		// TODO(mygo 1.0): .Left(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Top(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		disc := ui.Box().Style(style.Position(style.Absolute), style.Left(pad), style.Top(pad), style.Radius(999), style.Background(kit.Shade(0.88)), style.Align(style.Center), style.Justify(style.Center)).Size(d, d)
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+		disc.Rotate(360 * spin(disc, playing, 0.55)).Draw(kit.Inside(d/2, func(p *ui.Painter, r ui.Rect) {
 			cx, cy := r.X+r.W/2, r.Y+r.H/2
 			for k := range 6 {
 				var ring ui.Path
@@ -39,14 +44,24 @@ func Turntable(c *ui.Context, label string, art *ui.Bitmap, playing bool, o Turn
 			s := t.Space(1.5)
 			p.Fill(ui.Rect{X: cx - s/2, Y: r.Y + r.H*0.06, W: s, H: s}, ink.Alpha(0.35), s/2)
 		})).Children(func() {
-			cover(c, art, d*0.36).Radius(999)
+			cover(art, d*0.36).Style(style.Radius(999))
 		})
-		ui.Box(c).Absolute().Right(pad-t.Space(1.75)).Top(pad-t.Space(1.75)).Size(t.Space(5.5), t.Space(5.5)).Radius(999).
-			Background(t.Border)
-		arm := ui.Box(c).Absolute().Right(pad+t.Space(1)).Top(pad).Width(t.Space(1.5)).Height(d*0.72).Radius(999).
-			Background(t.TextMuted).TransformOrigin(0.5, 0)
-		arm.AnimatePose(ui.Pose{Rotate: 26 * unit(playing)}, ui.Bouncy).Children(func() {
-			ui.Box(c).Absolute().Bottom(0).Left(-t.Space(1)).Size(t.Space(3.5), t.Space(5)).Radius(t.Space(0.75)).Background(t.Text)
+		// TODO(mygo 1.0): .Right(pad - t.Space(1.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Top(pad - t.Space(1.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Box().Style(style.Position(style.Absolute), style.Right(pad-t.Space(1.75)), style.Top(pad-t.Space(1.75)), style.Radius(999), style.Background(style.Palette.
+			Border)).Size(t.Space(5.5), t.Space(5.5))
+
+		// TODO(mygo 1.0): .Right(pad + t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Top(pad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Top(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Width(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Height(d * 0.72) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): a transform's origin is an attribute in 1.0 (s.Origin(x, y), fractions of the box, its center when not set)
+		arm := ui.Box().Style(style.Position(style.Absolute), style.Right(pad+t.Space(1)), style.Top(pad), style.Width(t.Space(1.5)), style.Height(d*0.72), style.Radius(999), style.Background(style.Palette.
+			TextMuted)).TransformOrigin(0.5, 0)
+		arm.AnimatePose(style.Transform{Rotate: 26 * unit(playing)}, ui.Bouncy).Children(func() {
+			// TODO(mygo 1.0): .Left(-t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Left(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Radius(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Box().Style(style.Position(style.Absolute), style.Bottom(0), style.Left(-t.Space(1)), style.Radius(t.Space(0.75)), style.Background(style.Palette.Text)).Size(t.Space(3.5), t.Space(5))
 		})
 	})
 }

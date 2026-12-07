@@ -39,6 +39,6 @@ func ProgressRing(label string, value float64, o ProgressRingOptions) ui.Element
 		}
 	})
 	return root.Children(func() {
-		kit.Numeric(fmt.Sprintf(o.Format, value*100)).Bold()
+		kit.Numeric(fmt.Sprintf(o.Format, value*100)).Style(s.FontWeight(s.Bold))
 	})
 }

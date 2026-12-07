@@ -57,12 +57,16 @@ func Metrics(metrics []Metric, o MetricsOptions) ui.Element {
 				Border), s.Background(s.Palette.
 				Background))
 			kit.Stagger(root, tileBox, i).Children(func() {
-				kit.Muted(m.Name).FontSize(t.Rem(0.75)).Bold().FillWidth().MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(m.Name).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(1.5)), s.Align(s.End)).Children(func() {
-					kit.Numeric(strconv.FormatFloat(last, 'g', 4, 64)).FontSize(t.Rem(1.3)).Bold().Shrink(0).
+					// TODO(mygo 1.0): .FontSize(t.Rem(1.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(strconv.FormatFloat(last, 'g', 4, 64)).Style(s.FontSize(t.Rem(1.3)), s.FontWeight(s.Bold), s.NoShrink(true)).
 						ContentTransition(ui.ContentTransition{Numeric: true})
-					kit.Muted(m.Unit).FontSize(t.Rem(0.75)).Padding(0, 0, t.Space(0.5), 0).Grow(1).MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(m.Unit).Style(s.FontSize(t.Rem(0.75)), s.Padding(0, 0, t.Space(0.5), 0), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					if first != 0 {
 						pct := (last - first) / math.Abs(first) * 100
 						good, bad := s.Palette.Success, s.Palette.Danger

@@ -42,12 +42,12 @@ func ExpandTable(label string, cols []Column, n int, open *ui.Selection[int], ce
 				line(hovered(false), cols, func() {
 					b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Expand, i+1)).Size(t.Space(6), t.Space(6)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius))).Expanded(shown)
 					b.Children(func() { chevron(shown) })
-					if b.Clicked() {
+					b.OnClick(func() {
 						toggle(open, i)
 						root.SetChanged()
 						sound.Play(sound.Toggle)
 						kit.Log("ExpandTable", "toggled", "index", i, "open", !shown)
-					}
+					})
 				}, func(col int) { cell(i, col) })
 				// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				if shown {

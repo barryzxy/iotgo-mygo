@@ -76,7 +76,7 @@ func DiffTable(label string, cols []Column, rows []DiffRow, o DiffTableOptions) 
 				if r.Change == ChangeEdited && r.Before[col] != r.Cells[col] {
 					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Gap(t.Space(1.5))).Children(func() {
-						kit.Muted(r.Before[col]).Strikethrough().SingleLine()
+						kit.Muted(r.Before[col]).Style(s.Strikethrough(true), s.SingleLine(true))
 						ui.Text(r.Cells[col]).Style(s.FontWeight(s.Bold), s.SingleLine(true))
 					})
 					return

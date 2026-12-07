@@ -36,7 +36,8 @@ func RouterTabs(label string, r *ui.Router, pages []Page, page func(rt *ui.Route
 		active := at
 		// TODO(mygo 1.0): ui.TabsBase takes a signal in 1.0, not a pointer: keep active in a *ui.Signal and pass it
 		parts := ui.TabsBase(&active)
-		list := parts.List.Label(label).Gap(t.Space(1))
+		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		list := parts.List.Label(label).Style(s.Gap(t.Space(1)))
 		id := list.ID()
 		list.Children(func() {
 			for i, p := range pages {

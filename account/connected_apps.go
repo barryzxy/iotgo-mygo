@@ -72,9 +72,11 @@ func ConnectedApps(apps *[]App, o ConnectedAppsOptions) ui.Element {
 						ui.Text(a.Name).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-							kit.Muted(a.Access).FontSize(t.Rem(0.75)).MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(a.Access).Style(s.FontSize(t.Rem(0.75)), s.MinWidth(0), s.SingleLine(true))
 							dot()
-							kit.Muted(a.Since).FontSize(t.Rem(0.75)).MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(a.Since).Style(s.FontSize(t.Rem(0.75)), s.MinWidth(0), s.SingleLine(true))
 						})
 					})
 					b := outline(fmt.Sprintf(o.Label, o.Disconnect, a.Name), o.Disconnect, "unplug", s.Palette.Danger)

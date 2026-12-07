@@ -63,17 +63,21 @@ func HeartRate(bpm int, samples []int, o HeartRateOptions) ui.Element {
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
-				kit.Muted(o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Title).Style(style.FontSize(t.Rem(0.72)), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.End)).Children(func() {
-					kit.Numeric(fmt.Sprint(bpm)).FontSize(t.Rem(1.6)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
-					kit.Muted(o.Unit).FontSize(t.Rem(0.78)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(1.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprint(bpm)).Style(style.FontSize(t.Rem(1.6)), style.FontWeight(style.Bold), style.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Unit).Style(style.FontSize(t.Rem(0.78)), style.NoShrink(true))
 				})
 			})
 			kit.Chip(o.Zones[zone], ink)
 		})
 		trend(values, float64(lo)-5, float64(hi)+5, style.Palette.Danger, t.Space(20), math.NaN())
-		kit.Muted(fmt.Sprintf(o.Range, lo, hi)).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(fmt.Sprintf(o.Range, lo, hi)).Style(style.FontSize(t.Rem(0.72)), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
 	})
 	return root
 }

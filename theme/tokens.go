@@ -4,6 +4,7 @@
 package theme
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -207,16 +208,20 @@ func Style(role Role) ResolvedStyle {
 
 // Apply 把样式装到元素上：字号、字重、行高（对字号的倍数），
 // 只在角色声明了字距时设置字距，字体栈非空时才设置字体。
-func (s ResolvedStyle) Apply(el ui.Element) ui.Element {
-	el = el.FontSize(s.Size).FontWeight(s.Weight)
-	if s.Size > 0 {
-		el = el.LineHeight(s.Line / s.Size)
+// 1.0 里外观是 style 属性而不是元素方法，多次 Style 按顺序合并，
+// 所以这里一次装好、交回宿主继续链别的属性。
+// TODO(mygo 1.0): 取值发生在装配那一轮，切明暗或改字号要重建这棵树才生效；
+// 需要跟随的调用点应把 ResolvedStyle 换成读信号的函数（s.FontSize(func() …)）。
+func (rs ResolvedStyle) Apply(el ui.Element) ui.Element {
+	attrs := []s.Attr{s.FontSize(rs.Size), s.FontWeight(rs.Weight)}
+	if rs.Size > 0 {
+		attrs = append(attrs, s.LineHeight(rs.Line/rs.Size))
 	}
-	if s.Tracking != 0 {
-		el = el.LetterSpacing(s.Tracking)
+	if rs.Tracking != 0 {
+		attrs = append(attrs, s.LetterSpacing(rs.Tracking))
 	}
-	if s.Font != "" {
-		el = el.Font(s.Font)
+	if rs.Font != "" {
+		attrs = append(attrs, s.Font(rs.Font))
 	}
-	return el
+	return el.Style(attrs...)
 }

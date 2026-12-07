@@ -46,7 +46,8 @@ func Epic(title string, children []Task, o EpicOptions) ui.Element {
 				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 					if o.Key != "" {
-						kit.Muted(o.Key).FontSize(t.Rem(0.7)).Bold().SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(o.Key).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.SingleLine(true))
 					}
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(title).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.Width(s.Fill))
@@ -54,7 +55,8 @@ func Epic(title string, children []Task, o EpicOptions) ui.Element {
 				kit.Chip(fmt.Sprintf("%d%%", done*100/len(children)), ink)
 			})
 			progress(share, ink)
-			kit.Numeric(fmt.Sprintf(o.Done, done, len(children))).FontSize(t.Rem(0.7)).TextColor(s.Palette.TextMuted)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf(o.Done, done, len(children))).Style(s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.TextMuted))
 		})
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Padding(t.Space(1), t.Space(1.5), t.Space(2), t.Space(1.5)), s.BorderColor(s.Palette.
@@ -82,7 +84,8 @@ func Epic(title string, children []Task, o EpicOptions) ui.Element {
 						text.Strikethrough().TextColor(s.Palette.TextMuted)
 					}
 					if child.Assignee != "" {
-						display.Avatar(child.Assignee, nil).Size(t.Space(6), t.Space(6)).FontSize(t.Rem(0.55))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.55)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						display.Avatar(child.Assignee, nil).Size(t.Space(6), t.Space(6)).Style(s.FontSize(t.Rem(0.55)))
 					}
 				})
 			}

@@ -36,12 +36,15 @@ func UnifiedToolbar(title string, query *string, o UnifiedToolbarOptions) (root,
 		nav := func(label, mark string) ui.Element {
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			b := kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(1)), s.Radius(t.Radius)))
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			b.Background(b.AnimateColor("bg", s.Palette.Border.Alpha(0.6*unit(b.Hovered())), ui.Snappy))
 			b.Children(func() { glyph(mark, 16).Style(s.TextColor(s.Palette.TextMuted)) })
-			if b.Clicked() {
+			b.OnClick(func() {
 				sound.Play(sound.Tap)
 				kit.Log("UnifiedToolbar", "nav", "to", label)
-			}
+			})
 			return b
 		}
 		ui.Row().Style(s.NoShrink(true)).Children(func() {
@@ -52,7 +55,8 @@ func UnifiedToolbar(title string, query *string, o UnifiedToolbarOptions) (root,
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.86)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(title).Style(s.FontSize(t.Rem(0.86)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 			if o.Subtitle != "" {
-				kit.Muted(o.Subtitle).FontSize(t.Rem(0.7)).FillWidth().MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Subtitle).Style(s.FontSize(t.Rem(0.7)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 			}
 		})
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For

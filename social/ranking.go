@@ -88,7 +88,8 @@ func Ranking(users []RankedUser, o RankingOptions) ui.Element {
 							p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * fill, H: r.H}, ink, 999)
 						}))
 					})
-					kit.Numeric(fmt.Sprintf(o.Score, number(row.Score))).FontSize(t.Rem(0.8)).Bold().Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprintf(o.Score, number(row.Score))).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			}
 		})

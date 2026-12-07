@@ -41,7 +41,7 @@ func SuccessState(title, text, action string) (root, act ui.Element) {
 		// TODO(mygo 1.0): .FontSize(t.Rem(1.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.15)), s.TextAlign(s.Center))
 		if text != "" {
-			kit.Muted(text).TextAlign(s.Center)
+			kit.Muted(text).Style(s.TextAlign(s.Center))
 		}
 		if action != "" {
 			// TODO(mygo 1.0): .Margin(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

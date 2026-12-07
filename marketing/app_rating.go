@@ -51,9 +51,12 @@ func AppRating(score float64, counts [5]int, o AppRatingOptions) ui.Element {
 		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(5)), s.Align(s.Center)).Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.NoShrink(true), s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
-				kit.Numeric(decimal(score, 1)).FontSize(t.Rem(2.6)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+				// TODO(mygo 1.0): .FontSize(t.Rem(2.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(decimal(score, 1)).Style(s.FontSize(t.Rem(2.6)), s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 				rating(score, 16)
-				kit.Muted(fmt.Sprintf(label, number(total))).FontSize(t.Rem(0.74)).Shrink(0).MaxWidth(t.Space(40)).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .MaxWidth(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(fmt.Sprintf(label, number(total))).Style(s.FontSize(t.Rem(0.74)), s.NoShrink(true), s.MaxWidth(t.Space(40)), s.SingleLine(true))
 			})
 			// TODO(mygo 1.0): .Basis(t.Space(40)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Basis(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -66,7 +69,9 @@ func AppRating(score float64, counts [5]int, o AppRatingOptions) ui.Element {
 					}
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-						kit.Muted(strconv.Itoa(5 - i)).FontSize(t.Rem(0.72)).Width(t.Space(2.5)).Shrink(0).TextAlign(s.End)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Width(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(strconv.Itoa(5-i)).Style(s.FontSize(t.Rem(0.72)), s.Width(t.Space(2.5)), s.NoShrink(true), s.TextAlign(s.End))
 						// TODO(mygo 1.0): .Height(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						bar := ui.Box().Style(s.Grow(1), s.MinWidth(0), s.Height(t.Space(2)), s.Radius(999), s.Background(s.Palette.SurfaceHover))
 						// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
@@ -79,7 +84,9 @@ func AppRating(score float64, counts [5]int, o AppRatingOptions) ui.Element {
 								p.Fill(ui.Rect{X: r.X, Y: r.Y, W: max(r.H, r.W*fill), H: r.H}, s.Palette.Warning, r.H/2)
 							}
 						})
-						kit.Muted(number(n)).FontSize(t.Rem(0.7)).Width(t.Space(12)).Shrink(0).TextAlign(s.End).MinWidth(0).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Width(t.Space(12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(number(n)).Style(s.FontSize(t.Rem(0.7)), s.Width(t.Space(12)), s.NoShrink(true), s.TextAlign(s.End), s.MinWidth(0), s.SingleLine(true))
 					})
 				}
 			})

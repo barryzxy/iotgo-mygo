@@ -37,7 +37,7 @@ func EmptyTable(label string, cols []Column, text, action string, o EmptyTableOp
 		kit.Arrive(box, s.Transform{Y: t.Space(2)}, 0).Children(func() {
 			ui.Icon(icon.Must(o.Icon)).Size(t.Space(6), t.Space(6)).Style(s.TextColor(s.Palette.TextMuted))
 			kit.Muted(text)
-			act = button.Solid(action).AlignSelf(s.Center)
+			act = button.Solid(action).Style(s.AlignSelf(s.Center))
 		})
 	})
 	if act.Clicked() {

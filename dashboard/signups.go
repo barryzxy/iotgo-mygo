@@ -73,7 +73,8 @@ func Signups(days []SignupDay, o SignupsOptions) ui.Element {
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5))).Children(func() {
 				for i, day := range days {
 					c.Key(i)
-					kit.Muted(day.Label).FontSize(t.Rem(0.65)).Grow(1).Basis(0).MinWidth(0).TextAlign(s.Center).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(day.Label).Style(s.FontSize(t.Rem(0.65)), s.Grow(1), s.Basis(0), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 				}
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -83,9 +84,11 @@ func Signups(days []SignupDay, o SignupsOptions) ui.Element {
 				if hover >= 0 {
 					shown = hover
 				}
-				kit.Numeric(number(days[shown].Count)).Bold().FontSize(t.Rem(1.3)).Shrink(0).
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(number(days[shown].Count)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.3)), s.NoShrink(true)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
-				kit.Muted(days[shown].Label).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).SingleLine().ContentTransition(ui.ContentTransition{})
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(days[shown].Label).Style(s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 			})
 		})
 	})

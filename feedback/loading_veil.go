@@ -56,6 +56,7 @@ func LoadingVeil(loading bool, o LoadingVeilOptions, content func()) ui.Element 
 		// TODO(mygo 1.0): .Background(s.Palette.Background.Alpha(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		veil := ui.Box().Style(s.Position(s.Absolute), s.Top(0), s.Left(0), s.Right(0), s.Bottom(0), s.Align(s.Center), s.Justify(s.Center), s.Background(s.Palette.Background.Alpha(0.7)))
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 		kit.Arrive(veil, s.Transform{}, 0).Transition(fade).Children(func() {
 			Spinner(o.Label, SpinnerOptions{})
 		})

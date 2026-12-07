@@ -51,7 +51,7 @@ func Survey(questions []Question, answers *[]int, o SurveyOptions) (root, back u
 			return
 		}
 		ui.Row().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {
-			kit.Muted(fmt.Sprintf(o.Progress, i+1, len(questions))).Grow(1)
+			kit.Muted(fmt.Sprintf(o.Progress, i+1, len(questions))).Style(s.Grow(1))
 			if i == 0 {
 				return
 			}
@@ -91,11 +91,15 @@ func answer(label string, on bool) ui.Element {
 	// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Width(s.Fill), s.Padding(t.Space(2.5), t.Space(3)), s.Radius(t.Radius)))
 	border, bg := s.Palette.Border, s.Palette.Background
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if on {
 		border, bg = s.Palette.Accent, s.Palette.Accent.Alpha(0.08)
 	} else if b.Hovered() {
 		bg = s.Palette.Surface
 	}
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	return b.Checked(on).Border(1, b.AnimateColor("border", border, ui.Snappy)).
 		Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() { ui.Text(label) })
 }

@@ -21,13 +21,17 @@ func primary(label string) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1.5), t.Space(3.5)), style.Radius(t.Radius))).
-		TextColor(style.Palette.AccentText)
+		Style(style.TextColor(style.Palette.AccentText))
 	bg := style.Palette.Accent
+	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if b.Pressed() {
 		bg = style.Palette.AccentPressed
 	} else if b.Hovered() {
 		bg = style.Palette.AccentHover
 	}
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	return b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() { ui.Text(label).Style(style.SingleLine(true)) })
 }
 
@@ -38,9 +42,12 @@ func plain(label string) ui.Element {
 	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius)))
 	bg := style.Palette.Surface.Alpha(0)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if b.Hovered() {
 		bg = style.Palette.Surface
 	}
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	return b.Background(b.AnimateColor("bg", bg, ui.Snappy)).Children(func() { ui.Text(label).Style(style.SingleLine(true)) })
 }
 
@@ -50,9 +57,12 @@ func cross(label string) ui.Element {
 	t := c.Theme()
 	b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius)))
 	ink := style.Palette.TextMuted
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if b.Hovered() {
 		ink = style.Palette.Danger
 	}
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	return b.TextColor(b.AnimateColor("ink", ink, ui.Snappy)).Children(func() {
 		ui.Icon(icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx)
 	})

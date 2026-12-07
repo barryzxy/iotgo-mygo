@@ -40,7 +40,8 @@ func MiniPlayer(title, artist string, playing *bool, progress float32, o MiniPla
 			ui.Column().Style(s.Grow(1)).Children(func() {
 				ui.Text(title).Style(s.FontWeight(s.Bold), s.SingleLine(true))
 				if artist != "" {
-					kit.Muted(artist).FontSize(t.Rem(0.8)).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(artist).Style(s.FontSize(t.Rem(0.8)), s.SingleLine(true))
 				}
 			})
 			name, glyph := o.Play, "play"
@@ -48,16 +49,21 @@ func MiniPlayer(title, artist string, playing *bool, progress float32, o MiniPla
 				name, glyph = o.Pause, "pause"
 			}
 			b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(10), t.Space(10)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentText, 0.12*unit(b.Hovered())), ui.Snappy)).TextColor(s.Palette.AccentText).
 				Children(func() {
 					ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 				})
-			if b.Clicked() {
+			// TODO(mygo 1.0): this handler changes *playing, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			b.OnClick(func() {
 				*playing = !*playing
 				root.SetChanged()
 				sound.Play(sound.Toggle)
 				kit.Log("MiniPlayer", "playing", *playing)
-			}
+			})
 		})
 		// TODO(mygo 1.0): .Height(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(0.5)), s.Background(s.Palette.Border)).Children(func() {

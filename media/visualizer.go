@@ -5,6 +5,7 @@ import (
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -17,7 +18,8 @@ type VisualizerOptions struct {
 }
 
 // Visualizer rings moving bars around a cover while playing.
-func Visualizer(c *ui.Context, label string, art *ui.Bitmap, playing bool, o VisualizerOptions) ui.Element {
+func Visualizer(label string, art *ui.Bitmap, playing bool, o VisualizerOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || o.Bars < 0 {
 		panic(fmt.Sprintf("media: Visualizer %q needs a label and bars not negative", label))
 	}
@@ -26,8 +28,8 @@ func Visualizer(c *ui.Context, label string, art *ui.Bitmap, playing bool, o Vis
 	}
 	t := c.Theme()
 	size("Visualizer", label, &o.Size, t.Space(56))
-	box := ui.Box(c).Size(o.Size, o.Size).Center().Role(ui.RoleImage).Label(label)
-	hs := bands(c, box, o.Bars, playing)
+	box := ui.Box().Size(o.Size, o.Size).Style(s.Align(s.Center), s.Justify(s.Center)).Role(ui.RoleImage).Label(label)
+	hs := bands(box, o.Bars, playing)
 	r0, reach := o.Size*0.3, o.Size*0.17
 	box.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 		cx, cy := r.X+r.W/2, r.Y+r.H/2
@@ -42,6 +44,7 @@ func Visualizer(c *ui.Context, label string, art *ui.Bitmap, playing bool, o Vis
 		}
 	}))
 	return box.Children(func() {
-		cover(c, art, r0*1.76).Radius(999).AnimatePose(ui.Pose{Scale: 1 + 0.04*unit(playing)}, ui.Snappy)
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+		cover(art, r0*1.76).Style(s.Radius(999)).AnimatePose(s.Transform{Scale: 1 + 0.04*unit(playing)}, ui.Snappy)
 	})
 }

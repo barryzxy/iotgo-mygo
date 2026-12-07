@@ -20,5 +20,5 @@ func Delta(value float64) ui.Element {
 	} else if value < 0 {
 		color = s.Palette.Danger
 	}
-	return kit.Numeric(fmt.Sprintf("%+.1f", value)).TextColor(color)
+	return kit.Numeric(fmt.Sprintf("%+.1f", value)).Style(s.TextColor(color))
 }

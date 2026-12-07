@@ -69,8 +69,10 @@ func SecurityScore(score int, steps []SecurityStep, o SecurityScoreOptions) ui.E
 			}))
 			dial.Children(func() {
 				ui.Column().Style(style.Align(style.Center)).Children(func() {
-					kit.Numeric(fmt.Sprint(score)).FontSize(t.Rem(1.5)).Bold().Shrink(0)
-					kit.Muted(o.Out).FontSize(t.Rem(0.7)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprint(score)).Style(style.FontSize(t.Rem(1.5)), style.FontWeight(style.Bold), style.NoShrink(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Out).Style(style.FontSize(t.Rem(0.7)), style.NoShrink(true))
 				})
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -80,8 +82,9 @@ func SecurityScore(score int, steps []SecurityStep, o SecurityScoreOptions) ui.E
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(band)
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-				kit.Arrive(kit.Chip(band, ink).AlignSelf(style.Start), style.Transform{Scale: 0.7}, 0)
-				kit.Muted(fmt.Sprintf(o.Done, done, len(steps))).FontSize(t.Rem(0.78))
+				kit.Arrive(kit.Chip(band, ink).Style(style.AlignSelf(style.Start)), style.Transform{Scale: 0.7}, 0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(fmt.Sprintf(o.Done, done, len(steps))).Style(style.FontSize(t.Rem(0.78)))
 			})
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

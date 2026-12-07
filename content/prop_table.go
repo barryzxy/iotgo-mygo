@@ -72,7 +72,8 @@ func PropTable(props []Prop, o PropTableOptions) ui.Element {
 						}
 					})
 					if p.Text != "" {
-						kit.Muted(p.Text).FontSize(t.Rem(0.8)).FillWidth().Wrap()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(p.Text).Style(s.FontSize(t.Rem(0.8)), s.Width(s.Fill), s.Wrap(true))
 					}
 					if p.Default != "" {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

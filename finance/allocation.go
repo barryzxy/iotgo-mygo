@@ -37,7 +37,7 @@ func Allocation(label string, parts []AllocationPart) ui.Element {
 		panic(fmt.Sprintf("finance: Allocation %q shares exceed one", label))
 	}
 	t := c.Theme()
-	root := kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
+	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -68,7 +68,8 @@ func Allocation(label string, parts []AllocationPart) ui.Element {
 						ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.NoShrink(true), s.Radius(999), s.Background(palette(t, i)))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(part.Name).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-						kit.Numeric(fmt.Sprintf("%.0f%%", 100*(part.Share/total))).FontSize(t.Rem(0.85)).Bold().Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(fmt.Sprintf("%.0f%%", 100*(part.Share/total))).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
 					})
 				}
 			})
@@ -98,9 +99,12 @@ func Allocation(label string, parts []AllocationPart) ui.Element {
 			ring.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Align(s.Center), s.Gap(t.Space(0.25))).Children(func() {
-					kit.Numeric(fmt.Sprintf("%.0f%%", 100*(parts[shown].Share/total))).Bold().FontSize(t.Rem(1.3)).Shrink(0).
+					// TODO(mygo 1.0): .FontSize(t.Rem(1.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprintf("%.0f%%", 100*(parts[shown].Share/total))).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.3)), s.NoShrink(true)).
 						ContentTransition(ui.ContentTransition{Numeric: true})
-					kit.Muted(parts[shown].Name).FontSize(t.Rem(0.7)).MaxWidth(t.Space(20)).SingleLine().
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .MaxWidth(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(parts[shown].Name).Style(s.FontSize(t.Rem(0.7)), s.MaxWidth(t.Space(20)), s.SingleLine(true)).
 						ContentTransition(ui.ContentTransition{})
 				})
 			})

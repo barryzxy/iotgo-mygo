@@ -40,7 +40,8 @@ func PageIndicator(label string, page *int, n int, o PageIndicatorOptions) ui.El
 		}
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
-			motion.RollingDigits(int64(shown + 1)).FontSize(t.Rem(1))
+			// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			motion.RollingDigits(int64(shown + 1)).Style(s.FontSize(t.Rem(1)))
 			kit.Muted("/ " + strconv.Itoa(n))
 		})
 		if arrowButton(o.Forth, forth, shown == n-1, sound.Tick) {

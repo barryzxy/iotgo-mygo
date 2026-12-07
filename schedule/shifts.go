@@ -45,7 +45,9 @@ func Shifts(shifts []Shift, o ShiftsOptions) ui.Element {
 			for _, day := range days {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key("day." + day)
-				kit.Muted(day).FontSize(t.Rem(0.7)).Bold().Padding(t.Space(2), t.Space(3), t.Space(1), t.Space(3))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(day).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.Padding(t.Space(2), t.Space(3), t.Space(1), t.Space(3)))
 				for _, i := range byDay[day] {
 					shift := shifts[i]
 					c.Key(i)
@@ -62,7 +64,8 @@ func Shifts(shifts []Shift, o ShiftsOptions) ui.Element {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(shift.Name).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.SingleLine(true), s.MinWidth(0))
 							if shift.Role != "" {
-								kit.Muted(shift.Role).FontSize(t.Rem(0.7)).SingleLine().MinWidth(0)
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(shift.Role).Style(s.FontSize(t.Rem(0.7)), s.SingleLine(true), s.MinWidth(0))
 							}
 						})
 						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -72,7 +75,8 @@ func Shifts(shifts []Shift, o ShiftsOptions) ui.Element {
 							Accent.Alpha(0.1)), s.TextColor(s.Palette.
 							Accent)).Children(func() {
 							glyph("clock", 12)
-							kit.Numeric(shift.Start + "–" + shift.End).FontSize(t.Rem(0.7)).Bold()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Numeric(shift.Start+"–"+shift.End).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold))
 						})
 					})
 				}

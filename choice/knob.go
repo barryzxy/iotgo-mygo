@@ -89,6 +89,6 @@ func Knob(label string, value *float64, lo, hi float64, o KnobOptions) ui.Elemen
 		p.Border(ui.Rect{X: x - d/2, Y: y - d/2, W: d, H: d}, s.Palette.Accent, 1, d/2)
 	})
 	return root.Children(func() {
-		kit.Numeric(fmt.Sprintf(o.Format, *value)).Bold()
+		kit.Numeric(fmt.Sprintf(o.Format, *value)).Style(s.FontWeight(s.Bold))
 	})
 }

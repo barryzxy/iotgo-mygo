@@ -73,7 +73,8 @@ func Character(h Hero, o CharacterOptions) ui.Element {
 					glyph("sparkles", 14).Style(style.TextColor(style.Palette.Accent))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(o.MP).Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
-					kit.Numeric(fmt.Sprintf(o.Points, h.MP, h.MaxMP)).Font("monospace").FontSize(t.Rem(0.75)).Bold().Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprintf(o.Points, h.MP, h.MaxMP)).Style(style.Font("monospace"), style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.NoShrink(true))
 				})
 				// TODO(mygo 1.0): .Height(t.Space(3.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				meter(float32(float64(h.MP)/float64(h.MaxMP)), style.Palette.Accent).Style(style.Height(t.Space(3.5)))
@@ -93,8 +94,10 @@ func Character(h Hero, o CharacterOptions) ui.Element {
 				// TODO(mygo 1.0): .Background(style.Palette.SurfaceHover.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				cell := ui.Column().Style(style.MinWidth(0), style.Gap(t.Space(0.5)), style.Padding(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.SurfaceHover.Alpha(0.6)))
 				kit.Stagger(grid, cell, i).Children(func() {
-					kit.Muted(s.Name).FontSize(t.Rem(0.65)).Bold().FillWidth().MinWidth(0).SingleLine()
-					kit.Numeric(fmt.Sprint(s.Value)).FontSize(t.Rem(1)).Bold().Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(s.Name).Style(style.FontSize(t.Rem(0.65)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprint(s.Value)).Style(style.FontSize(t.Rem(1)), style.FontWeight(style.Bold), style.NoShrink(true))
 				})
 			}
 		})

@@ -20,18 +20,22 @@ func ColorWell(label string, value *s.Color) ui.Element {
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	open := ui.Local(b, "open", func() bool { return false })
 	edge := s.Palette.Border
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if *open || b.Hovered() {
 		edge = s.Palette.Accent
 	}
+	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	b.Border(1, b.AnimateColor("edge", edge, ui.Snappy)).Expanded(*open).Children(func() {
 		swatch(*value, t.Space(8), t.Space(8))
 	})
-	if b.Clicked() {
+	// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	b.OnClick(func() {
 		if *open = !*open; *open {
 			sound.Play(sound.Open)
 			kit.Log("ColorWell", "open")
 		}
-	}
+	})
 	if popover(b, open, value) {
 		b.SetChanged()
 	}

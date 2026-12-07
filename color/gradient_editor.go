@@ -36,8 +36,10 @@ func GradientEditor(label string, stops *[]ui.GradientStop, o GradientEditorOpti
 	root := ui.Column().Style(style.AlignSelf(style.Start), style.Align(style.Center), style.Gap(t.Space(1))).Label(label)
 	return root.Children(func() {
 		bar := kit.Press(ui.ButtonBase().Label(label).Size(w, h).Style(style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.Border)))
-		if bar.Clicked() {
+		// TODO(mygo 1.0): this handler changes *stops, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		bar.OnClick(func() {
 			at := float32(0.5)
+			// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
 			if x, _, over := bar.PointerPosition(); over {
 				at = max(0, min(x/w, 1))
 			}
@@ -45,7 +47,7 @@ func GradientEditor(label string, stops *[]ui.GradientStop, o GradientEditorOpti
 			root.SetChanged()
 			sound.Play(sound.Pop)
 			kit.Log("GradientEditor", "added", "stops", len(*stops))
-		}
+		})
 		g := ui.LinearGradient{Angle: 90, Stops: sorted(*stops)}
 		bar.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 			checker(p, r, t)

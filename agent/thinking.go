@@ -43,6 +43,7 @@ func Thinking(since time.Time, o ThinkingOptions) ui.Element {
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		brain.Scale(s, s)
 		fx.ShinyText(o.Label)
-		kit.Numeric(fmt.Sprintf(o.Format, int64(took/time.Second))).FontSize(t.Rem(0.8)).TextColor(style.Palette.TextMuted)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Numeric(fmt.Sprintf(o.Format, int64(took/time.Second))).Style(style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.TextMuted))
 	})
 }

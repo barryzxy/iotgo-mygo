@@ -24,7 +24,7 @@ func (a *App) demoPage() {
 			Actions: func() {
 				display.Badge(a.pkgLabel(), display.BadgeOptions{})
 			},
-		}).Shrink(0)
+		}).Style(style.NoShrink(true))
 		items := make([]func(), 0, len(list))
 		for i, w := range list {
 			w, n := w, i
@@ -37,7 +37,7 @@ func (a *App) demoPage() {
 				return
 			}
 			layout.AutoGrid(360, items)
-		}).Grow(1).MinHeight(0)
+		}).Style(style.Grow(1), style.MinHeight(0))
 	})
 }
 
@@ -55,11 +55,11 @@ func (a *App) card(w comp, i int) {
 			display.Tag(w.pkg, display.TagOptions{})
 			typography.Title(w.name)
 			if cn := cnName(w.pkg, w.name); cn != "" {
-				typography.Subtitle(cn).TextColor(style.Palette.TextMuted)
+				typography.Subtitle(cn).Style(style.TextColor(style.Palette.TextMuted))
 			}
 		})
 		if w.doc != "" {
-			typography.Caption(w.doc).TextColor(style.Palette.TextMuted).Wrap()
+			typography.Caption(w.doc).Style(style.TextColor(style.Palette.TextMuted), style.Wrap(true))
 		}
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(w.pkg+"("+w.params+")").Style(style.Font(theme.MonoFont()), style.FontSize(t.Rem(0.78)), style.TextColor(style.Palette.

@@ -25,7 +25,9 @@ func Sequence(run uint64, title, body string, o SequenceOptions) (root, action u
 		o.Action = "Continue"
 	}
 	t := c.Theme()
-	root = kit.Card().Padding(t.Space(4)).Gap(t.Space(2)).AlignItems(s.Start)
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = kit.Card().Style(s.Padding(t.Space(4)), s.Gap(t.Space(2)), s.Align(s.Start))
 	tl := root.Timeline("crychic.sequence", ui.TimelineOptions{Run: run})
 	in := ui.Tween{From: 0, To: 1, Duration: 240 * time.Millisecond}
 	a := tl.Tween(in)

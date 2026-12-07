@@ -40,6 +40,7 @@ func Banner(message, action string, open *bool, o BannerOptions) (root, act ui.E
 		// TODO(mygo 1.0): .Background(col.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .BorderColor(col.Alpha(0.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.BorderColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		bar := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(theme.InsetRow.Pad()), s.Background(col.Alpha(0.12)), s.BorderColor(col.Alpha(0.3)), s.BorderWidth(0, 0, 1, 0)).Role(ui.RoleStatus).Label(message)
+		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 		kit.Arrive(bar, s.Transform{Y: -t.Space(12)}, 0).Transition(collapse).Children(func() {
 			// TODO(mygo 1.0): .TextColor(col) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(col))

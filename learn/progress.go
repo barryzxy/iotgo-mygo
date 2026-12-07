@@ -65,7 +65,8 @@ func Progress(modules []Module, o ProgressOptions) ui.Element {
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1))).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Title).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
-				kit.Muted(fmt.Sprintf(o.Lessons, fmt.Sprintf(o.Count, done, total))).FontSize(t.Rem(0.76)).FillWidth().MinWidth(0).Wrap()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(fmt.Sprintf(o.Lessons, fmt.Sprintf(o.Count, done, total))).Style(s.FontSize(t.Rem(0.76)), s.Width(s.Fill), s.MinWidth(0), s.Wrap(true))
 			})
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -105,8 +106,9 @@ func Progress(modules []Module, o ProgressOptions) ui.Element {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.TextMuted, unit(i > current && current >= 0))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(m.Title).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true), s.TextColor(t.Text.Mix(t.TextMuted, unit(i > current && current >= 0))))
-							kit.Muted(fmt.Sprintf(o.Count, m.Done, m.Total)).Font("monospace").FontSize(t.Rem(0.7)).Shrink(0).
-								MaxWidth(t.Space(30)).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .MaxWidth(t.Space(30)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(fmt.Sprintf(o.Count, m.Done, m.Total)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.NoShrink(true), s.MaxWidth(t.Space(30)), s.SingleLine(true))
 						})
 						meter(float32(float64(m.Done)/float64(m.Total)), ink)
 					})

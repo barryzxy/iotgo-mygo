@@ -58,6 +58,7 @@ func PresetRange(label string, start, end *time.Time, o PresetRangeOptions) ui.E
 		}
 	}
 	return root.Children(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if choice.Segments(label, labels, &pick).Changed() {
 			if *custom = pick == len(o.Presets); !*custom {
 				*start, *end = onDay(today.AddDate(0, 0, 1-o.Presets[pick].Days), *start), onDay(today, *end)

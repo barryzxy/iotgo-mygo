@@ -40,7 +40,9 @@ func Waitlist(email *string, place *int, o WaitlistOptions) (root, join ui.Eleme
 		// TODO(mygo 1.0): .FontSize(t.Rem(1.2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(o.Title).Style(s.FontSize(t.Rem(1.2)), s.FontWeight(s.Bold), s.Width(s.Fill), s.TextAlign(s.Center))
 		if o.Text != "" {
-			kit.Muted(o.Text).FontSize(t.Rem(0.84)).FillWidth().MaxWidth(t.Space(100)).TextAlign(s.Center).Wrap()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .MaxWidth(t.Space(100)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Text).Style(s.FontSize(t.Rem(0.84)), s.Width(s.Fill), s.MaxWidth(t.Space(100)), s.TextAlign(s.Center), s.Wrap(true))
 		}
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(*place > 0)
@@ -61,7 +63,8 @@ func Waitlist(email *string, place *int, o WaitlistOptions) (root, join ui.Eleme
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(o.Joined).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.NoShrink(true))
 					})
-					kit.Numeric(fmt.Sprintf(o.Place, number(*place))).FontSize(t.Rem(2)).Bold().Shrink(0).
+					// TODO(mygo 1.0): .FontSize(t.Rem(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprintf(o.Place, number(*place))).Style(s.FontSize(t.Rem(2)), s.FontWeight(s.Bold), s.NoShrink(true)).
 						ContentTransition(ui.ContentTransition{Numeric: true})
 				})
 				return
@@ -95,7 +98,8 @@ func Waitlist(email *string, place *int, o WaitlistOptions) (root, join ui.Eleme
 			if *place > 0 {
 				waiting++
 			}
-			kit.Muted(fmt.Sprintf(o.Waiting, number(waiting))).FontSize(t.Rem(0.78)).Shrink(0).
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(fmt.Sprintf(o.Waiting, number(waiting))).Style(s.FontSize(t.Rem(0.78)), s.NoShrink(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 	})

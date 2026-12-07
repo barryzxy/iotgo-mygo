@@ -90,7 +90,8 @@ func Partners(tiers []PartnerTier, o PartnersOptions) ui.Element {
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(p.Name).Style(s.FontSize(t.Rem(0.84)), s.FontWeight(s.Bold), s.Width(s.Fill))
 								if top && p.Text != "" {
-									kit.Muted(p.Text).FontSize(t.Rem(0.74)).FillWidth().Wrap()
+									// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+									kit.Muted(p.Text).Style(s.FontSize(t.Rem(0.74)), s.Width(s.Fill), s.Wrap(true))
 								}
 							})
 						})

@@ -79,7 +79,8 @@ func TaskManager(procs []Process, o TaskManagerOptions) ui.Element {
 					// TODO(mygo 1.0): .Width(t.Space(18)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Width(t.Space(18)), s.NoShrink(true), s.Gap(t.Space(0.5))).Children(func() {
-						kit.Numeric(fmt.Sprintf(o.CPU, p.CPU)).Font("monospace").FontSize(t.Rem(0.72)).TextColor(ink).FillWidth().TextAlign(s.End).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(fmt.Sprintf(o.CPU, p.CPU)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.72)), s.TextColor(ink), s.Width(s.Fill), s.TextAlign(s.End), s.SingleLine(true))
 						// TODO(mygo 1.0): .Height(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(0.75)), s.Radius(999), s.Background(s.Palette.SurfaceHover))
 						// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
@@ -90,7 +91,9 @@ func TaskManager(procs []Process, o TaskManagerOptions) ui.Element {
 							}
 						})
 					})
-					typography.Bytes(p.Memory).Font("monospace").FontSize(t.Rem(0.72)).TextColor(s.Palette.TextMuted).Width(t.Space(18)).Shrink(0).TextAlign(s.End).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Width(t.Space(18)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					typography.Bytes(p.Memory).Style(s.Font("monospace"), s.FontSize(t.Rem(0.72)), s.TextColor(s.Palette.TextMuted), s.Width(t.Space(18)), s.NoShrink(true), s.TextAlign(s.End), s.SingleLine(true))
 				})
 			}
 		})

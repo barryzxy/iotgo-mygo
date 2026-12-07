@@ -64,7 +64,8 @@ func Leaders(people []Leader, o LeadersOptions) ui.Element {
 						rank.Background(ink.Alpha(0.18))
 					}
 					rank.Children(func() {
-						kit.Numeric(strconv.Itoa(i + 1)).FontSize(t.Rem(0.75)).Bold().TextColor(ink).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(strconv.Itoa(i+1)).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true))
 					})
 					display.Avatar(person.Name, nil)
 					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -73,11 +74,13 @@ func Leaders(people []Leader, o LeadersOptions) ui.Element {
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(person.Name).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-							kit.Numeric(number(person.Score)).Bold().FontSize(t.Rem(0.85)).Shrink(0).
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Numeric(number(person.Score)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.NoShrink(true)).
 								ContentTransition(ui.ContentTransition{Numeric: true})
 						})
 						if person.Detail != "" {
-							kit.Muted(person.Detail).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(person.Detail).Style(s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.SingleLine(true))
 						}
 						progress(float64(person.Score)/float64(peak), s.Palette.Accent)
 					})

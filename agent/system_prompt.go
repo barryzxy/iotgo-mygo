@@ -35,11 +35,14 @@ func SystemPrompt(label string, text *string, o SystemPromptOptions) ui.Element 
 			tile("square-terminal", s.Palette.Accent, t.Space(7))
 			ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
 				ui.Text(label).Style(s.FontWeight(s.Bold), s.SingleLine(true))
-				kit.Muted(o.Hint).FontSize(t.Rem(0.75)).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Hint).Style(s.FontSize(t.Rem(0.75)), s.SingleLine(true))
 			})
 			tokens := (utf8.RuneCountInString(*text) + 3) / 4
-			kit.Numeric(fmt.Sprintf(o.Tokens, tokens)).FontSize(t.Rem(0.75)).Bold().TextColor(s.Palette.Accent).
-				Padding(t.Space(0.5), t.Space(2)).Radius(999).Background(s.Palette.Accent.Alpha(0.12)).ContentTransition(ui.ContentTransition{})
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Background(s.Palette.Accent.Alpha(0.12)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf(o.Tokens, tokens)).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent), s.Padding(t.Space(0.5), t.Space(2)), s.Radius(999), s.Background(s.Palette.Accent.Alpha(0.12))).ContentTransition(ui.ContentTransition{})
 		})
 		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -54,17 +54,20 @@ func MessageStatus(state SendState, retry func(), o MessageStatusOptions) ui.Ele
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		btn := kit.Press(ui.ButtonBase().Label(o.Retry).Style(s.Direction(s.Horizontal), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999), s.TextColor(s.Palette.
 			Danger)))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		btn.Background(btn.AnimateColor("bg", s.Palette.Danger.Alpha(0.12*unit(btn.Hovered())), ui.Snappy)).Children(func() {
 			ui.Icon(icon.Must("rotate-cw")).Size(theme.IconSizePx, theme.IconSizePx)
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(o.Retry).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.SingleLine(true))
 		})
-		if btn.Clicked() {
+		btn.OnClick(func() {
 			retry()
 			root.SetChanged()
 			sound.Play(sound.Send)
 			kit.Log("MessageStatus", "retried")
-		}
+		})
 	})
 	return root
 }

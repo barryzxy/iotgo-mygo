@@ -90,13 +90,17 @@ func RateAnswer(rating *int, reasons []string, reason *int, sent *bool, o RateAn
 					on := i == *reason
 					// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					b := kit.Press(ui.ButtonBase().Label(r).Style(s.Padding(t.Space(1), t.Space(2.5)), s.Radius(999)).Checked(on))
+					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 					b.Border(1, b.AnimateColor("ring", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					b.Background(b.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.12), unit(on)).Mix(t.SurfaceHover, 0.5*unit(b.Hovered() && !on)), ui.Snappy))
 					b.Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						// TODO(mygo 1.0): .MaxWidth(t.Space(60)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(r).Style(s.FontSize(t.Rem(0.85)), s.NoShrink(true), s.MaxWidth(t.Space(60)))
 					})
+					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					if b.Clicked() && !on {
 						*reason = i
 						root.SetChanged()

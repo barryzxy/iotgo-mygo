@@ -39,7 +39,9 @@ func YearView(year int, o YearViewOptions) ui.Element {
 		for month := time.January; month <= time.December; month++ {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(int(month))
-			panel := kit.Card().Gap(t.Space(1)).Padding(t.Space(2))
+			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			panel := kit.Card().Style(s.Gap(t.Space(1)), s.Padding(t.Space(2)))
 			current := now.Year() == year && now.Month() == month
 			kit.Stagger(root, panel, int(month)-1).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -48,7 +50,10 @@ func YearView(year int, o YearViewOptions) ui.Element {
 				ui.Box().Style(s.Columns(s.Repeat(7, s.Fr(1))), s.Width(s.Fill)).Children(func() {
 					for _, day := range o.Weekdays {
 						// TODO(mygo 1.0): .Height(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-						ui.Box().Style(s.Height(t.Space(4)), s.Align(s.Center), s.Justify(s.Center)).Children(func() { kit.Muted(day).FontSize(t.Rem(0.5)).Bold() })
+						ui.Box().Style(s.Height(t.Space(4)), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(day).Style(s.FontSize(t.Rem(0.5)), s.FontWeight(s.Bold))
+						})
 					}
 					first := time.Date(year, month, 1, 0, 0, 0, 0, time.UTC)
 					for range int(first.Weekday()) {

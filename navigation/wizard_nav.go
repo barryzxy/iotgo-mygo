@@ -49,11 +49,12 @@ func WizardNav(label string, step *int, n int, o WizardNavOptions) (root, finish
 			}
 			return
 		}
-		if button.Solid(c.Key("next"), o.Next).Clicked() {
+		// TODO(mygo 1.0): this handler changes *step, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		button.Solid(c.Key("next"), o.Next).OnClick(func() {
 			*step = shown + 1
 			root.SetChanged()
 			kit.Log("WizardNav", "moved", "step", *step)
-		}
+		})
 	})
 	return root, finish
 }

@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -19,7 +20,8 @@ type PianoOptions struct {
 }
 
 // Piano keys play notes and press down.
-func Piano(c *ui.Context, label string, note *int, o PianoOptions) ui.Element {
+func Piano(label string, note *int, o PianoOptions) ui.Element {
+	c := ui.Current()
 	if o.From == 0 {
 		o.From = 60
 	}
@@ -45,17 +47,20 @@ func Piano(c *ui.Context, label string, note *int, o PianoOptions) ui.Element {
 	}
 	t := c.Theme()
 	size("Piano", label, &o.Height, t.Space(36))
-	root := ui.Box(c).FillWidth().Height(o.Height).Label(label)
+	// TODO(mygo 1.0): .Height(o.Height) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Box().Style(s.Width(s.Fill), s.Height(o.Height)).Label(label)
 	n := float32(len(whites))
 	var notes []int
 	var keys []ui.Element
 	root.Children(func() {
-		ui.Row(c).Fill().Gap(t.Space(0.5)).Children(func() {
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Row().Style(s.Width(s.Fill), s.Height(s.Fill), s.Gap(t.Space(0.5))).Children(func() {
 			for _, m := range whites {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(m)
 				notes = append(notes, m)
-				keys = append(keys, ui.ButtonBase(c).Label(named(m)).Grow(1).Basis(0).FillHeight().
-					Radius(t.Radius/2).Border(1, t.Border))
+				keys = append(keys, ui.ButtonBase().Label(named(m)).Style(s.Grow(1), s.Basis(0), s.Height(s.Fill), s.Radius(t.Radius/2), s.BorderWidth(1), s.BorderColor(s.Palette.
+					Border)))
 			}
 		})
 		for i, m := range whites[:len(whites)-1] {
@@ -64,12 +69,16 @@ func Piano(c *ui.Context, label string, note *int, o PianoOptions) ui.Element {
 			}
 			c.Key(m + 1)
 			notes = append(notes, m+1)
-			keys = append(keys, ui.ButtonBase(c).Label(named(m+1)).Absolute().Top(0).HeightPercent(62).
-				LeftPercent((float32(i+1)-0.3)/n*100).WidthPercent(0.6/n*100).Radius(t.Radius/2))
+			// TODO(mygo 1.0): .LeftPercent((float32(i+1) - 0.3) / n * 100) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.LeftPercent(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .WidthPercent(0.6 / n * 100) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.WidthPercent(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			keys = append(keys, ui.ButtonBase().Label(named(m+1)).Style(s.Position(s.Absolute), s.Top(0), s.Height(s.Percent(62)), s.Left(s.Percent(
+				(float32(i+1)-0.3)/n*100)), s.Width(s.Percent(
+				0.6/n*100)), s.Radius(t.Radius/2)))
 		}
 	})
 	for i, e := range keys {
 		m := notes[i]
+		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		run := ui.Local(e, "run", func() int { return 0 })
 		if strike(e) {
 			*run++
@@ -79,9 +88,9 @@ func Piano(c *ui.Context, label string, note *int, o PianoOptions) ui.Element {
 			kit.Log("Piano", "played", "note", m)
 		}
 		depth := max(e.AnimateTo("down", unit(e.Pressed()), ui.Snappy), flash(e, *run))
-		face := t.Background
+		face := s.Palette.Background
 		if !white(m) {
-			face = t.Text
+			face = s.Palette.Text
 		}
 		e.Background(face.Mix(t.Accent, 0.35*depth)).Translate(0, depth*t.Space(0.75))
 	}

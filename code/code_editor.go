@@ -66,10 +66,12 @@ func CodeEditor(st *editor.State, o CodeEditorOptions) ui.Element {
 				}
 			}
 			langChip(lang)
-			kit.Numeric(fmt.Sprintf(o.Lines, lines)).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf(o.Lines, lines)).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted))
 			ui.Box().Style(s.Grow(1))
 			pos := st.CursorPos()
-			kit.Numeric(fmt.Sprintf(o.Format, pos.Line+1, pos.Col+1)).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted).
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf(o.Format, pos.Line+1, pos.Col+1)).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 	})

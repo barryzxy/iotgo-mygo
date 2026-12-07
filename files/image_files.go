@@ -44,7 +44,11 @@ func ImageFiles(label string, images []ImageFile, selected *int) ui.Element {
 			tile := kit.Press(ui.ButtonBase().Label(img.Item.Name).Style(s.Direction(s.Vertical), s.Gap(t.Space(1.5)), s.Padding(t.Space(1)), s.Radius(t.Radius)).Checked(on))
 			kit.Lift(tile)
 			kit.Stagger(root, tile, i)
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			tile.Background(tile.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(tile.Hovered())).Mix(s.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
+			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			tile.Border(1, tile.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
 			tile.Children(func() {
 				ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill)).Children(func() {
@@ -67,6 +71,7 @@ func ImageFiles(label string, images []ImageFile, selected *int) ui.Element {
 					sizeText(img.Item.Size).Style(s.FontSize(t.Rem(0.7)))
 				})
 			})
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if tile.Clicked() && !on {
 				*selected = i
 				root.SetChanged()

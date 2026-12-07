@@ -70,7 +70,8 @@ func Ranking(label string, items *[]string) ui.Element {
 			}
 			row.Children(func() {
 				ui.Icon(icon.Must("grip-vertical")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
-				kit.Numeric(strconv.Itoa(i + 1)).TextColor(s.Palette.TextMuted).MinWidth(t.Space(4))
+				// TODO(mygo 1.0): .MinWidth(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(strconv.Itoa(i+1)).Style(s.TextColor(s.Palette.TextMuted), s.MinWidth(t.Space(4)))
 				ui.Text(item).Style(s.Grow(1))
 			})
 			// TODO(mygo 1.0): ui.Drop is gone: use el.OnDrop(func(v T, at ui.Point) { … })

@@ -36,7 +36,9 @@ func LoginBox(value *Login, o LoginBoxOptions) (root, submit ui.Element) {
 	def(&o.Submit, "Sign in")
 	t := c.Theme()
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-	root = kit.Arrive(kit.Card().FillWidth().Gap(t.Space(4)).Padding(theme.InsetSection.Pad()), s.Transform{Y: t.Space(3)}, 0)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(theme.InsetSection.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = kit.Arrive(kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(4)), s.Padding(theme.InsetSection.Pad())), s.Transform{Y: t.Space(3)}, 0)
 	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	shown := ui.Local(root, "error", func() string { return o.Error })
 	if o.Error != *shown {

@@ -66,13 +66,15 @@ func Meal(d Dish, o MealOptions) ui.Element {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(d.Name).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.Width(s.Fill))
 					if d.At != "" {
-						kit.Muted(d.At).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(d.At).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 					}
 				})
 				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.NoShrink(true), s.TextColor(s.Palette.Danger)).Children(func() {
 					glyph("flame", 14)
-					kit.Numeric(fmt.Sprintf(o.Kcal, number(d.Calories))).FontSize(t.Rem(0.85)).Bold().Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprintf(o.Kcal, number(d.Calories))).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -84,8 +86,11 @@ func Meal(d Dish, o MealOptions) ui.Element {
 					// TODO(mygo 1.0): .Background(inks[i].Alpha(0.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					cell := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(0.5)), s.Padding(t.Space(2)), s.Radius(t.Radius), s.Background(inks[i].Alpha(0.1)))
 					kit.Stagger(chips, cell, i).Children(func() {
-						kit.Numeric(fmt.Sprintf(o.Grams, g)).FontSize(t.Rem(0.9)).Bold().TextColor(inks[i]).FillWidth().MinWidth(0).SingleLine()
-						kit.Muted(o.Names[i]).FontSize(t.Rem(0.66)).FillWidth().MinWidth(0).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .TextColor(inks[i]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(fmt.Sprintf(o.Grams, g)).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.TextColor(inks[i]), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.66)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(o.Names[i]).Style(s.FontSize(t.Rem(0.66)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 					})
 				}
 			})

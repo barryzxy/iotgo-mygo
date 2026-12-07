@@ -40,7 +40,7 @@ func CartDrawer(items []CartItem, currency string, checkout *bool, o CartDrawerO
 	def(&o.Checkout, "Checkout")
 	def(&o.Note, "Shipping and taxes are added at checkout")
 	t := c.Theme()
-	root = kit.Card().FillWidth().Role(ui.RoleDialog).Label(o.Title)
+	root = kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleDialog).Label(o.Title)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{X: t.Space(4)}, 0)
 	root.Children(func() {
@@ -56,7 +56,8 @@ func CartDrawer(items []CartItem, currency string, checkout *bool, o CartDrawerO
 				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				ui.Column().Key("empty").Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(5))).Transition(kit.Enter).Children(func() {
 					ui.Icon(icon.Must("shopping-bag")).Size(22, 22).Style(s.TextColor(s.Palette.TextMuted))
-					kit.Muted(o.Empty).FontSize(t.Rem(0.85))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.85)))
 				})
 			}
 			for i, item := range items {
@@ -75,7 +76,8 @@ func CartDrawer(items []CartItem, currency string, checkout *bool, o CartDrawerO
 						ui.Text(item.Product.Name).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Width(s.Fill), s.SingleLine(true))
 						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
-							kit.Numeric(strconv.Itoa(item.Quantity) + " ×").FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Numeric(strconv.Itoa(item.Quantity)+" ×").Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted))
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							money(item.Product.Price, currency).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted))
 						})
@@ -93,7 +95,8 @@ func CartDrawer(items []CartItem, currency string, checkout *bool, o CartDrawerO
 				// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				money(total, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.05))).ContentTransition(ui.ContentTransition{Numeric: true})
 			})
-			kit.Muted(o.Note).FontSize(t.Rem(0.75))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Note).Style(s.FontSize(t.Rem(0.75)))
 			c.Key("checkout")
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			send = kit.Press(ui.ButtonBase().Label(o.Checkout).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius))).Disabled(len(items) == 0)

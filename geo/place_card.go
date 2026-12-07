@@ -62,7 +62,8 @@ func PlaceCard(p Place, o PlaceCardOptions) ui.Element {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(p.Name).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.Width(s.Fill))
 					if p.Address != "" {
-						kit.Muted(p.Address).FontSize(t.Rem(0.76)).FillWidth().Wrap()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(p.Address).Style(s.FontSize(t.Rem(0.76)), s.Width(s.Fill), s.Wrap(true))
 					}
 				})
 			})
@@ -72,7 +73,8 @@ func PlaceCard(p Place, o PlaceCardOptions) ui.Element {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(strconv.FormatFloat(p.Rating, 'f', 1, 64)).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true), s.SingleLine(true))
 					rating(p.Rating, t.Space(3.5))
-					kit.Muted(fmt.Sprintf(o.Reviews, number(p.Reviews))).FontSize(t.Rem(0.74)).Grow(1).MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(fmt.Sprintf(o.Reviews, number(p.Reviews))).Style(s.FontSize(t.Rem(0.74)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				})
 			}
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -95,7 +97,8 @@ func PlaceCard(p Place, o PlaceCardOptions) ui.Element {
 				})
 				if p.Hours != "" {
 					glyph("clock", 12).Style(s.TextColor(s.Palette.TextMuted))
-					kit.Muted(p.Hours).FontSize(t.Rem(0.74)).Grow(1).MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(p.Hours).Style(s.FontSize(t.Rem(0.74)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				}
 			})
 		})

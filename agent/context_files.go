@@ -69,7 +69,8 @@ func ContextFiles(label string, files *[]ContextFile, o ContextFilesOptions) ui.
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(empty, s.Transform{}, 0).Children(func() {
 				ui.Icon(icon.Must("paperclip")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
-				kit.Muted(o.Empty).FontSize(t.Rem(0.85))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.85)))
 			})
 		}
 		// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -91,7 +92,8 @@ func ContextFiles(label string, files *[]ContextFile, o ContextFilesOptions) ui.
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .MaxWidth(t.Space(48)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(f.Name).Style(s.FontSize(t.Rem(0.85)), s.NoShrink(true), s.MaxWidth(t.Space(48)), s.SingleLine(true))
-					typography.Bytes(f.Size).FontSize(t.Rem(0.7)).TextColor(s.Palette.TextMuted)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					typography.Bytes(f.Size).Style(s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.TextMuted))
 				})
 				del = kit.Press(ui.ButtonBase().Label(o.Remove+" "+f.Name).Tooltip(o.Remove).Size(t.Space(6), t.Space(6)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
 				del.Background(del.AnimateColor("bg", s.Palette.Danger.Alpha(0.15*unit(del.Hovered())), ui.Snappy)).

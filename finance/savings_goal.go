@@ -27,7 +27,9 @@ func SavingsGoal(name string, saved, target float64, date, currency string, o Sa
 	done := saved >= target
 	t := c.Theme()
 	ink := t.Accent.Mix(t.Success, unit(done))
-	root := kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -40,17 +42,22 @@ func SavingsGoal(name string, saved, target float64, date, currency string, o Sa
 				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
 					ui.Icon(icon.Must("calendar")).Size(12, 12)
-					kit.Muted(fmt.Sprintf(o.Target, date)).FontSize(t.Rem(0.75)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(fmt.Sprintf(o.Target, date)).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 				})
 			})
-			kit.Numeric(fmt.Sprintf("%.0f%%", 100*share)).Bold().FontSize(t.Rem(1.1)).TextColor(ink).Shrink(0).
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf("%.0f%%", 100*share)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.1)), s.TextColor(ink), s.NoShrink(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.End)).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			money(saved, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.5)), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
-			kit.Muted(fmt.Sprintf(o.Of, moneyText(target, currency))).FontSize(t.Rem(0.8)).Padding(0, 0, t.Space(0.5), 0).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(fmt.Sprintf(o.Of, moneyText(target, currency))).Style(s.FontSize(t.Rem(0.8)), s.Padding(0, 0, t.Space(0.5), 0), s.NoShrink(true))
 		})
 		// TODO(mygo 1.0): .Height(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(2.5)), s.Radius(999), s.Background(s.Palette.Surface))
@@ -67,10 +74,11 @@ func SavingsGoal(name string, saved, target float64, date, currency string, o Sa
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key("reached")
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(kit.Chip(o.Reached, s.Palette.Success).AlignSelf(s.Start), s.Transform{Scale: 0.8}, 0)
+			kit.Arrive(kit.Chip(o.Reached, s.Palette.Success).Style(s.AlignSelf(s.Start)), s.Transform{Scale: 0.8}, 0)
 		} else {
 			c.Key("left")
-			kit.Muted(fmt.Sprintf(o.Left, moneyText(target-saved, currency))).FontSize(t.Rem(0.8)).Shrink(0).
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(fmt.Sprintf(o.Left, moneyText(target-saved, currency))).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 		}
 	})

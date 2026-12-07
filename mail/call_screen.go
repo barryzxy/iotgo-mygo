@@ -73,7 +73,9 @@ func CallScreen(caller string, started time.Time, ended *bool, o CallScreenOptio
 			// TODO(mygo 1.0): .TextColor(ink.Alpha(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(status).Style(style.FontSize(t.Rem(0.78)), style.TextColor(ink.Alpha(0.75))).ContentTransition(ui.ContentTransition{})
 		})
-		kit.Numeric(clock(elapsed)).FontSize(t.Rem(1.4)).Bold().Padding(t.Space(1), 0, t.Space(3), 0)
+		// TODO(mygo 1.0): .FontSize(t.Rem(1.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Numeric(clock(elapsed)).Style(style.FontSize(t.Rem(1.4)), style.FontWeight(style.Bold), style.Padding(t.Space(1), 0, t.Space(3), 0))
 		end := roundAction(o.End, "phone-off", style.Palette.Danger, style.Palette.AccentText).Disabled(*ended)
 		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		if end.Clicked() && !*ended {

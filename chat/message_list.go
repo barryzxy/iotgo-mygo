@@ -51,12 +51,15 @@ func MessageList(label string, list []Message, o MessageListOptions) ui.Element 
 			}
 			row.Children(func() {
 				if first && !m.Mine {
-					kit.Muted(m.Sender).FontSize(t.Rem(0.8)).Bold()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(m.Sender).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold))
 				}
 				shell(m.Mine).Children(func() { ui.Text(m.Text) })
 				if last {
-					stamp := kit.Muted(when(m.At)).FontSize(t.Rem(0.75))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					stamp := kit.Muted(when(m.At)).Style(s.FontSize(t.Rem(0.75)))
 					if m.Mine {
+						// TODO(mygo 1.0): .AlignSelf is an attribute now: put s.AlignSelf(…) in the element's Style, given a signal or a function of the state
 						stamp.AlignSelf(s.End)
 					}
 				}

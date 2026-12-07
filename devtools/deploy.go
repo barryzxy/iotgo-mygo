@@ -99,8 +99,10 @@ func Deploy(d DeployInfo, o DeployOptions) ui.Element {
 				})
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
-					display.Avatar(d.Author, nil).Size(t.Space(6), t.Space(6)).FontSize(t.Rem(0.55)).Shrink(0)
-					kit.Muted(d.Author).FontSize(t.Rem(0.75)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.55)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					display.Avatar(d.Author, nil).Size(t.Space(6), t.Space(6)).Style(style.FontSize(t.Rem(0.55)), style.NoShrink(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(d.Author).Style(style.FontSize(t.Rem(0.75)), style.NoShrink(true))
 				})
 			})
 			meter(float32(done)/float32(len(d.Steps)), ink)
@@ -122,7 +124,8 @@ func Deploy(d DeployInfo, o DeployOptions) ui.Element {
 						name.TextColor(style.Palette.TextMuted)
 					}
 					if s.Duration > 0 {
-						kit.Muted(took(s.Duration)).Font("monospace").FontSize(t.Rem(0.7)).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(took(s.Duration)).Style(style.Font("monospace"), style.FontSize(t.Rem(0.7)), style.NoShrink(true))
 					}
 				})
 			}

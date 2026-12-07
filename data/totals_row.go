@@ -29,6 +29,7 @@ func TotalsRow(label string, cols []Column, sums []int64, o TotalsRowOptions) ui
 			ui.Text(o.Total).Style(s.FontWeight(s.Bold))
 			return
 		}
-		motion.RollingDigits(sums[col-1]).FontSize(t.Rem(1))
+		// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		motion.RollingDigits(sums[col-1]).Style(s.FontSize(t.Rem(1)))
 	})
 }

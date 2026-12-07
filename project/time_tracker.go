@@ -80,13 +80,16 @@ func TimeTracker(running *bool, total *time.Duration, o TimeTrackerOptions) ui.E
 		}
 		c.Key("toggle")
 		b := kit.Press(ui.ButtonBase().Label(name).Size(t.Space(10), t.Space(10)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.AccentText)))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		b.Background(b.AnimateColor("bg", fill.Mix(t.Text, 0.12*unit(b.Hovered())), ui.Snappy))
 		b.Children(func() {
 			c.Key(icon)
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(glyph(icon, 16), s.Transform{Scale: 0.5, Rotate: -45}, 0)
 		})
-		if b.Clicked() {
+		// TODO(mygo 1.0): this handler changes *total, *running, *started, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		b.OnClick(func() {
 			if *running {
 				elapsed := c.Now().Sub(*started)
 				if elapsed > time.Duration(math.MaxInt64)-*total {
@@ -101,7 +104,7 @@ func TimeTracker(running *bool, total *time.Duration, o TimeTrackerOptions) ui.E
 			root.SetChanged()
 			sound.Play(sound.Toggle)
 			kit.Log("TimeTracker", "toggled", "running", *running)
-		}
+		})
 	})
 	return root
 }

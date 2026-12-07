@@ -109,7 +109,7 @@ func markdownCard(src string, o MarkdownOptions, stream bool) ui.Element {
 		// TODO(mygo 1.0): .Padding(theme.InsetSection.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Padding(theme.InsetSection.Pad())).Children(func() {
 			if stream {
-				markdown.Stream(src, *opts).FillWidth()
+				markdown.Stream(src, *opts).Style(s.Width(s.Fill))
 			} else {
 				markdown.View(src, *opts).FillWidth()
 			}

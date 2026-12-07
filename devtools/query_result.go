@@ -57,7 +57,8 @@ func QueryResult(columns []string, rows [][]string, elapsed time.Duration, o Que
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 				glyph("timer", 12).Style(s.TextColor(s.Palette.TextMuted))
-				kit.Muted(took(elapsed)).Font("monospace").FontSize(t.Rem(0.7)).Shrink(0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(took(elapsed)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 			})
 			kit.Chip(fmt.Sprintf(format, number(len(rows))), s.Palette.Accent)
 		})

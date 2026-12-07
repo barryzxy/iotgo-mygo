@@ -38,7 +38,7 @@ func Artifact(name string, kind ArtifactKind, meta string, o ArtifactOptions) (r
 	}
 	def(&o.Open, "Open")
 	t := c.Theme()
-	root = kit.Card().FillWidth().Clip().Role(ui.RoleGroup).Label(name)
+	root = kit.Card().Style(style.Width(style.Fill), style.Overflow(style.Clip)).Role(ui.RoleGroup).Label(name)
 	kit.Lift(root)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Height(t.Space(20)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -58,7 +58,8 @@ func Artifact(name string, kind ArtifactKind, meta string, o ArtifactOptions) (r
 			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(0.5))).Children(func() {
 				ui.Text(name).Style(style.FontWeight(style.Bold), style.SingleLine(true))
 				if meta != "" {
-					kit.Muted(meta).FontSize(t.Rem(0.8)).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(meta).Style(style.FontSize(t.Rem(0.8)), style.SingleLine(true))
 				}
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

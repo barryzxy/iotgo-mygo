@@ -39,6 +39,10 @@ func AddToCart(label string, added *bool, o AddToCartOptions) ui.Element {
 	root.Children(func() {
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		b := kit.Press(ui.ButtonBase().Label(label).Style(s.ColumnStart(1), s.RowStart(1), s.Padding(t.Space(2), t.Space(4)), s.Radius(t.Radius)))
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())).Mix(t.Success, unit(flying)), ui.Snappy)).TextColor(s.Palette.AccentText)
 		b.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -51,7 +55,8 @@ func AddToCart(label string, added *bool, o AddToCartOptions) ui.Element {
 				ui.Text(text).Style(s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
 			})
 		})
-		if b.Clicked() {
+		// TODO(mygo 1.0): this handler changes *added, *flight, *since, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		b.OnClick(func() {
 			*added = true
 			*flight++
 			*since = c.Now()
@@ -60,7 +65,7 @@ func AddToCart(label string, added *bool, o AddToCartOptions) ui.Element {
 			root.SetChanged()
 			sound.Play(sound.Pop)
 			kit.Log("AddToCart", "added", "times", *flight)
-		}
+		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if flying {
 			// Keyed by flight: each add launches a new dot.

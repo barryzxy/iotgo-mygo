@@ -61,17 +61,21 @@ func SignIn(value *Credentials, providers []string, action *string, o SignInOpti
 			}
 			// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			forgot := kit.Press(ui.ButtonBase().Label(o.Forgot).Style(s.AlignSelf(s.End), s.Padding(t.Space(0.5), t.Space(1)), s.Radius(t.Radius)))
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			forgot.TextColor(forgot.AnimateColor("ink", t.Accent.Mix(t.AccentHover, unit(forgot.Hovered())), ui.Snappy))
 			forgot.Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Forgot).Style(s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
-			if forgot.Clicked() {
+			// TODO(mygo 1.0): this handler changes *action, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			forgot.OnClick(func() {
 				*action = "forgot"
 				root.SetChanged()
 				sound.Play(sound.Tap)
 				kit.Log("SignIn", "forgot")
-			}
+			})
 			if o.Error != "" {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(o.Error)
@@ -86,7 +90,8 @@ func SignIn(value *Credentials, providers []string, action *string, o SignInOpti
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			ui.Box().Style(s.Grow(1), s.Height(1), s.Background(s.Palette.Border))
-			kit.Muted(o.Or).FontSize(t.Rem(0.75)).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Or).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 			ui.Box().Style(s.Grow(1), s.Height(1), s.Background(s.Palette.Border))
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

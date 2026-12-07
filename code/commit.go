@@ -31,16 +31,20 @@ func Commit(hash, message, author string, at time.Time, o CommitOptions) (root, 
 		o.FormatAge = age
 	}
 	t := c.Theme()
-	root = kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(2.5), t.Space(2), t.Space(2.5), t.Space(3)).Role(ui.RoleGroup).Label(message)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(2.5), t.Space(2), t.Space(2.5), t.Space(3))).Role(ui.RoleGroup).Label(message)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	root.Row().AlignItems(s.Center).Children(func() {
-		display.Avatar(author, nil).Size(t.Space(8), t.Space(8)).FontSize(t.Rem(0.75)).Shrink(0)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		display.Avatar(author, nil).Size(t.Space(8), t.Space(8)).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(message).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Width(s.Fill), s.SingleLine(true))
-			kit.Muted(fmt.Sprintf(o.Committed, author, o.FormatAge(c.Now().Sub(at)))).FontSize(t.Rem(0.75)).SingleLine()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(fmt.Sprintf(o.Committed, author, o.FormatAge(c.Now().Sub(at)))).Style(s.FontSize(t.Rem(0.75)), s.SingleLine(true))
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -39,6 +39,7 @@ func ToggleLegend(label string, labels []string, series []Series, hidden *[]bool
 				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				b := kit.Press(ui.ButtonBase().Label(sr.Name).Checked(!off[s]).Style(style.Gap(t.Space(1.5)), style.Align(style.Center), style.Padding(t.Space(1), t.Space(2.5)), style.Radius(999), style.BorderWidth(1), style.BorderColor(style.Palette.
 					Border)))
+				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 				dim := 1 - 0.55*b.AnimateTo("off", unit(off[s]), ui.Snappy)
 				b.Style(ui.LiveOpacity(dim)).Children(func() {
 					// TODO(mygo 1.0): .Border(tone(t, s)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -101,7 +101,9 @@ func pingRow(h PingHost, o PingOptions) {
 			if mean := sum / float64(got); mean < float64(slowest) {
 				avg = time.Duration(mean)
 			}
-			kit.Numeric(fmt.Sprintf(o.Avg, took(avg))).Font("monospace").FontSize(t.Rem(0.72)).TextColor(rttInk(t, avg)).Shrink(0).
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .TextColor(rttInk(t, avg)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf(o.Avg, took(avg))).Style(style.Font("monospace"), style.FontSize(t.Rem(0.72)), style.TextColor(rttInk(t, avg)), style.NoShrink(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 		}
 		if lost > 0 {

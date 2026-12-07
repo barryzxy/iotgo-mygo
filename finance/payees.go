@@ -37,14 +37,15 @@ func Payees(payees []Payee, query *string, selected *int, o PayeesOptions) ui.El
 	def(&o.Placeholder, "Search payees")
 	def(&o.Empty, "No payees match")
 	t := c.Theme()
-	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
 		kit.CardHead("users", o.Title, func() { kit.Chip(strconv.Itoa(len(payees)), s.Palette.TextMuted) })
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(2), 0, t.Space(2))).Children(func() {
-			if input.SearchField(query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Grow(1).Changed() {
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if input.SearchField(query, input.SearchFieldOptions{Placeholder: o.Placeholder}).Style(s.Grow(1)).Changed() {
 				root.SetChanged()
 				kit.Log("Payees", "query", "runes", utf8.RuneCountInString(*query))
 			}
@@ -66,6 +67,9 @@ func Payees(payees []Payee, query *string, selected *int, o PayeesOptions) ui.El
 				row := kit.Press(ui.ButtonBase().Label(p.Name).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(on))
 				kit.Stagger(list, row, hits)
 				hits++
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				row.Background(row.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(row.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
 				row.Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -76,7 +80,8 @@ func Payees(payees []Payee, query *string, selected *int, o PayeesOptions) ui.El
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Spans(kit.Marked(t, p.Name, lo, hi)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Width(s.Fill), s.SingleLine(true))
 							if p.Detail != "" {
-								kit.Muted(p.Detail).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(p.Detail).Style(s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.SingleLine(true))
 							}
 						})
 						check := ui.Icon(icon.Must("circle-check")).Size(18, 18).Style(s.NoShrink(true), s.TextColor(s.Palette.Accent))
@@ -85,6 +90,7 @@ func Payees(payees []Payee, query *string, selected *int, o PayeesOptions) ui.El
 						check.Style(ui.LiveOpacity(check.AnimateTo("on", unit(on), ui.Snappy)))
 					})
 				})
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if row.Clicked() && !on {
 					*selected = i
 					root.SetChanged()
@@ -99,7 +105,8 @@ func Payees(payees []Payee, query *string, selected *int, o PayeesOptions) ui.El
 				ui.Column().Key("empty").Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(4))).Transition(kit.Enter).
 					Children(func() {
 						ui.Icon(icon.Must("search-x")).Size(20, 20).Style(s.TextColor(s.Palette.TextMuted))
-						kit.Muted(o.Empty).FontSize(t.Rem(0.85))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.85)))
 					})
 			}
 		})

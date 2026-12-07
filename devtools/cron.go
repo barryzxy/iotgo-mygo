@@ -72,7 +72,9 @@ func Cron(jobs []CronJob, o CronOptions) ui.Element {
 						ui.Text(j.Name).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
-							kit.Muted(j.Schedule).Font("monospace").FontSize(t.Rem(0.68)).Shrink(0).MaxWidth(t.Space(28)).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .MaxWidth(t.Space(28)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(j.Schedule).Style(s.Font("monospace"), s.FontSize(t.Rem(0.68)), s.NoShrink(true), s.MaxWidth(t.Space(28)), s.SingleLine(true))
 							if j.Failed {
 								dot()
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -89,8 +91,10 @@ func Cron(jobs []CronJob, o CronOptions) ui.Element {
 					if left == 0 {
 						text, tone = o.Due, s.Palette.Warning
 					}
-					n := kit.Numeric(text).Font("monospace").FontSize(t.Rem(0.75)).Bold().Shrink(0).
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					n := kit.Numeric(text).Style(s.Font("monospace"), s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.NoShrink(true)).
 						ContentTransition(ui.ContentTransition{Numeric: true})
+					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					n.TextColor(n.AnimateColor("ink", tone, ui.Snappy))
 				})
 			}

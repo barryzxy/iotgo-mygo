@@ -36,7 +36,7 @@ func Dividends(payments []Dividend, currency string, o DividendsOptions) ui.Elem
 	}
 	def(&o.Title, "Dividends")
 	t := c.Theme()
-	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -67,7 +67,8 @@ func Dividends(payments []Dividend, currency string, o DividendsOptions) ui.Elem
 						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
 							ui.Icon(icon.Must("calendar")).Size(12, 12)
-							kit.Muted(payment.Date).FontSize(t.Rem(0.75)).Shrink(0)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(payment.Date).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 						})
 					})
 					ui.Row().Style(s.NoShrink(true), s.TextColor(s.Palette.Success)).Children(func() {

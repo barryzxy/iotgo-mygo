@@ -20,5 +20,5 @@ func Percent(value float64) ui.Element {
 		color = s.Palette.Danger
 	}
 	text := i18n.FormatNumber(formatLocale(), value, i18n.NumberOptions{Percent: true})
-	return kit.Numeric(text).TextColor(color)
+	return kit.Numeric(text).Style(s.TextColor(color))
 }

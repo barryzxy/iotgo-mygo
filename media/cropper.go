@@ -5,6 +5,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -21,7 +22,8 @@ type CropperOptions struct {
 }
 
 // Cropper drags and resizes a crop box over an image.
-func Cropper(c *ui.Context, label string, image *ui.Bitmap, crop *Crop, o CropperOptions) ui.Element {
+func Cropper(label string, image *ui.Bitmap, crop *Crop, o CropperOptions) ui.Element {
+	c := ui.Current()
 	pictures("Cropper", label, []*ui.Bitmap{image})
 	if o.Min == 0 {
 		o.Min = 0.1
@@ -35,25 +37,31 @@ func Cropper(c *ui.Context, label string, image *ui.Bitmap, crop *Crop, o Croppe
 	}
 	t := c.Theme()
 	w, h := image.Size()
-	root := ui.Box(c).FillWidth().AspectRatio(float32(w) / float32(h)).Radius(t.Radius).Clip().Label(label)
+	// TODO(mygo 1.0): .AspectRatio(float32(w) / float32(h)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.AspectRatio(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Box().Style(s.Width(s.Fill), s.AspectRatio(float32(w)/float32(h)), s.Radius(t.Radius), s.Overflow(s.Clip)).Label(label)
 	b := root.LayoutBounds()
-	kit.Settle(c, root, []float32{b.W, b.H}, func() []float32 { r := root.LayoutBounds(); return []float32{r.W, r.H} })
+	kit.Settle(root, []float32{b.W, b.H}, func() []float32 { r := root.LayoutBounds(); return []float32{r.W, r.H} })
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	moved := ui.Local(root, "moved", func() bool { return false })
+	// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
 	glide := ui.ElementTransition{Animation: &ui.Snappy}
 	g := t.Space(3.5)
 	var frame ui.Element
 	var shades, grips [4]ui.Element
 	root.Children(func() {
-		ui.Image(c, image).Fill()
+		ui.Image(image).Style(s.Width(s.Fill), s.Height(s.Fill))
 		for i := range shades {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(i)
-			shades[i] = ui.Box(c).Absolute().Background(kit.Shade(0.5)).Transition(glide)
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+			shades[i] = ui.Box().Style(s.Position(s.Absolute), s.Background(kit.Shade(0.5))).Transition(glide)
 		}
-		frame = ui.Box(c).Absolute().Border(t.Space(0.5), t.Background).Focusable().Label(o.Move).Tooltip(o.Move).Transition(glide)
+		// TODO(mygo 1.0): .Border(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		frame = ui.Box().Style(s.Position(s.Absolute), s.BorderWidth(t.Space(0.5)), s.BorderColor(s.Palette.Background)).Focusable().Label(o.Move).Tooltip(o.Move).Transition(glide)
 		frame.Children(func() {
 			for i := range grips {
 				c.Key(i)
-				grips[i] = ui.Box(c).Absolute().Size(g, g).Radius(999).Background(t.Background).Border(1, t.Border).
+				grips[i] = ui.Box().Style(s.Position(s.Absolute), s.Radius(999), s.Background(s.Palette.Background), s.BorderWidth(1), s.BorderColor(s.Palette.Border)).Size(g, g).
 					Label(o.Corners[i])
 			}
 		})
@@ -76,7 +84,7 @@ func Cropper(c *ui.Context, label string, image *ui.Bitmap, crop *Crop, o Croppe
 			set(resize(*crop, i, float64(dx/b.W), float64(dy/b.H), o.Min))
 			*moved = *moved || dx != 0 || dy != 0
 		}
-		pose := ui.Pose{}
+		pose := s.Transform{}
 		if on || grip.Hovered() {
 			pose.Scale = 1.25
 		}

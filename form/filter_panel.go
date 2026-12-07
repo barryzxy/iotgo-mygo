@@ -71,11 +71,12 @@ func FilterPanel(facets []Facet, selected *[]Filter, o FilterPanelOptions) ui.El
 			// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 			clear := button.Ghost(o.Clear).Transition(ui.ElementTransition{Exit: &ui.Motion{}})
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			if kit.Arrive(clear, s.Transform{}, 0).Clicked() {
+			// TODO(mygo 1.0): this handler changes *selected, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			kit.Arrive(clear, s.Transform{}, 0).OnClick(func() {
 				*selected = nil
 				root.SetChanged()
 				kit.Log("FilterPanel", "cleared")
-			}
+			})
 		}
 	})
 }

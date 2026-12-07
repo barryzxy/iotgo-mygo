@@ -42,7 +42,7 @@ func Spending(rows []Spend, currency string, o SpendingOptions) ui.Element {
 		return v / total
 	}
 	t := c.Theme()
-	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -77,7 +77,8 @@ func Spending(rows []Spend, currency string, o SpendingOptions) ui.Element {
 						ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.NoShrink(true), s.Radius(999), s.Background(palette(t, i)))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(row.Category).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-						kit.Numeric(fmt.Sprintf("%.0f%%", 100*share(row.Amount))).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(fmt.Sprintf("%.0f%%", 100*share(row.Amount))).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						money(row.Amount, currency).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
 					})

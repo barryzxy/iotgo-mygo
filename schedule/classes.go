@@ -70,8 +70,10 @@ func Classes(classes []ClassSession, o ClassesOptions) ui.Element {
 					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					cell.Background(cell.AnimateColor("bg", ink.Alpha(0.12).Mix(ink.Alpha(0.22), unit(cell.Hovered())), ui.Snappy))
 					cell.Draw(func(p *ui.Painter, r ui.Rect) { p.Fill(ui.Rect{X: r.X, Y: r.Y, W: t.Space(0.75), H: r.H}, ink, 0) })
-					kit.Stagger(root, cell, n).Clip().TextColor(ink.Mix(t.Text, 0.4)).Children(func() {
-						kit.Numeric(class.Start + "–" + class.End).FontSize(t.Rem(0.6))
+					// TODO(mygo 1.0): .TextColor(ink.Mix(t.Text, 0.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Stagger(root, cell, n).Style(s.Overflow(s.Clip), s.TextColor(ink.Mix(t.Text, 0.4))).Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(class.Start + "–" + class.End).Style(s.FontSize(t.Rem(0.6)))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(class.Name).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold))
 						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -51,7 +51,11 @@ func Download(platforms []Platform, o DownloadOptions) ui.Element {
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Get, p.Name)).Style(s.Direction(s.Vertical), s.Align(s.Stretch), s.Grow(1), s.Basis(t.Space(52)), s.MinWidth(0), s.Gap(t.Space(2)), s.Padding(t.Space(4)), s.Radius(t.Radius*1.5)))
+				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				hover := b.AnimateTo("hover", unit(b.Hovered()), ui.Snappy)
+				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 				b.Background(t.Background.Mix(t.Accent, 0.04*hover)).Border(1, t.Border.Mix(t.Accent, hover))
 				kit.Stagger(grid, b, i).Children(func() {
 					ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Justify(s.SpaceBetween)).Children(func() {
@@ -63,10 +67,12 @@ func Download(platforms []Platform, o DownloadOptions) ui.Element {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.92)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(p.Name).Style(s.FontSize(t.Rem(0.92)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 					if p.Note != "" {
-						kit.Muted(p.Note).FontSize(t.Rem(0.74)).FillWidth().MinWidth(0).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(p.Note).Style(s.FontSize(t.Rem(0.74)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 					}
 				})
-				if b.Clicked() {
+				// TODO(mygo 1.0): this handler changes *o.Opened, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				b.OnClick(func() {
 					c.OpenURL(p.URL)
 					if o.Opened != nil {
 						*o.Opened = p.URL
@@ -74,7 +80,7 @@ func Download(platforms []Platform, o DownloadOptions) ui.Element {
 					root.SetChanged()
 					sound.Play(sound.Tap)
 					kit.Log("Download", "opened", "index", i)
-				}
+				})
 			}
 		})
 	})

@@ -54,7 +54,9 @@ func Lock(name string, locked *bool, o LockOptions) ui.Element {
 		b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(label, name)).Size(size, size).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))
 		now := c.Now()
 		// Dragged's ok holds for the whole press, inside or out.
+		// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
 		_, _, down := b.Dragged()
+		// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
 		pressed := b.Pressed()
 		if down && !*held {
 			*since, *done = now, false
@@ -86,8 +88,13 @@ func Lock(name string, locked *bool, o LockOptions) ui.Element {
 			frames = []ui.Keyframe{{Value: 0}, {At: o.Hold, Value: 1}}
 			run = ui.KeyframeOptions{Run: uint64(2 * *presses)}
 		}
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 		k := b.Keyframes("hold", frames, run)
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		b.Background(b.AnimateColor("bg", ink.Alpha(0.1).Mix(ink, 0.08*unit(b.Hovered())), ui.Snappy))
+		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		b.TextColor(b.AnimateColor("ink", ink, ui.Snappy))
 		b.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
 			w := t.Space(1)
@@ -112,7 +119,8 @@ func Lock(name string, locked *bool, o LockOptions) ui.Element {
 			// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(ui.Text(state).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true)), s.Transform{Y: t.Space(1)}, 0)
-			kit.Muted(hint).FontSize(t.Rem(0.72)).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(hint).Style(s.FontSize(t.Rem(0.72)), s.NoShrink(true))
 		})
 	})
 	return root

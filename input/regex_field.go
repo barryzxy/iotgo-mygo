@@ -48,6 +48,7 @@ func RegexField(pattern *string, sample string, o RegexFieldOptions) ui.Element 
 			kit.Arrive(ui.Text(o.Error).Style(s.TextColor(s.Palette.Danger), s.FontSize(t.Rem(0.85))), s.Transform{}, 0)
 			return
 		}
-		kit.Muted(fmt.Sprintf("%d %s", len(re.FindAllStringIndex(sample, -1)), o.Matches)).FontSize(t.Rem(0.85)).ContentTransition(ui.ContentTransition{})
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(fmt.Sprintf("%d %s", len(re.FindAllStringIndex(sample, -1)), o.Matches)).Style(s.FontSize(t.Rem(0.85))).ContentTransition(ui.ContentTransition{})
 	})
 }

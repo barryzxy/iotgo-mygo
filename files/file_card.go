@@ -45,7 +45,7 @@ func FileCard(item FileItem, action *FileAction, o FileCardOptions) (root, menu 
 	}
 	t := c.Theme()
 	ink := kindInk(t, item)
-	root = kit.Lift(kit.Card().FillWidth().Clip().Role(ui.RoleGroup).Label(item.Name))
+	root = kit.Lift(kit.Card().Style(s.Width(s.Fill), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(item.Name))
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -65,8 +65,10 @@ func FileCard(item FileItem, action *FileAction, o FileCardOptions) (root, menu 
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					sizeText(item.Size).Style(s.FontSize(t.Rem(0.75)))
-					kit.Muted("·").FontSize(t.Rem(0.75))
-					kit.Muted(o.FormatDate(item.Modified)).FontSize(t.Rem(0.75)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted("·").Style(s.FontSize(t.Rem(0.75)))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.FormatDate(item.Modified)).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 				})
 			})
 			menu = kit.Press(ui.ButtonBase().Label(o.Menu).Tooltip(o.Menu).Size(t.Space(7), t.Space(7)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))

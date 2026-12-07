@@ -49,7 +49,9 @@ func Passkey(added *bool, o PasskeyOptions) ui.Element {
 		})
 		// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Text(o.Title).Style(s.FontSize(t.Rem(1.1)), s.FontWeight(s.Bold), s.NoShrink(true))
-		kit.Muted(o.Description).FontSize(t.Rem(0.85)).Wrap().TextAlign(s.Center).MaxWidth(t.Space(80))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .MaxWidth(t.Space(80)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(o.Description).Style(s.FontSize(t.Rem(0.85)), s.Wrap(true), s.TextAlign(s.Center), s.MaxWidth(t.Space(80)))
 		label, mark := o.Add, "key-round"
 		if *added {
 			label, mark = o.Added, "check"

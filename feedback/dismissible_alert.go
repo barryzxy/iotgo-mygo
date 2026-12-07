@@ -41,6 +41,7 @@ func DismissibleAlert(tone Tone, title, body string, open *bool, o DismissibleAl
 			}
 		})
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 		kit.Arrive(box, s.Transform{Y: -6}, 0).Transition(collapse)
 	})
 }

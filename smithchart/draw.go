@@ -3,6 +3,7 @@ package smithchart
 import (
 	"math"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -87,7 +88,7 @@ func (ch *chart) paint(p *ui.Painter, pal Palette, d disk, r ui.Rect) {
 // a style added to the palette cannot be missed by the very curve it was added
 // for, and so the floor under a width is said once: a chart asked for no stroke
 // at all is a chart whose lines have gone missing.
-func strokePath(p *ui.Painter, path *ui.Path, w float32, c ui.Color, s Style) {
+func strokePath(p *ui.Painter, path *ui.Path, w float32, c s.Color, s Style) {
 	w = max(w, 0.5)
 	s.apply(path, w)
 	p.StrokePath(path, w, c)
@@ -140,7 +141,7 @@ func (ch *chart) paintGrid(p *ui.Painter, pal Palette, d disk) {
 // disk it was given: the impedance net and the admittance net are the same two
 // curves painted apart by half a turn, and a chart that lays one of them finer
 // than the other says which reading the disk was taken on.
-func (ch *chart) paintNet(p *ui.Painter, pal Palette, d disk, rs, xs []float64, c ui.Color, w float32, s Style) {
+func (ch *chart) paintNet(p *ui.Painter, pal Palette, d disk, rs, xs []float64, c s.Color, w float32, s Style) {
 	path := &ui.Path{}
 	for _, v := range rs {
 		if ring, ok := ResistanceRing(v); ok {
@@ -242,7 +243,7 @@ func (ch *chart) bookReading(pal Palette, d disk) []slot {
 // can be read off its neighbours while two figures on one place can be read as
 // neither.
 func (ch *chart) paintNetLabels(p *ui.Painter, pal Palette, d disk, laid *[]slot,
-	rs, xs []float64, numberRings, numberArcs bool, c ui.Color) {
+	rs, xs []float64, numberRings, numberArcs bool, c s.Color) {
 	gap := figureGap(pal)
 	for _, s := range netSlots(d, pal, rs, xs, numberRings, numberArcs) {
 		if !hasRoom(*laid, s, gap) {
@@ -396,7 +397,7 @@ func traceTintAt(freq []float64, idx int, fmin, fmax float64) float32 {
 	return float32(t)
 }
 
-func (ch *chart) paintTraceArrows(p *ui.Painter, pts []screenPt, c ui.Color, w float32, t Trace) {
+func (ch *chart) paintTraceArrows(p *ui.Painter, pts []screenPt, c s.Color, w float32, t Trace) {
 	if !t.Arrows || len(pts) < 2 {
 		return
 	}
@@ -416,7 +417,7 @@ func (ch *chart) paintTraceArrows(p *ui.Painter, pts []screenPt, c ui.Color, w f
 	}
 }
 
-func fillArrowhead(p *ui.Painter, x0, y0, x1, y1, size float32, c ui.Color) {
+func fillArrowhead(p *ui.Painter, x0, y0, x1, y1, size float32, c s.Color) {
 	angle := math.Atan2(float64(y1-y0), float64(x1-x0))
 	ca, sa := float32(math.Cos(angle)), float32(math.Sin(angle))
 	tipX, tipY := x1, y1
@@ -523,7 +524,7 @@ func (ch *chart) paintReadout(p *ui.Painter, pal Palette, d disk, r ui.Rect) {
 // ring crosses the axis on the way out to the open circuit, which is the one
 // place a printed chart reads it from. A ratio of nothing at all is a matched
 // load, which is the centre and rings nothing.
-func paintVSWR(p *ui.Painter, d disk, pal Palette, g Gamma, c ui.Color) {
+func paintVSWR(p *ui.Painter, d disk, pal Palette, g Gamma, c s.Color) {
 	v := g.VSWR()
 	ring, ok := VSWRCircle(v)
 	if !ok {

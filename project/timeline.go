@@ -47,7 +47,8 @@ func Timeline(tasks *[]TimelineTask, o TimelineOptions) ui.Element {
 						// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 						c.Key(i)
 						ui.Box().Style(s.Grow(1), s.Basis(0), s.MinWidth(0)).Children(func() {
-							kit.Muted(tick).FontSize(t.Rem(0.65)).Bold().SingleLine().MinWidth(0)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(tick).Style(s.FontSize(t.Rem(0.65)), s.FontWeight(s.Bold), s.SingleLine(true), s.MinWidth(0))
 						})
 					}
 				})

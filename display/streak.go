@@ -31,6 +31,7 @@ func Streak(days int) ui.Element {
 		scale := 1 + 0.08*pulse
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		flame.Scale(scale, scale)
-		kit.Numeric(strconv.Itoa(days)).Bold().FontSize(t.Rem(1.25))
+		// TODO(mygo 1.0): .FontSize(t.Rem(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Numeric(strconv.Itoa(days)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(1.25)))
 	})
 }

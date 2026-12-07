@@ -34,9 +34,9 @@ func RangeSlider(label string, low, high *float64, lo, hi, step float64, o Range
 	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1)))
 	return root.Children(func() {
 		ui.Row().Children(func() {
-			kit.Numeric(fmt.Sprintf(o.Format, *low)).TextColor(s.Palette.TextMuted)
+			kit.Numeric(fmt.Sprintf(o.Format, *low)).Style(s.TextColor(s.Palette.TextMuted))
 			ui.Spacer()
-			kit.Numeric(fmt.Sprintf(o.Format, *high)).TextColor(s.Palette.TextMuted)
+			kit.Numeric(fmt.Sprintf(o.Format, *high)).Style(s.TextColor(s.Palette.TextMuted))
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 		if kit.Changed(ui.RangeSlider(low, high, lo, reach(lo, hi, step), step).Label(label).Style(s.Width(s.Fill)), sound.Tick) {

@@ -26,10 +26,11 @@ func HashTool(label string, text *string, o HashToolOptions) (root, copy ui.Elem
 	def(&o.Copy, "Copy")
 	t := c.Theme()
 	var digest string
-	root = kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
+	root = kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup).Label(label)
 	root.Children(func() {
 		kit.CardHead("fingerprint", label, func() {
-			typography.Bytes(int64(len(*text))).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			typography.Bytes(int64(len(*text))).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted))
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

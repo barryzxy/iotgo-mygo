@@ -51,7 +51,8 @@ func Changes(entries []Change, o ChangesOptions) ui.Element {
 					// TODO(mygo 1.0): .Width(t.Space(7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Width(t.Space(7)), s.NoShrink(true), s.Align(s.Center)).Children(func() {
 						if entry.Who != "" {
-							display.Avatar(entry.Who, nil).Size(t.Space(7), t.Space(7)).FontSize(t.Rem(0.55))
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.55)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							display.Avatar(entry.Who, nil).Size(t.Space(7), t.Space(7)).Style(s.FontSize(t.Rem(0.55)))
 						} else {
 							ui.Box().Size(t.Space(7), t.Space(7)).Style(s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 								ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.Radius(999), s.Background(s.Palette.Accent))
@@ -77,7 +78,8 @@ func Changes(entries []Change, o ChangesOptions) ui.Element {
 								// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.TextMuted, 0.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(entry.Text).Style(s.FontSize(t.Rem(0.8)), s.TextColor(t.Text.Mix(t.TextMuted, 0.4)), s.MinWidth(0))
 							})
-							kit.Muted(entry.Time).FontSize(t.Rem(0.7)).Shrink(0)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(entry.Time).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 						})
 						if entry.From != "" {
 							// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

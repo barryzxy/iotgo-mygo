@@ -25,9 +25,12 @@ func ColorPicker(label string, value *s.Color) ui.Element {
 	from := ui.Local(b, "from", func() s.Color { return *value })
 	opened := *open
 	edge := s.Palette.Border
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if *open || b.Hovered() {
 		edge = s.Palette.Accent
 	}
+	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	b.Border(1, b.AnimateColor("edge", edge, ui.Snappy)).Expanded(*open).Children(func() {
 		swatch(*value, t.Space(5), t.Space(5))
 		kit.Numeric(hexOf(*value)).ContentTransition(ui.ContentTransition{})
@@ -36,11 +39,12 @@ func ColorPicker(label string, value *s.Color) ui.Element {
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 		chev.Rotate(chev.AnimateTo("turn", 180*unit(*open), ui.Snappy))
 	})
-	if b.Clicked() {
+	// TODO(mygo 1.0): this handler changes *open, *from, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	b.OnClick(func() {
 		if *open = !*open; *open {
 			*from = *value
 		}
-	}
+	})
 	if popover(b, open, value) {
 		b.SetChanged()
 	}

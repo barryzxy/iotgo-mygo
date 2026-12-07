@@ -133,7 +133,9 @@ func typedSelect[T comparable](label string, o SelectOptions[T], text func(T) st
 		})
 		optionList(func() {
 			if len(matches) == 0 {
-				kit.Muted(empty).Padding(t.Space(1.5), t.Space(2.5)).Transition(kit.Enter)
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+				kit.Muted(empty).Style(s.Padding(t.Space(1.5), t.Space(2.5))).Transition(kit.Enter)
 			}
 			for _, option := range matches {
 				c.Key(option)

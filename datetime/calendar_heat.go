@@ -69,6 +69,8 @@ func CalendarHeat(label string, from time.Time, counts []int, o CalendarHeatOpti
 			caption = fmt.Sprintf(o.Caption, counts[hover],
 				i18n.FormatDate(locale(), from.AddDate(0, 0, hover), i18n.DateOptions{Skeleton: "yMMMd"}))
 		}
-		kit.Muted(caption).FontSize(t.Rem(0.85)).MinHeight(t.Space(5))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .MinHeight(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(caption).Style(style.FontSize(t.Rem(0.85)), style.MinHeight(t.Space(5)))
 	})
 }

@@ -48,6 +48,7 @@ func StepperNav(label string, steps []Step, current *int) ui.Element {
 							edge, fg = style.Palette.Accent, style.Palette.Accent
 						}
 						// TODO(mygo 1.0): .Border(b.AnimateColor("edge", edge, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Border(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 						dot := ui.Box().Size(t.Space(7), t.Space(7)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.BorderWidth(2), style.BorderColor(b.AnimateColor("edge", edge, ui.Snappy)))
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
@@ -57,7 +58,8 @@ func StepperNav(label string, steps []Step, current *int) ui.Element {
 							if done {
 								ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 							} else {
-								kit.Numeric(strconv.Itoa(i + 1)).Bold().FontSize(t.Rem(0.8)).ContentTransition(ui.ContentTransition{})
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Numeric(strconv.Itoa(i+1)).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.8))).ContentTransition(ui.ContentTransition{})
 							}
 						})
 						if i < len(steps)-1 {
@@ -81,7 +83,8 @@ func StepperNav(label string, steps []Step, current *int) ui.Element {
 						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						title.TextColor(title.AnimateColor("fg", t.TextMuted.Mix(t.Text, unit(done || on)), ui.Snappy))
 						if s.Detail != "" {
-							kit.Muted(s.Detail).FontSize(t.Rem(0.85))
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(s.Detail).Style(style.FontSize(t.Rem(0.85)))
 						}
 					})
 				})

@@ -5,6 +5,7 @@ import (
 	"math"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -156,7 +157,7 @@ func TestStandingWaveIsPaintedAlongTheAxis(t *testing.T) {
 // waveBounds is the box the wave's own colour covers, which is where an
 // envelope laid along the wrong diameter shows: a chart standing its line up
 // covers a tall thin box, and one laid across the window a wide short one.
-func waveBounds(img *image.RGBA, c ui.Color) (w, h int) {
+func waveBounds(img *image.RGBA, c s.Color) (w, h int) {
 	x0, y0, x1, y1 := 1<<30, 1<<30, -1, -1
 	for y := 0; y < img.Bounds().Dy(); y++ {
 		for x := 0; x < img.Bounds().Dx(); x++ {

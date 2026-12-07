@@ -66,7 +66,9 @@ func Backlog(issues *[]Issue, o BacklogOptions) ui.Element {
 				row.Background(row.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(0.7*unit(row.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(over)), ui.Snappy))
 				kit.Stagger(list, row, i).Children(func() {
 					glyph("grip-vertical", 14).Style(s.TextColor(s.Palette.TextMuted))
-					kit.Numeric(fmt.Sprint(i + 1)).FontSize(t.Rem(0.7)).TextColor(s.Palette.TextMuted).Width(t.Space(4)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Width(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprint(i+1)).Style(s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.TextMuted), s.Width(t.Space(4)), s.NoShrink(true))
 					// TODO(mygo 1.0): .TextColor(kindInk) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					glyph(kind, 14).Style(s.TextColor(kindInk))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -79,7 +81,8 @@ func Backlog(issues *[]Issue, o BacklogOptions) ui.Element {
 						kit.Chip(fmt.Sprint(issue.Points), s.Palette.TextMuted)
 					}
 					if issue.Assignee != "" {
-						display.Avatar(issue.Assignee, nil).Size(t.Space(6), t.Space(6)).FontSize(t.Rem(0.6)).Tooltip(issue.Assignee)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						display.Avatar(issue.Assignee, nil).Size(t.Space(6), t.Space(6)).Style(s.FontSize(t.Rem(0.6))).Tooltip(issue.Assignee)
 					}
 				})
 				// TODO(mygo 1.0): ui.Drop is gone: use el.OnDrop(func(v T, at ui.Point) { … })

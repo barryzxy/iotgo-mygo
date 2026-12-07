@@ -65,6 +65,7 @@ func TimeSlots(label string, slots, taken []time.Time, selected *time.Time) ui.E
 			kit.Press(b).Children(func() {
 				text := kit.Numeric(name)
 				if busy[i] {
+					// TODO(mygo 1.0): .Strikethrough is an attribute now: put s.Strikethrough(…) in the element's Style, given a signal or a function of the state
 					text.Strikethrough()
 				}
 			})

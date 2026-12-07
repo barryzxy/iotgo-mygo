@@ -41,7 +41,7 @@ func AuditTrail(label string, audits []Audit) ui.Element {
 					ui.Text(a.Who).Style(s.FontWeight(s.Bold))
 					ui.Text(a.What)
 				})
-				kit.Muted(a.When).Shrink(0)
+				kit.Muted(a.When).Style(s.NoShrink(true))
 			})
 		}
 	})

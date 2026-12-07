@@ -74,7 +74,8 @@ func Lobby(players []Seat, seats int, o LobbyOptions) ui.Element {
 						d.Style(ui.LiveOpacity(0.5 + 0.5*float32(d.Keyframes("wait", []ui.Keyframe{{Value: 0}, {At: 900 * time.Millisecond, Value: 1, Ease: ui.EaseInOut}},
 							ui.KeyframeOptions{Repeat: 1, Alternate: true}))))
 						d.Children(func() { glyph("user-plus", 14).Style(s.TextColor(s.Palette.TextMuted)) })
-						kit.Muted(o.Waiting).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(o.Waiting).Style(s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					})
 					continue
 				}

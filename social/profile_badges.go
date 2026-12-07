@@ -51,7 +51,8 @@ func ProfileBadges(badges []Badge) ui.Element {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(badge.Name).Style(s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true), s.TextAlign(s.Center))
 				if badge.Detail != "" {
-					kit.Muted(badge.Detail).FontSize(t.Rem(0.68)).FillWidth().MinWidth(0).SingleLine().TextAlign(s.Center)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(badge.Detail).Style(s.FontSize(t.Rem(0.68)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true), s.TextAlign(s.Center))
 				}
 			})
 		}

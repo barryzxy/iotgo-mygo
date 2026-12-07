@@ -51,7 +51,8 @@ func StreamCode(lang, code string, done bool, o StreamCodeOptions) (root, copy u
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(3)), s.Background(s.Palette.
 			SurfaceHover)).Children(func() {
 			ui.Icon(icon.Must("file-code")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
-			kit.Muted(lang).FontSize(t.Rem(0.75)).Bold().Grow(1).SingleLine()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(lang).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.Grow(1), s.SingleLine(true))
 			copy = button.CopyButton(o.Copy, code).Disabled(streaming && len(shown) < len(code))
 		})
 		lines := strings.Split(strings.TrimSuffix(shown, "\n"), "\n")
@@ -65,7 +66,9 @@ func StreamCode(lang, code string, done bool, o StreamCodeOptions) (root, copy u
 				row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)))
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(row, s.Transform{X: -t.Space(1)}, 0).Children(func() {
-					kit.Numeric(strconv.Itoa(i + 1)).Font("monospace").FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted).Width(t.Space(5)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Width(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(strconv.Itoa(i+1)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted), s.Width(t.Space(5)), s.NoShrink(true))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(strings.ReplaceAll(l, "	", "    ")).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0))
 					// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic

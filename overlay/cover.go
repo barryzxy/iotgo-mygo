@@ -48,7 +48,7 @@ func card(title, text, glyph string, actions func()) {
 		})
 		ui.Text(title).Style(s.FontWeight(s.Bold))
 		if text != "" {
-			kit.Muted(text).TextAlign(s.Center)
+			kit.Muted(text).Style(s.TextAlign(s.Center))
 		}
 		actions()
 	})

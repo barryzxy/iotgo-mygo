@@ -56,7 +56,7 @@ func OrderBook(bids, asks []BookLevel, currency string, o OrderBookOptions) ui.E
 		peak = max(peak, l.Amount)
 	}
 	t := c.Theme()
-	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	level := func(list ui.Element, i int, key string, l BookLevel, ink s.Color) {
@@ -91,7 +91,8 @@ func OrderBook(bids, asks []BookLevel, currency string, o OrderBookOptions) ui.E
 		row.Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			money(l.Price, currency).Style(s.FontSize(t.Rem(0.8)), s.TextColor(ink), s.Grow(1), s.MinWidth(0))
-			kit.Numeric(strconv.FormatFloat(l.Amount, 'f', -1, 64)).FontSize(t.Rem(0.8)).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(strconv.FormatFloat(l.Amount, 'f', -1, 64)).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 		})
 	}
 	root.Children(func() {
@@ -101,8 +102,10 @@ func OrderBook(bids, asks []BookLevel, currency string, o OrderBookOptions) ui.E
 		})
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(3), t.Space(1), t.Space(3))).Children(func() {
-			kit.Muted(o.Price).FontSize(t.Rem(0.7)).Bold().Grow(1)
-			kit.Muted(o.Amount).FontSize(t.Rem(0.7)).Bold().Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Price).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.Grow(1))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Amount).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.NoShrink(true))
 		})
 		for i, l := range asks {
 			level(root, i, fmt.Sprintf("ask %d", i), l, s.Palette.Danger)
@@ -114,7 +117,8 @@ func OrderBook(bids, asks []BookLevel, currency string, o OrderBookOptions) ui.E
 			Surface), s.BorderWidth(1, 0, 1, 0)).Children(func() {
 			money(bids[0].Price/2+asks[len(asks)-1].Price/2, currency).Style(s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
-			kit.Muted(fmt.Sprintf(o.Spread, moneyText(asks[len(asks)-1].Price-bids[0].Price, currency))).FontSize(t.Rem(0.75)).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(fmt.Sprintf(o.Spread, moneyText(asks[len(asks)-1].Price-bids[0].Price, currency))).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 		})
 		for i, l := range bids {
 			level(root, len(asks)+1+i, fmt.Sprintf("bid %d", i), l, s.Palette.Success)

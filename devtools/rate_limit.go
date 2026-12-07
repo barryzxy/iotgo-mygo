@@ -46,9 +46,13 @@ func RateLimit(used, limit int64, reset time.Time, o RateLimitOptions) ui.Elemen
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			tile("gauge", ink, t.Space(9))
 			ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
-				kit.Muted(o.Title).FontSize(t.Rem(0.75)).Bold()
-				n := kit.Numeric(fmt.Sprintf("%.0f%%", pct)).FontSize(t.Rem(1.4)).Bold().Shrink(0).
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Title).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold))
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				n := kit.Numeric(fmt.Sprintf("%.0f%%", pct)).Style(s.FontSize(t.Rem(1.4)), s.FontWeight(s.Bold), s.NoShrink(true)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
+				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				n.TextColor(n.AnimateColor("ink", ink, ui.Snappy))
 			})
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
@@ -64,7 +68,8 @@ func RateLimit(used, limit int64, reset time.Time, o RateLimitOptions) ui.Elemen
 		meter(float32(min(1, share)), ink).Style(s.Height(t.Space(2)))
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-			kit.Muted(fmt.Sprintf(o.Used, number(used), number(limit))).FontSize(t.Rem(0.75)).Grow(1).MinWidth(0).Wrap()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(fmt.Sprintf(o.Used, number(used), number(limit))).Style(s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0), s.Wrap(true))
 			if reset.IsZero() {
 				return
 			}
@@ -76,7 +81,8 @@ func RateLimit(used, limit int64, reset time.Time, o RateLimitOptions) ui.Elemen
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center), s.NoShrink(true)).Children(func() {
 				glyph("timer", 14).Style(s.TextColor(s.Palette.TextMuted))
-				kit.Numeric(text).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted).Shrink(0).
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(text).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 		})

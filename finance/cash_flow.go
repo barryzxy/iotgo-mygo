@@ -46,7 +46,7 @@ func CashFlow(months []FlowMonth, currency string, o CashFlowOptions) ui.Element
 	def(&o.Out, "Out")
 	def(&o.Net, "Net %s")
 	t := c.Theme()
-	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -93,7 +93,8 @@ func CashFlow(months []FlowMonth, currency string, o CashFlowOptions) ui.Element
 								p.Fill(ui.Rect{X: x + float32(k)*(w+t.Space(0.5)), Y: r.Y + r.H - h, W: w, H: h}, ink, t.Space(0.75))
 							}
 						}))
-						kit.Muted(month.Label).FontSize(t.Rem(0.7)).FillWidth().TextAlign(s.Center).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(month.Label).Style(s.FontSize(t.Rem(0.7)), s.Width(s.Fill), s.TextAlign(s.Center), s.SingleLine(true))
 					})
 				}
 			})
@@ -111,7 +112,8 @@ func CashFlow(months []FlowMonth, currency string, o CashFlowOptions) ui.Element
 						Surface)).Children(func() {
 						// TODO(mygo 1.0): .Background([]s.Color{s.Palette.Success, s.Palette.Danger}[k]) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.NoShrink(true), s.Radius(999), s.Background([]s.Color{s.Palette.Success, s.Palette.Danger}[k]))
-						kit.Muted([]string{o.In, o.Out}[k]).FontSize(t.Rem(0.75)).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted([]string{o.In, o.Out}[k]).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						money(v, currency).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.TextAlign(s.End), s.SingleLine(true)).
 							ContentTransition(ui.ContentTransition{Numeric: true})

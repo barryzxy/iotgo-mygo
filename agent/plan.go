@@ -45,7 +45,8 @@ func Plan(label string, steps []PlanStep, o PlanOptions) ui.Element {
 	return root.Children(func() {
 		ui.Row().Style(style.Width(style.Fill), style.Align(style.Center)).Children(func() {
 			ui.Text(label).Style(style.FontWeight(style.Bold), style.Grow(1), style.SingleLine(true))
-			kit.Numeric(fmt.Sprintf(o.Format, done, len(steps))).FontSize(t.Rem(0.8)).TextColor(style.Palette.TextMuted)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf(o.Format, done, len(steps))).Style(style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.TextMuted))
 		})
 		ui.Column().Style(style.Width(style.Fill)).Children(func() {
 			for i, s := range steps {
@@ -82,7 +83,8 @@ func Plan(label string, steps []PlanStep, o PlanOptions) ui.Element {
 							title.TextColor(style.Palette.Danger)
 						}
 						if s.Detail != "" {
-							kit.Muted(s.Detail).FontSize(t.Rem(0.8)).Wrap()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(s.Detail).Style(style.FontSize(t.Rem(0.8)), style.Wrap(true))
 						}
 					})
 				})

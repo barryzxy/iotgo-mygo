@@ -87,6 +87,7 @@ func settingRow(s Setting) bool {
 	c := ui.Current()
 	t := c.Theme()
 	if s.On != nil {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		return choice.ToggleRow(s.Title, s.Description, s.On).Changed()
 	}
 	edited := false
@@ -120,6 +121,7 @@ func settingRow(s Setting) bool {
 			edited = field.Changed() || field.Clicked()
 			return
 		}
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		edited = choice.Dropdown(s.Title, s.Choices, s.Choice).Changed()
 	}
 	if s.Stacked {

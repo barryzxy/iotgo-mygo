@@ -46,7 +46,8 @@ func ActivityFeed(events []Activity, o ActivityFeedOptions) ui.Element {
 				ui.Column().Key("empty").Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(theme.InsetSection.Pad())).Transition(kit.Enter).
 					Children(func() {
 						ui.Icon(icon.Must("inbox")).Size(20, 20).Style(s.TextColor(s.Palette.TextMuted))
-						kit.Muted(o.Empty).FontSize(t.Rem(0.85))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.85)))
 					})
 			}
 			for i, event := range events {
@@ -73,7 +74,8 @@ func ActivityFeed(events []Activity, o ActivityFeedOptions) ui.Element {
 					}
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Spans(spans).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.Wrap(true))
-					kit.Muted(event.Time).FontSize(t.Rem(0.75)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(event.Time).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 				})
 			}
 		})

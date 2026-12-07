@@ -72,8 +72,10 @@ func TurnTimer(player string, deadline time.Time, total time.Duration, o TurnTim
 			}
 		}))
 		dial.Children(func() {
-			n := kit.Numeric(clock(left)).Font("monospace").FontSize(t.Rem(1.05)).Bold().Shrink(0).
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			n := kit.Numeric(clock(left)).Style(style.Font("monospace"), style.FontSize(t.Rem(1.05)), style.FontWeight(style.Bold), style.NoShrink(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			n.TextColor(n.AnimateColor("ink", t.Text.Mix(ink, unit(left == 0 || warn)), ui.Snappy))
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -86,7 +88,8 @@ func TurnTimer(player string, deadline time.Time, total time.Duration, o TurnTim
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(kit.Chip(o.Over, style.Palette.Danger), style.Transform{Scale: 0.7}, 0)
 			} else {
-				kit.Muted(clock(int64(total / time.Second))).Font("monospace").FontSize(t.Rem(0.72)).Shrink(0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(clock(int64(total/time.Second))).Style(style.Font("monospace"), style.FontSize(t.Rem(0.72)), style.NoShrink(true))
 			}
 		})
 	})

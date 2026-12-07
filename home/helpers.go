@@ -100,7 +100,11 @@ func toggle(label string, on bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(9), t.Space(5)).Style(style.NoShrink(true), style.Radius(999)).Checked(on))
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	b.Background(b.AnimateColor("track", t.SurfaceHover.Mix(t.Border, 0.6*unit(b.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy))
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	x := b.AnimateTo("knob", unit(on), ui.Snappy)
 	pad := t.Space(0.5)
 	return b.Draw(func(p *ui.Painter, r ui.Rect) {
@@ -114,6 +118,9 @@ func round(label, mark string, size float32, bg, ink style.Color) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	b := kit.Press(ui.ButtonBase().Label(label).Size(size, size).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.TextColor(ink)))
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	b.Background(b.AnimateColor("bg", bg.Mix(t.Text, 0.08*unit(b.Hovered())), ui.Snappy))
 	return b.Children(func() {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For

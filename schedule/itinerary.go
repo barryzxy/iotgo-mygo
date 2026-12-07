@@ -51,7 +51,8 @@ func Itinerary(days []TripDay) ui.Element {
 				ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 					kit.Chip(day.Label, s.Palette.Accent)
 					if day.Date != "" {
-						kit.Muted(day.Date).FontSize(t.Rem(0.75)).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(day.Date).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 					}
 				})
 				for k, stop := range day.Stops {
@@ -60,7 +61,10 @@ func Itinerary(days []TripDay) ui.Element {
 					// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Stretch))
 					kit.Stagger(root, row, n).Children(func() {
-						kit.Numeric(stop.Time).FontSize(t.Rem(0.75)).Bold().Width(t.Space(11)).Shrink(0).Padding(t.Space(2), 0, 0, 0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Width(t.Space(11)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(stop.Time).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.Width(t.Space(11)), s.NoShrink(true), s.Padding(t.Space(2), 0, 0, 0))
 						// TODO(mygo 1.0): .Width(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						rail := ui.Column().Style(s.Width(t.Space(8)), s.NoShrink(true), s.Align(s.Center))
 						rail.Draw(func(p *ui.Painter, r ui.Rect) {

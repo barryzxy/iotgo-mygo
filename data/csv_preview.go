@@ -42,6 +42,7 @@ func CSVPreview(label, text string, header *bool, o CSVPreviewOptions) ui.Elemen
 	// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
 	fade := ui.ElementTransition{Animation: &ui.Snappy, Enter: &ui.Motion{}, Exit: &ui.Motion{}}
 	return root.Children(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		if choice.Switch(o.Header, header).Changed() {
 			root.SetChanged()
 			kit.Log("CSVPreview", "header", "on", *header)

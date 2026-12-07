@@ -42,7 +42,8 @@ func Contrast(fg, bg style.Color, o ContrastOptions) ui.Element {
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Gap(t.Space(1.5))).Children(func() {
-			kit.Numeric(fmt.Sprintf("%.2f:1", r)).FontSize(t.Rem(1.25)).Bold().ContentTransition(ui.ContentTransition{Numeric: true})
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf("%.2f:1", r)).Style(style.FontSize(t.Rem(1.25)), style.FontWeight(style.Bold)).ContentTransition(ui.ContentTransition{Numeric: true})
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Gap(t.Space(2))).Children(func() {
 				mark(o.AA, r >= 4.5, o)

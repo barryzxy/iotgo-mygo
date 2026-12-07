@@ -71,17 +71,19 @@ func SignUp(value *SignUpValue, o SignUpOptions) (root, submit ui.Element) {
 		terms.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(2.5)), s.Align(s.Center)).Children(func() {
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				tick(value.Terms, terms.Hovered())
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Terms).Style(s.FontSize(t.Rem(0.82)), s.NoShrink(true))
 			})
 		})
-		if terms.Clicked() {
+		// TODO(mygo 1.0): this handler changes value.Terms, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		terms.OnClick(func() {
 			value.Terms = !value.Terms
 			root.SetChanged()
 			sound.Play(sound.Toggle)
 			kit.Log("SignUp", "terms", value.Terms)
-		}
+		})
 		valid := strings.TrimSpace(value.Name) != "" && validEmail(value.Email) && utf8.RuneCountInString(value.Password) >= 8 && value.Terms
 		submit = primary(o.Submit, "").Style(s.Width(s.Fill)).Disabled(!valid)
 		if submit.Clicked() && valid {

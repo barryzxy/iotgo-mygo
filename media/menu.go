@@ -5,23 +5,32 @@ import (
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/barryzxy/iotgo-mygo/theme"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // opener is a pill whose chevron turns.
-func opener(c *ui.Context, name, text string, open bool) ui.Element {
+func opener(name, text string, open bool) ui.Element {
+	c := ui.Current()
 	t := c.Theme()
-	b := kit.Press(ui.ButtonBase(c).Label(name+": "+text).Tooltip(name).AlignSelf(ui.Start).Row().Gap(t.Space(1.5)).AlignItems(ui.Center).
-		Padding(t.Space(1.5), t.Space(3)).Radius(999).Border(1, t.Border))
-	b.Background(b.AnimateColor("bg", t.SurfaceHover.Alpha(unit(b.Hovered() || open)), ui.Snappy))
+	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	b := kit.Press(ui.ButtonBase().Label(name+": "+text).Tooltip(name).Style(s.AlignSelf(s.Start), s.Direction(s.Horizontal), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.
+		Border)))
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+	b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered() || open)), ui.Snappy))
 	return b.Children(func() {
-		kit.Numeric(c, text).ContentTransition(ui.ContentTransition{})
-		ui.Icon(c, icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx).AnimatePose(ui.Pose{Rotate: 180 * unit(open)}, ui.Snappy)
+		kit.Numeric(text).ContentTransition(ui.ContentTransition{})
+		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
+		ui.Icon(icon.Must("chevron-down")).Size(theme.IconSizePx, theme.IconSizePx).AnimatePose(s.Transform{Rotate: 180 * unit(open)}, ui.Snappy)
 	})
 }
 
 // menu lists names under trigger, checking one.
-func menu(c *ui.Context, trigger ui.Element, component, label string, names []string, at *int, open *bool) {
+func menu(trigger ui.Element, component, label string, names []string, at *int, open *bool) {
+	c := ui.Current()
 	t := c.Theme()
 	if trigger.Clicked() {
 		*open = !*open
@@ -34,34 +43,43 @@ func menu(c *ui.Context, trigger ui.Element, component, label string, names []st
 		kit.Log(component, "toggled", "open", *open)
 	}
 	shown := *at
-	if ui.PopoverBase(c, trigger, open, func(panel ui.Element) {
-		panel.Margin(t.Space(1), 0, 0, 0).MinWidth(t.Space(36)).Padding(t.Space(1)).Radius(t.Radius).Background(t.Background).
-			Border(1, t.Border).Shadow(0, t.Space(2), t.Space(6), 0, kit.Shade(0.16)).TransformOrigin(0, 0).Role(ui.RoleMenu).
+	// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
+	if ui.PopoverBase(trigger, open, func(panel ui.Element) {
+		panel.Margin(t.Space(1), 0, 0, 0).MinWidth(t.Space(36)).Padding(t.Space(1)).Radius(t.Radius).Background(s.Palette.Background).
+			Border(1, s.Palette.Border).Shadow(0, t.Space(2), t.Space(6), 0, kit.Shade(0.16)).TransformOrigin(0, 0).Role(ui.RoleMenu).
 			Label(label)
-		kit.Arrive(panel, ui.Pose{Scale: 0.95, Fade: 1}, 0)
-		ui.Column(c).FillWidth().FocusGroup(ui.Vertical).Children(func() {
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(panel, s.Transform{Scale: 0.95}, 0)
+		ui.Column().Style(s.Width(s.Fill)).FocusGroup(ui.Vertical).Children(func() {
 			for i, name := range names {
+				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
 				on := i == shown
-				item := kit.Press(ui.ButtonBase(c).Label(name).Checked(on).FillWidth().Row().Gap(t.Space(2)).
-					AlignItems(ui.Center).Padding(t.Space(1.5), t.Space(2.5)).Radius(t.Radius))
+				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				item := kit.Press(ui.ButtonBase().Label(name).Checked(on).Style(s.Width(s.Fill), s.Direction(s.Horizontal), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius)))
 				if on {
 					item.AutoFocus()
 				}
-				item.Background(item.AnimateColor("bg", t.SurfaceHover.Alpha(unit(item.Hovered())), ui.Snappy)).Children(func() {
-					ui.Box(c).Size(theme.IconSizePx, theme.IconSizePx).Shrink(0).Children(func() {
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
+				item.Background(item.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(item.Hovered())), ui.Snappy)).Children(func() {
+					ui.Box().Size(theme.IconSizePx, theme.IconSizePx).Style(s.NoShrink(true)).Children(func() {
 						if on {
-							kit.Arrive(ui.Icon(c, icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).TextColor(t.Accent), ui.Pose{Scale: 0.4, Fade: 1}, 0)
+							// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+							kit.Arrive(ui.Icon(icon.Must("check")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent)), s.Transform{Scale: 0.4}, 0)
 						}
 					})
-					ui.Text(c, name).SingleLine()
+					ui.Text(name).Style(s.SingleLine(true))
 				})
-				if item.Clicked() {
+				// TODO(mygo 1.0): this handler changes *at, *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				item.OnClick(func() {
 					*at, *open = i, false
 					trigger.SetChanged()
 					sound.Play(sound.Select)
 					kit.Log(component, "chose", "index", i)
-				}
+				})
 			}
 		})
 	}).Dismissed() {

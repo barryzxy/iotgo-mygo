@@ -77,7 +77,8 @@ func DocSearch(query *string, pages []DocPage, picked *string, o DocSearchOption
 			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(6), 0)).Children(func() {
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(glyph("search-x", 24).Style(s.TextColor(s.Palette.TextMuted)), s.Transform{Scale: 0.7}, 0)
-				kit.Muted(o.Empty).FontSize(t.Rem(0.84)).FillWidth().TextAlign(s.Center).Wrap()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.84)), s.Width(s.Fill), s.TextAlign(s.Center), s.Wrap(true))
 			})
 			return
 		}
@@ -89,7 +90,9 @@ func DocSearch(query *string, pages []DocPage, picked *string, o DocSearchOption
 				c.Key(strconv.Quote(sec))
 				// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5))).Children(func() {
-					kit.Muted(sec).FontSize(t.Rem(0.7)).Bold().FillWidth().MinWidth(0).SingleLine().Padding(0, t.Space(2))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(sec).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true), s.Padding(0, t.Space(2)))
 					for _, p := range hits {
 						if p.Section != sec {
 							continue
@@ -98,6 +101,8 @@ func DocSearch(query *string, pages []DocPage, picked *string, o DocSearchOption
 						on := p.Title == *picked
 						// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						b := kit.Press(ui.ButtonBase().Label(p.Title).Style(s.Width(s.Fill), s.Padding(t.Space(2)), s.Radius(t.Radius)).Checked(on))
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())).Mix(s.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
 						b.Children(func() {
 							// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -116,9 +121,11 @@ func DocSearch(query *string, pages []DocPage, picked *string, o DocSearchOption
 									}
 								})
 								// TODO(mygo 1.0): .Opacity(unit(b.Hovered() || on)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Opacity(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 								glyph("corner-down-left", 14).Style(s.TextColor(s.Palette.TextMuted), s.Opacity(unit(b.Hovered() || on)))
 							})
 						})
+						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 						if b.Clicked() && !on {
 							*picked = p.Title
 							root.SetChanged()

@@ -43,7 +43,8 @@ func FileHeader(filePath, lang string, o FileHeaderOptions) (root, copy ui.Eleme
 		ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 			ui.Row().Style(s.Width(s.Fill)).Children(func() {
 				if dir != "" {
-					kit.Muted(dir).Font("monospace").FontSize(t.Rem(0.85)).Shrink(1).MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(dir).Style(s.Font("monospace"), s.FontSize(t.Rem(0.85)), s.Shrink(1), s.MinWidth(0), s.SingleLine(true))
 				}
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(base).Style(s.Font("monospace"), s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true))
@@ -54,7 +55,8 @@ func FileHeader(filePath, lang string, o FileHeaderOptions) (root, copy ui.Eleme
 					langChip(lang)
 				}
 				if o.Meta != "" {
-					kit.Muted(o.Meta).FontSize(t.Rem(0.75)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Meta).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 				}
 			})
 		})

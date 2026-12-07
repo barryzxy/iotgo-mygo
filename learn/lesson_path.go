@@ -108,8 +108,12 @@ func LessonPath(lessons []Lesson, picked *int, o LessonPathOptions) ui.Element {
 				b := kit.Press(ui.ButtonBase().Label(label).Style(s.Position(s.Absolute), s.Left(x-node/2), s.Top(y-node/2), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)).Size(node, node).
 					Checked(*picked == i).Disabled(!open))
 				fill := l.Done || i == current
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				b.Background(b.AnimateColor("bg", t.SurfaceHover.Mix(ink, unit(fill)), ui.Snappy))
+				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				b.Border(t.Space(0.75), b.AnimateColor("line", t.Background.Mix(t.Text, unit(*picked == i)), ui.Snappy))
+				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				b.TextColor(t.TextMuted.Mix(t.AccentText, unit(fill)))
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(b, s.Transform{Scale: 0.5}, time.Duration(i)*90*time.Millisecond).Children(func() {
@@ -141,8 +145,11 @@ func LessonPath(lessons []Lesson, picked *int, o LessonPathOptions) ui.Element {
 					// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.TextMuted, unit(!open))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .MaxWidth(room) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(l.Title).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(t.TextMuted, unit(!open))), s.MaxWidth(room), s.SingleLine(true))
-					kit.Muted(fmt.Sprintf(o.Meta, i+1, l.Minutes)).FontSize(t.Rem(0.68)).MaxWidth(room).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .MaxWidth(room) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(fmt.Sprintf(o.Meta, i+1, l.Minutes)).Style(s.FontSize(t.Rem(0.68)), s.MaxWidth(room), s.SingleLine(true))
 				})
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if b.Clicked() && open && *picked != i {
 					*picked = i
 					root.SetChanged()

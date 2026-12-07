@@ -49,7 +49,8 @@ func AddressField(value *Address, o AddressFieldOptions) ui.Element {
 			line := ui.Row().Key(i).Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(line, s.Transform{}, time.Duration(i)*40*time.Millisecond).Children(func() {
-				kit.Muted(row.label).Width(t.Rem(6))
+				// TODO(mygo 1.0): .Width(t.Rem(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(row.label).Style(s.Width(t.Rem(6)))
 				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				in := ui.TextInput(row.value).Placeholder(row.label).Style(s.Grow(1), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.Background(s.Palette.
 					Background), s.BorderWidth(1), s.BorderColor(s.Palette.

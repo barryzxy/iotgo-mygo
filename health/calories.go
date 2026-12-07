@@ -37,9 +37,12 @@ func Calories(eaten, burned, goal int, o CaloriesOptions) ui.Element {
 	root.Children(func() {
 		dial(t.Space(30), float32(max(0, min(1, float64(net)/float64(goal)))), ink, func() {
 			ui.Column().Style(style.Gap(0), style.Align(style.Center)).Children(func() {
-				kit.Numeric(word).FontSize(t.Rem(0.95)).Bold().MaxWidth(t.Space(24)).SingleLine().TextColor(ink).
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .MaxWidth(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(word).Style(style.FontSize(t.Rem(0.95)), style.FontWeight(style.Bold), style.MaxWidth(t.Space(24)), style.SingleLine(true), style.TextColor(ink)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
-				kit.Muted(o.Unit).FontSize(t.Rem(0.66)).Shrink(0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.66)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Unit).Style(style.FontSize(t.Rem(0.66)), style.NoShrink(true))
 			})
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -55,8 +58,10 @@ func Calories(eaten, burned, goal int, o CaloriesOptions) ui.Element {
 				kit.Stagger(stats, row, i).Children(func() {
 					// TODO(mygo 1.0): .TextColor(s.ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					glyph(s.mark, 16).Style(style.TextColor(s.ink))
-					kit.Muted(s.name).FontSize(t.Rem(0.76)).Grow(1).MinWidth(0).SingleLine()
-					kit.Numeric(number(s.n)).FontSize(t.Rem(0.88)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(s.name).Style(style.FontSize(t.Rem(0.76)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(number(s.n)).Style(style.FontSize(t.Rem(0.88)), style.FontWeight(style.Bold), style.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 				})
 			}
 		})

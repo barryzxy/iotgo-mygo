@@ -49,7 +49,8 @@ func DynamicFields(fields *[]DynamicField, kinds []string, o DynamicFieldsOption
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			ui.Row().Key(key).Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Transition(rowMotion()).Children(func() {
-				kit.Muted(f.Kind).Width(t.Rem(6))
+				// TODO(mygo 1.0): .Width(t.Rem(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(f.Kind).Style(s.Width(t.Rem(6)))
 				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep f.Value in a *ui.Signal and pass it
 				edited(root, ui.TextInput(&f.Value).Label(f.Kind).Style(s.Grow(1)))
 				// TODO(mygo 1.0): this handler changes gone, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function

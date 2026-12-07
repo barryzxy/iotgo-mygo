@@ -33,7 +33,9 @@ func Receipt(number string, items []CartItem, currency string, o ReceiptOptions)
 	rule := func() {
 		ui.Box().Style(s.Width(s.Fill), s.Height(0), s.BorderColor(s.Palette.Border), s.BorderStyle(s.Dashed), s.BorderWidth(1, 0, 0, 0))
 	}
-	root := kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Card().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Padding(t.Space(4))).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(3)}, 0)
 	root.Children(func() {
@@ -42,9 +44,11 @@ func Receipt(number string, items []CartItem, currency string, o ReceiptOptions)
 			ui.Box().Size(t.Space(10), t.Space(10)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Surface), s.TextColor(s.Palette.TextMuted)).
 				Children(func() { ui.Icon(icon.Must("receipt")).Size(18, 18) })
 			ui.Text(o.Title).Style(s.FontWeight(s.Bold), s.NoShrink(true))
-			kit.Numeric(number).FontSize(t.Rem(0.8)).TextColor(s.Palette.TextMuted).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(number).Style(s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
 			if o.Meta != "" {
-				kit.Muted(o.Meta).FontSize(t.Rem(0.75)).TextAlign(s.Center).Wrap()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Meta).Style(s.FontSize(t.Rem(0.75)), s.TextAlign(s.Center), s.Wrap(true))
 			}
 		})
 		rule()
@@ -61,7 +65,8 @@ func Receipt(number string, items []CartItem, currency string, o ReceiptOptions)
 					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.25))).Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(item.Product.Name).Style(s.FontSize(t.Rem(0.85)), s.Width(s.Fill))
-						kit.Muted(fmt.Sprintf(o.Each, item.Quantity, moneyText(item.Product.Price, currency))).FontSize(t.Rem(0.75))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(fmt.Sprintf(o.Each, item.Quantity, moneyText(item.Product.Price, currency))).Style(s.FontSize(t.Rem(0.75)))
 					})
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					money(item.Product.Price*float64(item.Quantity), currency).Style(s.FontSize(t.Rem(0.85)), s.NoShrink(true))

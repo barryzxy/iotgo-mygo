@@ -52,9 +52,10 @@ func AdvancedSearch(fields []string, rules *[]Rule, o AdvancedSearchOptions) (ro
 				edited(root, choice.Dropdown(o.OpLabel, o.Operators, &r.Op))
 				// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep r.Value in a *ui.Signal and pass it
 				edited(root, ui.TextInput(&r.Value).Label(o.ValueLabel).Style(s.Grow(1)))
-				if button.IconButton(o.Remove, "x", button.IconButtonOptions{}).Clicked() {
+				// TODO(mygo 1.0): this handler changes gone, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				button.IconButton(o.Remove, "x", button.IconButtonOptions{}).OnClick(func() {
 					gone = i
-				}
+				})
 			})
 		}
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

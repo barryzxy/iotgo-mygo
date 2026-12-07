@@ -8,6 +8,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	mygostyle "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -27,7 +28,8 @@ type PlayerControlsOptions struct {
 }
 
 // PlayerControls has previous, play, next, shuffle and repeat.
-func PlayerControls(c *ui.Context, label string, playing, shuffle *bool, repeat *Repeat, o PlayerControlsOptions) (root, prev, next ui.Element) {
+func PlayerControls(label string, playing, shuffle *bool, repeat *Repeat, o PlayerControlsOptions) (root, prev, next ui.Element) {
+	c := ui.Current()
 	if label == "" || playing == nil || shuffle == nil || repeat == nil || *repeat >= repeatCount {
 		panic(fmt.Sprintf("media: PlayerControls %q needs a label and play, shuffle and repeat state", label))
 	}
@@ -37,18 +39,20 @@ func PlayerControls(c *ui.Context, label string, playing, shuffle *bool, repeat 
 	def(&o.Repeat, "Repeat")
 	def(&o.Play, "Play")
 	t := c.Theme()
-	root = ui.Row(c).Gap(t.Space(2)).AlignItems(ui.Center).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root = ui.Row().Style(mygostyle.Gap(t.Space(2)), mygostyle.Align(mygostyle.Center)).Label(label)
 	mode := func(name string) ui.Element {
-		return kit.Press(ui.ButtonBase(c).Label(name).Tooltip(name).Size(t.Space(9), t.Space(9)).Shrink(0).Center().Radius(999))
+		return kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(9), t.Space(9)).Style(mygostyle.NoShrink(true), mygostyle.Align(mygostyle.Center), mygostyle.Justify(mygostyle.Center), mygostyle.Radius(999)))
 	}
 	var sh, rp ui.Element
 	root.Children(func() {
 		sh = mode(o.Shuffle)
-		prev = round(c, o.Previous, "skip-back", t.Space(9))
-		if button.PlayButton(c, playing, button.PlayButtonOptions{Label: o.Play}).AlignSelf(ui.Center).Changed() {
+		prev = round(o.Previous, "skip-back", t.Space(9))
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+		if button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).Style(mygostyle.AlignSelf(mygostyle.Center)).Changed() {
 			root.SetChanged()
 		}
-		next = round(c, o.Next, "skip-forward", t.Space(9))
+		next = round(o.Next, "skip-forward", t.Space(9))
 		rp = mode(o.Repeat)
 	})
 	if sh.Clicked() {
@@ -73,13 +77,13 @@ func PlayerControls(c *ui.Context, label string, playing, shuffle *bool, repeat 
 		}
 	}
 	style := func(b ui.Element, on bool, glyph string) {
-		fg, bg := t.TextMuted, t.SurfaceHover.Alpha(unit(b.Hovered()))
+		fg, bg := mygostyle.Palette.TextMuted, mygostyle.Palette.SurfaceHover.Alpha(unit(b.Hovered()))
 		if on {
-			fg, bg = t.Accent, t.Accent.Alpha(0.12)
+			fg, bg = mygostyle.Palette.Accent, mygostyle.Palette.Accent.Alpha(0.12)
 		}
 		b.Checked(on).TextColor(b.AnimateColor("fg", fg, ui.Snappy)).Background(b.AnimateColor("bg", bg, ui.Snappy)).
 			Children(func() {
-				ui.Icon(c, icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
+				ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 			})
 	}
 	style(sh, *shuffle, "shuffle")

@@ -46,7 +46,8 @@ func CronField(label string, fields *[5]string, o CronFieldOptions) ui.Element {
 				c.Key(i)
 				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Gap(t.Space(1))).Children(func() {
-					kit.Muted(o.Names[i]).FontSize(t.Rem(0.75))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Names[i]).Style(s.FontSize(t.Rem(0.75)))
 					// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep fields[i] in a *ui.Signal and pass it
 					// TODO(mygo 1.0): .Width(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					if kit.Changed(ui.TextInput(&fields[i]).Label(o.Names[i]).Style(s.Width(t.Space(16))), sound.Tick) {

@@ -64,7 +64,8 @@ func HolidayList(label string, holidays []Holiday, o HolidayListOptions) ui.Elem
 			row.Background(row.AnimateColor("bg", bg, ui.Snappy)).TextColor(row.AnimateColor("fg", fg, ui.Snappy))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(row, s.Transform{Y: 4}, time.Duration(min(i, 10))*30*time.Millisecond).Children(func() {
-				kit.Numeric(i18n.FormatDate(loc, h.Date, i18n.DateOptions{Skeleton: "MMMd"})).Bold().MinWidth(t.Space(16))
+				// TODO(mygo 1.0): .MinWidth(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(i18n.FormatDate(loc, h.Date, i18n.DateOptions{Skeleton: "MMMd"})).Style(s.FontWeight(s.Bold), s.MinWidth(t.Space(16)))
 				ui.Text(h.Name).Style(s.Grow(1))
 				if n == 0 {
 					display.Badge(o.Today, display.BadgeOptions{Variant: display.BadgeAccent})

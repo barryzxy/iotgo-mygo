@@ -18,6 +18,7 @@ func ViewSwitch(label string, view *int, o ViewSwitchOptions) ui.Element {
 	def(&o.Board, "Board")
 	items := []choice.SegmentItem{{Label: o.List, Icon: "list"}, {Label: o.Grid, Icon: "layout-grid"}, {Label: o.Board, Icon: "kanban"}}
 	root := choice.IconSegments(label, items, view)
+	// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 	if root.Changed() {
 		kit.Log("ViewSwitch", "switched", "index", *view)
 	}

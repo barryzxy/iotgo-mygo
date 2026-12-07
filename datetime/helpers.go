@@ -200,6 +200,7 @@ func tile(label string, chosen, muted bool) ui.Element {
 	// TODO(mygo 1.0): .Height(t.Space(9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(s.Height(t.Space(9)), s.Grow(1), s.Basis(0), s.Radius(t.Radius))).Checked(chosen)
 	bg, fg := s.Palette.Accent.Alpha(0), s.Palette.Text
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	switch {
 	case chosen:
 		bg, fg = s.Palette.Accent, s.Palette.AccentText
@@ -208,6 +209,9 @@ func tile(label string, chosen, muted bool) ui.Element {
 	case muted:
 		fg = s.Palette.TextMuted
 	}
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	return b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(b.AnimateColor("fg", fg, ui.Snappy)).
 		Children(func() { ui.Text(label) })
 }
@@ -245,9 +249,13 @@ func act(label string, solid bool) ui.Element {
 	if solid {
 		bg, fg = s.Palette.Accent, s.Palette.AccentText
 	}
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	if b.Hovered() {
 		bg = bg.Mix(t.Text, 0.08)
 	}
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	return b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(fg).Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 }
 

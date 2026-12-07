@@ -244,7 +244,8 @@ func Tree(label string, items []Item, open *ui.Selection[string], chosen *string
 						ui.Icon(icon.Must(glyph)).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.Accent), s.NoShrink(true))
 						ui.Text(it.Name).Style(s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 						if it.ShowCount {
-							kit.Numeric(fmt.Sprint(it.Count)).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted).Shrink(0)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Numeric(fmt.Sprint(it.Count)).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
 						}
 						if it.Trailing != nil {
 							it.Trailing()

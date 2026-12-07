@@ -45,13 +45,18 @@ func ContextMeter(used, limit int, o ContextMeterOptions) ui.Element {
 				p.Transform(ui.Rotation(-90).Around(cx, cy), func() { p.StrokePath(fill.Circle(cx, cy, rad).Trim(0, arc), w, ink) })
 			}
 		}))
-		ring.Children(func() { kit.Numeric(fmt.Sprintf("%.0f%%", share*100)).FontSize(t.Rem(0.75)).Bold() })
+		ring.Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf("%.0f%%", share*100)).Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold))
+		})
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(style.Gap(t.Space(0.5))).Children(func() {
 			ui.Text(o.Label).Style(style.FontWeight(style.Bold), style.SingleLine(true))
-			kit.Numeric(fmt.Sprintf(o.Tokens, short(used), short(limit))).FontSize(t.Rem(0.8)).TextColor(style.Palette.TextMuted)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf(o.Tokens, short(used), short(limit))).Style(style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.TextMuted))
 			if share >= 0.8 {
-				warn := kit.Muted(o.Warning).FontSize(t.Rem(0.75)).TextColor(meterInk(share))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				warn := kit.Muted(o.Warning).Style(style.FontSize(t.Rem(0.75)), style.TextColor(meterInk(share)))
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(warn, style.Transform{Y: t.Space(1)}, 0)
 			}

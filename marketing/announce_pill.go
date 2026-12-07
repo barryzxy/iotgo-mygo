@@ -21,8 +21,12 @@ func AnnouncePill(tag, text string) ui.Element {
 	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(text).Style(s.NoShrink(true), s.Padding(t.Space(1), t.Space(3), t.Space(1), t.Space(1)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.
 		Border)))
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	hover := b.AnimateTo("hover", unit(b.Hovered()), ui.Snappy)
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 	b.Background(t.Background.Mix(t.SurfaceHover, hover))
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
 	sheen := b.Keyframes("sheen", []ui.Keyframe{{Value: 0}, {At: 400 * time.Millisecond, Value: 0},
 		{At: 1300 * time.Millisecond, Value: 1, Ease: ui.EaseInOut}})
 	b.Draw(kit.Inside(999, func(p *ui.Painter, r ui.Rect) {
@@ -46,9 +50,9 @@ func AnnouncePill(tag, text string) ui.Element {
 			glyph("arrow-right", 14).Style(s.TextColor(s.Palette.TextMuted)).Translate(t.Space(0.75)*hover, 0)
 		})
 	})
-	if b.Clicked() {
+	b.OnClick(func() {
 		sound.Play(sound.Tap)
 		kit.Log("AnnouncePill", "opened")
-	}
+	})
 	return b
 }

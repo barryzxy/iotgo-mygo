@@ -34,7 +34,8 @@ func ShareCount(count int, o ShareCountOptions) ui.Element {
 	root.Children(func() {
 		ui.Box().Size(t.Space(7), t.Space(7)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.Background(s.Palette.Accent), s.TextColor(s.Palette.AccentText)).
 			Children(func() { glyph("share-2", 14) })
-		kit.Numeric(fmt.Sprintf(format, number(count))).FontSize(t.Rem(0.85)).Bold().TextColor(s.Palette.Accent).Shrink(0)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Numeric(fmt.Sprintf(format, number(count))).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent), s.NoShrink(true))
 	})
 	return root
 }

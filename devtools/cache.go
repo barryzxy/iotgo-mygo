@@ -89,8 +89,10 @@ func Cache(s CacheStats, o CacheOptions) ui.Element {
 				}))
 				gauge.Children(func() {
 					ui.Column().Style(style.Align(style.Center)).Children(func() {
-						kit.Numeric(text).FontSize(t.Rem(1.05)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
-						kit.Muted(o.HitRate).FontSize(t.Rem(0.62)).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(text).Style(style.FontSize(t.Rem(1.05)), style.FontWeight(style.Bold), style.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.62)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(o.HitRate).Style(style.FontSize(t.Rem(0.62)), style.NoShrink(true))
 					})
 				})
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -105,8 +107,10 @@ func Cache(s CacheStats, o CacheOptions) ui.Element {
 						// TODO(mygo 1.0): .Background(style.Palette.SurfaceHover.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						cell := ui.Column().Style(style.MinWidth(0), style.Gap(t.Space(0.5)), style.Padding(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.SurfaceHover.Alpha(0.6)))
 						kit.Stagger(grid, cell, i).Children(func() {
-							kit.Muted(stat.name).FontSize(t.Rem(0.65)).Bold().FillWidth().MinWidth(0).SingleLine()
-							kit.Numeric(number(stat.n)).FontSize(t.Rem(0.9)).Bold().FillWidth().MinWidth(0).SingleLine().
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(stat.name).Style(style.FontSize(t.Rem(0.65)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true))
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Numeric(number(stat.n)).Style(style.FontSize(t.Rem(0.9)), style.FontWeight(style.Bold), style.Width(style.Fill), style.MinWidth(0), style.SingleLine(true)).
 								ContentTransition(ui.ContentTransition{Numeric: true})
 						})
 					}
@@ -117,9 +121,12 @@ func Cache(s CacheStats, o CacheOptions) ui.Element {
 				// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1)), style.Align(style.Center)).Children(func() {
 					glyph("hard-drive", 14).Style(style.TextColor(style.Palette.TextMuted))
-					typography.Bytes(s.Size).FontSize(t.Rem(0.75)).Bold().Shrink(0)
-					kit.Muted(o.Of).FontSize(t.Rem(0.75)).Shrink(0)
-					typography.Bytes(s.Capacity).FontSize(t.Rem(0.75)).TextColor(style.Palette.TextMuted).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					typography.Bytes(s.Size).Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.NoShrink(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Of).Style(style.FontSize(t.Rem(0.75)), style.NoShrink(true))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					typography.Bytes(s.Capacity).Style(style.FontSize(t.Rem(0.75)), style.TextColor(style.Palette.TextMuted), style.NoShrink(true))
 				})
 				fill := float64(s.Size) / float64(s.Capacity)
 				tone := style.Palette.Accent

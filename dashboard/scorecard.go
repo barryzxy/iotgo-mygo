@@ -71,7 +71,8 @@ func Scorecard(goals []ScoreGoal, o ScorecardOptions) ui.Element {
 						ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(goal.Label).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-							kit.Muted(fmt.Sprintf(o.Of, number(goal.Current), number(goal.Target))).FontSize(t.Rem(0.75)).Shrink(0)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(fmt.Sprintf(o.Of, number(goal.Current), number(goal.Target))).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 						})
 						progress(min(1, goal.Current/goal.Target), ink)
 					})

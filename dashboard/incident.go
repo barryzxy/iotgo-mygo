@@ -50,7 +50,8 @@ func Incident(title string, events []IncidentEvent, o IncidentOptions) ui.Elemen
 				ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 					ui.Text(title).Style(s.FontWeight(s.Bold), s.Width(s.Fill))
 					if o.Meta != "" {
-						kit.Muted(o.Meta).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(o.Meta).Style(s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.SingleLine(true))
 					}
 				})
 				kit.Chip(state, ink)
@@ -58,7 +59,9 @@ func Incident(title string, events []IncidentEvent, o IncidentOptions) ui.Elemen
 		// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		list := ui.Column().Style(s.Width(s.Fill), s.Padding(theme.InsetCard.Pad()))
 		list.Children(func() {
-			kit.Muted(o.Timeline).FontSize(t.Rem(0.7)).Bold().Padding(0, 0, t.Space(2), 0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Timeline).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.Padding(0, 0, t.Space(2), 0))
 			for i, event := range events {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
@@ -92,7 +95,8 @@ func Incident(title string, events []IncidentEvent, o IncidentOptions) ui.Elemen
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(event.Text).Style(s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.TextMuted), s.Width(s.Fill))
 					})
-					kit.Muted(event.Time).FontSize(t.Rem(0.75)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(event.Time).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 				})
 			}
 		})

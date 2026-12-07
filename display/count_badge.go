@@ -30,6 +30,9 @@ func CountBadge(count int, content func()) ui.Element {
 			Danger), s.TextColor(s.Palette.
 			AccentText), s.BorderWidth(1), s.BorderColor(s.Palette.
 			Background))
-		badge.Children(func() { kit.Numeric(text).FontSize(t.Rem(0.75)) })
+		badge.Children(func() {
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(text).Style(s.FontSize(t.Rem(0.75)))
+		})
 	})
 }

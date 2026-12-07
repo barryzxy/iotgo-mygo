@@ -38,6 +38,7 @@ func ImageMessage(label string, image *ui.Bitmap, open *bool, o ImageMessageOpti
 		// TODO(mygo 1.0): .AspectRatio(float32(w) / float32(h)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.AspectRatio(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		img := ui.Image(image).Fit(ui.Cover).Style(s.Width(s.Fill), s.AspectRatio(float32(w)/float32(h)))
 		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		k := 1 + 0.04*img.AnimateTo("zoom", unit(root.Hovered()), ui.Snappy)
 		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 		img.Scale(k, k)

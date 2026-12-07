@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -31,5 +32,5 @@ func CountdownTo(target time.Time) ui.Element {
 	}
 	// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 	c.After(next)
-	return kit.Numeric(text).FontFeatures("tnum")
+	return kit.Numeric(text).Style(s.FontFeatures("tnum"))
 }

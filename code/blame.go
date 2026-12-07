@@ -80,13 +80,17 @@ func Blame(label string, lines []BlameLine, o BlameOptions) ui.Element {
 					if !first {
 						return
 					}
-					display.Avatar(l.Author, nil).Size(t.Space(5), t.Space(5)).FontSize(t.Rem(0.55)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.55)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					display.Avatar(l.Author, nil).Size(t.Space(5), t.Space(5)).Style(s.FontSize(t.Rem(0.55)), s.NoShrink(true))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(l.Author).Style(s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-					kit.Muted(o.FormatAge(c.Now().Sub(l.At))).FontSize(t.Rem(0.7)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.FormatAge(c.Now().Sub(l.At))).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 				})
-				kit.Numeric(strconv.Itoa(i + 1)).Font("monospace").FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted.Alpha(0.7)).
-					Width(t.Space(2 * digits)).Shrink(0).TextAlign(s.End)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .TextColor(s.Palette.TextMuted.Alpha(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Width(t.Space(2 * digits)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(strconv.Itoa(i+1)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted.Alpha(0.7)), s.Width(t.Space(2*digits)), s.NoShrink(true), s.TextAlign(s.End))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Spans(spans).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.LineHeight(1.6), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 			})

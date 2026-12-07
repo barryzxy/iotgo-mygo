@@ -64,10 +64,13 @@ func TopPages(pages []PageView, o TopPagesOptions) ui.Element {
 					p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * w, H: r.H}, ink, t.Radius)
 				}))
 				kit.Stagger(list, row, i).Children(func() {
-					kit.Numeric(strconv.Itoa(i + 1)).FontSize(t.Rem(0.75)).TextColor(s.Palette.TextMuted).Width(t.Space(4)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Width(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(strconv.Itoa(i+1)).Style(s.FontSize(t.Rem(0.75)), s.TextColor(s.Palette.TextMuted), s.Width(t.Space(4)), s.NoShrink(true))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(page.Path).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-					kit.Numeric(number(page.Views)).Bold().FontSize(t.Rem(0.8)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(number(page.Views)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 				})
 			}
 		})

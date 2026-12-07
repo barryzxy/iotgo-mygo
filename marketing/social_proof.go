@@ -63,7 +63,9 @@ func SocialProof(faces []Face, count int, o SocialProofOptions) ui.Element {
 					ui.Text(decimal(o.Rating, 1)).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			}
-			kit.Muted(fmt.Sprintf(o.Text, number(count))).FontSize(t.Rem(0.84)).Shrink(0).MaxWidth(t.Space(70)).Wrap().
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .MaxWidth(t.Space(70)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(fmt.Sprintf(o.Text, number(count))).Style(s.FontSize(t.Rem(0.84)), s.NoShrink(true), s.MaxWidth(t.Space(70)), s.Wrap(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 	})

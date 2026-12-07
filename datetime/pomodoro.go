@@ -68,16 +68,19 @@ func Pomodoro(o PomodoroOptions) ui.Element {
 	return root.Children(func() {
 		ring(float32(*left)/float32(span), tint, func() {
 			ui.Column().Style(s.Align(s.Center)).Children(func() {
-				kit.Numeric(clock(*left)).FontSize(t.Rem(1.75)).FontWeight(600)
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(clock(*left)).Style(s.FontSize(t.Rem(1.75)), s.FontWeight(600))
 				kit.Muted(phase).ContentTransition(ui.ContentTransition{})
 			})
 		})
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		if *running {
-			if button.Outline(o.Pause).Clicked() {
+			// TODO(mygo 1.0): this handler changes *running, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			button.Outline(o.Pause).OnClick(func() {
 				*running = false
 				root.SetChanged()
 				kit.Log("Pomodoro", "paused")
-			}
+			})
 		} else if button.Solid(o.Start).Clicked() {
 			*ends, *running = now.Add(*left), true
 			root.SetChanged()

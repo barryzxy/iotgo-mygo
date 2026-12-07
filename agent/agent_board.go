@@ -79,10 +79,13 @@ func AgentBoard(label string, agents []BoardAgent, o AgentBoardOptions) ui.Eleme
 				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
 					AgentStatus(state, o.Status)
 					ui.Box().Style(style.Grow(1))
-					kit.Numeric(strconv.Itoa(n)).FontSize(t.Rem(0.8)).TextColor(style.Palette.TextMuted)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(strconv.Itoa(n)).Style(style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.TextMuted))
 				})
 				if n == 0 {
-					kit.Muted(o.Empty).FontSize(t.Rem(0.8)).Padding(t.Space(2))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Empty).Style(style.FontSize(t.Rem(0.8)), style.Padding(t.Space(2)))
 				}
 				k := 0
 				for _, a := range agents {
@@ -91,8 +94,11 @@ func AgentBoard(label string, agents []BoardAgent, o AgentBoardOptions) ui.Eleme
 					}
 					c.Key(a.Name)
 					// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-					card := kit.Card().FillWidth().Gap(t.Space(1.5)).Padding(t.Space(2)).Role(ui.RoleListItem).Label(a.Name).
-						Transition(ui.ElementTransition{Animation: &ui.Snappy, Position: true, Match: boardCard{board, a.Name}})
+					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Transition(ui.ElementTransition{Animation: &ui.Snappy, Position: true, Match: boardCard{board, a.Name}}) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Transition(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					card := kit.Card().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Padding(t.Space(2)), ui.Animate(&ui.Transition{Animation: ui.Snappy, Position: true, Match: boardCard{board, a.Name}})).Role(ui.RoleListItem).Label(a.Name)
+
 					if s, ok := (*first)[a.Name]; ok && s != a.Status {
 						delete(*first, a.Name)
 					}
@@ -109,7 +115,8 @@ func AgentBoard(label string, agents []BoardAgent, o AgentBoardOptions) ui.Eleme
 							ui.Text(a.Name).Style(style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 						})
 						if a.Task != "" {
-							kit.Muted(a.Task).FontSize(t.Rem(0.8)).Wrap()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(a.Task).Style(style.FontSize(t.Rem(0.8)), style.Wrap(true))
 						}
 					})
 				}

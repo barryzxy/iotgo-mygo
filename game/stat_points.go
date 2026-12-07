@@ -78,13 +78,19 @@ func StatPoints(stats *[]Stat, points *int, o StatPointsOptions) ui.Element {
 					step := func(label, mark string, on bool) ui.Element {
 						b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(7), t.Space(7)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.NoShrink(true), style.BorderWidth(1), style.BorderColor(style.Palette.
 							Border)).Disabled(!on))
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
 						return b.Children(func() { glyph(mark, 14) })
 					}
 					refund := s.Value > floor && *points < math.MaxInt
 					down := step(fmt.Sprintf(o.Lower, s.Name), "minus", refund)
-					n := kit.Numeric(fmt.Sprint(s.Value)).FontSize(t.Rem(0.95)).Bold().Width(t.Space(8)).Shrink(0).TextAlign(style.Center).
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Width(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					n := kit.Numeric(fmt.Sprint(s.Value)).Style(style.FontSize(t.Rem(0.95)), style.FontWeight(style.Bold), style.Width(t.Space(8)), style.NoShrink(true), style.TextAlign(style.Center)).
 						ContentTransition(ui.ContentTransition{Numeric: true})
+					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					n.TextColor(n.AnimateColor("ink", t.Text.Mix(t.Warning, unit(s.Value > floor)), ui.Snappy))
 					up := step(fmt.Sprintf(o.Raise, s.Name), "plus", *points > 0 && s.Value < math.MaxInt)
 					delta := 0

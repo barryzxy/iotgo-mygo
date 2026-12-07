@@ -68,9 +68,11 @@ func NPS(label string, score *int, o NPSOptions) ui.Element {
 			kit.Log("NPS", "scored", "score", *score)
 		}
 		ui.Row().Children(func() {
-			kit.Muted(o.Low).FontSize(t.Rem(0.8))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Low).Style(s.FontSize(t.Rem(0.8)))
 			ui.Spacer()
-			kit.Muted(o.High).FontSize(t.Rem(0.8))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.High).Style(s.FontSize(t.Rem(0.8)))
 		})
 	})
 }

@@ -144,8 +144,8 @@ func NumberInput(label string, value *float64, o NumberInputOptions) ui.Element 
 			// what the number means. It is padded rather than left flush, since the
 			// number it follows and the arrow that comes after it are both drawn
 			// without a gap of their own.
-			kit.Muted(o.Suffix).Shrink(0).
-				Padding(0, t.Space(1), 0, t.Space(1))
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Suffix).Style(style.NoShrink(true), style.Padding(0, t.Space(1), 0, t.Space(1)))
 		}
 		if !o.NoStepper {
 			arrow("Increase", "+", o.Step, *value >= o.Max)

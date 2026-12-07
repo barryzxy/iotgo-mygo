@@ -58,7 +58,8 @@ func CPU(cores []float64, o CPUOptions) ui.Element {
 					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					col := ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(cell), s.Gap(t.Space(1)), s.Align(s.Center))
 					kit.Stagger(row, col, i).Children(func() {
-						kit.Numeric(fmt.Sprintf("%d%%", pct(v))).FontSize(t.Rem(0.62)).TextColor(s.Palette.TextMuted).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.62)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(fmt.Sprintf("%d%%", pct(v))).Style(s.FontSize(t.Rem(0.62)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
 						// TODO(mygo 1.0): .Height(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						bar := ui.Box().Style(s.Width(s.Fill), s.Height(t.Space(24)), s.Radius(t.Radius*0.6), s.Background(s.Palette.SurfaceHover))
 						// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
@@ -68,7 +69,8 @@ func CPU(cores []float64, o CPUOptions) ui.Element {
 						bar.Draw(kit.Inside(t.Radius*0.6, func(p *ui.Painter, r ui.Rect) {
 							p.Fill(ui.Rect{X: r.X, Y: r.Y + r.H*(1-h), W: r.W, H: r.H * h}, tone, t.Radius*0.6)
 						}))
-						kit.Muted(fmt.Sprintf(o.Core, i+1)).Font("monospace").FontSize(t.Rem(0.62)).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.62)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(fmt.Sprintf(o.Core, i+1)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.62)), s.NoShrink(true))
 					})
 				}
 			})

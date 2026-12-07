@@ -41,12 +41,14 @@ func Transfer(left, right *[]string, o TransferOptions) ui.Element {
 	root := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Stretch))
 	id := root.ID()
 	list := func(title string, from, to *[]string, arrow string) {
-		kit.Card().Grow(1).Basis(0).Padding(t.Space(1)).Gap(t.Space(0.5)).Children(func() {
+		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Card().Style(style.Grow(1), style.Basis(0), style.Padding(t.Space(1)), style.Gap(t.Space(0.5))).Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Gap(t.Space(2)), style.Padding(t.Space(1.5), t.Space(2.5))).Children(func() {
 				ui.Text(title).Style(style.FontWeight(style.Bold), style.Grow(1))
-				kit.Numeric(strconv.Itoa(len(*from))).TextColor(style.Palette.TextMuted)
+				kit.Numeric(strconv.Itoa(len(*from))).Style(style.TextColor(style.Palette.TextMuted))
 			})
 			moved := ""
 			for _, item := range *from {

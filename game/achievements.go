@@ -74,7 +74,8 @@ func Achievements(list []Achievement, o AchievementsOptions) ui.Element {
 							name.TextColor(s.Palette.TextMuted)
 						}
 						if a.Text != "" {
-							kit.Muted(a.Text).FontSize(t.Rem(0.72)).FillWidth().Wrap()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(a.Text).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.Wrap(true))
 						}
 						if !a.Unlocked && a.Goal > 0 {
 							// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -83,7 +84,8 @@ func Achievements(list []Achievement, o AchievementsOptions) ui.Element {
 									// TODO(mygo 1.0): .Height(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 									meter(float32(float64(a.Progress)/float64(a.Goal)), s.Palette.Accent).Style(s.Height(t.Space(1.25)))
 								})
-								kit.Muted(fmt.Sprintf(o.Progress, a.Progress, a.Goal)).Font("monospace").FontSize(t.Rem(0.65)).Shrink(0)
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(fmt.Sprintf(o.Progress, a.Progress, a.Goal)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.65)), s.NoShrink(true))
 							})
 						}
 					})
@@ -92,7 +94,8 @@ func Achievements(list []Achievement, o AchievementsOptions) ui.Element {
 						ui.Column().Style(s.NoShrink(true), s.Gap(t.Space(0.5)), s.Align(s.End)).Children(func() {
 							glyph("circle-check", 16).Style(s.TextColor(s.Palette.Success))
 							if a.When != "" {
-								kit.Muted(a.When).FontSize(t.Rem(0.65)).Shrink(0)
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(a.When).Style(s.FontSize(t.Rem(0.65)), s.NoShrink(true))
 							}
 						})
 					}

@@ -44,11 +44,13 @@ func LoadMore(label string, shown *int, total int, item func(i int), o LoadMoreO
 		}
 		if *shown < total {
 			c.Key("more")
-			if button.Outline(o.More).AlignSelf(s.Center).Transition(kit.Enter).Clicked() {
+			// TODO(mygo 1.0): this handler changes *start, *shown, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+			button.Outline(o.More).Style(s.AlignSelf(s.Center)).Transition(kit.Enter).OnClick(func() {
 				*start, *shown = *shown, min(total, *shown+o.Step)
 				root.SetChanged()
 				kit.Log("LoadMore", "more", "shown", *shown)
-			}
+			})
 		}
 	})
 }

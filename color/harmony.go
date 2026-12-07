@@ -36,7 +36,8 @@ func Harmony(label string, base s.Color, value *s.Color, o HarmonyOptions) ui.El
 			c.Key(g)
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-				kit.Muted(o.Names[g]).Width(t.Space(24))
+				// TODO(mygo 1.0): .Width(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Names[g]).Style(s.Width(t.Space(24)))
 				swatch(base, size, size)
 				for i, col := range cols {
 					c.Key(i)
@@ -46,6 +47,8 @@ func Harmony(label string, base s.Color, value *s.Color, o HarmonyOptions) ui.El
 					if col == *value {
 						ring = s.Palette.Accent
 					}
+					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					b.Border(2, b.AnimateColor("ring", ring, ui.Snappy)).Children(func() {
 						swatch(col, size-t.Space(1)-4, size-t.Space(1)-4)
 					})

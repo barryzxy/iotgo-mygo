@@ -78,12 +78,16 @@ func Usage(resources []Resource, o UsageOptions) ui.Element {
 						ui.Text(r.Name).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(t.Space(20)), s.SingleLine(true))
 						used := strconv.FormatFloat(r.Used, 'g', -1, 64)
 						limit := strconv.FormatFloat(r.Limit, 'g', -1, 64)
-						kit.Numeric(fmt.Sprintf(o.Format, used, limit, r.Unit)).FontSize(t.Rem(0.78)).TextColor(s.Palette.TextMuted).MinWidth(0).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(fmt.Sprintf(o.Format, used, limit, r.Unit)).Style(s.FontSize(t.Rem(0.78)), s.TextColor(s.Palette.TextMuted), s.MinWidth(0), s.SingleLine(true))
 					})
 					meter(float32(min(1, share)), ink)
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-						pct := kit.Numeric(strconv.FormatFloat(pct, 'f', 0, 64) + "%").FontSize(t.Rem(0.72)).Bold().Grow(1)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						pct := kit.Numeric(strconv.FormatFloat(pct, 'f', 0, 64)+"%").Style(s.FontSize(t.Rem(0.72)), s.FontWeight(s.Bold), s.Grow(1))
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 						pct.TextColor(pct.AnimateColor("ink", ink, ui.Snappy))
 						if share > 1 {
 							kit.Chip(o.Over, s.Palette.Danger)

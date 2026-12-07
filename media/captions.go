@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/kit"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type Caption struct {
 type CaptionsOptions struct{}
 
 // Captions shows the caption at pos, fading between lines.
-func Captions(c *ui.Context, label string, lines []Caption, pos time.Duration, o CaptionsOptions) ui.Element {
+func Captions(label string, lines []Caption, pos time.Duration, o CaptionsOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(lines) == 0 || pos < 0 {
 		panic(fmt.Sprintf("media: Captions %q needs a label, lines and a pos not negative", label))
 	}
@@ -36,21 +38,27 @@ func Captions(c *ui.Context, label string, lines []Caption, pos time.Duration, o
 			at = i
 		}
 	}
-	ink := t.Background
+	ink := s.Palette.Background
 	if t.Dark {
-		ink = t.Text
+		ink = s.Palette.Text
 	}
-	root := ui.Grid(c).Columns(1).FillWidth().MinHeight(t.Space(10)).Label(label)
+	// TODO(mygo 1.0): .MinHeight(t.Space(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Width(s.Fill), s.MinHeight(t.Space(10))).Label(label)
 	return root.Children(func() {
 		if at < 0 {
 			return
 		}
+		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key(at)
-		row := ui.Row(c).ColumnStart(1).RowStart(1).FillWidth().Justify(ui.Center).AlignSelf(ui.End).
+		// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
+		// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
+		// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
+		row := ui.Row().Style(s.ColumnStart(1), s.RowStart(1), s.Width(s.Fill), s.Justify(s.Center), s.AlignSelf(s.End)).
 			Transition(ui.ElementTransition{Duration: 200 * time.Millisecond, Exit: &ui.Motion{}})
-		kit.Arrive(row, ui.Pose{Fade: 1, Y: t.Space(1)}, 0).Children(func() {
-			ui.Text(c, lines[at].Text).TextAlign(ui.Center).Padding(t.Space(1), t.Space(2.5)).Radius(t.Radius).
-				Background(kit.Shade(0.72)).TextColor(ink)
+		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+		kit.Arrive(row, s.Transform{Y: t.Space(1)}, 0).Children(func() {
+			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Text(lines[at].Text).Style(s.TextAlign(s.Center), s.Padding(t.Space(1), t.Space(2.5)), s.Radius(t.Radius), s.Background(kit.Shade(0.72)), s.TextColor(ink))
 		})
 	})
 }

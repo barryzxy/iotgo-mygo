@@ -44,12 +44,17 @@ func BackupCodes(codes []string, copied *int, o BackupCodesOptions) ui.Element {
 				on := *copied == i
 				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				b := kit.Press(ui.ButtonBase().Label(code).Style(s.Padding(t.Space(2), t.Space(2.5)), s.Radius(t.Radius), s.MinWidth(0)).Checked(on))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				b.Background(b.AnimateColor("bg", t.Surface.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(s.Palette.Success.Alpha(0.12), unit(on)), ui.Snappy))
+				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Success, unit(on)), ui.Snappy))
 				kit.Stagger(grid, b, i).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-						kit.Muted(fmt.Sprintf("%02d", i+1)).FontSize(t.Rem(0.7)).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(fmt.Sprintf("%02d", i+1)).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(code).Style(s.Font("monospace"), s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 						c.Key(on)
@@ -61,19 +66,21 @@ func BackupCodes(codes []string, copied *int, o BackupCodesOptions) ui.Element {
 						}
 					})
 				})
-				if b.Clicked() {
+				// TODO(mygo 1.0): this handler changes *copied, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				b.OnClick(func() {
 					c.WriteClipboard(code)
 					*copied = i
 					root.SetChanged()
 					sound.Play(sound.Pop)
 					kit.Log("BackupCodes", "copied", "index", i)
-				}
+				})
 			}
 		})
 		if *copied >= 0 {
 			c.Key("copied")
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(kit.Muted(fmt.Sprintf(o.Copied, *copied+1)).FontSize(t.Rem(0.75)), s.Transform{}, 0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Arrive(kit.Muted(fmt.Sprintf(o.Copied, *copied+1)).Style(s.FontSize(t.Rem(0.75))), s.Transform{}, 0)
 		}
 	})
 	return root

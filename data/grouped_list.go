@@ -67,7 +67,8 @@ func GroupedList(label string, groups []Group, chosen *[2]int, o GroupedListOpti
 			if at[1] < 0 {
 				// TODO(mygo 1.0): .Padding(theme.InsetBar.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Padding(theme.InsetBar.Pad()), s.Background(s.Palette.Surface)).Children(func() {
-					kit.Muted(groups[at[0]].Title).Bold().FontSize(t.Rem(0.75))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(groups[at[0]].Title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.75)))
 				})
 				return
 			}

@@ -32,7 +32,7 @@ func ProductCard(p Product, currency string, added *bool, o ProductCardOptions) 
 	def(&o.SoldOut, "Sold out")
 	def(&o.Sale, "-%d%%")
 	t := c.Theme()
-	root = kit.Lift(kit.Card().FillWidth().Clip().Role(ui.RoleGroup).Label(p.Name))
+	root = kit.Lift(kit.Card().Style(s.Width(s.Fill), s.Overflow(s.Clip)).Role(ui.RoleGroup).Label(p.Name))
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	zoom := root.AnimateTo("zoom", unit(root.Hovered()), ui.Smooth)
@@ -52,7 +52,8 @@ func ProductCard(p Product, currency string, added *bool, o ProductCardOptions) 
 		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Padding(t.Space(3))).Children(func() {
 			if p.Brand != "" {
-				kit.Muted(p.Brand).FontSize(t.Rem(0.7)).Bold()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(p.Brand).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold))
 			}
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(p.Name).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.9)), s.Width(s.Fill), s.SingleLine(true))
@@ -60,7 +61,8 @@ func ProductCard(p Product, currency string, added *bool, o ProductCardOptions) 
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Gap(t.Space(1.5)), s.Align(s.Center)).Children(func() {
 					stars(p.Rating, t.Space(3))
-					kit.Muted("(" + strconv.Itoa(p.Reviews) + ")").FontSize(t.Rem(0.7))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted("(" + strconv.Itoa(p.Reviews) + ")").Style(s.FontSize(t.Rem(0.7)))
 				})
 			}
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

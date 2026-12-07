@@ -44,7 +44,8 @@ func LanguagePrefs(languages []string, lang *string, regions []string, region *s
 		ui.Column().Style(s.Width(s.Fill)).Children(func() {
 			c.Key(*region)
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(kit.Muted(fmt.Sprintf(o.Note, *region)).FontSize(t.Rem(0.78)).Wrap().FillWidth(), s.Transform{}, 0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Arrive(kit.Muted(fmt.Sprintf(o.Note, *region)).Style(s.FontSize(t.Rem(0.78)), s.Wrap(true), s.Width(s.Fill)), s.Transform{}, 0)
 		})
 	})
 	return root
@@ -103,6 +104,9 @@ func picker(caption, mark string, choices []string, value *string) bool {
 					// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					item := kit.Press(ui.ButtonBase().Label(ch).Style(s.Width(s.Fill), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).
 						Role(ui.RoleMenuItem).Checked(on))
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					item.Background(item.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(item.Hovered())), ui.Snappy))
 					item.Children(func() {
 						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -113,7 +117,8 @@ func picker(caption, mark string, choices []string, value *string) bool {
 							glyph("check", 14).Style(s.TextColor(s.Palette.Accent), s.Opacity(unit(on)))
 						})
 					})
-					if item.Clicked() {
+					// TODO(mygo 1.0): this handler changes *open, *value, changed, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					item.OnClick(func() {
 						*open = false
 						if !on {
 							*value = ch
@@ -121,7 +126,7 @@ func picker(caption, mark string, choices []string, value *string) bool {
 							sound.Play(sound.Select)
 							kit.Log("LanguagePrefs", "selected", "index", i)
 						}
-					}
+					})
 				}
 			})
 		})

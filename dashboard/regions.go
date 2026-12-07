@@ -65,12 +65,15 @@ func Regions(regions []RegionValue, o RegionsOptions) ui.Element {
 						}
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(region.Name).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
-						kit.Numeric(number(region.Value)).Bold().FontSize(t.Rem(0.85)).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(number(region.Value)).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.NoShrink(true))
 						share := 0.0
 						if total > 0 {
 							share = region.Value / total
 						}
-						kit.Muted(fmt.Sprintf("%.0f%%", 100*share)).FontSize(t.Rem(0.75)).Width(t.Space(9)).TextAlign(s.End).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Width(t.Space(9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(fmt.Sprintf("%.0f%%", 100*share)).Style(s.FontSize(t.Rem(0.75)), s.Width(t.Space(9)), s.TextAlign(s.End), s.NoShrink(true))
 					})
 					fill := 0.0
 					if peak > 0 {

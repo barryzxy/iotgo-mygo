@@ -99,6 +99,8 @@ func AddressLookup(query *string, addresses []Address, chosen *string, o Address
 				c.Key(strconv.Quote(full[i]))
 				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				b := kit.Press(ui.ButtonBase().Label(full[i]).Style(s.Width(s.Fill), s.Padding(t.Space(2)), s.Radius(t.Radius)))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
 				kit.Stagger(below, b, n).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -108,24 +110,27 @@ func AddressLookup(query *string, addresses []Address, chosen *string, o Address
 						ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.25))).Children(func() {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Spans(kit.Marked(t, a.Line, lo, hi)).Style(s.FontSize(t.Rem(0.84)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
-							kit.Muted(a.City).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(a.City).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 						})
 					})
 				})
 				n++
-				if b.Clicked() {
+				// TODO(mygo 1.0): this handler changes *chosen, *query, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				b.OnClick(func() {
 					*chosen, *query = full[i], full[i]
 					root.SetChanged()
 					sound.Play(sound.Select)
 					kit.Log("AddressLookup", "chose", "index", i)
-				}
+				})
 			}
 			if n == 0 {
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(3), t.Space(2))).Children(func() {
 					glyph("search-x", 16).Style(s.TextColor(s.Palette.TextMuted))
-					kit.Muted(o.Empty).FontSize(t.Rem(0.8)).Grow(1).MinWidth(0).Wrap()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0), s.Wrap(true))
 				})
 			}
 		})

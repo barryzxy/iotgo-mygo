@@ -72,7 +72,8 @@ func head(mark, title, sub string) {
 			// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(title).Style(style.FontSize(t.Rem(1.05)), style.FontWeight(style.Bold), style.Width(style.Fill))
 			if sub != "" {
-				kit.Muted(sub).FontSize(t.Rem(0.8)).Wrap().FillWidth()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(sub).Style(style.FontSize(t.Rem(0.8)), style.Wrap(true), style.Width(style.Fill))
 			}
 		})
 	})
@@ -112,6 +113,10 @@ func primary(label, mark string) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(2), t.Space(3.5)), style.Radius(t.Radius)))
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy)).TextColor(style.Palette.AccentText)
 	return b.Children(func() { content(label, mark) })
 }
@@ -122,7 +127,13 @@ func outline(label, text, mark string, ink style.Color) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Padding(t.Space(2), t.Space(3)), style.Radius(t.Radius), style.NoShrink(true)))
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	b.Background(b.AnimateColor("bg", t.Background.Mix(ink.Alpha(0.1), unit(b.Hovered())), ui.Snappy))
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(b.Hovered())*0.6), ui.Snappy)).TextColor(ink)
 	return b.Children(func() { content(text, mark) })
 }
@@ -167,7 +178,8 @@ func empty(mark, text string) {
 	kit.Arrive(col, style.Transform{Scale: 0.9}, 0).Children(func() {
 		// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 		kit.Arrive(tile(mark, style.Palette.TextMuted, t.Space(10)), style.Transform{Scale: 0.5}, 120*time.Millisecond)
-		kit.Muted(text).FontSize(t.Rem(0.85))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(text).Style(style.FontSize(t.Rem(0.85)))
 	})
 }
 

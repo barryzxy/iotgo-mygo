@@ -36,7 +36,8 @@ func DateBadge(day time.Time) ui.Element {
 				ui.Text(i18n.Months(loc, i18n.Abbreviated, true)[m-1]).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold))
 			})
 			ui.Box().Style(s.Width(s.Fill), s.Grow(1), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-				kit.Numeric(i18n.FormatDate(loc, day, i18n.DateOptions{Skeleton: "d"})).FontSize(t.Rem(1.75)).Bold()
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(i18n.FormatDate(loc, day, i18n.DateOptions{Skeleton: "d"})).Style(s.FontSize(t.Rem(1.75)), s.FontWeight(s.Bold))
 			})
 		})
 	})

@@ -31,14 +31,16 @@ func HoldDanger(key, label, armedLabel string, armedAt *time.Time, disabled, bus
 		b := button.LoadingButton(c.Key(key), label, busy, button.LoadingButtonOptions{Variant: button.ButtonSolid})
 		b.Disabled(disabled || busy)
 		b.Tooltip(tip)
-		if b.Clicked() {
+		// TODO(mygo 1.0): this handler changes *armedAt, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		b.OnClick(func() {
 			*armedAt = now
-		}
+		})
 		return false
 	}
 	b := button.LoadingButton(c.Key(key), armedLabel, busy, button.LoadingButtonOptions{Variant: button.ButtonDestructive})
 	b.Disabled(disabled || busy)
 	b.Tooltip(tip)
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … }) (left as it is: the if has an init, an else, or leaves the function)
 	if b.Clicked() {
 		*armedAt = time.Time{}
 		return true

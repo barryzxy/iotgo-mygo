@@ -40,10 +40,13 @@ func DateWheel(label string, date *time.Time, o DateWheelOptions) ui.Element {
 	return root.Children(func() {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("day")
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		changed := choice.Wheel(o.Day, numbers(1, daysIn(*date)), &d).Changed()
 		c.Key("month")
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		changed = choice.Wheel(o.Month, months[:], &m).Changed() || changed
 		c.Key("year")
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		changed = choice.Wheel(o.Year, numbers(o.First, o.Last), &y).Changed() || changed
 		if changed {
 			*date = withYearMonth(date.AddDate(0, 0, d+1-date.Day()), o.First+y, time.Month(m+1))

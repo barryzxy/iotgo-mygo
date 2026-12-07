@@ -89,8 +89,9 @@ func Sprinklers(zones []Zone, running *string, o SprinklersOptions) ui.Element {
 							if on {
 								meta = fmt.Sprintf(o.Left, fmt.Sprintf("%d:%02d", left/60, left%60))
 							}
-							kit.Numeric(meta).FontSize(t.Rem(0.72)).TextColor(t.TextMuted.Mix(t.Accent, unit(on))).FillWidth().MinWidth(0).
-								SingleLine().ContentTransition(ui.ContentTransition{Numeric: true})
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .TextColor(t.TextMuted.Mix(t.Accent, unit(on))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Numeric(meta).Style(s.FontSize(t.Rem(0.72)), s.TextColor(t.TextMuted.Mix(t.Accent, unit(on))), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 						})
 						label, mark := o.Run, "play"
 						if on {
@@ -100,14 +101,18 @@ func Sprinklers(zones []Zone, running *string, o SprinklersOptions) ui.Element {
 						// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(label, z.Name)).Style(s.NoShrink(true), s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.
 							Border)))
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy))
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						b.TextColor(b.AnimateColor("ink", t.Text.Mix(t.AccentText, unit(on)), ui.Snappy))
 						b.Children(func() {
 							c.Key(mark)
 							// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 							kit.Arrive(glyph(mark, 14), s.Transform{Scale: 0.6}, 0)
 						})
-						if b.Clicked() {
+						// TODO(mygo 1.0): this handler changes *running, *ends, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+						b.OnClick(func() {
 							if on {
 								*running, *ends = "", map[string]time.Time{}
 							} else {
@@ -117,7 +122,7 @@ func Sprinklers(zones []Zone, running *string, o SprinklersOptions) ui.Element {
 							root.SetChanged()
 							sound.Play(sound.Toggle)
 							kit.Log("Sprinklers", "run", "zone", i, "on", !on)
-						}
+						})
 					})
 					if on {
 						c.Key("bar")

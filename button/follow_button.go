@@ -36,7 +36,8 @@ func FollowButton(following *bool, o FollowButtonOptions) ui.Element {
 		// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		root.Label(label).Background(root.AnimateColor("bg", bg, ui.Snappy)).TextColor(fg)
+		// TODO(mygo 1.0): .Background(root.AnimateColor("bg", bg, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		root.Label(label).Style(s.Background(root.AnimateColor("bg", bg, ui.Snappy)), s.TextColor(fg))
 		ui.Text(label).Style(s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 	})
 	// TODO(mygo 1.0): this handler changes *following, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function

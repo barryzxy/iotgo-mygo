@@ -15,7 +15,7 @@ type SpeedMenuOptions struct {
 }
 
 // SpeedMenu picks a playback speed from a list.
-func SpeedMenu(c *ui.Context, label string, speeds []float64, speed *float64, open *bool, o SpeedMenuOptions) ui.Element {
+func SpeedMenu(label string, speeds []float64, speed *float64, open *bool, o SpeedMenuOptions) ui.Element {
 	if label == "" || len(speeds) == 0 || speed == nil || open == nil {
 		panic(fmt.Sprintf("media: SpeedMenu %q needs a label, speeds and state", label))
 	}
@@ -31,8 +31,8 @@ func SpeedMenu(c *ui.Context, label string, speeds []float64, speed *float64, op
 	if at < 0 {
 		panic(fmt.Sprintf("media: SpeedMenu %q speed must be one of its speeds", label))
 	}
-	b := opener(c, label, names[at], *open)
-	menu(c, b, "SpeedMenu", label, names, &at, open)
+	b := opener(label, names[at], *open)
+	menu(b, "SpeedMenu", label, names, &at, open)
 	*speed = speeds[at]
 	return b
 }

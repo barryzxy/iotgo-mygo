@@ -29,6 +29,6 @@ func Weather(condition WeatherCondition, temperature float64, unit string) ui.El
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	return ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 		ui.Icon(icon.Must(name)).Size(t.Space(5), t.Space(5)).Style(s.TextColor(s.Palette.Accent)).ContentTransition(ui.ContentTransition{})
-		kit.Numeric(formatNumber(temperature) + unit).Bold()
+		kit.Numeric(formatNumber(temperature) + unit).Style(s.FontWeight(s.Bold))
 	})
 }

@@ -62,12 +62,17 @@ func Leaderboard(players []Player, o LeaderboardOptions) ui.Element {
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
 						badge.Background(medals[i].Alpha(0.18)).TextColor(medals[i])
 					}
-					badge.Children(func() { kit.Numeric(fmt.Sprint(rank)).FontSize(t.Rem(0.8)).Bold().Shrink(0) })
+					badge.Children(func() {
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(fmt.Sprint(rank)).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
+					})
 					display.Avatar(p.Name, nil).Size(t.Space(8), t.Space(8))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(p.Name).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 					move(p.Prev, rank, o.New)
-					kit.Numeric(number(p.Score)).FontSize(t.Rem(0.85)).Bold().Shrink(0).MaxWidth(t.Space(28)).SingleLine().
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .MaxWidth(t.Space(28)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(number(p.Score)).Style(s.FontSize(t.Rem(0.85)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(28)), s.SingleLine(true)).
 						ContentTransition(ui.ContentTransition{Numeric: true})
 				})
 			}

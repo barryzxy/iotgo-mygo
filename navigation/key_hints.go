@@ -46,7 +46,8 @@ func KeyHints(label string, hints []KeyHint) ui.Element {
 					c.Key(j)
 					typography.Kbd(k, false)
 				}
-				kit.Muted(h.Label).Padding(0, 0, 0, t.Space(1))
+				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(h.Label).Style(s.Padding(0, 0, 0, t.Space(1)))
 			})
 		}
 	})

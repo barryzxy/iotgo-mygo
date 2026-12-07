@@ -42,7 +42,7 @@ func TaskProgress(label string, steps []string, current int, o TaskProgressOptio
 				mark(StepRunning)
 			}
 			ui.Text(label).Style(style.FontWeight(style.Bold), style.Grow(1), style.SingleLine(true))
-			kit.Numeric(fmt.Sprintf("%.0f%%", 100*float64(current)/float64(len(steps)))).Bold().TextColor(style.Palette.Accent)
+			kit.Numeric(fmt.Sprintf("%.0f%%", 100*float64(current)/float64(len(steps)))).Style(style.FontWeight(style.Bold), style.TextColor(style.Palette.Accent))
 		})
 		feedback.SegmentProgress(label, len(steps), current)
 		now := o.Finished
@@ -53,7 +53,8 @@ func TaskProgress(label string, steps []string, current int, o TaskProgressOptio
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(now).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.SingleLine(true)).ContentTransition(ui.ContentTransition{})
-			kit.Numeric(fmt.Sprintf(o.Format, min(current+1, len(steps)), len(steps))).FontSize(t.Rem(0.8)).TextColor(style.Palette.TextMuted)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf(o.Format, min(current+1, len(steps)), len(steps))).Style(style.FontSize(t.Rem(0.8)), style.TextColor(style.Palette.TextMuted))
 		})
 	})
 }

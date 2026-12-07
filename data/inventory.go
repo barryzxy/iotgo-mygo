@@ -58,11 +58,13 @@ func Inventory(label string, stock []Stock, o InventoryOptions) ui.Element {
 			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(theme.InsetRow.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			hovered(false).Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Align(style.Center), style.Padding(theme.InsetRow.Pad())).Children(func() {
-				kit.Muted(s.SKU).FontFeatures("tnum").Width(t.Space(24)).Shrink(0).SingleLine()
+				// TODO(mygo 1.0): .Width(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(s.SKU).Style(style.FontFeatures("tnum"), style.Width(t.Space(24)), style.NoShrink(true), style.SingleLine(true))
 				ui.Text(s.Name).Style(style.Grow(1), style.SingleLine(true))
 				// TODO(mygo 1.0): .Width(t.Space(36)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Width(t.Space(36)), style.NoShrink(true)).Children(func() { bar(s.Name, float32(frac), ink) })
-				kit.Numeric(fmt.Sprintf(o.Of, s.Count, s.Max)).Width(t.Space(16)).Shrink(0).TextAlign(style.End)
+				// TODO(mygo 1.0): .Width(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(fmt.Sprintf(o.Of, s.Count, s.Max)).Style(style.Width(t.Space(16)), style.NoShrink(true), style.TextAlign(style.End))
 			})
 		}
 	})

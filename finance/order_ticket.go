@@ -32,19 +32,23 @@ func OrderTicket(quantity *int, price float64, currency string, o OrderTicketOpt
 	def(&o.Total, "Estimated total")
 	more := *quantity < math.MaxInt && finite(price*float64(*quantity+1))
 	t := c.Theme()
-	root = kit.Card().FillWidth().Role(ui.RoleGroup)
+	root = kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	line := func(label string, body func()) {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-			kit.Muted(label).FontSize(t.Rem(0.85)).Grow(1).MinWidth(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(label).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))
 			body()
 		})
 	}
 	act := func(name, glyph string, ink s.Color) ui.Element {
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		b := kit.Press(ui.ButtonBase().Label(name).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(2), t.Space(3)), s.Radius(t.Radius), s.TextColor(s.Palette.AccentText)))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		b.Background(b.AnimateColor("bg", ink.Mix(t.Text, 0.15*unit(b.Hovered())), ui.Snappy))
 		return b.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -67,12 +71,16 @@ func OrderTicket(quantity *int, price float64, currency string, o OrderTicketOpt
 					}{{o.Decrease, "minus", -1}, {o.Increase, "plus", 1}} {
 						can := step.delta < 0 && *quantity > 1 || step.delta > 0 && more
 						b := kit.Press(ui.ButtonBase().Label(step.name).Tooltip(step.name).Size(t.Space(8), t.Space(8)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(!can)
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
 						b.Children(func() { ui.Icon(icon.Must(step.glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 						if step.delta < 0 {
-							kit.Numeric(strconv.Itoa(*quantity)).Bold().MinWidth(t.Space(8)).TextAlign(s.Center).
+							// TODO(mygo 1.0): .MinWidth(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Numeric(strconv.Itoa(*quantity)).Style(s.FontWeight(s.Bold), s.MinWidth(t.Space(8)), s.TextAlign(s.Center)).
 								ContentTransition(ui.ContentTransition{Numeric: true})
 						}
+						// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 						if b.Clicked() && can {
 							*quantity += step.delta
 							root.SetChanged()

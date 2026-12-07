@@ -27,7 +27,7 @@ func SplitBill(total float64, people *int, currency string, o SplitBillOptions) 
 	def(&o.Decrease, "Decrease")
 	def(&o.Increase, "Increase")
 	t := c.Theme()
-	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -39,7 +39,8 @@ func SplitBill(total float64, people *int, currency string, o SplitBillOptions) 
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(1.5))).Children(func() {
-					kit.Muted(o.People).FontSize(t.Rem(0.8))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.People).Style(s.FontSize(t.Rem(0.8)))
 					ui.Row().Children(func() {
 						shown := min(*people, 6)
 						// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -68,7 +69,8 @@ func SplitBill(total float64, people *int, currency string, o SplitBillOptions) 
 							ui.Box().Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.MarginStart(-t.Space(2)), s.Background(s.Palette.
 								SurfaceHover), s.BorderWidth(2), s.BorderColor(s.Palette.
 								Background)).Children(func() {
-								kit.Numeric("+" + strconv.Itoa(*people-shown)).FontSize(t.Rem(0.7)).Bold().Shrink(0).
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Numeric("+"+strconv.Itoa(*people-shown)).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.NoShrink(true)).
 									ContentTransition(ui.ContentTransition{Numeric: true})
 							})
 						}
@@ -85,12 +87,17 @@ func SplitBill(total float64, people *int, currency string, o SplitBillOptions) 
 							can := *people+step.delta >= 1 && *people+step.delta <= 100
 							b := kit.Press(ui.ButtonBase().Label(step.name).Tooltip(step.name).Size(t.Space(8), t.Space(8)).
 								Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))).Disabled(!can)
+							// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+							// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+							// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 							b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
 							b.Children(func() { ui.Icon(icon.Must(step.glyph)).Size(theme.IconSizeSmallPx, theme.IconSizeSmallPx) })
 							if step.delta < 0 {
-								kit.Numeric(fmt.Sprint(*people)).Bold().MinWidth(t.Space(6)).TextAlign(s.Center).
+								// TODO(mygo 1.0): .MinWidth(t.Space(6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Numeric(fmt.Sprint(*people)).Style(s.FontWeight(s.Bold), s.MinWidth(t.Space(6)), s.TextAlign(s.Center)).
 									ContentTransition(ui.ContentTransition{Numeric: true})
 							}
+							// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 							if b.Clicked() && can {
 								*people += step.delta
 								root.SetChanged()

@@ -26,7 +26,8 @@ func PinnedTable(label string, cols []Column, n int, cell func(row, col int)) ui
 	part := func(cs []Column, first int) {
 		// TODO(mygo 1.0): .Height(h) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		line(ui.Row().Style(s.Background(s.Palette.Surface), s.Height(h)), cs, nil, func(i int) {
-			kit.Muted(cs[i].Title).Bold().FontSize(t.Rem(0.8)).SingleLine()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(cs[i].Title).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.8)), s.SingleLine(true))
 		})
 		for r := range n {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For

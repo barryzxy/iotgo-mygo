@@ -140,7 +140,10 @@ func SkillTree(skills []Skill, learned *[]string, points *int, o SkillTreeOption
 					case can:
 						ink = style.Palette.Warning
 					}
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					b.Background(b.AnimateColor("bg", t.SurfaceHover.Mix(t.Accent, unit(learnedNow)).Mix(style.Palette.Warning.Alpha(0.15), unit(can)), ui.Snappy))
+					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 					b.Border(t.Space(0.5), b.AnimateColor("line", t.Border.Mix(ink, unit(learnedNow || can)), ui.Snappy))
 					// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 					kit.Arrive(b, style.Transform{Scale: 0.6}, time.Duration(depth[i])*80*time.Millisecond).Children(func() {
@@ -157,9 +160,11 @@ func SkillTree(skills []Skill, learned *[]string, points *int, o SkillTreeOption
 						// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.TextMuted, unit(!learnedNow && !can))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(s.Name).Style(style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold), style.TextColor(t.Text.Mix(t.TextMuted, unit(!learnedNow && !can))), style.Width(style.Fill), style.TextAlign(style.Center), style.SingleLine(true))
 						if !learnedNow {
-							kit.Muted(fmt.Sprintf(o.Cost, s.Cost)).FontSize(t.Rem(0.6)).Shrink(0)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(fmt.Sprintf(o.Cost, s.Cost)).Style(style.FontSize(t.Rem(0.6)), style.NoShrink(true))
 						}
 					})
+					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					if b.Clicked() && can {
 						*learned = append(*learned, s.ID)
 						*points -= s.Cost

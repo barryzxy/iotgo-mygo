@@ -66,7 +66,9 @@ func Checklist(items *[]ChecklistItem, o ChecklistOptions) ui.Element {
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(s.Width(s.Fill), s.Padding(0, t.Space(1), t.Space(1.5), t.Space(1))).Children(func() { progress(share, ink) })
 			if len(*items) == 0 {
-				kit.Muted(o.Empty).FontSize(t.Rem(0.8)).Padding(t.Space(1.5), t.Space(1))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.8)), s.Padding(t.Space(1.5), t.Space(1)))
 			}
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key("rows")
@@ -83,7 +85,11 @@ func Checklist(items *[]ChecklistItem, o ChecklistOptions) ui.Element {
 					kit.Stagger(rows, row, i).Children(func() {
 						// TODO(mygo 1.0): .Radius(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						box := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Toggle, item.Title)).Size(t.Space(5), t.Space(5)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Space(1.25))).Checked(item.Done))
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						box.Background(box.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(box.Hovered())).Mix(t.Success, unit(item.Done)), ui.Snappy))
+						// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 						box.Border(1, box.AnimateColor("line", t.Border.Mix(t.Success, unit(item.Done)), ui.Snappy))
 						box.Children(func() {
 							if item.Done {
@@ -91,12 +97,13 @@ func Checklist(items *[]ChecklistItem, o ChecklistOptions) ui.Element {
 								kit.Arrive(glyph("check", 14).Style(s.TextColor(s.Palette.AccentText)), s.Transform{Scale: 0.4}, 0)
 							}
 						})
-						if box.Clicked() {
+						// TODO(mygo 1.0): this handler changes (*items)[i].Done, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+						box.OnClick(func() {
 							(*items)[i].Done = !(*items)[i].Done
 							root.SetChanged()
 							sound.Play(sound.Toggle)
 							kit.Log("Checklist", "toggled", "index", i, "done", (*items)[i].Done)
-						}
+						})
 						// TODO(mygo 1.0): ui.EditableText takes a signal in 1.0, not a pointer: keep (*items)[i].Title in a *ui.Signal and pass it
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						edit := ui.EditableText(&(*items)[i].Title).Style(s.FontSize(t.Rem(0.85)), s.Grow(1), s.MinWidth(0))
@@ -127,7 +134,11 @@ func Checklist(items *[]ChecklistItem, o ChecklistOptions) ui.Element {
 			c.Key("add")
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			add := kit.Press(ui.ButtonBase().Label(o.Add).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.5), t.Space(1)), s.Radius(t.Radius)))
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			add.Background(add.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(add.Hovered())), ui.Snappy))
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			add.TextColor(add.AnimateColor("ink", t.TextMuted.Mix(t.Accent, unit(add.Hovered())), ui.Snappy))
 			add.Children(func() {
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -137,7 +148,8 @@ func Checklist(items *[]ChecklistItem, o ChecklistOptions) ui.Element {
 					ui.Text(o.Add).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 				})
 			})
-			if add.Clicked() {
+			// TODO(mygo 1.0): this handler changes *made, *items, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			add.OnClick(func() {
 				id := ""
 				for id == "" || slices.Contains(ids, id) {
 					*made++
@@ -147,7 +159,7 @@ func Checklist(items *[]ChecklistItem, o ChecklistOptions) ui.Element {
 				root.SetChanged()
 				sound.Play(sound.Pop)
 				kit.Log("Checklist", "added", "count", len(*items))
-			}
+			})
 		})
 	})
 	return root

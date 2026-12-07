@@ -31,7 +31,8 @@ func FileNameField(label string, name *string, extension string, o FileNameField
 			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			in := ui.TextInputBase(name).Placeholder(o.Placeholder).Style(s.Grow(1), s.Padding(t.Space(2), t.Space(3)))
 			changed(root, in)
-			kit.Muted("."+extension).Padding(t.Space(2), t.Space(3), t.Space(2), 0)
+			// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted("." + extension).Style(s.Padding(t.Space(2), t.Space(3), t.Space(2), 0))
 		})
 	})
 }

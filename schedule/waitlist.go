@@ -40,9 +40,12 @@ func Waitlist(position int, o WaitlistOptions) ui.Element {
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.End)).Children(func() {
-			kit.Numeric(fmt.Sprintf(o.Place, position)).FontSize(t.Rem(2.4)).Bold().TextColor(s.Palette.Accent)
+			// TODO(mygo 1.0): .FontSize(t.Rem(2.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf(o.Place, position)).Style(s.FontSize(t.Rem(2.4)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent))
 			if o.Total > 0 {
-				kit.Muted(fmt.Sprintf(o.Of, o.Total)).FontSize(t.Rem(0.9)).Padding(0, 0, t.Space(1.5), 0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(fmt.Sprintf(o.Of, o.Total)).Style(s.FontSize(t.Rem(0.9)), s.Padding(0, 0, t.Space(1.5), 0))
 			}
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -64,7 +67,8 @@ func Waitlist(position int, o WaitlistOptions) ui.Element {
 		if ahead == 0 {
 			text = o.Next
 		}
-		kit.Muted(text).FontSize(t.Rem(0.8)).ContentTransition(ui.ContentTransition{})
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(text).Style(s.FontSize(t.Rem(0.8))).ContentTransition(ui.ContentTransition{})
 	})
 	return root
 }

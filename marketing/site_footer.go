@@ -87,7 +87,8 @@ func SiteFooter(brand string, columns []FooterColumn, o SiteFooterOptions) ui.El
 					ui.Text(brand).Style(style.FontSize(t.Rem(1)), style.FontWeight(style.Bold), style.NoShrink(true), style.MaxWidth(t.Space(60)), style.SingleLine(true))
 				})
 				if o.Tagline != "" {
-					kit.Muted(o.Tagline).FontSize(t.Rem(0.8)).FillWidth().Wrap()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Tagline).Style(style.FontSize(t.Rem(0.8)), style.Width(style.Fill), style.Wrap(true))
 				}
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -130,7 +131,9 @@ func SiteFooter(brand string, columns []FooterColumn, o SiteFooterOptions) ui.El
 			}
 		})
 		if o.Legal != "" {
-			kit.Muted(o.Legal).FontSize(t.Rem(0.72)).FillWidth().Padding(t.Space(4), 0, 0, 0).BorderWidth(1, 0, 0, 0).BorderColor(style.Palette.Border).Wrap()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Legal).Style(style.FontSize(t.Rem(0.72)), style.Width(style.Fill), style.Padding(t.Space(4), 0, 0, 0), style.BorderColor(style.Palette.Border), style.Wrap(true), style.BorderWidth(1, 0, 0, 0))
 		}
 	})
 	return root

@@ -81,7 +81,9 @@ func PublicRoadmap(items []RoadItem, o PublicRoadmapOptions) ui.Element {
 						kit.Chip(strconv.Itoa(len(col)), inks[s])
 					})
 					if len(col) == 0 {
-						kit.Muted(o.Empty).FontSize(t.Rem(0.78)).FillWidth().TextAlign(style.Center).Padding(t.Space(4), 0).Wrap()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(o.Empty).Style(style.FontSize(t.Rem(0.78)), style.Width(style.Fill), style.TextAlign(style.Center), style.Padding(t.Space(4), 0), style.Wrap(true))
 						return
 					}
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -98,13 +100,15 @@ func PublicRoadmap(items []RoadItem, o PublicRoadmapOptions) ui.Element {
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(it.Title).Style(style.FontSize(t.Rem(0.84)), style.FontWeight(style.Bold), style.Width(style.Fill))
 								if it.Text != "" {
-									kit.Muted(it.Text).FontSize(t.Rem(0.76)).FillWidth().Wrap()
+									// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+									kit.Muted(it.Text).Style(style.FontSize(t.Rem(0.76)), style.Width(style.Fill), style.Wrap(true))
 								}
 								if it.Votes > 0 {
 									// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 									ui.Row().Style(style.Width(style.Fill), style.MinWidth(0), style.Gap(t.Space(1)), style.Align(style.Center), style.TextColor(style.Palette.TextMuted)).Children(func() {
 										glyph("thumbs-up", 12)
-										kit.Muted(counted(it.Votes, o.Vote, o.Votes)).FontSize(t.Rem(0.7)).Grow(1).MinWidth(0).SingleLine()
+										// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+										kit.Muted(counted(it.Votes, o.Vote, o.Votes)).Style(style.FontSize(t.Rem(0.7)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 									})
 								}
 							})

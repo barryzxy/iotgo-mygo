@@ -68,8 +68,9 @@ func Streaming(label string, vs []float64, o StreamingOptions) ui.Element {
 	return root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Gap(t.Space(2)), s.Align(s.End)).Children(func() {
-			kit.Muted(label).FontSize(t.Rem(0.8))
-			kit.Numeric(fmt.Sprintf(o.Format, vs[len(vs)-1])).Bold().ContentTransition(ui.ContentTransition{Numeric: true})
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(label).Style(s.FontSize(t.Rem(0.8)))
+			kit.Numeric(fmt.Sprintf(o.Format, vs[len(vs)-1])).Style(s.FontWeight(s.Bold)).ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 		plot(label, mc.Axes{Left: ticks}, o.Height, func(area ui.Element) {
 			g := grow(area)

@@ -65,15 +65,17 @@ func handButton() {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-		if button.Button("保存", button.ButtonOptions{Variant: button.ButtonSolid, Icon: "save"}).Clicked() {
+		// TODO(mygo 1.0): this handler changes handSaved, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		button.Button("保存", button.ButtonOptions{Variant: button.ButtonSolid, Icon: "save"}).OnClick(func() {
 			handSaved++
 			// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 			c.Invalidate()
-		}
-		if button.Button("删除", button.ButtonOptions{Variant: button.ButtonDestructive, Icon: "trash"}).Clicked() {
+		})
+		// TODO(mygo 1.0): this handler changes handWipe, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		button.Button("删除", button.ButtonOptions{Variant: button.ButtonDestructive, Icon: "trash"}).OnClick(func() {
 			handWipe++
 			c.Invalidate()
-		}
+		})
 		// Dense 是工具条那一档：行密的时候按钮脸要矮，不靠宿主自己改 padding。
 		button.Button("取消", button.ButtonOptions{Variant: button.ButtonOutline, Dense: true})
 	})
@@ -92,12 +94,13 @@ func handInput() {
 		field := input.TextInput(&handName, input.TextInputOptions{
 			Placeholder: "gateway-01", LeadingIcon: "id-card",
 		}).Label("设备名")
-		if field.Submitted() {
+		// TODO(mygo 1.0): this handler changes handSent, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		field.OnSubmit(func() {
 			handSent = handName
 			// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 			c.Invalidate()
-		}
-		typography.Caption("回车提交，最后一次提交的是 " + fmt.Sprintf("%q", handSent)).TextColor(style.Palette.TextMuted)
+		})
+		typography.Caption("回车提交，最后一次提交的是 " + fmt.Sprintf("%q", handSent)).Style(style.TextColor(style.Palette.TextMuted))
 	})
 }
 
@@ -132,11 +135,11 @@ func handScrollArea() {
 			for i := 0; i < 24; i++ {
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-					typography.Caption(fmt.Sprintf("第 %02d 行", i+1)).TextColor(style.Palette.TextMuted)
+					typography.Caption(fmt.Sprintf("第 %02d 行", i+1)).Style(style.TextColor(style.Palette.TextMuted))
 					ui.Text("寄存器 0x"+fmt.Sprintf("%04X", i*8)).Style(style.Grow(1), style.SingleLine(true))
 				})
 			}
-		}).FillWidth().Grow(1).MinHeight(0)
+		}).Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0))
 	})
 }
 
@@ -235,7 +238,7 @@ func handSmith() {
 			})
 			handToggle("Q 值圆", handSmithQuality, func() { handSmithQuality = !handSmithQuality })
 			handToggle("驻波", handSmithWave, func() { handSmithWave = !handSmithWave })
-			typography.Caption("读数 " + smithchart.FormatZ(handSmithZ)).TextColor(style.Palette.TextMuted)
+			typography.Caption("读数 " + smithchart.FormatZ(handSmithZ)).Style(style.TextColor(style.Palette.TextMuted))
 		})
 		// AllLabels 是印刷图那一套，Q 值圆与驻波不在里面：它们是在盘上算出来的
 		// 读数，不是盘面自带的数字，所以只由这三个开关说了算。
@@ -268,7 +271,7 @@ func handSmith() {
 				// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 				c.Invalidate()
 			},
-		}).FillWidth().Grow(1).MinHeight(0)
+		}).Style(style.Width(style.Fill), style.Grow(1), style.MinHeight(0))
 	})
 }
 
@@ -280,9 +283,9 @@ func handToggle(label string, on bool, flip func()) {
 	if on {
 		variant = button.ButtonSolid
 	}
-	if button.Button(label, button.ButtonOptions{Variant: variant, Dense: true}).Clicked() {
+	button.Button(label, button.ButtonOptions{Variant: variant, Dense: true}).OnClick(func() {
 		flip()
 		// TODO(mygo 1.0): c.Invalidate is gone: change a signal, and what reads it updates (from a goroutine, in c.Post)
 		c.Invalidate()
-	}
+	})
 }

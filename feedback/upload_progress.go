@@ -42,6 +42,7 @@ func UploadProgress(uploads []Upload) ui.Element {
 			// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			row := ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			kit.Arrive(row, s.Transform{Y: t.Space(2)}, 0).Transition(rowMotion).Children(func() {
 				glyph, tint := "file", s.Palette.TextMuted
 				if u.Progress == 1 {
@@ -52,7 +53,8 @@ func UploadProgress(uploads []Upload) ui.Element {
 				ui.Column().Style(s.Grow(1), s.Gap(t.Space(1))).Children(func() {
 					ui.Row().Children(func() {
 						ui.Text(u.Name).Style(s.Grow(1), s.MaxLines(1))
-						kit.Numeric(fmt.Sprintf("%.0f%%", u.Progress*100)).TextColor(s.Palette.TextMuted).FontSize(t.Rem(0.85))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(fmt.Sprintf("%.0f%%", u.Progress*100)).Style(s.TextColor(s.Palette.TextMuted), s.FontSize(t.Rem(0.85)))
 					})
 					Progress(u.Name, u.Progress)
 				})

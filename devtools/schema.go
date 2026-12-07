@@ -75,7 +75,8 @@ func Schema(table string, columns []Column, o SchemaOptions) ui.Element {
 									ui.Text(col.Ref).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.Accent), s.MinWidth(0), s.SingleLine(true))
 								}
 								if col.Default != "" {
-									kit.Muted(fmt.Sprintf(o.Default, col.Default)).Font("monospace").FontSize(t.Rem(0.7)).MinWidth(0).SingleLine()
+									// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+									kit.Muted(fmt.Sprintf(o.Default, col.Default)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.MinWidth(0), s.SingleLine(true))
 								}
 							})
 						}
@@ -83,7 +84,8 @@ func Schema(table string, columns []Column, o SchemaOptions) ui.Element {
 					if col.Nullable {
 						// TODO(mygo 1.0): .Padding(t.Space(0.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Box().Style(s.Padding(t.Space(0.25), t.Space(1.25)), s.Radius(t.Radius*0.6), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.NoShrink(true)).Children(func() {
-							kit.Muted(o.Null).Font("monospace").FontSize(t.Rem(0.62)).Shrink(0)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.62)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(o.Null).Style(s.Font("monospace"), s.FontSize(t.Rem(0.62)), s.NoShrink(true))
 						})
 					}
 					// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

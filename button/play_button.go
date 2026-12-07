@@ -36,11 +36,12 @@ func PlayButton(playing *bool, o PlayButtonOptions) ui.Element {
 		}
 		ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx).ContentTransition(ui.ContentTransition{})
 	})
-	if root.Clicked() {
+	// TODO(mygo 1.0): this handler changes *playing, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	root.OnClick(func() {
 		*playing = !*playing
 		root.SetChanged()
 		sound.Play(sound.Toggle)
 		kit.Log("PlayButton", "toggled", "playing", *playing)
-	}
+	})
 	return root
 }

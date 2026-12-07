@@ -84,7 +84,7 @@ func Kanban(label string, lanes *[]Lane) ui.Element {
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
 				ui.Text(ln.Title).Style(s.FontWeight(s.Bold), s.Grow(1))
-				kit.Numeric(fmt.Sprint(len(ln.Cards))).TextColor(s.Palette.TextMuted)
+				kit.Numeric(fmt.Sprint(len(ln.Cards))).Style(s.TextColor(s.Palette.TextMuted))
 			})
 			// TODO(mygo 1.0): .MinHeight(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinHeight(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

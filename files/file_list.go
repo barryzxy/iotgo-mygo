@@ -65,7 +65,7 @@ func FileList(label string, list []FileItem, selected *int, sort *FileSort, o Fi
 		return cmp.Compare(fa.Name, fb.Name)
 	})
 	sizeW, dateW := t.Space(18), t.Space(26)
-	root := kit.Card().FillWidth().Role(ui.RoleList).Label(label)
+	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleList).Label(label)
 	root.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -83,10 +83,18 @@ func FileList(label string, list []FileItem, selected *int, sort *FileSort, o Fi
 				// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				b := kit.Press(ui.ButtonBase().Label(h.name).Style(s.Padding(t.Space(0.5), t.Space(1)), s.Radius(t.Radius)).Checked(on))
 				if h.width > 0 {
+					// TODO(mygo 1.0): .Shrink is an attribute now: put s.Shrink(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): .Width is an attribute now: put s.Width(…) in the element's Style, given a signal or a function of the state
 					b.Width(h.width).Shrink(0)
 				} else {
+					// TODO(mygo 1.0): .Padding is an attribute now: put s.Padding(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): .MinWidth is an attribute now: put s.MinWidth(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): .Grow is an attribute now: put s.Grow(…) in the element's Style, given a signal or a function of the state
 					b.Grow(1).MinWidth(0).Padding(t.Space(0.5), t.Space(1), t.Space(0.5), t.Space(10))
 				}
+				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				b.TextColor(b.AnimateColor("ink", t.TextMuted.Mix(t.Text, unit(on || b.Hovered())), ui.Snappy))
 				b.Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -99,6 +107,7 @@ func FileList(label string, list []FileItem, selected *int, sort *FileSort, o Fi
 						arrow.Style(ui.LiveOpacity(arrow.AnimateTo("on", unit(on), ui.Snappy)))
 					})
 				})
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if b.Clicked() && !on {
 					*sort = h.sort
 					root.SetChanged()
@@ -115,8 +124,11 @@ func FileList(label string, list []FileItem, selected *int, sort *FileSort, o Fi
 				c.Key(fileKey(f))
 				on := i == *selected
 				// TODO(mygo 1.0): .Padding(t.Space(1.25)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 				row := kit.Press(ui.ButtonBase().Label(f.Name).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Padding(t.Space(1.25), t.Space(2)), s.Radius(t.Radius)).Checked(on)).Transition(rowSlide)
 				kit.Stagger(root, row, k)
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				row.Background(row.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(row.Hovered())).Mix(s.Palette.Accent.Alpha(0.12), unit(on)), ui.Snappy))
 				row.Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -132,14 +144,18 @@ func FileList(label string, list []FileItem, selected *int, sort *FileSort, o Fi
 						size := ui.Box().Style(s.Width(sizeW), s.NoShrink(true))
 						size.Children(func() {
 							if f.Dir {
-								kit.Muted("—").FontSize(t.Rem(0.8))
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted("—").Style(s.FontSize(t.Rem(0.8)))
 							} else {
 								sizeText(f.Size)
 							}
 						})
-						kit.Muted(o.FormatDate(f.Modified)).FontSize(t.Rem(0.8)).Width(dateW).Shrink(0).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Width(dateW) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(o.FormatDate(f.Modified)).Style(s.FontSize(t.Rem(0.8)), s.Width(dateW), s.NoShrink(true), s.SingleLine(true))
 					})
 				})
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if row.Clicked() && !on {
 					*selected = i
 					root.SetChanged()

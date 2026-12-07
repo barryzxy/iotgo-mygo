@@ -45,8 +45,10 @@ func BMI(kg, meters float64, o BMIOptions) ui.Element {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
-				kit.Muted(o.Title).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
-				kit.Numeric(fmt.Sprintf("%.1f", math.Floor(bmi*10)/10)).FontSize(t.Rem(1.6)).Bold().Shrink(0).
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Title).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(fmt.Sprintf("%.1f", math.Floor(bmi*10)/10)).Style(s.FontSize(t.Rem(1.6)), s.FontWeight(s.Bold), s.NoShrink(true)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			})
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
@@ -74,7 +76,9 @@ func BMI(kg, meters float64, o BMIOptions) ui.Element {
 		ui.Row().Style(s.Width(s.Fill)).Children(func() {
 			for i := range 4 {
 				share := float32((cuts[i+1] - cuts[i]) / 25)
-				kit.Muted(o.Bands[i]).FontSize(t.Rem(0.6)).Grow(share).Basis(0).MinWidth(0).TextAlign(s.Center).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Grow(share) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Grow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Bands[i]).Style(s.FontSize(t.Rem(0.6)), s.Grow(share), s.Basis(0), s.MinWidth(0), s.TextAlign(s.Center), s.SingleLine(true))
 			}
 		})
 	})

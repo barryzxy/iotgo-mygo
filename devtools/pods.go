@@ -112,7 +112,8 @@ func Pods(pods []Pod, o PodsOptions) ui.Element {
 							// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(o.Statuses[p.Status]).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true))
 							dot()
-							kit.Muted(p.Age).FontSize(t.Rem(0.7)).Shrink(0)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(p.Age).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 							if p.Restarts > 0 {
 								dot()
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -128,8 +129,10 @@ func Pods(pods []Pod, o PodsOptions) ui.Element {
 						// TODO(mygo 1.0): .Gap(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Column().Style(s.Width(t.Space(16)), s.NoShrink(true), s.Gap(t.Space(0.75))).Children(func() {
 							ui.Row().Style(s.Width(s.Fill)).Children(func() {
-								kit.Muted(m.name).FontSize(t.Rem(0.62)).Grow(1).MinWidth(0).SingleLine()
-								kit.Numeric(fmt.Sprintf("%.0f%%", m.v*100)).FontSize(t.Rem(0.62)).Shrink(0)
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.62)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(m.name).Style(s.FontSize(t.Rem(0.62)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.62)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Numeric(fmt.Sprintf("%.0f%%", m.v*100)).Style(s.FontSize(t.Rem(0.62)), s.NoShrink(true))
 							})
 							// TODO(mygo 1.0): .Height(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							meter(float32(m.v), load(m.v)).Style(s.Height(t.Space(1)))

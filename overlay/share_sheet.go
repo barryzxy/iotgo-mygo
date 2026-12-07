@@ -59,6 +59,9 @@ func ShareSheet(title, link string, targets []ShareTarget, chosen *int, open *bo
 				// TODO(mygo 1.0): .Width(t.Space(18)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				b := kit.Press(ui.ButtonBase().Label(s.Label).Style(style.Width(t.Space(18)), style.Padding(t.Space(1)), style.Radius(t.Radius)))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
@@ -70,29 +73,33 @@ func ShareSheet(title, link string, targets []ShareTarget, chosen *int, open *bo
 						ui.Text(s.Label).Style(style.FontSize(t.Rem(0.8)), style.SingleLine(true))
 					})
 				})
-				if b.Clicked() {
+				// TODO(mygo 1.0): this handler changes *chosen, *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				b.OnClick(func() {
 					*chosen, *open = i, false
 					root.SetChanged()
 					sound.Play(sound.Pop)
 					kit.Log("ShareSheet", "shared", "index", i)
-				}
+				})
 			}
 		})
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(1), t.Space(1), t.Space(1), t.Space(3)), style.Radius(t.Radius), style.BorderWidth(1), style.BorderColor(style.Palette.
 			Border)).Children(func() {
-			kit.Muted(link).Grow(1).SingleLine()
+			kit.Muted(link).Style(style.Grow(1), style.SingleLine(true))
 			word := o.Copy
 			if fresh {
 				word = o.Copied
 			}
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			b := kit.Press(ui.ButtonBase().Label(o.Copy).Style(style.Padding(t.Space(1.5), t.Space(3)), style.Radius(t.Radius)))
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
 				ui.Text(word).Style(style.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 			})
-			if b.Clicked() {
+			// TODO(mygo 1.0): this handler changes *copied, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			b.OnClick(func() {
 				c.WriteClipboard(link)
 				*copied = now
 				// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
@@ -100,7 +107,7 @@ func ShareSheet(title, link string, targets []ShareTarget, chosen *int, open *bo
 				root.SetChanged()
 				sound.Play(sound.Pop)
 				kit.Log("ShareSheet", "copied")
-			}
+			})
 		})
 	}) {
 		root.SetChanged()

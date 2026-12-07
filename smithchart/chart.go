@@ -4,6 +4,7 @@ import (
 	"math"
 	"strings"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -134,7 +135,7 @@ type Point struct {
 	Name string
 	// Color is the dot's own, where the caller has one to keep; left out,
 	// it is the palette's.
-	Color ui.Color
+	Color s.Color
 	// VSWR rings the chart through the point, which is what makes a standing
 	// wave ratio something an eye can follow round the chart.
 	VSWR bool
@@ -144,7 +145,7 @@ type Point struct {
 type Trace struct {
 	Name   string
 	Points []Z
-	Color  ui.Color
+	Color  s.Color
 	Style  Style
 	// FreqHz gives each point's frequency (Hz). When FreqGradient is set and
 	// len(FreqHz) equals len(Points), the stroke is tinted from low to high.
@@ -221,8 +222,10 @@ type View struct {
 	// pal is the look the last frame was painted with, kept beside the disk it
 	// went with: the pointer has no theme to ask, and what it pulls to has to be
 	// the net that was drawn rather than the ladder before it was thinned.
-	pal  Palette
-	keys ui.Handle
+	pal Palette
+	// keys 是这棵树自己的根元素：1.0 里 Element 不再一帧就过期，握住它就能在事件里
+	// 调 Focus、也能像现在这样给它挂快捷键，所以旧的 ui.Handle 消失了。
+	keys ui.Element
 }
 
 // Show puts the chart's reading at an impedance, as though the pointer had
@@ -276,13 +279,14 @@ func newChart(props Props) *chart {
 //
 // It returns an element, which the app must not keep: only its props, its
 // view and its handles outlive the build.
-func Chart(c *ui.Context, props Props) ui.Element {
-	return newChart(props).build(c)
+func Chart(props Props) ui.Element {
+	return newChart(props).build()
 }
 
 // palette is the chart's colors: the caller's when it brought them, with the
 // measures it left out filled in from the theme's.
-func (ch *chart) palette(c *ui.Context) Palette {
+func (ch *chart) palette() Palette {
+	c := ui.Current()
 	pal := DefaultPalette(c.Theme())
 	if ch.props.Palette != nil {
 		pal = ch.props.Palette.filled(pal)
@@ -290,10 +294,10 @@ func (ch *chart) palette(c *ui.Context) Palette {
 	return pal
 }
 
-func (ch *chart) build(c *ui.Context) ui.Element {
-	pal := ch.palette(c)
-	root := ui.Box(c.Key("smithchart")).Fill().Clip()
-	root.Bind(&ch.view.keys)
+func (ch *chart) build() ui.Element {
+	pal := ch.palette()
+	root := ui.Box().Key("smithchart").Style(s.Width(s.Fill), s.Height(s.Fill), s.Overflow(s.Clip))
+	root.Ref(&ch.view.keys)
 	root.Draw(func(p *ui.Painter, r ui.Rect) {
 		// The pointer's coordinates are the element's own, so the disk is
 		// kept as the box measured it and only moved back for the painting:
@@ -315,8 +319,8 @@ func (ch *chart) build(c *ui.Context) ui.Element {
 	})
 	root = root.Label(ch.props.Label).Description(ch.readout())
 	if ch.props.OnPick != nil {
-		root = root.Focusable().HandleInput(ch.pointer())
-		ch.bindKeys(c)
+		root = root.Focusable().OnPointer(ch.pointer())
+		ch.bindKeys()
 	}
 	return root
 }
@@ -364,32 +368,40 @@ func rimRoom(pal Palette, l Labels) float32 {
 // pointer is the chart's own take on the mouse and the finger: the place it
 // is over is an impedance, read out of the same mapping the grid was drawn
 // with. What is let go of is what the app is told.
-func (ch *chart) pointer() func(ui.InputEvent) bool {
-	return func(ev ui.InputEvent) bool {
+//
+// 1.0 把「这一帧有没有事件」换成了回调，所以旧的 `func(ui.InputEvent) bool`（返回值
+// 说这个事件被吃掉了吗）落成 `func(ui.PointerEvent)`：OnPointer 只会把指针真正落在
+// 本件上的事件送进来，不再需要有人回答消不消费。系统接管的那次松手也不再是
+// `InputPointerUp` 带着 Canceled 标志，而是单独的 `ui.PointerCancel`。
+// TODO(mygo 1.0): 读数写在 View 的普通字段上，事件不再像旧版那样顺带触发重建；
+// 要把 Picked/held 换成信号，绘制读它们，指针才跟得上手。
+func (ch *chart) pointer() func(ui.PointerEvent) {
+	return func(ev ui.PointerEvent) {
 		v := ch.view
 		if v.disk.R <= 0 {
-			return false
+			return
 		}
-		switch {
-		case ev.Kind == ui.InputPointerDown && ev.Button == 0:
+		switch ev.Kind {
+		case ui.PointerPress:
+			if ev.Button != 0 {
+				return
+			}
 			ch.look(ev.X, ev.Y)
 			v.held = true
-			return true
-		case ev.Kind == ui.InputPointerMove:
+		case ui.PointerMove:
 			ch.look(ev.X, ev.Y)
-			return true
-		case ev.Kind == ui.InputPointerUp:
+		case ui.PointerRelease:
 			held := v.held
 			v.held = false
-			// A release the system took, or one with the pointer off the chart,
-			// is the end of a drag rather than the caller saying which
-			// impedance they meant.
-			if held && !ev.Canceled && v.Shown {
+			// 还在图上松手才是「我就是要这个阻抗」；否则只是一次拖动的结束。
+			if held && v.Shown {
 				ch.props.OnPick(v.Picked)
 			}
-			return held
+		case ui.PointerCancel:
+			// 系统把指针拿走了（触控手势、窗口失焦）：拖动到此为止，但不许把它
+			// 说成一次选择，否则一次误触就成了 app 收到的读数。
+			v.held = false
 		}
-		return false
 	}
 }
 
@@ -412,7 +424,7 @@ func (ch *chart) look(x, y float32) {
 // bindKeys moves a reading about the chart without a pointer, which is what
 // makes it a control rather than a picture: the arrows step over the plane
 // and Enter says what was walked to, as letting go of the pointer does.
-func (ch *chart) bindKeys(c *ui.Context) {
+func (ch *chart) bindKeys() {
 	step := func(dx, dy float64) func() {
 		return func() {
 			v := ch.view
@@ -434,11 +446,11 @@ func (ch *chart) bindKeys(c *ui.Context) {
 			v.set(g)
 		}
 	}
-	ch.view.keys.OnShortcut(c, 0, ui.KeyLeft, step(-1, 0))
-	ch.view.keys.OnShortcut(c, 0, ui.KeyRight, step(1, 0))
-	ch.view.keys.OnShortcut(c, 0, ui.KeyUp, step(0, 1))
-	ch.view.keys.OnShortcut(c, 0, ui.KeyDown, step(0, -1))
-	ch.view.keys.OnShortcut(c, 0, ui.KeyEnter, func() {
+	ch.view.keys.OnShortcut(0, ui.KeyLeft, step(-1, 0))
+	ch.view.keys.OnShortcut(0, ui.KeyRight, step(1, 0))
+	ch.view.keys.OnShortcut(0, ui.KeyUp, step(0, 1))
+	ch.view.keys.OnShortcut(0, ui.KeyDown, step(0, -1))
+	ch.view.keys.OnShortcut(0, ui.KeyEnter, func() {
 		v := ch.view
 		if !v.Shown {
 			return

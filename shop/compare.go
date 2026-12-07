@@ -38,7 +38,8 @@ func Compare(products []Product, specs []CompareSpec, currency string) ui.Elemen
 	}
 	t := c.Theme()
 	lead := t.Space(22)
-	root := kit.Card().FillWidth().Padding(0, 0, t.Space(2), 0).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Card().Style(style.Width(style.Fill), style.Padding(0, 0, t.Space(2), 0)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -56,7 +57,8 @@ func Compare(products []Product, specs []CompareSpec, currency string) ui.Elemen
 						ui.Image(p.Image).Fit(ui.Cover).Style(style.Width(style.Fill), style.AspectRatio(1.3), style.Radius(t.Radius))
 					}
 					if p.Brand != "" {
-						kit.Muted(p.Brand).FontSize(t.Rem(0.7)).FillWidth().SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(p.Brand).Style(style.FontSize(t.Rem(0.7)), style.Width(style.Fill), style.SingleLine(true))
 					}
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Text(p.Name).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.9)), style.Width(style.Fill))
@@ -64,7 +66,8 @@ func Compare(products []Product, specs []CompareSpec, currency string) ui.Elemen
 						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(style.Gap(t.Space(1)), style.Align(style.Center)).Children(func() {
 							stars(p.Rating, t.Space(2.5))
-							kit.Numeric(fmt.Sprintf("(%d)", p.Reviews)).FontSize(t.Rem(0.7)).TextColor(style.Palette.TextMuted).Shrink(0)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Numeric(fmt.Sprintf("(%d)", p.Reviews)).Style(style.FontSize(t.Rem(0.7)), style.TextColor(style.Palette.TextMuted), style.NoShrink(true))
 						})
 					}
 					price := money(p.Price, currency).Style(style.FontWeight(style.Bold))
@@ -83,7 +86,9 @@ func Compare(products []Product, specs []CompareSpec, currency string) ui.Elemen
 			// TODO(mygo 1.0): .Background(style.Palette.Surface.Alpha(0.6 * unit(i%2 == 0))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(t.Space(2), t.Space(3)), style.Background(style.Palette.Surface.Alpha(0.6*unit(i%2 == 0))))
 			kit.Stagger(root, row, i).Children(func() {
-				kit.Muted(s.Name).FontSize(t.Rem(0.8)).Width(lead).Shrink(0).Wrap()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Width(lead) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(s.Name).Style(style.FontSize(t.Rem(0.8)), style.Width(lead), style.NoShrink(true), style.Wrap(true))
 				for j, v := range s.Values {
 					c.Key(j)
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -46,7 +46,7 @@ func Conflict(label string, mine, theirs FileItem, choice *ConflictChoice, o Con
 		o.FormatDate = func(t time.Time) string { return t.Format("Jan 2, 15:04") }
 	}
 	t := c.Theme()
-	root := kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
+	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	root.Children(func() {
@@ -66,7 +66,8 @@ func Conflict(label string, mine, theirs FileItem, choice *ConflictChoice, o Con
 				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				card.Border(1, card.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
 				card.Children(func() {
-					kit.Muted(name).FontSize(t.Rem(0.7)).Bold()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(name).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold))
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 						fileTile(f, t.Space(7))
@@ -77,8 +78,10 @@ func Conflict(label string, mine, theirs FileItem, choice *ConflictChoice, o Con
 							ui.Row().Style(s.Gap(t.Space(1))).Children(func() {
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								sizeText(f.Size).Style(s.FontSize(t.Rem(0.7)))
-								kit.Muted("·").FontSize(t.Rem(0.7))
-								kit.Muted(o.FormatDate(f.Modified)).FontSize(t.Rem(0.7)).Shrink(0)
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted("·").Style(s.FontSize(t.Rem(0.7)))
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(o.FormatDate(f.Modified)).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 							})
 						})
 					})
@@ -98,8 +101,12 @@ func Conflict(label string, mine, theirs FileItem, choice *ConflictChoice, o Con
 				on := *choice == it.choice
 				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				b := kit.Press(ui.ButtonBase().Label(it.name).Style(s.Grow(1), s.Basis(0), s.Padding(t.Space(1.5), t.Space(2)), s.Radius(t.Radius)).Checked(on).Role(ui.RoleRadio))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(t.Accent, unit(on)), ui.Snappy))
+				// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 				b.TextColor(b.AnimateColor("ink", t.Text.Mix(t.AccentText, unit(on)), ui.Snappy))
+				// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 				b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
 				b.Children(func() {
 					// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -109,6 +116,7 @@ func Conflict(label string, mine, theirs FileItem, choice *ConflictChoice, o Con
 						ui.Text(it.name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 					})
 				})
+				// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 				if b.Clicked() && !on {
 					*choice = it.choice
 					root.SetChanged()

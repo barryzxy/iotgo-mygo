@@ -79,15 +79,22 @@ func Vote(cards []string, votes *[]int, o VoteOptions) ui.Element {
 								kit.Arrive(ui.Box().Size(t.Space(2.5), t.Space(2.5)).Style(s.Radius(999), s.Background(s.Palette.Accent)), s.Transform{Scale: 0.3}, 0)
 							}
 							if n > 5 {
-								kit.Muted(fmt.Sprintf("+%d", n-5)).FontSize(t.Rem(0.7)).Shrink(0)
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(fmt.Sprintf("+%d", n-5)).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 							}
 						})
 					})
-					kit.Numeric(fmt.Sprint(n)).FontSize(t.Rem(0.95)).Bold().Shrink(0).TextColor(t.Text.Mix(t.Accent, unit(lead)))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .TextColor(t.Text.Mix(t.Accent, unit(lead))) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprint(n)).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.NoShrink(true), s.TextColor(t.Text.Mix(t.Accent, unit(lead))))
 					full := n == math.MaxInt || total == math.MaxInt
 					b := kit.Press(ui.ButtonBase().Label(fmt.Sprintf(o.Vote, text)).Size(t.Space(8), t.Space(8)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)).Disabled(full))
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					b.Background(b.AnimateColor("bg", s.Palette.Accent.Alpha(0.12).Mix(s.Palette.Accent.Alpha(0.22), unit(b.Hovered())), ui.Snappy))
+					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					b.TextColor(s.Palette.Accent).Children(func() { glyph("plus", 16) })
+					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					if b.Clicked() && !full {
 						(*votes)[i]++
 						root.SetChanged()

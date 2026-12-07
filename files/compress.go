@@ -29,7 +29,7 @@ func Compress(label string, before, after int64, o CompressOptions) ui.Element {
 		format, delta, ink = o.Larger, after-before, s.Palette.Warning
 	}
 	biggest := max(before, after, 1)
-	root := kit.Card().FillWidth().Role(ui.RoleGroup).Label(label)
+	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup).Label(label)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(1)}, 0)
 	root.Children(func() {
@@ -44,7 +44,9 @@ func Compress(label string, before, after int64, o CompressOptions) ui.Element {
 				c.Key(key)
 				// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
-					kit.Muted(name).FontSize(t.Rem(0.8)).Width(t.Space(14)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					// TODO(mygo 1.0): .Width(t.Space(14)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(name).Style(s.FontSize(t.Rem(0.8)), s.Width(t.Space(14)), s.NoShrink(true))
 					ui.Box().Style(s.Grow(1)).Children(func() { progressBar(float64(bytes)/float64(biggest), ink) })
 					// TODO(mygo 1.0): .Width(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					sizeText(bytes).Style(s.Width(t.Space(16)), s.NoShrink(true), s.TextAlign(s.End))

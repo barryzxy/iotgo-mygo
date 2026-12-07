@@ -42,8 +42,10 @@ func DiffView(st *editor.DiffState, split *bool, o DiffViewOptions) ui.Element {
 	var one, two ui.Element
 	root.Children(func() {
 		codeHeader(o.Name, "", func() {
-			kit.Numeric("+" + strconv.Itoa(added)).FontSize(t.Rem(0.75)).Bold().TextColor(s.Palette.Success)
-			kit.Numeric("−" + strconv.Itoa(deleted)).FontSize(t.Rem(0.75)).Bold().TextColor(s.Palette.Danger)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric("+"+strconv.Itoa(added)).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Success))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric("−"+strconv.Itoa(deleted)).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Danger))
 			one, two = pair(o.Split, o.Unified, "columns-2", "rows-2", *split)
 		})
 		editor.DiffView(st).Style(s.Grow(1), s.Width(s.Fill))

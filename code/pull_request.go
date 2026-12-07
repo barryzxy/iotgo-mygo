@@ -92,7 +92,7 @@ func PullRequest(pr PR, o PullRequestOptions) ui.Element {
 	case PRClosed:
 		name, glyph, ink = o.Closed, "git-pull-request-closed", style.Palette.Danger
 	}
-	root := kit.Card().FillWidth().Label(pr.Title)
+	root := kit.Card().Style(style.Width(style.Fill)).Label(pr.Title)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 	return root.Children(func() {
@@ -107,11 +107,12 @@ func PullRequest(pr PR, o PullRequestOptions) ui.Element {
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 					ui.Text(pr.Title).Style(style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0))
-					kit.Muted("#" + strconv.Itoa(pr.Number)).Shrink(0)
+					kit.Muted("#" + strconv.Itoa(pr.Number)).Style(style.NoShrink(true))
 				})
 				// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(style.Wrap(true), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
-					kit.Muted(pr.Author).FontSize(t.Rem(0.8)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(pr.Author).Style(style.FontSize(t.Rem(0.8)), style.NoShrink(true))
 					branchChip(pr.Head)
 					ui.Icon(icon.Must("arrow-right")).Size(12, 12).Style(style.TextColor(style.Palette.TextMuted))
 					branchChip(pr.Base)
@@ -127,8 +128,10 @@ func PullRequest(pr PR, o PullRequestOptions) ui.Element {
 				checkTally(pr.Checks, o.Passing)
 			}
 			ui.Box().Style(style.Grow(1))
-			kit.Numeric("+" + strconv.Itoa(pr.Added)).FontSize(t.Rem(0.75)).Bold().TextColor(style.Palette.Success).Shrink(0)
-			kit.Numeric("−" + strconv.Itoa(pr.Removed)).FontSize(t.Rem(0.75)).Bold().TextColor(style.Palette.Danger).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric("+"+strconv.Itoa(pr.Added)).Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.TextColor(style.Palette.Success), style.NoShrink(true))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric("−"+strconv.Itoa(pr.Removed)).Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.TextColor(style.Palette.Danger), style.NoShrink(true))
 			if len(pr.Reviewers) > 0 {
 				display.AvatarGroup(pr.Reviewers, display.AvatarGroupOptions{})
 			}
@@ -171,5 +174,6 @@ func checkTally(checks []Check, format string) {
 			}
 		}
 	}))
-	kit.Muted(fmt.Sprintf(format, n[CheckPass], len(checks))).FontSize(t.Rem(0.75)).Shrink(0)
+	// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	kit.Muted(fmt.Sprintf(format, n[CheckPass], len(checks))).Style(style.FontSize(t.Rem(0.75)), style.NoShrink(true))
 }

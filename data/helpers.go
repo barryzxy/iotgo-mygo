@@ -87,7 +87,8 @@ func head(root ui.Element, component string, cols []Column, sort *ui.SortOrder, 
 	line(ui.Row().Style(style.Background(style.Palette.Surface)), cols, lead, func(i int) {
 		title := cols[i].Title
 		if sort == nil {
-			kit.Muted(title).Bold().FontSize(t.Rem(0.8)).SingleLine()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(title).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.8)), style.SingleLine(true))
 			return
 		}
 		on := sort.Column == title
@@ -103,12 +104,13 @@ func head(root ui.Element, component string, cols []Column, sort *ui.SortOrder, 
 			arrow.Rotate(180 * arrow.AnimateTo("turn", unit(on && sort.Descending), ui.Snappy)).
 				Style(ui.LiveOpacity(arrow.AnimateTo("show", 0.25+0.75*unit(on), ui.Snappy)))
 		})
-		if b.Clicked() {
+		// TODO(mygo 1.0): this handler changes *sort, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		b.OnClick(func() {
 			*sort = ui.SortOrder{Column: title, Descending: on && !sort.Descending}
 			root.SetChanged()
 			sound.Play(sound.Tick)
 			kit.Log(component, "sorted", "column", i, "descending", sort.Descending)
-		}
+		})
 	})
 }
 
@@ -133,12 +135,12 @@ func branch(root ui.Element, component, expand, path string, depth int, kids boo
 			on := open.Has(path)
 			b := kit.Press(ui.ButtonBase().Label(expand).Size(t.Space(6), t.Space(6)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius))).Expanded(on)
 			b.Children(func() { chevron(on) })
-			if b.Clicked() {
+			b.OnClick(func() {
 				toggle(open, path)
 				root.SetChanged()
 				sound.Play(sound.Toggle)
 				kit.Log(component, "toggled", "depth", depth, "open", !on)
-			}
+			})
 		}
 		content()
 	})
@@ -314,16 +316,22 @@ func ruleRow(fields, ops []string, r *Rule, n int, say ruleCopy) (edited, remove
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		edited = choice.Dropdown(fmt.Sprintf(say.field, n), fields, &r.Field).Changed()
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		edited = choice.Dropdown(fmt.Sprintf(say.op, n), ops, &r.Op).Changed() || edited
 		// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep r.Value in a *ui.Signal and pass it
 		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		edited = ui.TextInput(&r.Value).Label(fmt.Sprintf(say.value, n)).Style(style.Grow(1)).Changed() || edited
 		name := fmt.Sprintf(say.remove, n)
 		b := kit.Press(ui.ButtonBase().Label(name).Tooltip(name).Size(t.Space(8), t.Space(8)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(t.Radius)))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).Children(func() {
 			ui.Icon(icon.Must("x")).Size(theme.IconSizePx, theme.IconSizePx).Style(style.TextColor(style.Palette.TextMuted))
 		})
+		// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 		remove = b.Clicked()
 	})
 	return edited, remove
@@ -386,11 +394,16 @@ func pill(label string) bool {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Key(label).Label(label).Style(style.Padding(t.Space(1), t.Space(2.5)), style.Radius(t.Radius)))
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	b.Background(b.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy)).TextColor(style.Palette.Accent).
 		Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(label).Style(style.FontSize(t.Rem(0.85)))
 		})
+	// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 	return b.Clicked()
 }
 
@@ -458,15 +471,19 @@ func menu(root, b ui.Element, component, label string, actions []Action, open *b
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				item := kit.Press(ui.ButtonBase().Label(a.Label).Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center), style.Padding(t.Space(1.5), t.Space(2.5)), style.Radius(t.Radius)))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				item.Background(item.AnimateColor("bg", style.Palette.SurfaceHover.Alpha(unit(item.Hovered())), ui.Snappy)).Children(func() {
 					ui.Icon(icon.Must(a.Icon)).Size(theme.IconSizePx, theme.IconSizePx)
 					ui.Text(a.Label)
 				})
-				if item.Clicked() {
+				// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				item.OnClick(func() {
 					*open = false
 					root.SetChanged()
 					pick(i)
-				}
+				})
 			}
 		})
 	}).Dismissed() {

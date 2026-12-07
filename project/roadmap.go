@@ -70,7 +70,9 @@ func Roadmap(quarters []Quarter, o RoadmapOptions) ui.Element {
 					for _, item := range quarter.Items {
 						ink := labelInk(t, item)
 						c.Key(item)
-						tile := kit.Lift(kit.Card().FillWidth().Row().Gap(t.Space(2)).AlignItems(s.Stretch).Padding(t.Space(2)))
+						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						tile := kit.Lift(kit.Card().Style(s.Width(s.Fill), s.Direction(s.Horizontal), s.Gap(t.Space(2)), s.Align(s.Stretch), s.Padding(t.Space(2))))
 						kit.Stagger(root, tile, n).Children(func() {
 							// TODO(mygo 1.0): .Width(t.Space(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							// TODO(mygo 1.0): .Background(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -86,7 +86,8 @@ func gutter(hourH float32) {
 		for h := range 24 {
 			// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Box().Style(s.Height(hourH), s.Padding(0, t.Space(1.5), 0, 0)).Children(func() {
-				kit.Muted(time.Date(2000, 1, 1, h, 0, 0, 0, time.UTC).Format("15:04")).FontSize(t.Rem(0.65)).AlignSelf(s.End)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(time.Date(2000, 1, 1, h, 0, 0, 0, time.UTC).Format("15:04")).Style(s.FontSize(t.Rem(0.65)), s.AlignSelf(s.End))
 			})
 		}
 	})

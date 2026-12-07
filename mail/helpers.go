@@ -69,7 +69,7 @@ func card() ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-	return kit.Arrive(kit.Card().FillWidth().Role(ui.RoleGroup), style.Transform{Y: t.Space(2)}, 0)
+	return kit.Arrive(kit.Card().Style(style.Width(style.Fill)).Role(ui.RoleGroup), style.Transform{Y: t.Space(2)}, 0)
 }
 
 // glyph is a small icon in the current text color.
@@ -89,7 +89,8 @@ func tile(name string, ink style.Color) ui.Element {
 func avatar(name string, units float32) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
-	return display.Avatar(name, nil).Size(t.Space(units), t.Space(units)).FontSize(t.Rem(units * 0.08)).Shrink(0).AlignSelf(style.Center)
+	// TODO(mygo 1.0): .FontSize(t.Rem(units * 0.08)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	return display.Avatar(name, nil).Size(t.Space(units), t.Space(units)).Style(style.FontSize(t.Rem(units*0.08)), style.NoShrink(true), style.AlignSelf(style.Center))
 }
 
 // rowInk is a row's animated hover and selected tint.
@@ -111,6 +112,7 @@ func toggle(label string, on bool) ui.Element {
 	c := ui.Current()
 	t := c.Theme()
 	b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(9), t.Space(5)).Style(style.NoShrink(true), style.Radius(999)).Checked(on))
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	return track(b, on, b.Hovered())
 }
 
@@ -133,6 +135,7 @@ func roundAction(label, mark string, bg, ink style.Color) ui.Element {
 	t := c.Theme()
 	// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Label(label).Style(style.Direction(style.Vertical), style.Align(style.Center), style.Gap(t.Space(1.5)), style.NoShrink(true)))
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	hover := unit(b.Hovered())
 	return b.Children(func() {
 		circle := ui.Box().Size(t.Space(12), t.Space(12)).Style(style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.TextColor(ink))
@@ -160,7 +163,8 @@ func timeChoice(label, mark, when string, on, off bool) ui.Element {
 			glyph(mark, 16).Style(style.TextColor(style.Palette.Accent))
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(label).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
-			kit.Muted(when).FontSize(t.Rem(0.75)).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(when).Style(style.FontSize(t.Rem(0.75)), style.NoShrink(true))
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(on)
 			if on {

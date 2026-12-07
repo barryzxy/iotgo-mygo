@@ -86,7 +86,8 @@ func StatusGrid(services []Service, o StatusGridOptions) ui.Element {
 						if service.Detail != "" {
 							meta += " · " + service.Detail
 						}
-						kit.Muted(meta).FontSize(t.Rem(0.75)).FillWidth().SingleLine().ContentTransition(ui.ContentTransition{})
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(meta).Style(s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.SingleLine(true)).ContentTransition(ui.ContentTransition{})
 					})
 				})
 			}

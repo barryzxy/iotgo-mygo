@@ -44,10 +44,13 @@ func BirthdayPicker(label string, date *time.Time, o BirthdayPickerOptions) ui.E
 	return root.Children(func() {
 		// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 		c.Key("day")
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		changed := choice.Dropdown(o.Day, dayNames, &day).Changed()
 		c.Key("month")
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		changed = choice.Dropdown(o.Month, months[:], &month).Changed() || changed
 		c.Key("year")
+		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 		changed = choice.Dropdown(o.Year, years, &year).Changed() || changed
 		if changed {
 			d := slices.Index(dayNames, day) + 1

@@ -66,9 +66,11 @@ func Humidity(percent float64, o HumidityOptions) ui.Element {
 			}))
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Align(s.Start), s.Gap(t.Space(0.5))).Children(func() {
-				kit.Numeric(fmt.Sprint(int(math.Round(percent)))).FontSize(t.Rem(1.8)).Bold().Shrink(0).
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(fmt.Sprint(int(math.Round(percent)))).Style(s.FontSize(t.Rem(1.8)), s.FontWeight(s.Bold), s.NoShrink(true)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
-				kit.Muted(o.Unit).FontSize(t.Rem(0.8)).Shrink(0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Unit).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 			})
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(state)
@@ -82,7 +84,8 @@ func Humidity(percent float64, o HumidityOptions) ui.Element {
 				ui.Text(state).Style(s.FontSize(t.Rem(0.76)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 			if o.Room != "" {
-				kit.Muted(o.Room).FontSize(t.Rem(0.72)).Shrink(0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Room).Style(s.FontSize(t.Rem(0.72)), s.NoShrink(true))
 			}
 		})
 	})

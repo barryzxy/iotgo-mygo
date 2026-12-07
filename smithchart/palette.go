@@ -1,6 +1,7 @@
 package smithchart
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -15,28 +16,28 @@ import (
 // face it is drawn on.
 type Palette struct {
 	// Disk is the face of the chart and Edge the rim it stops at.
-	Disk ui.Color
-	Edge ui.Color
+	Disk s.Color
+	Edge s.Color
 	// Ring is the grid's own line and Axis the real axis drawn over it,
 	// where every resistance ring meets and no reactance is.
-	Ring ui.Color
-	Axis ui.Color
+	Ring s.Color
+	Axis s.Color
 	// Fine is the dense net drawn under the named grid, paler than it so
 	// that a measurement laid over either is still the stronger line.
-	Fine ui.Color
+	Fine s.Color
 	// Tick is the rim's scale and Text the figures that name the rings.
-	Tick  ui.Color
-	Text  ui.Color
-	Small ui.Color
+	Tick  s.Color
+	Text  s.Color
+	Small s.Color
 	// Trace is a measurement's line and Mark the point on it. Readout is
 	// what the pointer is asking for and VSWR the ring drawn through it.
-	Trace   ui.Color
-	Mark    ui.Color
-	Readout ui.Color
-	VSWR    ui.Color
+	Trace   s.Color
+	Mark    s.Color
+	Readout s.Color
+	VSWR    s.Color
 	// Match is the path from a pinned load to the centre along a match network,
 	// drawn over the grid so an operator can follow the constant-r and constant-g legs.
-	Match ui.Color
+	Match s.Color
 	// Admittance is the second net's line: the conductance and susceptance
 	// rings drawn over the impedance ones, which a printed chart carries in
 	// a colour of its own so the two can be told where they cross. It comes
@@ -46,12 +47,12 @@ type Palette struct {
 	// stroke, or a broken one, or both. Nothing stops it going the other way and
 	// coming out bolder, which is a caller drawing a second chart rather than the
 	// same one held the other way about.
-	Admittance ui.Color
+	Admittance s.Color
 	// Quality is the arcs of equal Q, and Wave the standing wave laid along
 	// the axis. Both are read against the grid rather than for its sake, so
 	// neither is as strong as the line a measurement is drawn with.
-	Quality ui.Color
-	Wave    ui.Color
+	Quality s.Color
+	Wave    s.Color
 	// The three styles are how a chart tells its reference curves apart where a
 	// caller wants them told apart by line rather than by ink: the standing-wave
 	// ring broken, the equal-Q arcs dash-and-dot, the second net broken and fine.
@@ -286,7 +287,7 @@ func orStyle(v, d Style) Style {
 // orColor is a colour nobody said, told as the default's. Having no alpha at all
 // is how a ui.Color reads before anyone writes it, and the only ink a chart is
 // ever asked to lay has some, so the two are not confused.
-func orColor(v, d ui.Color) ui.Color {
+func orColor(v, d s.Color) s.Color {
 	if v.A == 0 {
 		return d
 	}
@@ -296,7 +297,7 @@ func orColor(v, d ui.Color) ui.Color {
 // TraceColor is the color a trace without one of its own is drawn in. The
 // chart asks for no set of series colors of its own: the theme's accents,
 // mixed, are what a second and third line can be told apart by.
-func (p Palette) TraceColor(i int) ui.Color {
-	set := []ui.Color{p.Trace, p.VSWR, p.Mark.Mix(p.VSWR, 0.5), p.Readout}
+func (p Palette) TraceColor(i int) s.Color {
+	set := []s.Color{p.Trace, p.VSWR, p.Mark.Mix(p.VSWR, 0.5), p.Readout}
 	return set[i%len(set)]
 }

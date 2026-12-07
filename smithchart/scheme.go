@@ -3,6 +3,7 @@ package smithchart
 import (
 	"math"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -49,7 +50,7 @@ func Schemes() []Scheme {
 // that say what colour alone cannot: how the second net recedes, and how the equal-Q
 // arcs are broken.
 type schemeLook struct {
-	z, y, vswr, quality, mark ui.Color
+	z, y, vswr, quality, mark s.Color
 	admit, qualityStyle       Style
 }
 
@@ -59,26 +60,26 @@ type schemeLook struct {
 // yesterday's colours is a chart nobody has to explain.
 var schemes = map[Scheme]schemeLook{
 	SchemeInstrument: {
-		z: ui.Hex("#204099"), y: ui.Hex("#C42828"), vswr: ui.Hex("#707070"),
-		quality: ui.Hex("#559955"), mark: ui.Hex("#F5B800"),
+		z: s.Hex("#204099"), y: s.Hex("#C42828"), vswr: s.Hex("#707070"),
+		quality: s.Hex("#559955"), mark: s.Hex("#F5B800"),
 		admit: StyleSolid, qualityStyle: StyleDashDot,
 	},
 	SchemeBalanced: {
-		z: ui.Hex("#1F78B4"), y: ui.Hex("#E67E22"), vswr: ui.Hex("#888888"),
-		quality: ui.Hex("#884499"), mark: ui.Hex("#F5B800"),
+		z: s.Hex("#1F78B4"), y: s.Hex("#E67E22"), vswr: s.Hex("#888888"),
+		quality: s.Hex("#884499"), mark: s.Hex("#F5B800"),
 		admit: StyleSolid, qualityStyle: StyleDashDot,
 	},
 	SchemeAcademic: {
-		z: ui.Hex("#222222"), y: ui.Hex("#3366AA"), vswr: ui.Hex("#999999"),
-		quality: ui.Hex("#774488"), mark: ui.Hex("#CC7722"),
+		z: s.Hex("#222222"), y: s.Hex("#3366AA"), vswr: s.Hex("#999999"),
+		quality: s.Hex("#774488"), mark: s.Hex("#CC7722"),
 		admit: StyleSolid, qualityStyle: StyleDashDot,
 	},
 	SchemeMono: {
 		// Four grays and no hue to fall back on, so the lines do the whole of the
 		// work: the admittance net is both the finest and the most broken thing on
 		// the disk, which is what asks to be read last.
-		z: ui.Hex("#222222"), y: ui.Hex("#444444"), vswr: ui.Hex("#777777"),
-		quality: ui.Hex("#999999"), mark: ui.Hex("#111111"),
+		z: s.Hex("#222222"), y: s.Hex("#444444"), vswr: s.Hex("#777777"),
+		quality: s.Hex("#999999"), mark: s.Hex("#111111"),
 		admit: StyleLongDash, qualityStyle: StyleDotted,
 	},
 }
@@ -130,7 +131,7 @@ func (s Scheme) Palette(t *ui.Theme) Palette {
 	if !ok {
 		return d
 	}
-	ink := func(c ui.Color) ui.Color { return liftedOnDark(c, t) }
+	ink := func(c s.Color) s.Color { return liftedOnDark(c, t) }
 	z, face := ink(look.z), d.Disk
 	return Palette{
 		Ring:       z.Mix(face, schemeRing),
@@ -156,7 +157,7 @@ func (s Scheme) Palette(t *ui.Theme) Palette {
 // the scheme named when the chart is drawn on paper's equivalent. The threshold is
 // the one the design system's own theme calls dark, so a chart and the window
 // around it agree about which window they are in.
-func liftedOnDark(c ui.Color, t *ui.Theme) ui.Color {
+func liftedOnDark(c s.Color, t *ui.Theme) s.Color {
 	if t == nil || relativeLuminance(t.Surface) >= .35 {
 		return c
 	}
@@ -167,7 +168,7 @@ func liftedOnDark(c ui.Color, t *ui.Theme) ui.Color {
 // calling a face light or dark has to be judged by: the mean of the three channels
 // says a saturated blue is bright and a pale yellow is dark, and both readings lose
 // the chart they were meant to keep legible.
-func relativeLuminance(c ui.Color) float64 {
+func relativeLuminance(c s.Color) float64 {
 	linear := func(channel uint8) float64 {
 		value := float64(channel) / 255
 		if value <= .04045 {

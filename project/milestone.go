@@ -59,7 +59,8 @@ func Milestone(title, date string, value float64, o MilestoneOptions) ui.Element
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 				kit.Arrive(kit.Chip(o.Done, s.Palette.Success), s.Transform{Scale: 0.8}, 0)
 			} else {
-				kit.Numeric(fmt.Sprintf(o.Percent, int(math.Floor(value*100)))).FontSize(t.Rem(1)).Bold().TextColor(ink)
+				// TODO(mygo 1.0): .FontSize(t.Rem(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(fmt.Sprintf(o.Percent, int(math.Floor(value*100)))).Style(s.FontSize(t.Rem(1)), s.FontWeight(s.Bold), s.TextColor(ink))
 			}
 		})
 		progress(value, ink)

@@ -1,6 +1,7 @@
 package media
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/netimage"
 )
@@ -18,7 +19,8 @@ type NetImageOptions struct {
 }
 
 // NetImage draws a remote image over a themed placeholder.
-func NetImage(c *ui.Context, label string, url string, o NetImageOptions) ui.Element {
+func NetImage(label string, url string, o NetImageOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || url == "" {
 		panic("media: NetImage needs a label and a url")
 	}
@@ -27,11 +29,12 @@ func NetImage(c *ui.Context, label string, url string, o NetImageOptions) ui.Ele
 	}
 	size("NetImage", label, &o.Ratio, 1)
 	t := c.Theme()
-	root := ui.Grid(c).Columns(1).RowTracks(ui.Fr(1)).FillWidth().AspectRatio(o.Ratio).Radius(t.Radius).Clip().Background(t.Surface).
+	// TODO(mygo 1.0): .AspectRatio(o.Ratio) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.AspectRatio(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1))), s.Rows(s.Tracks(s.Fr(1))), s.Width(s.Fill), s.AspectRatio(o.Ratio), s.Radius(t.Radius), s.Overflow(s.Clip), s.Background(s.Palette.Surface)).
 		Role(ui.RoleImage).Label(label)
 	return root.Children(func() {
-		netimage.Image(c, url, netimage.Options{
-			Placeholder: t.SurfaceHover,
+		netimage.Image(url, netimage.Options{
+			Placeholder: s.Palette.SurfaceHover,
 			Fit:         o.Fit,
 			MaxSide:     o.MaxSide,
 			NoFade:      o.NoFade,

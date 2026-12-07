@@ -65,7 +65,9 @@ func Sensors(sensors []Sensor, o SensorsOptions) ui.Element {
 		list := ui.Column().Style(style.Width(style.Fill), style.Padding(t.Space(1.5), 0))
 		list.Children(func() {
 			if len(sensors) == 0 {
-				kit.Muted(o.Empty).FontSize(t.Rem(0.8)).FillWidth().TextAlign(style.Center).Padding(t.Space(5), t.Space(3))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.Empty).Style(style.FontSize(t.Rem(0.8)), style.Width(style.Fill), style.TextAlign(style.Center), style.Padding(t.Space(5), t.Space(3)))
 				return
 			}
 			for i, s := range sensors {
@@ -90,10 +92,13 @@ func Sensors(sensors []Sensor, o SensorsOptions) ui.Element {
 						// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2))).Children(func() {
 							if s.Room != "" {
-								kit.Muted(s.Room).FontSize(t.Rem(0.7)).Shrink(0).MaxWidth(t.Space(28)).SingleLine()
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								// TODO(mygo 1.0): .MaxWidth(t.Space(28)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(s.Room).Style(style.FontSize(t.Rem(0.7)), style.NoShrink(true), style.MaxWidth(t.Space(28)), style.SingleLine(true))
 							}
 							if s.Since != "" {
-								kit.Muted(s.Since).FontSize(t.Rem(0.7)).Grow(1).MinWidth(0).SingleLine()
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(s.Since).Style(style.FontSize(t.Rem(0.7)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 							}
 						})
 					})

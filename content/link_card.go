@@ -29,9 +29,14 @@ func LinkCard(title, text, link string, o LinkCardOptions) ui.Element {
 	b := kit.Press(ui.ButtonBase().Label(title).Role(ui.RoleLink).Style(s.Width(s.Fill), s.Padding(t.Space(4)), s.Radius(t.Radius*1.5), s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 3, Spread: 0, Color: s.Palette.Text.Alpha(0.06)})))
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(b, s.Transform{Y: t.Space(2)}, 0)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	hover := unit(b.Hovered())
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, 0.5*hover), ui.Snappy))
+	// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 	b.Border(1, b.AnimateColor("line", t.Border.Mix(t.Accent, hover), ui.Snappy))
+	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 	shift := b.AnimateTo("nudge", hover, ui.Snappy)
 	b.Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -42,7 +47,8 @@ func LinkCard(title, text, link string, o LinkCardOptions) ui.Element {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(title).Style(s.FontSize(t.Rem(0.9)), s.FontWeight(s.Bold), s.Width(s.Fill))
 				if text != "" {
-					kit.Muted(text).FontSize(t.Rem(0.8)).LineHeight(1.5).FillWidth().Wrap()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(text).Style(s.FontSize(t.Rem(0.8)), s.LineHeight(1.5), s.Width(s.Fill), s.Wrap(true))
 				}
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Host).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.Accent), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
@@ -52,10 +58,10 @@ func LinkCard(title, text, link string, o LinkCardOptions) ui.Element {
 			glyph("arrow-up-right", 16).Style(s.TextColor(t.TextMuted.Mix(t.Accent, hover))).Translate(t.Space(0.75)*shift, -t.Space(0.75)*shift)
 		})
 	})
-	if b.Clicked() {
+	b.OnClick(func() {
 		c.OpenURL(link)
 		sound.Play(sound.Tap)
 		kit.Log("LinkCard", "opened")
-	}
+	})
 	return b
 }

@@ -113,7 +113,8 @@ func Spoiler(o SpoilerOptions, body func()) ui.Element {
 			fg = s.Palette.AccentHover
 		}
 		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		kit.Press(toggle).TextColor(toggle.AnimateColor("fg", fg, ui.Snappy)).
+		// TODO(mygo 1.0): .TextColor(toggle.AnimateColor("fg", fg, ui.Snappy)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Press(toggle).Style(s.TextColor(toggle.AnimateColor("fg", fg, ui.Snappy))).
 			Label(label).Role(ui.RoleButton).Expanded(*expanded).Controls(view).
 			Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
 		if kit.Clicked(toggle, sound.Tap) {

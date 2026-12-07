@@ -54,7 +54,9 @@ func SourceList(groups []SourceGroup, current *string) ui.Element {
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			list := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.5)))
 			list.Children(func() {
-				kit.Muted(g.Title).FontSize(t.Rem(0.68)).Bold().FillWidth().MinWidth(0).SingleLine().Padding(0, t.Space(2), t.Space(0.5), t.Space(2))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(g.Title).Style(s.FontSize(t.Rem(0.68)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true), s.Padding(0, t.Space(2), t.Space(0.5), t.Space(2)))
 				for i, it := range g.Items {
 					c.Key(strconv.Quote(it.Name))
 					on := it.Name == *current
@@ -72,7 +74,8 @@ func SourceList(groups []SourceGroup, current *string) ui.Element {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(it.Name).Style(s.FontSize(t.Rem(0.8)), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 							if it.Count > 0 {
-								kit.Muted(strconv.Itoa(it.Count)).FontSize(t.Rem(0.7)).Shrink(0).ContentTransition(ui.ContentTransition{})
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(strconv.Itoa(it.Count)).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true)).ContentTransition(ui.ContentTransition{})
 							}
 						})
 					})

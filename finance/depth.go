@@ -41,7 +41,7 @@ func Depth(bids, asks []BookLevel, currency string, o DepthOptions) ui.Element {
 	def(&o.Bids, "Bids")
 	def(&o.Asks, "Asks")
 	t := c.Theme()
-	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -77,10 +77,12 @@ func Depth(bids, asks []BookLevel, currency string, o DepthOptions) ui.Element {
 				p.Fill(ui.Rect{X: r.X, Y: r.Y + r.H - 1, W: r.W, H: 1}, s.Palette.Border, 0)
 			}))
 			ui.Row().Style(s.Width(s.Fill)).Children(func() {
-				kit.Muted(moneyText(lo, currency)).FontSize(t.Rem(0.7)).Grow(1).Basis(0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(moneyText(lo, currency)).Style(s.FontSize(t.Rem(0.7)), s.Grow(1), s.Basis(0))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(moneyText(lo/2+hi/2, currency)).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold), s.Grow(1), s.Basis(0), s.TextAlign(s.Center))
-				kit.Muted(moneyText(hi, currency)).FontSize(t.Rem(0.7)).Grow(1).Basis(0).TextAlign(s.End)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(moneyText(hi, currency)).Style(s.FontSize(t.Rem(0.7)), s.Grow(1), s.Basis(0), s.TextAlign(s.End))
 			})
 		})
 	})

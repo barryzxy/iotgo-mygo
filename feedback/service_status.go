@@ -57,7 +57,7 @@ func ServiceStatus(services []Service, o ServiceStatusOptions) ui.Element {
 	}
 	t := c.Theme()
 	tints := [3]style.Color{style.Palette.Success, style.Palette.Warning, style.Palette.Danger}
-	root := kit.Card().FillWidth().Dividers(1, style.Palette.Border).Gap(1)
+	root := kit.Card().Style(style.Width(style.Fill), style.Gap(1)).Dividers(style.Rule{Width: 1, Color: style.Palette.Border})
 	return root.Children(func() {
 		for i, s := range services {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
@@ -72,8 +72,11 @@ func ServiceStatus(services []Service, o ServiceStatusOptions) ui.Element {
 				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 				dot.Background(dot.AnimateColor("tint", tints[s.State], quick))
 				ui.Text(s.Name).Style(style.Grow(1))
-				kit.Muted(o.States[s.State]).FontSize(t.Rem(0.85)).ContentTransition(ui.ContentTransition{})
-				kit.Numeric(fmt.Sprintf(o.Uptime, s.Uptime*100)).FontSize(t.Rem(0.85)).MinWidth(t.Space(16)).TextAlign(style.End)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(o.States[s.State]).Style(style.FontSize(t.Rem(0.85))).ContentTransition(ui.ContentTransition{})
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				// TODO(mygo 1.0): .MinWidth(t.Space(16)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(fmt.Sprintf(o.Uptime, s.Uptime*100)).Style(style.FontSize(t.Rem(0.85)), style.MinWidth(t.Space(16)), style.TextAlign(style.End))
 			})
 		}
 	})

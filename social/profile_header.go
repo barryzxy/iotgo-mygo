@@ -63,7 +63,8 @@ func ProfileHeader(user User, following *bool, o ProfileHeaderOptions) ui.Elemen
 			ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(0.25))).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(1.15)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(user.Name).Style(s.FontSize(t.Rem(1.15)), s.FontWeight(s.Bold), s.Width(s.Fill))
-				kit.Muted(user.Handle).FontSize(t.Rem(0.8))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(user.Handle).Style(s.FontSize(t.Rem(0.8)))
 			})
 			if user.Bio != "" {
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

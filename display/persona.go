@@ -16,7 +16,8 @@ func Persona(name, role string, image *ui.Bitmap) ui.Element {
 		// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Gap(t.Space(0.5))).Children(func() {
 			ui.Text(name).Style(s.FontWeight(s.Bold))
-			kit.Muted(role).FontSize(t.Rem(0.85))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(role).Style(s.FontSize(t.Rem(0.85)))
 		})
 	})
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)

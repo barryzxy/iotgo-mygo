@@ -63,14 +63,18 @@ func PostComposer(draft *string, media ui.ImageSource, mediaAdded *bool, o PostC
 				// TODO(mygo 1.0): .Right(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Right(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				x := kit.Press(ui.ButtonBase().Label(o.Remove).Style(s.Position(s.Absolute), s.Top(t.Space(2)), s.Right(t.Space(2)), s.Radius(999), s.TextColor(s.Palette.
 					Background)).Size(t.Space(7), t.Space(7)))
+				// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+				// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+				// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 				x.Background(x.AnimateColor("bg", s.Palette.Text.Alpha(0.55).Mix(s.Palette.Text.Alpha(0.75), unit(x.Hovered())), ui.Snappy))
 				x.Children(func() { glyph("x", 14) })
-				if x.Clicked() {
+				// TODO(mygo 1.0): this handler changes *mediaAdded, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				x.OnClick(func() {
 					*mediaAdded = false
 					root.SetChanged()
 					sound.Play(sound.Pop)
 					kit.Log("PostComposer", "media", "added", false)
-				}
+				})
 			})
 		})
 		count := utf8.RuneCountInString(*draft)
@@ -88,14 +92,16 @@ func PostComposer(draft *string, media ui.ImageSource, mediaAdded *bool, o PostC
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.BorderColor(s.Palette.Border), s.Padding(t.Space(2.5), 0, 0, 0), s.BorderWidth(1, 0, 0, 0)).Children(func() {
 			c.Key("media")
 			add := kit.Press(ui.ButtonBase().Label(o.Media).Size(t.Space(8), t.Space(8)).Style(s.Radius(999), s.TextColor(s.Palette.Accent)).Disabled(media == nil || *mediaAdded))
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			add.Background(add.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.12), unit(add.Hovered())), ui.Snappy))
 			add.Children(func() { glyph("image-plus", 18) })
-			if add.Clicked() {
+			add.OnClick(func() {
 				*mediaAdded = true
 				root.SetChanged()
 				sound.Play(sound.Pop)
 				kit.Log("PostComposer", "media", "added", true)
-			}
+			})
 			ui.Box().Style(s.Grow(1))
 			c.Key("count")
 			meter := ui.Box().Size(t.Space(5), t.Space(5)).Style(s.NoShrink(true))
@@ -110,7 +116,9 @@ func PostComposer(draft *string, media ui.ImageSource, mediaAdded *bool, o PostC
 					p.StrokePath(ring(cx, cy, rad).Trim(0, fill), t.Space(0.5), stroke)
 				}
 			}))
-			number := kit.Numeric(fmt.Sprintf(o.Count, count, o.Limit)).FontSize(t.Rem(0.75)).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			number := kit.Numeric(fmt.Sprintf(o.Count, count, o.Limit)).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 			number.TextColor(number.AnimateColor("ink", t.TextMuted.Mix(ink, unit(ink != s.Palette.Accent)), ui.Snappy))
 			valid := strings.TrimSpace(*draft) != "" && count <= o.Limit
 			c.Key("send")

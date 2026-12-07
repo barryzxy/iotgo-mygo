@@ -22,7 +22,8 @@ func OrSeparator(label string) ui.Element {
 			bar.Scale(p, 1)
 		}
 		line("left")
-		kit.Muted(label).FontSize(t.Rem(0.85))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(label).Style(s.FontSize(t.Rem(0.85)))
 		line("right")
 	})
 }

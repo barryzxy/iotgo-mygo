@@ -30,7 +30,9 @@ func Bento(columns int, tiles []BentoTile) ui.Element {
 			// TODO(mygo 1.0): Card no longer takes a context: give the key to the element it makes with .Key
 			// TODO(mygo 1.0): .Padding(theme.InsetCard.Pad()) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-			kit.Lift(kit.Card().Style(s.Padding(theme.InsetCard.Pad()), s.Gap(t.Space(2)))).ColumnSpan(cols).RowSpan(rows).
+			// TODO(mygo 1.0): .ColumnSpan(cols) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.ColumnSpan(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .RowSpan(rows) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.RowSpan(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Lift(kit.Card().Style(s.Padding(theme.InsetCard.Pad()), s.Gap(t.Space(2)))).Style(s.ColumnSpan(int16(cols)), s.RowSpan(int16(rows))).
 				Children(tile.Content)
 		}
 	})

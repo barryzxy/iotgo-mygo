@@ -39,7 +39,8 @@ func QuotaBar(label string, used, limit float64, o QuotaBarOptions) ui.Element {
 	return root.Children(func() {
 		ui.Row().Children(func() {
 			ui.Text(label).Style(s.Grow(1))
-			kit.Numeric(fmt.Sprintf(o.Format, used, limit)).TextColor(s.Palette.TextMuted).FontSize(t.Rem(0.85))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf(o.Format, used, limit)).Style(s.TextColor(s.Palette.TextMuted), s.FontSize(t.Rem(0.85)))
 		})
 		// TODO(mygo 1.0): .Height(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		// TODO(mygo 1.0): .Radius(rad) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Radius(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

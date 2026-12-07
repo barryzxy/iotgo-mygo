@@ -74,7 +74,8 @@ func CaseStudy(cs Case, o CaseStudyOptions) (root, read ui.Element) {
 					kit.Stagger(stats, cell, i).Children(func() {
 						// TODO(mygo 1.0): .FontSize(t.Rem(1.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(m.Value).Style(s.FontSize(t.Rem(1.4)), s.FontWeight(s.Bold), s.TextColor(s.Palette.Accent), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
-						kit.Muted(m.Label).FontSize(t.Rem(0.74)).FillWidth().Wrap()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(m.Label).Style(s.FontSize(t.Rem(0.74)), s.Width(s.Fill), s.Wrap(true))
 					})
 				}
 			})
@@ -95,7 +96,8 @@ func CaseStudy(cs Case, o CaseStudyOptions) (root, read ui.Element) {
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.84)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(cs.Name).Style(s.FontSize(t.Rem(0.84)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 						if cs.Role != "" {
-							kit.Muted(cs.Role).FontSize(t.Rem(0.72)).FillWidth().MinWidth(0).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(cs.Role).Style(s.FontSize(t.Rem(0.72)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 						}
 					})
 				})

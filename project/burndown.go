@@ -124,7 +124,8 @@ func Burndown(points []BurndownPoint, o BurndownOptions) ui.Element {
 					}
 					// TODO(mygo 1.0): .Grow(float32(to - from)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Grow(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Row().Style(s.Grow(float32(to-from)), s.Basis(0), s.MinWidth(0), s.Justify(justify)).Children(func() {
-						kit.Muted(points[i].Day).FontSize(t.Rem(0.6)).MinWidth(0).SingleLine()
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(points[i].Day).Style(s.FontSize(t.Rem(0.6)), s.MinWidth(0), s.SingleLine(true))
 					})
 					at = to
 				}
@@ -146,6 +147,7 @@ func legend(name string, ink s.Color) {
 	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Row().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
 		ui.Box().Size(t.Space(3), t.Space(1)).Style(s.Radius(999), s.Background(ink))
-		kit.Muted(name).FontSize(t.Rem(0.7)).Shrink(0)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(name).Style(s.FontSize(t.Rem(0.7)), s.NoShrink(true))
 	})
 }

@@ -82,6 +82,7 @@ func BottomSheet(title string, open *bool, snap *int, o BottomSheetOptions, cont
 					grip.Children(func() {
 						ui.Box().Size(t.Space(10), t.Space(1)).Style(s.Radius(999), s.Background(s.Palette.Border))
 					})
+					// TODO(mygo 1.0): an element's shortcuts are .OnShortcut(mods, key, fn) in 1.0, or .OnKey(func(ev ui.KeyEvent) bool { … }) returning whether it took the key; window-wide, ui.Shortcut(mods, key, fn)
 					switch {
 					case grip.Shortcut(0, ui.KeyUp) && *snap < len(hs)-1:
 						settle(*snap + 1)

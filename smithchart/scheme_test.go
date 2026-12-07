@@ -3,6 +3,7 @@ package smithchart
 import (
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -36,8 +37,8 @@ func TestASchemeNamesItsFiveRolesAndLeavesTheFaceAlone(t *testing.T) {
 		got := schemePalette(t, s, false)
 		for _, w := range []struct {
 			what string
-			got  ui.Color
-			want ui.Color
+			got  s.Color
+			want s.Color
 		}{
 			{"the disk's face", got.Disk, plain.Disk},
 			{"the edge", got.Edge, plain.Edge},

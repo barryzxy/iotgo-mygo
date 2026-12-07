@@ -95,7 +95,8 @@ func Health(checks []Check, o HealthOptions) ui.Element {
 							// TODO(mygo 1.0): .TextColor(ink) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.TextColor(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(o.States[k.State]).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold), s.TextColor(ink), s.NoShrink(true))
 							dot()
-							kit.Numeric(took(k.Latency)).Font("monospace").FontSize(t.Rem(0.7)).TextColor(s.Palette.TextMuted).Shrink(0)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Numeric(took(k.Latency)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.7)), s.TextColor(s.Palette.TextMuted), s.NoShrink(true))
 						})
 					})
 					if len(k.History) > 0 {
@@ -141,6 +142,7 @@ func history(runs []bool, format string) {
 				p.Fill(ui.Rect{X: r.X + float32(i)*w, Y: r.Y, W: w - gap, H: r.H}, ink.Alpha(0.8), t.Space(0.25))
 			}
 		}))
-		kit.Muted(fmt.Sprintf(format, strconv.FormatFloat(rate, 'f', 1, 64))).FontSize(t.Rem(0.65)).Shrink(0)
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(fmt.Sprintf(format, strconv.FormatFloat(rate, 'f', 1, 64))).Style(s.FontSize(t.Rem(0.65)), s.NoShrink(true))
 	})
 }

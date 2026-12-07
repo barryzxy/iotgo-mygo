@@ -47,6 +47,7 @@ func Gauge(label string, value, lo, hi float64, o GaugeOptions) ui.Element {
 			p.StrokePath(needle.MoveTo(cx, cy).LineTo(x, y), w, s.Palette.Text)
 			p.Fill(ui.Rect{X: cx - w*1.5, Y: cy - w*1.5, W: w * 3, H: w * 3}, s.Palette.Text, w*1.5)
 		})
-		kit.Numeric(fmt.Sprintf(o.Format, value)).Bold().Margin(t.Space(1), 0, 0, 0)
+		// TODO(mygo 1.0): .Margin(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Numeric(fmt.Sprintf(o.Format, value)).Style(s.FontWeight(s.Bold), s.Margin(t.Space(1), 0, 0, 0))
 	})
 }

@@ -64,7 +64,9 @@ func Cohort(rows []CohortRow, o CohortOptions) ui.Element {
 						for j := range cols {
 							// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 							c.Key(j)
-							kit.Muted(fmt.Sprintf(o.Period, j)).FontSize(t.Rem(0.65)).Grow(1).Basis(0).MinWidth(cell).TextAlign(s.Center).SingleLine()
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							// TODO(mygo 1.0): .MinWidth(cell) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MinWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(fmt.Sprintf(o.Period, j)).Style(s.FontSize(t.Rem(0.65)), s.Grow(1), s.Basis(0), s.MinWidth(cell), s.TextAlign(s.Center), s.SingleLine(true))
 						}
 					})
 					for i, row := range rows {
@@ -76,7 +78,8 @@ func Cohort(rows []CohortRow, o CohortOptions) ui.Element {
 							ui.Column().Style(s.Width(t.Space(22)), s.NoShrink(true), s.Justify(s.Center)).Children(func() {
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(row.Label).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.SingleLine(true))
-								kit.Muted(fmt.Sprintf(o.Users, number(row.Size))).FontSize(t.Rem(0.65)).FillWidth().SingleLine()
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.65)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(fmt.Sprintf(o.Users, number(row.Size))).Style(s.FontSize(t.Rem(0.65)), s.Width(s.Fill), s.SingleLine(true))
 							})
 							for j := range cols {
 								c.Key(j)
@@ -105,7 +108,8 @@ func Cohort(rows []CohortRow, o CohortOptions) ui.Element {
 									ink = s.Palette.AccentText
 								}
 								box.Children(func() {
-									kit.Numeric(fmt.Sprintf("%.0f%%", 100*v)).FontSize(t.Rem(0.7)).TextColor(ink).Shrink(0)
+									// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+									kit.Numeric(fmt.Sprintf("%.0f%%", 100*v)).Style(s.FontSize(t.Rem(0.7)), s.TextColor(ink), s.NoShrink(true))
 								})
 							}
 						})
@@ -114,12 +118,14 @@ func Cohort(rows []CohortRow, o CohortOptions) ui.Element {
 			})
 			ui.Row().Style(s.Width(s.Fill)).Children(func() {
 				if hover < 0 {
-					kit.Muted(" ").FontSize(t.Rem(0.75))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(" ").Style(s.FontSize(t.Rem(0.75)))
 					return
 				}
 				row := rows[hover]
 				text := fmt.Sprintf("%s · %s · %.0f%%", row.Label, fmt.Sprintf(o.Period, at), 100*row.Values[at])
-				kit.Muted(text).FontSize(t.Rem(0.75)).Grow(1).MinWidth(0).Wrap().ContentTransition(ui.ContentTransition{})
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(text).Style(s.FontSize(t.Rem(0.75)), s.Grow(1), s.MinWidth(0), s.Wrap(true)).ContentTransition(ui.ContentTransition{})
 			})
 		})
 	})

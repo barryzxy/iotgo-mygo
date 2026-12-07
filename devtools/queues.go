@@ -96,15 +96,19 @@ func Queues(queues []Queue, o QueuesOptions) ui.Element {
 							ui.Textf(format, q.Workers).Style(s.FontSize(t.Rem(0.7)), s.TextColor(wink), s.NoShrink(true))
 							if q.Depth > 0 {
 								dot()
-								kit.Muted(fmt.Sprintf(o.Oldest, wait(q.Oldest))).FontSize(t.Rem(0.7)).MinWidth(0).SingleLine()
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(fmt.Sprintf(o.Oldest, wait(q.Oldest))).Style(s.FontSize(t.Rem(0.7)), s.MinWidth(0), s.SingleLine(true))
 							}
 						})
 					})
 					// TODO(mygo 1.0): .Width(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Column().Style(s.Width(t.Space(24)), s.NoShrink(true), s.Gap(t.Space(1)), s.Align(s.End)).Children(func() {
-						n := kit.Numeric(number(q.Depth)).FontSize(t.Rem(0.95)).Bold().Shrink(0).MaxWidth(t.Space(24)).SingleLine().
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.95)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						// TODO(mygo 1.0): .MaxWidth(t.Space(24)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						n := kit.Numeric(number(q.Depth)).Style(s.FontSize(t.Rem(0.95)), s.FontWeight(s.Bold), s.NoShrink(true), s.MaxWidth(t.Space(24)), s.SingleLine(true)).
 							ContentTransition(ui.ContentTransition{Numeric: true})
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						n.TextColor(n.AnimateColor("ink", ink, ui.Snappy))
 						share := float32(0)
 						if deepest > 0 {

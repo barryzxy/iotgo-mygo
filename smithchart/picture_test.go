@@ -8,12 +8,13 @@ import (
 	"path/filepath"
 	"testing"
 
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // painted counts the pixels of one color in a box of the picture, which is
 // how a line drawn in the wrong place is caught without a person looking.
-func painted(img *image.RGBA, x, y, w, h int, c ui.Color) int {
+func painted(img *image.RGBA, x, y, w, h int, c s.Color) int {
 	n := 0
 	for py := y; py < y+h; py++ {
 		for px := x; px < x+w; px++ {
@@ -26,7 +27,7 @@ func painted(img *image.RGBA, x, y, w, h int, c ui.Color) int {
 }
 
 // isColor says whether a painted pixel is that color at all of it.
-func isColor(p color.RGBA, c ui.Color) bool {
+func isColor(p color.RGBA, c s.Color) bool {
 	return p.A == 255 && p.R == c.R && p.G == c.G && p.B == c.B
 }
 
@@ -34,7 +35,7 @@ func isColor(p color.RGBA, c ui.Color) bool {
 // crossed, which is how a turned figure is found at all: laid along the tangent
 // rather than on the pixel grid, its glyphs are anti-aliased into blends of
 // their color with the face behind them, and hardly one pixel of them is pure.
-func paintedBlend(img *image.RGBA, x, y, w, h int, c, over ui.Color) int {
+func paintedBlend(img *image.RGBA, x, y, w, h int, c, over s.Color) int {
 	n := 0
 	for py := y; py < y+h; py++ {
 		for px := x; px < x+w; px++ {

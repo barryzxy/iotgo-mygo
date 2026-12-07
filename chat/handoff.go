@@ -32,7 +32,8 @@ func Handoff(name string, image *ui.Bitmap, at time.Time, o HandoffOptions) ui.E
 		ui.Column().Children(func() {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Text(sprintf(o.Joined, name)).Style(s.FontSize(t.Rem(0.9)))
-			kit.Muted(when(at)).FontSize(t.Rem(0.75))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(when(at)).Style(s.FontSize(t.Rem(0.75)))
 		})
 	})
 }

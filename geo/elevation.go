@@ -130,13 +130,20 @@ func Elevation(samples []float64, length float64, o ElevationOptions) ui.Element
 		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			if i := hover; i >= 0 {
 				where := span(length*float64(i)/float64(len(samples)-1), o.Imperial, o.Units)
-				kit.Numeric(fmt.Sprintf(o.At, height(samples[i]), where)).FontSize(t.Rem(0.78)).Bold().Grow(1).MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(fmt.Sprintf(o.At, height(samples[i]), where)).Style(s.FontSize(t.Rem(0.78)), s.FontWeight(s.Bold), s.Grow(1), s.MinWidth(0), s.SingleLine(true))
 				return
 			}
-			kit.Muted(fmt.Sprintf(o.High, height(hi))).FontSize(t.Rem(0.76)).Shrink(0).MaxWidth(t.Space(56)).SingleLine()
-			kit.Muted(fmt.Sprintf(o.Low, height(lo))).FontSize(t.Rem(0.76)).Shrink(0).MaxWidth(t.Space(56)).SingleLine()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .MaxWidth(t.Space(56)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(fmt.Sprintf(o.High, height(hi))).Style(s.FontSize(t.Rem(0.76)), s.NoShrink(true), s.MaxWidth(t.Space(56)), s.SingleLine(true))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .MaxWidth(t.Space(56)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(fmt.Sprintf(o.Low, height(lo))).Style(s.FontSize(t.Rem(0.76)), s.NoShrink(true), s.MaxWidth(t.Space(56)), s.SingleLine(true))
 			ui.Box().Style(s.Grow(1))
-			kit.Muted(span(length, o.Imperial, o.Units)).FontSize(t.Rem(0.76)).Shrink(0).MaxWidth(t.Space(56)).SingleLine()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): .MaxWidth(t.Space(56)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.MaxWidth(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(span(length, o.Imperial, o.Units)).Style(s.FontSize(t.Rem(0.76)), s.NoShrink(true), s.MaxWidth(t.Space(56)), s.SingleLine(true))
 		})
 	})
 }

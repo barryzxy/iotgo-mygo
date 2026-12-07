@@ -51,7 +51,8 @@ func Memories(label string, facts *[]Memory, o MemoriesOptions) ui.Element {
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(0, 0, t.Space(1), 0)).Children(func() {
 			tile("brain", s.Palette.Accent, t.Space(7))
 			ui.Text(label).Style(s.FontWeight(s.Bold), s.Grow(1), s.SingleLine(true))
-			kit.Numeric(fmt.Sprintf(o.Count, len(*facts))).FontSize(t.Rem(0.8)).TextColor(s.Palette.TextMuted).
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(fmt.Sprintf(o.Count, len(*facts))).Style(s.FontSize(t.Rem(0.8)), s.TextColor(s.Palette.TextMuted)).
 				ContentTransition(ui.ContentTransition{})
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -89,7 +90,8 @@ func Memories(label string, facts *[]Memory, o MemoriesOptions) ui.Element {
 				ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 					ui.Text(m.Fact)
 					if m.Saved != "" {
-						kit.Muted(m.Saved).FontSize(t.Rem(0.75))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(m.Saved).Style(s.FontSize(t.Rem(0.75)))
 					}
 				})
 				del = kit.Press(ui.ButtonBase().Label(o.Remove+" "+m.Fact).Tooltip(o.Remove).Size(t.Space(7), t.Space(7)).Style(s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center), s.Radius(999)))

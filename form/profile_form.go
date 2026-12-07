@@ -46,7 +46,7 @@ func ProfileForm(value *Profile, o ProfileFormOptions) (root, save ui.Element) {
 		// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(4)), s.Align(s.Center)).Children(func() {
 			if blank(value.Name) && value.Avatar == nil {
-				display.IconBox("user", display.IconBoxOptions{}).Radius(999)
+				display.IconBox("user", display.IconBoxOptions{}).Style(s.Radius(999))
 			} else {
 				display.Avatar(value.Name, value.Avatar)
 			}
@@ -74,9 +74,10 @@ func ProfileForm(value *Profile, o ProfileFormOptions) (root, save ui.Element) {
 				ui.Row().Key(key).Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Transition(rowMotion()).Children(func() {
 					// TODO(mygo 1.0): ui.TextInput takes a signal in 1.0, not a pointer: keep value.Links[i] in a *ui.Signal and pass it
 					edited(root, ui.TextInput(&value.Links[i]).Label(o.Link).Style(s.Grow(1)))
-					if button.IconButton(o.Remove, "x", button.IconButtonOptions{}).Clicked() {
+					// TODO(mygo 1.0): this handler changes gone, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+					button.IconButton(o.Remove, "x", button.IconButtonOptions{}).OnClick(func() {
 						gone = i
-					}
+					})
 				})
 			}
 			if button.Ghost(o.AddLink).Clicked() {

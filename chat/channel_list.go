@@ -42,6 +42,7 @@ func ChannelList(label string, channels []Channel, selected *int) ui.Element {
 			b := kit.Press(ui.ButtonBase().Label(ch.Name).Style(s.Direction(s.Horizontal), s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(1.5), t.Space(2.5)), s.Radius(t.Radius)).Checked(on))
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(b, s.Transform{Y: t.Space(1.5)}, time.Duration(i)*30*time.Millisecond)
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			bg := s.Palette.SurfaceHover.Alpha(unit(b.Hovered()))
 			if on {
 				bg = s.Palette.Accent.Alpha(0.1)
@@ -50,6 +51,9 @@ func ChannelList(label string, channels []Channel, selected *int) ui.Element {
 			if on {
 				fg = s.Palette.Accent
 			}
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			b.Background(b.AnimateColor(fmt.Sprint("bg.", i), bg, ui.Snappy)).TextColor(b.AnimateColor(fmt.Sprint("fg.", i), fg, ui.Snappy)).
 				Children(func() {
 					ui.Icon(icon.Must("hash")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
@@ -60,6 +64,7 @@ func ChannelList(label string, channels []Channel, selected *int) ui.Element {
 						kit.Arrive(dot, s.Transform{Scale: 0.5}, 0)
 					}
 				})
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if b.Clicked() && !on {
 				*selected = i
 				root.SetChanged()

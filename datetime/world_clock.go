@@ -71,7 +71,7 @@ func WorldClock(zones []Zone, o WorldClockOptions) ui.Element {
 					ui.Text(z.Name).Style(s.FontWeight(500))
 					kit.Muted(offset)
 				})
-				kit.Numeric(i18n.FormatDate(locale(), at, i18n.DateOptions{Skeleton: "jm"})).FontWeight(600)
+				kit.Numeric(i18n.FormatDate(locale(), at, i18n.DateOptions{Skeleton: "jm"})).Style(s.FontWeight(600))
 			})
 		}
 	})

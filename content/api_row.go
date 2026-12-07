@@ -66,7 +66,8 @@ func APIRow(method, path, text string, o APIRowOptions) ui.Element {
 				}
 			})
 			if text != "" {
-				kit.Muted(text).FontSize(t.Rem(0.8)).FillWidth().Wrap()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(text).Style(s.FontSize(t.Rem(0.8)), s.Width(s.Fill), s.Wrap(true))
 			}
 		})
 	})

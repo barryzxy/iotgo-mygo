@@ -106,7 +106,8 @@ func changePill(change float64) ui.Element {
 	pill.Background(pill.AnimateColor("bg", ink.Alpha(0.12), ui.Snappy)).TextColor(pill.AnimateColor("ink", ink, ui.Snappy))
 	return pill.Children(func() {
 		ui.Icon(icon.Must(glyph)).Size(12, 12).ContentTransition(ui.ContentTransition{})
-		kit.Numeric(fmt.Sprintf("%+.2f%%", change)).FontSize(t.Rem(0.75)).Bold().Shrink(0).
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Numeric(fmt.Sprintf("%+.2f%%", change)).Style(style.FontSize(t.Rem(0.75)), style.FontWeight(style.Bold), style.NoShrink(true)).
 			ContentTransition(ui.ContentTransition{Numeric: true})
 	})
 }
@@ -137,8 +138,10 @@ func fact(label, value string) {
 	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	ui.Column().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Gap(t.Space(0.5)), style.Padding(t.Space(2)), style.Radius(t.Radius), style.Background(style.Palette.Surface)).
 		Children(func() {
-			kit.Muted(label).FontSize(t.Rem(0.7)).FillWidth().SingleLine()
-			kit.Numeric(value).Bold().FontSize(t.Rem(0.85)).FillWidth().SingleLine().
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(label).Style(style.FontSize(t.Rem(0.7)), style.Width(style.Fill), style.SingleLine(true))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Numeric(value).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.85)), style.Width(style.Fill), style.SingleLine(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
 		})
 }
@@ -182,7 +185,8 @@ func split(values []float64, names []string, currency string) {
 				ui.Row().Style(style.Grow(1), style.Basis(0), style.MinWidth(0), style.Gap(t.Space(1.5)), style.Align(style.Center)).Children(func() {
 					// TODO(mygo 1.0): .Background(palette(t, i)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Box().Size(t.Space(2), t.Space(2)).Style(style.NoShrink(true), style.Radius(999), style.Background(palette(t, i)))
-					kit.Muted(names[i]).FontSize(t.Rem(0.75)).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(names[i]).Style(style.FontSize(t.Rem(0.75)), style.NoShrink(true))
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					money(v, currency).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.75)), style.Grow(1), style.MinWidth(0), style.TextAlign(style.End), style.SingleLine(true)).
 						ContentTransition(ui.ContentTransition{Numeric: true})

@@ -36,19 +36,25 @@ func FileGrid(label string, list []FileItem, selected *int, o FileGridOptions) u
 			tile := kit.Press(ui.ButtonBase().Label(f.Name).Style(s.Direction(s.Vertical), s.Gap(t.Space(2)), s.Align(s.Center), s.Padding(t.Space(3), t.Space(2)), s.Radius(t.Radius)).Checked(on))
 			kit.Lift(tile)
 			kit.Stagger(root, tile, i)
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			tile.Background(tile.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(tile.Hovered())).Mix(s.Palette.Accent.Alpha(0.1), unit(on)), ui.Snappy))
+			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 			tile.Border(1, tile.AnimateColor("line", t.Border.Mix(t.Accent, unit(on)), ui.Snappy))
 			tile.Children(func() {
 				fileTile(f, t.Space(12))
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(f.Name).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextAlign(s.Center), s.Width(s.Fill), s.SingleLine(true))
 				if f.Dir {
-					kit.Muted(o.Folder).FontSize(t.Rem(0.7))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Folder).Style(s.FontSize(t.Rem(0.7)))
 				} else {
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					sizeText(f.Size).Style(s.FontSize(t.Rem(0.7)))
 				}
 			})
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if tile.Clicked() && !on {
 				*selected = i
 				root.SetChanged()

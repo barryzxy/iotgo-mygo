@@ -9,6 +9,7 @@ import (
 	"github.com/barryzxy/iotgo-mygo/choice"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -23,7 +24,8 @@ type MetronomeOptions struct {
 }
 
 // Metronome swings an arm at bpm and ticks each beat.
-func Metronome(c *ui.Context, label string, bpm *float64, playing *bool, o MetronomeOptions) ui.Element {
+func Metronome(label string, bpm *float64, playing *bool, o MetronomeOptions) ui.Element {
+	c := ui.Current()
 	if o.Min == 0 {
 		o.Min = 40
 	}
@@ -38,13 +40,16 @@ func Metronome(c *ui.Context, label string, bpm *float64, playing *bool, o Metro
 	def(&o.Play, "Play")
 	def(&o.Format, "%.0f BPM")
 	t := c.Theme()
-	root := ui.Row(c).Gap(t.Space(4)).AlignItems(ui.Center).Label(label)
+	// TODO(mygo 1.0): .Gap(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Row().Style(s.Gap(t.Space(4)), s.Align(s.Center)).Label(label)
 	now := c.Now()
+	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 	start := ui.Local(root, "start", func() time.Time { return time.Time{} })
 	beat := ui.Local(root, "beat", func() int { return 0 })
 	tempo := ui.Local(root, "tempo", func() float64 { return *bpm })
 	period := func(b float64) float64 { return float64(time.Minute) / b }
 	count := func() {
+		// TODO(mygo 1.0): .IsZero is not in 1.0: see docs/ui/migration.md
 		switch {
 		case !*playing:
 			*start = time.Time{}
@@ -62,14 +67,17 @@ func Metronome(c *ui.Context, label string, bpm *float64, playing *bool, o Metro
 	}
 	count()
 	return root.Children(func() {
-		body := ui.Box(c).Size(t.Space(24), t.Space(32)).Shrink(0)
-		ui.Column(c).Gap(t.Space(2)).Children(func() {
-			if button.PlayButton(c, playing, button.PlayButtonOptions{Label: o.Play}).Changed() {
+		body := ui.Box().Size(t.Space(24), t.Space(32)).Style(s.NoShrink(true))
+		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		ui.Column().Style(s.Gap(t.Space(2))).Children(func() {
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if button.PlayButton(playing, button.PlayButtonOptions{Label: o.Play}).Changed() {
 				root.SetChanged()
 				kit.Log("Metronome", "toggled", "playing", *playing)
 				count()
 			}
-			if choice.Stepper(c, o.Tempo, bpm, o.Min, o.Max, 1, choice.StepperOptions{Format: o.Format}).Changed() {
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
+			if choice.Stepper(o.Tempo, bpm, o.Min, o.Max, 1, choice.StepperOptions{Format: o.Format}).Changed() {
 				root.SetChanged()
 				count()
 			}
@@ -86,26 +94,28 @@ func Metronome(c *ui.Context, label string, bpm *float64, playing *bool, o Metro
 				}
 			} else {
 				turn = swing * math.Cos(math.Pi*ph)
+				// TODO(mygo 1.0): c.AnimationFrame is gone: an animated value (ui.NewAnimated, ui.Spring) or ui.OnFrame asks for frames while it moves; in a Draw, p.RepaintNext()
 				c.AnimationFrame()
 			}
+			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
 			c.After(time.Duration(p) - time.Duration(math.Mod(float64(now.Sub(*start)), p)))
 		}
 		body.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
 			var shell ui.Path
 			shell.MoveTo(r.X+r.W*0.12, r.Y+r.H).LineTo(r.X+r.W*0.88, r.Y+r.H).LineTo(r.X+r.W*0.66, r.Y+r.H*0.04).
 				LineTo(r.X+r.W*0.34, r.Y+r.H*0.04).Close()
-			p.FillPath(&shell, t.Surface)
-			p.StrokePath(&shell, 1, t.Border)
+			p.FillPath(&shell, s.Palette.Surface)
+			p.StrokePath(&shell, 1, s.Palette.Border)
 			px, py := r.X+r.W/2, r.Y+r.H*0.86
 			a := turn * math.Pi / 180
 			dx, dy := float32(math.Sin(a)), -float32(math.Cos(a))
 			l := r.H * 0.78
 			var arm ui.Path
 			arm.MoveTo(px, py).LineTo(px+dx*l, py+dy*l)
-			p.StrokePath(&arm, t.Space(0.5), t.Text)
+			p.StrokePath(&arm, t.Space(0.5), s.Palette.Text)
 			wx, wy, ws := px+dx*l*0.62, py+dy*l*0.62, t.Space(3)
-			p.Fill(ui.Rect{X: wx - ws/2, Y: wy - ws/2, W: ws, H: ws}, t.Accent, ws*0.3)
-			p.Fill(ui.Rect{X: px - t.Space(1), Y: py - t.Space(1), W: t.Space(2), H: t.Space(2)}, t.Text, t.Space(1))
+			p.Fill(ui.Rect{X: wx - ws/2, Y: wy - ws/2, W: ws, H: ws}, s.Palette.Accent, ws*0.3)
+			p.Fill(ui.Rect{X: px - t.Space(1), Y: py - t.Space(1), W: t.Space(2), H: t.Space(2)}, s.Palette.Text, t.Space(1))
 		}))
 	})
 }

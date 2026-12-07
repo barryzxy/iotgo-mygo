@@ -147,6 +147,9 @@ func (f *Frame) toggleButton(label string, open bool) ui.Element {
 	}
 	size := max(28, t.Rem(2))
 	b := kit.Press(ui.ButtonBase().Label(label).Tooltip(label).Size(size, size).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius)))
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered())), ui.Snappy))
 	b.Children(func() { ui.Icon(icon.Must(name)).Size(theme.IconSizePx, theme.IconSizePx) })
 	return b

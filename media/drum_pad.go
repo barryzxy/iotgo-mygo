@@ -6,6 +6,7 @@ import (
 
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -18,7 +19,8 @@ type DrumPadOptions struct {
 }
 
 // DrumPad pads play drums and flash; hit is the last.
-func DrumPad(c *ui.Context, label string, pads []sound.Piece, hit *int, o DrumPadOptions) ui.Element {
+func DrumPad(label string, pads []sound.Piece, hit *int, o DrumPadOptions) ui.Element {
+	c := ui.Current()
 	if label == "" || len(pads) == 0 || len(o.Names) != 0 && len(o.Names) != len(pads) || o.Columns < 0 {
 		panic(fmt.Sprintf("media: DrumPad %q needs a label, pads, a name each or none and columns not negative", label))
 	}
@@ -38,26 +40,30 @@ func DrumPad(c *ui.Context, label string, pads []sound.Piece, hit *int, o DrumPa
 		o.Columns = 3
 	}
 	t := c.Theme()
-	tones := []ui.Color{t.Accent, t.Success, t.Warning, t.Danger}
-	root := ui.Column(c).FillWidth().Gap(t.Space(2)).Label(label)
+	tones := []s.Color{s.Palette.Accent, s.Palette.Success, s.Palette.Warning, s.Palette.Danger}
+	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := ui.Column().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Label(label)
 	padEls := make([]ui.Element, len(pads))
 	root.Children(func() {
 		for r := 0; r < len(pads); r += o.Columns {
+			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 			c.Key(r)
-			ui.Row(c).FillWidth().Gap(t.Space(2)).Children(func() {
+			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2))).Children(func() {
 				for i := r; i < r+o.Columns; i++ {
 					c.Key(i)
 					if i >= len(pads) {
-						ui.Box(c).Grow(1).Basis(0)
+						ui.Box().Style(s.Grow(1), s.Basis(0))
 						continue
 					}
-					padEls[i] = kit.Press(ui.ButtonBase(c).Label(o.Names[i]).Grow(1).Basis(0).AspectRatio(1.4).Center().
-						Radius(t.Radius * 1.5))
+					padEls[i] = kit.Press(ui.ButtonBase().Label(o.Names[i]).Style(s.Grow(1), s.Basis(0), s.AspectRatio(1.4), s.Align(s.Center), s.Justify(s.Center), s.Radius(t.Radius*1.5)))
 				}
 			})
 		}
 	})
+	// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 	for i, b := range padEls {
+		// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
 		run := ui.Local(b, "run", func() int { return 0 })
 		if strike(b) {
 			*run++
@@ -69,7 +75,7 @@ func DrumPad(c *ui.Context, label string, pads []sound.Piece, hit *int, o DrumPa
 		tint := tones[i%len(tones)]
 		lit := flash(b, *run)
 		b.Background(tint.Alpha(0.14+0.6*lit)).Border(1, tint.Alpha(0.4+0.4*lit)).
-			Children(func() { ui.Text(c, o.Names[i]).SingleLine().Bold() })
+			Children(func() { ui.Text(o.Names[i]).Style(s.SingleLine(true), s.FontWeight(s.Bold)) })
 	}
 	return root
 }

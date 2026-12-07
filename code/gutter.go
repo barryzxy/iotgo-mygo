@@ -65,14 +65,18 @@ func Gutter(lang, code string, breakpoints *[]int, o GutterOptions) ui.Element {
 						k := dot.AnimateTo("on", unit(on), ui.Bouncy)
 						// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
 						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						dot.Background(dot.AnimateColor("ink", s.Palette.Danger.Alpha(max(unit(on), 0.35*unit(b.Hovered()))), ui.Snappy)).Scale(0.6+0.4*k, 0.6+0.4*k)
-						num := kit.Numeric(strconv.Itoa(n)).Font("monospace").FontSize(t.Rem(0.8)).Grow(1).TextAlign(s.End)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						num := kit.Numeric(strconv.Itoa(n)).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.Grow(1), s.TextAlign(s.End))
+						// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 						num.TextColor(num.AnimateColor("ink", s.Palette.TextMuted.Alpha(0.7).Mix(t.Danger, unit(on)), ui.Snappy))
 					})
 				})
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Spans(spans).Style(s.Font("monospace"), s.FontSize(t.Rem(0.8)), s.LineHeight(1.6), s.Grow(1), s.MinWidth(0), s.Wrap(true))
-				if b.Clicked() {
+				// TODO(mygo 1.0): this handler changes *breakpoints, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+				b.OnClick(func() {
 					if on {
 						*breakpoints = slices.DeleteFunc(slices.Clone(*breakpoints), func(v int) bool { return v == n })
 					} else {
@@ -81,7 +85,7 @@ func Gutter(lang, code string, breakpoints *[]int, o GutterOptions) ui.Element {
 					root.SetChanged()
 					sound.Play(sound.Toggle)
 					kit.Log("Gutter", "breakpoints", "count", len(*breakpoints))
-				}
+				})
 			})
 		}
 	})

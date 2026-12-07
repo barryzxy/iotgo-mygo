@@ -65,13 +65,17 @@ func Voicemail(messages []VoiceMessage, playing *int, o VoicemailOptions) ui.Ele
 						}
 						b := kit.Press(ui.ButtonBase().Label(label).Size(t.Space(9), t.Space(9)).Style(style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Radius(999), style.TextColor(style.Palette.
 							AccentText)).Checked(on))
+						// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+						// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+						// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 						b.Background(b.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(b.Hovered())), ui.Snappy))
 						b.Children(func() {
 							c.Key(mark)
 							// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 							kit.Arrive(glyph(mark, 14), style.Transform{Scale: 0.5}, 0)
 						})
-						if b.Clicked() {
+						// TODO(mygo 1.0): this handler changes *playing, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+						b.OnClick(func() {
 							if on {
 								*playing = -1
 							} else {
@@ -80,19 +84,21 @@ func Voicemail(messages []VoiceMessage, playing *int, o VoicemailOptions) ui.Ele
 							root.SetChanged()
 							sound.Play(sound.Toggle)
 							kit.Log("Voicemail", "toggled", "index", i, "playing", *playing == i)
-						}
+						})
 						// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(t.Space(1))).Children(func() {
 							// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(m.Sender).Style(style.FontSize(t.Rem(0.85)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
-								kit.Muted(m.Time).FontSize(t.Rem(0.7)).Shrink(0)
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(m.Time).Style(style.FontSize(t.Rem(0.7)), style.NoShrink(true))
 							})
 							wave(m, on)
 						})
 						if m.Length > 0 {
-							kit.Muted(clock(m.Length)).FontSize(t.Rem(0.72)).Shrink(0)
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+							kit.Muted(clock(m.Length)).Style(style.FontSize(t.Rem(0.72)), style.NoShrink(true))
 						}
 					})
 					layout.Collapse(on, func() {

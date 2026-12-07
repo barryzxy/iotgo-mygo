@@ -29,8 +29,13 @@ func FlipCard(label string, flipped *bool, front, back func()) ui.Element {
 	depth := t.Space(200)
 	return kit.Press(root.Checked(*flipped)).Children(func() {
 		ui.Box().Style(s.Columns(s.Repeat(1, s.Fr(1)))).Children(func() {
-			kit.Card().Padding(t.Space(4)).ColumnStart(1).RowStart(1).RotateY(turn).Perspective(depth).BackfaceHidden().Children(front)
-			kit.Card().Padding(t.Space(4)).ColumnStart(1).RowStart(1).RotateY(turn + 180).Perspective(depth).BackfaceHidden().Children(back)
+			// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			// TODO(mygo 1.0): BackfaceHidden is an attribute now: s.BackfaceHidden(true)
+			// TODO(mygo 1.0): 3D transforms are attributes in 1.0 (s.Perspective)
+			// TODO(mygo 1.0): 3D transforms are attributes in 1.0 (s.RotateY), with s.Perspective
+			kit.Card().Style(s.Padding(t.Space(4)), s.ColumnStart(1), s.RowStart(1)).RotateY(turn).Perspective(depth).BackfaceHidden().Children(front)
+			// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Card().Style(s.Padding(t.Space(4)), s.ColumnStart(1), s.RowStart(1)).RotateY(turn + 180).Perspective(depth).BackfaceHidden().Children(back)
 		})
 	})
 }

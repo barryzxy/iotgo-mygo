@@ -65,8 +65,9 @@ func VoiceMessage(label string, levels []float64, length time.Duration, playing 
 	var toggle ui.Element
 	root.Children(func() {
 		toggle = round(name, glyph)
-		media.Waveform(o.Waveform, levels, float64(*pos)/float64(length), media.WaveformOptions{Height: t.Space(8)}).Grow(1)
-		kit.Numeric(clock(left)).FontSize(t.Rem(0.85)).TextColor(s.Palette.TextMuted)
+		media.Waveform(o.Waveform, levels, float64(*pos)/float64(length), media.WaveformOptions{Height: t.Space(8)}).Style(s.Grow(1))
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Numeric(clock(left)).Style(s.FontSize(t.Rem(0.85)), s.TextColor(s.Palette.TextMuted))
 	})
 	if toggle.Clicked() {
 		*playing = !*playing

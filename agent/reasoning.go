@@ -57,7 +57,8 @@ func Reasoning(body string, open *bool, o ReasoningOptions) ui.Element {
 			// TODO(mygo 1.0): .PaddingStart(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.PaddingStart(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.PaddingStart(t.Space(3))).Children(func() {
 				ui.Box().Style(s.Width(2), s.Radius(1), s.Background(s.Palette.Border))
-				kit.Muted(body).FontSize(t.Rem(0.9)).Grow(1).Wrap()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.9)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(body).Style(s.FontSize(t.Rem(0.9)), s.Grow(1), s.Wrap(true))
 			})
 		})
 	})

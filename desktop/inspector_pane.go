@@ -66,7 +66,8 @@ func InspectorPane(sections []InspectorSection) ui.Element {
 						glyph("chevron-right", 12).Style(style.TextColor(style.Palette.TextMuted)).Rotate(90 * turn)
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(s.Title).Style(style.FontSize(t.Rem(0.74)), style.FontWeight(style.Bold), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
-						kit.Muted(strconv.Itoa(len(s.Rows))).FontSize(t.Rem(0.68)).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.68)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(strconv.Itoa(len(s.Rows))).Style(style.FontSize(t.Rem(0.68)), style.NoShrink(true))
 					})
 				})
 				// TODO(mygo 1.0): this handler changes (*closed)[s.Title], which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
@@ -84,7 +85,9 @@ func InspectorPane(sections []InspectorSection) ui.Element {
 							c.Key(strconv.Quote(r.Label))
 							// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center)).Children(func() {
-								kit.Muted(r.Label).FontSize(t.Rem(0.74)).Width(t.Space(22)).Shrink(0).SingleLine()
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								// TODO(mygo 1.0): .Width(t.Space(22)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Muted(r.Label).Style(style.FontSize(t.Rem(0.74)), style.Width(t.Space(22)), style.NoShrink(true), style.SingleLine(true))
 								// TODO(mygo 1.0): .FontSize(t.Rem(0.74)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								// TODO(mygo 1.0): .Padding(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 								ui.Text(r.Value).Style(style.Font("monospace"), style.FontSize(t.Rem(0.74)), style.Grow(1), style.MinWidth(0), style.Padding(t.Space(0.5), t.Space(1.5)), style.Radius(t.Radius*0.5), style.Background(style.Palette.

@@ -57,12 +57,17 @@ func FPS(history []float64, o FPSOptions) ui.Element {
 	root := card().Style(s.Direction(s.Horizontal), s.Gap(t.Space(4)), s.Align(s.Center), s.Padding(t.Space(4))).Role(ui.RoleStatus)
 	root.Children(func() {
 		ui.Column().Style(s.NoShrink(true)).Children(func() {
-			n := kit.Numeric(strconv.FormatFloat(math.Round(now), 'g', 4, 64)).FontSize(t.Rem(2)).Bold().Shrink(0).
+			// TODO(mygo 1.0): .FontSize(t.Rem(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			n := kit.Numeric(strconv.FormatFloat(math.Round(now), 'g', 4, 64)).Style(s.FontSize(t.Rem(2)), s.FontWeight(s.Bold), s.NoShrink(true)).
 				ContentTransition(ui.ContentTransition{Numeric: true})
+			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			n.TextColor(n.AnimateColor("ink", ink(now), ui.Snappy))
-			kit.Muted(o.Unit).FontSize(t.Rem(0.75)).Bold()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Unit).Style(s.FontSize(t.Rem(0.75)), s.FontWeight(s.Bold))
 			if dropped > 0 {
-				kit.Chip(fmt.Sprintf(o.Low, dropped), s.Palette.Warning).Margin(t.Space(1), 0, 0, 0)
+				// TODO(mygo 1.0): .Margin(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Chip(fmt.Sprintf(o.Low, dropped), s.Palette.Warning).Style(s.Margin(t.Space(1), 0, 0, 0))
 			}
 		})
 		// TODO(mygo 1.0): .Height(t.Space(18)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -36,7 +36,8 @@ func Transfer(from, to string, amount *string, currency string, confirmed *bool,
 		// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Grow(1), s.Basis(0), s.MinWidth(0), s.Gap(t.Space(1.5)), s.Padding(t.Space(2.5)), s.Radius(t.Radius), s.Background(s.Palette.Surface)).
 			Children(func() {
-				kit.Muted(label).FontSize(t.Rem(0.7))
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(label).Style(s.FontSize(t.Rem(0.7)))
 				// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 					tile("landmark", ink).Size(t.Space(8), t.Space(8))
@@ -45,7 +46,7 @@ func Transfer(from, to string, amount *string, currency string, confirmed *bool,
 				})
 			})
 	}
-	root = kit.Card().FillWidth().Role(ui.RoleGroup)
+	root = kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	value, err := 0.0, error(nil)
@@ -64,7 +65,7 @@ func Transfer(from, to string, amount *string, currency string, confirmed *bool,
 			})
 			// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
-				kit.Muted(currency).Bold().Shrink(0)
+				kit.Muted(currency).Style(s.FontWeight(s.Bold), s.NoShrink(true))
 				// TODO(mygo 1.0): .FontSize(t.Rem(1.2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				in := ui.TextInput(amount).Label(o.Amount).Style(s.FontSize(t.Rem(1.2)), s.Grow(1)).Disabled(*confirmed)
 				// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too

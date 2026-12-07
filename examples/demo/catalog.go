@@ -138,7 +138,7 @@ func (a *App) catalogPage() {
 	ui.Column().Style(style.Grow(1), style.MinHeight(0)).Children(func() {
 		layout.PageHeader("符号目录", layout.PageHeaderOptions{
 			Subtitle: a.catalogHint(q, len(list)),
-		}).Shrink(0)
+		}).Style(style.NoShrink(true))
 		layout.ScrollArea(layout.ScrollAreaOptions{}, func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(style.Width(style.Fill), style.Gap(t.Space(1))).Children(func() {
@@ -150,7 +150,7 @@ func (a *App) catalogPage() {
 					a.catalogRow(e, q)
 				}
 			})
-		}).Grow(1).MinHeight(0)
+		}).Style(style.Grow(1), style.MinHeight(0))
 	})
 }
 
@@ -190,8 +190,9 @@ func (a *App) pkgOverview() {
 			Border), style.Radius(t.Radius), style.Background(style.Palette.
 			Surface)).Children(func() {
 			display.Tag(p, display.TagOptions{Icon: pkgIcons[p]})
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			kit.Muted(fmt.Sprintf("组件 %d · 函数 %d · 类型 %d · 常量 %d",
-				counts["C"], counts["F"], counts["T"], counts["K"])).FontSize(t.Rem(0.85))
+				counts["C"], counts["F"], counts["T"], counts["K"])).Style(style.FontSize(t.Rem(0.85)))
 		})
 	}
 }
@@ -212,7 +213,8 @@ func (a *App) catalogRow(e entry, q string) {
 			lo, hi := kit.IndexFold(e.name, q)
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.92)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Spans(kit.Marked(t, e.name, lo, hi)).Style(style.Font(theme.MonoFont()), style.FontSize(t.Rem(0.92)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
-			kit.Muted(e.pkg).FontSize(t.Rem(0.8))
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(e.pkg).Style(style.FontSize(t.Rem(0.8)))
 		})
 		if e.detail != "" {
 			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -220,7 +222,8 @@ func (a *App) catalogRow(e entry, q string) {
 				TextMuted))
 		}
 		if e.doc != "" {
-			kit.Muted(e.doc).FontSize(t.Rem(0.82)).Wrap()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(e.doc).Style(style.FontSize(t.Rem(0.82)), style.Wrap(true))
 		}
 	})
 }

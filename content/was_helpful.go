@@ -67,7 +67,11 @@ func WasHelpful(vote *Helpful, o WasHelpfulOptions) ui.Element {
 					}
 					// TODO(mygo 1.0): .Padding(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					b := kit.Press(ui.ButtonBase().Label(a.text).Checked(on).Style(s.Padding(t.Space(1.5), t.Space(3)), s.Radius(999)))
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())).Mix(ink.Alpha(0.14), unit(on)), ui.Snappy))
+					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
 					b.Border(1, b.AnimateColor("line", t.Border.Mix(ink, unit(on)), ui.Snappy))
 					b.Children(func() {
 						// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -85,6 +89,7 @@ func WasHelpful(vote *Helpful, o WasHelpfulOptions) ui.Element {
 							ui.Text(a.text).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.TextColor(t.Text.Mix(ink, unit(on))), s.NoShrink(true), s.MaxWidth(room), s.SingleLine(true))
 						})
 					})
+					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					if b.Clicked() && !on {
 						*vote = a.v
 						root.SetChanged()
@@ -97,7 +102,8 @@ func WasHelpful(vote *Helpful, o WasHelpfulOptions) ui.Element {
 		if *vote != Unrated {
 			c.Key("thanks")
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
-			kit.Arrive(kit.Muted(o.Thanks).FontSize(t.Rem(0.78)).FillWidth().Wrap(), s.Transform{Y: t.Space(1)}, 0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Arrive(kit.Muted(o.Thanks).Style(s.FontSize(t.Rem(0.78)), s.Width(s.Fill), s.Wrap(true)), s.Transform{Y: t.Space(1)}, 0)
 		}
 	})
 }

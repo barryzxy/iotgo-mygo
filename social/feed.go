@@ -38,9 +38,13 @@ func Feed(posts []PostData, fresh *bool, o FeedOptions) ui.Element {
 			pill := kit.Press(ui.ButtonBase().Label(o.New).Style(s.Padding(t.Space(1.5), t.Space(3.5)), s.Radius(999), s.Shadow(s.BoxShadow{X: 0, Y: 2, Blur: 8, Spread: 0, Color: s.Palette.
 				Text.Alpha(0.16)}), s.TextColor(s.Palette.
 				AccentText)))
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			pill.Background(pill.AnimateColor("bg", t.Accent.Mix(t.AccentHover, unit(pill.Hovered())), ui.Snappy))
 			// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
 			// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			pill.Transition(ui.ElementTransition{Exit: &ui.Motion{Y: -t.Space(3)}})
 			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(pill, s.Transform{Y: -t.Space(3)}, 0).Children(func() {
@@ -51,12 +55,13 @@ func Feed(posts []PostData, fresh *bool, o FeedOptions) ui.Element {
 					ui.Text(o.New).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 				})
 			})
-			if pill.Clicked() {
+			// TODO(mygo 1.0): this handler changes *fresh, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+			pill.OnClick(func() {
 				*fresh = false
 				root.SetChanged()
 				sound.Play(sound.Notify)
 				kit.Log("Feed", "revealed", "count", len(posts))
-			}
+			})
 		})
 		c.Key("posts")
 		// TODO(mygo 1.0): .Gap(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

@@ -22,6 +22,6 @@ func Comparison(before, after float64) ui.Element {
 	return ui.Row().Style(s.AlignSelf(s.Start), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {
 		kit.Muted(formatNumber(before))
 		ui.Icon(icon.Must("arrow-right")).Size(theme.IconSizePx, theme.IconSizePx).Style(s.TextColor(s.Palette.TextMuted))
-		kit.Numeric(formatNumber(after)).TextColor(color).Bold()
+		kit.Numeric(formatNumber(after)).Style(s.TextColor(color), s.FontWeight(s.Bold))
 	})
 }

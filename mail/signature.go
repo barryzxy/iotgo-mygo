@@ -45,7 +45,8 @@ func Signature(text *string, o SignatureOptions) ui.Element {
 					kit.Log("Signature", "edited", "runes", utf8.RuneCountInString(*text))
 				}
 			})
-			kit.Muted(o.Preview).FontSize(t.Rem(0.7)).Bold()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(o.Preview).Style(s.FontSize(t.Rem(0.7)), s.FontWeight(s.Bold))
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Background(s.Palette.SurfaceHover.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -56,7 +57,8 @@ func Signature(text *string, o SignatureOptions) ui.Element {
 				Accent.Alpha(0.5)), s.BorderWidth(0, 0, 0, t.Space(0.5)))
 			preview.Children(func() {
 				if strings.TrimSpace(*text) == "" {
-					kit.Muted(o.Empty).FontSize(t.Rem(0.8))
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(o.Empty).Style(s.FontSize(t.Rem(0.8)))
 				}
 				// TODO(mygo 1.0): this loop runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
 				for i, line := range strings.Split(strings.TrimSpace(*text), "\n") {

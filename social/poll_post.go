@@ -80,8 +80,13 @@ func PollPost(question string, choices *[]PollChoice, ends time.Time, voted *int
 					mine := *voted == i
 					b := kit.Press(ui.ButtonBase().Label(choice.Text).Style(s.Width(s.Fill), s.Align(s.Stretch), s.Radius(t.Radius), s.Overflow(s.Clip)).Checked(mine).
 						Disabled(results || atCapacity || choice.Votes == math.MaxInt))
+					// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 					b.Border(1, b.AnimateColor("line", t.Accent.Mix(t.Border, unit(results)), ui.Snappy))
+					// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+					// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 					b.Background(b.AnimateColor("bg", t.Background.Mix(s.Palette.Accent.Alpha(0.08), unit(b.Hovered() && !results)), ui.Snappy))
+					// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
 					fill := b.AnimateTo("votes", share*unit(results), ui.Smooth)
 					ink := s.Palette.Accent.Alpha(0.22)
 					if !mine {
@@ -107,10 +112,12 @@ func PollPost(question string, choices *[]PollChoice, ends time.Time, voted *int
 								kit.Arrive(glyph("circle-check", 16).Style(s.TextColor(s.Palette.Accent)), s.Transform{Scale: 0.4}, 0)
 							}
 							if results {
-								kit.Numeric(fmt.Sprintf("%.0f%%", share*100)).FontSize(t.Rem(0.8)).Bold().Shrink(0)
+								// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+								kit.Numeric(fmt.Sprintf("%.0f%%", share*100)).Style(s.FontSize(t.Rem(0.8)), s.FontWeight(s.Bold), s.NoShrink(true))
 							}
 						})
 					})
+					// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 					if b.Clicked() && !results && !atCapacity && choice.Votes < math.MaxInt {
 						(*choices)[i].Votes++
 						*voted = i
@@ -130,7 +137,8 @@ func PollPost(question string, choices *[]PollChoice, ends time.Time, voted *int
 			}
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(1.5)), s.Align(s.Center), s.TextColor(s.Palette.TextMuted)).Children(func() {
-				kit.Numeric(fmt.Sprintf(votes, number(total))).FontSize(t.Rem(0.75)).Shrink(0)
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(fmt.Sprintf(votes, number(total))).Style(s.FontSize(t.Rem(0.75)), s.NoShrink(true))
 				ui.Box().Size(t.Space(0.75), t.Space(0.75)).Style(s.NoShrink(true), s.Radius(999), s.Background(s.Palette.TextMuted))
 				glyph("clock", 12)
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

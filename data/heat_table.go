@@ -47,7 +47,8 @@ func HeatTable(label string, rows, cols []string, values [][]float64, o HeatTabl
 			for i, col := range cols {
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(i)
-				kit.Muted(col).Bold().FontSize(t.Rem(0.8)).Grow(1).Basis(0).TextAlign(s.Center).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(col).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.8)), s.Grow(1), s.Basis(0), s.TextAlign(s.Center), s.SingleLine(true))
 			}
 		})
 		for r, name := range rows {

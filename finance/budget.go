@@ -33,7 +33,7 @@ func Budget(rows []BudgetItem, currency string, o BudgetOptions) ui.Element {
 	def(&o.Over, "%s over")
 	def(&o.Of, "%s of %s")
 	t := c.Theme()
-	root := kit.Card().FillWidth().Role(ui.RoleGroup)
+	root := kit.Card().Style(s.Width(s.Fill)).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, s.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -62,8 +62,9 @@ func Budget(rows []BudgetItem, currency string, o BudgetOptions) ui.Element {
 						ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.25))).Children(func() {
 							// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							ui.Text(row.Category).Style(s.FontWeight(s.Bold), s.FontSize(t.Rem(0.85)), s.Width(s.Fill), s.SingleLine(true))
+							// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 							kit.Muted(fmt.Sprintf(o.Of, moneyText(row.Used, currency), moneyText(row.Limit, currency))).
-								FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+								Style(s.FontSize(t.Rem(0.75)), s.Width(s.Fill), s.SingleLine(true))
 						})
 						text, chip := o.Left, s.Palette.Success
 						if used > 1 {

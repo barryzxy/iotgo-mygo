@@ -44,7 +44,9 @@ func MarketStatus(open bool, next time.Time, o MarketStatusOptions) ui.Element {
 	if open {
 		text, glyph, ink, until = o.Open, "store", style.Palette.Success, o.Closes
 	}
-	root := kit.Card().FillWidth().Gap(t.Space(3)).Padding(t.Space(4)).Role(ui.RoleGroup)
+	// TODO(mygo 1.0): .Gap(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	// TODO(mygo 1.0): .Padding(t.Space(4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	root := kit.Card().Style(style.Width(style.Fill), style.Gap(t.Space(3)), style.Padding(t.Space(4))).Role(ui.RoleGroup)
 	// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 	kit.Arrive(root, style.Transform{Y: t.Space(2)}, 0)
 	root.Children(func() {
@@ -70,7 +72,8 @@ func MarketStatus(open bool, next time.Time, o MarketStatusOptions) ui.Element {
 					}))
 					ui.Text(text).Style(style.FontWeight(style.Bold), style.NoShrink(true)).ContentTransition(ui.ContentTransition{})
 				})
-				kit.Muted(fmt.Sprintf(o.Next, next.Format(o.DateFormat))).FontSize(t.Rem(0.75)).FillWidth().SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.75)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(fmt.Sprintf(o.Next, next.Format(o.DateFormat))).Style(style.FontSize(t.Rem(0.75)), style.Width(style.Fill), style.SingleLine(true))
 			})
 		})
 		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
@@ -81,8 +84,10 @@ func MarketStatus(open bool, next time.Time, o MarketStatusOptions) ui.Element {
 			// TODO(mygo 1.0): .Padding(t.Space(2.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Padding(t.Space(2.5), t.Space(3)), style.Radius(t.Radius), style.Background(style.Palette.Surface)).
 				Children(func() {
-					kit.Muted(until).FontSize(t.Rem(0.8)).Grow(1)
-					kit.Numeric(fmt.Sprintf("%02d:%02d:%02d", s/3600, s/60%60, s%60)).Bold().FontSize(t.Rem(1.3)).Shrink(0).
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(until).Style(style.FontSize(t.Rem(0.8)), style.Grow(1))
+					// TODO(mygo 1.0): .FontSize(t.Rem(1.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Numeric(fmt.Sprintf("%02d:%02d:%02d", s/3600, s/60%60, s%60)).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(1.3)), style.NoShrink(true)).
 						ContentTransition(ui.ContentTransition{Numeric: true})
 				})
 		}

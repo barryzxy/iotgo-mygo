@@ -33,5 +33,5 @@ func Score(value float64, o ScoreOptions) ui.Element {
 			p.StrokePath(ring.Trim(0, shown), t.Space(0.5), s.Palette.Accent)
 		}
 	})
-	return root.Children(func() { kit.Numeric(formatNumber(value)).Bold() })
+	return root.Children(func() { kit.Numeric(formatNumber(value)).Style(s.FontWeight(s.Bold)) })
 }

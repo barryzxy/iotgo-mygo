@@ -85,7 +85,8 @@ func Traffic(sources []Share, o TrafficOptions) ui.Element {
 						}
 						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 						ui.Text(source.Name).Style(style.FontSize(t.Rem(0.85)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
-						kit.Numeric(fmt.Sprintf("%.0f%%", 100*source.Share)).Bold().FontSize(t.Rem(0.85)).Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.85)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(fmt.Sprintf("%.0f%%", 100*source.Share)).Style(style.FontWeight(style.Bold), style.FontSize(t.Rem(0.85)), style.NoShrink(true))
 					})
 				}
 			})

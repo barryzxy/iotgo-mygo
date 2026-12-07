@@ -50,12 +50,14 @@ func ProfileSettings(profile *Profile, o ProfileSettingsOptions) (root, save ui.
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(3)), s.Align(s.Center)).Children(func() {
 			face := strings.TrimSpace(profile.Name)
 			def(&face, "?")
-			display.Avatar(face, nil).Size(t.Space(14), t.Space(14)).FontSize(t.Rem(1.1)).Shrink(0)
+			// TODO(mygo 1.0): .FontSize(t.Rem(1.1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			display.Avatar(face, nil).Size(t.Space(14), t.Space(14)).Style(s.FontSize(t.Rem(1.1)), s.NoShrink(true))
 			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(t.Space(0.5))).Children(func() {
 				// TODO(mygo 1.0): .FontSize(t.Rem(1.05)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(o.Title).Style(s.FontSize(t.Rem(1.05)), s.FontWeight(s.Bold), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
-				kit.Muted(profile.Handle).FontSize(t.Rem(0.8)).FillWidth().MinWidth(0).SingleLine()
+				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Muted(profile.Handle).Style(s.FontSize(t.Rem(0.8)), s.Width(s.Fill), s.MinWidth(0), s.SingleLine(true))
 			})
 		})
 		used := utf8.RuneCountInString(profile.Bio)
@@ -76,7 +78,9 @@ func ProfileSettings(profile *Profile, o ProfileSettingsOptions) (root, save ui.
 					// TODO(mygo 1.0): ui.TextAreaBase takes a signal in 1.0, not a pointer: keep profile.Bio in a *ui.Signal and pass it
 					// TODO(mygo 1.0): .FontSize(t.Rem(0.88)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					bio = ui.TextAreaBase(&profile.Bio).Placeholder(o.Bio).Lines(3, 6).Label(o.Bio).Style(s.FontSize(t.Rem(0.88)), s.Width(s.Fill))
-					count := kit.Numeric(fmt.Sprintf(o.Count, used, o.Limit)).FontSize(t.Rem(0.72)).AlignSelf(s.End).Shrink(0)
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					count := kit.Numeric(fmt.Sprintf(o.Count, used, o.Limit)).Style(s.FontSize(t.Rem(0.72)), s.AlignSelf(s.End), s.NoShrink(true))
+					// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
 					count.TextColor(count.AnimateColor("ink", t.TextMuted.Mix(t.Danger, unit(used > o.Limit)), ui.Snappy))
 				})
 				// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})

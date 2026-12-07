@@ -97,7 +97,8 @@ func Breathe(running *bool, o BreatheOptions) ui.Element {
 		orb.Children(func() {
 			if *running {
 				secs := int64((left + time.Second - 1) / time.Second)
-				kit.Numeric(fmt.Sprint(secs)).FontSize(t.Rem(1.3)).Bold().TextColor(s.Palette.AccentText).Shrink(0).
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(fmt.Sprint(secs)).Style(s.FontSize(t.Rem(1.3)), s.FontWeight(s.Bold), s.TextColor(s.Palette.AccentText), s.NoShrink(true)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
 			}
 		})
@@ -116,6 +117,9 @@ func Breathe(running *bool, o BreatheOptions) ui.Element {
 		c.Key("toggle")
 		// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		b := kit.Press(ui.ButtonBase().Label(label).Style(s.Padding(t.Space(2), t.Space(5)), s.Radius(999), s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.NoShrink(true)))
+		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+		// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 		b.Background(b.AnimateColor("bg", t.Background.Mix(t.SurfaceHover, unit(b.Hovered())), ui.Snappy))
 		b.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
@@ -125,12 +129,13 @@ func Breathe(running *bool, o BreatheOptions) ui.Element {
 				ui.Text(label).Style(s.FontSize(t.Rem(0.82)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 		})
-		if b.Clicked() {
+		// TODO(mygo 1.0): this handler changes *running, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+		b.OnClick(func() {
 			*running = !*running
 			root.SetChanged()
 			sound.Play(sound.Tap)
 			kit.Log("Breathe", "running", "on", *running)
-		}
+		})
 	})
 	return root
 }

@@ -80,7 +80,8 @@ func Cycle(day, length int, o CycleOptions) ui.Element {
 		wheel.Children(func() {
 			// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Column().Style(s.Gap(t.Space(1)), s.Align(s.Center)).Children(func() {
-				kit.Numeric(fmt.Sprintf(o.Day, day)).FontSize(t.Rem(1.4)).Bold().Shrink(0).ContentTransition(ui.ContentTransition{Numeric: true})
+				// TODO(mygo 1.0): .FontSize(t.Rem(1.4)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+				kit.Numeric(fmt.Sprintf(o.Day, day)).Style(s.FontSize(t.Rem(1.4)), s.FontWeight(s.Bold), s.NoShrink(true)).ContentTransition(ui.ContentTransition{Numeric: true})
 				// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
 				c.Key(now)
 				// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
@@ -92,7 +93,8 @@ func Cycle(day, length int, o CycleOptions) ui.Element {
 		if left == 1 {
 			next = o.Tomorrow
 		}
-		kit.Muted(next).FontSize(t.Rem(0.8)).FillWidth().TextAlign(s.Center).Wrap()
+		// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+		kit.Muted(next).Style(s.FontSize(t.Rem(0.8)), s.Width(s.Fill), s.TextAlign(s.Center), s.Wrap(true))
 	})
 	return root
 }

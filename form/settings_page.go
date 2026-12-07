@@ -110,6 +110,7 @@ func SettingsPage(category *string, cats []SettingsCategory, o SettingsPageOptio
 			}
 			field := input.SearchField(query, input.SearchFieldOptions{Placeholder: o.SearchPlaceholder})
 			field.Label(o.SearchLabel)
+			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
 			if field.Changed() {
 				root.SetChanged()
 			}
@@ -123,7 +124,7 @@ func SettingsPage(category *string, cats []SettingsCategory, o SettingsPageOptio
 						catButton(root, cat, category)
 					}
 				})
-			}).Grow(1).MinHeight(0)
+			}).Style(s.Grow(1), s.MinHeight(0))
 		})
 		ui.Box().Style(s.Width(1), s.Height(s.Fill), s.NoShrink(true), s.Background(s.Palette.Border))
 		panel = ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Height(s.Fill))
@@ -151,7 +152,7 @@ func SettingsPage(category *string, cats []SettingsCategory, o SettingsPageOptio
 						}
 					}
 				})
-			}).Grow(1).MinHeight(0)
+			}).Style(s.Grow(1), s.MinHeight(0))
 		})
 	})
 	return root, panel
@@ -230,12 +231,16 @@ func catButton(root ui.Element, cat SettingsCategory, category *string) {
 	// TODO(mygo 1.0): .Padding(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 	b := kit.Press(ui.ButtonBase().Key(cat.ID).Label(cat.Title).Style(s.Width(s.Fill), s.Padding(t.Space(2), t.Space(2.5)), s.Radius(t.Radius)).Checked(on))
 	bg, fg := s.Palette.Surface.Alpha(0), s.Palette.Text
+	// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 	switch {
 	case on:
 		bg, fg = s.Palette.Accent.Alpha(0.12), s.Palette.Accent
 	case b.Hovered():
 		bg = s.Palette.SurfaceHover
 	}
+	// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+	// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 	b.Background(b.AnimateColor("bg", bg, ui.Snappy)).TextColor(fg).Children(func() {
 		// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Row().Style(s.Width(s.Fill), s.Gap(t.Space(2)), s.Align(s.Center)).Children(func() {

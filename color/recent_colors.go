@@ -45,6 +45,7 @@ func RecentColors(label string, colors []s.Color, value *s.Color, o RecentColors
 	return root.Children(func() {
 		if len(shown) == 0 {
 			// TODO(mygo 1.0): c.Key is gone: give an element its key with .Key(k), and keyed rows with ui.For
+			// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
 			kit.Muted(c.Key("empty"), o.Empty).Transition(kit.Enter)
 			return
 		}
@@ -56,6 +57,8 @@ func RecentColors(label string, colors []s.Color, value *s.Color, o RecentColors
 			if col == *value {
 				ring = s.Palette.Accent
 			}
+			// TODO(mygo 1.0): .Border is an attribute now: put s.Border(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
 			b.Border(2, b.AnimateColor("ring", ring, ui.Snappy)).Transition(slide).Children(func() {
 				swatch(col, size-t.Space(1)-4, size-t.Space(1)-4)
 			})

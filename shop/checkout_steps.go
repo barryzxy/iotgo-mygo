@@ -57,6 +57,9 @@ func CheckoutSteps(current *CheckoutStep, o CheckoutStepsOptions) ui.Element {
 			// TODO(mygo 1.0): .Gap(t.Space(1.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			// TODO(mygo 1.0): .Padding(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			b := kit.Press(ui.ButtonBase().Label(name).Style(s.Direction(s.Vertical), s.Gap(t.Space(1.5)), s.Align(s.Center), s.Padding(t.Space(1)), s.Radius(t.Radius)).Checked(on))
+			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
+			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
+			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
 			b.Background(b.AnimateColor("bg", s.Palette.SurfaceHover.Alpha(unit(b.Hovered() && !on)), ui.Snappy))
 			b.Children(func() {
 				dot := ui.Box().Size(t.Space(7), t.Space(7)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999))
@@ -87,6 +90,7 @@ func CheckoutSteps(current *CheckoutStep, o CheckoutStepsOptions) ui.Element {
 					txt.TextColor(s.Palette.TextMuted)
 				}
 			})
+			// TODO(mygo 1.0): Clicked() is gone: run the code in .OnClick(func() { … })
 			if b.Clicked() && !on {
 				*current = step
 				root.SetChanged()

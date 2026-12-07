@@ -69,7 +69,8 @@ func ItemTip(it ItemDetail, o ItemTipOptions) ui.Element {
 					ui.Text(o.Rarities[it.Rarity]).Style(style.FontSize(t.Rem(0.72)), style.FontWeight(style.Bold), style.TextColor(ink), style.NoShrink(true))
 					// TODO(mygo 1.0): .Background(style.Palette.TextMuted.Alpha(0.6)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Background(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					ui.Box().Size(t.Space(0.75), t.Space(0.75)).Style(style.NoShrink(true), style.Radius(999), style.Background(style.Palette.TextMuted.Alpha(0.6)))
-					kit.Muted(it.Kind).FontSize(t.Rem(0.72)).MinWidth(0).SingleLine()
+					// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+					kit.Muted(it.Kind).Style(style.FontSize(t.Rem(0.72)), style.MinWidth(0), style.SingleLine(true))
 				})
 			})
 		})
@@ -84,8 +85,10 @@ func ItemTip(it ItemDetail, o ItemTipOptions) ui.Element {
 					// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 					row := ui.Row().Style(style.Width(style.Fill), style.Gap(t.Space(2)), style.Align(style.Center))
 					kit.Stagger(list, row, i).Children(func() {
-						kit.Muted(s.Name).FontSize(t.Rem(0.78)).Grow(1).MinWidth(0).SingleLine()
-						kit.Numeric(fmt.Sprint(s.Value)).FontSize(t.Rem(0.82)).Bold().Shrink(0)
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Muted(s.Name).Style(style.FontSize(t.Rem(0.78)), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+						// TODO(mygo 1.0): .FontSize(t.Rem(0.82)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+						kit.Numeric(fmt.Sprint(s.Value)).Style(style.FontSize(t.Rem(0.82)), style.FontWeight(style.Bold), style.NoShrink(true))
 						if s.Delta != 0 {
 							tone := style.Palette.Success
 							if s.Delta < 0 {
@@ -98,10 +101,12 @@ func ItemTip(it ItemDetail, o ItemTipOptions) ui.Element {
 			})
 		}
 		if it.Text != "" {
-			kit.Muted(it.Text).FontSize(t.Rem(0.78)).FillWidth().Wrap()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.78)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(it.Text).Style(style.FontSize(t.Rem(0.78)), style.Width(style.Fill), style.Wrap(true))
 		}
 		if it.Level > 0 {
-			kit.Muted(fmt.Sprintf(o.Level, it.Level)).FontSize(t.Rem(0.7)).Bold()
+			// TODO(mygo 1.0): .FontSize(t.Rem(0.7)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+			kit.Muted(fmt.Sprintf(o.Level, it.Level)).Style(style.FontSize(t.Rem(0.7)), style.FontWeight(style.Bold))
 		}
 	})
 	return root
