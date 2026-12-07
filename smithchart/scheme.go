@@ -125,9 +125,11 @@ const (
 // figures, the standing wave - is left for the theme to fill, the way any partial
 // palette is. A scheme this package does not carry answers as DefaultPalette's own
 // look, which is the chart with no scheme asked for.
-func (s Scheme) Palette(t *ui.Theme) Palette {
+// 接收者不叫 s：本文件用 s 作为 style 包的别名（全仓惯例），一个叫 s 的接收者会在
+// 方法体里把样式包遮掉，于是 ink 闭包的 s.Color 指的是 Scheme 的字段而不是颜色类型。
+func (sch Scheme) Palette(t *ui.Theme) Palette {
 	d := DefaultPalette(t)
-	look, ok := schemes[s]
+	look, ok := schemes[sch]
 	if !ok {
 		return d
 	}

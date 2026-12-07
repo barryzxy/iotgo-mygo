@@ -47,9 +47,10 @@ func Float(anchor ui.Element, keys string, p Options) {
 	if p.Color == (s.Color{}) {
 		p.Color = fg
 	}
-	ui.Overlay(func() {
-		// TODO(mygo 1.0): .Margin(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Margin(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .AttachTo is not in 1.0: see docs/ui/migration.md
-		Caps(keys, p).AttachTo(anchor, s.AnchorBottom, s.AnchorTop).Style(s.Margin(t.Space(1)), s.Padding(2, 0, 2, 0), s.Radius(t.Radius), s.Background(bg), s.TextColor(fg))
+	// 1.0 的 AttachTo 把面板摆在 anchor 的一侧，原来的 .Margin(t.Space(1)) 做的是同一件事
+	// ——它就是两侧的那道缝，所以收进 Placement.Offset，不再挂在键帽的样式上（挂在样式上
+	// 会把键帽本身撑大，缝也就不只是缝了）。
+	ui.AttachTo(anchor, ui.Placement{Side: ui.SideBottom, Offset: t.Space(1)}, func(ui.Element) {
+		Caps(keys, p).Style(s.Padding(2, 0, 2, 0), s.Radius(t.Radius), s.Background(bg), s.TextColor(fg))
 	})
 }

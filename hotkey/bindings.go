@@ -4,18 +4,18 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// Bindings 是一张动作表加用户的键位覆盖，也是全窗口快捷键的唯一派发口。
+// Bindings 是一张动作表加用户的键位覆盖，也是全窗口快捷键的唯一注册口。
 //
-// 为什么要把派发收在一处：c.Shortcut 是消费式的，同一帧里轮询两次同一个组合键，
-// 第二次就是 false（rt.register 命中后会把那条 delivered 删掉）。两个控件各自
-// 轮询同一个键时，后画的那个永远拿不到，界面上看不出任何异常；轮询还会抢在
-// OnWindowShortcut 回调之前。所以组件只查表显示，听键只此一处。
+// 为什么要把听键收在一处：1.0 的 ui.Shortcut 是注册式的，同一个组合键被两处注册
+// 就会跑两遍——旧版是消费式轮询，抢不到键的那一处只是静默不应答，两处注册则是两
+// 处都应答。所以组件只查表显示，听键只此一处。
 //
-// 用法（宿主每帧一次，放在根视图末尾）：
+// 用法（宿主放在根视图里，与它同生命周期）：
 //
-//	if b.Dispatch(c) != "" {
-//		a.changed()
-//	}
+//	b.Dispatch()
+//
+// 注册读的是当一次的键位表，设置页改了覆盖不会自己换键；Dispatch 读 b.rev 这个
+// 版本信号，改表的五个口各自 +1，包住它的组件因此重跑一遍、重新注册。
 //
 // 它不是并发安全的：MyGo 只有一根主线程，动作表在启动时建好、运行期只改
 // Enabled 闭包读到的宿主状态，键位覆盖只在设置页改。
@@ -23,6 +23,9 @@ type Bindings struct {
 	order     []Action          // 注册顺序，也是同帧多键时的优先级
 	index     map[string]int    // ID 到 order 下标
 	overrides map[string]string // ID 到用户改的键串；有键即覆盖，含显式清空
+	// rev 是键位表的版本号，只为让注册它的组件在键位变更后重跑。1.0 的组件只在读到
+	// 的信号变化时才重建，不读信号就一直挂着旧的注册——改了键按旧键走，界面上看不出来。
+	rev *ui.Signal[int]
 }
 
 // NewBindings 按给定顺序建表。同 ID 重复出现时后写的覆盖前写的。
@@ -31,6 +34,18 @@ func NewBindings(actions ...Action) *Bindings {
 	b.Set(actions...)
 	return b
 }
+
+// revision 取回版本信号，顺手接住零值的 Bindings（测试与宿主偶尔直接 &Bindings{}）。
+func (b *Bindings) revision() *ui.Signal[int] {
+	if b.rev == nil {
+		b.rev = ui.NewSignal(0)
+	}
+	return b.rev
+}
+
+// bump 记下一次键位表变更。Dispatch 读过这个信号，所以挂着注册的组件会重建，
+// 旧的注册随组件的重跑被 ui.Shortcut 的清理撤掉，新的按当下的键串重新注册。
+func (b *Bindings) bump() { b.revision().Set(b.revision().Peek() + 1) }
 
 // Set 重建动作表，保留已录的键位覆盖。宿主动态增删动作后调它。
 func (b *Bindings) Set(actions ...Action) {
@@ -52,6 +67,7 @@ func (b *Bindings) Set(actions ...Action) {
 		b.index[a.ID] = len(b.order)
 		b.order = append(b.order, actions[i])
 	}
+	b.bump()
 }
 
 // Actions 按注册顺序返回动作表，给清单与设置页遍历。
@@ -94,6 +110,7 @@ func (b *Bindings) SetKeys(id, keys string) bool {
 		}
 	}
 	b.overrides[id] = keys
+	b.bump()
 	return true
 }
 
@@ -114,13 +131,20 @@ func (b *Bindings) ApplyOverrides(m map[string]string) {
 			b.overrides[id] = keys
 		}
 	}
+	b.bump()
 }
 
 // RestoreDefault 撤掉一个动作的覆盖，让它回到出厂键。
-func (b *Bindings) RestoreDefault(id string) { delete(b.overrides, id) }
+func (b *Bindings) RestoreDefault(id string) {
+	delete(b.overrides, id)
+	b.bump()
+}
 
 // RestoreDefaults 撤掉全部覆盖。
-func (b *Bindings) RestoreDefaults() { b.overrides = map[string]string{} }
+func (b *Bindings) RestoreDefaults() {
+	b.overrides = map[string]string{}
+	b.bump()
+}
 
 // Conflicts 返回除 skip 之外还占着这组键的动作 ID。录制与设置页用它拦重复。
 func (b *Bindings) Conflicts(id, keys string) []string {
@@ -136,36 +160,38 @@ func (b *Bindings) Conflicts(id, keys string) []string {
 	return out
 }
 
-// Dispatch 在绘制轮里听一遍表，跑掉被按下的动作，返回它的 ID（没键则为空）。
+// Dispatch 把表里每个动作注册成窗口快捷键，注册随包住它的组件一起失效。
 //
-// 三道守卫按 MyGo 的口径来：模态在后面时 Context.Shortcut 本就不应答，
-// 所以根视图的派发会被对话框天然挡住；裸键在焦点吃文本时让路，否则输入
-// 框里打 n 就成「新建」了，但功能键不在此列，见 EditsField；未开 Repeat 的
-// 动作不吃自动重复，按住不会抖。
-func (b *Bindings) Dispatch() string {
-	c := ui.Current()
-	fired := ""
+// 它不再返回「这一轮跑掉了哪个动作」：1.0 的键是在输入事件里回调的，不在绘制轮里，
+// 派发的那一刻根视图早就画完了，没有值可回。要观察动作跑没跑，就在 Action.Run 里通知自己。
+//
+// 三道守卫按 MyGo 的口径来，都挪到回调里（按下时才判，注册时判会锁死当次的状态）：
+// 模态在后面时 1.0 本就不让外面的注册应答；裸键在焦点吃文本时让路，否则输入框里打
+// n 就成「新建」了，但功能键不在此列，见 EditsField；未开 Repeat 的动作不吃自动重复，
+// 按住不会抖——c.ShortcutRepeated 只在快捷键的回调里读才有意义。
+func (b *Bindings) Dispatch() {
+	// 读版本号，让键位一改就带着宿主重建、把注册换新；不读的话旧的注册会一直挂到
+	// 别的信号碰巧触发重建为止，改了键还按旧键走，界面上查不出来。
+	b.revision().Get()
 	for _, a := range b.order {
-		keys := b.KeysOf(a.ID)
-		mods, key, ok := Binding(keys, Auto)
-		if !ok || !a.Available() || a.Run == nil {
+		mods, key, ok := Binding(b.KeysOf(a.ID), Auto)
+		if !ok || a.Run == nil {
 			continue
 		}
-		if mods == 0 && c.FocusTakesText() && EditsField(key) {
-			continue
-		}
-		// TODO(mygo 1.0):  (left as it is: the if has an init, an else, or leaves the function)
-		// TODO(mygo 1.0): c.Shortcut(mods, key) is gone: use ui.Shortcut(mods, key, func() { … })
-		// TODO(mygo 1.0): c.Shortcut is gone: use ui.Shortcut(mods, key, func() { … })
-		if c.Shortcut(mods, key) {
+		ui.Shortcut(mods, key, func() {
+			c := ui.Current()
+			if !a.Available() {
+				return
+			}
+			if mods == 0 && c.FocusTakesText() && EditsField(key) {
+				return
+			}
 			if !a.Repeat && c.ShortcutRepeated() {
-				continue
+				return
 			}
 			a.Run()
-			fired = a.ID
-		}
+		})
 	}
-	return fired
 }
 
 // Caps 渲染某个动作当前生效键串的键帽行。空串或未注册的 ID 画不出东西，

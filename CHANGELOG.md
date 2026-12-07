@@ -26,6 +26,12 @@
 - **`button.ShortcutButtonOptions.Variant` 移除**：本件改为委托 `button.Button` 绘制，
   键帽样式由键形决定（裸键贴左上角、组合键不占脸），调用方不再选档。`Disabled`/
   `Platform` 不变，点击与听键的行为也不变。
+- **`hotkey.Bindings.Dispatch()` 不再返回触发的动作 ID**：MyGo 1.0 的快捷键是注册式的
+  （`ui.Shortcut(mods, key, fn)`），键在输入事件里回调而不在绘制轮里轮询，派发那一刻
+  根视图早已画完，没有值可回。宿主原先 `if b.Dispatch() != "" { … }` 的写法要改成把
+  通知放进 `Action.Run` 自己发。注册随包住 `Dispatch()` 的组件一起失效，`Bindings` 内部
+  加了键位表版本信号并在 `Set`/`SetKeys`/`ApplyOverrides`/`RestoreDefault`/`RestoreDefaults`
+  时自增，所以设置页改键会自动带着宿主重建、把注册换新；宿主不需要为此自己做刷新。
 
 ### 新增
 

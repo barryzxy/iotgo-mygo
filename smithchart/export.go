@@ -100,7 +100,8 @@ func PictureWithOptions(width, height int, props Props, opt PictureOptions) imag
 		Chart(props)
 	}
 	if scale == 1 {
-		tt := ui.NewTester(view, width, height)
+		// 1.0 的 NewTester 收 float32 尺寸（Render 仍收 int），int 变量在此显式转换。
+		tt := ui.NewTester(view, float32(width), float32(height))
 		tt.Frame()
 		return tt.Image()
 	}
