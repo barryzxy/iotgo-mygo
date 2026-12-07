@@ -61,9 +61,33 @@ func walk(t *testing.T, visit func(rel string, src []byte)) {
 	}
 }
 
+// sourceExt 是「算作仓库源文件」的扩展名集合。没有扩展名的文件（feedback/dummy
+// 那样随手写下却没改名的 Go 草稿）与 .tmp-* 那样按 .gitignore 就该扔的探针输出，
+// 都不受行数规则评判——规矩管的是要长期维护的代码，不是本地废料。
+var sourceExt = map[string]bool{".go": true, ".md": true, ".js": true, ".mjs": true, ".ts": true,
+	".css": true, ".html": true, ".json": true, ".txt": true, ".mod": true, ".sum": true,
+	".yml": true, ".yaml": true, ".toml": true, ".sh": true, ".ps1": true, ".bat": true,
+	".svg": true, ".sql": true, ".templ": true}
+
+func isSource(rel string) bool {
+	return !strings.HasPrefix(filepath.Base(rel), ".tmp-") &&
+		(sourceExt[filepath.Ext(rel)] || exempt[filepath.Base(rel)])
+}
+
+// lengthDebt 是「已经超长、但超长与本次 1.0 迁移无关」的文件，逐个点名挂账。
+// 它们都是在 1.0 之前就越过 500 行的既有技术债：smithchart 的三件按圈层数学一族
+// 一文件组织（本就在 ours 里豁免签名规矩），seedtext 是 demo 的文案数据表。
+// 记在这里而不是塞进 exempt：exempt 按文件基名放行，会顺手放过将来同名的新件；
+// 欠的每一笔都要能被 grep 到、还完就能删一行。
+var lengthDebt = map[string]bool{"smithchart/chart.go": true, "smithchart/draw.go": true,
+	"smithchart/match.go": true, "examples/demo/seedtext.go": true,
+	// data/helpers.go 在迁移之前就 533 行，但它所在的 data 包此刻还编不过，
+	// 拆分要等包能编译时验证——Phase 4 收尾 data 时按导出件家族拆掉并从这张表删行。
+	"data/helpers.go": true}
+
 func TestFileLength(t *testing.T) {
 	walk(t, func(rel string, src []byte) {
-		if exempt[filepath.Base(rel)] || !utf8.Valid(src) || bytes.IndexByte(src, 0) >= 0 {
+		if lengthDebt[rel] || !isSource(rel) || exempt[filepath.Base(rel)] || !utf8.Valid(src) || bytes.IndexByte(src, 0) >= 0 {
 			return
 		}
 		n := bytes.Count(src, []byte("\n"))
@@ -97,8 +121,7 @@ func TestGoRules(t *testing.T) {
 		}
 		if dir != "internal/archtest" {
 			bad = append(bad, checkImports(dir, f)...)
-			// keying 是 MyGo 的规矩而非 Crychic 的房内规矩，所以不受 ours 豁免：
-			// theme、shell、examples 这些自研目录一样会把元素建好之后再 .Key()。
+			// keying 在 1.0 已经翻规（元素建好之后再 .Key() 是正确写法），停用中。
 			bad = append(bad, checkKeying(fset, f)...)
 			if isCategory(dir) && !ours[dir] && !strings.HasSuffix(rel, "_test.go") {
 				bad = append(bad, checkComponents(rel, f)...)
@@ -107,6 +130,12 @@ func TestGoRules(t *testing.T) {
 				// 而 tier 1 之下没有外观件可管。
 				bad = append(bad, checkAxes(fset, f)...)
 				bad = append(bad, checkThemeInstall(fset, f)...)
+			}
+			// 1.0 专属守卫只对已经收口的包启用，见 rules_test.go 的 migrated1_0。
+			if migrated1_0[dir] && !strings.HasSuffix(rel, "_test.go") {
+				bad = append(bad, checkLegacyPoll(fset, f)...)
+				bad = append(bad, checkGoneAPIs(fset, f)...)
+				bad = append(bad, checkSilent(fset, f)...)
 			}
 		}
 		for _, b := range bad {
@@ -130,6 +159,7 @@ func parse(t *testing.T, src string) (*token.FileSet, *ast.File) {
 
 func TestRulesCatch(t *testing.T) {
 	const head = "package button\nimport \"github.com/egoist/mygo/ui\"\n"
+	const styleHead = "package button\nimport \"github.com/egoist/mygo/style\"\n"
 	cases := []struct {
 		name, file, src string
 		rule            func(*token.FileSet, *ast.File, string) []string
@@ -147,29 +177,35 @@ func TestRulesCatch(t *testing.T) {
 		{"directive", "", "package x\n// Files.\n//go:generate echo\n", comments, 0},
 		// 代码块不计词数：Usage 段里一行长调用不能被当成啰嗦注释。
 		{"indented code", "", "package x\n// Summary.\n//\n// Usage:\n//\n//\tone two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen\n", comments, 0},
-		{"good", "button/icon_button.go", head + "func IconButton(c *ui.Context, o IconButtonOptions) ui.Element\n" +
+		// migrate-ui 留下的待办是一句话写清「原来是什么、1.0 改成什么」的机器记号，
+		// 删掉它就删掉了分类信息，所以跟 //go: 一样豁免词数上限。
+		{"todo mygo 1.0", "", "package x\n// TODO(mygo 1.0): one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen\n", comments, 0},
+		{"prose still counted", "", "package x\n// todo mygo one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen\n", comments, 1},
+		// 1.0 的签名契约：不收窗口上下文，只返回 ui.Element。
+		{"good", "button/icon_button.go", head + "func IconButton(o IconButtonOptions) ui.Element\n" +
 			"type IconButtonOptions struct{}\n", components, 0},
-		{"parts", "button/split.go", head + "func Split(c *ui.Context) (root, menu ui.Element)\n", components, 0},
-		{"struct result", "button/split.go", head + "func Split(c *ui.Context) SplitResult\ntype SplitResult struct{}\n",
+		{"parts", "button/split.go", head + "func Split() (root, menu ui.Element)\n", components, 0},
+		{"struct result", "button/split.go", head + "func Split() SplitResult\ntype SplitResult struct{}\n",
 			components, 1},
-		{"unnamed parts", "button/split.go", head + "func Split(c *ui.Context) (ui.Element, ui.Element)\n",
+		{"unnamed parts", "button/split.go", head + "func Split() (ui.Element, ui.Element)\n",
 			components, 1},
-		{"root not first", "button/split.go", head + "func Split(c *ui.Context) (menu, root ui.Element)\n",
+		{"root not first", "button/split.go", head + "func Split() (menu, root ui.Element)\n",
 			components, 1},
-		{"two", "button/a.go", head + "func A(c *ui.Context) ui.Element\nfunc B(c *ui.Context) ui.Element\n",
+		{"two", "button/a.go", head + "func A() ui.Element\nfunc B() ui.Element\n",
 			components, 1},
-		{"file name", "button/b.go", head + "func KPIGrid(c *ui.Context) ui.Element\n", components, 1},
-		{"no context", "button/a.go", head + "func A() ui.Element\n", components, 1},
-		{"variadic", "button/a.go", head + "func A(c *ui.Context, o ...AOptions) ui.Element\n", components, 1},
-		{"options not last", "button/a.go", head + "func A(c *ui.Context, o AOptions, n int) ui.Element\n",
+		{"file name", "button/b.go", head + "func KPIGrid() ui.Element\n", components, 1},
+		{"no params ok", "button/a.go", head + "func A() ui.Element\n", components, 0},
+		{"still takes context", "button/a.go", head + "func A(c *ui.Context) ui.Element\n", components, 1},
+		{"context not first", "button/a.go", head + "func A(n int, ctx *ui.Context) ui.Element\n", components, 1},
+		{"variadic", "button/a.go", head + "func A(o ...AOptions) ui.Element\n", components, 1},
+		{"options not last", "button/a.go", head + "func A(o AOptions, n int) ui.Element\n",
 			components, 1},
-		{"returns", "button/a.go", head + "func A(c *ui.Context) int\n", components, 1},
-		{"ctx name", "button/a.go", head + "func A(ctx *ui.Context) ui.Element\n", components, 1},
-		{"content after options", "button/a.go", head + "func A(c *ui.Context, o AOptions, content func()) ui.Element\n",
+		{"returns", "button/a.go", head + "func A() int\n", components, 1},
+		{"content after options", "button/a.go", head + "func A(o AOptions, content func()) ui.Element\n",
 			components, 0},
-		{"two after options", "button/a.go", head + "func A(c *ui.Context, o AOptions, a, b func()) ui.Element\n",
+		{"two after options", "button/a.go", head + "func A(o AOptions, a, b func()) ui.Element\n",
 			components, 1},
-		{"grouped options", "button/a.go", head + "func A(c *ui.Context, x, y AOptions) ui.Element\n",
+		{"grouped options", "button/a.go", head + "func A(x, y AOptions) ui.Element\n",
 			components, 1},
 		// 宿主聚合层在第 5 层：它能组合类目件，但不能与领域件平级互引。
 		{"host downward", "", "package components\nimport _ \"" + module + "/form\"\n", imports("components"), 0},
@@ -180,12 +216,29 @@ func TestRulesCatch(t *testing.T) {
 		{"smithchart downward", "", "package smithchart\nimport _ \"" + module + "/kit\"\n", imports("smithchart"), 0},
 		{"smithchart same tier", "", "package smithchart\nimport _ \"" + module + "/chart\"\n", imports("smithchart"), 1},
 		{"smithchart upward", "", "package smithchart\nimport _ \"" + module + "/chat\"\n", imports("smithchart"), 1},
-		// keying：元素建好之后再 .Key() 是旧写法，控件已经读过自己的状态了。
-		{"late key", "", head + "func A(c *ui.Context) ui.Element { return ui.Row(c).Key(1) }\n", keying, 1},
-		{"late key after chain", "", head + "func A(c *ui.Context) ui.Element { return ui.Row(c).Gap(6).Key(1) }\n", keying, 1},
-		{"early key", "", head + "func A(c *ui.Context) ui.Element { return ui.Row(c.Key(1)).Gap(6) }\n", keying, 0},
-		// Tester 的 tt.Key 是发按键，不是身份绑定，接收者是 Ident 不是元素。
-		{"tester key", "", head + "func A(tt *ui.Tester) { tt.Key(0, ui.KeyA) }\n", keying, 0},
+		// keying 随 1.0 停用：元素建好之后再 .Key() 正是标准写法，编译器接管其余。
+		{"late key", "", head + "func A() ui.Element { return ui.Row().Gap(6).Key(1) }\n", keying, 0},
+		// 轮询读法：元素上已经没有这些零参方法，答案要在 handler 或外观属性里拿。
+		{"poll clicked", "", head + "func A() bool { return ui.Button(\"x\").Clicked() }\n", poll, 1},
+		{"poll hovered", "", head + "func A() { if ui.Row().Hovered() { } }\n", poll, 1},
+		{"poll handler ok", "", head + "func A() ui.Element { return ui.Button(\"x\").OnClick(func() { }) }\n", poll, 0},
+		{"poll own method", "", head + "type E struct{}\n\nfunc (E) Pressed() bool { return false }\n", poll, 0},
+		// 1.0 删掉的包级 API，以及把窗口上下文当实参递进 ui.* 的旧形状。
+		{"gone local", "", head + "func A() { ui.Local(nil, \"k\", 0) }\n", gone, 1},
+		{"gone grid ctx", "", head + "func A(c *ui.Context) ui.Element { return ui.Grid(c) }\n", gone, 1},
+		{"gone scroll ctx", "", head + "func A(c *ui.Context) ui.Element { return ui.ScrollHorizontal(c) }\n", gone, 1},
+		{"gone invalidate", "", head + "func A(c *ui.Context) { c.Invalidate() }\n", gone, 1},
+		{"gone drop", "", head + "func A(h ui.Handler[[]string]) { ui.Drop[[]string](h) }\n", gone, 1},
+		{"grid without ctx", "", head + "func A() ui.Element { return ui.Grid() }\n", gone, 0},
+		{"handle type ok", "", head + "func A(e ui.Element) bool { return e.Valid() }\n", gone, 0},
+		// 静默变化：编得过，画面错。
+		{"silent color literal", "", styleHead + "func A() style.Attr { return style.Background(style.Color{R: 1, A: 1}) }\n", silent, 1},
+		{"silent rgb ok", "", styleHead + "func A() style.Attr { return style.Background(style.Hex(\"#fff\")) }\n", silent, 0},
+		{"silent palette mix", "", styleHead + "func A() style.Color { return style.Palette.Accent.Mix(style.Palette.Surface, 0.2) }\n", silent, 1},
+		{"silent palette alpha", "", styleHead + "func A() style.Color { return style.Palette.Accent.Alpha(0.2) }\n", silent, 0},
+		{"silent matrix", "", head + "func A() ui.Matrix { return ui.Matrix{} }\n", silent, 1},
+		{"silent stroke", "", head + "func A(p ui.Painter) { p.Stroke(ui.Rect{}, ui.Black, 4, 1) }\n", silent, 1},
+		{"painter fill ok", "", head + "func A(p ui.Painter) { p.FillRect(ui.Rect{}, ui.Black) }\n", silent, 0},
 		// 外观轴：一根可以，第二根（变体之外又造尺寸）不行；转口别名不算自己开了轴。
 		{"one axis", "", head + "type ButtonVariant uint8\n", axes, 0},
 		{"second axis", "", head + "type ButtonVariant uint8\ntype ButtonSize uint8\n", axes, 1},
@@ -212,6 +265,12 @@ func comments(fset *token.FileSet, f *ast.File, _ string) []string { return chec
 func components(_ *token.FileSet, f *ast.File, file string) []string { return checkComponents(file, f) }
 
 func keying(fset *token.FileSet, f *ast.File, _ string) []string { return checkKeying(fset, f) }
+
+func poll(fset *token.FileSet, f *ast.File, _ string) []string { return checkLegacyPoll(fset, f) }
+
+func gone(fset *token.FileSet, f *ast.File, _ string) []string { return checkGoneAPIs(fset, f) }
+
+func silent(fset *token.FileSet, f *ast.File, _ string) []string { return checkSilent(fset, f) }
 
 func axes(fset *token.FileSet, f *ast.File, _ string) []string { return checkAxes(fset, f) }
 

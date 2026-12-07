@@ -41,7 +41,7 @@ import (
 // shot 是一张样张：文件名与把组件画进当前父节点的闭包。
 type shot struct {
 	name string
-	draw func(c *ui.Context)
+	draw func()
 }
 
 // shots 列出进文档的代表件。闭包只调本仓已验证存在的构造（与 demo 同源），
@@ -141,7 +141,7 @@ func shots() []shot {
 
 // frame 给一张样张套上主题与容器：先 Base 定明暗，再 Apply 派生 token，
 // 与 demo 的安装点同一套调用，保证样张和活页面一致。
-func frame(dark bool, s shot) func(c *ui.Context) {
+func frame(dark bool, s shot) func() {
 	return func() {
 		c := ui.Current()
 		c.SetTheme(theme.Base(dark))
@@ -156,7 +156,8 @@ func frame(dark bool, s shot) func(c *ui.Context) {
 
 // render 离屏取最终画面：先跑一帧把入场动画登记上，再推进一秒把
 // kit.Arrive 一类 200ms 的淡入跑完，否则 Badge/Tag 停在透明起点、拍出来是空白。
-func render(view func(c *ui.Context), w, h int) image.Image {
+// 视图是 1.0 的 func()（跑一次），尺寸是 float32 的窗口逻辑单位。
+func render(view func(), w, h float32) image.Image {
 	tt := ui.NewTester(view, w, h)
 	tt.Frame()
 	tt.Advance(1500 * time.Millisecond)

@@ -15,7 +15,7 @@ import (
 func TestAPIMarkdownStable(t *testing.T) {
 	syms := []sym{
 		{kind: "T", pkg: "form", name: "FieldOptions", detail: "Label string", doc: "字段配置"},
-		{kind: "C", pkg: "form", name: "Field", params: "label string", doc: "画一个字段"},
+		{kind: "C", pkg: "form", name: "Field", params: "label string", ret: "ui.Element", doc: "画一个字段"},
 		{kind: "F", pkg: "form", name: "Parse", params: "s string", ret: "error"},
 		{kind: "K", pkg: "form", name: "Max", detail: "int"},
 	}
@@ -33,8 +33,12 @@ func TestAPIMarkdownStable(t *testing.T) {
 		}
 		last = i
 	}
-	if !strings.Contains(a, "Field(c *ui.Context, label string)") {
-		t.Errorf("组件签名缺 c 首参：%s", a)
+	// 1.0 的组件不再收窗口上下文，文档签名与函数同形：name(参数) 返回。
+	if !strings.Contains(a, "Field(label string) ui.Element") {
+		t.Errorf("组件签名还带着 c 首参或漏了返回值：%s", a)
+	}
+	if strings.Contains(a, "ui.Context") {
+		t.Errorf("文档里又长出窗口上下文：%s", a)
 	}
 	if !strings.Contains(a, "Parse(s string) error") {
 		t.Errorf("函数签名缺返回值：%s", a)
@@ -97,8 +101,8 @@ func TestNoteUsage(t *testing.T) {
 // TestAPIUsageFence 断言示例渲染成 ```go 围栏，没写示例的件不多一个围栏。
 func TestAPIUsageFence(t *testing.T) {
 	with := apiMarkdown("button", []sym{{kind: "C", pkg: "button", name: "Button",
-		params: "label string", doc: "画按钮", usage: "button.Button(c, \"Save\")"}})
-	if !strings.Contains(with, "```go\nbutton.Button(c, \"Save\")\n```\n") {
+		params: "label string", ret: "ui.Element", doc: "画按钮", usage: "button.Button(\"Save\")"}})
+	if !strings.Contains(with, "```go\nbutton.Button(\"Save\")\n```\n") {
 		t.Errorf("示例没渲染成围栏：%s", with)
 	}
 	if !strings.Contains(with, "画按钮") {

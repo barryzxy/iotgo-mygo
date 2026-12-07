@@ -74,10 +74,10 @@ func apiMarkdown(pkg string, syms []sym) string {
 // apiSignature 按符号种类拼一行签名：组件/函数带参数，类型带字段，常量带类型。
 func apiSignature(kind string, s sym) string {
 	switch kind {
-	case "F":
+	case "F", "C":
+		// 1.0 之后组件与函数在文档里同形：都不收窗口上下文，签名就是「name(参数) 返回」。
+		// 两种 kind 照旧分开收录，因为页面分节与 demo 的造参策略不同。
 		return s.name + "(" + s.params + ") " + s.ret
-	case "C":
-		return s.name + "(c *ui.Context, " + s.params + ")"
 	case "T":
 		if s.detail == "" {
 			return "type " + s.name

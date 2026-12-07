@@ -57,6 +57,14 @@ func init() {
 
 func isCategory(dir string) bool { t, ok := tiers[dir]; return ok && t >= 2 && t <= 5 }
 
+// migrated1_0 是已经按 1.0 范式收口（build / go vet / mygo vet / test 全绿）的包。
+// 1.0 专属守卫（legacyPoll、goneAPIs、silent）只对这些包启用：它们是「完成即纳入
+// 持续保护」的闸门，不是迁移进度表——进行中的包必然还留着旧写法，全量启用会把门禁
+// 变成逼着人改回旧写作的噪声源。每扫平一个包就把它加进来。
+var migrated1_0 = map[string]bool{
+	"theme": true, "kit": true, "fx": true, "typography": true,
+}
+
 // checkImports enforces downward imports between module packages.
 func checkImports(dir string, f *ast.File) []string {
 	from, ok := tiers[dir]
@@ -89,7 +97,10 @@ func checkComments(fset *token.FileSet, f *ast.File) []string {
 	var bad []string
 	for _, g := range f.Comments {
 		for _, c := range g.List {
-			if strings.HasPrefix(c.Text, "//go:") {
+			// //go: 是编译指示；// TODO(mygo 1.0): 是 migrate-ui 留下的机器生成待办，
+			// 一句话写清了「原来是什么、1.0 要改成什么」，删掉它就删掉了分类信息。
+			// 两者都不受十五个词的上限评判（与下面豁免缩进代码块同理）。
+			if strings.HasPrefix(c.Text, "//go:") || strings.HasPrefix(c.Text, "// TODO(mygo 1.0):") {
 				continue
 			}
 			at := fset.Position(c.Pos())
@@ -110,30 +121,11 @@ func checkComments(fset *token.FileSet, f *ast.File) []string {
 	return bad
 }
 
-// checkKeying 守住 v0.11.1 的身份规矩：key 在构造之前用 Context.Key 绑定，
-// 而不是构造之后再调 Element.Key。原生注释写明后置那次晚于控件读自己的状态，
-// 在应用里记警告、在 Tester 里 panic，所以旧写法是会坏的，不是风格问题。
-// 判定只看接收者：c.Key(...) 的接收者是 Context，而任何 X(...)...Key(...) 的
-// 接收者总是一次调用的结果，也就是已经建好的元素。链式再多层也落回同一个根。
-func checkKeying(fset *token.FileSet, f *ast.File) []string {
-	var bad []string
-	ast.Inspect(f, func(n ast.Node) bool {
-		call, ok := n.(*ast.CallExpr)
-		if !ok {
-			return true
-		}
-		sel, ok := call.Fun.(*ast.SelectorExpr)
-		if !ok || sel.Sel.Name != "Key" {
-			return true
-		}
-		if _, built := sel.X.(*ast.CallExpr); built {
-			bad = append(bad, fmt.Sprintf("%s: key set after construction, pass c.Key(...) to the constructor",
-				fset.Position(call.Pos())))
-		}
-		return true
-	})
-	return bad
-}
+// checkKeying 在 1.0 里停用。旧的规矩是「key 在构造之前用 Context.Key 绑定」，
+// 1.0 把它整个翻了：元素建好之后再 .Key(...) 才是唯一正确写法，而 c.Key 已经不是
+// Context 的方法——写回旧样子直接编译失败，不需要 AST 再拦一遍。保留函数只为让
+// arch_test 的调用点与文档留痕说明这次翻规。
+func checkKeying(fset *token.FileSet, f *ast.File) []string { return nil }
 
 // checkAxes 守住「一个组件只有一根外观轴」：一个文件里最多一个导出的
 // XxxVariant / XxxSize 枚举。尺寸本来由 theme 缩放（Space / Rem / ControlPad），
@@ -209,22 +201,29 @@ func checkComponents(file string, f *ast.File) []string {
 	return bad
 }
 
+// signature 是 1.0 的导出件签名契约。1.0 把视图改成「跑一次」，窗口服务在体内用
+// ui.Current() 取，所以首参不再是、也不该是 *ui.Context——留着它不但多余，还把件和
+// 某一个窗口绑死，同一个件没法在 Tester 或第二扇窗口里跑。其余几条（禁变参、
+// XxxOptions 末位、只返回 ui.Element、多返回值首名 root）在 1.0 原样成立。
 func signature(fn *ast.FuncDecl) string {
 	name, ps := fn.Name.Name, fn.Type.Params.List
-	if len(ps) == 0 || typeString(ps[0].Type) != "*ui.Context" || len(ps[0].Names) != 1 ||
-		ps[0].Names[0].Name != "c" {
-		return "must take c *ui.Context first"
-	}
-	last := ps[len(ps)-1]
-	contentLast := typeString(last.Type) == "func()" && len(last.Names) == 1
-	for i, p := range ps {
-		ts := typeString(p.Type)
-		if _, ok := p.Type.(*ast.Ellipsis); ok {
-			return "must not be variadic"
+	for _, p := range ps {
+		if typeString(p.Type) == "*ui.Context" {
+			return "must not take ui.Context; call ui.Current() inside the view"
 		}
-		if strings.HasSuffix(ts, "Options") && (ts != name+"Options" || i != len(ps)-1 && !(i == len(ps)-2 && contentLast) ||
-			len(p.Names) > 1) {
-			return "options must be a final " + name + "Options"
+	}
+	if len(ps) > 0 {
+		last := ps[len(ps)-1]
+		contentLast := typeString(last.Type) == "func()" && len(last.Names) == 1
+		for i, p := range ps {
+			ts := typeString(p.Type)
+			if _, ok := p.Type.(*ast.Ellipsis); ok {
+				return "must not be variadic"
+			}
+			if strings.HasSuffix(ts, "Options") && (ts != name+"Options" || i != len(ps)-1 && !(i == len(ps)-2 && contentLast) ||
+				len(p.Names) > 1) {
+				return "options must be a final " + name + "Options"
+			}
 		}
 	}
 	rs := fn.Type.Results
@@ -232,7 +231,7 @@ func signature(fn *ast.FuncDecl) string {
 		return "must return ui.Element"
 	}
 	for _, r := range rs.List {
-		if typeString(r.Type) != "ui.Element" {
+		if !isElement(typeString(r.Type)) {
 			return "must return only ui.Element results"
 		}
 	}
@@ -240,6 +239,13 @@ func signature(fn *ast.FuncDecl) string {
 		return "several results must be named, root first"
 	}
 	return ""
+}
+
+// isElement 认两种元素返回值：ui.Element 接口本身，以及 1.0 原生件返回的具体元素
+// 句柄（*ui.SplitElement 那样，调用点还要接着调 Reset/Gap 这类只在该件上有的方法）。
+// 只认接口会把这类件判成「返回了别的东西」，而它们恰恰是 1.0 才有的形状。
+func isElement(ts string) bool {
+	return ts == "ui.Element" || strings.HasPrefix(ts, "*ui.") && strings.HasSuffix(ts, "Element")
 }
 
 func typeString(e ast.Expr) string {
@@ -273,4 +279,132 @@ func snake(s string) string {
 		b.WriteRune(unicode.ToLower(c))
 	}
 	return b.String()
+}
+
+// selPath 把 Ident / SelectorExpr 链（含泛型实例化）拼回 a.b.c 的点号路径，
+// 遇到函数调用、下标之类拼不出稳定文本的节点就放弃。三条 1.0 守卫都靠它认人。
+func selPath(e ast.Expr) (string, bool) {
+	switch t := e.(type) {
+	case *ast.Ident:
+		return t.Name, true
+	case *ast.SelectorExpr:
+		if x, ok := selPath(t.X); ok {
+			return x + "." + t.Sel.Name, true
+		}
+	case *ast.IndexExpr: // ui.Drop[T]
+		return selPath(t.X)
+	case *ast.IndexListExpr: // ui.Drop[K, V]
+		return selPath(t.X)
+	case *ast.ParenExpr:
+		return selPath(t.X)
+	}
+	return "", false
+}
+
+// legacyPollNames 是 1.0 从元素上删掉的轮询读法：视图只跑一次，「这一帧被点了吗」
+// 没有意义，答案必须在事件回调里拿。名字都只认零参调用，因为 1.0 里 s.Hover /
+// s.Pressed 是带参的外观属性，同名不同物。
+var legacyPollNames = map[string]bool{"Clicked": true, "Hovered": true, "Pressed": true,
+	"Changed": true, "Submitted": true, "PressedOutside": true, "HandleInput": true}
+
+// checkLegacyPoll 拦住退回每帧轮询的写法。它不是风格问题：元素上已经没有这些方法，
+// 编译就会红；守卫是为了让人在改的时候看清「这里要换成 .OnClick / s.Hover」，
+// 而不是顺手把 if 改回一个永远不更新的 bool。
+func checkLegacyPoll(fset *token.FileSet, f *ast.File) []string {
+	methods := map[string]bool{}
+	for _, d := range f.Decls {
+		if fn, ok := d.(*ast.FuncDecl); ok && fn.Recv != nil {
+			methods[fn.Name.Name] = true
+		}
+	}
+	var bad []string
+	ast.Inspect(f, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok || len(call.Args) != 0 {
+			return true
+		}
+		sel, ok := call.Fun.(*ast.SelectorExpr)
+		if !ok || !legacyPollNames[sel.Sel.Name] || methods[sel.Sel.Name] {
+			return true
+		}
+		bad = append(bad, fmt.Sprintf("%s: %s() is gone in 1.0, use an On* handler or an s.* appearance attribute",
+			fset.Position(call.Pos()), sel.Sel.Name))
+		return true
+	})
+	return bad
+}
+
+// goneAPIs 是 1.0 删掉或换了形态的包级 API。ui.Local/ui.Handle 换成信号与 .Ref，
+// ui.ElementTransition 换成 ui.Transition，ui.Drop/ui.DragOver 换成 el.OnDrop。
+// 再加一条泛用判据：ui.X(c, ...) ——把窗口上下文当第一个实参传给 ui 包，正是
+// 立即模式还没拆干净的形状，1.0 的 ui.X() 不再收它。
+func checkGoneAPIs(fset *token.FileSet, f *ast.File) []string {
+	gone := strings.Fields("ui.Local ui.Handle ui.ElementTransition ui.Drop ui.DragOver")
+	var bad []string
+	ast.Inspect(f, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+		at := fset.Position(call.Pos())
+		name, ok := selPath(call.Fun)
+		if !ok {
+			return true
+		}
+		for _, g := range gone {
+			if name == g {
+				bad = append(bad, fmt.Sprintf("%s: %s is gone in 1.0", at, g))
+			}
+		}
+		// c.Invalidate() / c.MeasureText()：只在带接收者的调用形态上报，
+		// 本包里自研的同名普通函数不算。
+		if strings.HasSuffix(name, ".Invalidate") || strings.HasSuffix(name, ".MeasureText") {
+			bad = append(bad, fmt.Sprintf("%s: %s is gone in 1.0, read signals and let the frame redraw", at, name))
+		}
+		// ui.X(c, ...) 是把窗口上下文当第一个实参递进去的立即模式形状。
+		if head, _, _ := strings.Cut(name, "."); head == "ui" && len(call.Args) > 0 && isCtxIdent(call.Args[0]) {
+			bad = append(bad, fmt.Sprintf("%s: %s does not take the window context in 1.0", at, name))
+		}
+		return true
+	})
+	return bad
+}
+
+func isCtxIdent(e ast.Expr) bool { id, ok := e.(*ast.Ident); return ok && id.Name == "c" }
+
+// checkSilent 守的是「能编译、但画面悄悄错了」的三类：style.Color 字面量（未导出
+// 的 set 标志为假，属性被忽略，画不出东西）、对 s.Palette 符号色做 Mix/Over（通道
+// 全零，混出来是黑的）、以及零值 ui.Matrix（把平面塌掉，老 ui.Transform 的零值却
+// 是单位变换）。外加 p.Stroke → p.Border 这次半径与宽度换了位置。
+func checkSilent(fset *token.FileSet, f *ast.File) []string {
+	var bad []string
+	ast.Inspect(f, func(n ast.Node) bool {
+		switch t := n.(type) {
+		case *ast.CompositeLit:
+			name, _ := selPath(t.Type)
+			if name == "style.Color" || name == "s.Color" {
+				bad = append(bad, fmt.Sprintf("%s: a style.Color literal is ignored by style attributes, build it with s.RGB/s.Hex",
+					fset.Position(t.Pos())))
+			}
+			if name == "ui.Matrix" {
+				bad = append(bad, fmt.Sprintf("%s: a ui.Matrix literal starts collapsed, use ui.Identity/Translation/Rotation",
+					fset.Position(t.Pos())))
+			}
+		case *ast.CallExpr:
+			if name, ok := selPath(t.Fun); ok {
+				last := name[strings.LastIndex(name, ".")+1:]
+				if strings.Contains(name, ".Palette.") &&
+					(last == "Mix" || last == "MixOklab" || last == "Over") {
+					bad = append(bad, fmt.Sprintf("%s: blending a s.Palette token blends against black, resolve it first",
+						fset.Position(t.Pos())))
+				}
+				if last == "Stroke" && len(t.Args) == 4 {
+					bad = append(bad, fmt.Sprintf("%s: p.Stroke(r,color,radius,width) is p.Border(r,color,width,radius) in 1.0",
+						fset.Position(t.Pos())))
+				}
+			}
+		}
+		return true
+	})
+	return bad
 }

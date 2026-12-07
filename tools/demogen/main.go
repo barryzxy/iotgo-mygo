@@ -150,20 +150,29 @@ func scan(rel string) []sym {
 	return syms
 }
 
-// funcKind 区分组件（首参 c *ui.Context）与普通的导出函数。
+// funcKind 区分组件与普通的导出函数。1.0 的组件不再收窗口上下文，认不出「首参 c」
+// 了；它的身份改为返回值：跑一次、交回一个元素（原生件也交出 *ui.SplitElement 这样
+// 的具体元素句柄）。返回别的都算普通函数，demo 用不同的造参与调用策略对待两者。
 func funcKind(fn *ast.FuncDecl) string {
-	if fn.Type.Params != nil && fn.Type.Params.NumFields() > 0 {
-		p := fn.Type.Params.List[0]
-		if len(p.Names) == 1 && p.Names[0].Name == "c" && typeString(p.Type) == "*ui.Context" {
-			return "C"
+	if rs := fn.Type.Results; rs != nil && rs.NumFields() > 0 {
+		for _, r := range rs.List {
+			if !isElementType(typeString(r.Type)) {
+				return "F"
+			}
 		}
+		return "C"
 	}
 	return "F"
 }
 
-// firstParam 是组件除 c 之外的第一个参数类型，demo 据此判断能否零状态调用。
+// isElementType 认 ui.Element 接口与 *ui.XxxElement 这类原生元素句柄。
+func isElementType(ts string) bool {
+	return ts == "ui.Element" || strings.HasPrefix(ts, "*ui.") && strings.HasSuffix(ts, "Element")
+}
+
+// firstParam 是组件的第一个参数类型，demo 据此判断能否零状态调用。
 func firstParam(fn *ast.FuncDecl) string {
-	ps := dropContext(fn.Type.Params.List)
+	ps := fn.Type.Params.List
 	if len(ps) == 0 {
 		return ""
 	}
@@ -175,7 +184,7 @@ func firstParam(fn *ast.FuncDecl) string {
 // 一个参数一行，不把同类型的相邻参数合成「label, iconName string」：demo 的反射
 // 造参按参数下标取提示词，合成写法会让下标与名字错位，图标名被当成标题用。
 func paramsOf(fn *ast.FuncDecl) (ps []string, ret string) {
-	for _, p := range dropContext(fn.Type.Params.List) {
+	for _, p := range fn.Type.Params.List {
 		if len(p.Names) == 0 {
 			// 无名字参数（少见）也要占一行，否则后面的下标全偏。
 			ps = append(ps, "arg "+typeString(p.Type))
@@ -193,15 +202,6 @@ func paramsOf(fn *ast.FuncDecl) (ps []string, ret string) {
 		ret = strings.Join(out, ", ")
 	}
 	return ps, ret
-}
-
-// dropContext 去掉组件签名的首参 c *ui.Context，运行时由调用方补上。
-func dropContext(list []*ast.Field) []*ast.Field {
-	if len(list) > 0 && len(list[0].Names) == 1 && list[0].Names[0].Name == "c" &&
-		typeString(list[0].Type) == "*ui.Context" {
-		return list[1:]
-	}
-	return list
 }
 
 // genSyms 收录导出的类型与常量，让 demo 能解释参数类型从哪来。
