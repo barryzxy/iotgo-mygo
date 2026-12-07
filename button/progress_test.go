@@ -4,15 +4,16 @@ import (
 	"math"
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestDownloadButton(t *testing.T) {
-	progress, clicks := 0.0, 0
+	progress := ui.NewSignal(0.0)
+	clicks := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		DownloadButton("Download", progress).OnClick(func() {
+		kit.Click(DownloadButton("Download", progress), sound.Tap, func() {
 			clicks++
 		})
 	}, 300, 200)
@@ -20,13 +21,13 @@ func TestDownloadButton(t *testing.T) {
 	if err := tt.Click("Download"); err != nil {
 		t.Fatal(err)
 	}
-	if clicks != 1 || !appended(before) {
-		t.Error("idle click played a completion cue")
+	if clicks != 1 || !appended(before, sound.Tap) {
+		t.Errorf("idle click: clicks=%d, cues=%v", clicks, sound.Recent())
 	}
-	progress = 0.5
+	progress.Set(0.5)
 	tt.Frame()
 	settles(t, tt, "Download progress")
-	progress = 1
+	progress.Set(1)
 	tt.Frame()
 	settles(t, tt, "Download done")
 	if !appended(before, sound.Success) {
@@ -39,10 +40,10 @@ func TestDownloadButton(t *testing.T) {
 
 func TestUploadButton(t *testing.T) {
 	path := ""
-	progress := 0.0
+	progress := ui.NewSignal(0.0)
 	tt := ui.NewTester(func() { UploadButton("Upload", &path, progress) }, 300, 200)
 	before := baseline()
-	progress = 1
+	progress.Set(1)
 	tt.Frame()
 	settles(t, tt, "Upload done")
 	if !appended(before, sound.Success) {
@@ -52,25 +53,32 @@ func TestUploadButton(t *testing.T) {
 }
 
 func TestSubmitButton(t *testing.T) {
-	state := SubmitIdle
-	tt := ui.NewTester(func() { SubmitButton("Submit", state) }, 300, 200)
+	state := ui.NewSignal(int(SubmitIdle))
+	tt := ui.NewTester(func() {
+		SubmitButton("Submit", func() SubmitState { return SubmitState(state.Get()) })
+	}, 300, 200)
 	before := baseline()
-	state = SubmitSuccess
+	state.Set(int(SubmitSuccess))
 	tt.Frame()
 	settles(t, tt, "Submit success")
-	state = SubmitError
+	state.Set(int(SubmitError))
 	tt.Frame()
 	settles(t, tt, "Submit error")
 	if !appended(before, sound.Success, sound.Error) {
 		t.Errorf("cues %v", sound.Recent())
 	}
-	state = SubmitLoading
+	state.Set(int(SubmitLoading))
 	tt.Frame()
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("loading spinner did not start")
 	}
 	if err := tt.Click("Submit"); err != nil {
 		t.Fatal(err)
 	}
-	panics(t, "Submit state", func() { ui.Render(func() { SubmitButton("Submit", SubmitState(9)) }, 10, 10, 1) })
+	panics(t, "Submit state", func() {
+		ui.Render(func() {
+			bad := ui.NewSignal(SubmitState(9))
+			SubmitButton("Submit", func() SubmitState { return SubmitState(bad.Get()) })
+		}, 10, 10, 1)
+	})
 }

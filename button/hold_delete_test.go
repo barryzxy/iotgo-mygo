@@ -19,9 +19,9 @@ func TestHoldDelete(t *testing.T) {
 	cx, cy := r.X+r.W/2, r.Y+r.H/2
 
 	// Releasing early drains the fill and never fires.
-	tt.Press(cx, cy)
+	pressXY(tt, cx, cy)
 	tt.Advance(80 * time.Millisecond)
-	tt.Release(cx, cy)
+	releaseXY(tt, cx, cy)
 	tt.Advance(300 * time.Millisecond)
 	if fired != 0 {
 		t.Errorf("early release fired %d times", fired)
@@ -31,12 +31,13 @@ func TestHoldDelete(t *testing.T) {
 	}
 
 	// Holding past the threshold fires exactly once and latches "Deleted".
-	tt.Press(cx, cy)
+	pressXY(tt, cx, cy)
 	tt.Advance(500 * time.Millisecond)
 	if fired != 1 {
 		t.Errorf("full hold fired %d times, want 1", fired)
 	}
-	tt.Release(cx, cy)
+	releaseXY(tt, cx, cy)
+	tt.Frame()
 	if _, ok := tt.Find("deleted"); !ok {
 		t.Error("did not latch Deleted after firing")
 	}

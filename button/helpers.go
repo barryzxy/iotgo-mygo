@@ -3,6 +3,7 @@ package button
 import (
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/hotkey"
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/theme"
@@ -36,28 +37,114 @@ func unit(on bool) float32 {
 	return 0
 }
 
-// fill picks the pressed, hovered or idle color.
-func fill(b ui.Element, idle, hover, press style.Color) style.Color {
-	switch {
-	case b.Pressed():
-		return press
-	case b.Hovered():
-		return hover
-	}
-	return idle
+// surface animates background through idle, hover, and pressed.
+func surface(idle, hover, press style.Color) style.Attr {
+	return style.Of(
+		style.Background(idle),
+		style.Hover(style.Background(hover)),
+		style.Pressed(style.Background(press)),
+		ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}),
+	)
+}
+
+// ink animates text color through idle, hover, and pressed.
+func ink(idle, hover, press style.Color) style.Attr {
+	return style.Of(
+		style.TextColor(idle),
+		style.Hover(style.TextColor(hover)),
+		style.Pressed(style.TextColor(press)),
+		ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}),
+	)
+}
+
+// borderInk animates border color through idle, hover, and pressed.
+func borderInk(idle, hover, press style.Color) style.Attr {
+	return style.Of(
+		style.BorderColor(idle),
+		style.Hover(style.BorderColor(hover)),
+		style.Pressed(style.BorderColor(press)),
+		ui.Animate(&ui.Transition{Colors: true, Animation: ui.Snappy}),
+	)
 }
 
 // spin draws the rotating loader of a busy button.
 func spin() {
-	s := ui.Icon(icon.Must("loader-circle")).Style(style.Width(theme.IconSizePx), style.Height(theme.IconSizePx))
-	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-	// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-	s.Rotate(s.Loop("spin", time.Second, ui.Linear) * 360)
+	loop := ui.Loop(time.Second, ui.Linear)
+	ui.Icon(icon.Must("loader-circle")).Style(
+		style.Width(theme.IconSizePx),
+		style.Height(theme.IconSizePx),
+		style.Rotate(func() float32 { return loop.Get() * 360 }),
+	)
 }
 
 // faceInk is the keycap ink for the badge sitting inside the button's face.
 // A filled face takes the face's own foreground, because the theme's muted
 // ink would sink into it; a light or transparent face keeps the muted default.
+// readBool collapses a BoolValue for one frame of UI.
+func readBool(v any) bool {
+	if v == nil {
+		return false
+	}
+	switch x := any(v).(type) {
+	case bool:
+		return x
+	case func() bool:
+		return x()
+	case *ui.Signal[bool]:
+		return x.Get()
+	case *ui.Memo[bool]:
+		return x.Get()
+	}
+	return false
+}
+
+// readFloat samples a FloatValue.
+func readFloat(v any) float64 {
+	if v == nil {
+		return 0
+	}
+	switch x := any(v).(type) {
+	case float64:
+		return x
+	case float32:
+		return float64(x)
+	case int:
+		return float64(x)
+	case func() float64:
+		return x()
+	case *ui.Signal[float64]:
+		return x.Get()
+	case *ui.Memo[float64]:
+		return x.Get()
+	case *ui.Signal[int]:
+		return float64(x.Get())
+	}
+	return 0
+}
+
+// ptrBool mirrors *ptr in a signal for reactive UI.
+func ptrBool(ptr *bool) *ui.Signal[bool] {
+	if ptr == nil {
+		panic("button: nil bool state")
+	}
+	return ui.NewSignal(*ptr)
+}
+
+func togglePtr(sig *ui.Signal[bool], ptr *bool) {
+	sig.Set(!sig.Get())
+	*ptr = sig.Get()
+}
+
+// chordFloat 在揭示态通过 Show 挂上 AttachTo；anchor 须已挂载，不能放在 OnFrame。
+func chordFloat(anchor ui.Element, keys string, p hotkey.Options) {
+	if hotkey.Kind(keys) != hotkey.ShapeChord {
+		return
+	}
+	ui.Show(func() bool { return hotkey.Revealed() }, func() {
+		hotkey.Float(anchor, keys, p)
+	})
+}
+
 func faceInk(t *ui.Theme, v ButtonVariant) style.Color {
 	switch v {
 	case ButtonSolid, ButtonDestructive:

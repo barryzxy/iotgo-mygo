@@ -25,33 +25,57 @@ func HoldButton(label string, o HoldButtonOptions) ui.Element {
 		o.Duration = time.Second
 	}
 	t := c.Theme()
-	b := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface), s.Overflow(s.Clip))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	fired := ui.NewSignal[bool](false)
-	wasPressed := ui.NewSignal[bool](false)
-	started := ui.Local(b, "started", func() time.Time { return time.Time{} })
-	// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
-	pressed := b.Pressed()
-	if pressed && !wasPressed.Peek() {
-		*started = c.Now()
-		fired.Set(false)
-	}
-	wasPressed.Set(pressed)
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	p := b.AnimateTo("hold", unit(pressed), ui.Animation{Duration: o.Duration, Ease: ui.Linear})
-	if pressed && !fired.Peek() {
-		elapsed := c.Now().Sub(*started)
-		if elapsed >= o.Duration {
-			fired.Set(true)
-			sound.Play(sound.Success)
-			b.SetChanged()
-			kit.Log("HoldButton", "completed")
-		} else {
-			// TODO(mygo 1.0): c.After(d) asked for a frame later; c.After(d, fn) runs fn then (returning a cancel func): change state in fn
-			c.After(o.Duration - elapsed)
+	pressed := ui.NewSignal(false)
+	started := ui.NewSignal(time.Time{})
+	fired := ui.NewSignal(false)
+
+	fill := ui.AnimateTo(func() float32 {
+		if !pressed.Get() {
+			return 0
 		}
-	}
+		elapsed := c.Now().Sub(started.Get())
+		if elapsed >= o.Duration {
+			return 1
+		}
+		return float32(elapsed) / float32(o.Duration)
+	}, ui.Animation{Duration: o.Duration, Ease: ui.Linear})
+
+	ui.Effect(func() {
+		if !pressed.Get() || fired.Get() {
+			return
+		}
+		wait := o.Duration - c.Now().Sub(started.Get())
+		if wait <= 0 {
+			if !fired.Get() {
+				fired.Set(true)
+				sound.Play(sound.Success)
+				kit.Log("HoldButton", "completed")
+			}
+			return
+		}
+		cancel := c.After(wait, func() {
+			if pressed.Get() && !fired.Get() {
+				fired.Set(true)
+				sound.Play(sound.Success)
+				kit.Log("HoldButton", "completed")
+			}
+		})
+		ui.OnCleanup(cancel)
+	})
+
+	b := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface), s.Overflow(s.Clip))
+	b.OnPointer(func(ev ui.PointerEvent) {
+		switch ev.Kind {
+		case ui.PointerPress:
+			pressed.Set(true)
+			started.Set(c.Now())
+			fired.Set(false)
+		case ui.PointerRelease, ui.PointerCancel:
+			pressed.Set(false)
+		}
+	})
 	b.Draw(kit.Inside(t.Radius, func(painter *ui.Painter, r ui.Rect) {
+		p := fill.Get()
 		if p > 0 {
 			painter.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * p, H: r.H}, s.Palette.Accent.Alpha(0.25), 0)
 		}

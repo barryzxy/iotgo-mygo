@@ -21,17 +21,13 @@ func ShareButton(label string, targets []string, selected *int) ui.Element {
 		ui.Text(label).Style(s.SingleLine(true))
 	})
 	root.Menu(func(m *ui.Menu) {
-		chosen := false
 		for i, target := range targets {
-			if m.Item(target).Chosen() {
-				*selected = i
-				root.SetChanged()
-				kit.Log("ShareButton", "selected", "index", i)
-				chosen = true
-			}
-		}
-		if !chosen {
-			sound.Play(sound.Open)
+			idx := i
+			m.Item(target).OnClick(func() {
+				*selected = idx
+				sound.Play(sound.Tap)
+				kit.Log("ShareButton", "selected", "index", idx)
+			})
 		}
 	})
 	return root

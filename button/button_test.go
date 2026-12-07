@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
@@ -34,8 +35,7 @@ func TestButtonClicks(t *testing.T) {
 	for _, tc := range cases {
 		clicks := 0
 		tt := ui.NewTester(func() {
-			// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-			Button("Go", ButtonOptions{Variant: tc.give}).OnClick(func() {
+			kit.Click(Button("Go", ButtonOptions{Variant: tc.give}), tc.cue, func() {
 				clicks++
 			})
 		}, 300, 200)
@@ -51,17 +51,22 @@ func TestButtonClicks(t *testing.T) {
 
 // TestButtonShapes checks stretch, tight padding and blocked clicks.
 func TestButtonShapes(t *testing.T) {
-	widths := map[string]float32{}
+	labels := map[string]string{
+		"plain": "Continue", "dense": "Dense", "full": "Full width", "icon": "With icon",
+	}
 	tt := ui.NewTester(func() {
 		ui.Column().Style(s.Width(240)).Children(func() {
-			widths["plain"] = Button("Continue", ButtonOptions{}).LayoutBounds().W
-			widths["dense"] = Button("Continue", ButtonOptions{Dense: true}).LayoutBounds().W
-			widths["full"] = Button("Continue", ButtonOptions{Full: true}).LayoutBounds().W
-			widths["icon"] = Button("Continue", ButtonOptions{Icon: "save"}).LayoutBounds().W
+			Button("Continue", ButtonOptions{})
+			Button("Dense", ButtonOptions{Dense: true})
+			Button("Full width", ButtonOptions{Full: true})
+			Button("With icon", ButtonOptions{Icon: "save"})
 		})
 	}, 300, 200)
 	tt.Frame()
-	tt.Frame()
+	widths := map[string]float32{}
+	for key, label := range labels {
+		widths[key] = find(t, tt, label).W
+	}
 	if widths["dense"] >= widths["plain"] {
 		t.Errorf("dense %v is not tighter than plain %v", widths["dense"], widths["plain"])
 	}
@@ -78,10 +83,10 @@ func TestButtonShapes(t *testing.T) {
 
 // TestButtonBusySwallows checks the spinner eats clicks and stops.
 func TestButtonBusySwallows(t *testing.T) {
-	busy, clicks := true, 0
+	busy := ui.NewSignal(true)
+	clicks := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		Button("Save", ButtonOptions{Busy: busy}).OnClick(func() {
+		kit.Click(Button("Save", ButtonOptions{Busy: busy}), sound.Tap, func() {
 			clicks++
 		})
 	}, 300, 200)
@@ -92,10 +97,10 @@ func TestButtonBusySwallows(t *testing.T) {
 	if clicks != 0 || !appended(before) {
 		t.Errorf("busy clicked %d, cues %v", clicks, sound.Recent())
 	}
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("busy runs no spinner")
 	}
-	busy = false
+	busy.Set(false)
 	tt.Frame()
 	settles(t, tt, "busy off")
 	if err := tt.Click("Save"); err != nil {
@@ -123,17 +128,17 @@ func TestIconButtonFlatHovers(t *testing.T) {
 	})
 	x, y := int(r.X+r.W/2), int(r.Y+r.H/2)
 	idle := tt.Image().RGBAAt(x, y)
-	tt.Move(float32(x), float32(y))
+	moveXY(tt, float32(x), float32(y))
 	tt.Advance(300 * time.Millisecond)
 	tt.Frame()
 	if nigh(tt.Image().RGBAAt(x, y), idle) {
 		t.Error("flat hover painted nothing")
 	}
 	for range 3 {
-		tt.Move(float32(x), float32(y))
+		moveXY(tt, float32(x), float32(y))
 		tt.Advance(120 * time.Millisecond)
 		tt.Frame()
-		tt.Move(150, 130)
+		moveXY(tt, 150, 130)
 		tt.Advance(120 * time.Millisecond)
 		tt.Frame()
 	}
@@ -146,14 +151,14 @@ func TestIconButtonFlatHovers(t *testing.T) {
 
 // TestIconButtonActive tints the chosen square.
 func TestIconButtonActive(t *testing.T) {
-	active := false
+	active := ui.NewSignal(false)
 	tt := ui.NewTester(func() {
 		IconButton("Bold", "bold", IconButtonOptions{Flat: true, Active: active})
 	}, 200, 160)
 	r := find(t, tt, "Bold")
 	x, y := int(r.X+r.W/2), int(r.Y+r.H/2)
 	rest := tt.Image().RGBAAt(x, y)
-	active = true
+	active.Set(true)
 	tt.Frame()
 	settles(t, tt, "active square")
 	if tt.Image().RGBAAt(x, y) == rest {
@@ -198,7 +203,7 @@ func TestButtonKeysKeepsTheBareKeyOnTheFace(t *testing.T) {
 		Button("Save", ButtonOptions{Keys: "f1"})
 	}, 300, 200)
 	tt.Frame()
-	info, ok := tt.Access("Save")
+	info, ok := tt.AccessNamed("Save")
 	if !ok {
 		t.Fatalf("the button lost its accessible name: %v", tt.Texts())
 	}
@@ -233,7 +238,7 @@ func TestButtonKeysMoveAChordOffTheFace(t *testing.T) {
 // would push the button wider mid-load, which is the one moment its size must not
 // change on its own.
 func TestBusyButtonDropsItsKeycap(t *testing.T) {
-	busy := false
+	busy := ui.NewSignal(false)
 	tt := ui.NewTester(func() {
 		Button("Save", ButtonOptions{Keys: "f1", Busy: busy})
 	}, 300, 200)
@@ -241,7 +246,7 @@ func TestBusyButtonDropsItsKeycap(t *testing.T) {
 	if _, ok := tt.Find("F1"); !ok {
 		t.Fatal("the idle button lost its keycap")
 	}
-	busy = true
+	busy.Set(true)
 	tt.Frame()
 	if _, ok := tt.Find("F1"); ok {
 		t.Fatal("the spinner and the keycap both claim the face")
@@ -253,14 +258,15 @@ func TestBusyButtonDropsItsKeycap(t *testing.T) {
 // a toolbar row of them is measured against (32 DIP). A chord still has
 // to be findable, so it floats out while the reveal key is held.
 func TestIconButtonKeysKeepTheSquare(t *testing.T) {
-	keys := ""
-	tt := ui.NewTester(func() {
-		IconButton("Save", "save", IconButtonOptions{Keys: keys})
+	plainTT := ui.NewTester(func() {
+		IconButton("Save", "save", IconButtonOptions{})
 	}, 200, 160)
-	tt.Frame()
-	plain := find(t, tt, "Save")
+	plainTT.Frame()
+	plain := find(t, plainTT, "Save")
 	for _, give := range []string{"mod+k", "f1"} {
-		keys = give
+		tt := ui.NewTester(func() {
+			IconButton("Save", "save", IconButtonOptions{Keys: give})
+		}, 200, 160)
 		tt.Frame()
 		said := find(t, tt, "Save")
 		if said.W != plain.W || said.H != plain.H {
@@ -273,7 +279,9 @@ func TestIconButtonKeysKeepTheSquare(t *testing.T) {
 			t.Errorf("%s drew a bare cap inside the square", give)
 		}
 	}
-	keys = "mod+k"
+	tt := ui.NewTester(func() {
+		IconButton("Save", "save", IconButtonOptions{Keys: "mod+k"})
+	}, 200, 160)
 	tt.Frame()
 	square := find(t, tt, "Save")
 	tt.HoldModifiers(ui.Alt)

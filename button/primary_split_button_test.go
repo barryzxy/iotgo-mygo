@@ -3,6 +3,8 @@ package button
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/kit"
+	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
@@ -10,9 +12,9 @@ func TestPrimarySplitButtonMatchesSplitButton(t *testing.T) {
 	sel, clicks := 0, 0
 	tt := ui.NewTester(func() {
 		_, main := PrimarySplitButton("Save", []string{"Save As…", "Save All"}, &sel)
-		if main.Clicked() {
+		kit.Click(main, sound.Tap, func() {
 			clicks++
-		}
+		})
 	}, 300, 80)
 	if !tt.HasText("Save") {
 		t.Fatalf("label missing: %q", tt.Texts())

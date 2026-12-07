@@ -16,11 +16,12 @@ func DropdownButton(label string, items []string, open *bool, selected *int) ui.
 		panic("button: DropdownButton needs a label, items and state")
 	}
 	t := c.Theme()
-	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface)).Expanded(*open)
-	// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
+	openSig := ui.NewSignal(*open)
+
+	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface)).Expanded(openSig)
 	root.OnClick(func() {
-		*open = !*open
-		root.SetChanged()
+		openSig.Set(!openSig.Peek())
+		*open = openSig.Peek()
 		if *open {
 			sound.Play(sound.Open)
 		} else {
@@ -30,29 +31,30 @@ func DropdownButton(label string, items []string, open *bool, selected *int) ui.
 	})
 	root.Children(func() {
 		ui.Text(label).Style(s.SingleLine(true))
-		chevron := ui.Icon(icon.Must("chevron-down")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		chevron.Style(s.Rotate(ui.AnimateTo(func() float32 { return 180 * unit(*open) }, ui.Snappy).Get))
+		ui.Icon(icon.Must("chevron-down")).Style(
+			s.Width(theme.IconSizePx), s.Height(theme.IconSizePx),
+			s.Rotate(func() float32 { return 180 * unit(openSig.Get()) }),
+		)
 	})
-	panel := ui.Popover(root, open, func() {
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	ui.Popover(root, openSig, func(panel ui.Element) {
 		ui.Column().Style(s.Gap(t.Space(1))).Children(func() {
 			for i, item := range items {
 				row := ui.Button(item).Style(s.Width(s.Fill), s.Justify(s.Start)).Key(i)
 				kit.Click(row, sound.Tap, func() {
 					*selected = i
+					openSig.Set(false)
 					*open = false
-					root.SetChanged()
 					kit.Log("DropdownButton", "selected", "index", i)
 				})
 			}
 		})
 	})
-	if panel.Dismissed() {
-		root.SetChanged()
-		sound.Play(sound.Close)
-		kit.Log("DropdownButton", "dismissed")
-	}
+	ui.Watch(openSig.Get, func(v, was bool) {
+		*open = v
+		if was && !v {
+			sound.Play(sound.Close)
+			kit.Log("DropdownButton", "dismissed")
+		}
+	})
 	return root
 }

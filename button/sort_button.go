@@ -12,7 +12,6 @@ import (
 // SortDirection is the order a SortButton selects.
 type SortDirection int
 
-// Sort directions.
 const (
 	SortNone SortDirection = iota
 	SortAscending
@@ -24,25 +23,26 @@ func SortButton(label string, direction *SortDirection) ui.Element {
 	if direction == nil || *direction < SortNone || *direction > SortDescending {
 		panic("button: SortButton needs a valid direction")
 	}
+	dir := ui.NewSignal(int(*direction))
+	turn := ui.AnimateTo(func() float32 {
+		return 180 * unit(SortDirection(dir.Get()) == SortDescending)
+	}, ui.Snappy)
 
 	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
 	root.Children(func() {
 		ui.Text(label).Style(s.SingleLine(true))
-		name := "arrow-up-down"
-		if *direction != SortNone {
-			name = "arrow-up"
-		}
-		arrow := ui.Icon(icon.Must(name)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-		arrow.Style(s.Rotate(ui.AnimateTo(func() float32 { return 180 * unit(*direction == SortDescending) }, ui.Snappy).Get))
+		ui.Icon(func() *ui.SVG {
+			if SortDirection(dir.Get()) == SortNone {
+				return icon.Must("arrow-up-down")
+			}
+			return icon.Must("arrow-up")
+		}).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx), s.Rotate(func() float32 { return turn.Get() })).ContentTransition(ui.ContentTransition{})
 	})
-	// TODO(mygo 1.0): this handler changes *direction, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
 	root.OnClick(func() {
-		*direction = (*direction + 1) % 3
-		root.SetChanged()
+		dir.Set((dir.Get() + 1) % 3)
+		*direction = SortDirection(dir.Get())
 		sound.Play(sound.Tick)
-		kit.Log("SortButton", "changed", "direction", *direction)
+		kit.Log("SortButton", "changed", "direction", dir.Get())
 	})
 	return root
 }

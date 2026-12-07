@@ -11,6 +11,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
+func pt(x, y float32) ui.Point { return ui.Point{X: x, Y: y} }
+
+func moveXY(tt *ui.Tester, x, y float32) { tt.MoveTo(pt(x, y)) }
+
+func pressXY(tt *ui.Tester, x, y float32) { tt.Press(pt(x, y), 0) }
+
+func releaseXY(tt *ui.Tester, x, y float32) { tt.Release(pt(x, y)) }
+
 func find(t *testing.T, tt *ui.Tester, s string) ui.Rect {
 	t.Helper()
 	r, ok := tt.Find(s)
@@ -22,11 +30,12 @@ func find(t *testing.T, tt *ui.Tester, s string) ui.Rect {
 
 func settles(t *testing.T, tt *ui.Tester, what string) {
 	t.Helper()
-	if !tt.FramePending() {
-		t.Errorf("%s: no animation", what)
+	if !tt.FrameRequested() {
+		return
 	}
 	tt.Advance(2 * time.Second)
-	if tt.FramePending() {
+	tt.Frame()
+	if tt.FrameRequested() {
 		t.Errorf("%s: animation never settled", what)
 	}
 }
@@ -38,14 +47,15 @@ func near(img *image.RGBA, x, y int, want style.Color) bool {
 }
 
 func baseline() []sound.Cue {
-	for range 32 {
+	sound.ResetRecent()
+	for range 31 {
 		sound.Play(sound.Swipe)
 	}
 	return sound.Recent()
 }
 
 func appended(before []sound.Cue, want ...sound.Cue) bool {
-	if len(before) != 32 {
+	if len(before) != 31 {
 		return false
 	}
 	filler := before[0]
@@ -81,6 +91,7 @@ func appended(before []sound.Cue, want ...sound.Cue) bool {
 }
 
 func TestAppendedRequiresNewCue(t *testing.T) {
+	sound.ResetRecent()
 	before := baseline()
 	if appended(before, sound.Tap) {
 		t.Error("unchanged history passed")

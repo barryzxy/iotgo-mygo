@@ -3,6 +3,7 @@ package button
 import (
 	"testing"
 
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
@@ -11,7 +12,7 @@ func TestTextStyles(t *testing.T) {
 	cases := []struct {
 		name  string
 		cue   sound.Cue
-		build func(*ui.Context, string) ui.Element
+		build func(string) ui.Element
 	}{
 		{"Solid", sound.Tap, Solid},
 		{"Soft", sound.Tap, Soft},
@@ -24,12 +25,12 @@ func TestTextStyles(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			clicks := 0
 			tt := ui.NewTester(func() {
-				if tc.build("Continue").Clicked() {
+				kit.Click(tc.build("Continue"), tc.cue, func() {
 					clicks++
-				}
+				})
 			}, 300, 200)
 			r := find(t, tt, "Continue")
-			tt.Move(r.X+r.W/2, r.Y+r.H/2)
+			moveXY(tt, r.X+r.W/2, r.Y+r.H/2)
 			settles(t, tt, tc.name+" hover")
 			before := baseline()
 			if err := tt.Click("Continue"); err != nil {
@@ -45,7 +46,7 @@ func TestTextStyles(t *testing.T) {
 func TestIconButtons(t *testing.T) {
 	cases := []struct {
 		name  string
-		build func(*ui.Context, string) ui.Element
+		build func(string) ui.Element
 	}{
 		{"IconButton", func(label string) ui.Element {
 			return IconButton(label, "pencil", IconButtonOptions{})
@@ -56,7 +57,7 @@ func TestIconButtons(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			tt := ui.NewTester(func() { tc.build("Edit") }, 300, 200)
 			r := find(t, tt, "Edit")
-			tt.Move(r.X+r.W/2, r.Y+r.H/2)
+			moveXY(tt, r.X+r.W/2, r.Y+r.H/2)
 			settles(t, tt, tc.name)
 			taps := baseline()
 			if err := tt.Click("Edit"); err != nil {
@@ -74,7 +75,7 @@ func TestFab(t *testing.T) {
 	clicks := 0
 	tt := ui.NewTester(func() {
 		// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		Fab("Add", "plus").OnClick(func() {
+		kit.Click(Fab("Add", "plus"), sound.Pop, func() {
 			clicks++
 		})
 	}, 300, 200)

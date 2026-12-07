@@ -10,9 +10,9 @@ func TestMenuButton(t *testing.T) {
 	picked := ""
 	tt := ui.NewTester(func() {
 		MenuButton("Sort", func(m *ui.Menu) {
-			if m.Item("Name").Chosen() {
+			m.Item("Name").OnClick(func() {
 				picked = "Name"
-			}
+			})
 		})
 	}, 300, 200)
 	if !tt.HasText("Sort") {
@@ -21,8 +21,10 @@ func TestMenuButton(t *testing.T) {
 	if err := tt.Click("Sort"); err != nil {
 		t.Fatal(err)
 	}
-	tt.Frame()
-	if picked != "" && picked != "Name" {
+	if err := tt.ChooseMenuItem("Name"); err != nil {
+		t.Fatal(err)
+	}
+	if picked != "Name" {
 		t.Fatalf("picked %q", picked)
 	}
 	panics(t, "no label", func() {

@@ -1,12 +1,12 @@
 package button
 
 import (
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -16,61 +16,55 @@ type SpeedDialAction struct{ Label, Icon string }
 
 // SpeedDialOptions tune a SpeedDial.
 type SpeedDialOptions struct {
-	// Label names the main action.
 	Label string
 }
 
 // SpeedDial fans actions out with a stagger.
 func SpeedDial(open *bool, actions []SpeedDialAction, selected *int, o SpeedDialOptions) ui.Element {
-	c := ui.Current()
 	if open == nil || selected == nil || len(actions) == 0 || *selected < -1 || *selected >= len(actions) {
 		panic("button: SpeedDial needs state and actions")
 	}
 	if o.Label == "" {
 		o.Label = "Actions"
 	}
-	t := c.Theme()
-	// TODO(mygo 1.0): .Gap(t.Space(2)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
+	t := ui.Current().Theme()
+	openOn := ptrBool(open)
 	root := ui.Column().Style(s.AlignSelf(s.Start), s.Align(s.End), s.Gap(t.Space(2)))
 	return root.Children(func() {
-		// TODO(mygo 1.0): this if runs once, as the view is made: if it depends on state, use ui.Show, ui.For or ui.Dynamic
-		if *open {
+		ui.Show(func() bool { return openOn.Get() }, func() {
 			for i, action := range actions {
-				b := textBase(action.Label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface)).Key(i)
-				a := ui.Snappy
-				a.Delay = time.Duration(i) * 30 * time.Millisecond
-				// TODO(mygo 1.0): transitions are the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…), in 1.0
-				// TODO(mygo 1.0): an element's transition is the attribute ui.Animate(&ui.Transition{…}), with s.Enter(…) and s.Exit(…) in 1.0: as the old one, name Position, Size, Colors and Shadow where it named nothing, and give it Animation: ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut} where it had no Duration (see docs/ui/migration.md#animation)
-				// TODO(mygo 1.0): ui.Motion is gone: an element enters and exits with the attributes s.Enter(…) and s.Exit(…), animated by ui.Animate(…) (see docs/ui/migration.md#animation)
-				b.Transition(ui.ElementTransition{Animation: &a, Enter: &ui.Motion{Y: 8}, Exit: &ui.Motion{Y: 8}}).
-					Children(func() {
-						ui.Icon(icon.Must(action.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
-						ui.Text(action.Label).Style(s.SingleLine(true))
-					})
+				idx := i
+				delay := time.Duration(i) * 30 * time.Millisecond
+				anim := ui.Animation{Duration: 200 * time.Millisecond, Ease: ui.EaseOut, Delay: delay}
+				b := textBase(action.Label).Key(i).Style(
+					s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface),
+					s.Enter(s.Y(8)), s.Exit(s.Y(8)),
+					ui.Animate(&ui.Transition{Pose: true, Animation: anim}),
+				).Children(func() {
+					ui.Icon(icon.Must(action.Icon)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx))
+					ui.Text(action.Label).Style(s.SingleLine(true))
+				})
 				kit.Click(b, sound.Tap, func() {
-					*selected = i
+					*selected = idx
+					openOn.Set(false)
 					*open = false
-					root.SetChanged()
-					kit.Log("SpeedDial", "selected", "index", i)
+					kit.Log("SpeedDial", "selected", "index", idx)
 				})
 			}
-		}
-		name := "plus"
-		if *open {
-			name = "x"
-		}
-		// TODO(mygo 1.0): fabBase no longer takes a context: give the key to the element it makes with .Key
-		main := fabBase(o.Label, name)
-		// TODO(mygo 1.0): this handler changes *open, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-		main.OnClick(func() {
-			*open = !*open
-			root.SetChanged()
-			if *open {
+		})
+		fabBaseDyn(o.Label, func() string {
+			if openOn.Get() {
+				return "x"
+			}
+			return "plus"
+		}).OnClick(func() {
+			togglePtr(openOn, open)
+			if openOn.Get() {
 				sound.Play(sound.Open)
 			} else {
 				sound.Play(sound.Close)
 			}
-			kit.Log("SpeedDial", "toggled", "open", *open)
+			kit.Log("SpeedDial", "toggled", "open", openOn.Get())
 		})
 	})
 }

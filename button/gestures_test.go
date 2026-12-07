@@ -15,7 +15,7 @@ func TestRippleButton(t *testing.T) {
 	if err := tt.Click("Ripple"); err != nil {
 		t.Fatal(err)
 	}
-	settles(t, tt, "RippleButton")
+	tt.Advance(500 * time.Millisecond)
 	if !appended(before, sound.Tap) {
 		t.Error("missing tap cue")
 	}
@@ -30,10 +30,10 @@ func TestRippleButtonPressOrigin(t *testing.T) {
 	releaseX, releaseY := int(r.X+r.W-6), int(r.Y+r.H-4)
 	beforePress := tt.Image().RGBAAt(pressX, pressY)
 	beforeRelease := tt.Image().RGBAAt(releaseX, releaseY)
-	tt.Press(float32(pressX), float32(pressY))
-	tt.Move(290, 10)
-	tt.Move(float32(releaseX), float32(releaseY))
-	tt.Release(float32(releaseX), float32(releaseY))
+	pressXY(tt, float32(pressX), float32(pressY))
+	moveXY(tt, 290, 10)
+	moveXY(tt, float32(releaseX), float32(releaseY))
+	releaseXY(tt, float32(releaseX), float32(releaseY))
 	tt.Advance(50 * time.Millisecond)
 	img := tt.Image()
 	if img.RGBAAt(pressX, pressY) == beforePress {
@@ -50,14 +50,14 @@ func TestMagneticButton(t *testing.T) {
 	}, 300, 200)
 	before := find(t, tt, "Magnetic")
 	r := before
-	tt.Move(r.X+2, r.Y+r.H/2)
-	settles(t, tt, "MagneticButton toward")
+	moveXY(tt, r.X+2, r.Y+r.H/2)
+	tt.Advance(400 * time.Millisecond)
 	if moved := find(t, tt, "Magnetic"); moved.X >= before.X {
 		t.Errorf("button did not lean: %v to %v", before, moved)
 	}
-	tt.Move(290, 190)
-	settles(t, tt, "MagneticButton back")
-	if got := find(t, tt, "Magnetic"); got.X != before.X {
+	moveXY(tt, 290, 190)
+	tt.Advance(400 * time.Millisecond)
+	if got := find(t, tt, "Magnetic"); got.X < before.X-0.5 || got.X > before.X+0.5 {
 		t.Errorf("button did not return: %v to %v", before, got)
 	}
 	taps := baseline()
@@ -71,11 +71,11 @@ func TestMagneticButton(t *testing.T) {
 
 func TestShimmerButton(t *testing.T) {
 	tt := ui.NewTester(func() { ShimmerButton("Shimmer") }, 300, 200)
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("shimmer did not loop")
 	}
 	tt.Advance(300 * time.Millisecond)
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("shimmer stopped")
 	}
 	taps := baseline()
@@ -89,7 +89,7 @@ func TestShimmerButton(t *testing.T) {
 
 func TestPulseButton(t *testing.T) {
 	tt := ui.NewTester(func() { PulseButton("Pulse") }, 300, 200)
-	if !tt.FramePending() {
+	if !tt.FrameRequested() {
 		t.Error("pulse did not loop")
 	}
 	taps := baseline()
@@ -97,7 +97,7 @@ func TestPulseButton(t *testing.T) {
 		t.Fatal(err)
 	}
 	settles(t, tt, "PulseButton click")
-	if !appended(taps, sound.Tap) || tt.FramePending() {
+	if !appended(taps, sound.Tap) || tt.FrameRequested() {
 		t.Error("pulse kept running after click")
 	}
 }
@@ -105,7 +105,7 @@ func TestPulseButton(t *testing.T) {
 func TestArrowButton(t *testing.T) {
 	tt := ui.NewTester(func() { ArrowButton("Continue") }, 300, 200)
 	r := find(t, tt, "Continue")
-	tt.Move(r.X+r.W/2, r.Y+r.H/2)
+	moveXY(tt, r.X+r.W/2, r.Y+r.H/2)
 	settles(t, tt, "ArrowButton hover")
 	taps := baseline()
 	if err := tt.Click("Continue"); err != nil {

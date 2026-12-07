@@ -1,11 +1,11 @@
 package button
 
 import (
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"time"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
@@ -13,7 +13,6 @@ import (
 // SubmitState is a SubmitButton's current phase.
 type SubmitState int
 
-// Submit phases.
 const (
 	SubmitIdle SubmitState = iota
 	SubmitLoading
@@ -22,38 +21,47 @@ const (
 )
 
 // SubmitButton morphs through idle, loading, success and error.
-func SubmitButton(label string, state SubmitState) ui.Element {
-	if state < SubmitIdle || state > SubmitError {
-		panic("button: SubmitButton state out of range")
+func SubmitButton(label string, state func() SubmitState) ui.Element {
+	if state == nil {
+		state = func() SubmitState { return SubmitIdle }
 	}
+	prev := ui.NewSignal(state())
 
-	root := textBase(label).Disabled(state == SubmitLoading).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	previous := ui.Local(root, "previous", func() SubmitState { return state })
-	if state != *previous {
-		if state == SubmitSuccess {
-			sound.Play(sound.Success)
-		} else if state == SubmitError {
-			sound.Play(sound.Error)
+	ui.Effect(func() {
+		cur := state()
+		if cur != prev.Get() {
+			switch cur {
+			case SubmitSuccess:
+				sound.Play(sound.Success)
+			case SubmitError:
+				sound.Play(sound.Error)
+			case SubmitIdle, SubmitLoading:
+			default:
+				panic("button: unknown SubmitState")
+			}
+			prev.Set(cur)
 		}
-		*previous = state
-	}
+	})
+	root := textBase(label).Disabled(func() bool { return state() == SubmitLoading }).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
 	root.Children(func() {
-		name := "arrow-up"
-		switch state {
-		case SubmitLoading:
-			name = "loader-circle"
-		case SubmitSuccess:
-			name = "check"
-		case SubmitError:
-			name = "x"
-		}
-		glyph := ui.Icon(icon.Must(name)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
-		if state == SubmitLoading {
-			// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Loop(period, ease), made once (see docs/ui/migration.md#animation)
-			glyph.Style(s.Rotate(glyph.Loop("spin", time.Second, ui.Linear) * 360))
-		}
+		ui.Show(func() bool { return state() == SubmitLoading }, func() {
+			spin := ui.Loop(time.Second, ui.Linear)
+			ui.Icon(icon.Must("loader-circle")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx), s.Rotate(func() float32 { return spin.Get() * 360 }))
+		})
+		ui.Show(func() bool { return state() != SubmitLoading }, func() {
+			name := "arrow-up"
+			switch state() {
+			case SubmitIdle:
+				name = "arrow-up"
+			case SubmitSuccess:
+				name = "check"
+			case SubmitError:
+				name = "x"
+			default:
+				panic("button: unknown SubmitState")
+			}
+			ui.Icon(icon.Must(name)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
+		})
 		ui.Text(label).Style(s.SingleLine(true))
 	})
 	return root

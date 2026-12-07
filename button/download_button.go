@@ -1,49 +1,56 @@
 package button
 
 import (
-	"github.com/barryzxy/iotgo-mygo/theme"
 	"math"
 
 	"github.com/barryzxy/iotgo-mygo/icon"
 	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
+	"github.com/barryzxy/iotgo-mygo/theme"
 	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 )
 
 // progressButton draws a controlled progress fill and completion.
-func progressButton(label string, progress float64) ui.Element {
-	c := ui.Current()
-	if math.IsNaN(progress) || math.IsInf(progress, 0) || progress < 0 || progress > 1 {
-		panic("button: progress must be between zero and one")
+func progressButton(label string, progress any) ui.Element {
+	validateProgress := func() float64 {
+		p := readFloat(progress)
+		if math.IsNaN(p) || math.IsInf(p, 0) || p < 0 || p > 1 {
+			panic("button: progress must be between zero and one")
+		}
+		return p
 	}
-	t := c.Theme()
-	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface), s.Overflow(s.Clip))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	done := ui.NewSignal[bool](false)
-	if progress < 1 {
-		done.Set(false)
-	} else if !done.Peek() {
+	t := ui.Current().Theme()
+	done := ui.NewSignal(false)
+	shown := ui.AnimateTo(func() float32 { return float32(validateProgress()) }, ui.Snappy)
+
+	ui.Effect(func() {
+		p := validateProgress()
+		if p < 1 || done.Get() {
+			return
+		}
 		done.Set(true)
 		sound.Play(sound.Success)
-	}
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	shown := root.AnimateTo("progress", float32(progress), ui.Snappy)
+	})
+
+	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface), s.Overflow(s.Clip))
 	root.Draw(kit.Inside(t.Radius, func(p *ui.Painter, r ui.Rect) {
-		if shown > 0 {
-			p.Fill(ui.Rect{X: r.X, Y: r.Y, W: r.W * shown, H: r.H}, s.Palette.Accent.Alpha(0.2), 0)
+		w := r.W * shown.Get()
+		if w > 0 {
+			p.Fill(ui.Rect{X: r.X, Y: r.Y, W: w, H: r.H}, s.Palette.Accent.Alpha(0.2), 0)
 		}
 	}))
 	return root.Children(func() {
-		if progress >= 1 {
+		ui.Show(func() bool { return validateProgress() >= 1 }, func() {
 			ui.Icon(icon.Must("check")).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
-		} else {
+		})
+		ui.Show(func() bool { return validateProgress() < 1 }, func() {
 			ui.Text(label).Style(s.SingleLine(true))
-		}
+		})
 	})
 }
 
 // DownloadButton fills with progress and checks when done.
-func DownloadButton(label string, progress float64) ui.Element {
+func DownloadButton(label string, progress any) ui.Element {
 	return progressButton(label, progress)
 }

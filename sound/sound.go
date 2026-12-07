@@ -199,6 +199,13 @@ func Volume() float64 {
 	return volume
 }
 
+// ResetRecent clears the play history so tests can baseline from quiet.
+func ResetRecent() {
+	mu.Lock()
+	recent = nil
+	mu.Unlock()
+}
+
 // Recent returns the last cues played or muted, oldest first.
 func Recent() []Cue {
 	mu.Lock()

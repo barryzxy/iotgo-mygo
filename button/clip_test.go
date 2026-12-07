@@ -23,17 +23,20 @@ func ring(tt *ui.Tester, r ui.Rect, bg s.Color) int {
 }
 
 // framed builds v in a labeled box that hugs it.
-func framed(v func(c *ui.Context)) func(c *ui.Context) {
+func framed(v func()) func() {
 	return func() {
-		ui.Column().Style(s.Padding(40), s.Align(s.Start)).Children(func() { ui.Box().Label("frame").Children(func() { v() }) })
+		ui.Column().Style(s.Padding(40), s.Align(s.Start)).Children(func() {
+			ui.Box().Label("frame").Children(v)
+		})
 	}
 }
 
 func TestRippleStaysInside(t *testing.T) {
 	ripple := ui.NewTester(framed(func() { RippleButton("Ripple") }), 300, 160)
 	r := find(t, ripple, "frame")
-	ripple.Press(r.X+4, r.Y+r.H/2)
-	ripple.Release(r.X+4, r.Y+r.H/2)
+	p := pt(r.X+4, r.Y+r.H/2)
+	ripple.Press(p, 0)
+	ripple.Release(p)
 	for range 4 {
 		ripple.Advance(60 * time.Millisecond)
 		if n := ring(ripple, r, ui.LightTheme().Background); n != 0 {
@@ -56,11 +59,11 @@ func TestShimmerStaysInside(t *testing.T) {
 }
 
 func TestDownloadFillKeepsCorners(t *testing.T) {
-	progress := 0.0
+	progress := ui.NewSignal(0.0)
 	dl := ui.NewTester(framed(func() { DownloadButton("Download", progress) }), 300, 160)
 	r := find(t, dl, "frame")
 	corner := dl.Image().RGBAAt(int(r.X), int(r.Y))
-	progress = 1
+	progress.Set(1)
 	dl.Frame()
 	dl.Advance(time.Second)
 	if p := dl.Image().RGBAAt(int(r.X), int(r.Y)); p != corner {

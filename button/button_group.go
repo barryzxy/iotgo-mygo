@@ -38,25 +38,23 @@ func ButtonGroup(items []string, selected *int) ui.Element {
 				// TODO(mygo 1.0): .Radius is an attribute now: put s.Radius(…) in the element's Style, given a signal or a function of the state
 				b.Style(s.Radius(0)).Style(s.BorderWidth(1, 0, 1, 1)).Style(s.BorderColor(s.Palette.Border))
 			}
-			bg, fg := s.Palette.Background, s.Palette.Text
-			// TODO(mygo 1.0): Pressed() is gone: style the press with s.Pressed(…), or use .OnPointer
-			// TODO(mygo 1.0): Hovered() is gone: style the hover with s.Hover(…), or follow it with .OnHover(func(in bool) { … })
-			if i == *selected {
-				bg, fg = s.Palette.Accent.Alpha(0.14), s.Palette.Accent
-			} else if b.Pressed() {
-				bg = s.Palette.SurfacePressed
-			} else if b.Hovered() {
-				bg = s.Palette.SurfaceHover
-			}
-			// TODO(mygo 1.0): .TextColor is an attribute now: put s.TextColor(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			b.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Style(s.TextColor(ui.AnimateColorTo(func() s.Color { return fg }, ui.Snappy).Get)).
+			idx := i
+			b.Style(s.Dynamic(func() s.Attr {
+				if idx == *selected {
+					return s.Of(
+						s.Background(s.Palette.Accent.Alpha(0.14)),
+						s.TextColor(s.Palette.Accent),
+					)
+				}
+				return s.Of(
+					surface(s.Palette.Background, s.Palette.SurfaceHover, s.Palette.SurfacePressed),
+					s.TextColor(s.Palette.Text),
+				)
+			})).
 				Children(func() { ui.Text(item).Style(s.SingleLine(true)) })
 			kit.Click(b, sound.Tap, func() {
 				if i != *selected {
 					*selected = i
-					root.SetChanged()
 					kit.Log("ButtonGroup", "selected", "index", i)
 				}
 			})

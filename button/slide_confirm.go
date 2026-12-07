@@ -11,7 +11,6 @@ import (
 
 // SlideConfirmOptions tune a SlideConfirm.
 type SlideConfirmOptions struct {
-	// Width is the track width in DIPs.
 	Width float32
 }
 
@@ -27,70 +26,54 @@ func SlideConfirm(label string, o SlideConfirmOptions) ui.Element {
 	if limit <= 0 {
 		panic("button: SlideConfirm width is too small")
 	}
-	// TODO(mygo 1.0): .Width(o.Width) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Width(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Height(t.Space(10)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Height(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Padding(inset) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-	root := ui.Row().Style(s.AlignSelf(s.Start), s.Width(o.Width), s.Height(t.Space(10)), s.Padding(inset), s.Gap(t.Space(1)), s.Align(s.Center), s.Radius(999), s.Background(s.Palette.
-		Surface), s.BorderWidth(1), s.BorderColor(s.Palette.
-		Border), s.Overflow(s.Clip))
-	// TODO(mygo 1.0): ui.Local is gone: make the state in the component with ui.NewSignal, and clean up with ui.OnCleanup
-	offset := ui.NewSignal[float32](0)
-	target := ui.Local(root, "target", func() float32 { return 0 })
-	dragging := ui.NewSignal[bool](false)
-	confirmed := ui.NewSignal[bool](false)
+
+	offset := ui.NewSignal(ui.Point{})
+	confirmed := ui.NewSignal(false)
+
+	root := ui.Row().Style(
+		s.AlignSelf(s.Start), s.Width(o.Width), s.Height(t.Space(10)), s.Padding(inset), s.Gap(t.Space(1)),
+		s.Align(s.Center), s.Radius(999), s.Background(s.Palette.Surface),
+		s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Overflow(s.Clip),
+	)
 	root.Children(func() {
-		thumb := ui.Column().Style(s.Width(thumbSize), s.Height(thumbSize)).Style(s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.AccentText))
-		thumb.Disabled(confirmed.Peek())
-		if !confirmed.Peek() {
-			// TODO(mygo 1.0): Dragged is gone: .OnPointer gets the moves of a press on the element (Kind ui.PointerMove, X and Y in its box) wherever the pointer goes; .Draggable(offset, ui.DraggableOptions{…}) moves it with a *ui.Signal[ui.Point]
-			if dx, _, ok := thumb.Dragged(); ok {
-				if !dragging.Peek() {
-					*target = offset.Peek()
+		thumb := ui.Box().Label(" ").Focusable().Style(
+			s.Width(thumbSize), s.Height(thumbSize), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.AccentText),
+		).Disabled(func() bool { return confirmed.Get() })
+		thumb.Draggable(offset, ui.DraggableOptions{
+			Axis:  s.Horizontal,
+			Rigid: true,
+			Bounds: &ui.Rect{W: limit},
+			OnSettle: func(at ui.Point) {
+				if confirmed.Get() {
+					return
 				}
-				dragging.Set(true)
-				*target = max(0, min(limit, *target+dx))
-				// TODO(mygo 1.0): animations keyed on an element are gone: Jump, Velocity and Settled are methods of the *ui.Animated made once (see docs/ui/migration.md#animation)
-				offset.Set(thumb.Jump("slide", *target))
-			} else {
-				animation := ui.Snappy
-				// TODO(mygo 1.0): DragEnded() is gone: use .OnDragging(func(bool) { … })
-				if vx, _, ok := thumb.DragEnded(); ok {
-					dragging.Set(false)
-					*target = 0
-					if offset.Peek() >= limit*0.8 {
-						*target = limit
-					}
-					animation.Spring.Velocity = vx
+				if at.X >= limit*0.8 {
+					offset.Set(ui.Point{X: limit})
+					confirmed.Set(true)
+					sound.Play(sound.Success)
+					kit.Log("SlideConfirm", "confirmed")
+				} else {
+					offset.Set(ui.Point{})
 				}
-				// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-				offset.Set(thumb.AnimateTo("slide", *target, animation))
-			}
-		} else {
-			offset.Set(limit)
-		}
-		// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-		thumb.Style(s.Translate(offset.Peek(), 0))
-		bg := s.Palette.Accent
-		if confirmed.Peek() {
-			bg = s.Palette.Success
-		}
-		// TODO(mygo 1.0): .Background is an attribute now: put s.Background(…) in the element's Style, given a signal or a function of the state
-		// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-		thumb.Style(s.Background(ui.AnimateColorTo(func() s.Color { return bg }, ui.Snappy).Get)).Children(func() {
-			name := "chevron-right"
-			if confirmed.Peek() {
-				name = "check"
-			}
-			ui.Icon(icon.Must(name)).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
+			},
+		})
+		thumb.Style(
+			s.X(func() float32 { return offset.Get().X }),
+			s.Background(func() s.Color {
+				if confirmed.Get() {
+					return s.Palette.Success
+				}
+				return s.Palette.Accent
+			}),
+		).Children(func() {
+			ui.Icon(func() *ui.SVG {
+				if confirmed.Get() {
+					return icon.Must("check")
+				}
+				return icon.Must("chevron-right")
+			}).Style(s.Width(theme.IconSizePx), s.Height(theme.IconSizePx)).ContentTransition(ui.ContentTransition{})
 		})
 		ui.Text(label).Style(s.Grow(1), s.TextAlign(s.Center))
 	})
-	if !confirmed.Peek() && !dragging.Peek() && *target == limit && offset.Peek() >= limit-0.5 {
-		confirmed.Set(true)
-		root.SetChanged()
-		sound.Play(sound.Success)
-		kit.Log("SlideConfirm", "confirmed")
-	}
 	return root
 }

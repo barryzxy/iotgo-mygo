@@ -11,9 +11,9 @@ func TestPopoverMenuButton(t *testing.T) {
 	picked := ""
 	tt := ui.NewTester(func() {
 		PopoverMenuButton("More", func(m *ui.Menu) {
-			if m.Item("Rename").Chosen() {
+			m.Item("Rename").OnClick(func() {
 				picked = "Rename"
-			}
+			})
 		}, PopoverMenuButtonOptions{})
 	}, 300, 200)
 	if !tt.HasText("More") {
@@ -23,7 +23,10 @@ func TestPopoverMenuButton(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if picked != "" && picked != "Rename" {
+	if err := tt.Click("Rename"); err != nil {
+		t.Fatal(err)
+	}
+	if picked != "Rename" {
 		t.Fatalf("picked %q", picked)
 	}
 	panics(t, "no label", func() {
@@ -42,7 +45,7 @@ func TestPopoverMenuButtonAnchors(t *testing.T) {
 	tt := ui.NewTester(func() {
 		PopoverMenuButton("Side", func(m *ui.Menu) {
 			m.Item("Next")
-		}, PopoverMenuButtonOptions{At: s.AnchorBottomEnd, Self: s.AnchorTopEnd})
+		}, PopoverMenuButtonOptions{Placement: ui.Placement{Side: ui.SideTop, Align: s.End}})
 	}, 300, 200)
 	tt.Frame()
 	if !tt.HasText("Side") {

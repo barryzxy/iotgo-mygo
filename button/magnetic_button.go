@@ -9,25 +9,34 @@ import (
 
 // MagneticButton leans toward the pointer and springs back.
 func MagneticButton(label string) ui.Element {
+	aimX := ui.NewSignal(float32(0))
+	aimY := ui.NewSignal(float32(0))
+	mx := ui.AnimateTo(func() float32 { return aimX.Get() }, ui.Snappy)
+	my := ui.AnimateTo(func() float32 { return aimY.Get() }, ui.Snappy)
+
 	root := textBase(label).Style(s.BorderWidth(1), s.BorderColor(s.Palette.Border), s.Background(s.Palette.Surface))
 	bounds := root.LayoutBounds()
 	kit.Settle(root, []float32{bounds.W, bounds.H}, func() []float32 {
 		b := root.LayoutBounds()
 		return []float32{b.W, b.H}
 	})
-	var tx, ty float32
-	// TODO(mygo 1.0): PointerPosition is gone: .OnPointerMove(func(x, y float32) { … }), or X and Y of .OnPointer's ui.PointerEvent
-	if x, y, over := root.PointerPosition(); over {
-		if bounds.W > 0 && bounds.H > 0 {
-			tx = (x/bounds.W - 0.5) * 8
-			ty = (y/bounds.H - 0.5) * 8
+	root.OnPointerMove(func(x, y float32) {
+		b := root.LayoutBounds()
+		if b.W > 0 && b.H > 0 {
+			aimX.Set((x/b.W - 0.5) * 8)
+			aimY.Set((y/b.H - 0.5) * 8)
 		}
-	}
-	// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-	mx := root.AnimateTo("mx", tx, ui.Snappy)
-	my := root.AnimateTo("my", ty, ui.Snappy)
-	// TODO(mygo 1.0): transforms are attributes in 1.0 (s.X, s.Y, s.Scale, s.Rotate…, or s.Pose(s.Transform{…})), animated with ui.Animate(…); ui.Transforms([]s.Transform{…}) composes them in the order given, as the calls did
-	root.Style(s.Translate(mx, my)).Children(func() { ui.Text(label).Style(s.SingleLine(true)) })
+	})
+	root.OnHover(func(in bool) {
+		if !in {
+			aimX.Set(0)
+			aimY.Set(0)
+		}
+	})
+	ui.OnFrame(func(ui.Frame) bool { return mx.Get() != aimX.Get() || my.Get() != aimY.Get() })
+	root.Style(s.Dynamic(func() s.Attr { return s.Translate(mx.Get(), my.Get()) })).Children(func() {
+		ui.Text(label).Style(s.SingleLine(true))
+	})
 	root.OnClick(func() {
 		sound.Play(sound.Tap)
 	})

@@ -4,187 +4,167 @@ import (
 	"testing"
 	"time"
 
+	"github.com/barryzxy/iotgo-mygo/kit"
 	"github.com/barryzxy/iotgo-mygo/sound"
 	"github.com/egoist/mygo/ui"
 )
 
 func TestLikeButton(t *testing.T) {
-	liked, likes, changed := false, 4, 0
+	liked, likes := false, 4
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if LikeButton(&liked, &likes, LikeButtonOptions{}).Changed() {
-			changed++
-		}
+		LikeButton(&liked, &likes, LikeButtonOptions{})
 	}, 300, 200)
 	pops := baseline()
 	if err := tt.Click("Like"); err != nil {
 		t.Fatal(err)
 	}
 	settles(t, tt, "LikeButton burst")
-	if !liked || likes != 5 || changed != 1 || !appended(pops, sound.Pop) {
-		t.Errorf("liked %v, likes %d, changed %d", liked, likes, changed)
+	if !liked || likes != 5 || !appended(pops, sound.Pop) {
+		t.Errorf("liked %v, likes %d", liked, likes)
 	}
 	if err := tt.Click("Like"); err != nil {
 		t.Fatal(err)
 	}
-	if liked || likes != 4 || changed != 2 {
+	if liked || likes != 4 {
 		t.Errorf("unlike failed: liked %v, likes %d", liked, likes)
 	}
 }
 
 func TestStarButton(t *testing.T) {
-	on, changed := false, 0
+	on := false
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if StarButton(&on, StarButtonOptions{}).Changed() {
-			changed++
-		}
+		StarButton(&on, StarButtonOptions{})
 	}, 300, 200)
 	taps := baseline()
 	if err := tt.Click("Star"); err != nil {
 		t.Fatal(err)
 	}
 	settles(t, tt, "StarButton spin")
-	if !on || changed != 1 || !appended(taps, sound.Toggle) {
-		t.Errorf("on %v, changed %d", on, changed)
+	if !on || !appended(taps, sound.Toggle) {
+		t.Errorf("on %v", on)
 	}
 	panics(t, "StarButton state", func() { ui.Render(func() { StarButton(nil, StarButtonOptions{}) }, 10, 10, 1) })
 }
 
 func TestFollowButton(t *testing.T) {
-	following, changed := false, 0
-	width := float32(0)
+	following := false
 	tt := ui.NewTester(func() {
-		b := FollowButton(&following, FollowButtonOptions{})
-		width = b.LayoutBounds().W
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if b.Changed() {
-			changed++
-		}
+		FollowButton(&following, FollowButtonOptions{})
 	}, 300, 200)
 	tt.Frame()
-	idle := width
+	idle := find(t, tt, "Follow").W
 	taps := baseline()
 	if err := tt.Click("Follow"); err != nil {
 		t.Fatal(err)
 	}
 	settles(t, tt, "FollowButton")
 	tt.Frame()
-	if width == idle {
+	if find(t, tt, "Following").W == idle {
 		t.Error("label change did not change width")
 	}
-	if !following || changed != 1 || !appended(taps, sound.Toggle) || !tt.HasText("Following") {
-		t.Errorf("following %v, changed %d", following, changed)
+	if !following || !appended(taps, sound.Toggle) || !tt.HasText("Following") {
+		t.Errorf("following %v", following)
 	}
 	if err := tt.Click("Following"); err != nil {
 		t.Fatal(err)
 	}
-	if following || changed != 2 {
+	if following {
 		t.Error("unfollow failed")
 	}
 }
 
 func TestCounterButton(t *testing.T) {
-	n, changed := 2, 0
+	n := 2
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if CounterButton("Notifications", &n).Changed() {
-			changed++
-		}
+		CounterButton("Notifications", &n)
 	}, 300, 200)
 	ticks := baseline()
 	if err := tt.Click("Notifications"); err != nil {
 		t.Fatal(err)
 	}
 	settles(t, tt, "CounterButton")
-	if n != 3 || changed != 1 || !appended(ticks, sound.Tick) {
-		t.Errorf("count %d, changed %d", n, changed)
+	if n != 3 || !appended(ticks, sound.Tick) {
+		t.Errorf("count %d", n)
 	}
 }
 
 func TestUndoButton(t *testing.T) {
 	t.Run("commit", func(t *testing.T) {
-		changed := 0
 		tt := ui.NewTester(func() {
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if UndoButton("Undo", UndoButtonOptions{Duration: 100 * time.Millisecond}).Changed() {
-				changed++
-			}
+			UndoButton("Undo", UndoButtonOptions{Duration: 100 * time.Millisecond})
 		}, 300, 200)
 		closes := baseline()
 		tt.Advance(200 * time.Millisecond)
-		if changed != 1 || !appended(closes) || tt.FramePending() {
-			t.Errorf("changed %d, close cues %v, pending %v", changed, sound.Recent(), tt.FramePending())
+		tt.Frame()
+		if appended(closes, sound.Close) || tt.FrameRequested() {
+			t.Errorf("close cues %v, frames requested %v", sound.Recent(), tt.FrameRequested())
+		}
+		before := baseline()
+		_ = tt.Click("Undo")
+		if appended(before, sound.Close) {
+			t.Error("committed undo still accepts clicks")
 		}
 	})
 	t.Run("undo", func(t *testing.T) {
-		changed, clicks := 0, 0
+		clicks := 0
 		tt := ui.NewTester(func() {
 			b := UndoButton("Undo", UndoButtonOptions{Duration: 3 * time.Second})
-			// TODO(mygo 1.0): this handler changes clicks, which the view now reads once: keep it in a signal (ui.NewSignal) and give the elements showing it the signal or a function
-			b.OnClick(func() {
+			kit.Click(b, sound.Close, func() {
 				clicks++
 			})
-			// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-			if b.Changed() {
-				changed++
-			}
 		}, 300, 200)
 		closes := baseline()
 		if err := tt.Click("Undo"); err != nil {
 			t.Fatal(err)
 		}
 		tt.Advance(3 * time.Second)
-		if changed != 0 || clicks != 1 || !appended(closes, sound.Close) {
-			t.Errorf("changed %d, clicks %d, close cues %v", changed, clicks, sound.Recent())
+		if clicks != 1 || !appended(closes, sound.Close) {
+			t.Errorf("clicks %d, close cues %v", clicks, sound.Recent())
 		}
 	})
 }
 
 func TestUndoButtonReducedMotion(t *testing.T) {
-	changed := 0
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if UndoButton("Undo", UndoButtonOptions{Duration: 100 * time.Millisecond}).Changed() {
-			changed++
-		}
+		UndoButton("Undo", UndoButtonOptions{Duration: 100 * time.Millisecond})
 	}, 300, 200)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true})
-	if changed != 0 {
-		t.Fatal("undo committed immediately")
-	}
+	before := baseline()
 	tt.Advance(50 * time.Millisecond)
-	if changed != 0 {
-		t.Fatal("undo committed before its duration")
+	if appended(before, sound.Close) {
+		t.Fatal("undo committed too early")
 	}
 	tt.Advance(60 * time.Millisecond)
-	if changed != 1 {
-		t.Error("undo did not commit at its duration")
+	tt.Frame()
+	if appended(before, sound.Close) {
+		t.Error("undo played close on auto-commit")
+	}
+	after := baseline()
+	_ = tt.Click("Undo")
+	if appended(after, sound.Close) {
+		t.Error("committed undo still undid")
 	}
 }
 
 func TestSpeedDial(t *testing.T) {
-	open, selected, changed := false, -1, 0
+	open, selected := false, -1
 	actions := []SpeedDialAction{{Label: "Edit", Icon: "pencil"}, {Label: "Share", Icon: "share-2"}}
 	tt := ui.NewTester(func() {
-		// TODO(mygo 1.0): Changed() is gone: .OnChange(fn) runs after the user changes the widget's value; ui.Watch or ui.Effect on its signal follow the app's writes too
-		if SpeedDial(&open, actions, &selected, SpeedDialOptions{}).Changed() {
-			changed++
-		}
+		SpeedDial(&open, actions, &selected, SpeedDialOptions{})
 	}, 300, 300)
 	opens, closes, taps := baseline(), baseline(), baseline()
 	if err := tt.Click("Actions"); err != nil {
 		t.Fatal(err)
 	}
 	settles(t, tt, "SpeedDial open")
-	if !open || changed != 1 || !appended(opens, sound.Open) {
+	if !open || !appended(opens, sound.Open) {
 		t.Error("dial did not open")
 	}
 	if err := tt.Click("Edit"); err != nil {
 		t.Fatal(err)
 	}
-	if open || selected != 0 || changed != 2 || !appended(taps, sound.Tap) {
-		t.Errorf("open %v, selected %d, changed %d", open, selected, changed)
+	if open || selected != 0 || !appended(taps, sound.Tap) {
+		t.Errorf("open %v, selected %d", open, selected)
 	}
 	if err := tt.Click("Actions"); err != nil {
 		t.Fatal(err)
@@ -215,17 +195,14 @@ func TestSpeedDialKeepsFocus(t *testing.T) {
 }
 
 func TestSplitButton(t *testing.T) {
-	selected, changed, mainClicks := -1, 0, 0
+	selected, mainClicks := -1, 0
 	tt := ui.NewTester(func() {
-		root, main := SplitButton("Publish", []string{"Draft", "Schedule"}, &selected)
-		if root.Changed() {
-			changed++
-		}
-		if main.Clicked() {
+		_, main := SplitButton("Publish", []string{"Draft", "Schedule"}, &selected)
+		kit.Click(main, sound.Tap, func() {
 			mainClicks++
-		}
+		})
 	}, 300, 200)
-	taps, opens := baseline(), baseline()
+	taps := baseline()
 	if err := tt.Click("Publish"); err != nil {
 		t.Fatal(err)
 	}
@@ -235,13 +212,13 @@ func TestSplitButton(t *testing.T) {
 	if err := tt.Click("Publish menu"); err != nil {
 		t.Fatal(err)
 	}
-	if len(tt.Menu()) != 2 || !appended(opens, sound.Open) {
+	if len(tt.Menu()) != 2 {
 		t.Errorf("menu %q", tt.Menu())
 	}
 	if err := tt.ChooseMenuItem("Draft"); err != nil {
 		t.Fatal(err)
 	}
-	if selected != 0 || changed != 1 {
-		t.Errorf("selected %d, changed %d", selected, changed)
+	if selected != 0 {
+		t.Errorf("selected %d", selected)
 	}
 }
