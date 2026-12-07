@@ -6,7 +6,7 @@ tool github.com/egoist/mygo/cmd/mygo
 
 require (
 	github.com/Broderick-Westrope/pele-go v0.2.0
-	github.com/egoist/mygo v1.0.0-beta.2
+	github.com/egoist/mygo v1.0.0-beta.4
 	rsc.io/qr v0.2.0
 )
 
