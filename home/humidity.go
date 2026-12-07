@@ -41,18 +41,17 @@ func Humidity(percent float64, o HumidityOptions) ui.Element {
 	root := card().Role(ui.RoleGroup)
 	root.Children(func() {
 		kit.CardHead("droplets", o.Title, nil)
-		// TODO(mygo 1.0): .Gap(t.Space(1)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
-		// TODO(mygo 1.0): .Padding(t.Space(3)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Padding(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 		ui.Column().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(t.Space(1)), s.Padding(t.Space(3), t.Space(3), t.Space(4), t.Space(3))).Children(func() {
 			w, h := t.Space(48), t.Space(26)
 			gauge := ui.Box().Style(s.Width(w), s.Height(h)).Style(s.NoShrink(true))
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.Keyframes(frames, options…), made once; play again with its Play (see docs/ui/migration.md#animation)
-			grow := gauge.Keyframes("grow", []ui.Keyframe{{Value: 0}, {At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut}})
-			// TODO(mygo 1.0): animations keyed on an element are gone: make an animated value once (ui.AnimateTo, ui.Spring) or animate the element's style with ui.Animate(…)
-			k := grow * gauge.AnimateTo("share", float32(percent/100), ui.Smooth)
-			// TODO(mygo 1.0): animations keyed on an element are gone: ui.AnimateColorTo(func() style.Color { … }, a) or ui.NewAnimatedColor, made once (see docs/ui/migration.md#animation)
-			col := gauge.AnimateColor("ink", ink, ui.Snappy)
+			// grow sweeps the gauge in on mount; share settles at the reading.
+			grow := ui.Keyframes([]ui.Keyframe{
+				{At: 0, Value: 0},
+				{At: 700 * time.Millisecond, Value: 1, Ease: ui.EaseOut},
+			})
+			share := ui.AnimateTo(func() float32 { return float32(percent / 100) }, ui.Smooth)
 			gauge.Draw(kit.Inside(0, func(p *ui.Painter, r ui.Rect) {
+				k := grow.Get() * share.Get()
 				sw := t.Space(2.5)
 				cx, cy := r.X+r.W/2, r.Y+r.H-sw/2
 				rr := min(r.W/2, r.H) - sw
@@ -61,25 +60,19 @@ func Humidity(percent float64, o HumidityOptions) ui.Element {
 				a := float64(-90+180*k) * math.Pi / 180
 				var needle ui.Path
 				needle.MoveTo(cx, cy).LineTo(cx+(rr-sw)*float32(math.Sin(a)), cy-(rr-sw)*float32(math.Cos(a)))
-				p.StrokePath(&needle, t.Space(0.75), col)
-				p.FillPath(ring(cx, cy, t.Space(1.25)), col)
+				p.StrokePath(&needle, t.Space(0.75), ink)
+				p.FillPath(ring(cx, cy, t.Space(1.25)), ink)
 			}))
-			// TODO(mygo 1.0): .Gap(t.Space(0.5)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.Gap(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 			ui.Row().Style(s.Align(s.Start), s.Gap(t.Space(0.5))).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(1.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Numeric(fmt.Sprint(int(math.Round(percent)))).Style(s.FontSize(t.Rem(1.8)), s.FontWeight(s.Bold), s.NoShrink(true)).
 					ContentTransition(ui.ContentTransition{Numeric: true})
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.8)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(o.Unit).Style(s.FontSize(t.Rem(0.8)), s.NoShrink(true))
 			})
 			chip := ui.Row().Style(s.NoShrink(true), s.Gap(t.Space(1)), s.Align(s.Center), s.Padding(t.Space(0.5), t.Space(2.5)), s.Radius(999), s.Background(ink.Alpha(0.12)), s.TextColor(ink)).Key(state)
-			// TODO(mygo 1.0): style.Transform has no Fade: fade with s.Opacity(1 - fade) (Fade 1 was left out)
 			kit.Arrive(chip, s.Transform{Scale: 0.8}, 0).Children(func() {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.76)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				ui.Text(state).Style(s.FontSize(t.Rem(0.76)), s.FontWeight(s.Bold), s.NoShrink(true))
 			})
 			if o.Room != "" {
-				// TODO(mygo 1.0): .FontSize(t.Rem(0.72)) became an attribute of a style made once, as the view runs once: if it changes, give the attribute a signal or a function reading signals, s.FontSize(func() … {…}), or the style s.Dynamic(func() s.Attr {…})
 				kit.Muted(o.Room).Style(s.FontSize(t.Rem(0.72)), s.NoShrink(true))
 			}
 		})
