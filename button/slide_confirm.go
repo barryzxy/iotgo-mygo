@@ -40,8 +40,8 @@ func SlideConfirm(label string, o SlideConfirmOptions) ui.Element {
 			s.Width(thumbSize), s.Height(thumbSize), s.Align(s.Center), s.Justify(s.Center), s.Radius(999), s.TextColor(s.Palette.AccentText),
 		).Disabled(func() bool { return confirmed.Get() })
 		thumb.Draggable(offset, ui.DraggableOptions{
-			Axis:  s.Horizontal,
-			Rigid: true,
+			Axis:   s.Horizontal,
+			Rigid:  true,
 			Bounds: &ui.Rect{W: limit},
 			OnSettle: func(at ui.Point) {
 				if confirmed.Get() {
