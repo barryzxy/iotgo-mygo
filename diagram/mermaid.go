@@ -53,7 +53,8 @@ func Mermaid(source string, o MermaidOptions) ui.Element {
 			p := c.Preferences()
 			return source + "|" + strconv.FormatBool(t.Dark) + "|" + strconv.FormatFloat(float64(p.TextScale), 'g', -1, 32)
 		}, func(string) {
-			d := cache.Get()
+			// 换页由上面那个 key 决定：这一轮里 memo 已经算好，体内 peek 就够。
+			d := cache.Peek()
 			if d.err != nil {
 				failed(d.err, o.Failed)
 				return

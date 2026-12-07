@@ -122,6 +122,7 @@ func TestMermaidDrawsWherePeleDraws(t *testing.T) {
 	if got := at(img, w+20, 20); got != theme.Background {
 		t.Errorf("beside the diagram %+v, want the background", got)
 	}
+	quiet(t, tt)
 }
 
 // ink counts pixels unlike the box's corner.
@@ -153,6 +154,7 @@ func TestMermaidFitsItsWidth(t *testing.T) {
 	if got := at(tt.Image(), nodes["Ship"][0]*k, (nodes["Ship"][1]-14)*k); got != s.Hex("#00aa77") {
 		t.Errorf("shrunk node draws %+v", got)
 	}
+	quiet(t, tt)
 }
 
 func TestMermaidFollowsThemeAndTextScale(t *testing.T) {
@@ -189,6 +191,7 @@ func TestMermaidFollowsThemeAndTextScale(t *testing.T) {
 	if tt.FrameRequested() || tt.Animating() {
 		t.Error("still moving")
 	}
+	quiet(t, tt)
 }
 
 func TestMermaidShowsPelesError(t *testing.T) {
@@ -216,7 +219,8 @@ func TestMermaidShowsPelesError(t *testing.T) {
 	}
 	good := "flowchart LR\n  Cart --> Pay"
 	drew := logged(t)
-	picture(t, show(&good, MermaidOptions{}, 500, nil), "Diagram")
+	fixed := show(&good, MermaidOptions{}, 500, nil)
+	picture(t, fixed, "Diagram")
 	if drew("Mermaid drew") != 1 {
 		t.Errorf("after the fix: drew %d", drew("Mermaid drew"))
 	}
@@ -225,15 +229,24 @@ func TestMermaidShowsPelesError(t *testing.T) {
 	if !odd.HasText("No diagram type detected for the given text.") {
 		t.Errorf("texts %q", odd.Texts())
 	}
+	quiet(t, tt)
+	quiet(t, fixed)
+	quiet(t, odd)
 }
 
 func TestMermaidLabels(t *testing.T) {
 	src := flow
-	picture(t, show(&src, MermaidOptions{Label: "Checkout"}, 500, nil), "Checkout")
+	checkout := show(&src, MermaidOptions{Label: "Checkout"}, 500, nil)
+	picture(t, checkout, "Checkout")
 	src = "pie\n  \"Tea\" : 3\n  \"Coffee\" : 5"
-	picture(t, show(&src, MermaidOptions{}, 500, nil), "Diagram")
+	pie := show(&src, MermaidOptions{}, 500, nil)
+	picture(t, pie, "Diagram")
 	src = "not a diagram"
-	if tt := show(&src, MermaidOptions{Failed: "图表出错"}, 500, nil); !tt.HasText("图表出错") {
+	tt := show(&src, MermaidOptions{Failed: "图表出错"}, 500, nil)
+	if !tt.HasText("图表出错") {
 		t.Errorf("texts %q", tt.Texts())
 	}
+	quiet(t, checkout)
+	quiet(t, pie)
+	quiet(t, tt)
 }
